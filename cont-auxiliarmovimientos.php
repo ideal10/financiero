@@ -255,7 +255,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				}
 				$ns = $compinicial + $sumad - $sumac;
 				fclose($Descriptor1);
-				echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td></tr></table>";
+				echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td></tr></table>";
 			}
 			?>
 		</div>

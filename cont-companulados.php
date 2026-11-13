@@ -236,8 +236,8 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 									<td>$row[2]</td>
 									<td>" . buscatercero($row[3]) . "</td>
 									<td>$row[5]</td>
-									<td align='right'>$" . number_format($row[7], 2) . "</td>
-									<td align='right'>$" . number_format($row[8], 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[7] ?? 0), 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[12]');\"/></td>
 								</tr>";
 						$aux = $co;
@@ -249,8 +249,8 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 
 					echo "<tr>
 						<td class='titulos2' align='center' colspan='6' >TOTAL</td>
-						<td class='titulos2' align='right'>$" . number_format($sumad, 2) . "</td>
-						<td class='titulos2' align='right'>$" . number_format($sumac, 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
 						</tr>";
 					?>
 

@@ -245,7 +245,7 @@ if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
 			case 3:
 				$check3 = 'checked';
 		}
-		$totalg = number_format($_POST['valorecaudo'], 2, '.', '');
+		$totalg = number_format((float) ($_POST['valorecaudo'] ?? 0), 2, '.', '');
 		$_POST['letras'] = convertirdecimal($totalg, '.');
 		echo "
                     <input type='hidden' name='letras' value='$_POST[letras]'/>";

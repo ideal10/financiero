@@ -426,9 +426,9 @@ date_default_timezone_set("America/Bogota");
 							echo "<tr class='$iter'>
 										<td class='icoop' style='width:10%'>$row[1]</td>
 										<td class='icoop'>$nomciiu</td>
-										<td class='icoop' style='width:10%' align='right'>" . number_format($row[3], 2, ',', '.') . "</td>
+										<td class='icoop' style='width:10%' align='right'>" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>
 										<td class='icoop' style='width:10%' align='center'>$row[2]</td>
-										<td class='icoop' style='width:10%' align='right'>" . number_format($row[4], 2, ',', '.') . "</td>
+										<td class='icoop' style='width:10%' align='right'>" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>
 									</tr>";
 							$aux = $iter;
 							$iter = $iter2;
@@ -476,99 +476,99 @@ date_default_timezone_set("America/Bogota");
 				<tr>
 					<td width="21%" class="saludo1">Industria y Comercio</td>
 					<td class="saludo2" width="79%">
-						<input id="industria" name="industria" type="text" value="<?php echo number_format($_POST['industria'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="industria" name="industria" type="text" value="<?php echo number_format((float) ($_POST['industria'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Avisos y Tableros</td>
 					<td class="saludo2">
-						<input id="avisos" name="avisos" type="text" value="<?php echo number_format($_POST['avisos'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="avisos" name="avisos" type="text" value="<?php echo number_format((float) ($_POST['avisos'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Recargo Bomberil</td>
 					<td class="saludo2">
-						<input id="bomberil" name="bomberil" type="text" value="<?php echo number_format($_POST['bomberil'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="bomberil" name="bomberil" type="text" value="<?php echo number_format((float) ($_POST['bomberil'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Anticipo Vigencia Actual</td>
 					<td class="saludo2">
-						<input id="antivigact" name="antivigact" type="text" value="<?php echo number_format($_POST['antivigact'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="antivigact" name="antivigact" type="text" value="<?php echo number_format((float) ($_POST['antivigact'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Anticipo Vigencia Anterior</td>
 					<td class="saludo2">
-						<input id="antivigant" name="antivigant" type="text" value="<?php echo number_format($_POST['antivigant'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="antivigant" name="antivigant" type="text" value="<?php echo number_format((float) ($_POST['antivigant'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Saldo a favor del periodo Anterior sin solicitud...:</td>
 					<td class="saludo2">
-						<input id="saldopanterior" name="saldopanterior" type="text" value="<?php echo number_format($_POST['saldopanterior'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="saldopanterior" name="saldopanterior" type="text" value="<?php echo number_format((float) ($_POST['saldopanterior'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Retenciones</td>
 					<td class="saludo2">
-						<input id="retenciones" name="retenciones" type="text" value="<?php echo number_format($_POST['retenciones'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="retenciones" name="retenciones" type="text" value="<?php echo number_format((float) ($_POST['retenciones'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Autoretenciones</td>
 					<td class="saludo2">
-						<input id="autoretenciones" name="autoretenciones" type="text" value="<?php echo number_format($_POST['autoretenciones'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="autoretenciones" name="autoretenciones" type="text" value="<?php echo number_format((float) ($_POST['autoretenciones'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Sanciones</td>
 					<td class="saludo2">
-						<input type="text" id="sanciones" name="sanciones" value="<?php echo number_format($_POST['sanciones'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input type="text" id="sanciones" name="sanciones" value="<?php echo number_format((float) ($_POST['sanciones'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Descuento Industria</td>
 					<td class="saludo2">
-						<input id="descuenindus" name="descuenindus" type="text" value="<?php echo number_format($_POST['descuenindus'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="descuenindus" name="descuenindus" type="text" value="<?php echo number_format((float) ($_POST['descuenindus'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Descuento Avisos y Tableros</td>
 					<td class="saludo2">
-						<input id="descuenaviso" name="descuenaviso" type="text" value="<?php echo number_format($_POST['descuenaviso'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="descuenaviso" name="descuenaviso" type="text" value="<?php echo number_format((float) ($_POST['descuenaviso'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Descuento Bomberil</td>
 					<td class="saludo2">
-						<input id="descuenbombe" name="descuenbombe" type="text" value="<?php echo number_format($_POST['descuenbombe'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="descuenbombe" name="descuenbombe" type="text" value="<?php echo number_format((float) ($_POST['descuenbombe'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Valor Total</td>
 					<td class="saludo2">
-						<input id="valortotal" name="valortotal" type="text" value="<?php echo number_format($_POST['valortotal'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="valortotal" name="valortotal" type="text" value="<?php echo number_format((float) ($_POST['valortotal'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Intereses</td>
 					<td class="saludo2">
-						<input type="text" id="intereses" name="intereses" value="<?php echo number_format($_POST['intereses'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input type="text" id="intereses" name="intereses" value="<?php echo number_format((float) ($_POST['intereses'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Pago Voluntario</td>
 					<td class="saludo2">
-						<input id="pagoVoluntario" name="pagoVoluntario" type="text" value="<?php echo number_format($_POST['pagoVoluntario'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="pagoVoluntario" name="pagoVoluntario" type="text" value="<?php echo number_format((float) ($_POST['pagoVoluntario'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<tr>
 					<td class="saludo1">Saldo a Pagar</td>
 					<td class="saludo2">
-						<input id="saldopagar" name="saldopagar" type="text" value="<?php echo number_format($_POST['saldopagar'], 2, ',', '.') ?>" style="text-align:right;" readonly>
+						<input id="saldopagar" name="saldopagar" type="text" value="<?php echo number_format((float) ($_POST['saldopagar'] ?? 0), 2, ',', '.') ?>" style="text-align:right;" readonly>
 					</td>
 				</tr>
 				<input type="hidden" name="interesesind" id="interesesind" value="<?php echo $_POST['interesesind']; ?>" />
@@ -602,7 +602,7 @@ date_default_timezone_set("America/Bogota");
 								</td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 				}
 				$resultado = convertir($_POST['saldopagar']);
 				$_POST['letras'] = "$resultado PESOS M/CTE";

@@ -404,17 +404,17 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1">Valor RP:</td>
-							<td><input type="text" id="valorrp" name="valorrp" value="<?php echo number_format($_POST['valorrp'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td><input type="text" id="valorrp" name="valorrp" value="<?php echo number_format((float) ($_POST['valorrp'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
 							<td class="saludo1">Saldo RP:</td>
-							<td><input type="text" id="saldorp" name="saldorp" value="<?php echo number_format($_POST['saldorp'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td><input type="text" id="saldorp" name="saldorp" value="<?php echo number_format((float) ($_POST['saldorp'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
 							<td class="saludo1">Valor a Pagar:</td>
-							<td><input type="text" id="valor" name="valor" value="<?php echo number_format($_POST['valor'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td><input type="text" id="valor" name="valor" value="<?php echo number_format((float) ($_POST['valor'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
 							<input type="hidden" value="1" name="oculto" />
 							<input type="hidden" value="1" name="vari" />
 							<td class="saludo1">Base:</td>
-							<td><input type="text" id="base" name="base" value="<?php echo number_format($_POST['base'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td><input type="text" id="base" name="base" value="<?php echo number_format((float) ($_POST['base'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
 							<td class="saludo1">Iva:</td>
-							<td><input type="text" id="iva" name="iva" value="<?php echo number_format($_POST['iva'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td><input type="text" id="iva" name="iva" value="<?php echo number_format((float) ($_POST['iva'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly /></td>
 						</tr>
 					</table>
 				</div>
@@ -477,11 +477,11 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1">Valor Orden de Pago:</td>
-							<td><input type="text" id="valoregreso" name="valoregreso" value="<?php echo number_format($_POST['valoregreso'], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly /></td>
+							<td><input type="text" id="valoregreso" name="valoregreso" value="<?php echo number_format((float) ($_POST['valoregreso'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right" readonly /></td>
 							<td class="saludo1">Valor Retenciones:</td>
-							<td align="right"><input type="text" id="valorretencion" name="valorretencion" value="<?php echo number_format($_POST['valorretencion'], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly /></td>
+							<td align="right"><input type="text" id="valorretencion" name="valorretencion" value="<?php echo number_format((float) ($_POST['valorretencion'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right" readonly /></td>
 							<td class="saludo1">Valor Cta Pagar:</td>
-							<td align="right"><input type="text" id="valorcheque" name="valorcheque" value="<?php echo number_format($_POST['valorcheque'], 2, ',', '.') ?>" style="width:100%; text-align:right" readonly /></td>
+							<td align="right"><input type="text" id="valorcheque" name="valorcheque" value="<?php echo number_format((float) ($_POST['valorcheque'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right" readonly /></td>
 						</tr>
 					</table>
 				</div>
@@ -549,10 +549,10 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:20%'><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='hidden'><input name='dregalias[]' value='" . $ar[0] . "' type='hidden'><input name='rubros[]' value='" . $_POST['rubros'][$x] . "' type='hidden'>" . $_POST['dcuentas'][$x] . "</td>
 								<td style='width:60%'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='hidden'>" . $_POST['dncuentas'][$x] . "</td>
 								<td style='width:10%'><input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='hidden'>" . $_POST['drecursos'][$x] . "</td>
-								<td align='right'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "</td>
+								<td align='right'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
@@ -565,7 +565,7 @@ date_default_timezone_set("America/Bogota");
 						<tr class='titulos2'>
 							<td colspan='3'></td>
 							<td>Total</td>
-							<td align='right'>" . number_format($_POST['totalc'], 2, ',', '.') . "</td>
+							<td align='right'>" . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "</td>
 						</tr>
 						<tr class='titulos2'>
 							<td>Son:</td> 

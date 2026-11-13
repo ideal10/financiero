@@ -341,7 +341,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$respColumna = mysqli_query($linkbd, $sqlrColumna);
 						while ($rowColumna = $respColumna instanceof \mysqli_result ? mysqli_fetch_row($respColumna) : null) {
 							if ($rowColumna[0] == $rowCuentas[3]) {
-								echo "<td ><input type='hidden' name='valoresb[]' value='" . $saldo . "'>" . number_format($saldo, 2) . "</td>";
+								echo "<td ><input type='hidden' name='valoresb[]' value='" . $saldo . "'>" . number_format((float) ($saldo ?? 0), 2) . "</td>";
 							} else {
 								echo "<td ><input type='hidden' name='valoresb[]' value='0'>" . number_format(0, 2) . "</td>";
 							}

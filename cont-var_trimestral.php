@@ -821,10 +821,10 @@ date_default_timezone_set("America/Bogota");
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td align='center' width='8%' $negrilla>" . $row['cuenta'] . "</td>
 							<td align='center'  width='25%' $negrilla>" . $row['nombrecuenta'] . "</td>
-							<td align='center'  width='12%' $negrilla align='right'>" . number_format($rowc["saldofinal"], 2, ".", ",") . "</td>
-							<td align='center' width='12%' $negrilla align='right'>" . number_format($row["saldofinal"], 2, ".", ",") . "</td>
-							<td align='center' width='7%' $negrilla> " . number_format($totalrelativo, 2, ",", ".") . " </td>
-							<td align='center' width='7%' $negrilla> " . number_format($total, 2, ",", ".") . " %</td>
+							<td align='center'  width='12%' $negrilla align='right'>" . number_format((float) ($rowc["saldofinal"] ?? 0), 2, ".", ",") . "</td>
+							<td align='center' width='12%' $negrilla align='right'>" . number_format((float) ($row["saldofinal"] ?? 0), 2, ".", ",") . "</td>
+							<td align='center' width='7%' $negrilla> " . number_format((float) ($totalrelativo ?? 0), 2, ",", ".") . " </td>
+							<td align='center' width='7%' $negrilla> " . number_format((float) ($total ?? 0), 2, ",", ".") . " %</td>
 							<td align='center' width='7%'>$notas</td>";
 						echo "<input type='hidden' name='dcuentas[]' value= '" . $row["cuenta"] . "'>
 									<input type='hidden' name='dncuentas[]' value= '" . $row["nombrecuenta"] . "'>
@@ -832,7 +832,7 @@ date_default_timezone_set("America/Bogota");
 									<input type='hidden' name='dsaldo[]' value= '" . round($row["saldofinal"], 2) . "'>
 								</td>
 							</tr>";
-						fputs($Descriptor1, $row["cuenta"] . ";" . $row["nombrecuenta"] . ";" . number_format($rowc["saldofinal"], 3, ",", "") . ";" . number_format($row["saldofinal"], 3, ",", "") . "\r\n");
+						fputs($Descriptor1, $row["cuenta"] . ";" . $row["nombrecuenta"] . ";" . number_format((float) ($rowc["saldofinal"] ?? 0), 3, ",", "") . ";" . number_format((float) ($row["saldofinal"] ?? 0), 3, ",", "") . "\r\n");
 
 						fputs($Descriptor2, "D\t" . $row["cuenta"] . "\t" . $row["nombrecuenta"] . "\t" . round($rowc["saldofinal"], 2) . "\t" . round($row["saldofinal"], 2) . "\r\n");
 						$aux = $co;
@@ -845,10 +845,10 @@ date_default_timezone_set("America/Bogota");
 					echo "<tr class='$co'>
 							<td colspan='2'>
 							</td>
-							<td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "
+							<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "
 								<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'>
 							</td>
-							<td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "
+							<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "
 								<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
 							</td>
 

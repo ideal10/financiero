@@ -455,13 +455,13 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 								<td class='saludo3'><input type='hidden' name='ncuentas[]' value='$nc'>$nc</td>
 								<td class='saludo3'><input type='hidden' name='terceros[]' value='$row[1]'>$row[1]</td>
 								<td class='saludo3'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
-								<td class='saludo3'><input type='hidden' name='saldanteriores[]' value='" . round($saldant, 2) . "'>" . number_format($saldant, 2) . "</td>
-								<td class='saludo3'><input type='hidden' name='debitos[]' value='" . round($row[2], 2) . "'>" . number_format($row[2], 2) . "</td>
-								<td class='saludo3'><input type='hidden' name='creditos[]' value='" . round($row[3], 2) . "'>" . number_format($row[3], 2) . "</td>
-								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='" . round($ns, 2) . "'>" . number_format($ns, 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='saldanteriores[]' value='" . round($saldant, 2) . "'>" . number_format((float) ($saldant ?? 0), 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='debitos[]' value='" . round($row[2], 2) . "'>" . number_format((float) ($row[2] ?? 0), 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='creditos[]' value='" . round($row[3], 2) . "'>" . number_format((float) ($row[3] ?? 0), 2) . "</td>
+								<td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='" . round($ns, 2) . "'>" . number_format((float) ($ns ?? 0), 2) . "</td>
 							</tr>";
 					unset($lista);
-					$lista = [$row[0], $nc, $row[1], $nt, number_format($saldant, 2, ",", ""), number_format($row[2], 2, ",", ""), number_format($row[3], 2, ",", ""), number_format($ns, 2, ",", "")];
+					$lista = [$row[0], $nc, $row[1], $nt, number_format((float) ($saldant ?? 0), 2, ",", ""), number_format((float) ($row[2] ?? 0), 2, ",", ""), number_format((float) ($row[3] ?? 0), 2, ",", ""), number_format((float) ($ns ?? 0), 2, ",", "")];
 					fputcsv($Descriptor1, $lista, ";", escape: '\\');
 					$sumad += $row[2];
 					$sumac += $row[3];
@@ -470,7 +470,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				}
 				fclose($Descriptor1);
 				$ns = $tsaldant + $sumad - $sumac;
-				echo "<tr><td colspan='3'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='totiniciales' value='$tsaldant'>$" . number_format($tsaldant, 2) . "</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td><td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$" . number_format($ns, 2) . "</td></tr>";
+				echo "<tr><td colspan='3'></td><td>Totales:</td><td class='saludo1'><input type='hidden' name='totiniciales' value='$tsaldant'>$" . number_format((float) ($tsaldant ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td><td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$" . number_format((float) ($ns ?? 0), 2) . "</td></tr>";
 				echo "</table>";
 			}
 			?>

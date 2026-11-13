@@ -472,11 +472,11 @@ date_default_timezone_set("America/Bogota");
                                 <input name='dFuente[]' value='" . $_POST['dFuente'][$x] . "' type='hidden'>
                             </td>
 							<td style='width:20%;text-align:right;'>
-                                <input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'>$ " . number_format($_POST['dvalores'][$x], 2, ',', '.') . "
+                                <input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
                             </td>
 						</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 							<td  style='text-align:right;' colspan='3'>Total:</td>
 							<td  style='text-align:right;'>
 								<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
-								<input name='totalc' type='hidden' value='$_POST[totalc]'>$ " . number_format($_POST['totalc'], 2, ',', '.') . "
+								<input name='totalc' type='hidden' value='$_POST[totalc]'>$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 							</td>
 						</tr>
 						<tr class='titulos2'>

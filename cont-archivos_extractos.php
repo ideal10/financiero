@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
 								<td class='$iter' style='width:5.2%;'>$row[0]</td>
 								<td class='$iter' style='width:25.5%;'>$row[2]</td>
 								<td class='$iter' style='width:8.1%;text-align:center;'><a href='informacion/extractos/$row[2]' download><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a></td>
-								<td class='$iter' style='width:10.5%;text-align:right;'>$" . number_format($row[3], 2, ',', '.') . "</td>
+								<td class='$iter' style='width:10.5%;text-align:right;'>$" . number_format((float) ($row[3] ?? 0), 2, ',', '.') . "</td>
 								<td class='$iter' style='width:40%;text-align:center;'>$rowuser[0]</td>
 								<td class='$iter' style='text-align:center;'>$row[7]</td>
 								<td class='$iter' style='text-align:center;'><img src='imagenes/anular.png' onClick=\"eliminar('$row[0]','$row[2]')\" class='icoop' title='Anular'/></td>

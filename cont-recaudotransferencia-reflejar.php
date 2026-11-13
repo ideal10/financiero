@@ -422,10 +422,10 @@ date_default_timezone_set("America/Bogota");
                                 <td style='width:5%;' >" . $_POST['dcoding'][$x] . "</td>
                                 <td>" . $_POST['dncoding'][$x] . "</td>
 								<td style='width:10%;' >" . $_POST['dseccion'][$x] . "</td>
-                                <td style='width:15%;text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 2, '.', ',') . "</td>
+                                <td style='width:15%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
                             </tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 				$resultado = convertir($_POST['totalc']);
 				$_POST['letras'] = $resultado . " Pesos";
@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
                         <input type='hidden' name='letras' value='$_POST[letras]'/>
                         <tr class='saludo2'>
                             <td colspan='3' style='text-align:right;'>Total:</td>
-                            <td style='text-align:right;'>$ " . number_format($_POST['totalc'], 2, '.', ',') . "</td>
+                            <td style='text-align:right;'>$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, '.', ',') . "</td>
                         </tr>
                         <tr class='titulos2'>
                             <td>Son:</td>

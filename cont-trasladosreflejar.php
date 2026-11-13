@@ -444,10 +444,10 @@ date_default_timezone_set("America/Bogota");
 								<td>$nomdestino</td>
 								<td>" . $_POST['dccs2'][$x] . " - " . $_POST['dccnombre2'][$x] . "</td>
 								<td>" . $_POST['dcbs2'][$x] . " - " . $_POST['dnbancos2'][$x] . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0) . "&nbsp;</td>
 							</tr>";
                     $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-                    $_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+                    $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                     $aux = $iter;
                     $iter = $iter2;
                     $iter2 = $aux;

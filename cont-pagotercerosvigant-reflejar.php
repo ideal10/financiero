@@ -606,7 +606,7 @@
 										</td>
 										<td class="saludo1">Valor a Pagar:</td>
 										<td>
-											<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo number_format($_POST['valorpagar'], 2) ?>" readonly>
+											<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" style="width:100%;" value="<?php echo number_format((float) ($_POST['valorpagar'] ?? 0), 2) ?>" readonly>
 										</td>
 									</tr>
 								</table>
@@ -678,7 +678,7 @@
 							$_POST['ddescuentos'][] = $_POST['retencion'];
 							$_POST['dndescuentos'][] = $_POST['nretencion'];
 							$_POST['dvalores'][] = $_POST['valor'];
-							$_POST['dfvalores'][] = number_format($_POST['valor'], 2);
+							$_POST['dfvalores'][] = number_format((float) ($_POST['valor'] ?? 0), 2);
 							$_POST['agregadetdes'] = '0';
 						?>
 							<script>
@@ -755,7 +755,7 @@
 								<td>Total:</td>
 								<td class='saludo2'>
 									<input type='hidden' name='totalpago2' value='$totalpagar' >
-									<input type='text' name='totalpago' value='" . number_format($totalpagar, 2) . "' size='20' readonly>
+									<input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' size='20' readonly>
 								</td>
 							</tr>";
 						echo "<tr>

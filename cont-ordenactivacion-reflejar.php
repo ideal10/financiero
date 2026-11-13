@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
     $_POST['fecha'] = date("d-m-Y", strtotime($rowCabActivo['fechareg']));
     $_POST['origen'] = $rowCabActivo['origen'];
     $_POST['rp'] = $rowCabActivo['documento'];
-    $_POST['valorTotal'] = "$ " . number_format($rowCabActivo['valor'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+    $_POST['valorTotal'] = "$ " . number_format((float) ($rowCabActivo['valor'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
     $_POST['estado'] = $estado;
     ?>
 
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
                             <td style="width:5%; text-align:center;"><?php echo $rowDetalles['ubicacion'] ?></td>
                             <td style="width:5%; text-align:center;"><?php echo $rowDetalles['dispoact'] ?></td>
                             <td style="width:5%; text-align:center;"><?php echo $rowDetalles['cc'] ?></td>
-                            <td style="width:10%; text-align:center; "><?php echo "$ " . number_format($rowDetalles['valor'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) ?></td>
+                            <td style="width:10%; text-align:center; "><?php echo "$ " . number_format((float) ($rowDetalles['valor'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) ?></td>
                             <td style="width:10%; text-align:center;"><?php echo $rowDebito['cuenta_activo'] ?></td>
                             <td style="width:10%; text-align:center;"><?php echo $cuentaCredito ?></td>
                             <td style="width:5%; text-align:center;"><?php echo $rowDetalles['estadoactivo'] ?></td>

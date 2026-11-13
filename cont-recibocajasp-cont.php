@@ -198,7 +198,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td id='2'>$row[4]</td>
 										<td style='text-align:right;width:10%;' id='3'>$" . number_format(round($row[1]), 2, ',', '.') . "</td>
 										<td  style='text-align:right;width:10%;' id='6'>$" . number_format(round($rw[1]), 2, ',', '.') . "</td>
-										<td  style='text-align:right;width:10%;' id='7'>$" . number_format($dif, 2, ',', '.') . "</td>
+										<td  style='text-align:right;width:10%;' id='7'>$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "</td>
 
 									</tr>";
 

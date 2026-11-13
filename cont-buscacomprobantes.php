@@ -982,12 +982,12 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                     $cuentacred = doubleVal($cuentacred) + doubleVal($cred);
                     $cuentadeb = doubleVal($cuentadeb) + doubleVal($deb);
                     $diferencia = doubleVal($cuentadeb) - doubleVal($cuentacred);
-                    $total = number_format(doubleVal($total), 2, ",", "");
+                    $total = number_format((float) doubleVal($total), 2, ",", "");
                     $_POST['diferencia'] = $diferencia;
-                    $_POST['diferencia2'] = number_format(doubleVal($diferencia), 2, ".", ",");
-                    $_POST['cuentadeb'] = number_format(doubleVal($cuentadeb), 2, ".", ",");
+                    $_POST['diferencia2'] = number_format((float) doubleVal($diferencia), 2, ".", ",");
+                    $_POST['cuentadeb'] = number_format((float) doubleVal($cuentadeb), 2, ".", ",");
                     $_POST['cuentadeb2'] = $cuentadeb;
-                    $_POST['cuentacred'] = number_format(doubleVal($cuentacred), 2, ".", ",");
+                    $_POST['cuentacred'] = number_format((float) doubleVal($cuentacred), 2, ".", ",");
                     $_POST['cuentacred2'] = $cuentacred;
                     $aux = $co;
                     $co = $co2;

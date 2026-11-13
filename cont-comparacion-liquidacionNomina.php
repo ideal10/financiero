@@ -275,7 +275,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									<td> " . date('d-m-Y', strtotime($rowReciboCaja['fecha'])) . " </td>
 									<td style='text-align: left;'> " . $rowComprobanteCab['concepto'] . "</td>
 									<td> $ " . number_format(round($valorTotalRecibo, 2), 2, ',', '.') . " </td>
-									<td> $ " . number_format($valorBanco, 2, ',', '.') . " </td>
+									<td> $ " . number_format((float) ($valorBanco ?? 0), 2, ',', '.') . " </td>
 									<td> $ " . number_format(round($diferencia, 2), 2, ',', '.') . " </td>
 								</tr>";
 						$aux = $co;

@@ -520,13 +520,13 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>{$ccs[$x]}</td>
 										<td $estilo_td>{$nterceros[$x]}</td>
 										<td $estilo_td>{$detalles[$x]}</td>
-										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($saldanteriores[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($debitos[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($creditos[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($nuevosaldos[$x] ?? 0), 2) . "</td>
 										<td $estilo_td >{$vnominas[$x]}</td>
-										<td $estilo_td>" . number_format($valorvk[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($diferencia[$x], 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($valorvk[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($diferencia[$x] ?? 0), 2) . "</td>
 									</tr>";
 							} else {
 								$diferencia[$x] = "-";
@@ -542,10 +542,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>{$ccs[$x]}</td>
 										<td $estilo_td>{$nterceros[$x]}</td>
 										<td $estilo_td>{$detalles[$x]}</td>
-										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($saldanteriores[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($debitos[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($creditos[$x] ?? 0), 2) . "</td>
+										<td $estilo_td>" . number_format((float) ($nuevosaldos[$x] ?? 0), 2) . "</td>
 										<td $estilo_td> - </td>
 										<td $estilo_td> - </td>
 										<td $estilo_td> - </td>

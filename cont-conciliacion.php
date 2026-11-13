@@ -677,8 +677,8 @@ ini_set('max_execution_time', 7200);
 									<td>" . substr($nt, 0, 50) . "<input type='hidden' name='dterceros[]' value='$nt'></td>
 									<td>" . substr($row[4], 0, 50) . "</td>
 									<td>$row[9]</td>
-									<td style='text-align:right;'>" . number_format($row[10], 2) . " <input type='hidden' name='debitos[]' value='$row[10]'></td>
-									<td style='text-align:right;'>" . number_format($row[11], 2) . " <input type='hidden' name='creditos[]' value='$row[11]'></td>
+									<td style='text-align:right;'>" . number_format((float) ($row[10] ?? 0), 2) . " <input type='hidden' name='debitos[]' value='$row[10]'></td>
+									<td style='text-align:right;'>" . number_format((float) ($row[11] ?? 0), 2) . " <input type='hidden' name='creditos[]' value='$row[11]'></td>
 									<td><input type='hidden' name='detalles[]' value='$row[5]'><input type='checkbox' name='conciliados[]' value='$row[5]' $chk onClick='marcar($row[5],$i);' class='defaultcheckbox'> ";
                         if ($chk != "" and $chk != NULL) {
                             echo "<img src='imagenes/confirm2.png' style='width:14px' title='Conciliado'> $fecon ";
@@ -700,7 +700,7 @@ ini_set('max_execution_time', 7200);
                         $i += 1;
                     }
                 }
-                echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$" . number_format($sumad, 2) . "<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$" . number_format($sumac, 2) . "<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
+                echo "<tr><td colspan='7'></td><td>Totales:</td><td class='saludo3'  style='text-align:right;'>$" . number_format((float) ($sumad ?? 0), 2) . "<input type='hidden' name='tdebito' value='$sumad'></td><td class='saludo3' style='text-align:right;'>$" . number_format((float) ($sumac ?? 0), 2) . "<input type='hidden' name='tcredito' value='$sumac'></td></tr>";
                 echo "</table>";
                 echo "<script> sumarconc();</script> <script>document.getElementById('divcarga').style.display='none';</script>";
             }

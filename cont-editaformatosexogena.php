@@ -363,7 +363,7 @@ $linkbd->set_charset("utf8");
 								$co2 = "saludo2";
 								$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 								for ($x = 0; $x < $numctas; $x++) {
-									echo "<tr class='$co'><td ><input type='hidden' name='idcampos[]' value='" . ($x + 1) . "'>" . ($x + 1) . "</td><td ><input type='hidden' name='dcampos[]' value='" . $_POST['dcampos'][$x] . "'> " . strtoupper($_POST['dcampos'][$x]) . "</td><td ><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'> " . number_format($_POST['dvalores'][$x], 0, ",", ".") . "</td><td ><center><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></center></td></tr>";
+									echo "<tr class='$co'><td ><input type='hidden' name='idcampos[]' value='" . ($x + 1) . "'>" . ($x + 1) . "</td><td ><input type='hidden' name='dcampos[]' value='" . $_POST['dcampos'][$x] . "'> " . strtoupper($_POST['dcampos'][$x]) . "</td><td ><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'> " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0, ",", ".") . "</td><td ><center><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></center></td></tr>";
 									$aux = $co;
 									$co = $co2;
 									$co2 = $aux;

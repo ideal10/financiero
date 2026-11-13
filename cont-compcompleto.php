@@ -254,8 +254,8 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 									<td style='width: 3%;' align='center'>$row[1]</td>
 									<td style='width: 6%;' align='center'>$row[2]</td>
 									<td >$row[3]</td>
-									<td style='width: 10%;' align='right'>$" . number_format($row3[0], 2) . "</td>
-									<td style='width: 10%;' align='right'>$" . number_format($row3[1], 2) . "</td>
+									<td style='width: 10%;' align='right'>$" . number_format((float) ($row3[0] ?? 0), 2) . "</td>
+									<td style='width: 10%;' align='right'>$" . number_format((float) ($row3[1] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[1]');\"/></td>
 								</tr>";
 						$aux = $co;
@@ -268,8 +268,8 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				echo "
 							<tr>
 								<td class='titulos2' colspan='4' align='center'>TOTAL</td>
-								<td class='titulos2' align='right'>$" . number_format($total_debito_det, 2) . "</td>
-								<td class='titulos2' align='right'>$" . number_format($total_credito_det, 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_debito_det ?? 0), 2) . "</td>
+								<td class='titulos2' align='right'>$" . number_format((float) ($total_credito_det ?? 0), 2) . "</td>
 							</tr>";
 				echo "
 						</table>";

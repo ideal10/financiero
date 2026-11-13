@@ -481,7 +481,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1">Valor a Pagar:</td>
 				<td>
-					<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valorpagar'], 0, ',', '.') ?>" style="width:50%; text-align:right" readonly />
+					<input name="valorpagar" type="text" id="valorpagar" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valorpagar'] ?? 0), 0, ',', '.') ?>" style="width:50%; text-align:right" readonly />
 				</td>
 			</tr>
 			<tr>
@@ -489,7 +489,7 @@ date_default_timezone_set("America/Bogota");
 					<input type="checkbox" name="ajuste" id="ajuste" value="1" onClick="ajusteMiles()" <?php if ($_POST['ajuste'] == 1) echo "checked"; ?> />
 				</td>
 				<td>
-					<input name="valorpagarmil" type="text" id="valorpagarmil" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valorpagarmil'], 0, ',', '.') ?>" style="width:60%; text-align:right" readonly />
+					<input name="valorpagarmil" type="text" id="valorpagarmil" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valorpagarmil'] ?? 0), 0, ',', '.') ?>" style="width:60%; text-align:right" readonly />
 					<input name="diferencia" type="text" id="diferencia" onKeyUp="return tabular(event,this)" value="<?php echo round($_POST['diferencia'], 0) ?>" style="width:30%; text-align:center" readonly>
 				</td>
 			</tr>
@@ -565,7 +565,7 @@ date_default_timezone_set("America/Bogota");
 								</td>
 								<td align='right'>
 									<input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'>
-									<input name='mddesvalores2[]' value='" . ($_POST['mddesvalores2'][$x]) . "' type='hidden'>" . number_format($_POST['mddesvalores2'][$x], 0, ',', '.') . "
+									<input name='mddesvalores2[]' value='" . ($_POST['mddesvalores2'][$x]) . "' type='hidden'>" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0, ',', '.') . "
 								</td>
 							</tr>";
 				}
@@ -584,7 +584,7 @@ date_default_timezone_set("America/Bogota");
 							<td>Total:</td>
 							<td align='right'>
 								<input type='hidden' name='totalpago2' value='" . round(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "' >
-								<input type='hidden' name='totalpago' value='" . number_format(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0) . "'>" . number_format(is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null, 0, ',', '.') . "
+								<input type='hidden' name='totalpago' value='" . number_format((float) (is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null), 0) . "'>" . number_format((float) (is_array($_POST['mddesvalores']) ? array_sum($_POST['mddesvalores']) : null), 0, ',', '.') . "
 							</td>
 						</tr>
 						<tr class='titulos2'>

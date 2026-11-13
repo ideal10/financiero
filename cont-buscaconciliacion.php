@@ -295,18 +295,18 @@ date_default_timezone_set("America/Bogota");
 										<td style='width:3.2%;'>$cont</td>
 										<td style='width:10%;'>$row[1]</td>
 										<td style='width:20.3%;'>$row[3]</td>
-										<td style='width:14%;text-align:right;'>$" . number_format($val, 2, ',', '.') . "</td>
-										<td style='width:14.2%;text-align:right;'>$" . number_format($row1[2], 2, ',', '.') . "</td>
-										<td style='width:14.2%;text-align:right;'>$" . number_format($dif, 2, ',', '.') . "</td>
-										<td style='width:14.1%;text-align:right;'>$" . number_format($saldoperant, 2, ',', '.') . "</td>
+										<td style='width:14%;text-align:right;'>$" . number_format((float) ($val ?? 0), 2, ',', '.') . "</td>
+										<td style='width:14.2%;text-align:right;'>$" . number_format((float) ($row1[2] ?? 0), 2, ',', '.') . "</td>
+										<td style='width:14.2%;text-align:right;'>$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "</td>
+										<td style='width:14.1%;text-align:right;'>$" . number_format((float) ($saldoperant ?? 0), 2, ',', '.') . "</td>
 										<td style='width:5.5%;text-align:center;'>$imgdescarga</td>
 									</tr>
 									<input type='hidden' name='concepto1[]' value='" . $row[1] . "'/>
 									<input type='hidden' name='concepto2[]' value='" . $row[3] . "'/>
-									<input type='hidden' name='concepto3[]' value='$" . number_format($val, 2, ',', '.') . "'/>
-									<input type='hidden' name='concepto4[]' value='$" . number_format($row1[2], 2, ',', '.') . "'/>
-									<input type='hidden' name='concepto5[]' value='$" . number_format($dif, 2, ',', '.') . "'/>
-									<input type='hidden' name='concepto6[]' value='$" . number_format($saldoperant, 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto3[]' value='$" . number_format((float) ($val ?? 0), 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto4[]' value='$" . number_format((float) ($row1[2] ?? 0), 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto5[]' value='$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "'/>
+									<input type='hidden' name='concepto6[]' value='$" . number_format((float) ($saldoperant ?? 0), 2, ',', '.') . "'/>
 									<input type='hidden' name='concepto7[]' value='" . $estado . "'/>
 									";
 						$cont += 1;

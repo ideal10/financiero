@@ -795,7 +795,7 @@ date_default_timezone_set("America/Bogota");
 								<td $negrilla>$row[1]</td>
 								<td $negrilla>$row[2]</td>
 								<td $negrilla>" . intval($row[7]) . "</td>
-								<td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "";
+								<td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
 							echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'>
 								<input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'>
 								<input type='hidden' name='dsaldoant[]' value= '" . round($row[3], 2) . "'>
@@ -805,7 +805,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dEntidad[]' value= '" . intval($row[7]) . "'>
 								</td>
 								</tr>";
-							fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 3, ",", "") . ";" . number_format($row[4], 3, ",", "") . ";" . number_format($row[5], 3, ",", "") . ";" . number_format($row[6], 3, ",", "") . "\r\n");
+							fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;
@@ -815,7 +815,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<tr class='$co'>
 							<td colspan='3'>
 							</td>
-							<td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "
+							<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "
 								<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
 							</td>
 							</tr>";
@@ -1113,7 +1113,7 @@ date_default_timezone_set("America/Bogota");
 								<td $negrilla>$row[1]</td>
 								<td $negrilla>$row[2]</td>
 								<td $negrilla>" . intval($row[7]) . "</td>
-								<td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "";
+								<td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
 							echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'>
 								<input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'>
 								<input type='hidden' name='dsaldoant[]' value= '" . round($row[3], 2) . "'>
@@ -1123,7 +1123,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dEntidad[]' value= '" . intval($row[7]) . "'>
 								</td>
 								</tr>";
-							fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 3, ",", "") . ";" . number_format($row[4], 3, ",", "") . ";" . number_format($row[5], 3, ",", "") . ";" . number_format($row[6], 3, ",", "") . "\r\n");
+							fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;
@@ -1133,7 +1133,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<tr class='$co'>
 							<td colspan='3'>
 							</td>
-							<td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "
+							<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "
 								<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
 							</td>
 							</tr>";

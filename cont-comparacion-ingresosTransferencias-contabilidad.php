@@ -244,7 +244,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						<td> <?php echo $medioPago ?> </td>
 						<td style="text-align: left;"> <?php echo $rowReciboCaja['concepto'] ?> </td>
 						<td> $ <?php echo number_format(round($valorTotalRecibo), 2, ',', '.') ?> </td>
-						<td> $ <?php echo number_format($valorBanco, 2, ',', '.') ?> </td>
+						<td> $ <?php echo number_format((float) ($valorBanco ?? 0), 2, ',', '.') ?> </td>
 						<td> $ <?php echo number_format(round($diferencia), 2, ',', '.') ?> </td>
 					</tr>
 				<?php

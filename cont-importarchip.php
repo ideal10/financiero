@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 						echo '<tr>
 								<td>' . $row[0] . '</td>
 								<td>' . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . '</td>
-								<td align="right">' . number_format($row[2], 2, ',', '.') . '</td>
+								<td align="right">' . number_format((float) ($row[2] ?? 0), 2, ',', '.') . '</td>
 							</tr>';
 					}
 				}

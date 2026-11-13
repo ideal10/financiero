@@ -411,7 +411,7 @@ date_default_timezone_set("America/Bogota");
 					<tr>
 						<td class="saludo1" width="101">Valor:</td>
 						<td>
-							<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['valor'], 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
+							<input name="valor" type="text" id="valor" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valor'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" readonly>
 						</td>
 					</tr>
 				</table>
@@ -466,11 +466,11 @@ date_default_timezone_set("America/Bogota");
 										<input name='dCuentaPres[]' value='" . $_POST['dCuentaPres'][$x] . "' type='hidden'>
 									</td>
 									<td align='right'>
-										<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "
+										<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
 									</td>
 								</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
@@ -483,7 +483,7 @@ date_default_timezone_set("America/Bogota");
 								<td>Total</td>
 								<td align='right'>
 									<input name='totalcf' type='hidden' value='$_POST[totalcf]' readonly>
-									<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format($_POST['totalc'], 2, ',', '.') . "
+									<input name='totalc' type='hidden' value='$_POST[totalc]'>" . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 								</td>
 							</tr>
 							<tr class='titulos2'>

@@ -657,8 +657,8 @@ date_default_timezone_set("America/Bogota");
 					$ro = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 
 					if (str_starts_with($row[1], '2') || str_starts_with($row[1], '3') || str_starts_with($row[1], '4')) {
-						$var1 = number_format($miles, 0, ",", ".");
-						$var2 = number_format($rowc[2], 0, ",", ".");
+						$var1 = number_format((float) ($miles ?? 0), 0, ",", ".");
+						$var2 = number_format((float) ($rowc[2] ?? 0), 0, ",", ".");
 						$sumvar = $var1 + $var2;
 						if ((strlen($row[1]) == 6) && $row[6] > '0.1' && ($ro[0] == 'CREDITO' or $ro[0] == 'credito')) {
 							$estilo = 'background-color:yellow;';
@@ -671,8 +671,8 @@ date_default_timezone_set("America/Bogota");
 							$dif = "";
 						}
 					} else {
-						$var1 = number_format($miles, 0, ",", ".");
-						$var2 = number_format($rowc[2], 0, ",", ".");
+						$var1 = number_format((float) ($miles ?? 0), 0, ",", ".");
+						$var2 = number_format((float) ($rowc[2] ?? 0), 0, ",", ".");
 						if ((strlen($row[1]) == 6) && $row[6] < '-0.1' && ($ro[0] == 'DEBITO' or $ro[0] == 'debito')) {
 							$estilo = 'background-color:yellow;';
 							$var1 = str_replace(',', '.', str_replace('.', '', $var1));
@@ -700,7 +700,7 @@ date_default_timezone_set("America/Bogota");
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 						<td $negrilla width='10%'>$row[1]</td>
 						<td $negrilla width='30%'>$row[2]</td>
-						<td $negrilla align='right' width='15%'>" . number_format($row[6], 2, ".", ",") . "</td>
+						<td $negrilla align='right' width='15%'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "</td>
 						<td $negrilla align='center' width='30%' >$dif</td>";
 					echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'>
 							<input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'>

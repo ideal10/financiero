@@ -267,7 +267,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 								$fecha = date('d-m-Y', strtotime($rowReciboCaja['fecha']));
 								$concepto = "{$rowComprobanteCab['concepto']} - $nombreTercero";
 								$totalRecibo = "$ " . number_format(round($valorTotalRecibo, 2), 2, ',', '.');
-								$banco = "$ " . number_format($valorBanco, 2, ',', '.');
+								$banco = "$ " . number_format((float) ($valorBanco ?? 0), 2, ',', '.');
 								$diferenciaFormateada = "$ " . number_format(round($diferencia, 2), 2, ',', '.');
 								
 								echo <<<HTML

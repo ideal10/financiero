@@ -433,10 +433,10 @@ date_default_timezone_set("America/Bogota");
 						<tr class='$co' text-rendering: optimizeLegibility; ondblclick='direccionaCuentaGastos(this)'>
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
-							<td $negrilla align='right'>" . number_format($row[3], 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($row[4], 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($row[5], 2, ".", ",") . "</td>
-							<td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "";
+							<td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td>
+							<td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
 					echo "
 							<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'>
 							<input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'>
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dcreditos[]' value= '" . round($row[5], 2) . "'>
 							<input type='hidden' name='dsaldo[]' value= '" . round($row[6], 2) . "'></td>
 						</tr>";
-					fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 3, ",", "") . ";" . number_format($row[4], 3, ",", "") . ";" . number_format($row[5], 3, ",", "") . ";" . number_format($row[6], 3, ",", "") . "\r\n");
+					fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
@@ -455,10 +455,10 @@ date_default_timezone_set("America/Bogota");
 				echo "
 					<tr class='$co'>
 						<td colspan='2'></td>
-						<td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td>
-						<td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td>
-						<td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td>
-						<td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td>
+						<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td>
+						<td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td>
+						<td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td>
+						<td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td>
 					</tr>";
 				$horafin = date('h:i:s');
 				echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";

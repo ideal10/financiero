@@ -542,11 +542,11 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 												<td $estilo_td>" . $ccs[$x] . "</td>
 												<td $estilo_td>" . $nterceros[$x] . "</td>
 												<td $estilo_td>" . $detalles[$x] . "</td>
-												<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-												<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+												<td $estilo_td>" . number_format((float) ($debitos[$x] ?? 0), 2) . "</td>
+												<td $estilo_td>" . number_format((float) ($creditos[$x] ?? 0), 2) . "</td>
 												<td $estilo_td onmouseover=\"resaltarFila('11_$vnominas', 'yellow')\" onmouseout=\"resaltarFila('11_$vnominas', '')\">" . $vnominas . "</td>
-												<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-												<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+												<td $estilo_td>" . number_format((float) ($valorvk ?? 0), 2) . "</td>
+												<td $estilo_td>" . number_format((float) ($diferencia ?? 0), 2) . "</td>
 											</tr>";
 								}break;
 								
@@ -559,8 +559,8 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 											<td $estilo_td>" . $ccs[$x] . "</td>
 											<td $estilo_td>" . $nterceros[$x] . "</td>
 											<td $estilo_td>" . $detalles[$x] . "</td>
-											<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-											<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+											<td $estilo_td>" . number_format((float) ($debitos[$x] ?? 0), 2) . "</td>
+											<td $estilo_td>" . number_format((float) ($creditos[$x] ?? 0), 2) . "</td>
 											<td $estilo_td> - </td>
 											<td $estilo_td> - </td>
 											<td $estilo_td> - </td>

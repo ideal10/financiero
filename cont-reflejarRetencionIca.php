@@ -442,7 +442,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$infomeses</td>
 							<td>$row[1]</td>
 							<td>  $row[5] - $tr</td>
-							<td style='text-align:right;'>$" . number_format($row[4], 2, ',', '.') . "  </td>
+							<td style='text-align:right;'>$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "  </td>
 							<td style='text-align:center;' onClick=\"reflejar('$row[0]')\" ><img src='imagenes/reflejar1.png' style='width:18px' title='Ver'></td>
 						</tr>";
 					$con += 1;

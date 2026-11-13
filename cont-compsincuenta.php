@@ -232,8 +232,8 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 									<td>$row[3]</td>
 									<td>" . buscatercero($row[3]) . "</td>
 									<td>$row[17]</td>
-									<td>" . number_format($row[7], 2) . "</td>
-									<td>" . number_format($row[8], 2) . "</td>
+									<td>" . number_format((float) ($row[7] ?? 0), 2) . "</td>
+									<td>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[12]');\"/></td>
 								</tr>";
 					$aux = $co;

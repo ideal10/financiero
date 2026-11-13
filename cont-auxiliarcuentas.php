@@ -465,10 +465,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
                                     <td class='saludo3'><input type='hidden' name='ncomps[]' value='$row[0]'>$row[0]</td>
                                     <td class='saludo3'><input type='hidden' name='ccs[]' value='$row[6]'>$row[6]</td>
                                     <td class='saludo3'><input type='hidden' name='terceros[]' value='$row[5]'><input type='hidden' name='nterceros[]' value='$nt'>$nt</td>
-                                    <td class='saludo3'><input type='hidden' name='detalles[]' value='$row[7]'>$row[7]</td><td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>" . number_format($saldant, 2) . "</td>
-                                    <td class='saludo3'><input type='hidden' name='debitos[]' value='$row[8]'>" . number_format($row[8], 2) . "</td>
-                                    <td class='saludo3'><input type='hidden' name='creditos[]' value='$row[9]'>" . number_format($row[9], 2) . "</td>
-                                    <td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='$ns'>" . number_format($ns, 2) . "</td>
+                                    <td class='saludo3'><input type='hidden' name='detalles[]' value='$row[7]'>$row[7]</td><td class='saludo3'><input type='hidden' name='saldanteriores[]' value='$saldant'>" . number_format((float) ($saldant ?? 0), 2) . "</td>
+                                    <td class='saludo3'><input type='hidden' name='debitos[]' value='$row[8]'>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
+                                    <td class='saludo3'><input type='hidden' name='creditos[]' value='$row[9]'>" . number_format((float) ($row[9] ?? 0), 2) . "</td>
+                                    <td class='saludo3'><input type='hidden' name='nuevosaldos[]' value='$ns'>" . number_format((float) ($ns ?? 0), 2) . "</td>
                                 </tr>";
 						$sumad += $row[8];
 						$sumac += $row[9];
@@ -484,8 +484,8 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 								<td colspan='5'></td>
 								<td>Totales:</td>
 								<td class='saludo1'><input type='hidden' name='totiniciales' value='$sumaSaldoInicial'>$" . number_format(0, 2) . "</td>
-								<td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format($sumad, 2) . "</td>
-								<td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format($sumac, 2) . "</td>
+								<td class='saludo1'><input type='hidden' name='sumadebitos' value='$sumad'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+								<td class='saludo1'><input type='hidden' name='sumacreditos' value='$sumac'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
 								<td class='saludo1'><input type='hidden' name='totnuevosaldos' value='$ns'>$" . number_format(0, 2) . "</td>
 							</tr>
 						</table>";

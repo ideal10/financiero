@@ -216,8 +216,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td>$row[3]</td>
 									<td>$row[4]</td>
 									<td>$row[7]</td>
-									<td  align='right'>$" . number_format($row[5], 2) . "</td>
-									<td  align='right'>$" . number_format($row[6], 2) . "</td>
+									<td  align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td  align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 									<td style='text-align:center;'><img src='imagenes/reflejar1.png' class='icoop' title='Ver' onClick=\"reflejar('$linkreflejar','$row[2]');\"/></td>
 								</tr>";
 						$sumad += $row[5];
@@ -240,8 +240,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 								<td align='center'>$row[2]</td>
 								<td>$row[3]</td>
 								<td>$row[4] - CUENTA NO EXISTE '$row[7]' </td>
-								<td align='right'>$" . number_format($row[5], 2) . "</td>
-								<td align='right'>$" . number_format($row[6], 2) . "</td>
+								<td align='right'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+								<td align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 							</tr>";
 					$sumad += $row[5];
 					$sumac += $row[6];
@@ -266,8 +266,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									<td  align='center'>$row[1]</td>
 									<td>$row[2]</td>
 									<td>EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: $estado</td>
-									<td align='right'>$" . number_format($row[6], 2) . "</td>
-									<td align='right'>$" . number_format($row[6], 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
+									<td align='right'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 								</tr>";
 						$aux = $co;
 						$co = $co2;
@@ -276,8 +276,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				}
 				echo "<tr>
 						<td class='titulos2' align='center' colspan='5' >TOTAL</td>
-						<td class='titulos2' align='right'>$" . number_format($sumad, 2) . "</td>
-						<td class='titulos2' align='right'>$" . number_format($sumac, 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumad ?? 0), 2) . "</td>
+						<td class='titulos2' align='right'>$" . number_format((float) ($sumac ?? 0), 2) . "</td>
 						</tr>";
 				/*
 						echo "

@@ -682,13 +682,13 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[2]</td>
 							<td>$row[3]</td>
 							<td>$row[4]</td>
-							<td>" . number_format($row[5], 0, ',', '.') . "</td>
+							<td>" . number_format((float) ($row[5] ?? 0), 0, ',', '.') . "</td>
 							<td>$nomtercero</td>
-							<td style='text-align:right;'>$" . number_format($row[7], 0, ',', '.') . "&nbsp;</td>
+							<td style='text-align:right;'>$" . number_format((float) ($row[7] ?? 0), 0, ',', '.') . "&nbsp;</td>
 							<td>$row[8]</td>
 							<td>$row[9]</td>
 							<td>$row[10]</td>
-							<td style='text-align:right;'>$" . number_format($row[11], 0, ',', '.') . "&nbsp;</td>
+							<td style='text-align:right;'>$" . number_format((float) ($row[11] ?? 0), 0, ',', '.') . "&nbsp;</td>
 							<td>$row[12]</td>
 						</tr>";
 				$con += 1;

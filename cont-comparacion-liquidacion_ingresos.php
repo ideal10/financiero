@@ -502,8 +502,8 @@
 											<td $estilo_td>{$nterceros[$x]}</td>
 											<td $estilo_td>$detalles[$x]</td>";
 									echo "
-											<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-											<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>";
+											<td $estilo_td>" . number_format((float) ($debitos[$x] ?? 0), 2) . "</td>
+											<td $estilo_td>" . number_format((float) ($creditos[$x] ?? 0), 2) . "</td>";
 									switch ($vtipocomps[$x]) {
 										case 28: {
 											$vnominas = '';
@@ -531,8 +531,8 @@
 											$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
 											echo "
 													<td $estilo_td onmouseover=\"resaltarFila('14_$vnominas', 'yellow')\" onmouseout=\"resaltarFila('14_$vnominas', '')\">" . $vnominas . "</td>
-													<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-													<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+													<td $estilo_td>" . number_format((float) ($valorvk ?? 0), 2) . "</td>
+													<td $estilo_td>" . number_format((float) ($diferencia ?? 0), 2) . "</td>
 												</tr>";
 											}break;
 										case 26: {
@@ -561,8 +561,8 @@
 											echo "
 
 													<td $estilo_td onmouseover=\"resaltarFila('25_$vnominas', 'yellow')\" onmouseout=\"resaltarFila('25_$vnominas', '')\">" . $vnominas . "</td>
-													<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-													<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+													<td $estilo_td>" . number_format((float) ($valorvk ?? 0), 2) . "</td>
+													<td $estilo_td>" . number_format((float) ($diferencia ?? 0), 2) . "</td>
 												</tr>";
 										}break;
 										default: {

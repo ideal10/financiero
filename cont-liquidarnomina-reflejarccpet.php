@@ -195,7 +195,7 @@ ini_set('max_execution_time', 7200);
                         readonly /></td>
                 <td class="tamano01">Valor RP:</td>
                 <td><input type="text" name="valorp" id="valorp"
-                        value="<?php echo @number_format($_POST['valorp'], 2) ?>" style="width: 100%;" readonly /></td>
+                        value="<?php echo @number_format((float) ($_POST['valorp'] ?? 0), 2) ?>" style="width: 100%;" readonly /></td>
                 <input type="hidden" name="hvalorp" id="hvalorp" value="<?php echo @$_POST['hvalorp'] ?>" />
             </tr>
             <tr>
@@ -387,7 +387,7 @@ ini_set('max_execution_time', 7200);
 							<td>$empleado</td>
 							<td>$row[18]</td>
 							<td>$nomceunta Mes $meslnomina </td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[1], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[1] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -421,7 +421,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>$nomceunta Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[1], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[1] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -457,7 +457,7 @@ ini_set('max_execution_time', 7200);
 							<td>$empleado</td>
 							<td>$row[18]</td>
 							<td>Aporte Salud Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[4], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[4] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -493,7 +493,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aporte Salud Empleado Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[4], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[4] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -529,7 +529,7 @@ ini_set('max_execution_time', 7200);
 							<td>$empleado</td>
 							<td>$row[18]</td>
 							<td>Aporte Pensi&oacute;n Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[6], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[6] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -565,7 +565,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aporte Pension Empleado Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[6], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[6] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -601,7 +601,7 @@ ini_set('max_execution_time', 7200);
 							<td>$empleado</td>
 							<td>$row[18]</td>
 							<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[8], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[8] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -637,7 +637,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aporte Fondo Solidaridad Empleado Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[8], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[8] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -682,7 +682,7 @@ ini_set('max_execution_time', 7200);
 								<td>$empleado</td>
 								<td>$row[18]</td>
 								<td>Descuento $nomceunta Mes $meslnomina </td>
-								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($rowd1[0] ?? 0), 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 							</tr>";
                         $listacuentas[] = $ctacont;
@@ -724,7 +724,7 @@ ini_set('max_execution_time', 7200);
 								<td>$row[18]</td>
 								<td>Decuento $nomdescu Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($rowd1[0] ?? 0), 0) . "</td>
 							</tr>";
                         $listacuentas[] = $ctaconcepto;
                         $listanombrecuentas[] = $nresul;
@@ -763,7 +763,7 @@ ini_set('max_execution_time', 7200);
 							<td>$epsnom</td>
 							<td>$row[18]</td>
 							<td>Aporte Salud Empleador Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[5], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[5] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -797,7 +797,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aporte Salud Empleador Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[5], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[5] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -835,7 +835,7 @@ ini_set('max_execution_time', 7200);
 							<td>$epsnom</td>
 							<td>$row[18]</td>
 							<td>Aporte Pensi&oacute;n Empleador Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[7], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[7] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -869,7 +869,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aporte Pensi&oacute;n Empleador Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[7], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[7] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -907,7 +907,7 @@ ini_set('max_execution_time', 7200);
 							<td>$epsnom</td>
 							<td>$row[18]</td>
 							<td>Aportes ARL Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[10], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[10] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -941,7 +941,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aportes ARL Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[10], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[10] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -981,7 +981,7 @@ ini_set('max_execution_time', 7200);
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
 							<td>Aportes Caja Compensaci&oacute;n Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[11], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[11] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -1015,7 +1015,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aportes Caja Compensaci&oacute;n Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[11], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[11] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -1054,7 +1054,7 @@ ini_set('max_execution_time', 7200);
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
 							<td>Aportes SENA Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[12], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[12] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -1088,7 +1088,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aportes SENA Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[12], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[12] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -1127,7 +1127,7 @@ ini_set('max_execution_time', 7200);
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
 							<td>Aportes ICBF Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[13], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[13] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -1161,7 +1161,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aportes ICBF Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[13], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[13] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -1200,7 +1200,7 @@ ini_set('max_execution_time', 7200);
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
 							<td>Aportes Inst t�cnicos Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[14], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[14] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -1234,7 +1234,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aportes Inst t�cnicos Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[14], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[14] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -1273,7 +1273,7 @@ ini_set('max_execution_time', 7200);
 							<td>$nomparafiscal</td>
 							<td>$row[18]</td>
 							<td>Aportes ESAP Mes $meslnomina</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[15], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[15] ?? 0), 0) . "</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctacont;
@@ -1307,7 +1307,7 @@ ini_set('max_execution_time', 7200);
 							<td>$row[18]</td>
 							<td>Aportes ESAP Mes $meslnomina</td>
 							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($row[15], 0) . "</td>
+							<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($row[15] ?? 0), 0) . "</td>
 						</tr>";
                     $listacuentas[] = $ctaconcepto;
                     $listanombrecuentas[] = $nresul;
@@ -1356,7 +1356,7 @@ ini_set('max_execution_time', 7200);
 								<td>$empleado</td>
 								<td>$row[18]</td>
 								<td>Retenci�n $rowcodi[1] Mes $meslnomina</td>
-								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($rowd1[0] ?? 0), 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 							</tr>";
                         $listacuentas[] = $ctacont;
@@ -1389,7 +1389,7 @@ ini_set('max_execution_time', 7200);
 								<td>$row[18]</td>
 								<td>Retenci�n $rowcodi[1] Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
-								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format((float) ($rowd1[0] ?? 0), 0) . "</td>
 							</tr>";
                         $listacuentas[] = $ctaconcepto;
                         $listanombrecuentas[] = $nresul;
