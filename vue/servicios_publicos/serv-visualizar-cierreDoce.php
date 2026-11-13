@@ -20,7 +20,7 @@
         $consecutivo = $_GET['cod'];
         
         $sqlCab = "SELECT consecutivo_cierre, fecha, fecha_cierre, num_billetes, num_monedas, num_consignaciones, num_cheques, total_conteo, total_recaudo, total_caja, total_banco FROM srvcierre_diario_cab WHERE consecutivo_cierre = $consecutivo";
-        $rowCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCab));
+        $rowCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlCab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $out['consecutivo'] = $rowCab['consecutivo_cierre'];
         $out['fecha'] = $rowCab['fecha'];
@@ -38,7 +38,7 @@
 
         $sqlDet = "SELECT codigo_recaudo, detalle, valor, tipo, forma_pago FROM srvcierre_diario_det WHERE consecutivo_cierre = $consecutivo";
         $resDet = mysqli_query($linkbd, $sqlDet);
-        while ($rowDet = mysqli_fetch_row($resDet)) {
+        while ($rowDet = $resDet instanceof \mysqli_result ? mysqli_fetch_row($resDet) : null) {
             array_push($detalles, $rowDet);
         }
 

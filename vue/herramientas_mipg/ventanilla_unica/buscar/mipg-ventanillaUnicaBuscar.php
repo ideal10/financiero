@@ -39,11 +39,11 @@
 			$fechaI = date('Y-m-d', strtotime(str_replace('/', '-', $_POST['FechaI'])));
 			$fechaF = date('Y-m-d', strtotime(str_replace('/', '-', $_POST['FechaF'])));
 			$sql = "SELECT numeror, fechar, fechalimite, idtercero, descripcionr, estado, estado2 FROM planacradicacion WHERE tipot = 'RA' AND fechar BETWEEN '$fechaI' AND '$fechaF' ORDER BY numeror DESC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i = 0; $i < $total; $i++) {
 				$sql2 = "SELECT fechares, estado, dependencia FROM planacresponsables WHERE estadores = '1' AND codradicacion = '".$request[$i]['numeror']."'";
-				$infoResp = mysqli_fetch_all(mysqli_query($this->linkbd,$sql2),MYSQLI_ASSOC);
+				$infoResp = ($legacyQueryResult = mysqli_query($this->linkbd,$sql2)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 				if($request[$i]['fechalimite'] != '0000-00-00'){
 					$request[$i]['fLimite'] = date('d/m/Y', strtotime($request[$i]['fechalimite']));
 					$timestamp_fechalimite = strtotime($request[$i]['fechalimite']);
@@ -74,11 +74,11 @@
 				}
 				if($request[$i]['idtercero'] != ''){
 					$sqlt = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) AS nombre FROM terceros WHERE cedulanit = '".$request[$i]['idtercero']."'";
-					$infoTerc = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlt),MYSQLI_ASSOC);
+					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 					$request[$i]['nomtercero'] = $infoTerc[0]['nombre'];
 				} else {
 					$sqlt = "SELECT nombre FROM planradicacionsindoc WHERE numeror = '".$request[$i]['numeror']."'";
-					$infoTerc = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlt),MYSQLI_ASSOC);
+					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 					$request[$i]['nomtercero'] = $infoTerc[0]['nombre'];
 				}
 				$request[$i]['dependencia'] = $infoResp[0]['dependencia'];
@@ -99,7 +99,7 @@
 		}
 		public function selectDependencias(){
 			$sql = "SELECT codarea AS codigo, nombrearea AS nombre FROM planacareas WHERE estado = 'S' ORDER BY nombrearea ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function anulaRadicado(){

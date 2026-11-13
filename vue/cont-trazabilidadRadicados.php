@@ -31,12 +31,12 @@
 
         $sqlDestinoCompra = "SELECT id, fecha FROM ccpetdc WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S' ORDER BY id ASC";
         $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
-        while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
+        while ($rowDestinoCompra = $resDestinoCompra instanceof \mysqli_result ? mysqli_fetch_row($resDestinoCompra) : null) {
             
             $datos = [];
 
             $sqlDestinoCompraDet = "SELECT SUM(valor), idrp FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[0] AND destino_compra = '01'";
-            $rowDestinoCompraDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlDestinoCompraDet));
+            $rowDestinoCompraDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlDestinoCompraDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             if ($rowDestinoCompraDet[0] != '') {
                 
@@ -59,7 +59,7 @@
 
             $sqlOrdenPago = "SELECT id_orden, fecha, valorpagar FROM tesoordenpago WHERE id_rp = $rp AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY fecha ASC ";
             $resOrdenPago = mysqli_query($linkbd, $sqlOrdenPago);
-            while ($rowOrdenPago = mysqli_fetch_row($resOrdenPago)) {
+            while ($rowOrdenPago = $resOrdenPago instanceof \mysqli_result ? mysqli_fetch_row($resOrdenPago) : null) {
 
                 $datos = [];
 
@@ -84,7 +84,7 @@
 
             $sqlEntrada = "SELECT consec, fecha, valortotal  FROM almginventario WHERE codmov = $rp AND vigenciadoc = '$vigencia' AND tipomov = 1 AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06') ORDER BY consec ASC";
             $resEntrada = mysqli_query($linkbd, $sqlEntrada);
-            while ($rowEntrada = mysqli_fetch_row($resEntrada)) {
+            while ($rowEntrada = $resEntrada instanceof \mysqli_result ? mysqli_fetch_row($resEntrada) : null) {
                 
                 $datos2 = [];
 
@@ -128,12 +128,12 @@
 
         $sqlEntradaAlmacen = "SELECT consec, tiporeg, fecha FROM almginventario WHERE tipomov = 1 AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consec ASC ";
         $resEntradaAlmacen = mysqli_query($linkbd, $sqlEntradaAlmacen);
-        while ($rowEntradaAlmacen = mysqli_fetch_row($resEntradaAlmacen)) {
+        while ($rowEntradaAlmacen = $resEntradaAlmacen instanceof \mysqli_result ? mysqli_fetch_row($resEntradaAlmacen) : null) {
             
             $datos = [];
 
             $sqlEntradaAlmacenDet = "SELECT DISTINCT solicitud, SUM(valortotal) FROM almginventario_det WHERE codigo = $rowEntradaAlmacen[0] AND tipomov = 1 AND tiporeg = '$rowEntradaAlmacen[1]'";
-            $rowEntradaAlmacenDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaAlmacenDet));
+            $rowEntradaAlmacenDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaAlmacenDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             array_push($datos, $rowEntradaAlmacen[0]);
             $codigoEntrada[] = $rowEntradaAlmacen[0];
@@ -151,16 +151,16 @@
             
             $sqlDestinoCompra = "SELECT id FROM ccpetdc WHERE consvigencia = $rp AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal'";
             $resDestinoCompra = mysqli_query($linkbd, $sqlDestinoCompra);
-            while ($rowDestinoCompra = mysqli_fetch_row($resDestinoCompra)) {
+            while ($rowDestinoCompra = $resDestinoCompra instanceof \mysqli_result ? mysqli_fetch_row($resDestinoCompra) : null) {
                 
                 $sqlDestinoCompraDet = "SELECT cuenta, destino_compra FROM ccpetdc_detalle WHERE consvigencia = $rowDestinoCompra[0]";
                 $resDestinoCompraDet = mysqli_query($linkbd, $sqlDestinoCompraDet);
-                while ($rowDestinoCompraDet = mysqli_fetch_row($resDestinoCompraDet)) {
+                while ($rowDestinoCompraDet = $resDestinoCompraDet instanceof \mysqli_result ? mysqli_fetch_row($resDestinoCompraDet) : null) {
                     
                     $datos = [];
 
                     $sqlTipoCompra = "SELECT nombre FROM almdestinocompra WHERE codigo = '$rowDestinoCompraDet[1]'";
-                    $rowTipoCompra = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipoCompra));
+                    $rowTipoCompra = ($legacyQueryResult = mysqli_query($linkbd, $sqlTipoCompra)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                     array_push($datos, $codigoEntrada[$key]);
                     array_push($datos, $rowDestinoCompra[0]);

@@ -30,7 +30,7 @@
 
         $sqlRecaudoFactura = "SELECT consecutivo, concepto, valor_pago, tipo_pago FROM srvrecibo_caja WHERE fecha = '$fecha' AND estado = 'S'";
         $resRecaudoFactura = mysqli_query($linkbd, $sqlRecaudoFactura);
-        while ($rowRecaudoFactura = mysqli_fetch_row($resRecaudoFactura)) {
+        while ($rowRecaudoFactura = $resRecaudoFactura instanceof \mysqli_result ? mysqli_fetch_row($resRecaudoFactura) : null) {
             
             $datos = [];
             $tipo = "Pago de factura";
@@ -47,7 +47,7 @@
 
         $sqlAnticipos = "SELECT id, valor_total, recaudo_en FROM srvrecaudo_anticipo WHERE fecha = '$fecha' AND estado != 'N'";
         $resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
-        while ($rowAnticipos = mysqli_fetch_row($resAnticipos)) {
+        while ($rowAnticipos = $resAnticipos instanceof \mysqli_result ? mysqli_fetch_row($resAnticipos) : null) {
             
             $detalle = "PAGO ANTICIPO";
             $tipo = "Recaudo anticipo";
@@ -64,7 +64,7 @@
 
         $sqlAcuerdosPago = "SELECT id, valor_abono, medio_pago FROM srvacuerdos_pago WHERE fecha = '$fecha' AND estado != 'N' AND valor_abono > 0";
         $resAcuerdosPago = mysqli_query($linkbd, $sqlAcuerdosPago);
-        while ($rowAcuerdosPago = mysqli_fetch_row($resAcuerdosPago)) {
+        while ($rowAcuerdosPago = $resAcuerdosPago instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdosPago) : null) {
 
             $detalle = "ABONO ACUERDO DE PAGO";
             $tipo = "Acuerdo de pago";
