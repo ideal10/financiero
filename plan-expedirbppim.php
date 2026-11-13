@@ -609,11 +609,6 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			document.form2.submit();
 		}
 
-		function direcciona() {
-			var nombre = document.form2.nomarchadj.value;
-			window.location.href = 'informacion/proyectos/temp/' + nombre;
-		}
-
 		function cambiaValor() {
 			document.form2.calculaValor.value = "1";
 			document.form2.submit();
@@ -640,18 +635,6 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		}
 	}
 	titlepag();
-	function eliminarDir()
-	{
-		$carpeta = "informacion/proyectos/temp";
-		foreach (glob($carpeta . "/*") as $archivos_carpeta) {
-			if (is_dir($archivos_carpeta)) {
-				eliminarDir($archivos_carpeta);
-			} else {
-				unlink($archivos_carpeta);
-			}
-		}
-		rmdir($carpeta);
-	}
 	?>
 </head>
 
@@ -851,7 +834,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								</select>
 
 								<span style="text-decoration: underline; cursor:pointer"><b><a <?php if (!empty($_POST['codsol'])) {
-																									echo "href='informacion/proyectos/temp/solicitudbanco$_POST[codsol].pdf' target='_blank' ";
+																									echo "href='" . htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/solicitudbanco" . basename($_POST['codsol']) . ".pdf")) . "' target='_blank' ";
 																								}  ?>>VER</a></b></span>
 							</td>
 							<td rowspan="2" width="10%" style="border: 1px dashed gray">
@@ -1089,7 +1072,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
 					for ($x = 0; $_POST['nomarchivos'] != null && $x < count((array) $_POST['nomarchivos']); $x++) {
-						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
+						$rutaarchivo = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['patharchivos'][$x])));
 						echo "
 									<input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
 									<input type='hidden' name='rutarchivos[]' value='" . $_POST['rutarchivos'][$x] . "'/>

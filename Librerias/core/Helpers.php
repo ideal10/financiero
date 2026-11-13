@@ -16,6 +16,7 @@
     if (session_status() === PHP_SESSION_NONE) {
         session_start();
     }
+    \App\Tenancy::guardSession();
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
 
@@ -79,18 +80,16 @@
         print_r($array);
         print"</pre>";
     }
-    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"){
-        $url_temp = $data['tmp_name'];
-        $directorio = BASE_URL.$ruta;
-        $ruta = $directorio.$nombre;
-        if(!file_exists($directorio)){
-            mkdir($directorio);
-        }
-        move_uploaded_file($url_temp, $ruta);
+    /**
+     * Stores the upload $data as $nombre under $ruta in the tenant's
+     * uploads (see App\Storage), replacing a file of the same name. False
+     * when it was refused or failed (logged).
+     */
+    function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"): bool{ // @storage-path
+        return \App\Storage::attempt(fn () => \App\Storage::uploads()->storeUpload($data, $ruta, $nombre, overwrite: true));
     }
-    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"){
-        $ruta = BASE_URL.$ruta.$nombre;
-        if(file_exists($ruta)){ unlink($ruta); }
+    function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"): bool{ // @storage-path
+        return \App\Storage::attempt(fn () => \App\Storage::uploads()->delete($ruta.$nombre));
     }
     function getRealIP(){
         if (isset($_SERVER["HTTP_CLIENT_IP"])){
@@ -1051,7 +1050,7 @@
 
         $htmlBtn = '
             <div onclick="showDropdown(this)" class="me-3 cursor-pointer">
-                <img class="img-contain border-rounded" src="'.media()."/img/".$_SESSION['info']['foto'].'" height="40">
+                <img class="img-contain border-rounded" src="'.htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$_SESSION['info']['foto']) ?? media()."/img/".$_SESSION['info']['foto']).'" height="40">
             </div>
             <div class="d-none dropdown-content border border-radius bg-white">
                 <ul>
@@ -1456,12 +1455,7 @@
     ], 'facturacion'); ; */
 
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
-		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
-        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
-
-		if (!is_dir(dirname($logFile))) {
-			mkdir(dirname($logFile), 0777, true);
-		}
+        $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log'; // @storage-path
 
 		$timestamp = date('Y-m-d H:i:s');
 		$linea = "[$timestamp] $mensaje";
@@ -1474,7 +1468,7 @@
 			}
 		}
 
-		file_put_contents($logFile, $linea . PHP_EOL, FILE_APPEND | LOCK_EX);
+		\App\Storage::attempt(fn () => \App\Storage::private()->append($logFile, $linea . PHP_EOL));
 
 		return $logFile;
 	}
@@ -1496,21 +1490,16 @@
 		$accion=strtoupper(str_pad($accion,50," "));
 		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
 		$pre="log";
-		$directory = BASE_URL."/logs";
 		$date=date("ymd");
 		$fileName=str_replace (' ','',"$pre$usuario$date");
-		if(!file_exists($directory)) mkdir($directory, 0700);
-
-		$f = fopen("$directory/$fileName.TXT","a");
-		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
-		fclose($f);
+		\App\Storage::attempt(fn () => \App\Storage::private()->append("logs/$fileName.TXT", $cadena."\r\n"));
 	}
     function updateExcel(){
         try{
 
             $base = baseDatos()['base'];
             $con = getConexion();
-            $archivo = BASE_URL."/informacion/listacamposnuevos.xlsx";
+            $archivo = \App\Storage::repoPath("informacion/listacamposnuevos.xlsx");
             $inputFileType = IOFactory::identify($archivo);
             $objReader = IOFactory::createReader($inputFileType);
             $objPHPExcel = $objReader->load($archivo);
@@ -2007,12 +1996,7 @@
     }
 
     function getRutaLogo(){
-        $codigoDominio = $_SESSION['codigo_dominio'];
-        $ruta = URL."/imagenes/escudo.jpg";
-        if ($codigoDominio) {
-            $ruta = media()."/img/logos/escudo".$codigoDominio.".jpg";
-        }
-        return $ruta;
+        return \App\Storage\Branding::logoUrl();
     }
 
     function getVigenciaActual(){

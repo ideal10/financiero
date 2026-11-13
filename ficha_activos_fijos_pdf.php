@@ -15,7 +15,7 @@
 				$rs = $row[1];
 			}
 			
-			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
+			$this->Image(App\Storage\Branding::logoPath(), 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 199, 31, 2,'' );
@@ -203,7 +203,7 @@ EOD;
 	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	if($row[0] != ''){
 		$nomfoto = $row[0];
-		$imagePath = 'informacion/proyectos/temp/' . $nomfoto;
+		$imagePath = App\Storage::uploads()->firstLocalPath(['informacion/proyectos/temp/' . basename($nomfoto)]) ?? 'imagenes/nofoto.jpg';
 	}else{
 		$nomfoto = 'nofoto.jpg';
 		$imagePath = 'imagenes/' . $nomfoto;

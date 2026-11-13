@@ -739,8 +739,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 		</div>
 
 
-		<!--	<div class='inicio'>Formato CHIP da Click <a href="<?php //echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; 
-																	?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>-->
 
 
 	</form>

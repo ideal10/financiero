@@ -94,7 +94,7 @@ date_default_timezone_set("America/Bogota");
 		$itern = 'saludo1a';
 		$iter2n = 'saludo2';
 		for ($x = 0; $x < count((array) $_POST['nomarchivosest']); $x++) {
-			$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivosest'][$x];
+			$rutaarchivo = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['patharchivosest'][$x])));
 			echo "
 					<input type='hidden' name='nomarchivosest[]' value='" . $_POST['nomarchivosest'][$x] . "'/>
 					<input type='hidden' name='rutarchivosest[]' value='" . $_POST['rutarchivosest'][$x] . "'/>
@@ -137,7 +137,7 @@ date_default_timezone_set("America/Bogota");
 		$itern = 'saludo1a';
 		$iter2n = 'saludo2';
 		for ($x = 0; $x < count((array) $_POST['nomarchivossec']); $x++) {
-			$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivossec'][$x];
+			$rutaarchivo = htmlspecialchars(App\Storage::uploads()->url("informacion/proyectos/temp/" . basename($_POST['patharchivossec'][$x])));
 			echo "
                                     <input type='hidden' name='nomarchivossec[]' value='" . $_POST['nomarchivossec'][$x] . "'/>
                                     <input type='hidden' name='rutarchivossec[]' value='" . $_POST['rutarchivossec'][$x] . "'/>

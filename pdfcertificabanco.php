@@ -24,7 +24,7 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sql);
 			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=strtoupper($row[1]);}
-			$this->Image('imagenes/escudo.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image(App\Storage\Branding::logoPath(), 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 31, 2.5,''); //Borde del encabezado
@@ -255,9 +255,8 @@ EOD;
 	$pdf->ln(15);
 	$v=$pdf->gety();
 	$pdf->setFont('times','B',10);
-    //$this->Image('imagenes/firma_ricardo_jara.png', 25, 10, 25, 23.9, 'PNG', '', 'T', true, 300, '', false, false, 0, false, false, false);
     // Parámetros: (file, x, y, width, height, type)
-    $pdf->Image('imagenes/firma_ricardo_jara.png', 80, $v-20, 60, 30, 'PNG');
+    $pdf->Image(App\Storage\Branding::path('imagenes/firma_ricardo_jara.png'), 80, $v-20, 60, 30, 'PNG');
 	$pdf->Line(50,$v,160,$v);
 	$pdf->Cell(190,6,''."Ricardo Jara Velasquez",0,1,'C',false,0,0,false,'T','C');
     //$pdf->Cell(190,6,''."YEIN LEANDRO MEDINA MUNOZ",0,1,'C',false,0,0,false,'T','C');

@@ -23,7 +23,7 @@
             preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
             $fechaSolicitud="$fecha[3]/$fecha[2]/$fecha[1]";
 			//Parte Izquierda
-			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image(App\Storage\Branding::logoPath(), 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 29, 1,'' );
@@ -49,7 +49,7 @@
 			$this->SetFont('helvetica','B',10);
 		
 			//************************************
-            $this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+            $this->Image(App\Storage\Branding::logoPath(), 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
             //************************************
 			$this->SetFont('helvetica','B',10);
 			$this->SetY(10);

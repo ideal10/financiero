@@ -2988,6 +2988,8 @@
 	//FIN CARGA MENU DESPLEGABLE
 	//INICIO CARGA CUADRO DE TITULOS
 	function cuadro_titulos(){
+		// Every legacy page prints this inside <body> (titlepag() runs before <!DOCTYPE> on some), so it hosts storageUrl() for the page's scripts.
+		echo App\Storage::urlScript();
 		$url = request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
 		$hora=time();
 		$linkbd = conectar_v7();
@@ -3067,7 +3069,7 @@
 		
         $htmlBtn = '
             <div onclick="showDropdown(this)" class="me-3 cursor-pointer">
-                <img class="img-contain border-rounded" src="'.$url."/assets/img/".$_SESSION['info']['foto'].'" height="40">
+                <img class="img-contain border-rounded" src="'.htmlspecialchars(App\Storage::uploads()->urlIfExists("assets/img/".$_SESSION['info']['foto']) ?? $url."/assets/img/".$_SESSION['info']['foto']).'" height="40">
             </div>
             <div class="d-none dropdown-content border border-radius bg-white">
                 <ul>
@@ -4490,14 +4492,9 @@
 		$accion=strtoupper(str_pad($accion,50," "));
 		$cadena="$hora<->$modulo<->$tipo<->$usuario<->$accion<->$origen";
 		$pre="log";
-		$directory = "logs";
 		$date=date("ymd");
 		$fileName=str_replace (' ','',"$pre$usuario$date");
-		if(!file_exists($directory)) mkdir($directory, 0700);
-
-		$f = fopen("$directory/$fileName.TXT","a");
-		fputs($f,$cadena."\r\n") or die("no se pudo crear o insertar el fichero");
-		fclose($f);
+		App\Storage::attempt(fn () => App\Storage::private()->append("logs/$fileName.TXT", $cadena."\r\n"));
 	}
 	function getUserIpAddr(){
 		if(!empty($_SERVER['HTTP_CLIENT_IP']))//IP de un servicio compartido
@@ -4650,45 +4647,42 @@
 		return $firmas;
 	}
 	class zipplan{
-		public static function zipcrear($ruta,$nombre,$archivos,$tipo){
-			$rutadestino="informacion/documentosradicados/$tipo/$nombre";
-			$rutadestinozip="informacion/documentosradicados/$tipo/$nombre.zip";
-			mkdir($rutadestino, 0777);
-			$yconta=count($archivos);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nomarch=$ruta.$archivos[$y];
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				copy($nomarch, $nuevoarch);
-			}
-			$zip = new ZipArchive();
-			$zip->open($rutadestinozip, ZipArchive::CREATE);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				$zip->addFile($nuevoarch);
-			}
-			$zip->close();
+		/**
+		 * @param  string  $temporal  the staging folder under the radicados
+		 *                            temp folder, such as "RA/<radicado>"
+		 */
+		public static function zipcrear($temporal,$nombre,$archivos,$tipo){
+			self::empaquetar($temporal, basename($tipo)."/".basename($nombre), $archivos);
 		}
-		public static function zipcrear2($ruta,$nombre,$archivos,$tipo){
-			$rutadestino="informacion/documentosradicados/responsables/$tipo/$nombre";
-			$rutadestinozip="informacion/documentosradicados/responsables/$tipo/$nombre.zip";
-			mkdir($rutadestino, 0777);
-			$yconta=count($archivos);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nomarch=$ruta.$archivos[$y];
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				copy($nomarch, $nuevoarch);
-			}
+		public static function zipcrear2($temporal,$nombre,$archivos,$tipo){
+			self::empaquetar($temporal, "responsables/".basename($tipo)."/".basename($nombre), $archivos);
+		}
+		/**
+		 * Copies each of $archivos from the radicados staging folder
+		 * $temporal into the radicados folder $destino and stores a ZIP of
+		 * them next to it at "$destino.zip", with the same entry names (the
+		 * logical paths) the legacy addFile() used.
+		 *
+		 * @param  list<string>  $archivos
+		 */
+		private static function empaquetar(string $temporal, string $destino, array $archivos): void{
+			$disco = \App\Storage::uploads();
+			$ruta = "informacion/documentosradicados/temp/".trim($temporal, '/').'/'; // @storage-path
+			$rutadestino = "informacion/documentosradicados/".$destino; // @storage-path
+			$ziplocal = tempnam(sys_get_temp_dir(), 'zipplan');
 			$zip = new ZipArchive();
-			$zip->open($rutadestinozip, ZipArchive::CREATE);
-			for($y=0;$y<$yconta;$y++)
-			{
-				$nuevoarch=$rutadestino.'/'.$archivos[$y];
-				$zip->addFile($nuevoarch);
+			$zip->open($ziplocal, ZipArchive::CREATE | ZipArchive::OVERWRITE);
+			foreach ($archivos as $archivo) {
+				$nuevoarch = $rutadestino.'/'.basename($archivo);
+				if (\App\Storage::attempt(fn () => $disco->copy($ruta.basename($archivo), $nuevoarch))) {
+					$zip->addFromString($nuevoarch, $disco->get($nuevoarch));
+				}
 			}
 			$zip->close();
+			if (is_file($ziplocal) && filesize($ziplocal) > 0) {
+				\App\Storage::attempt(fn () => $disco->putLocalFile($ziplocal, $rutadestino.'.zip'));
+			}
+			@unlink($ziplocal);
 		}
 		public static function zipdesc($nombre,$tipo){
 			$nomarchivo="C:/xampp/htdocs/financiero";
@@ -6112,10 +6106,7 @@
 		$codigo_sql2 = str_replace( "'", "\'",$codigo_sql);
 		$sql = "INSERT INTO trazas (id, modulo, nombre_tabla, tipo_modificacion, codigo, tipo_comp, num_comp, vigencia,	descripcion, usuario, fecha_hora, ip_usuario, codigo_sql) VALUES ('$numid', '$modulo', '$nomtabla', '$tmodificacion', '$codigo', '$tipo_comp', '$num_comp', '$vigencia', '$descripcion', '".$_SESSION["usuario"]."', '$fechaanulada', '$ipequipo','$codigo_sql2')";
 		mysqli_query($linkbd, $sql);
-		$namearch = "logs/logs.txt";
-		$infoarchivo = fopen($namearch, "a+");
-		fputs($infoarchivo, $numid."\t".$modulo."\t".$nomtabla."\t".$tmodificacion."\t".$codigo."\t".$tipo_comp."\t".$num_comp."\t".$vigencia."\t".$descripcion."\t".$_SESSION["usuario"]."\t".$fechaanulada."\t".$ipequipo."\t".$codigo_sql."\r\n");
-		fclose($infoarchivo);
+		App\Storage::attempt(fn () => App\Storage::private()->append("logs/logs.txt", $numid."\t".$modulo."\t".$nomtabla."\t".$tmodificacion."\t".$codigo."\t".$tipo_comp."\t".$num_comp."\t".$vigencia."\t".$descripcion."\t".$_SESSION["usuario"]."\t".$fechaanulada."\t".$ipequipo."\t".$codigo_sql."\r\n"));
 	}
 
 	function saldoCdp($consvigencia, $vigencia){
