@@ -228,30 +228,30 @@ date_default_timezone_set("America/Bogota");
 			//consulto estrato
 			$sqlCliente = "SELECT id_estrato FROM srvclientes WHERE id = '$_POST[cliente]'";
 			$resCliente = mysqli_query($linkbd, $sqlCliente);
-			$rowCliente = mysqli_fetch_row($resCliente);
+			$rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
 			$vigencia = '2022';
 
 			$sql = "SELECT MAX(version) FROM srvcargo_fijo";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$versionTarifas = $row[0];
 
 			//consulta servicios asignados
 			$sqlServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$_POST[cliente]'";
 			$resServicios = mysqli_query($linkbd, $sqlServicios);
-			while ($rowServicios = mysqli_fetch_row($resServicios)) {
+			while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 				//consulto cargo fijo
 				$sqlCargoFijo = "SELECT costo_unidad FROM srvcargo_fijo WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND version = '$versionTarifas'";
 				$resCargoFijo = mysqli_query($linkbd, $sqlCargoFijo);
-				$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
+				$rowCargoFijo = $resCargoFijo instanceof \mysqli_result ? mysqli_fetch_row($resCargoFijo) : null;
 
 				$cargoFijo = $rowCargoFijo[0];
 
 				//consulta consumo basico
 				$sqlConsumoBasico = "SELECT costo_unidad FROM srvcostos_estandar WHERE id_servicio = '$rowServicios[0]' AND id_estrato = '$rowCliente[0]' AND estado = 'S' AND version = '$versionTarifas'";
 				$resConsumoBasico = mysqli_query($linkbd, $sqlConsumoBasico);
-				$rowConsumoBasico = mysqli_fetch_row($resConsumoBasico);
+				$rowConsumoBasico = $resConsumoBasico instanceof \mysqli_result ? mysqli_fetch_row($resConsumoBasico) : null;
 
 				$consumoBasico = $rowConsumoBasico[0];
 
@@ -260,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 				//consulta contribuciones
 				$sqlContribuciones = "SELECT porcentaje, valor FROM srvcontribuciones WHERE id_estrato = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]'";
 				$resContribuciones = mysqli_query($linkbd, $sqlContribuciones);
-				$rowContribuciones = mysqli_fetch_row($resContribuciones);
+				$rowContribuciones = $resContribuciones instanceof \mysqli_result ? mysqli_fetch_row($resContribuciones) : null;
 
 				if (isset($rowContribuciones[0])) {
 					$porcentaje = $rowContribuciones[0] / 100;
@@ -275,7 +275,7 @@ date_default_timezone_set("America/Bogota");
 				//subsidios
 				$sqlSubsidio = "SELECT porcentaje, valor FROM srvsubsidios WHERE id_estrato = '$rowCliente[0]' AND id_servicio = '$rowServicios[0]' AND vigencia = '$año'";
 				$resSubsidio = mysqli_query($linkbd, $sqlSubsidio);
-				$rowSubsidio = mysqli_fetch_row($resSubsidio);
+				$rowSubsidio = $resSubsidio instanceof \mysqli_result ? mysqli_fetch_row($resSubsidio) : null;
 
 				if (isset($rowSubsidio[0])) {
 					$porcentaje = $rowSubsidio[0] / 100;
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 				//nombre servicios
 				$sqlNombreServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowServicios[0]'";
 				$resNombreServicios = mysqli_query($linkbd, $sqlNombreServicios);
-				$rowNombreServicios = mysqli_fetch_row($resNombreServicios);
+				$rowNombreServicios = $resNombreServicios instanceof \mysqli_result ? mysqli_fetch_row($resNombreServicios) : null;
 
 				$total = $cargoFijo + $consumoBasico + $contribuciones - $subsidios;
 
@@ -474,14 +474,14 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
 			$resCuentaCaja = mysqli_query($linkbd, $sqlCuentaCaja);
-			$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+			$rowCuentaCaja = $resCuentaCaja instanceof \mysqli_result ? mysqli_fetch_row($resCuentaCaja) : null;
 
 			//contabilización de anticipo
 			$codigoComprobante = '40';
 			//cuenta de la parametrización de concepto contable
 			$sqlConceptoContable = "SELECT cuenta, cc FROM conceptoscontables_det WHERE tipo = 'SA' AND modulo = '10'";
 			$resConceptoContable = mysqli_query($linkbd, $sqlConceptoContable);
-			$rowConceptoContable = mysqli_fetch_assoc($resConceptoContable);
+			$rowConceptoContable = $resConceptoContable instanceof \mysqli_result ? mysqli_fetch_assoc($resConceptoContable) : null;
 
 			$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[codban]', '$codigoComprobante', '$fechaAnticipo', 'Pago por Anticipo', '$_POST[valorTotal]', '$_POST[valorTotal]', '1') ";
 			mysqli_query($linkbd, $sqlComprobanteCabecera);

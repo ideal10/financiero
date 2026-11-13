@@ -233,7 +233,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$consecutivoAnticipo = $_POST['codban'];
 
 			$sqlDataAnticipo = "SELECT fecha, anticipo_facturado, estado FROM srvrecaudo_anticipo WHERE id = $consecutivoAnticipo";
-			$rowDataAnticipo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataAnticipo));
+			$rowDataAnticipo = ($legacyQueryResult = mysqli_query($linkbd, $sqlDataAnticipo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$fechaAnticipo = $rowDataAnticipo['fecha'];
 			$anticipoFacturado = $rowDataAnticipo['anticipo_facturado'];
@@ -243,7 +243,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($estadoAnticipo == 'S') {
 				/* Valida la fecha de bloqueo */
 				$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
-				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+				$rowFechaBloqueo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFechaBloqueo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 				$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
 				if ($fechaAnticipo >= $fechaBloqueo) {
@@ -281,7 +281,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						//consulta de datos cabecera
 						$sqlRecaudoAnticipo = "SELECT R.id_cliente, R.valor_mensual, R.meses_abonados, R.valor_total, R.recaudo_en, R.cuenta_banco, R.fecha, R.estado, R.anticipo_facturado, C.cod_usuario FROM srvrecaudo_anticipo AS R INNER JOIN srvclientes AS C ON R.id_cliente = C.id WHERE R.id = '$_POST[codban]'";
 						$resRecaudoAnticipo = mysqli_query($linkbd, $sqlRecaudoAnticipo);
-						$rowRecaudoAnticipo = mysqli_fetch_assoc($resRecaudoAnticipo);
+						$rowRecaudoAnticipo = $resRecaudoAnticipo instanceof \mysqli_result ? mysqli_fetch_assoc($resRecaudoAnticipo) : null;
 
 						$_POST['cliente'] = $rowRecaudoAnticipo['cod_usuario'];
 						$_POST['nCliente'] = encuentraNombreTerceroConIdCliente($rowRecaudoAnticipo['id_cliente']);
@@ -301,7 +301,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						//uso del dinero 
 						$sqlAnticipoDet = "SELECT * FROM srvrecaudo_anticipo_det WHERE id_anticipo = '$_POST[codban]'";
 						$resAnticipoDet = mysqli_query($linkbd, $sqlAnticipoDet);
-						while ($rowAnticipoDet = mysqli_fetch_assoc($resAnticipoDet)) {
+						while ($rowAnticipoDet = $resAnticipoDet instanceof \mysqli_result ? mysqli_fetch_assoc($resAnticipoDet) : null) {
 							$_POST['codigo'][] = $rowAnticipoDet['id'];
 							$_POST['fecha'][] = $rowAnticipoDet['fecha'];
 							$nombreMovimiento = buscaNombreTipoMovimiento($rowAnticipoDet['tipo_movimiento']);
@@ -442,7 +442,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//cabecera
 			$sqlCabecera = "SELECT total_debito FROM comprobante_cab WHERE numerotipo = '$_POST[codban]' AND tipo_comp = '$codigo_tipo_comprobante'";
 			$resCabecera = mysqli_query($linkbd, $sqlCabecera);
-			$rowCabecera = mysqli_fetch_row($resCabecera);
+			$rowCabecera = $resCabecera instanceof \mysqli_result ? mysqli_fetch_row($resCabecera) : null;
 
 			$sql = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivoReversar', '$codigo_reversado_tipo_comprobante', '$fecha', 'Reversion de pago anticipado del consecutivo $_POST[codban]', '$rowCabecera[0]', '$rowCabecera[0]', '1')";
 			mysqli_query($linkbd, $sql);
@@ -450,7 +450,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//detalles
 			$sqlComprobantes = "SELECT * FROM comprobante_det WHERE id_comp = '$codigo_tipo_comprobante $_POST[codban]'";
 			$resComprobantes = mysqli_query($linkbd, $sqlComprobantes);
-			while ($rowComprobantes = mysqli_fetch_assoc($resComprobantes)) {
+			while ($rowComprobantes = $resComprobantes instanceof \mysqli_result ? mysqli_fetch_assoc($resComprobantes) : null) {
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('$codigo_reversado_tipo_comprobante $consecutivoReversar', '$rowComprobantes[cuenta]', '$rowComprobantes[tercero]', '$rowComprobantes[centrocosto]', 'REVERSION PAGO POR ADELANTO CLIENTE $_POST[tercero]', '$rowComprobantes[valcredito]', '$rowComprobantes[valdebito]', '1', '$año', '$codigo_reversado_tipo_comprobante', '$consecutivoReversar')";
 				mysqli_query($linkbd, $sql);
 			}

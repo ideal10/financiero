@@ -14,7 +14,7 @@
 			$linkbd = conectar_v7();
 			$sqlr = "SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($resp))
+			while($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
             {
                 $nit = $row[0];
                 $rs = mb_convert_encoding(strtoupper($row[1]), 'UTF-8', 'ISO-8859-1');
@@ -83,7 +83,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=mb_convert_encoding(strtoupper($row[0]), 'UTF-8', 'ISO-8859-1');
 				$telefonos=$row[1];

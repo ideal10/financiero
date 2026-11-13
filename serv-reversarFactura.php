@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
         //Primero hacer la reversión en el kardex
         $sqlFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro ASC";
         $resFacturacion = mysqli_query($linkbd, $sqlFacturacion);
-        while ($rowFacturacion = mysqli_fetch_assoc($resFacturacion)) {
+        while ($rowFacturacion = $resFacturacion instanceof \mysqli_result ? mysqli_fetch_assoc($resFacturacion) : null) {
             switch ($rowFacturacion['id_tipo_cobro']) {
                 case 1:
                     $cargoFijo = $rowFacturacion['credito'];
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 
         $sqlCorte = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
         $resCorte = mysqli_query($linkbd, $sqlCorte);
-        $rowCorte = mysqli_fetch_assoc($resCorte);
+        $rowCorte = $resCorte instanceof \mysqli_result ? mysqli_fetch_assoc($resCorte) : null;
 
         $tercero = '';
         $cuenta = [];
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
         //reversado comprobante cab
         $sqlComprobanteCab = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[numeroFactura]' AND tipo_comp = '29'";
         $resComprobanteCab = mysqli_query($linkbd, $sqlComprobanteCab);
-        $rowComprobanteCab = mysqli_fetch_assoc($resComprobanteCab);
+        $rowComprobanteCab = $resComprobanteCab instanceof \mysqli_result ? mysqli_fetch_assoc($resComprobanteCab) : null;
 
         $total = $rowComprobanteCab['total_debito'];
 
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
         //reversado en contabilidad de la facturacion
         $sqlBuscaComprobantes = "SELECT * FROM comprobante_det WHERE id_comp = '29 $_POST[numeroFactura]'";
         $resBuscaComprobantes = mysqli_query($linkbd, $sqlBuscaComprobantes);
-        while ($rowBuscaComprobantes = mysqli_fetch_assoc($resBuscaComprobantes)) {
+        while ($rowBuscaComprobantes = $resBuscaComprobantes instanceof \mysqli_result ? mysqli_fetch_assoc($resBuscaComprobantes) : null) {
             $tercero = $rowBuscaComprobantes['tercero'];
             $cuenta[] = $rowBuscaComprobantes['cuenta'];
             $cc[] = $rowBuscaComprobantes['centrocosto'];

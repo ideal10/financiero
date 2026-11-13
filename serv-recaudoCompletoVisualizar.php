@@ -185,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 		if (isset($_POST['oculto']) == '101') {
 			$consecutivoRecaudo = $_POST['consecutivo'];
 			$sqlDataRecaudo = "SELECT numero_factura, fecha, estado FROM srvrecibo_caja WHERE consecutivo = $consecutivoRecaudo";
-			$rowDataRecaudo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataRecaudo));
+			$rowDataRecaudo = ($legacyQueryResult = mysqli_query($linkbd, $sqlDataRecaudo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$fechaRecaudo = $rowDataRecaudo['fecha'];
 			$estadoRecaudo = $rowDataRecaudo['estado'];
@@ -195,7 +195,7 @@ date_default_timezone_set("America/Bogota");
 			if ($estadoRecaudo == 'S') {
 				/* Valida la fecha de bloqueo */
 				$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
-				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+				$rowFechaBloqueo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFechaBloqueo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 				$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
 				if ($fechaRecaudo >= $fechaBloqueo) {
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 						//base srvrecibo_caja
 						$sqlReciboCaja = "SELECT * FROM srvrecibo_caja WHERE consecutivo = '$_POST[consecutivo]'";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-						$rowReciboCaja = mysqli_fetch_assoc($resReciboCaja);
+						$rowReciboCaja = $resReciboCaja instanceof \mysqli_result ? mysqli_fetch_assoc($resReciboCaja) : null;
 
 						$_POST['fecha_pago'] = $rowReciboCaja['fecha'];
 						$_POST['modoRecaudo'] = $rowReciboCaja['tipo_pago'];
@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 						//base srvcortes_detalles
 						$sqlCorteDetalles = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
 						$resCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
-						$rowCorteDetalles = mysqli_fetch_assoc($resCorteDetalles);
+						$rowCorteDetalles = $resCorteDetalles instanceof \mysqli_result ? mysqli_fetch_assoc($resCorteDetalles) : null;
 
 						$_POST['corte'] = $rowCorteDetalles['id_corte'];
 
@@ -286,12 +286,12 @@ date_default_timezone_set("America/Bogota");
 						//Nombre de servicio
 						$sqlDetallesFacturacion = "SELECT id_servicio FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowReciboCaja[numero_factura]' AND tipo_movimiento = '101' GROUP BY (id_servicio)";
 						$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-						while ($rowDetallesFacturacion = mysqli_fetch_assoc($resDetallesFacturacion)) {
+						while ($rowDetallesFacturacion = $resDetallesFacturacion instanceof \mysqli_result ? mysqli_fetch_assoc($resDetallesFacturacion) : null) {
 							$codigoServicio[] = $rowDetallesFacturacion['id_servicio'];
 
 							$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowDetallesFacturacion[id_servicio]'";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							while ($rowServicio = mysqli_fetch_assoc($resServicio)) {
+							while ($rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_assoc($resServicio) : null) {
 								$nombreServicio[] = $rowServicio['nombre'];
 							}
 						}
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 						//base srvdetalles_facturacion
 						$sqlDetallesFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowReciboCaja[numero_factura]' AND tipo_movimiento = '101'";
 						$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-						while ($rowDetallesFacturacion = mysqli_fetch_assoc($resDetallesFacturacion)) {
+						while ($rowDetallesFacturacion = $resDetallesFacturacion instanceof \mysqli_result ? mysqli_fetch_assoc($resDetallesFacturacion) : null) {
 							switch ($rowDetallesFacturacion['id_tipo_cobro']) {
 								case 1:
 									$cargoFijo[] = $rowDetallesFacturacion['credito'];

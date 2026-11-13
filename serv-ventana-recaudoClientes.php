@@ -115,7 +115,7 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlr = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, B.nombre, D.direccion, E.descripcion, F.estado_pago, F.numero_facturacion FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvdireccion_cliente AS D ON C.id = D.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS F ON F.id_cliente = C.id WHERE F.estado_pago = 'S' $condicion ORDER BY F.numero_facturacion";
                 $resp = mysqli_query($linkbd, $sqlr);
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                     if ($row[6] != '') {
                         $nombre = $row[6];
                     } else {

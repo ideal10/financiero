@@ -89,10 +89,10 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						$sqlTipoUso = "SELECT nombre FROM srvtipo_uso WHERE id = $row[2]";
 						$resTipoUso = mysqli_query($linkbd, $sqlTipoUso);
-						$rowTipoUso = mysqli_fetch_row($resTipoUso);
+						$rowTipoUso = $resTipoUso instanceof \mysqli_result ? mysqli_fetch_row($resTipoUso) : null;
 
 						$sqlClaseUso = "SELECT nombre FROM srvusosdesuelo WHERE id = $row[3]";
 						$resClaseUso = mysqli_query($linkbd, $sqlClaseUso);

@@ -19,7 +19,7 @@
         
         $query = "SELECT cuenta, cc, debito, credito FROM conceptoscontables_det WHERE codigo = '$codigo' AND tipo = '$tipo' AND modulo = '$modulo' ORDER BY debito DESC ";
         $respuesta = mysqli_query($linkbd, $query);
-        while ($row = mysqli_fetch_row($respuesta)) {
+        while ($row = $respuesta instanceof \mysqli_result ? mysqli_fetch_row($respuesta) : null) {
 
             array_push($arrayCuentas, $row);
         }
@@ -42,7 +42,7 @@
         $corteId = $_GET['periodo'];
 
         $sqlCorte = "SELECT fecha_impresion, YEAR(fecha_impresion) FROM srvcortes WHERE numero_corte = $corteId";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $fechaCorte = $rowCorte['fecha_impresion'];
         $vigencia = $rowCorte['YEAR(fecha_impresion)'];
@@ -58,7 +58,7 @@
         $codigoComprobante = '29';
 
         $sqlCorteDetalle = "SELECT MIN(numero_facturacion), MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
-        $rowCorteDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorteDetalle));
+        $rowCorteDetalle = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDetalle)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $menor = $rowCorteDetalle[0];
         $mayor = $rowCorteDetalle[1];
@@ -71,7 +71,7 @@
 
         $sqlDetalleCorte = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resDetalleCorte = mysqli_query($linkbd, $sqlDetalleCorte);
-        while ($rowDetalleCorte = mysqli_fetch_row($resDetalleCorte)) {
+        while ($rowDetalleCorte = $resDetalleCorte instanceof \mysqli_result ? mysqli_fetch_row($resDetalleCorte) : null) {
             
             array_push($facturas, $rowDetalleCorte);
         }
@@ -110,7 +110,7 @@
                 DF.tipo_movimiento ASC,
                 DF.id_tipo_cobro ASC";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
-        while ($rowDetalleFacturacion = mysqli_fetch_row($resDetalleFacturacion)) {
+        while ($rowDetalleFacturacion = $resDetalleFacturacion instanceof \mysqli_result ? mysqli_fetch_row($resDetalleFacturacion) : null) {
             
             array_push($detallesFactura, $rowDetalleFacturacion);
         }
@@ -136,7 +136,7 @@
                 case 1:
                     if ($tipoMovimiento == 101) {
                         $sqlServicio = "SELECT cargo_fijo_u, nombre, cc FROM srvservicios WHERE id = '$servicioId'";
-                        $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
     
                         $codigo = $rowServicio['cargo_fijo_u'];
                         $servicio = $rowServicio['nombre'];
@@ -178,7 +178,7 @@
                 case 2:
                     if ($tipoMovimiento == 101) {
                         $sqlServicio = "SELECT consumo_u, nombre, cc FROM srvservicios WHERE id = '$servicioId' ";
-                        $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
     
                         $codigo = $rowServicio['consumo_u'];
                         $servicio = $rowServicio['nombre'];
@@ -217,7 +217,7 @@
 
                 case 3: 
                     $sqlServicio = "SELECT subsidio_cf_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                    $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                    $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                     $codigo = $rowServicio['subsidio_cf_u'];
                     $servicio = $rowServicio['nombre'];
@@ -249,7 +249,7 @@
 
                 case 4:
                     $sqlServicio = "SELECT subsidio_cs_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                    $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                    $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                     $codigo = $rowServicio['subsidio_cs_u'];
                     $servicio = $rowServicio['nombre'];
@@ -281,7 +281,7 @@
 
             case 5:
                 $sqlServicio = "SELECT contribucion_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
                 $codigo = $rowServicio['contribucion_u'];
                 $servicio = $rowServicio['nombre'];
@@ -351,8 +351,8 @@
         
         $out['guardado'] = true;
         mysqli_close($linkbd);
-        mysqli_free_result($resDetalleCorte);
-        mysqli_free_result($resDetalleFacturacion);
+        $resDetalleCorte instanceof \mysqli_result ? mysqli_free_result($resDetalleCorte) : null;
+        $resDetalleFacturacion instanceof \mysqli_result ? mysqli_free_result($resDetalleFacturacion) : null;
         
     }
 

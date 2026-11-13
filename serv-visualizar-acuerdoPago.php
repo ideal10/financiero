@@ -150,7 +150,7 @@ titlepag();
 			$codigoAcuerdo = $_GET['codAcu'];
 
 			$sqlAcuerdo = "SELECT AC.codigo_acuerdo, AC.id_cliente, AC.cod_usuario, AC.documento, AC.nombre_suscriptor, AC.fecha_acuerdo, AC.codigo_factura, AC.valor_factura, AC.valor_abonado, AC.valor_acuerdo, AC.valor_cuota, AC.numero_cuotas, AC.cuotas_liquidadas, AC.estado_acuerdo, AC.numero_cuenta, AC.medio_pago, AC.valor_liquidado FROM srv_acuerdo_cab AS AC WHERE AC.codigo_acuerdo = $codigoAcuerdo";
-			$rowAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAcuerdo));
+			$rowAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$_POST['numeroAcuerdo'] = $rowAcuerdo['codigo_acuerdo'];
 			$_POST['codUsuario'] = $rowAcuerdo['cod_usuario'];
@@ -174,14 +174,14 @@ titlepag();
 			$_POST['letras'] = convertirdecimal($_POST['valorFactura'], '.');
 
 			$sqlCorte = "SELECT id_corte FROM srvcortes_detalle WHERE numero_facturacion = $_POST[numeroFactura]";
-			$rowCorte = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorte));
+			$rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$sql = "SET lc_time_names = 'es_ES'";
 			mysqli_query($linkbd, $sql);
 
 			$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte = $rowCorte[0]";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$corte = $row[0] . " - " . $row[1] . " " . $row[3] . " - " . $row[2] . " " . $row[4];
 
@@ -191,7 +191,7 @@ titlepag();
 			$corteUltimo = $corteUltimo - 1;
 
 			$sqlEstadoFactura = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowAcuerdo[id_cliente] AND id_corte = $corteUltimo";
-			$rowEstadoFactura = mysqli_fetch_row(mysqli_query($linkbd, $sqlEstadoFactura));
+			$rowEstadoFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstadoFactura)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$_POST['estadoFacturaActual'] = $rowEstadoFactura[0];
 		}

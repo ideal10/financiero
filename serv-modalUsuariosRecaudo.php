@@ -117,13 +117,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlUsuarios = "SELECT CD.id_cliente, CD.numero_facturacion, C.cod_usuario, C.id_tercero FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id WHERE CD.id_corte = $corteActual AND CD.estado_pago = 'S' $crit1 $cond2";
 				$resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
-				$encontrados = mysqli_num_rows($resUsuarios);
+				$encontrados = $resUsuarios instanceof \mysqli_result ? mysqli_num_rows($resUsuarios) : null;
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowUsuarios = mysqli_fetch_row($resUsuarios)) {
+				while ($rowUsuarios = $resUsuarios instanceof \mysqli_result ? mysqli_fetch_row($resUsuarios) : null) {
 					$nombreSuscriptor = buscaNombreTerceroConId($rowUsuarios[3]);
 					$documentoSuscriptor = buscaDocumentoTerceroConId($rowUsuarios[3]);
 					$valor = consultaValorTotalSRVFACTURAS($rowUsuarios[1]);

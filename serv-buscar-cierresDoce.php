@@ -192,7 +192,7 @@ if (!checkPermisoLegacy("r", "serv-cierreDiarioDOCE.php")) {
 		$sqlr = "SELECT consecutivo_cierre, fecha, fecha_cierre, total_conteo, total_recaudo, total_caja, total_banco FROM srvcierre_diario_cab WHERE estado = 'S' $crit1 $crit2";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 		$sqlr = "SELECT consecutivo_cierre, fecha, fecha_cierre, total_conteo, total_recaudo, total_caja, total_banco FROM srvcierre_diario_cab WHERE estado = 'S' $crit1 $crit2 ORDER BY consecutivo_cierre DESC $cond2";
@@ -265,7 +265,7 @@ if (!checkPermisoLegacy("r", "serv-cierreDiarioDOCE.php")) {
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 
 					echo "

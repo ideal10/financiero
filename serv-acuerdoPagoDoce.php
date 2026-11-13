@@ -11,7 +11,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -60,7 +60,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -88,7 +88,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -118,17 +118,17 @@
     $clienteId = $_POST['cliente'];
 
     $sqlAcuerdo = "SELECT medio_pago FROM srvacuerdos_pago WHERE id = $consecutivoRecaudo";
-    $rowAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAcuerdo));
+    $rowAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $medioPago = $rowAcuerdo['medio_pago'];
 
     $sqlCliente = "SELECT cod_usuario FROM srvclientes WHERE id = $clienteId";
-    $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+    $rowCliente = ($legacyQueryResult = mysqli_query($linkbd, $sqlCliente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $codigoUsuario = $rowCliente['cod_usuario'];
 
     $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $clienteId";
-    $rowDireccion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDireccion));
+    $rowDireccion = ($legacyQueryResult = mysqli_query($linkbd, $sqlDireccion)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $direccion = $rowDireccion['direccion'];
     
@@ -279,7 +279,7 @@
         JOIN tesobancosctas AS banco
         ON acuerdo.cuenta = banco.cuenta
         WHERE acuerdo.id = $consecutivoRecaudo";
-        $rowPago = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlPago));
+        $rowPago = ($legacyQueryResult = mysqli_query($linkbd, $sqlPago)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $cuentaBanco = $rowPago['ncuentaban'] . " - " . $rowPago['tipo'];
         $pdf->ln();

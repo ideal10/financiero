@@ -195,20 +195,20 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
         if (@$_POST['reversado'] == '2') {
             $sqlFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = '$_POST[facturaReversada]' AND tipo_movimiento = '101'";
             $resFacturacion = mysqli_query($linkbd, $sqlFacturacion);
-            while ($rowFacturacion = mysqli_fetch_assoc($resFacturacion)) {
+            while ($rowFacturacion = $resFacturacion instanceof \mysqli_result ? mysqli_fetch_assoc($resFacturacion) : null) {
                 $_POST['servicio'][] = $rowFacturacion['id_servicio'];
                 $_POST['tipo_cobro'][] = $rowFacturacion['id_tipo_cobro'];
                 $_POST['valor'][] = $rowFacturacion['credito'] + $rowFacturacion['debito'];
 
                 $sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowFacturacion[id_servicio]'";
                 $resServicio = mysqli_query($linkbd, $sqlServicio);
-                $rowServicio = mysqli_fetch_assoc($resServicio);
+                $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_assoc($resServicio) : null;
 
                 $_POST['nombre_servicio'][] = $rowServicio['nombre'];
 
                 $sqlTipoCobro = "SELECT nombre FROM srvtipo_cobro WHERE id = '$rowFacturacion[id_tipo_cobro]'";
                 $resTipoCobro = mysqli_query($linkbd, $sqlTipoCobro);
-                $rowTipoCobro = mysqli_fetch_assoc($resTipoCobro);
+                $rowTipoCobro = $resTipoCobro instanceof \mysqli_result ? mysqli_fetch_assoc($resTipoCobro) : null;
 
                 $_POST['nombre_tipo_cobro'][] = $rowTipoCobro['nombre'];
             }
@@ -281,7 +281,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
         $sqlConsulta = "SELECT id_cliente, id_corte FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[facturaReversada]' ";
         $resConsulta = mysqli_query($linkbd, $sqlConsulta);
-        $rowConsulta = mysqli_fetch_row($resConsulta);
+        $rowConsulta = $resConsulta instanceof \mysqli_result ? mysqli_fetch_row($resConsulta) : null;
 
         $id_cliente = $rowConsulta[0];
         $id_corte = $rowConsulta[1];
@@ -312,15 +312,15 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     case 1:
                         $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = " . $_POST['servicio'][$x] . "";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fecha);
 
@@ -339,15 +339,15 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     case 2:
                         $sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = " . $_POST['servicio'][$x] . " AND id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'CB', 10, $rowServicio[1], $fecha);
 
@@ -367,15 +367,15 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         $sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvtarifas WHERE id_servicio = " . $_POST['servicio'][$x] . " AND id_estrato = '$rowCliente[1]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $fecha);
 
@@ -394,23 +394,23 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     case 4:
                         $sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$id_cliente' ";
                         $resAsignacionOtroCobro = mysqli_query($linkbd, $sqlAsignacionOtroCobro);
-                        $rowAsignacionOtroCobro = mysqli_fetch_row($resAsignacionOtroCobro);
+                        $rowAsignacionOtroCobro = $resAsignacionOtroCobro instanceof \mysqli_result ? mysqli_fetch_row($resAsignacionOtroCobro) : null;
 
                         $sqlOtroCobro = "SELECT concepto FROM srvotroscobros WHERE id = '$rowAsignacionOtroCobro[0]' ";
                         $resOtroCobro = mysqli_query($linkbd, $sqlOtroCobro);
-                        $rowOtroCobro = mysqli_fetch_row($resOtroCobro);
+                        $rowOtroCobro = $resOtroCobro instanceof \mysqli_result ? mysqli_fetch_row($resOtroCobro) : null;
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = " . $_POST['servicio'][$x] . " ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fecha);
 
@@ -429,19 +429,19 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     case 5:
                         $sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = " . $_POST['servicio'][$x] . " ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
                         $resSubsidio = mysqli_query($linkbd, $sqlSubsidio);
-                        $rowSubsidio = mysqli_fetch_row($resSubsidio);
+                        $rowSubsidio = $resSubsidio instanceof \mysqli_result ? mysqli_fetch_row($resSubsidio) : null;
 
                         $concepto = concepto_cuentasn2($rowSubsidio[0], 'SB', 10, $rowServicio[0], $fecha);
 
@@ -460,23 +460,23 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     case 6:
                         $sqlAsignacionExoneracion = "SELECT id_exoneracion FROM srvasignacion_exoneracion WHERE id_cliente = '$id_cliente' ";
                         $resAsignacionExoneracion = mysqli_query($linkbd, $sqlAsignacionExoneracion);
-                        $rowAsignacionExoneracion = mysqli_fetch_row($resAsignacionExoneracion);
+                        $rowAsignacionExoneracion = $resAsignacionExoneracion instanceof \mysqli_result ? mysqli_fetch_row($resAsignacionExoneracion) : null;
 
                         $sqlExoneraciones = "SELECT concepto FROM srvexoneraciones WHERE id = '$rowAsignacionExoneracion[0]' ";
                         $resExoneraciones = mysqli_query($linkbd, $sqlExoneraciones);
-                        $rowExoneraciones = mysqli_fetch_row($resExoneraciones);
+                        $rowExoneraciones = $resExoneraciones instanceof \mysqli_result ? mysqli_fetch_row($resExoneraciones) : null;
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = " . $_POST['servicio'][$x] . " ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $concepto = concepto_cuentasn2($rowExoneraciones[0], 'SE', 10, $rowServicio[0], $fecha);
 
@@ -495,19 +495,19 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
                     case 7:
                         $sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$id_cliente' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = $resCliente instanceof \mysqli_result ? mysqli_fetch_row($resCliente) : null;
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = $resTerceros instanceof \mysqli_result ? mysqli_fetch_row($resTerceros) : null;
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = " . $_POST['servicio'][$x] . " ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = $resServicio instanceof \mysqli_result ? mysqli_fetch_row($resServicio) : null;
 
                         $sqlContribuciones = "SELECT concepto FROM srvcontribuciones WHERE id_estrato = '$rowCliente[1]' ";
                         $resContribuciones = mysqli_query($linkbd, $sqlContribuciones);
-                        $rowContribuciones = mysqli_fetch_row($resContribuciones);
+                        $rowContribuciones = $resContribuciones instanceof \mysqli_result ? mysqli_fetch_row($resContribuciones) : null;
 
                         $concepto = concepto_cuentasn2($rowContribuciones[0], 'SC', 10, $rowServicio[0], $fecha);
 
