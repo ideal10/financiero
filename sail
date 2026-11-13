@@ -27,7 +27,16 @@ for cmd in "${COMPOSE_SUBCOMMANDS[@]}"; do
 done
 
 if [ -z "$(docker compose ps -q app 2>/dev/null)" ]; then
-    docker compose run --rm --entrypoint /usr/bin/env -u www-data app "$@"
+    # A one-off container skips docker/dev/start-container, so repeat its UID
+    # remap here: otherwise www-data keeps the image's UID and cannot write to
+    # the bind-mounted repo.
+    docker compose run --rm --entrypoint /bin/sh app -c '
+        if [ -n "$WWWUSER" ]; then
+            usermod -u "$WWWUSER" www-data >/dev/null
+        fi
+        chown www-data:www-data /var/www
+        exec setpriv --reuid=www-data --regid=www-data --init-groups env HOME=/var/www "$@"
+    ' sh "$@"
 else
     docker compose exec -u www-data app "$@"
 fi
