@@ -2110,16 +2110,16 @@ ini_set('max_execution_time', 720);
 							<td title='Situación Fondos'>$rowver[9]</td>
 							<td title='Politica Publica'>$rowver[10]</td>
 							<td title='Terceros CHIP'>$rowver[11]</td>
-							<td style='text-align:right;' title='Inicial'>$" . number_format($rowver[19], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Adiciones'>$" . number_format($rowver[21], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Reducciones'>$" . number_format($rowver[22], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Credito'>$" . number_format($rowver[23], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Contracredito'>$" . number_format($rowver[24], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Definitivo'>$" . number_format($rowver[20], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Disponibilidad'>$" . number_format($rowver[18], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Compromisos'>$" . number_format($rowver[12], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Obligaciones'>$" . number_format($rowver[13], 0, ',', '.') . "</td>
-							<td style='text-align:right;' title='Pagos'>$" . number_format($rowver[14], 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Inicial'>$" . number_format((float) ($rowver[19] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Adiciones'>$" . number_format((float) ($rowver[21] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Reducciones'>$" . number_format((float) ($rowver[22] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Credito'>$" . number_format((float) ($rowver[23] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Contracredito'>$" . number_format((float) ($rowver[24] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Definitivo'>$" . number_format((float) ($rowver[20] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Disponibilidad'>$" . number_format((float) ($rowver[18] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Compromisos'>$" . number_format((float) ($rowver[12] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Obligaciones'>$" . number_format((float) ($rowver[13] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;' title='Pagos'>$" . number_format((float) ($rowver[14] ?? 0), 0, ',', '.') . "</td>
 						</tr>
 						<tr>
 							<td align='center'></td>

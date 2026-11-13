@@ -369,15 +369,15 @@ $maxVersion = ultimaVersionIngresosCCPET();
                                     </td>
                                     <td>$numeroCuenta</td>
                                     <td>$nombreCuenta</td>
-                                    <td style='width:300px% !important;'>" . number_format($presupuestoInicial, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($adicion, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($reduccion, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($presupuestoDefinitivo, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($superavit, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($recaudosAnteriores, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($recaudoPorCuenta, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($totalRecaudo, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($saldo, 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($adicion ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($reduccion ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($superavit ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($recaudosAnteriores ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($recaudoPorCuenta ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($totalRecaudo ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($saldo ?? 0), 2, ',', '.') . "</td>
                                     <td style='width: 300px'>" . $enEjecucion . "%</td>
                                     
                                 </tr>

@@ -289,9 +289,9 @@ date_default_timezone_set("America/Bogota");
 						<td style='width:5%;' id='1'>" . $_POST['idrecibo'][$k] . "</td>
 						<td id='2'>" . $_POST['concepto'][$k] . "</td>
 						<td style='width:10%;' id='3'>" . $_POST['fecha'][$k] . "</td>
-						<td style='text-align:right;width:6%;' id='4'>$" . number_format($_POST['valorTesoreria'][$k], 2, ',', '.') . "</td>
-						<td  style='text-align:right;width:6%;' id='5'>$" . number_format($_POST['valorPresupuesto'][$k], 2, ',', '.') . "</td>
-						<td  style='text-align:right;width:6%;' id='6'>$" . number_format($_POST['diferencia'][$k], 2, ',', '.') . "</td></tr>";
+						<td style='text-align:right;width:6%;' id='4'>$" . number_format((float) ($_POST['valorTesoreria'][$k] ?? 0), 2, ',', '.') . "</td>
+						<td  style='text-align:right;width:6%;' id='5'>$" . number_format((float) ($_POST['valorPresupuesto'][$k] ?? 0), 2, ',', '.') . "</td>
+						<td  style='text-align:right;width:6%;' id='6'>$" . number_format((float) ($_POST['diferencia'][$k] ?? 0), 2, ',', '.') . "</td></tr>";
 			$aux = $iter;
 			$iter = $iter2;
 			$iter2 = $aux;

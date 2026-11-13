@@ -124,9 +124,9 @@
 			foreach ($data as $d) {
 				$this->Cell($w[0], 6, $d["codFuente"], '', 0, 'C', $fill);
 				$this->Cell($w[1], 6, $d["nombreFuente"], '', 0, 'L', $fill);
-				$this->Cell($w[2], 6, '$'.number_format($d["ingresos"]), '', 0, 'C', $fill);
-				$this->Cell($w[3], 6, '$'.number_format($d["gastos"]), '', 0, 'C', $fill);
-				$this->Cell($w[4], 6, '$'.number_format($d["diferencia"]), '', 0, 'C', $fill);
+				$this->Cell($w[2], 6, '$'.number_format((float) ($d["ingresos"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[3], 6, '$'.number_format((float) ($d["gastos"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[4], 6, '$'.number_format((float) ($d["diferencia"] ?? 0)), '', 0, 'C', $fill);
 				$this->Ln();
 			}
         }

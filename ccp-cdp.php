@@ -512,7 +512,7 @@ date_default_timezone_set("America/Bogota");
 								$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto'], $_POST['indicadorProducto']);
 								//echo '------------->'.$vsal.'<br>';
 								$_POST['saldo'] = round($vsal, 2);
-								$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto'], $_POST['indicadorProducto']), 2, ',', '.');
+								$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto'], $_POST['indicadorProducto']), 2, ',', '.');
 								$ind = substr($_POST['Route::currentRouteAction();'], 0, 1);
 								//$reg=substr($_POST[cuenta],0,1);	
 							} else {
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
 							$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']);
 							//echo '------------->'.$vsal.'<br>';
 							$_POST['saldo'] = round($vsal, 2);
-							$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']), 2, ',', '.');
+							$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], '', '', $_POST['indicadorProducto']), 2, ',', '.');
 							$ind = substr($_POST['cuenta'], 0, 1);
 							//$reg=substr($_POST[cuenta],0,1);	
 						}
@@ -621,7 +621,7 @@ date_default_timezone_set("America/Bogota");
 							$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']);
 							//echo '------------->'.$vsal.'<br>';
 							$_POST['saldo'] = round($vsal, 2);
-							$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']), 2, ',', '.');
+							$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago'], $_POST['servicio'], $_POST['producto']), 2, ',', '.');
 							$ind = substr($_POST['Route::currentRouteAction();'], 0, 1);
 							//$reg=substr($_POST[cuenta],0,1);	
 						} else {
@@ -633,7 +633,7 @@ date_default_timezone_set("America/Bogota");
 						$vsal = generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago']);
 						//echo '------------->'.$vsal.'<br>';
 						$_POST['saldo'] = round($vsal, 2);
-						$_POST['calculado'] = "$" . number_format(generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago']), 2, ',', '.');
+						$_POST['calculado'] = "$" . number_format((float) generaSaldoCcpet($_POST['cuenta'], $vigenciai, $_POST['fuente'], $_POST['medioPago']), 2, ',', '.');
 						$ind = substr($_POST['cuenta'], 0, 1);
 						//$reg=substr($_POST[cuenta],0,1);	
 					}
@@ -992,7 +992,7 @@ date_default_timezone_set("America/Bogota");
                             <td>" . $_POST['dServProduct'][$x] . " - " . $_POST['dnServProduct'][$x] . "</td>
                             <td>" . $_POST['dindicadorProducto'][$x] . " - " . $_POST['dnindicadorProducto'][$x] . "</td>
 							<td>" . $_POST['medioDePago'][$x] . "</td>
-                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format($_POST['dgastos'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                            <td style='text-align:right;' onDblClick='llamarventana(this,$x)'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                             <td style='text-align:center;'><a style='cursor:pointer' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
                         </tr>";
 					$aux = $co;
@@ -1009,7 +1009,7 @@ date_default_timezone_set("America/Bogota");
 					<input type='hidden' id='letras' name='letras' value='$_POST[letras]'/>
                     <tr class='$iter' style='text-align:right;'>
                         <td colspan='6'>Total:</td>
-                        <td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                        <td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                     </tr>
                     <tr class='titulos2'>
 						<td>Son:</td>

@@ -509,8 +509,8 @@ ini_set('max_execution_time', 1800);
 										</td>
 										<td>$rowver[1]</td>
 										<td>$rowver[2]</td>
-										<td style='text-align:right;'>$" . number_format($sumaini, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($sumatotal, 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($sumaini ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($sumatotal ?? 0), 0, ',', '.') . "</td>
 									</tr>
 									<tr>
 									<td align='center'></td>
@@ -1567,15 +1567,15 @@ ini_set('max_execution_time', 1800);
 									<td>$tiponorma</td>
 									<td>$rowver[6]</td>
 									<td>$fechainforme</td>
-									<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
 									<td>$rowver[17]</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
-									<td style='text-align:right;'>$" . number_format($rowver[12], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[13], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[14], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[15], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[16], 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[12] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[13] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[14] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[15] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[16] ?? 0), 0, ',', '.') . "</td>
 								</tr>
 								<tr>
 									<td align='center'></td>
@@ -2081,8 +2081,8 @@ ini_set('max_execution_time', 1800);
 									<td>$rowver[3]</td>
 									<td>$rowver[6]</td>
 									<td>$rowver[7]</td>
-									<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[9], 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[9] ?? 0), 0, ',', '.') . "</td>
 								</tr>
 								<tr>
 									<td align='center'></td>
@@ -2745,9 +2745,9 @@ ini_set('max_execution_time', 1800);
 									<td>$rowver[9]</td>
 									<td>$rowver[10]</td>
 									<td>$rowver[11]</td>
-									<td style='text-align:right;'>$" . number_format($rowver[12], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[13], 0, ',', '.') . "</td>
-									<td style='text-align:right;'>$" . number_format($rowver[14], 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[12] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[13] ?? 0), 0, ',', '.') . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($rowver[14] ?? 0), 0, ',', '.') . "</td>
 								</tr>
 								<tr>
 									<td align='center'></td>

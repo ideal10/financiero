@@ -118,7 +118,7 @@
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td class="text-right">$'.number_format($row['valor']).'</td>
+                        <td class="text-right">$'.number_format((float) ($row['valor'] ?? 0)).'</td>
                     </tr>
                     ';
                 }else{
@@ -135,7 +135,7 @@
                         <td>'.$row['objeto'].'</td>
                         <td>'.$strFechaFormat.'</td>
                         <td>'.$row['estado'].'</td>
-                        <td class="text-right">$'.number_format($row['valor']).'</td>
+                        <td class="text-right">$'.number_format((float) ($row['valor'] ?? 0)).'</td>
                     </tr>
                     ';
                 }

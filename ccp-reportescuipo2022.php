@@ -851,8 +851,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											<td style='text-align:center;'>$num_tercero</td>
 											<td style='text-align:center;'>$politica_pub</td>
 											<td style='text-align:center;'>$rowver[6]</td>
-											<td style='text-align:right;'>$" . number_format($sumaini, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($sumatotal, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($sumaini ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($sumatotal ?? 0), 0, ',', '.') . "</td>
 										</tr>
 										<tr>
 										<td align='center'></td>
@@ -871,8 +871,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											<td>$rowver[1]</td>
 											<td>$rowver[2]</td>
 											$mod03
-											<td style='text-align:right;'>$" . number_format($sumaini, 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($sumatotal, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($sumaini ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($sumatotal ?? 0), 0, ',', '.') . "</td>
 										</tr>
 										<tr>
 										<td align='center'></td>
@@ -3079,7 +3079,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										<td style='width:10%;'>$rowver[1]</td>
 										<td>$rowver[2]</td>
 										<td>$rowver[19]</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[16], 0, ',', '.') . "'>$" . number_format($caltotal5, 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[16] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($caltotal5 ?? 0), 0, ',', '.') . "</td>
 									</tr>";
 							} elseif ($_POST['tipoentidad'] == 'RG') {
 								$rowver[8] = 0;
@@ -3097,7 +3097,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										<td>$rowver[5]</td>
 										<td>$rowver[6]</td>
 										<td>$rowver[7]</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[8], 0, ',', '.') . "'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
 									</tr>";
 							} else {
 								echo "
@@ -3115,15 +3115,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										<td onDblClick=\"auxNormas('$rowver[1]')\">$tiponorma</td>
 										<td onDblClick=\"auxNormas('$rowver[1]')\">$rowver[6]</td>
 										<td onDblClick=\"auxNormas('$rowver[1]')\">$fechainforme</td>
-										<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
 										<td>$rowver[17]</td>
 										<td title='" . nombre_tercero_chip($rowver[10]) . "'>$rowver[10]</td>
 										<td>$rowver[11]</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[12], 0, ',', '.') . "'>$" . number_format($caltotal1, 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[13], 0, ',', '.') . "'>$" . number_format($caltotal2, 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[14], 0, ',', '.') . "'>$" . number_format($caltotal3, 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[15], 0, ',', '.') . "'>$" . number_format($caltotal4, 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='$" . number_format($rowver[16], 0, ',', '.') . "'>$" . number_format($caltotal5, 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[12] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($caltotal1 ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[13] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($caltotal2 ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[14] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($caltotal3 ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[15] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($caltotal4 ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='$" . number_format((float) ($rowver[16] ?? 0), 0, ',', '.') . "'>$" . number_format((float) ($caltotal5 ?? 0), 0, ',', '.') . "</td>
 									</tr>";
 							}
 							for ($yz = 0; $yz < $contnormas; $yz++) {
@@ -3138,7 +3138,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											<td style='width:10%;'>$rowver[1]</td>
 											<td>$rowver[2]</td>
 											<td>$rowver[19]</td>
-											<td style='text-align:right;'>$" . number_format($porcentajexyz5[$yz], 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($porcentajexyz5[$yz] ?? 0), 0, ',', '.') . "</td>
 										</tr>";
 								} elseif ($_POST['tipoentidad'] == 'RG') {
 								} else {
@@ -3157,15 +3157,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											<td>" . $tiponormaxyz[$yz] . "</td>
 											<td>" . $numeronormaxyz[$yz] . "</td>
 											<td>" . $fechanormaxyz[$yz] . "</td>
-											<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
 											<td>$fuentesxyz[$yz]</td>
 											<td title='" . nombre_tercero_chip($rowver[10]) . "'>$rowver[10]</td>
 											<td>$rowver[11]</td>
-											<td style='text-align:right;'>$" . number_format($porcentajexyz1[$yz], 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($porcentajexyz2[$yz], 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($porcentajexyz3[$yz], 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($porcentajexyz4[$yz], 0, ',', '.') . "</td>
-											<td style='text-align:right;'>$" . number_format($porcentajexyz5[$yz], 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($porcentajexyz1[$yz] ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($porcentajexyz2[$yz] ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($porcentajexyz3[$yz] ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($porcentajexyz4[$yz] ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format((float) ($porcentajexyz5[$yz] ?? 0), 0, ',', '.') . "</td>
 										</tr>";
 								}
 							}
@@ -4213,8 +4213,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										<td>$rowver[3]</td>
 										<td>$rowver[4]</td>
 										<td>$rowver[6]</td>
-										<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($rowver[9], 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[9] ?? 0), 0, ',', '.') . "</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4246,8 +4246,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										<td>$rowver[11]</td>
 										<td>0</td>
 										<td>$rowver[4]</td>
-										<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($rowver[9], 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[9] ?? 0), 0, ',', '.') . "</td>
 									</tr>
 									<tr>
 										<td align='center'></td>
@@ -4274,8 +4274,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										<td>$rowver[6]</td>
 										<td>$rowver[10]</td>
 										<td>$rowver[7]</td>
-										<td style='text-align:right;'>$" . number_format($rowver[8], 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($rowver[9], 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[8] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($rowver[9] ?? 0), 0, ',', '.') . "</td>
 									</tr>
 									<tr>
 										<td align='center'></td>

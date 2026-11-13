@@ -224,8 +224,8 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[3]</td>
 								<td>$row[0]</td>
 								<td>$row[1] - $row[2]</td>
-								<td style='text-align:right;'>$" . number_format($row2[0], 0) . "</td>
-								<td style='text-align:right;'>$" . number_format($row2[1], 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($row2[0] ?? 0), 0) . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($row2[1] ?? 0), 0) . "</td>
 								<td style='text-align:center;'>
 									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='cursor:pointer;'>
 										<img src='imagenes/b_edit.png' style='width:18px' title='Editar'>

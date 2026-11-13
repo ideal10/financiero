@@ -414,7 +414,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
-                                <input type='hidden' name='valor[]' value='$" . number_format($row[6], 2) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format((float) ($row[6] ?? 0), 2) . "' />
                                 <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='$estado' />
 
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 
                                 <td>$row[11]</td>
                                 <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
+                                <td style='text-align:right;'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 
                                 <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                 <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[2]</td>
                                     <td>$row[11]</td>
                                     <td>$row[5] - " . buscatercero($row[5]) . "</td>
-                                    <td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
@@ -510,7 +510,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='cdp[]' value='$row[2]' />
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
-                                <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
+                                <input type='hidden' name='valor[]' value='$" . number_format((float) ($row1[0] ?? 0), 2) . "' />
                                 <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='R' />
                                 ";

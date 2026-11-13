@@ -215,8 +215,8 @@ date_default_timezone_set("America/Bogota");
 										<td>$row2[3]</td>
 										<td style='text-align:right;'>$$row2[1]</td>
 										<td style='text-align:right;'>$$row2[2]</td>
-										<td rowspan='$nrow' style='text-align:right;'>$" . number_format($sumcsf, 0, ',', '.') . "</td>
-										<td rowspan='$nrow' style='text-align:right;'>$" . number_format($sumssf, 0, ',', '.') . "</td>
+										<td rowspan='$nrow' style='text-align:right;'>$" . number_format((float) ($sumcsf ?? 0), 0, ',', '.') . "</td>
+										<td rowspan='$nrow' style='text-align:right;'>$" . number_format((float) ($sumssf ?? 0), 0, ',', '.') . "</td>
 									</tr>";
 							$bandera = 0;
 						} else {
@@ -230,8 +230,8 @@ date_default_timezone_set("America/Bogota");
 										<td>$row2[5] - $nomproyecto</td>
 										<td>$row2[4] - $nomfuente</td>
 										<td>$row2[3]</td>
-										<td style='text-align:right;'>$" . number_format($row2[1], 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($row2[2], 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($row2[1] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($row2[2] ?? 0), 0, ',', '.') . "</td>
 									</tr>";
 						}
 					}

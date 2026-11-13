@@ -332,8 +332,8 @@ date_default_timezone_set("America/Bogota");
 								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
 										<td style='width:5%'>$row[1]</td>
 										<td style='width:4%'>$row[2]</td>
-										<td style='text-align:right; width:10%'>$" . number_format($saldoCdp[0], 2) . "</td>
-										<td style='text-align:right; width:10%'>$" . number_format($saldoCdp[1], 2) . "</td>
+										<td style='text-align:right; width:10%'>$" . number_format((float) ($saldoCdp[0] ?? 0), 2) . "</td>
+										<td style='text-align:right; width:10%'>$" . number_format((float) ($saldoCdp[1] ?? 0), 2) . "</td>
 										<td style='width:15%'>$row[6]</td>
 										<td>$row[7]</td>
 										<td style='text-align:center; width:7%;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
 								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
 										<td style='width:5%'>$row[1]</td>
 										<td style='width:4%'>$row[2]</td>
-										<td style='text-align:right; width:10%'>$" . number_format($row1[0], 2) . "</td>
+										<td style='text-align:right; width:10%'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 										<td style='width:25%'>$row[6]</td>
 										<td>$row[7]</td>
 										<td style='text-align:center; width:7%;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
@@ -391,7 +391,7 @@ date_default_timezone_set("America/Bogota");
 									</tr>
                                     <input type='hidden' name='vigenciaD[]' value='$row[1]' />
                                     <input type='hidden' name='num[]' value='$row[2]' />
-                                    <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
+                                    <input type='hidden' name='valor[]' value='$" . number_format((float) ($row1[0] ?? 0), 2) . "' />
                                     <input type='hidden' name='solicita[]' value='$row[6]' />
                                     <input type='hidden' name='objeto[]' value='$row[7]' />
                                     <input type='hidden' name='fecha[]' value='" . date('d-m-Y', strtotime($row[3])) . "' />

@@ -317,17 +317,17 @@ $maxVersion = ultimaVersionGastosCCPET();
                                     </td>
                                     <td>$numeroCuenta</td>
                                     <td>$nombreCuenta</td>
-                                    <td style='width:300px% !important;'>" . number_format($presupuestoInicial, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($adicion, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($reduccion, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($credito, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($contracredito, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($presupuestoDefinitivo, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($cdp, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($rp, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($cxp, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($egreso, 2, ',', '.') . "</td>
-                                    <td style='width:300px% !important;'>" . number_format($saldo, 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($adicion ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($reduccion ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($credito ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($contracredito ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($cdp ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($rp ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($cxp ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($egreso ?? 0), 2, ',', '.') . "</td>
+                                    <td style='width:300px% !important;'>" . number_format((float) ($saldo ?? 0), 2, ',', '.') . "</td>
                                     
                                 </tr>
                                 <input type='hidden' name='codigo[]' value='$numeroCuenta'>

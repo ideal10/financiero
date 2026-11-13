@@ -487,8 +487,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['solicita'] = $rowcdp[0];
 			$_POST['objeto'] = $rowcdp[1];
 			$_POST['base'] = $row[8];
-			$_POST['valorrp'] = "$ " . number_format($row[8], 2, ',', '.');
-			$_POST['saldo'] = "$ " . number_format($row[9], 2, ',', '.');
+			$_POST['valorrp'] = "$ " . number_format((float) ($row[8] ?? 0), 2, ',', '.');
+			$_POST['saldo'] = "$ " . number_format((float) ($row[9] ?? 0), 2, ',', '.');
 			switch ($row[7]) {
 				case 'S':
 					$_POST['estado'] = 'ACTIVO';
@@ -729,7 +729,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										<td style='width=10%'>" . $_POST['codIndicador'][$x] . " - " . $_POST['nomIndicador'][$x] . "</td>
 										<td style='width=10%'>" . $_POST['codPoliticap'][$x] . " - " . $_POST['nomPoliticap'][$x] . "</td>
 										<td style='width=10%'>" . $_POST['medioPago'][$x] . "</td>
-										<td style='text-align:right;'>$ " . number_format($_POST['valor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+										<td style='text-align:right;'>$ " . number_format((float) ($_POST['valor'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 										<td>
 											<select name='destcompra$x' onChange=\"limpiar01('$x');\">
 												<option value=''>Seleccionar Destino de Compra</option>
@@ -761,7 +761,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<input type='hidden'  name='letras' id='letras' value='" . $_POST['letras'] . "'/>
 									<tr class='$co' style='text-align:right;'>
 										<td colspan='10'>Total:</td>
-										<td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+										<td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 									</tr>
 									<tr>
 										<td class='saludo1'>Son:</td>
@@ -815,7 +815,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<td style='width=10%'>" . $_POST['codIndicador'][$x] . " - " . $_POST['nomIndicador'][$x] . "</td>
 									<td style='width=10%'>" . $_POST['codPoliticap'][$x] . " - " . $_POST['nomPoliticap'][$x] . "</td>
 									<td style='width=10%'>" . $_POST['medioPago'][$x] . "</td>
-									<td style='text-align:right;'>$ " . number_format($_POST['valor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($_POST['valor'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 									<td style='width:10%;' id='td-debito-$x'>
 										<input class='colordobleclik' name='cuentaDebito[]' value='" . $_POST['cuentaDebito'][$x] . "' style='height:30px;font-weight: bold !important;' onClick=\"despliegamodal2('visible','2','" . $_POST['codCuenta'][$x] . "','" . $x . "', '" . $_POST['codsector'][$x] . "','" . $_POST["destcompra$x"] . "','" . $_POST["seccion_presupuestal"][$x] . "')\" readonly>
 									</td>
@@ -848,7 +848,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<input type='hidden'  name='letras' id='letras' value='" . $_POST['letras'] . "'>
 								<tr class='$co' style='text-align:right;'>
 									<td colspan='11'>Total:</td>
-									<td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+									<td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 								</tr>
 								<tr>
 									<td class='saludo1'>Son:</td>
@@ -1212,7 +1212,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<td style='width=10%'>" . $_POST['codIndicador'][$x] . " - " . $_POST['nomIndicador'][$x] . "</td>
 									<td style='width=10%'>" . $_POST['codPoliticap'][$x] . " - " . $_POST['nomPoliticap'][$x] . "</td>
 									<td style='width=10%'>" . $_POST['medioPago'][$x] . "</td>
-									<td style='text-align:right;'>$ " . number_format($_POST['valor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($_POST['valor'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 									<td style='text-align:center;'>
 										<div class='swsino'>
 											<input type='checkbox' name='idswsino$x' class='swsino-checkbox' id='idswsino$x' value='" . $_POST["idswsino$x"] . "' " . $_POST["idswsino$x"] . " onChange=\"cambiocheck('$x');\">
@@ -1237,7 +1237,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<input type='hidden'  name='letras' id='letras' value='" . $_POST['letras'] . "'>
 								<tr class='$co' style='text-align:right;'>
 									<td colspan='11'>Total:</td>
-									<td>$ " . number_format($_POST['cuentagas'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+									<td>$ " . number_format((float) ($_POST['cuentagas'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 								</tr>
 								<tr>
 									<td class='saludo1'>Son:</td>

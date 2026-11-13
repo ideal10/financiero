@@ -300,16 +300,16 @@ ini_set('max_execution_time', 720);
 								<td>$rowver[9]</td>
 								<td>$rowver[10]</td>
 								<td>$rowver[11]</td>
-								<td style='text-align:right;'>$" . number_format($rowver[20], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[22], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[23], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[24], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[25], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[21], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[19], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[12], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[13], 0, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[14], 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[20] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[22] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[23] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[24] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[25] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[21] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[19] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[12] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[13] ?? 0), 0, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[14] ?? 0), 0, ',', '.') . "</td>
 								<td>$rowver[15]</td>
 							</tr>";
 				$aux = $iter;
@@ -329,10 +329,10 @@ ini_set('max_execution_time', 720);
 					</table>
 				</div>
 				<script>
-				document.form2.totaldisponibilidad.value = '$" . number_format($auxdisponibilidad, 0, ',', '.') . "';
-				document.form2.totalcompromisos.value = '$" . number_format($auxcompromisos, 0, ',', '.') . "';
-				document.form2.totalobligaciones.value = '$" . number_format($auxobligaciones, 0, ',', '.') . "';
-				document.form2.totalpagos.value = '$" . number_format($auxpagos, 0, ',', '.') . "';
+				document.form2.totaldisponibilidad.value = '$" . number_format((float) ($auxdisponibilidad ?? 0), 0, ',', '.') . "';
+				document.form2.totalcompromisos.value = '$" . number_format((float) ($auxcompromisos ?? 0), 0, ',', '.') . "';
+				document.form2.totalobligaciones.value = '$" . number_format((float) ($auxobligaciones ?? 0), 0, ',', '.') . "';
+				document.form2.totalpagos.value = '$" . number_format((float) ($auxpagos ?? 0), 0, ',', '.') . "';
 				</script>";
 		for ($zz = 0; $zz < count($auxttcdp); $zz++) {
 			if ($_POST['selcdp'] == $auxttcdp[$zz]) {

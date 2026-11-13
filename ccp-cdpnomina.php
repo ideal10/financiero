@@ -514,15 +514,15 @@ date_default_timezone_set("America/Bogota");
 								<td>" . $_POST['dcuentas'][$x] . "&nbsp;</td>
 								<td>" . $_POST['dncuentas'][$x] . "</td>
 								<td>" . $_POST['dfuentes'][$x] . "</td>
-								<td style='text-align:right;'>$ " . number_format($_POST['dgastos'][$x], 2, ".", ",") . "</td>
+								<td style='text-align:right;'>$ " . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, ".", ",") . "</td>
 								<td><img src='imagenes/del.png'/></td>
 							</tr>";
 					$gas = $_POST['dgastos'][$x];
 					$gas = $gas;
 					$cuentagas = $cuentagas + $gas;
 					$_POST['cuentagas2'] = $cuentagas;
-					$total = number_format($total, 2, ",", "");
-					$_POST['cuentagas'] = number_format($cuentagas, 2, ".", ",");
+					$total = number_format((float) ($total ?? 0), 2, ",", "");
+					$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
 					$resultado = convertir($_POST['cuentagas2']);
 					$_POST['letras'] = $resultado . " Pesos";
 					$aux = $iter;

@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$r2[0]</td>
 									<td>$row[5]</td>
 									<td>$ntercero</td>
-                                    <td style='text-align:right;'>" . number_format($row[6], 2) . "</td>
+                                    <td style='text-align:right;'>" . number_format((float) ($row[6] ?? 0), 2) . "</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>
                                     <td style='text-align:center;'><a href='ccp-rpver.php?is=$row[1]&vig=$row[0]'><img src='imagenes/lupa02.png' style='width:18px' class='icoop' title='Ver'></a></td>
@@ -283,8 +283,8 @@ date_default_timezone_set("America/Bogota");
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
-                                    <td style='text-align:right;'>$" . number_format($row[13], 2) . "</td>
-									<td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row[13] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
                                     <td>&nbsp;$row[12]</td>
                                     <td>$row[11]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
@@ -336,8 +336,8 @@ date_default_timezone_set("America/Bogota");
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
-                                    <td style='text-align:right;'>$" . number_format($row[6], 2) . "</td>
-									<td style='text-align:right;'>$" . number_format($row1[0], 2) . "</td>
+                                    <td style='text-align:right;'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$" . number_format((float) ($row1[0] ?? 0), 2) . "</td>
                                     <td>&nbsp;$row[12]</td>
                                     <td>$row[11]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
