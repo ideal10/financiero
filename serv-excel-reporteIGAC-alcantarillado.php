@@ -63,7 +63,7 @@
 
 	$sqlCorte = "SELECT fecha_impresion, fecha_inicial, TIMESTAMPDIFF(DAY, fecha_inicial, fecha_final) FROM srvcortes WHERE numero_corte = $periodoId";
 	$resCorte = mysqli_query($linkbd,$sqlCorte);
-	$rowCorte = mysqli_fetch_row($resCorte);
+	$rowCorte = $resCorte ? mysqli_fetch_row($resCorte) : null;
 
 	$fechaExpedicion = date('d-m-Y',strtotime($rowCorte[0]));
 	$fechaInicio = date('d-m-Y',strtotime($rowCorte[1]));
@@ -71,12 +71,12 @@
 
 	$sqlUsuarios = "SELECT CD.id_cliente AS clienteId, C.cod_usuario AS codUsuario, C.cod_catastral AS codCatastral, DC.direccion AS direccion, B.nombre AS nombreBarrio, CD.numero_facturacion AS numFactura, E.cod_clase_uso AS codClaseUso, CD.estado_pago AS estadoPago, B.centro_poblado AS centroPoblado, C.hogar_comunitario AS hogarComunitario FROM srvcortes_detalle AS CD INNER JOIN srvclientes AS C ON CD.id_cliente = C.id INNER JOIN srvdireccion_cliente AS DC ON CD.id_cliente = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE CD.id_corte = $periodoId AND CD.estado_pago NOT IN ('N', 'R', 'PE') ORDER BY CD.numero_facturacion ASC";
 	$resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
-	while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
+	while ($resUsuarios && ($rowUsuarios = mysqli_fetch_assoc($resUsuarios))) {
 		
 		$datos = [];
 
 		$sqlAsigServ = "SELECT estado_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuarios[codUsuario] AND id_servicio = 2";
-		$rowAsigServ = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAsigServ));
+		$rowAsigServ = ($res = mysqli_query($linkbd, $sqlAsigServ)) ? mysqli_fetch_assoc($res) : null;
 
 		if ($rowAsigServ["estado_medidor"] == 1) {
 			$determinacionConsumo = 1;
@@ -86,14 +86,14 @@
 		}
 
 		$sqlFactura = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, interes_mora, venta_medidor, acuerdo_pago FROM srvfacturas WHERE num_factura = $rowUsuarios[numFactura] AND id_servicio = 2";
-		$rowFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFactura));
+		$rowFactura = ($res = mysqli_query($linkbd, $sqlFactura)) ? mysqli_fetch_assoc($res) : null;
 
 		$valorConsumo = $rowFactura["consumo_b"] + $rowFactura["consumo_c"] + $rowFactura["consumo_s"];
 		$valorSubsidiado = $rowFactura["subsidio_cf"] + $rowFactura["subsidio_cb"] + $rowFactura["subsidio_cc"] + $rowFactura["subsidio_cs"];
 		$valorContribucion = $rowFactura["contribucion_cf"] + $rowFactura["contribucion_cb"] + $rowFactura["contribucion_cc"] + $rowFactura["contribucion_cs"];
 	
 		$sqlTarifa = "SELECT costo_unidad, subsidio, contribucion, cmt FROM srvtarifas WHERE id_estrato = $rowAsigServ[id_estrato] AND id_servicio = 2 LIMIT 1";
-		$rowTarifa = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTarifa));
+		$rowTarifa = ($res = mysqli_query($linkbd, $sqlTarifa)) ? mysqli_fetch_assoc($res) : null;
 
 		$costoUnidadSinCMT = $rowTarifa["costo_unidad"] - $rowTarifa["cmt"];
 
@@ -111,19 +111,19 @@
 
 		$sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = P ORDER BY id DESC LIMIT 1";
 		$resUltPago = mysqli_query($linkbd, $sqlUltPago);
-		$rowUltPago = mysqli_fetch_row($resUltPago); 
+		$rowUltPago = $resUltPago ? mysqli_fetch_row($resUltPago) : null; 
 
 		if ($rowUltPago[0] <> "") {
 
 			$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = 'V' AND id > $rowUltPago[0]";
 			$resMora = mysqli_query($linkbd, $sqlMora);
-			$mesesVencidos = mysqli_num_rows($resMora);
+			$mesesVencidos = $resMora ? mysqli_num_rows($resMora) : 0;
 			$diasMora = 30 * $mesesVencidos;
 		}
 		else {
 			$sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[clienteId] AND estado_pago = 'V'";
 			$resMora = mysqli_query($linkbd, $sqlMora);
-			$mesesVencidos = mysqli_num_rows($resMora);
+			$mesesVencidos = $resMora ? mysqli_num_rows($resMora) : 0;
 			$diasMora = 30 * $mesesVencidos;
 		}
 
