@@ -268,7 +268,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 										<td id='2'>$row[4]</td>
 										<td style='text-align:right;width:10%;' id='3'>$" . number_format(round($row[1]), 2, ',', '.') . "</td>
 										<td  style='text-align:right;width:10%;' id='6'>$" . number_format(round($rw[1]), 2, ',', '.') . "</td>
-										<td  style='text-align:right;width:10%;' id='7'>$" . number_format($dif, 2, ',', '.') . "</td>
+										<td  style='text-align:right;width:10%;' id='7'>$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "</td>
 									</tr>";
 
 				$aux = $co;

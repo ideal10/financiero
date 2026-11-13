@@ -295,7 +295,7 @@
 						<td style="text-align: left;"> <?php echo $descripcionCabecera ?> </td>
 						<td style="width: 10%;"> $ <?php echo number_format(round($valorTotalCabecera , 2), 2, ',', '.') ?> </td>
 						<td style="width: 10%;"> $ <?php echo number_format(round($valorTotalRecibo , 2), 2, ',', '.') ?> </td>
-						<td style="width: 10%;"> $ <?php echo number_format($valorBanco, 2, ',', '.') ?> </td>
+						<td style="width: 10%;"> $ <?php echo number_format((float) ($valorBanco ?? 0), 2, ',', '.') ?> </td>
 						<td style="width: 10%;"> $ <?php echo number_format(round($diferencia, 2), 2, ',', '.') ?> </td>
 						<?php
 							$id = $rowReciboCaja['id'];
