@@ -79,11 +79,11 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE LENGTH(cuenta) <= 6 $cond ORDER BY cuenta ASC";
 				$resp = mysqli_query($linkbd_v7, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$i = 1;
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if (strlen($r[0]) == 6) {
 
 						echo "<tr class='$co' style='background-color:#40f3ff;' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";

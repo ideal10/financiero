@@ -209,7 +209,7 @@ if(!empty($arrCab)){
     $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
     $pdf->MultiCell(30,4,"Valor total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-    $pdf->MultiCell(160,4,"$".number_format($arrCab['valortotal'], 2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(160,4,"$".number_format((float) ($arrCab['valortotal'] ?? 0), 2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->ln();
 

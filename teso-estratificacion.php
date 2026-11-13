@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ha'] = $row[8];
 				$_POST['mt2'] = $row[9];
 				$_POST['areac'] = $row[10];
-				$_POST['avaluo'] = number_format($row[11], 2);
+				$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
 				$_POST['codigo'] = $row[15];
 				$_POST['tipop'] = $row[15];
 				$_POST['nestrato'] = $row[16];

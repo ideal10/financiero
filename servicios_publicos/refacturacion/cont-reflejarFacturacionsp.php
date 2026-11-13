@@ -27,7 +27,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
         $con = 0;
-        while($r = mysqli_fetch_row($res)) {
+        while($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $valor[$con][0]=$r[0];
             $valor[$con][1]=$r[1];
             $valor[$con][2]=$r[2];
@@ -38,7 +38,7 @@
         $sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
         
         $res=mysqli_query($linkbd, $sqlr);
-        while($r=mysqli_fetch_row($res)) {
+        while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $valor[$con][0]=$r[0];
             $valor[$con][1]=$r[1];
             $valor[$con][2]=$r[2];
@@ -63,7 +63,7 @@
         $corteId = $_GET['periodo'];
 
         $sqlCorte = "SELECT fecha_impresion, YEAR(fecha_impresion) FROM srvcortes WHERE numero_corte = $corteId";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $fechaCorte = $rowCorte['fecha_impresion'];
         $vigencia = $rowCorte['YEAR(fecha_impresion)'];
@@ -76,7 +76,7 @@
         $codigoComprobante = '29';
 
         $sqlCorteDetalle = "SELECT MIN(numero_facturacion), MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
-        $rowCorteDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorteDetalle));
+        $rowCorteDetalle = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDetalle)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $menor = $rowCorteDetalle[0];
         $mayor = $rowCorteDetalle[1];
@@ -91,7 +91,7 @@
         // Obtener todas las facturas
         $sqlDetalleCorte = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resDetalleCorte = mysqli_query($linkbd, $sqlDetalleCorte);
-        while ($rowDetalleCorte = mysqli_fetch_row($resDetalleCorte)) {
+        while ($rowDetalleCorte = $resDetalleCorte instanceof \mysqli_result ? mysqli_fetch_row($resDetalleCorte) : null) {
             array_push($facturas, $rowDetalleCorte);
         }
 
@@ -109,7 +109,7 @@
         // Obtener TODOS los detalles de una sola vez
         $sqlDetalleFacturacion = "SELECT T.cedulanit, DF.numero_facturacion, DF.id_servicio, DF.id_tipo_cobro, DF.credito, DF.debito FROM srvdetalles_facturacion AS DF INNER JOIN srvclientes AS C ON DF.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE DF.corte = $corteId AND DF.tipo_movimiento = '101' AND DF.id_tipo_cobro != '7' AND DF.id_tipo_cobro != '8' AND (DF.debito > 0 OR DF.credito > 0) ORDER BY DF.numero_facturacion ASC, DF.id_servicio ASC, DF.id_tipo_cobro ASC";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
-        while ($rowDetalleFacturacion = mysqli_fetch_row($resDetalleFacturacion)) {
+        while ($rowDetalleFacturacion = $resDetalleFacturacion instanceof \mysqli_result ? mysqli_fetch_row($resDetalleFacturacion) : null) {
             array_push($detallesFactura, $rowDetalleFacturacion);
         }
 
@@ -117,7 +117,7 @@
         $serviciosCache = [];
         $sqlServicios = "SELECT id, cargo_fijo_u, consumo_u, subsidio_cf_u, subsidio_cs_u, contribucion_u, nombre, cc FROM srvservicios";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        while ($rowServ = mysqli_fetch_assoc($resServicios)) {
+        while ($rowServ = $resServicios instanceof \mysqli_result ? mysqli_fetch_assoc($resServicios) : null) {
             $serviciosCache[$rowServ['id']] = $rowServ;
         }
 
@@ -308,8 +308,8 @@
         
         $out['guardado'] = true;
         mysqli_close($linkbd);
-        mysqli_free_result($resDetalleCorte);
-        mysqli_free_result($resDetalleFacturacion);
+        $resDetalleCorte instanceof \mysqli_result ? mysqli_free_result($resDetalleCorte) : null;
+        $resDetalleFacturacion instanceof \mysqli_result ? mysqli_free_result($resDetalleFacturacion) : null;
         
     }
 

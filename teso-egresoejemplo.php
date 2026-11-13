@@ -310,7 +310,7 @@ HTML;
 							<td >$row[2]</td>
 							<td >$ntr</td>
 							<td >$row[3]</td>
-							<td >" . number_format($row[7], 2) . "</td>
+							<td >" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 							<td >" . strtoupper($row[8]) . "</td>";
 						switch ($row[13]) {
 							case "S":
@@ -534,7 +534,7 @@ HTML;
 							<td >$row[2]</td>
 							<td >$ntr</td>
 							<td >$row[3]</td>
-							<td >" . number_format($row[7], 2) . "</td>
+							<td >" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 							<td >" . strtoupper($row[8]) . "</td>";
 						switch ($row[13]) {
 							case "S":

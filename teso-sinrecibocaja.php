@@ -472,11 +472,11 @@ date_default_timezone_set("America/Bogota");
 								" . $_POST['dfuentes'][$x] . "
 							</td>
 							<td style='text-align:right; padding-right:10px'>$
-								" . number_format($_POST['dvalores'][$x], 2) . "
+								" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "
 							</td>
 						</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 
 					$aux = $co;
 					$co = $co2;

@@ -95,7 +95,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_v7();
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 			} else {
@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_v7();
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				//echo $sqlr;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
@@ -363,12 +363,12 @@ date_default_timezone_set("America/Bogota");
 					$res = mysqli_query($linkbd, $sqlr3);
 					$valdebito = 0;
 					$valcredito = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
 						$sql4 = "SELECT COUNT(numerotipo) FROM pptocomprobante_det WHERE cuenta='$row[0]' AND numerotipo='$row[4]'";
 
 						$res4 = mysqli_query($linkbd, $sql4);
-						$row4 = mysqli_fetch_row($res4);
+						$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 						if ($row4[0] == 1) {
 							echo "<tr class='$iter'>
 									<td ><input type='hidden' name='cuentas[]' value='$row[0]'>$row[0]</td>
@@ -378,8 +378,8 @@ date_default_timezone_set("America/Bogota");
 									<td style='text-align: center;'><input type='hidden' name='rec[]' value='$row[8]'>$row[8]</td>
 									<td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
 									<td ><input type='hidden' name='detalle[]' value='$row[6]'>$row[6]</td>
-									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[1]'>$" . number_format($row[1], 2) . "</td>
-									<td style='text-align: right;'><input type='hidden' name='credito[]' value='$row[2]'>$" . number_format($row[2], 2) . "</td></tr>";
+									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[1]'>$" . number_format((float) ($row[1] ?? 0), 2) . "</td>
+									<td style='text-align: right;'><input type='hidden' name='credito[]' value='$row[2]'>$" . number_format((float) ($row[2] ?? 0), 2) . "</td></tr>";
 							$pi += $row[1];
 							$aux = $iter;
 							$iter = $iter2;
@@ -390,8 +390,8 @@ date_default_timezone_set("America/Bogota");
 					}
 					echo "<tr class='$iter'>
 							<td class='titulos2' colspan='7' style='text-align: center;' ><b>Total</b></td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format($valdebito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valcredito, 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format((float) ($valdebito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valcredito ?? 0), 2) . "</td>
 							</tr>";
 					/*
 							echo "<table class='inicio' ><tr><td colspan='7' class='titulos'>Estado de Registro</td></tr>";
@@ -450,10 +450,10 @@ date_default_timezone_set("America/Bogota");
 
 					$res = mysqli_query($linkbd, $sqlr3);
 
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$sql4 = "SELECT MAX(numerotipo) FROM pptocomprobante_cab WHERE tipo_comp='$row[1]'";
 						$res4 = mysqli_query($linkbd, $sql4);
-						$row4 = mysqli_fetch_row($res4);
+						$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 
 						//echo '<br>'.$sql4.'<br>';
 						//echo '------------'.$row[0].'-------------<br>';
@@ -461,7 +461,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sql5 = "SELECT numerotipo FROM pptocomprobante_cab WHERE tipo_comp='$row[1]' AND vigencia='2016' ORDER BY numerotipo ASC";
 						$res5 = mysqli_query($linkbd, $sql5);
-						$row5 = mysqli_fetch_row($res);
+						$row5 = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						//echo $sql5;
 						$auxNumeroTipo = 1;
 						//echo '<br>***************'.$row[0].'********************<br>';
@@ -480,7 +480,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								if ($i < ($row4[0] - 1)) {
 									//echo '------->'.$row[0].'-----<br>';
-									$row = mysqli_fetch_row($res);
+									$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									//echo '------->>	>'.$row[0].'-----<br>';
 								}
 							}
@@ -560,15 +560,15 @@ date_default_timezone_set("America/Bogota");
 					$res = mysqli_query($linkbd, $sqlr3);
 					$valdebito = 0;
 					$valcredito = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
 						echo "<tr class='$iter'>
 									<td ><input type='hidden' name='cuentas[]' value='$row[1]'>$row[1]</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[2]'>$row[2]</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[3]'>$row[3]</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[4]'>$row[4]</td>
-									<td ><input type='hidden' name='cuentas[]' value='$row[5]'>$" . number_format($row[5], 2) . "</td>
-									<td ><input type='hidden' name='cuentas[]' value='$row[6]'>$" . number_format($row[6], 2) . "</td>
+									<td ><input type='hidden' name='cuentas[]' value='$row[5]'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td ><input type='hidden' name='cuentas[]' value='$row[6]'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
 									<td ><input type='hidden' name='cuentas[]' value='$row[7]'>$row[7]</td>
 									<td ><input type='hidden' name='tiporec[]' value='$row[8]'>$row[8]</td>
 									<td ><input type='hidden' name='tiporec[]' value='$row[9]'>$row[9]</td>
@@ -584,8 +584,8 @@ date_default_timezone_set("America/Bogota");
 					}
 					echo "<tr class='$iter'>
 							<td class='titulos2' colspan='11' style='text-align: center;' ><b>Total</b></td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format($valdebito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valcredito, 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format((float) ($valdebito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valcredito ?? 0), 2) . "</td>
 							</tr>";
 				} else if ($_POST['tipoestado'] == '4') { // Vacio
 
@@ -611,10 +611,10 @@ date_default_timezone_set("America/Bogota");
 					$valdebito = 0;
 					$valcredito = 0;
 					$valdiferencia = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$sqlrvacio = "SELECT numerotipo, tipo_comp FROM pptocomprobante_det WHERE numerotipo='$row[0]' AND tipo_comp='$row[1]'";
 						$resvacio = mysqli_query($linkbd, $sqlrvacio);
-						if (mysqli_num_rows($resvacio) == 0) {
+						if (($resvacio instanceof \mysqli_result ? mysqli_num_rows($resvacio) : null) == 0) {
 
 							echo "<tr class='$iter'>
 									<td style='text-align: center;'><input type='hidden' name='tiporec[]' value='$row[1]'>$row[1]</td>
@@ -622,9 +622,9 @@ date_default_timezone_set("America/Bogota");
 									<td style='text-align: center;'><input type='hidden' name='com[]' value='$row[2]'>$row[2]</td>
 									<td style='text-align: center;'><input type='hidden' name='mov[]' value='$row[3]'>$row[3]</td>
 									<td style='text-align: center;'><input type='hidden' name='rec[]' value='$row[4]'>$row[4]</td>
-									<td style='text-align: right;><input type='hidden' name='fecrec[]' value='$row[5]'>$" . number_format($row[5], 2) . "</td>
-									<td style='text-align: right;><input type='hidden' name='detalle[]' value='$row[6]'>$" . number_format($row[6], 2) . "</td>
-									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[7]'>$" . number_format($row[7], 2) . "</td>
+									<td style='text-align: right;><input type='hidden' name='fecrec[]' value='$row[5]'>$" . number_format((float) ($row[5] ?? 0), 2) . "</td>
+									<td style='text-align: right;><input type='hidden' name='detalle[]' value='$row[6]'>$" . number_format((float) ($row[6] ?? 0), 2) . "</td>
+									<td style='text-align: right;'><input type='hidden' name='debito[]' value='$row[7]'>$" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 									</tr>";
 							$aux = $iter;
 							$iter = $iter2;
@@ -636,9 +636,9 @@ date_default_timezone_set("America/Bogota");
 					}
 					echo "<tr class='$iter'>
 							<td class='titulos2' colspan='5' style='text-align: center;' ><b>Total</b></td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format($valdebito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valcredito, 2) . "</td>
-							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format($valdiferencia, 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totaldebito[]' value='$valdebito'>$" . number_format((float) ($valdebito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valcredito ?? 0), 2) . "</td>
+							<td class='titulos2' style='text-align: right;'><input type='hidden' name='totalcredito[]' value='$valcredito'>$" . number_format((float) ($valdiferencia ?? 0), 2) . "</td>
 							</tr>";
 				}
 			}

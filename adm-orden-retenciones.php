@@ -272,9 +272,9 @@ $_POST['oculto2'] = $_GET['oculto2'];
 	                                <td style='width:5%;' id='1'>$row[0]</td>
 	                                <td  style='width:4%;' id='11'>" . $colEstado . "</td>
 	                                <td style='width:32%;' id='2'>$row[1]</td>
-									<td style='text-align:right;width:3%;' id='4'>$" . number_format($row[4], 2, ',', '.') . "</td>
-									<td  style='text-align:right;width:3%;' id='5'>$" . number_format($dif_retenciones, 2, ',', '.') . "</td>
-									<td  style='text-align:right;width:5%;' id='10'>$" . number_format($resultadoSuma, 2, ',', '.') . "</td>
+									<td style='text-align:right;width:3%;' id='4'>$" . number_format((float) ($row[4] ?? 0), 2, ',', '.') . "</td>
+									<td  style='text-align:right;width:3%;' id='5'>$" . number_format((float) ($dif_retenciones ?? 0), 2, ',', '.') . "</td>
+									<td  style='text-align:right;width:5%;' id='10'>$" . number_format((float) ($resultadoSuma ?? 0), 2, ',', '.') . "</td>
 									
 								
 								</tr>";

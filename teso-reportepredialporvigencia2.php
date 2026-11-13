@@ -809,18 +809,18 @@ date_default_timezone_set("America/Bogota");
 									<td>$rowtem1[0]</td>
 									<td>$rowtem1[1]</td>
 									<td>$rowtem1[2]</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[3], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[4], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[5], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[6], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[7], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[8], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[9], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[10], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[11], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[12], 2) . "</td>
-									<td style='text-align:right;'>$ " . number_format($rowtem1[13], 2) . "</td>
-									<td style='text-align:right;'>" . number_format($rowtem1[14], 0) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[3] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[4] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[5] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[6] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[7] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[8] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[9] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[10] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[11] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[12] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>$ " . number_format((float) ($rowtem1[13] ?? 0), 2) . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($rowtem1[14] ?? 0), 0) . "</td>
 								</tr>";
 						}
 						$aux = $co;
@@ -838,7 +838,7 @@ date_default_timezone_set("America/Bogota");
 		<table class="inicio">
 			<tr>
 				<td class="saludo1">Total Liquidaci&oacute;n:</td>
-				<td><input type="text" name="totliquida2" value="<?php echo number_format($_POST['totliquida2'], 2) ?>" size="12" readonly>
+				<td><input type="text" name="totliquida2" value="<?php echo number_format((float) ($_POST['totliquida2'] ?? 0), 2) ?>" size="12" readonly>
 					<input type="hidden" name="totliquida" value="<?php echo $_POST['totliquida'] ?>" size="12" readonly>
 				</td>
 				<td class="saludo1">Total Predial:</td>

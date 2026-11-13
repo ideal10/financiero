@@ -144,10 +144,10 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 		if (@$_POST['cambioestado'] != "") {
 			if (@$_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE adm_ayuda SET estado='S' WHERE idayuda = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE adm_ayuda SET estado='N' WHERE idayuda = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -173,7 +173,7 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 						<?php
 						$sqlr = "SELECT id_modulo,nombre FROM modulos ORDER BY id_modulo ASC";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							if (@$_POST['idmodulo'] == $row[0]) {
 								echo "<option style='text-transform:uppercase;' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -213,11 +213,11 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 			$sqlr = "
 					SELECT * FROM adm_ayuda $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM adm_ayuda $crit1 $crit2 GROUP BY idayuda DESC LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
@@ -278,7 +278,7 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				switch ($row[4]) {
 					case 'S':
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activa'";
@@ -293,11 +293,11 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 				}
 				$sqlarc = "SELECT nomarchivo FROM adm_ayuda_det WHERE estado='S' AND tipo='D' AND idayuda='$row[0]'";
 				$resarc = mysqli_query($linkbd, $sqlarc);
-				$rowarc = mysqli_fetch_row($resarc);
+				$rowarc = $resarc instanceof \mysqli_result ? mysqli_fetch_row($resarc) : null;
 				$archdoc = $rowarc[0];
 				$sqlarc = "SELECT nomarchivo FROM adm_ayuda_det WHERE estado='S' AND tipo='V' AND idayuda='$row[0]'";
 				$resarc = mysqli_query($linkbd, $sqlarc);
-				$rowarc = mysqli_fetch_row($resarc);
+				$rowarc = $resarc instanceof \mysqli_result ? mysqli_fetch_row($resarc) : null;
 				$archvid = $rowarc[0];
 				if ($archdoc != '') {
 					$imgdoc = "src='imagenes/fileupload.png' title='Con Documento' onClick=\"mypop=window.open('repro_pdf_ideal10.php?cod=$row[0]','','menubar=0,scrollbars=yes, toolbar=no, location=no, width=850,height=450px');mypop.focus();\"";

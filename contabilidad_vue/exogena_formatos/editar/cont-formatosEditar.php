@@ -70,7 +70,7 @@
         }
         public function insertData($id,$formato,$nombre){
             $sql = "SELECT * FROM contexogenaformatos WHERE formato = '$formato' AND id!=$id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql ="UPDATE contexogenaformatos SET formato='$formato',nombre='$nombre'
                 WHERE id = $id";

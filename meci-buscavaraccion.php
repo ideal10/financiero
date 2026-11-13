@@ -184,10 +184,10 @@ if (!checkPermisoLegacy("r", "meci-buscavaraccion.php")) {
 			$iddivi = explode('_', $_POST['idestado2']);
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE calvaraccion_det SET estado='S' WHERE id_det='$iddivi[0]' AND id_varaccion='$iddivi[1]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE calvaraccion_det SET estado='N' WHERE id_det='$iddivi[0]' AND id_varaccion='$iddivi[1]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -231,7 +231,7 @@ if (!checkPermisoLegacy("r", "meci-buscavaraccion.php")) {
 				$crit1 = "and concat_ws(' ', id, nombre) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT * FROM calvaraccion WHERE estado <> '' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -306,12 +306,12 @@ if (!checkPermisoLegacy("r", "meci-buscavaraccion.php")) {
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$con2 = $con + $_POST['numpos'];
 				$sqlr2 = "SELECT * FROM calvaraccion_det WHERE id_varaccion='$row[0]' ORDER BY id_det";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($resp2);
-				$ntr2 = mysqli_num_rows($resp2);
+				$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
+				$ntr2 = $resp2 instanceof \mysqli_result ? mysqli_num_rows($resp2) : null;
 				$nomcod = "codigo" . $con2;
 				$nomnom = "nombre" . $con2;
 				$posid1 = $row2[2] . "H" . $row2[0];
@@ -348,7 +348,7 @@ if (!checkPermisoLegacy("r", "meci-buscavaraccion.php")) {
 								<td class='centrartext'><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$posid1] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$posid1\",\"$posid2\",\"" . $_POST['lswitch1'][$posid1] . "\")' /></td>
 							</tr>";
 				if ($ntr2 != 1) {
-					while ($row2 = mysqli_fetch_row($resp2)) {
+					while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 						$posid1 = $row2[2] . "H" . $row2[0];
 						$posid2 = "$row2[2]_$row2[0]";
 						if ($row2[4] == 'S') {

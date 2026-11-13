@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 						$tipocomp = $nomcomp;
 					} else {
 						if ($tipocomp != $nomcomp) {
-							echo "<tr class='saludo1'><td colspan='3'></td><td colspan='1'>Subtotal $tipocomp</td><td>$" . number_format($subt, 2) . "</td></tr>";
+							echo "<tr class='saludo1'><td colspan='3'></td><td colspan='1'>Subtotal $tipocomp</td><td>$" . number_format((float) ($subt ?? 0), 2) . "</td></tr>";
 							$tipocomp = $nomcomp;
 							$subt = 0;
 						} else {
@@ -237,8 +237,8 @@ date_default_timezone_set("America/Bogota");
   <td ><input type='hidden' name='nrec[]' value='$row[4]'>$row[4]</td>
   <td ><input type='hidden' name='fecrec[]' value='$row[5]'>$row[5]</td>
   <td ><input type='hidden' name='terrec[]' value='$tercero'>" . $tercero . "</td>
-  <td ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format($row[1], 2) . "</td>
-  <td ><input type='hidden' name='valrec2[]' value='$row[2]'>" . number_format($row[2], 2) . "</td></tr>";
+  <td ><input type='hidden' name='valrec[]' value='$row[1]'>" . number_format((float) ($row[1] ?? 0), 2) . "</td>
+  <td ><input type='hidden' name='valrec2[]' value='$row[2]'>" . number_format((float) ($row[2] ?? 0), 2) . "</td></tr>";
 					$tots += $row[1];
 					$tots2 += $row[2];
 					$subt += $row[1];
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sumad = 0;
 				//echo "<tr><td colspan='4'></td><td>Total:</td><td class='saludo1'>$".number_format( array_sum($_POST[valrec]),2)."</td></tr>";
-				echo "<tr class='saludo1'><td colspan='3'></td><td>Total $tipocomp:</td><td >$" . number_format($subt, 2) . "</td></tr>";
+				echo "<tr class='saludo1'><td colspan='3'></td><td>Total $tipocomp:</td><td >$" . number_format((float) ($subt ?? 0), 2) . "</td></tr>";
 			}
 			?>
 		</div>

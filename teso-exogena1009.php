@@ -414,7 +414,7 @@ ini_set('max_execution_time', 3600);
                                 <td ><input type='hidden' name='terceros[]' value='$row[6]'>$row[6]</td>
                                 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
                                 <td ><input type='hidden' name='fechas[]' value='$row[2]'>$row[2]</td>
-                                <td ><input type='hidden' name='valoresb[]' value='$row[10]'>" . number_format($row[10], 2) . "</td>
+                                <td ><input type='hidden' name='valoresb[]' value='$row[10]'>" . number_format((float) ($row[10] ?? 0), 2) . "</td>
                                 <td ><input type='hidden' name='valores[]' value='0'>" . number_format(0, 2) . "</td>
                                 <td ><input type='hidden' name='valoresiv[]' value='0'>" . number_format(0, 2) . "</td>
                                 <td ><input type='hidden' name='conceptos[]' value='CXP $row[7]'>" . strtoupper("CXP " . $row[7]) . "</td>
@@ -424,7 +424,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, "0;" . $row[0] . ";" . $row[6] . ";" . $ntr . ";" . $row[3] . ";" . $row[10] . ";" . number_format($row[5], 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format($row[7], 2, ".", "") . ";" . strtoupper("CXP " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+						fputs($Descriptor1, "0;" . $row[0] . ";" . $row[6] . ";" . $ntr . ";" . $row[3] . ";" . $row[10] . ";" . number_format((float) ($row[5] ?? 0), 2, ".", "") . ";" . $valret . ";" . $valretiva . ";" . number_format((float) ($row[7] ?? 0), 2, ".", "") . ";" . strtoupper("CXP " . $row[8]) . ";" . strtoupper($row[13]) . "\r\n");
 					}
 				}
 				fclose($Descriptor1);

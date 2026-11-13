@@ -50,12 +50,12 @@
                 $arrProductos = explode('-',$request['codigosunspsc']);
                 $arrClasificadores = explode('-',$request['clasificador']);
                 $arrFuentes = strpos($request['fuente'],'-') ? explode('-',$request['fuente']) : [$request['fuente']];
-                $request['modalidades'] =mysqli_fetch_all(mysqli_query($this->linkbd,'SELECT * FROM contramodalidad'),MYSQLI_ASSOC);
+                $request['modalidades'] =($legacyQueryResult = mysqli_query($this->linkbd,'SELECT * FROM contramodalidad')) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $request['contacto_respon'] = ['nombre'=>$arrResponsable[0],"cargo"=>$arrResponsable[1]];
                 $request['duracionest'] = ['dias'=>$duracion[0],'meses'=>$duracion[1]];
-                $request['fuente_modal'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codigo_fuente as codigo, nombre 
+                $request['fuente_modal'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT codigo_fuente as codigo, nombre 
                 FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) 
-                FROM ccpet_fuentes_cuipo )"),MYSQLI_ASSOC);
+                FROM ccpet_fuentes_cuipo )")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 foreach ($arrProductos as $i => $codigo) {
                     $producto = mysqli_query($this->linkbd, "SELECT codigo, nombre FROM productospaa WHERE codigo = $codigo")->fetch_assoc();
                     $clasificacion = mysqli_query($this->linkbd, 
@@ -91,17 +91,17 @@
             //var_dump("option:".$option." search:".$search." type:".$type);
             if($search!=""){
                 if($option == "producto"){
-                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request = ($legacyQueryResult = mysqli_query($this->linkbd,
                         "SELECT codigo, nombre 
                         FROM productospaa 
                         WHERE tipo = '5' AND estado = 'S' AND (nombre like '%$search%' OR codigo like '$search%') ORDER BY codigo ASC"
-                    ),MYSQLI_ASSOC);
+                    )) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 }else if($option == "fuente"){
-                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request = ($legacyQueryResult = mysqli_query($this->linkbd,
                         "SELECT codigo_fuente as codigo, nombre 
                         FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) 
                         FROM ccpet_fuentes_cuipo ) AND (codigo_fuente like '$search%' OR nombre like '%$search%')"
-                    ),MYSQLI_ASSOC);
+                    )) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 }else if($option == "clasificacion" && $type != null){
                     $request = $this->showByType($type,$search);
                 }else if($option=="cod_producto"){
@@ -151,7 +151,7 @@
                     ORDER BY grupo ASC";
                     
                 }
-                $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 return $request;
             }else{
                 if($this->intType >= 70 && $this->intType <=94){
@@ -159,7 +159,7 @@
                 }else{
                     $sql="SELECT grupo,titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC";
                 }
-                $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 if($bypass){
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }else{

@@ -27,7 +27,7 @@
 
         $sqlCab = "SELECT fecha, doctercero, nomtercero, valortotal, ciudad, lugarfisico, motivo, otrosdetalles, tipo_mov, consecutivo FROM almactoajusteent WHERE tipo_mov = '$tipoMov' AND consecutivo = '$consecutivo'";
         $resCab = mysqli_query($linkbd, $sqlCab);
-        $rowCab = mysqli_fetch_row($resCab);
+        $rowCab = $resCab instanceof \mysqli_result ? mysqli_fetch_row($resCab) : null;
             
         $fechaRegistro = date("d/m/Y", strtotime($rowCab[0]));
         $tercero = $rowCab[1];
@@ -50,7 +50,7 @@
 
         $sqlDet = "SELECT codigo, descripcion, unumedida, estadou, cantidad, valor FROM almactoajusteentarticu WHERE tipo_mov = '$tipoMov' AND idacto = '$consecutivo' ORDER BY id ASC";
         $resDet = mysqli_query($linkbd, $sqlDet);
-        while ($rowDet = mysqli_fetch_row($resDet)) {
+        while ($rowDet = $resDet instanceof \mysqli_result ? mysqli_fetch_row($resDet) : null) {
             
             $temporal = [];
 

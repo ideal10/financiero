@@ -35,7 +35,7 @@
 
         $sqlServicios = "SELECT id, upper(nombre) FROM srvservicios WHERE estado = 'S' AND tarifa_medidor = 'S'";
         $resServicios = mysqli_query($linkbd,$sqlServicios);
-        while($rowServicios = mysqli_fetch_row($resServicios))
+        while($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null)
         {
             array_push($listadoServicios,$rowServicios);
         }
@@ -49,7 +49,7 @@
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S'";
         $resRutas = mysqli_query($linkbd,$sqlRutas);
-        while($rowRutas = mysqli_fetch_row($resRutas))
+        while($rowRutas = $resRutas instanceof \mysqli_result ? mysqli_fetch_row($resRutas) : null)
         {
             array_push($rutas, $rowRutas);
         }
@@ -67,7 +67,7 @@
         $datosUsuarios = [];
 
         $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ACUEDUCTO'";
-        $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         if ($rowServicio[0] != "") {
             $idAcueducto = $rowServicio[0];
@@ -77,7 +77,7 @@
         }
 
         $sqlServicio = "SELECT id FROM srvservicios WHERE nombre = 'ALCANTARILLADO'";
-        $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         if ($rowServicio[0] != "") {
             $idAlcantarillado = $rowServicio[0];
@@ -88,10 +88,10 @@
         
         $sqlClientes = "SELECT C.id, C.cod_usuario, C.codigo_ruta, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS D ON C.id = D.id_cliente WHERE C.id_ruta = $idRuta AND C.estado = 'S' ORDER BY C.codigo_ruta ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);
-        while ($rowClientes = mysqli_fetch_row($resClientes)) {
+        while ($rowClientes = $resClientes instanceof \mysqli_result ? mysqli_fetch_row($resClientes) : null) {
 
             $sqlAsignaServicios = "SELECT id_medidor, id_servicio FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[0] AND (id_servicio LIKE '$idAcueducto' OR id_servicio LIKE '$idAlcantarillado') AND consumo = 'S' AND estado = 'S'";
-            $rowAsignaServicios = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignaServicios));
+            $rowAsignaServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignaServicios)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             if ($rowAsignaServicios[1] != '') {
 
@@ -115,17 +115,17 @@
                 }
 
                 $sqlLectura2 = "SELECT consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corte2 AND estado = 'S' LIMIT 1";
-                $rowLectura2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlLectura2));
+                $rowLectura2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlLectura2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $consumo2 = $rowLectura2[0];
 
                 $sqlLectura3 = "SELECT consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corte3 AND estado = 'S' LIMIT 1";
-                $rowLectura3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlLectura3));
+                $rowLectura3 = ($legacyQueryResult = mysqli_query($linkbd, $sqlLectura3)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $consumo3 = $rowLectura3[0];
 
                 $sqlLecturaAnt = "SELECT lectura_medidor, consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corteAnterior AND estado = 'S' LIMIT 1";
-                $rowLecturaAnt = mysqli_fetch_row(mysqli_query($linkbd, $sqlLecturaAnt));
+                $rowLecturaAnt = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturaAnt)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowLecturaAnt[0] != '') {
                     $lecturaAnterior = $rowLecturaAnt[0];
@@ -133,7 +133,7 @@
                 }
 
                 $sqlLecturaAct = "SELECT lectura_medidor, consumo FROM srvlectura WHERE id_cliente = $rowClientes[0] AND corte = $corteActual AND estado = 'S' LIMIT 1";
-                $rowLecturaAct = mysqli_fetch_row(mysqli_query($linkbd, $sqlLecturaAct));
+                $rowLecturaAct = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturaAct)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowLecturaAct[0] == '') {
                     $lecturaActual = $rowLecturaAnt[0];
@@ -173,7 +173,7 @@
         $idAlcantarillado = 2;
 
         $sqlServicio = "SELECT * FROM srvservicios WHERE id = $idAcueducto AND estado = 'S'";
-        $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         if ($rowServicio[0] != "") {
             $estadoAcueducto = "S";
@@ -183,7 +183,7 @@
         }
 
         $sqlServicio = "SELECT * FROM srvservicios WHERE id = $idAlcantarillado AND estado = 'S'";
-        $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+        $rowServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
     
         if ($rowServicio[0] != "") {
             $estadoAlcantarillado = "S";

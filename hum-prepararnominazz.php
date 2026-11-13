@@ -561,12 +561,12 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='retiro01[]' value='" . $_POST['retiro01'][$x] . "'/>
 											<tr class='$iter' style='text-transform:uppercase'>
 												<td class='icoop' style='text-align:right;'>$row[0]&nbsp;</td>
-												<td class='icoop' style='text-align:right;'>" . number_format($datos[5], 0) . "&nbsp;</td>
+												<td class='icoop' style='text-align:right;'>" . number_format((float) ($datos[5] ?? 0), 0) . "&nbsp;</td>
 												<td class='icoop'>$datos[6]</td>
 												<td class='icoop'>$datos[1]</td>
 												<td class='icoop'>$datos[21] - $datos[22]</td>
 												<td class='icoop'>$verper</td>
-												<td class='icoop' style='text-align:right;'>$ " . number_format($datos[4], 0) . "&nbsp;</td>
+												<td class='icoop' style='text-align:right;'>$ " . number_format((float) ($datos[4] ?? 0), 0) . "&nbsp;</td>
 												<td class='icoop' style='text-align:right;'><input type='text' name='diast[]' value='" . $_POST['diast'][$x] . "' style='text-align:right; width:100%;font-size:9px;' class='inpnovisibles' onChange=\"validadias($diasla,'" . $_POST['diast'][$x] . "',$x)\";/></td>
 												<td class='icoop' style='text-align:right;'>$diasinca&nbsp;</td>
 												<td class='icoop' style='text-align:right;'>$diasvaca&nbsp;</td>
@@ -739,7 +739,7 @@ date_default_timezone_set("America/Bogota");
 												<td>$datos[3]</td>
 												<td>$datos[0]</td>
 												<td>$datos[5]</td>
-												<td style='text-align:right;'>$ " . number_format($datos[1], 0) . "</td>
+												<td style='text-align:right;'>$ " . number_format((float) ($datos[1] ?? 0), 0) . "</td>
 												<td style='text-align:right;'><input type='text' name='hordias" . $vtiponum[$xtipos] . "[]' value='" . $_POST["hordias" . $vtiponum[$xtipos]][$x] . "' style='text-align:right; width:100%' class='inpnovisibles' onKeyPress='javascript:return solonumeros(event)'/></td>
 												<td style='text-align:right;'><input type='text' name='valasig" . $vtiponum[$xtipos] . "[]' value='" . $_POST["valasig" . $vtiponum[$xtipos]][$x] . "' style='text-align:right; width:100%' class='inpnovisibles' onKeyPress='javascript:return solonumeros(event)' onFocus=\"selprimas('$x')\"/></td>
 												<td style='text-align:center;'><img class='icoop' $imgsema onClick=\"cambiosema('psal$vtiponum[$xtipos]','$x');\"/></td>

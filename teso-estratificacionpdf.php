@@ -105,7 +105,7 @@
 		$pdf->cell(26,5,$_POST['codcath'][$con],0,0,'L',1); 
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(26.1);
-		$pdf->cell(20,5,number_format($_POST['avaluoh'][$con],0,".",","),0,0,'R',1);
+		$pdf->cell(20,5,number_format((float) ($_POST['avaluoh'][$con] ?? 0),0,".",","),0,0,'R',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(46.1);
 		$pdf->cell(20,5,$_POST['documeh'][$con],0,0,'R',1);

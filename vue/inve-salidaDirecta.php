@@ -27,27 +27,27 @@
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
-        while ($rowBodegas = mysqli_fetch_row($resBodegas)) {
+        while ($rowBodegas = $resBodegas instanceof \mysqli_result ? mysqli_fetch_row($resBodegas) : null) {
             
             array_push($bodegas, $rowBodegas);
         }
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+        while ($rowCentroCosto = $resCentroCosto instanceof \mysqli_result ? mysqli_fetch_row($resCentroCosto) : null) {
             
             array_push($centroCostos, $rowCentroCosto);
         }
 
         $sqlSectores = "SELECT S.nombre, CS.id_cuenta FROM ccpet_cuentasectores AS CS INNER JOIN ccpetsectores AS S ON CS.id_sector = S.codigo";
         $resSectores = mysqli_query($linkbd, $sqlSectores);
-        while ($rowSectores = mysqli_fetch_row($resSectores)) {
+        while ($rowSectores = $resSectores instanceof \mysqli_result ? mysqli_fetch_row($resSectores) : null) {
 
             array_push($sectores, $rowSectores);
         }
 
         $sqlDependencias = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S' ORDER BY codarea ASC";
-        $rowDependencias = mysqli_fetch_all(mysqli_query($linkbd, $sqlDependencias), MYSQLI_ASSOC);
+        $rowDependencias = ($legacyQueryResult = mysqli_query($linkbd, $sqlDependencias)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
     
         $out['bodegas'] = $bodegas;
         $out['centroCostos'] = $centroCostos;
@@ -72,7 +72,7 @@
 
         $movimiento = $_GET['movimiento'];
         $sqlConsecutivo = "SELECT consec FROM almginventario WHERE tipomov = '$movimiento' AND tiporeg = '06' ORDER BY consec DESC";
-        $rowConsecutivo = mysqli_fetch_row(mysqli_query($linkbd, $sqlConsecutivo));
+        $rowConsecutivo = ($legacyQueryResult = mysqli_query($linkbd, $sqlConsecutivo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $consecutivo = $rowConsecutivo[0] + 1;
 
@@ -99,7 +99,7 @@
         AND (cab.estado = 'S' OR cab.estado = 'R')
         GROUP BY det.codart
         HAVING SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) >= 1;";
-        $rowArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sqlArticulos), MYSQLI_ASSOC);
+        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
     
         foreach ($rowArticulos as $key => $articulo) {
             $datos = [];
@@ -110,16 +110,16 @@
             $codigo = substr($articulo['cod_articulo'], 4);
                 
             $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
-            $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+            $rowGrupoInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupoInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-            $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+            $rowCuentaContableArticulo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaContableArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-            $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+            $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo[cod_articulo]'";
-            $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+            $rowArticulosDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulosDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             array_push($datos, $articulo['cod_articulo']);      //codigo articulo
             array_push($datos, $rowArticulos[0]);               //nombre articulo
@@ -158,20 +158,20 @@
         //Entrada
         $sqlComprobanteEntrada = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 1";
         $resComprobanteEntrada = mysqli_query($linkbd, $sqlComprobanteEntrada);
-        while ($rowComprobanteEntrada = mysqli_fetch_row($resComprobanteEntrada)) {
+        while ($rowComprobanteEntrada = $resComprobanteEntrada instanceof \mysqli_result ? mysqli_fetch_row($resComprobanteEntrada) : null) {
             $codigosEntrada[] = $rowComprobanteEntrada[0];
         }
 
         //Salida
         $sqlComprobanteSalida = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 2";
         $resComprobanteSalida = mysqli_query($linkbd, $sqlComprobanteSalida);
-        while ($rowComprobanteSalida = mysqli_fetch_row($resComprobanteSalida)) {
+        while ($rowComprobanteSalida = $resComprobanteSalida instanceof \mysqli_result ? mysqli_fetch_row($resComprobanteSalida) : null) {
             $codigosSalida[] = $rowComprobanteSalida[0];
         }
 
         $sqlArticulos = "SELECT codigo, grupoinven, nombre, codunspsc FROM almarticulos WHERE estado = 'S' $condicion";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_assoc($resArticulos)) {
+        while ($rowArticulos = $resArticulos instanceof \mysqli_result ? mysqli_fetch_assoc($resArticulos) : null) {
             $codArticulo = $rowArticulos['grupoinven'].$rowArticulos['codigo'];
             $valorEntradas = 0;
             $valorSalidas = 0;
@@ -182,7 +182,7 @@
 
             for ($i=0; $i < count($codigosEntrada); $i++) { 
                 $sqlComprobantesEntrada = "SELECT SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp = $codigosEntrada[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0";
-                $rowComprobantesEntrada = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesEntrada));
+                $rowComprobantesEntrada = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobantesEntrada)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowComprobantesEntrada[0] != NULL) {
                     $valorEntradas += $rowComprobantesEntrada[0];
@@ -192,7 +192,7 @@
 
             for ($i=0; $i < count($codigosSalida); $i++) { 
                 $sqlComprobantesSalida = "SELECT SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigosSalida[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0";
-                $rowComprobantesSalida = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesSalida));
+                $rowComprobantesSalida = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobantesSalida)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowComprobantesSalida[0] != NULL) {
                     $valorSalidas += $rowComprobantesSalida[0]; 
@@ -208,13 +208,13 @@
                 $valorUnitario = 0;
 
                 $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$rowArticulos[grupoinven]'";
-                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+                $rowGrupoInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupoInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+                $rowCuentaContableArticulo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaContableArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
-                $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+                $rowArticulosDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulosDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $saldoValorTotal = $valorTotalEntradas - $valorTotalSalidas;
                 $valorUnitario = $saldoValorTotal / $saldoArticulo;
@@ -250,20 +250,20 @@
         //Entrada
         $sqlComprobanteEntrada = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 1";
         $resComprobanteEntrada = mysqli_query($linkbd, $sqlComprobanteEntrada);
-        while ($rowComprobanteEntrada = mysqli_fetch_row($resComprobanteEntrada)) {
+        while ($rowComprobanteEntrada = $resComprobanteEntrada instanceof \mysqli_result ? mysqli_fetch_row($resComprobanteEntrada) : null) {
             $codigosEntrada[] = $rowComprobanteEntrada[0];
         }
 
         //Salida
         $sqlComprobanteSalida = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 2";
         $resComprobanteSalida = mysqli_query($linkbd, $sqlComprobanteSalida);
-        while ($rowComprobanteSalida = mysqli_fetch_row($resComprobanteSalida)) {
+        while ($rowComprobanteSalida = $resComprobanteSalida instanceof \mysqli_result ? mysqli_fetch_row($resComprobanteSalida) : null) {
             $codigosSalida[] = $rowComprobanteSalida[0];
         }
 
         $sqlArticulos = "SELECT codigo, grupoinven, nombre, codunspsc FROM almarticulos WHERE estado = 'S' AND concat_ws('', grupoinven, codigo) LIKE '%$articulo%'";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_assoc($resArticulos)) {
+        while ($rowArticulos = $resArticulos instanceof \mysqli_result ? mysqli_fetch_assoc($resArticulos) : null) {
             $codArticulo = $rowArticulos['grupoinven'].$rowArticulos['codigo'];
             $valorEntradas = 0;
             $valorSalidas = 0;
@@ -274,7 +274,7 @@
 
             for ($i=0; $i < count($codigosEntrada); $i++) { 
                 $sqlComprobantesEntrada = "SELECT SUM(cantarticulo), SUM(valdebito) FROM comprobante_det WHERE tipo_comp = $codigosEntrada[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valdebito != 0";
-                $rowComprobantesEntrada = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesEntrada));
+                $rowComprobantesEntrada = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobantesEntrada)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowComprobantesEntrada[0] != NULL) {
                     $valorEntradas += $rowComprobantesEntrada[0];
@@ -284,7 +284,7 @@
 
             for ($i=0; $i < count($codigosSalida); $i++) { 
                 $sqlComprobantesSalida = "SELECT SUM(cantarticulo), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigosSalida[$i] AND numacti = '$codArticulo' AND centrocosto = '$cc' AND bodega_ubicacion = '$bodega' AND valcredito != 0";
-                $rowComprobantesSalida = mysqli_fetch_row(mysqli_query($linkbd, $sqlComprobantesSalida));
+                $rowComprobantesSalida = ($legacyQueryResult = mysqli_query($linkbd, $sqlComprobantesSalida)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 if ($rowComprobantesSalida[0] != NULL) {
                     $valorSalidas += $rowComprobantesSalida[0]; 
@@ -300,13 +300,13 @@
                 $valorUnitario = 0;
 
                 $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$rowArticulos[grupoinven]'";
-                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+                $rowGrupoInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupoInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+                $rowCuentaContableArticulo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaContableArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
-                $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+                $rowArticulosDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulosDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $saldoValorTotal = $valorTotalEntradas - $valorTotalSalidas;
                 $valorUnitario = $saldoValorTotal / $saldoArticulo;
@@ -326,7 +326,7 @@
 
         $sqlContruccion = "SELECT orden, fecha, descripcion, cuenta FROM acti_construccion WHERE estado = 'S' ORDER BY orden ASC";
         $resContruccion = mysqli_query($linkbd, $sqlContruccion);
-        while ($rowContruccion = mysqli_fetch_row($resContruccion)) {
+        while ($rowContruccion = $resContruccion instanceof \mysqli_result ? mysqli_fetch_row($resContruccion) : null) {
             array_push($contrucciones, $rowContruccion);
         }
 
@@ -339,7 +339,7 @@
 
         $sqlMontajes = "SELECT orden, fecha, descripcion, supervisor, cuenta FROM acti_montajes WHERE estado = 'S' ORDER BY orden ASC";
         $resMontajes = mysqli_query($linkbd, $sqlMontajes);
-        while ($rowMontajes = mysqli_fetch_row($resMontajes)) {
+        while ($rowMontajes = $resMontajes instanceof \mysqli_result ? mysqli_fetch_row($resMontajes) : null) {
 
             array_push($montajes, $rowMontajes);
         }
@@ -359,7 +359,7 @@
 
             $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = $modulo AND CC.tipo = '$destino' AND CCD.tipo = '$destino' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
             $resConceptosContables = mysqli_query($linkbd, $sqlConceptosContables);
-            while ($rowConceptosContables = mysqli_fetch_row($resConceptosContables)) {
+            while ($rowConceptosContables = $resConceptosContables instanceof \mysqli_result ? mysqli_fetch_row($resConceptosContables) : null) {
                 
                 array_push($cuentas, $rowConceptosContables);
             }
@@ -375,7 +375,7 @@
 
             $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = $modulo AND CC.tipo = '$destino' AND CCD.tipo = '$destino' AND CCD.cc = '$cc' AND CCD.cuenta LIKE '$sector%' ORDER BY CCD.fechainicial DESC";
             $resConceptosContables = mysqli_query($linkbd, $sqlConceptosContables);
-            while ($rowConceptosContables = mysqli_fetch_row($resConceptosContables)) {
+            while ($rowConceptosContables = $resConceptosContables instanceof \mysqli_result ? mysqli_fetch_row($resConceptosContables) : null) {
                 
                 array_push($cuentas, $rowConceptosContables);
             }
@@ -392,14 +392,14 @@
 
         $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
         $res = mysqli_query($linkbd,$sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         if ($row[0] > 0) {
 
             $out['bloqueo'] = true;
 
             $sqlEntidad = "SELECT nit FROM configbasica";
-            $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+            $rowEntidad = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntidad)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $nitEntidad = $rowEntidad[0];
             $tipoComprobante = '65';
@@ -476,7 +476,7 @@
         
         $sqlSalidas = "SELECT consec, fecha, nombre, valortotal FROM almginventario WHERE tipomov = '2' AND tiporeg = '06' AND fecha <= '$fechaRev' AND estado = 'S' ORDER BY consec DESC";
         $resSalidas = mysqli_query($linkbd, $sqlSalidas);
-        while ($rowSalidas = mysqli_fetch_row($resSalidas)) {
+        while ($rowSalidas = $resSalidas instanceof \mysqli_result ? mysqli_fetch_row($resSalidas) : null) {
             
             array_push($salidas, $rowSalidas);
         }
@@ -494,7 +494,7 @@
 
         $sqlAlmacen = "SELECT codart, cantidad_salida, valorunit, valortotal, unidad, bodega, cc, codcuentacre, concepto FROM almginventario_det WHERE codigo = '$consecutivo' AND tipomov = '$tipoMov' AND tiporeg = '$tipoReg'";
         $resAlmacen = mysqli_query($linkbd, $sqlAlmacen);
-        while ($rowAlmacen = mysqli_fetch_assoc($resAlmacen)) {
+        while ($rowAlmacen = $resAlmacen instanceof \mysqli_result ? mysqli_fetch_assoc($resAlmacen) : null) {
             
             $datosTemp = [];
             $codArticulo = $grupo = $codigo = $bodega = $unidad = $cc = "";
@@ -515,7 +515,7 @@
 
             $sqlName = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
             $resName = mysqli_query($linkbd, $sqlName);
-            $rowName = mysqli_fetch_assoc($resName);
+            $rowName = $resName instanceof \mysqli_result ? mysqli_fetch_assoc($resName) : null;
 
             $codName = $rowName['nombre'];
 
@@ -543,7 +543,7 @@
         $listaArticulos = $valuesInve = $valuesCont = [];
 
         $sqlEntidad = "SELECT nit FROM configbasica";
-        $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+        $rowEntidad = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntidad)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $nitEntidad = $rowEntidad[0];
 
@@ -560,7 +560,7 @@
 
         $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$usuario' ";
         $res = mysqli_query($linkbd,$sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         if ($row[0] >= 1) {
 

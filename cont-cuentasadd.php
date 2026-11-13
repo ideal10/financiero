@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
                     if ($cant > 1) {
                         $sqlr = "select *from nivelesctas where posiciones=$cant";
                         $res = mysqli_query($linkbd, $sqlr);
-                        $con = mysqli_fetch_row($res);
+                        $con = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                         $ncuen = substr($_POST['cuenta'], '0', $cant - $con[1]);
                         $resultado = existecuenta($ncuen);
                         if ($resultado != '') {

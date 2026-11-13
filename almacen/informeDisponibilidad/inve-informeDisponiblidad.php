@@ -33,21 +33,21 @@
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
-        while ($rowBodegas = mysqli_fetch_row($resBodegas)) {
+        while ($rowBodegas = $resBodegas instanceof \mysqli_result ? mysqli_fetch_row($resBodegas) : null) {
             
             array_push($bodegas, $rowBodegas);
         }
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+        while ($rowCentroCosto = $resCentroCosto instanceof \mysqli_result ? mysqli_fetch_row($resCentroCosto) : null) {
             
             array_push($centroCostos, $rowCentroCosto);
         }
 
         $sqlGrupos = "SELECT codigo, nombre FROM almgrupoinv WHERE estado = 'S'";
         $resGrupos = mysqli_query($linkbd, $sqlGrupos);
-        while ($rowGrupos = mysqli_fetch_row($resGrupos)) {
+        while ($rowGrupos = $resGrupos instanceof \mysqli_result ? mysqli_fetch_row($resGrupos) : null) {
             
             array_push($grupos, $rowGrupos);
         }
@@ -76,7 +76,7 @@
         AND (cab.estado = 'S' OR cab.estado = 'R')
         GROUP BY det.codart
         HAVING SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) >= 1;";
-        $rowArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sqlArticulos), MYSQLI_ASSOC);
+        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
     
         foreach ($rowArticulos as $key => $articulo) {
             $datos = [];
@@ -87,16 +87,16 @@
             $codigo = substr($articulo['cod_articulo'], 4);
                 
             $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
-            $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+            $rowGrupoInventario = ($legacyQueryResult = mysqli_query($linkbd, $sqlGrupoInventario)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-            $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+            $rowCuentaContableArticulo = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaContableArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-            $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+            $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$articulo[cod_articulo]'";
-            $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+            $rowArticulosDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulosDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             array_push($datos, $articulo['cod_articulo']);      //codigo articulo
             array_push($datos, $rowArticulos[0]);               //nombre articulo
@@ -128,7 +128,7 @@
         $codigo = substr($codArticulo, 4);
 
         $sqlArticulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
-        $rowArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulo));
+        $rowArticulo = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulo)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $nombre = $rowArticulo[0];
 
@@ -137,7 +137,7 @@
         //Entrada
         $sqlComprobanteEntrada = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 1";
         $resComprobanteEntrada = mysqli_query($linkbd, $sqlComprobanteEntrada);
-        while ($rowComprobanteEntrada = mysqli_fetch_row($resComprobanteEntrada)) {
+        while ($rowComprobanteEntrada = $resComprobanteEntrada instanceof \mysqli_result ? mysqli_fetch_row($resComprobanteEntrada) : null) {
             $codigosEntrada[] = $rowComprobanteEntrada[0];
         }
 
@@ -147,7 +147,7 @@
         //Busca todos los movimientos de entrada con la cantidad de articulos y su valor total
         $sqlComprobantesEntrada = "SELECT D.numerotipo, D.tipo_comp, D.numacti, D.cantarticulo, D.valdebito, D.cuenta FROM comprobante_det AS D WHERE D.tipo_comp IN ($entrada) AND D.centrocosto = '$cc' AND D.bodega_ubicacion = '$bodega' AND D.valdebito != 0 AND D.numacti = '$codArticulo'";
         $resComprobantesEntrada = mysqli_query($linkbd, $sqlComprobantesEntrada);
-        while ($rowComprobantesEntrada = mysqli_fetch_row($resComprobantesEntrada)) {
+        while ($rowComprobantesEntrada = $resComprobantesEntrada instanceof \mysqli_result ? mysqli_fetch_row($resComprobantesEntrada) : null) {
             
             /*
                 0. Articulo
@@ -162,12 +162,12 @@
             */
 
             $sqlCab = "SELECT fecha FROM comprobante_cab WHERE numerotipo = $rowComprobantesEntrada[0] AND tipo_comp = $rowComprobantesEntrada[1]";
-            $rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+            $rowCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlCab)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $fecha = $rowCab[0];
 
             $sqlTipoComprobante = "SELECT nombre FROM tipo_comprobante WHERE codigo = '$rowComprobantesEntrada[1]'";
-            $rowTipoComprobante = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipoComprobante));
+            $rowTipoComprobante = ($legacyQueryResult = mysqli_query($linkbd, $sqlTipoComprobante)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $tipoComprobante = $rowComprobantesEntrada[1] . " - " . $rowTipoComprobante[0];
 
@@ -188,7 +188,7 @@
         //Salida
         $sqlComprobanteSalida = "SELECT codigo FROM tipo_comprobante WHERE id_cat = $modulo AND tipo_movimiento = 2";
         $resComprobanteSalida = mysqli_query($linkbd, $sqlComprobanteSalida);
-        while ($rowComprobanteSalida = mysqli_fetch_row($resComprobanteSalida)) {
+        while ($rowComprobanteSalida = $resComprobanteSalida instanceof \mysqli_result ? mysqli_fetch_row($resComprobanteSalida) : null) {
             $codigosSalida[] = $rowComprobanteSalida[0];
         }
 
@@ -197,15 +197,15 @@
 
         $sqlComprobantesSalida = "SELECT D.numerotipo, D.tipo_comp, D.numacti, D.cantarticulo, D.valcredito, D.cuenta FROM comprobante_det AS D WHERE D.tipo_comp IN ($salida) AND D.centrocosto = '$cc' AND D.bodega_ubicacion = '$bodega' AND D.valcredito != 0 AND D.numacti = '$codArticulo'";
         $resComprobantesSalida = mysqli_query($linkbd, $sqlComprobantesSalida);
-        while ($rowComprobantesSalida = mysqli_fetch_row($resComprobantesSalida)) {
+        while ($rowComprobantesSalida = $resComprobantesSalida instanceof \mysqli_result ? mysqli_fetch_row($resComprobantesSalida) : null) {
             
             $sqlCab = "SELECT fecha FROM comprobante_cab WHERE numerotipo = $rowComprobantesSalida[0] AND tipo_comp = $rowComprobantesSalida[1]";
-            $rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+            $rowCab = ($legacyQueryResult = mysqli_query($linkbd, $sqlCab)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $fecha = $rowCab[0];
 
             $sqlTipoComprobante = "SELECT nombre FROM tipo_comprobante WHERE codigo = '$rowComprobantesSalida[1]'";
-            $rowTipoComprobante = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipoComprobante));
+            $rowTipoComprobante = ($legacyQueryResult = mysqli_query($linkbd, $sqlTipoComprobante)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $tipoComprobante = $rowComprobantesSalida[1] . " - " . $rowTipoComprobante[0];
 

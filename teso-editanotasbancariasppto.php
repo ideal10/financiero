@@ -349,7 +349,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
 							echo "<tr><td class='saludo2'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly></td><td class='saludo2'><input name='ddocban[]' value='" . $_POST['ddocban'][$x] . "' type='text' readonly></td><td class='saludo2'><input name='dcts[]' value='" . $_POST['dcts'][$x] . "' type='hidden' ><input name='dbancos[]' value='" . $_POST['dbancos'][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST['dcbs'][$x] . "' type='text' size='45' readonly></td><td class='saludo2'><input name='dnbancos[]' value='" . $_POST['dnbancos'][$x] . "' type='text' size='30' readonly></td><td class='saludo2'><input name='dngbancarios[]' value='" . $_POST['dngbancarios'][$x] . "' type='text' size='50' readonly><input name='dgbancarios[]' value='" . $_POST['dgbancarios'][$x] . "' type='hidden' ></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' onKeyPress='javascript:return solonumeros(event)' ></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " Pesos";

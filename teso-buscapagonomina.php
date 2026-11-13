@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='fechaE[]' value='" . $row[3] . "'>
 							<input type='hidden' name='bancoE[]' value='" . $banco . "'>
 							<input type='hidden' name='cuentaE[]' value='" . $row[12] . "'>
-							<input type='hidden' name='valorE[]' value='" . number_format($row[7], 2) . "'>
+							<input type='hidden' name='valorE[]' value='" . number_format((float) ($row[7] ?? 0), 2) . "'>
 							<input type='hidden' name='conceptoE[]' value='" . strtoupper($row[8]) . "'>
 							";
 
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 							<td>$row[3]</td>
 							<td>$banco</td>
 							<td>$row[12]</td>
-							<td>" . number_format($row[7], 2) . "</td>
+							<td>" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 							<td>" . strtoupper($row[8]) . "</td>
 							<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 							<td style='text-align:center;'>$iconanu</td>

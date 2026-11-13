@@ -49,12 +49,12 @@ if($action == 'show'){
     $res=mysqli_query($linkbd,$sql);
     $ingresos = [];
     $valorPorCuenta = [];
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_cuenta = "SELECT sum(valor) FROM ccpetinicialing WHERE cuenta LIKE '$row[0]%' AND vigencia = '$vigencia' AND  seccion_presupuestal = '$seccionPresupuestal' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago'";
 
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
-        $row_cuneta = mysqli_fetch_row($res_cuenta);
+        $row_cuneta = $res_cuenta instanceof \mysqli_result ? mysqli_fetch_row($res_cuenta) : null;
         $valorPorCuenta[$row[0]] = $row_cuneta[0];
 
         array_push($ingresos, $row);
@@ -69,7 +69,7 @@ if($action == 'search'){
     $res = mysqli_query($linkbd, $sql);
     $ingresosBuscados = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($ingresosBuscados, $row);
     }
 
@@ -82,7 +82,7 @@ if($action == 'buscarClasificadores'){
     $res = mysqli_query($linkbd, $sql);
     $clasificadores = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($clasificadores, $row);
     }
 
@@ -103,20 +103,20 @@ if($action=='searchValorSolo'){
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	/* $sql = "SELECT valor FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND fuente='$fuente' AND medioPago = '$medioPago' AND vigencia = '$vigencia'"; */ //echo $sql;
     $res = mysqli_query($linkbd,$sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$out['valor'] = $row[0];
 }
 
 if($action=='cuin'){
     $sql_count = "SELECT count(id) FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin)";
     $res_count = mysqli_query($linkbd,$sql_count);
-    $row_count = mysqli_fetch_row($res_count);
+    $row_count = $res_count instanceof \mysqli_result ? mysqli_fetch_row($res_count) : null;
 
     $sql="SELECT * FROM ccpet_cuin WHERE version=(SELECT MAX(version) FROM ccpet_cuin) LIMIT 0, 1000";
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -133,7 +133,7 @@ if($action=='clasificador'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -325,11 +325,11 @@ if($action == "searchCuentaAgr"){
     $codigosEliminar = [];
     $valorTotal = 0;
 
-    while($row = mysqli_fetch_row($res))
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_bienes = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE grupo = '$row[0]'";
         $res_bienes = mysqli_query($linkbd, $sql_bienes);
-        $row_bienes = mysqli_fetch_row($res_bienes);
+        $row_bienes = $res_bienes instanceof \mysqli_result ? mysqli_fetch_row($res_bienes) : null;
 
         //array_push($codigosEliminar, $row_bienes);
 
@@ -356,11 +356,11 @@ if($action == "searchCuentaServiciosAgr"){
     $codigosEliminar = [];
     $valorTotalServicios = 0;
 
-    while($row = mysqli_fetch_row($res))
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_bienes = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE grupo = '$row[0]'";
         $res_bienes = mysqli_query($linkbd, $sql_bienes);
-        $row_bienes = mysqli_fetch_row($res_bienes);
+        $row_bienes = $res_bienes instanceof \mysqli_result ? mysqli_fetch_row($res_bienes) : null;
 
         //array_push($codigosEliminar, $row_bienes);
 
@@ -382,7 +382,7 @@ if($action=='searchFuente'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -401,7 +401,7 @@ if($action=='varlorFuente'){
     
     $sql = "SELECT SUM(valor), fuente FROM ccpetinicialing WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente";
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]] = $row[0];
     }
 
@@ -419,7 +419,7 @@ if($action=='productoServicio'){
     
     $sql = "SELECT SUM(valor), producto_servicio, fuente FROM ccpetinicialing WHERE cuenta = '$cuentaAgr' AND seccion_presupuestal = '$unidadEjecutora' AND vigencia_gasto = '$vigenciaDelGasto' AND medio_pago = '$medioPago' AND vigencia = '$vigencia' AND fuente = '$fuente' GROUP BY producto_servicio";
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]."".$row[2]] = $row[0];
     }
     $out['valor'] = $valor;
@@ -433,8 +433,8 @@ if($action == 'buscarDetalleSectorial'){
 
     $sql1 = "SELECT detalle_sectorial FROM ccpet_detallesectorial WHERE cuenta = '$rubro' AND fuente = '$fuente' AND seccion = '$seccion'";
     $res1 = mysqli_query($linkbd, $sql1);
-    $banNuevo1 = mysqli_num_rows($res1);
-    $row1 = mysqli_fetch_row($res1);
+    $banNuevo1 = $res1 instanceof \mysqli_result ? mysqli_num_rows($res1) : null;
+    $row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
     if($banNuevo1 > 0){
         $detSectorial = $row1[0];
     }else{
@@ -444,8 +444,8 @@ if($action == 'buscarDetalleSectorial'){
     $destinacionesEspecificas = [];
     $sql2 = "SELECT tiponorma, numeronorma,fechanorma FROM ccpet_destinoespecifico WHERE cuenta = '$rubro' AND fuente = '$fuente' AND seccion = '$seccion'";
     $res2 = mysqli_query($linkbd, $sql2);
-    $banNuevo2 = mysqli_num_rows($res2);
-    while($row2 = mysqli_fetch_row($res2)){
+    $banNuevo2 = $res2 instanceof \mysqli_result ? mysqli_num_rows($res2) : null;
+    while($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null){
         
         array_push($destinacionesEspecificas, $row2);
     }
@@ -463,33 +463,33 @@ if($action=='varlorFuenteSSF'){
    	// $sql="SELECT * FROM ccpet_cuin WHERE (nit like '%$keyword%' || nombre like '%$keyword%') AND version=(SELECT MAX(version) FROM ccpet_cuin )";
 	$sql = "SELECT SUM(valor), fuente FROM ccpetinicialvaloringresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]] = $row[0];
     }
     
     
     $sql = "SELECT SUM(valor), fuente FROM ccpetinicialserviciosingresos WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora' AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]] += $row[0];
     }
     
     
     $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosbienestransportables WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]] += $row[0];
     }
 
     $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresoscuin WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]] += $row[0];
     }
 
     $sql = "SELECT SUM(valor), fuente FROM ccpetinicialingresosclasificador WHERE cuenta = '$cuentaAgr' AND unidad = '$unidadEjecutora'  AND medioPago = '$medioPago' AND vigencia = '$vigencia' GROUP BY fuente"; //echo $sql;
     $res = mysqli_query($linkbd,$sql);
-    while($row = mysqli_fetch_row($res)){
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
         $valor[$row[1]] += $row[0];
     }
 
@@ -586,11 +586,11 @@ if($action == "searchCuentaAgr"){
     $codigosEliminar = [];
     $valorTotal = 0;
 
-    while($row = mysqli_fetch_row($res))
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_bienes = "SELECT grupo, titulo, ciiu, sistema_armonizado, cpc FROM ccpetbienestransportables WHERE grupo = '$row[0]'";
         $res_bienes = mysqli_query($linkbd, $sql_bienes);
-        $row_bienes = mysqli_fetch_row($res_bienes);
+        $row_bienes = $res_bienes instanceof \mysqli_result ? mysqli_fetch_row($res_bienes) : null;
 
         //array_push($codigosEliminar, $row_bienes);
 
@@ -617,11 +617,11 @@ if($action == "searchCuentaAgrCuin"){
     $codigosEliminar = [];
     $valorTotal = 0;
 
-    while($row = mysqli_fetch_row($res))
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_cuin = "SELECT * FROM ccpet_cuin WHERE codigo_cuin = '$row[0]'";
         $res_cuin = mysqli_query($linkbd, $sql_cuin);
-        $row_cuin = mysqli_fetch_row($res_cuin);
+        $row_cuin = $res_cuin instanceof \mysqli_result ? mysqli_fetch_row($res_cuin) : null;
 
         array_push($codigosEliminar, $row_cuin);
 
@@ -647,11 +647,11 @@ if($action == "searchCuentaAgrClasificador"){
     $codigos = [];
     $valorTotal = 0;
 
-    while($row = mysqli_fetch_row($res))
+    while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $sql_cuenta = "SELECT codigo, nombre, tipo FROM cuentasingresosccpet WHERE codigo = '$row[0]'";
         $res_cuenta = mysqli_query($linkbd, $sql_cuenta);
-        $row_cuenta = mysqli_fetch_row($res_cuenta);
+        $row_cuenta = $res_cuenta instanceof \mysqli_result ? mysqli_fetch_row($res_cuenta) : null;
 
         array_push($row_cuenta, $row[1]);
 

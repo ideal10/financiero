@@ -52,7 +52,7 @@
 		public function selectConsecutivo(){
 			$vigusu = date('Y');
 			$sql = "SELECT MAX(numeror) AS max FROM planacradicacion WHERE tipot = 'RA' AND YEAR(FECHAR) = '$vigusu'";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$mx = $request[0]['max'];
 			if ($mx==Null || $mx ==0){
 				$mx = $vigusu."000001"; 
@@ -63,7 +63,7 @@
 		}
 		public function selectDivipola(){
 			$sql = "SELECT depto, mnpio FROM configbasica";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$divipola = $request[0]['depto'].$request[0]['mnpio'];
 			return $divipola;
 		}
@@ -75,7 +75,7 @@
 		}
 		public function selectTipoRadica(){
 			$sql = "SELECT codigo, nombre, dias, tdias, slectura, adjunto, clasificacion  FROM plantiporadicacion WHERE estado = 'S' AND radotar = 'RA' ORDER BY nombre ASC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			$tiposPQR = [ 
 				"N" => "N - Ninguno",
@@ -102,7 +102,7 @@
 		}
 		public function selectTerceros(){
 			$sql = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) AS nombre, cedulanit AS documento, direccion, email, telefono, celular FROM terceros WHERE estado = 'S'";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			return $request;
 		}
 		public function iniFuncionarios(){
@@ -120,11 +120,11 @@
 			INNER JOIN terceros t ON pt.cedulanit = t.cedulanit 
 			INNER JOIN planaccargos pl ON pt.codcargo = pl.codcargo 
 			INNER JOIN planacareas pa ON pa.codarea = pl.dependencia WHERE pt.estado = 'S';";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$sql = "SELECT id_usu FROM usuarios WHERE cc_usu = '".$request[$i]['documento']."' AND est_usu = '1'";
-				$usuarios = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+				$usuarios = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 				$totalUsuarios = count($usuarios);
 				$request[$i]['usuarioest'] = $totalUsuarios > 0 ? 'S' : 'N';
 			}
@@ -179,7 +179,7 @@
 		}
 		private function getNextArchivoId() { 
 			$sql = "SELECT MAX(idarchivoad) as max_id FROM planacarchivosad"; 
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC); 
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null; 
 			$maxId = $request[0]['max_id']; 
 			return $maxId + 1; 
 		}
@@ -221,7 +221,7 @@
 		}
 		public function idPlanacradicacion(){
 			$sql = "SELECT MAX(id) as max_id FROM planacradicacion"; 
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC); 
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null; 
 			$maxId = $request[0]['max_id']; 
 			return $maxId + 1; 
 		}

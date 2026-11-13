@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 				if ($row[8] == 'N') {
 					$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulado'";
 				}
-				echo "<tr class='$iter' onDblClick='redireccion($row[0])' ><td>$row[0]</td><td>$row[2]</td><td>$row[6] - $nter</td><td>$row[7]</td><td>" . number_format($row[10], 2, ",", ".") . "</td><td >$row[3]</td><td style='text-align:center;'><img $imgsem style='width:18px'/>Activo</td>";
+				echo "<tr class='$iter' onDblClick='redireccion($row[0])' ><td>$row[0]</td><td>$row[2]</td><td>$row[6] - $nter</td><td>$row[7]</td><td>" . number_format((float) ($row[10] ?? 0), 2, ",", ".") . "</td><td >$row[3]</td><td style='text-align:center;'><img $imgsem style='width:18px'/>Activo</td>";
 				if ($row[13] == 'S')
 					echo "<td style='text-align:center;'><a href='#'  onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
 				if ($row[13] == 'N')

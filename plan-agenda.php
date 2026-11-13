@@ -81,7 +81,7 @@ date_default_timezone_set("America/Bogota");
     $hoy = date('Y-m-d');
     $sqlr = "SELECT * FROM agenda WHERE usrecibe='$_SESSION[cedulausu]'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($rowEmp = mysqli_fetch_assoc($res)) {
+    while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
         $dosss; ?>
         <script>
             mensatotal++;
@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
                 // calcu vencidos la los mensajes
                 $sqlr = "SELECT * FROM agenda WHERE fechaevento<'$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A' ";
                 $res = mysqli_query($linkbd, $sqlr);
-                while ($rowEmp = mysqli_fetch_assoc($res)) {
+                while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
                     $dosss; ?>
         <script>
             mensaven++;
@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
                 // calcula los eventos pendientes
                 $sqlr = "SELECT * FROM agenda WHERE fechaevento>='$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A'";
                 $res = mysqli_query($linkbd, $sqlr);
-                while ($rowEmp = mysqli_fetch_assoc($res)) {
+                while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
                     $dosss; ?>
         <script>
             mensapen++;
@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
                                         $linkbd = conectar_v7();
                                         $sqlr = "SELECT valor_final,descripcion_valor FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG'";
                                         $res = mysqli_query($linkbd, $sqlr);
-                                        while ($colmensa = mysqli_fetch_assoc($res)) {
+                                        while ($colmensa = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
                                             $colorprioridad = $colmensa['valor_final'];
                                             $nombreprioridad = $colmensa['descripcion_valor'];
                                         ?>
@@ -358,7 +358,7 @@ date_default_timezone_set("America/Bogota");
     $linkbd = conectar_v7();
     $sqlr = "SELECT * FROM agenda WHERE usrecibe='$_SESSION[cedulausu]' AND fechaevento='$_POST[fecha]' ";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($rowEmp = mysqli_fetch_assoc($res)) {
+    while ($rowEmp = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null) {
         $fechven = $rowEmp['horainicial'];
         $fechsum = explode(":", $fechven);
         $fechfin = explode(":", $rowEmp['horafinal']);
@@ -369,11 +369,11 @@ date_default_timezone_set("America/Bogota");
         $prioeven = $rowEmp['prioridad'];
         $sqlr2 = "SELECT valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='$prioeven'";
         $res2 = mysqli_query($linkbd, $sqlr2);
-        $colmensa = mysqli_fetch_assoc($res2);
+        $colmensa = $res2 instanceof \mysqli_result ? mysqli_fetch_assoc($res2) : null;
         $colorevento = $colmensa['valor_final'];
         $sqlr3 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$nomeven'";
         $res3 = mysqli_query($linkbd, $sqlr3);
-        $temensa = mysqli_fetch_assoc($res3);
+        $temensa = $res3 instanceof \mysqli_result ? mysqli_fetch_assoc($res3) : null;
         $texmensaje = $temensa['descripcion_valor'];
         $band1 = 0;
         while ($conini <= $confin) {

@@ -63,7 +63,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM planproyectos WHERE estado='S' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM planproyectos WHERE estado='S' $crit1 ORDER BY CAST(consecutivo AS UNSIGNED) LIMIT $_POST[numpos], $_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -125,7 +125,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[3]','$row[0]');\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>

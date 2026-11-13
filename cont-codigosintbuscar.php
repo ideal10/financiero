@@ -189,10 +189,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE contcodigosinternos SET estado='S' WHERE idnum='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE contcodigosinternos SET estado='N' WHERE idnum='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 		}
 		//*****************************************************************
@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM contcodigosinternos $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$cond2 = "";
 				if ($_POST['numres'] != "-1") {
@@ -309,11 +309,11 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 					$sqlr2 = "SELECT * FROM contcodigosinternos_det WHERE estado='S' AND idnum='$row[0]'";
 					$resp2 = mysqli_query($linkbd, $sqlr2);
-					$concep = mysqli_num_rows($resp2);
+					$concep = $resp2 instanceof \mysqli_result ? mysqli_num_rows($resp2) : null;
 					if ($row[3] == 'S') {
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						$coloracti = "#0F0";

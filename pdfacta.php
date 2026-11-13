@@ -17,7 +17,7 @@ class PDF extends TCPDF{
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res)){
+		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 	  		$nit=$row[0];
   			$rs=$row[1];
  		}
@@ -144,7 +144,7 @@ $sql="SELECT almginventario_det.unspsc, almginventario_det.codart, almarticulos.
 $res=mysqli_query($linkbd, $sql);
 $cant=0;
 $cont=1;
-while($row=mysqli_fetch_array($res)){
+while($row=$res instanceof \mysqli_result ? mysqli_fetch_array($res) : null){
 
 	$v=$pdf->gety();
     if($v>=160){
@@ -172,8 +172,8 @@ while($row=mysqli_fetch_array($res)){
 	$pdf->SetX(155);
 	$pdf->Cell(24,4,$cant,0,0,'L',1);//descrip
 	$pdf->Cell(8,4,$row[7],0,0,'R',1);//descrip
-    $pdf->Cell(30,4,number_format($row[5]),0,0,'R',1);//descrip
-    $pdf->Cell(30,4,number_format($row[6]),0,1,'R',1);//descrip
+    $pdf->Cell(30,4,number_format((float) ($row[5] ?? 0)),0,0,'R',1);//descrip
+    $pdf->Cell(30,4,number_format((float) ($row[6] ?? 0)),0,1,'R',1);//descrip
 	$total=$total+$row[6];		
     $con=$con+1;
 	$cont+=1;
@@ -186,7 +186,7 @@ $pdf->line(10.1,$v-2,269,$v-2);
 $pdf->Cell(185);
 $pdf->SetFont('Arial','B',9);
 $pdf->Cell(30,4,'Total',0,0,'C');
-$pdf->Cell(26,4,''.number_format($total),0,1,'C');
+$pdf->Cell(26,4,''.number_format((float) ($total ?? 0)),0,1,'C');
 $pdf->ln(3);
 
 if($_POST['tipomov']==1)

@@ -227,7 +227,7 @@ date_default_timezone_set("America/Bogota");
                             <td rowspan='$ntr2'>$row[0]</td>
                             <td rowspan='$ntr2'>$row[1]</td>
                             <td rowspan='$ntr2'>$row[4] - $row[5]</td>
-							<td rowspan='$ntr2'>$ " . number_format($row[7], 0, ',', '.') . "</td>
+							<td rowspan='$ntr2'>$ " . number_format((float) ($row[7] ?? 0), 0, ',', '.') . "</td>
 							<td rowspan='$ntr2' style='text-align:center;'>$imgsem</td>
 							<td rowspan='$ntr2' style='text-align:center;'>$imgedi</td>
                         </tr>";

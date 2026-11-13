@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 		if (!empty($_POST['cuentadebito'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentadebito'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['ncuentadebito'] = $row[0];
 			if ($_POST['ncuentadebito'] == '') $_POST['bandera_debito'] = false;
 		} else {
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 		if (!empty($_POST['cuentacredito'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentacredito'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['ncuentacredito'] = $row[0];
 			if ($_POST['ncuentacredito'] == '') $_POST['bandera_credito'] = false;
 		} else {
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT * FROM acti_deterioro_cab";
 					$res = mysqli_query($linkbd, $sqlr);
-					$numId = mysqli_num_rows($res);
+					$numId = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 					$numId++;
 					?>
 					<input type="text" name="codigo" id="codigo" value="<?php echo $numId ?>" style="width:100%;" readonly />
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['clasificacion']) {
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['grupo']) {
@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='" . $_POST['clasificacion'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['tipo']) {
@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {

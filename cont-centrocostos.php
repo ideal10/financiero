@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
         if ($_POST['oculto'] == "8") {
             $sqlr = "SELECT * FROM centrocosto WHERE id_cc='" . $_POST['codigo'] . "'";
             $res = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($res);
+            $ntr = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
             if ($ntr > 0)
                 echo "
 							<script>

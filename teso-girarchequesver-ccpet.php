@@ -417,7 +417,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 
             $_POST['valororden'] = $row[10];
             $_POST['retenciones'] = $row[12];
-            $_POST['totaldes'] = number_format($_POST['retenciones'], 2);
+            $_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
             $_POST['valorpagar'] = doubleVal($_POST['valororden']) - doubleVal($_POST['retenciones']);
             $_POST['bop'] = "";
 
@@ -799,13 +799,13 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 													<input name='ncuenta[]' value='$nresult' type='text' size='55' readonly>
 												</td>
 												<td >
-													<input name='rvalor[]' value='" . number_format($rowd[3], 2) . "' type='text' size='10' readonly>
+													<input name='rvalor[]' value='" . number_format((float) ($rowd[3] ?? 0), 2) . "' type='text' size='10' readonly>
 												</td>
 											</tr>";
                             $var1 = $rowd[3];
                             $var1 = $var1;
                             $cuentavar1 = $cuentavar1 + $var1;
-                            $_POST['varto'] = number_format($cuentavar1, 2, ".", ",");
+                            $_POST['varto'] = number_format((float) ($cuentavar1 ?? 0), 2, ".", ",");
                         }
                         echo "<tr class=$iter><td> </td></tr>";
                         echo "<tr >
@@ -889,7 +889,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 			<td style='text-align:right;'><input name='dvalores[]' value='" . $row2[4] . "' type='hidden' readonly>$row2[4]</td>
 		</tr>";
                     $_POST['totalc'] = $_POST['totalc'] + $row2[4];
-                    $_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+                    $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                     $aux = $iter;
                     $iter = $iter2;
                     $iter2 = $aux;

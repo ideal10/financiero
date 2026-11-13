@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td $negrilla width='10%'>$row[1]</td>
 							<td $negrilla width='30%'>$row[2]</td>
-							<td $negrilla align='right' width='15%'>" . number_format($row[6], 2, ".", ",") . "</td>
+							<td $negrilla align='right' width='15%'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "</td>
 							<td $negrilla align='center' width='10%' ><input type='text' name='cuentanicsp[]' id='cuentanicsp[]' value= '" . $_POST['cuentanicsp'][$x] . "'> </td>
 							<td ><input type='text' style='width:100%' name='nomcuentanicsp[]' class='inpnovisibles' value= '" . $_POST['nomcuentanicsp'][$x] . "'></td>";
 							echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'> 

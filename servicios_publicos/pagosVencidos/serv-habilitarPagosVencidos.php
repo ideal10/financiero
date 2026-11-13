@@ -20,19 +20,19 @@
 
         $sqlPago = "SELECT * FROM srv_recaudo_factura WHERE numero_factura = $factura AND estado = 'ACTIVO'";
         $resPago = mysqli_query($linkbd, $sqlPago);
-        $cantPago = mysqli_num_rows($resPago);
+        $cantPago = $resPago instanceof \mysqli_result ? mysqli_num_rows($resPago) : null;
 
         $sqlAcuerdo = "SELECT * FROM srv_acuerdo_cab WHERE codigo_factura = $factura AND estado != 'Reversado'";
         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-        $cantAcuerdo = mysqli_num_rows($resAcuerdo);
+        $cantAcuerdo = $resAcuerdo instanceof \mysqli_result ? mysqli_num_rows($resAcuerdo) : null;
 
         $sqlCorteDet = "SELECT id_corte, estado_pago, id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $factura";
-        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $rowCorteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $clienteId = $rowCorteDet["id_cliente"];
 
         $sqlEstadoPendiente = "SELECT COUNT(*) as total FROM srvcortes_detalle WHERE id_cliente = $clienteId AND estado_pago = 'S'";
-        $rowEstadoPendiente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstadoPendiente));
+        $rowEstadoPendiente = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstadoPendiente)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $totalFacturasPendientes = $rowEstadoPendiente["total"];
 
@@ -81,20 +81,20 @@
         $factura = $_GET['id'];
 
         $sqlCorteDet = "SELECT id_cliente, estado_pago, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
-        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $rowCorteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $corteAnt = $rowCorteDet["id_corte"] - 1;
 
         $sqlFacturaAnterior = "SELECT estado_pago AS estadoPagoAnterior FROM srvcortes_detalle WHERE id_cliente = $rowCorteDet[id_cliente] AND id_corte = $corteAnt AND estado_pago NOT IN ('PC', 'N', 'R')";
-        $rowFacturaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnterior));
+        $rowFacturaAnterior = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturaAnterior)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $sqlPago = "SELECT * FROM srv_recaudo_factura WHERE numero_factura = $factura AND estado = 'ACTIVO'";
         $resPago = mysqli_query($linkbd, $sqlPago);
-        $cantPago = mysqli_num_rows($resPago);
+        $cantPago = $resPago instanceof \mysqli_result ? mysqli_num_rows($resPago) : null;
 
         $sqlAcuerdo = "SELECT * FROM srv_acuerdo_cab WHERE codigo_factura = $factura AND estado != 'Reversado'";
         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-        $cantAcuerdo = mysqli_num_rows($resAcuerdo);
+        $cantAcuerdo = $resAcuerdo instanceof \mysqli_result ? mysqli_num_rows($resAcuerdo) : null;
 
         if ($rowCorteDet["estado_pago"] != "P" || $rowCorteDet["estado_pago"] == "A" || $rowCorteDet["estado_pago"] == "N" || $rowCorteDet["estado_pago"] == "R") {
 
@@ -147,7 +147,7 @@
         $factura = $_GET['id'];
 
         $sqlCorte = "SELECT estado_pago, id_cliente, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
         $estadoFactura = $rowCorte["estado_pago"];
         $clienteId = $rowCorte["id_cliente"];
@@ -155,14 +155,14 @@
 
         if ($estadoFactura == 'V' || $estadoFactura == 'S') {
             $sqlFacturaAnt = "SELECT numero_facturacion, estado_pago FROM srvcortes_detalle WHERE id_corte = $corteId - 1 AND id_cliente = $clienteId";
-            $rowFacturaAnt = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFacturaAnt));
+            $rowFacturaAnt = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturaAnt)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $facturaAnterior = $rowFacturaAnt["numero_facturacion"];
             $estadoFacturaAnterior = $rowFacturaAnt["estado_pago"];
 
             if ($estadoFacturaAnterior == 'V') {
                 $sqlParametros = "SELECT porcentaje FROM srvparametros WHERE id = 1";
-                $rowParametros = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlParametros));
+                $rowParametros = ($legacyQueryResult = mysqli_query($linkbd, $sqlParametros)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $porcentajeIntereses = $rowParametros["porcentaje"] / 10;
 
                 for ($i=1; $i <= 3; $i++) { 
@@ -192,7 +192,7 @@
         $factura = $_GET['id'];
 
         $sqlCorteDet = "SELECT estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $factura";
-        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $rowCorteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $estadoFactura = $rowCorteDet['estado_pago'];
 
         if ($estadoFactura == "S") {
@@ -212,12 +212,12 @@
         $corteActivo = buscaCorteActivo();
 
         $sqlCorteDet = "SELECT estado_pago, id_corte FROM srvcortes_detalle WHERE numero_facturacion = $factura";
-        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $rowCorteDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorteDet)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $corteFactura = $rowCorteDet['id_corte'];
         $estadoFactura = $rowCorteDet['estado_pago'];
 
         $sqlDeuda = "SELECT SUM(deuda_anterior) AS total_deuda FROM srvfacturas WHERE num_factura = $factura";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDeuda));
+        $rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlDeuda)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $deudaFactura = $rowCorte['total_deuda'];
 
         if ($estadoFactura == "S") {

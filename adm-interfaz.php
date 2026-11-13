@@ -141,12 +141,12 @@ titlepag();
 				mkdir($rutaad);
 			}
 			$sqlr = "SELECT razonsocial FROM configbasica";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['entidad'] = $row[0];
 			$sqlr = "SELECT * FROM interfaz01 ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
-			$row = mysqli_fetch_row($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			if ($ntr == 0 || $row[0] == "") {
 				$_POST['lema'] = "Ingresar Lema de la Entidad";
 			} else {
@@ -227,7 +227,7 @@ titlepag();
 			$sqlr = "SELECT valor_final,descripcion_valor FROM dominios WHERE nombre_dominio='FOTOS_PORTADA' ORDER BY valor_inicial";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$contips = 3;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$nomimagenes1 = "dirimag$contips";
 				$nomimagenes2 = "nimagen$contips";
 				$nomimagenes3 = "imaini$contips";
@@ -295,7 +295,7 @@ titlepag();
 									<?php
 									$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='TIPOS_DE_LETRA' ORDER BY length(valor_inicial),valor_inicial ASC";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if ($row[0] == $_POST['tple01']) {
 											echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 											$_POST['tletra1'] = $row[2];
@@ -328,7 +328,7 @@ titlepag();
 									<?php
 									$sqlr = "SELECT * from dominios WHERE nombre_dominio='TIPOS_DE_LETRA' ORDER BY length(valor_inicial),valor_inicial ASC";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										if ($row[0] == $_POST['tple02']) {
 											echo "<option style='font-family:$row[2];' value='$row[0]' SELECTED>$row[1]</option>";
 											$_POST['tletra2'] = $row[2];
@@ -723,11 +723,11 @@ titlepag();
 						copy($temarchivo, "imagenes/photo_$contfotos.jpg");
 						echo "<script>document.getElementById('$nomimagenes2').value='0';</script>";
 						$sqlr = "UPDATE dominios SET valor_final='1' WHERE valor_inicial='$i' AND nombre_dominio='FOTOS_PORTADA'";
-						mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+						($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						$controlcam = 1;
 					} else if ($_POST[$nomimagenes2] == "2" && $_POST[$nomimagenes1] == "") {
 						$sqlr = "UPDATE dominios SET valor_final='0' WHERE nombre_dominio='FOTOS_PORTADA' AND valor_inicial='$i'";
-						mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+						($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 						$controlcam = 1;
 					}
 					$contfotos = $contfotos + 1;

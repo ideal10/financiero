@@ -305,14 +305,14 @@ ini_set('max_execution_time', 0);
 					<td>$rowDoc[0]</td>
 					<td>$rowDoc[1]</td>
 					<td>$rowDoc[2]</td>
-					<td>$ " . number_format($row[4], 2) . "</td>
-					<td>$ " . number_format($row[5], 2) . "</td>
-					<td>$ " . number_format($row[6], 2) . "</td>
-					<td>$ " . number_format($row[7], 2) . "</td>
-					<td>$ " . number_format($row[8], 2) . "</td>
-					<td>$ " . number_format($row[9], 2) . "</td>
-					<td>$ " . number_format($row[10], 2) . "</td>
-					<td>$ " . number_format($row[12], 2) . "</td>
+					<td>$ " . number_format((float) ($row[4] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[5] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[6] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[7] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[8] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[9] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[10] ?? 0), 2) . "</td>
+					<td>$ " . number_format((float) ($row[12] ?? 0), 2) . "</td>
                     <td>$row[17]</td>
 					<td align='center'>
                         <img src='$p2luzcem1' title='$titleFlag' width='16' height='16'>

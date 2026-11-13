@@ -26,12 +26,12 @@ $sqlr = "SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr a
     WHERE tb1.estado='AN' AND tb1.usuariocon = '$_SESSION[cedulausu]' AND YEAR(tb1.fechasig) = '$vigencia'
     AND tb2.usuarior = '$_SESSION[cedulausu]'
     ORDER BY tb1.codigo ASC;";
-$arrTareas = mysqli_fetch_all(mysqli_query($linkbd, $sqlr), MYSQLI_ASSOC);
+$arrTareas = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 $totalTareas = count($arrTareas);
 if (!isset($_SESSION['usuario'])) {
     $sqlr = "SELECT * FROM parametros WHERE estado='S'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($r = mysqli_fetch_row($res)) {
+    while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $vigencia = $r[1];
     }
     //*** verificar el username y el pass
@@ -39,7 +39,7 @@ if (!isset($_SESSION['usuario'])) {
     $pass = $_POST['pass'];
     $sqlr = "SELECT U.nom_usu, R.nom_rol, U.id_rol, U.id_usu, U.foto_usu, U.usu_usu, U.cc_usu FROM usuarios U, roles R WHERE U.usu_usu = '$users' AND U.pass_usu = '$pass' AND U.id_rol = R.id_rol AND U.est_usu='1'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($r = mysqli_fetch_row($res)) {
+    while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $user = $r[0];
         $perf = $r[1];
         $niv = $r[2];
@@ -69,7 +69,7 @@ if (!isset($_SESSION['usuario'])) {
         }
         $corresmensaje = "1";
         $sqlr = "SELECT * FROM usuarios_privilegios WHERE id_usu='$idusu'";
-        $row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         //$_SESSION["prcrear"]=$row[1];
         //$_SESSION["preditar"]=$row[2];
         //$_SESSION["prdesactivar"]=$row[3];
@@ -79,7 +79,7 @@ if (!isset($_SESSION['usuario'])) {
         $_SESSION['prdesactivar'] = 1;
         $_SESSION['preliminar'] = 1;
         $sqlr = "SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio='SEPARADOR_NUMERICO'";
-        $row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         if ($row[0] != '') {
             $_SESSION['spdecimal'] = $row[0];
         } else {
@@ -99,16 +99,16 @@ if (!isset($_SESSION['usuario'])) {
         //***** NUEVO REVISION DE LOS MODULOS ***************
         $sqlr = "SELECT DISTINCT (modulos.nombre),modulos.id_modulo,modulos.libre FROM modulos, modulo_rol WHERE modulo_rol.id_rol = $niv AND modulos.id_modulo = modulo_rol.id_modulo GROUP BY (modulos.nombre),modulos.id_modulo,modulos.libre ORDER BY modulos.id_modulo";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($roww = mysqli_fetch_row($res)) {
+        while ($roww = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             $_SESSION['linkmod'][$roww[1]] .= $roww[2];
         }
         //verificació de tipo de caracteres
         $sqlr = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
-        $row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         $_SESSION['VERCARPHPINI'] = $row[0];
         $_SESSION['VERCARPHPFIN'] = $row[1];
         $sqlr = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
-        $row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+        $row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
         $_SESSION['VERCARPDFINI'] = $row[0];
         $_SESSION['VERCARPDFFIN'] = $row[1];
         //crear y borrar tabla """temporal"""
@@ -119,7 +119,7 @@ if (!isset($_SESSION['usuario'])) {
         $_SESSION['tablatemporal'] = $auxtablatemporal2 . "_" . $hoy['hours'] . $hoy['minutes'] . $hoy['seconds'];
         if ($auxtablatemporal1 != '' && $auxtablatemporal2 != '') {
             $sqlr = "SELECT CONCAT('DROP TABLE ' , GROUP_CONCAT(table_name),';') FROM information_schema.tables WHERE table_schema = '$datin[0]' AND table_name LIKE '$auxtablatemporal1%' AND NOT table_name LIKE '$auxtablatemporal2%'";
-            $row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+            $row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
             $sqlrdel = $row[0];
             mysqli_query($linkbd, $sqlr);
         }

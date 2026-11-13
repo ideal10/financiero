@@ -70,7 +70,7 @@
 						</tr>";	
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					while ($row = mysqli_fetch_row($resp))
+					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 					{
 						echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]', '$row[2]')\">

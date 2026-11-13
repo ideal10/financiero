@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 				$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 				while ($row = mysql_fetch_row($resp)) {
 					$ntercero = buscatercero($row[15]);
-					echo "<tr class='$iter'><td>$row[0]</td><td>$row[17]</td><td>$row[2]</td><td>$row[15] $ntercero</td><td>" . number_format($row[8], 2) . "</td><td >$row[4]</td><td >" . $tipos[$row[10] - 1] . "</td><td>$row[9]</td>";
+					echo "<tr class='$iter'><td>$row[0]</td><td>$row[17]</td><td>$row[2]</td><td>$row[15] $ntercero</td><td>" . number_format((float) ($row[8] ?? 0), 2) . "</td><td >$row[4]</td><td >" . $tipos[$row[10] - 1] . "</td><td>$row[9]</td>";
 					echo "<td style='text-align:center;'><a href='teso-sinrecibocaja-regrabar.php?idrecibo=$row[0]&tiporeca=$row[10]'><img src='imagenes/b_edit.png' style='width:18px' title='Editar'></a></td></tr>";
 					$con += 1;
 					$aux = $iter;

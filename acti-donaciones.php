@@ -582,7 +582,7 @@ date_default_timezone_set("America/Bogota");
 					?>
 					<tr>
 						<td colspan="8"></td>
-						<td>$ <?php echo number_format($valact, 2); ?></td>
+						<td>$ <?php echo number_format((float) ($valact ?? 0), 2); ?></td>
 					</tr>
 				</table>
 			</div>

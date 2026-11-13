@@ -18,7 +18,7 @@ $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
 $res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -158,13 +158,13 @@ $con=0;
 $pdf->SetFillColor(245,245,245);
 
 $pdf->Cell(156,4,"FACTURA NUMERO ".$_POST['numeroFactura']. " CON VALOR DE ",0,0,'L',1);//descrip
-$pdf->Cell(39,4,''.number_format($_POST['valor'],2),0,0,'R',1);
+$pdf->Cell(39,4,''.number_format((float) ($_POST['valor'] ?? 0),2),0,0,'R',1);
 $pdf->ln(4);  
 $pdf->Cell(156,4,"ABONO CON VALOR DE",0,0,'L',1);//descrip
-$pdf->Cell(39,4,'-'.number_format($_POST['abono'],2),0,0,'R',1);
+$pdf->Cell(39,4,'-'.number_format((float) ($_POST['abono'] ?? 0),2),0,0,'R',1);
 $pdf->ln(4);  
 $pdf->Cell(156,4,'NUMERO DE CUOTAS '.$_POST['cuotas'].' CON VALOR DE CUOTA ',0,0,'L',1);//descrip
-$pdf->Cell(39,4,''.number_format($_POST['valorCuota'],2),0,0,'R',1);
+$pdf->Cell(39,4,''.number_format((float) ($_POST['valorCuota'] ?? 0),2),0,0,'R',1);
 $pdf->ln(4);
 
 $niy=$pdf->Gety();

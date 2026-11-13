@@ -47,12 +47,12 @@
 		}
 		public function selectData(){
 			$sql = "SELECT id_nivel,nombre,valor,estado FROM humnivelsalarial ORDER BY id_nivel DESC";
-			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
 				$request[$i]['nombre'] = ucwords(strtolower($request[$i]['nombre']));
-				$request[$i]['valor'] = "$".number_format($request[$i]['valor'],0,",",".");
+				$request[$i]['valor'] = "$".number_format((float) ($request[$i]['valor'] ?? 0),0,",",".");
 				$request[$i]['is_yellow'] = $request[$i]['id_nivel'] == $_POST['id_gia']? 1 : 0;
 			}
 			return $request;

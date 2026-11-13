@@ -77,7 +77,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 	if (!$_POST['oculto']) {
 		$sqlr = "select *from parametros where estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['vigenciaact'] = $r[1];
 		}
 	}
@@ -111,7 +111,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 	if ($_POST['oculto']) {
 		$sqlr = "select count(*) from parametros where vigencia='" . $_POST['ages'] . "'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($resp);
+		$r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$ntr = $r[0];
 		$sqlr = "update parametros set estado='N' where vigencia='$_POST[vigenciaact]'";
 		mysqli_query($linkbd, $sqlr);

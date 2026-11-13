@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $sqlr = "SELECT * FROM meci_reportepersonalizado WHERE sist_cod='4' ORDER BY id_reporte";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                             if ($row[0] == $_POST['report']) {
                                 echo "<option value='$row[0]' SELECTED>$row[4]</option>";
                                 $sqlReporte = $row[5];
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
                     }
                     $result = mysqli_query($linkbd, $sqlReporte);
 
-                    $cantColum = mysqli_num_fields($result);
+                    $cantColum = $result instanceof \mysqli_result ? mysqli_num_fields($result) : null;
                 ?>
                     <input type="hidden" name="cantColum1" id="cantColum1" value="<?php echo $cantColum ?> ">
                     <input type="hidden" name="nombreReporte" id="nombreReporte" value="<?php echo $nombreReporte ?> ">
@@ -279,7 +279,7 @@ date_default_timezone_set("America/Bogota");
 
                     $i = 0;
                     echo "	<tr class='titulos'>";
-                    $metadatos = mysqli_fetch_fields($result);
+                    $metadatos = $result instanceof \mysqli_result ? mysqli_fetch_fields($result) : null;
                     foreach ($metadatos as $val) {
                         echo "
                                         <td>" . $val->name . "</td>
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'saludo1b';
                     $iter2 = 'saludo2b';
                     $filas = 1;
-                    while ($row = mysqli_fetch_row($result)) {
+                    while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
                         echo "<tr class='$iter' style='$stilo; $stado; cursor: hand' text-rendering: optimizeLegibility; ondblclick='direccionaCuentaGastos(this)'>";
                         $x = 0;
                         while ($x < $cantColum) {

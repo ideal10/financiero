@@ -31,12 +31,12 @@
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
-        while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+        while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_row($resDetalle) : null) {
 
             if ($rowDetalle[4] == '01') {
 
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -47,7 +47,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
 
                     $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -61,7 +61,7 @@
             }
             else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -72,7 +72,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
 
                     $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -151,11 +151,11 @@
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
-        while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+        while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_row($resDetalle) : null) {
             
             if ($rowDetalle[4] == '01') {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
     
                 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -166,7 +166,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
                     $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
     
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -178,7 +178,7 @@
             }
             else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaServicio)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
     
                 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -189,7 +189,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
                     $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
     
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -214,24 +214,24 @@
 
         $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito, destino_compra, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND idrp = $rp";
         $resDetalleCDP = mysqli_query($linkbd, $sqlDetalleCDP);
-        while ($rowDetalleCDP = mysqli_fetch_row($resDetalleCDP)) {
+        while ($rowDetalleCDP = $resDetalleCDP instanceof \mysqli_result ? mysqli_fetch_row($resDetalleCDP) : null) {
 
             if ($rowDetalleCDP[12] == '01') {
                 $datos = [];
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDetalleCDP[0]";
-                $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
+                $rowVigenciaGasto = ($legacyQueryResult = mysqli_query($linkbd, $sqlVigenciaGasto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $rowDetalleCDP[1]";
-                $rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+                $rowSeccionPresupuestal = ($legacyQueryResult = mysqli_query($linkbd, $sqlSeccionPresupuestal)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlCuentaCCPET = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowDetalleCDP[3]' AND version = '$maxVersion'";
-                $rowCuentaCCPET = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCCPET));
+                $rowCuentaCCPET = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaCCPET)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $cuenta = $rowDetalleCDP[3] . " - " . $rowCuentaCCPET[0];
 
                 $sqlFuenteCUIPO = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowDetalleCDP[4]'";
-                $rowFuenteCUIPO = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuenteCUIPO));
+                $rowFuenteCUIPO = ($legacyQueryResult = mysqli_query($linkbd, $sqlFuenteCUIPO)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $fuente = $rowDetalleCDP[4] . " - " . $rowFuenteCUIPO[0];
 
@@ -244,12 +244,12 @@
                 $indicadorProducto = $rowDetalleCDP[6] . " - " . $indicadorProducto;
 
                 $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowDetalleCDP[7]'";
-                $rowPoliticaPublica = mysqli_fetch_row(mysqli_query($linkbd, $sqlPoliticaPublica));
+                $rowPoliticaPublica = ($legacyQueryResult = mysqli_query($linkbd, $sqlPoliticaPublica)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $politicaPublica = $rowDetalleCDP[7] . " - " . $rowPoliticaPublica[0];
 
                 $sqlEntradaServicioDet = "SELECT SUM(valor) FROM alm_entrada_servicio_det WHERE rp = $rp AND cuenta = '$rowDetalleCDP[3]' AND productoservicio = '$rowDetalleCDP[5]' AND fuente = '$rowDetalleCDP[4]' AND indicador_producto = '$rowDetalleCDP[6]' AND cod_politicap = '$rowDetalleCDP[7]' AND cod_vigenciag = '$rowDetalleCDP[0]' AND medio_pago = '$rowDetalleCDP[8]' AND sector = '$rowDetalleCDP[10]' AND seccion_presupuestal = '$rowDetalleCDP[1]' AND bpim = '$rowDetalleCDP[2]'";
-                $rowEntradaservicioDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicioDet));
+                $rowEntradaservicioDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaServicioDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $saldo = $rowDetalleCDP[9] - $rowEntradaservicioDet[0];
 
@@ -279,18 +279,18 @@
                 $datos = [];
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDetalleCDP[0]";
-                $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
+                $rowVigenciaGasto = ($legacyQueryResult = mysqli_query($linkbd, $sqlVigenciaGasto)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $rowDetalleCDP[1]";
-                $rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+                $rowSeccionPresupuestal = ($legacyQueryResult = mysqli_query($linkbd, $sqlSeccionPresupuestal)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $sqlCuentaCCPET = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowDetalleCDP[3]' AND version = '$maxVersion'";
-                $rowCuentaCCPET = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCCPET));
+                $rowCuentaCCPET = ($legacyQueryResult = mysqli_query($linkbd, $sqlCuentaCCPET)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $cuenta = $rowDetalleCDP[3] . " - " . $rowCuentaCCPET[0];
 
                 $sqlFuenteCUIPO = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowDetalleCDP[4]'";
-                $rowFuenteCUIPO = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuenteCUIPO));
+                $rowFuenteCUIPO = ($legacyQueryResult = mysqli_query($linkbd, $sqlFuenteCUIPO)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $fuente = $rowDetalleCDP[4] . " - " . $rowFuenteCUIPO[0];
 
@@ -303,12 +303,12 @@
                 $indicadorProducto = $rowDetalleCDP[6] . " - " . $indicadorProducto;
 
                 $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowDetalleCDP[7]'";
-                $rowPoliticaPublica = mysqli_fetch_row(mysqli_query($linkbd, $sqlPoliticaPublica));
+                $rowPoliticaPublica = ($legacyQueryResult = mysqli_query($linkbd, $sqlPoliticaPublica)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $politicaPublica = $rowDetalleCDP[7] . " - " . $rowPoliticaPublica[0];
 
                 $sqlEntradaServicioDet = "SELECT SUM(valor) FROM alm_entrada_servicio_det WHERE rp = $rp AND cuenta = '$rowDetalleCDP[3]' AND productoservicio = '$rowDetalleCDP[5]' AND fuente = '$rowDetalleCDP[4]' AND indicador_producto = '$rowDetalleCDP[6]' AND cod_politicap = '$rowDetalleCDP[7]' AND cod_vigenciag = '$rowDetalleCDP[0]' AND medio_pago = '$rowDetalleCDP[8]' AND sector = '$rowDetalleCDP[10]' AND seccion_presupuestal = '$rowDetalleCDP[1]' AND bpim = '$rowDetalleCDP[2]'";
-                $rowEntradaservicioDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicioDet));
+                $rowEntradaservicioDet = ($legacyQueryResult = mysqli_query($linkbd, $sqlEntradaServicioDet)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
                 $saldo = $rowDetalleCDP[9] - $rowEntradaservicioDet[0];
 
@@ -379,7 +379,7 @@
             $cuenta_credito = $_POST['detallesRP'][$i][19];
         
             $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
-            $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
+            $rowCentroCostos = ($legacyQueryResult = mysqli_query($linkbd, $sqlCentroCostos)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
             $cc = $rowCentroCostos[0];
 

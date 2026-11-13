@@ -171,7 +171,7 @@ titlepag();
 		$sqlr = " SELECT C.id, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, D.direccion, C.fecha_creacion, T.cedulanit, C.estado, C.cod_usuario FROM srvclientes C INNER JOIN terceros T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente D ON C.id = D.id_cliente WHERE C.cod_usuario != '' $crit1 ORDER BY C.id DESC $cond2";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -255,7 +255,7 @@ titlepag();
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$con2 = $con + $_POST['numpos'];
 
 					if ($row[10] == 'S') {

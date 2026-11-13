@@ -315,7 +315,7 @@ if (!checkPermisoLegacy("w", "serv-crearCliente.php")) {
 					<?php
 					$sqlr = " SELECT depto,mnpio FROM terceros WHERE id_tercero='$_POST[id_tercero]'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($resp);
+					$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 					$prefijo = $row[0] . $row[1];
 					?>
 					<input type="text" name="codprefijo" id="codprefijo" value="<?php echo $prefijo; ?>" style="width:100%;height:30px;" readonly />
@@ -409,7 +409,7 @@ if (!checkPermisoLegacy("w", "serv-crearCliente.php")) {
 
 			$query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$codigoUsuario'";
 			$resp = mysqli_query($linkbd, $query);
-			$row = mysqli_num_rows($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 			if ($row == 0) {
 				$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado, codigo_ruta) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S', '$_POST[cod_ruta]') ";

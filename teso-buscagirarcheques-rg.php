@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						while ($row = mysql_fetch_row($resp)) {
 							$ntr = buscatercero($row[11]);
-							echo "<tr class='$iter'><td >$row[0]</td><td>$row[2]</td><td >$ntr</td><td>$row[3]</td><td >" . number_format($row[7], 2) . "</td><td>" . strtoupper($row[8]) . "</td><td>" . strtoupper($row[13]) . "</td>";
+							echo "<tr class='$iter'><td >$row[0]</td><td>$row[2]</td><td >$ntr</td><td>$row[3]</td><td >" . number_format((float) ($row[7] ?? 0), 2) . "</td><td>" . strtoupper($row[8]) . "</td><td>" . strtoupper($row[13]) . "</td>";
 							if ($row[13] == 'S')
 								echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
 							if ($row[13] == 'P' || $row[13] == 'N')

@@ -150,7 +150,7 @@ titlepag();
 			$codigoAcuerdo = $_GET['codAcu'];
 
 			$sqlAcuerdo = "SELECT AC.codigo_acuerdo, AC.id_cliente, AC.cod_usuario, AC.documento, AC.nombre_suscriptor, AC.fecha_acuerdo, AC.codigo_factura, AC.valor_factura, AC.valor_abonado, AC.valor_acuerdo, AC.valor_cuota, AC.numero_cuotas, AC.cuotas_liquidadas, AC.estado_acuerdo, AC.numero_cuenta, AC.medio_pago, AC.valor_liquidado FROM srv_acuerdo_cab AS AC WHERE AC.codigo_acuerdo = $codigoAcuerdo";
-			$rowAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAcuerdo));
+			$rowAcuerdo = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 			$_POST['numeroAcuerdo'] = $rowAcuerdo['codigo_acuerdo'];
 			$_POST['codUsuario'] = $rowAcuerdo['cod_usuario'];
@@ -160,28 +160,28 @@ titlepag();
 			$_POST['modoRecaudo'] = $rowAcuerdo['medio_pago'];
 			$_POST['cuentaRecaudo'] = $rowAcuerdo['numero_cuenta'];
 			$_POST['numeroFactura'] = $rowAcuerdo['codigo_factura'];
-			$_POST['valorFacturaVisible'] = "$" . number_format($rowAcuerdo['valor_factura'], 2);
+			$_POST['valorFacturaVisible'] = "$" . number_format((float) ($rowAcuerdo['valor_factura'] ?? 0), 2);
 			$_POST['valorFactura'] = $rowAcuerdo['valor_factura'];
-			$_POST['valorAbono'] = "$" . number_format($rowAcuerdo['valor_abonado'], 2);
-			$_POST['valorAcuerdoVisible'] = "$" . number_format($rowAcuerdo['valor_acuerdo'], 2);
+			$_POST['valorAbono'] = "$" . number_format((float) ($rowAcuerdo['valor_abonado'] ?? 0), 2);
+			$_POST['valorAcuerdoVisible'] = "$" . number_format((float) ($rowAcuerdo['valor_acuerdo'] ?? 0), 2);
 			$_POST['valorAcuerdo'] = $rowAcuerdo['valor_acuerdo'];
 			$_POST['numeroCuotas'] = $rowAcuerdo['numero_cuotas'];
-			$_POST['valorCuota'] = "$" . number_format($rowAcuerdo['valor_cuota'], 2);
+			$_POST['valorCuota'] = "$" . number_format((float) ($rowAcuerdo['valor_cuota'] ?? 0), 2);
 			$_POST['cuotasFacturadas'] = $rowAcuerdo['cuotas_liquidadas'];
-			$_POST['valorFacturado'] = "$" . number_format($rowAcuerdo['valor_liquidado'], 2);
+			$_POST['valorFacturado'] = "$" . number_format((float) ($rowAcuerdo['valor_liquidado'] ?? 0), 2);
 			$_POST['estadoAcuerdo'] = $rowAcuerdo['estado_acuerdo'];
 			$_POST['concepto'] = "Acuerdo de pago de la factura numero " . $_POST['numeroFactura'] . " del codigo de usuario " . $_POST['codUsuario'];
 			$_POST['letras'] = convertirdecimal($_POST['valorFactura'], '.');
 
 			$sqlCorte = "SELECT id_corte FROM srvcortes_detalle WHERE numero_facturacion = $_POST[numeroFactura]";
-			$rowCorte = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorte));
+			$rowCorte = ($legacyQueryResult = mysqli_query($linkbd, $sqlCorte)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$sql = "SET lc_time_names = 'es_ES'";
 			mysqli_query($linkbd, $sql);
 
 			$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte = $rowCorte[0]";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$corte = $row[0] . " - " . $row[1] . " " . $row[3] . " - " . $row[2] . " " . $row[4];
 
@@ -191,7 +191,7 @@ titlepag();
 			$corteUltimo = $corteUltimo - 1;
 
 			$sqlEstadoFactura = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowAcuerdo[id_cliente] AND id_corte = $corteUltimo";
-			$rowEstadoFactura = mysqli_fetch_row(mysqli_query($linkbd, $sqlEstadoFactura));
+			$rowEstadoFactura = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstadoFactura)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			$_POST['estadoFacturaActual'] = $rowEstadoFactura[0];
 		}

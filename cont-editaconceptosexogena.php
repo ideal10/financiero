@@ -155,14 +155,14 @@ date_default_timezone_set("America/Bogota");
 				$_POST['dtipos'] = [];
 				$sqlr = "select * from  contexogenaconce_cab where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['codigo'] = $row[0];
 					$_POST['nombre'] = $row[1];
 					$_POST['estado'] = $row[2];
 				}
 				$sqlr = "select * from  contexogenaconce_det where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['dcuentas'][] = $row[1];
 					$_POST['dncuentas'][] = buscacuenta($row[1]);
 					$_POST['dtipos'][] = $row[2];

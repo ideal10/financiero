@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 				<td>$row[5]</td>
 				<td>$row[2]</td>
 				<td>$nter</td>
-				<td style='text-align:right;'>" . number_format($row[9], 2) . "</td>
+				<td style='text-align:right;'>" . number_format((float) ($row[9] ?? 0), 2) . "</td>
 				<td style='text-align:center;'>
 					<img $imgsem style='width:18px'/>
 				</td>";

@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 		$sqlr = "select  MAX(cod_lectura) from srvlectura  ";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['codigo'] = $row[0] + 1;
 	}
 	?>
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM srvservicios";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (@$_POST['servicio'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {

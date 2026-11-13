@@ -468,9 +468,9 @@ ini_set('max_execution_time', 3600);
 							<td ><input type='hidden' name='terceros[]' value='$documento'>$documento</td>
 							<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							<td ><input type='hidden' name='fechas[]' value='$row2[5]'>$row2[5]</td>
-							<td ><input type='hidden' name='valoresb[]' value='$row2[6]'>" . number_format($row2[6]) . "</td>
-							<td ><input type='hidden' name='valores[]' value='0'>" . number_format($row2[6], 2) . "</td>
-							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+							<td ><input type='hidden' name='valoresb[]' value='$row2[6]'>" . number_format((float) ($row2[6] ?? 0)) . "</td>
+							<td ><input type='hidden' name='valores[]' value='0'>" . number_format((float) ($row2[6] ?? 0), 2) . "</td>
+							<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 							<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[7]'>" . strtoupper("EGRESO NOMINA " . $row2[7]) . "</td>
 							<td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[8]) . "</td>
 							</tr>";
@@ -478,7 +478,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format(calculavalordevengado($row2[0]), 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format($row2[7], 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
+						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format((float) calculavalordevengado($row2[0]), 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format((float) ($row2[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
 					} else {
 						//$ntr=buscatercero($row2[11]);
 						echo "
@@ -489,9 +489,9 @@ ini_set('max_execution_time', 3600);
 							 <td ><input type='hidden' name='terceros[]' value='$documento'>$documento</td>
 							 <td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 							 <td ><input type='hidden' name='fechas[]' value='$row2[5]'>$row2[5]</td>
-							 <td ><input type='hidden' name='valoresb[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
+							 <td ><input type='hidden' name='valoresb[]' value='$row2[6]'>" . number_format((float) ($row2[6] ?? 0), 2) . "</td>
 							 <td ><input type='hidden' name='valores[]' value='0'>" . number_format(0, 2) . "</td>
-							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+							 <td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format((float) ($valretiva ?? 0), 2) . "</td>
 							 <td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[7]'>" . strtoupper("EGRESO NOMINA " . $row2[7]) . "</td>
 							 <td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[8]) . "</td>
 							 </tr>";
@@ -499,7 +499,7 @@ ini_set('max_execution_time', 3600);
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format($row2[5], 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format($row2[7], 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
+						fputs($Descriptor1, $row2[0] . ";" . $row2[2] . ";" . $row2[11] . ";" . $ntr . ";" . $row2[3] . ";" . $row2[10] . ";" . number_format((float) ($row2[5] ?? 0), 2, ".", "") . ";" . $row2[6] . ";" . $valretiva . ";" . number_format((float) ($row2[7] ?? 0), 2, ".", "") . ";" . strtoupper("EGRESO NOMINA" . $row2[8]) . ";" . strtoupper($row2[13]) . "\r\n");
 					}
 				}
 

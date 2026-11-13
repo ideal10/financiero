@@ -210,7 +210,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['imaini'] = "1";
 			$sql = "SELECT modulo,nombre_modulo,transaccion,codmov,tipomov FROM permisos_movimientos WHERE usuario='$_POST[cc]' AND estado<>'T' ";
 			$res = mysqlI_query($linkbd, $sql);
-			while ($row = mysqlI_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqlI_fetch_row($res) : null) {
 				$_POST['modulos'][] = $row[0];
 				$_POST['nmodulos'][] = $row[1];
 				$_POST['transacciones'][] = $row[2];

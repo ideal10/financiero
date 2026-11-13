@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ha'] = $row[8];
 				$_POST['mt2'] = $row[9];
 				$_POST['areac'] = $row[10];
-				$_POST['avaluo'] = number_format($row[11], 2);
+				$_POST['avaluo'] = number_format((float) ($row[11] ?? 0), 2);
 				$_POST['tipop'] = $row[14];
 				if ($_POST['tipop'] == 'urbano') {
 					$_POST['estrato'] = $row[15];
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='pavaluo[]' id='pavaluo[]' value='$rowAvaluo[0]'/>
 							<tr class='$iter'>
 								<td style='text-align:center'>$r[1]</td>
-								<td style='text-align:center'>" . number_format($rowAvaluo[0], 2) . "</td>
+								<td style='text-align:center'>" . number_format((float) ($rowAvaluo[0] ?? 0), 2) . "</td>
 							</tr>";
 							$aux = $iter;
 							$iter = $iter2;

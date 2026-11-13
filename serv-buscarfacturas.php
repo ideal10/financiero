@@ -436,7 +436,7 @@ session_start();
 							$total = $valorint + $_POST['dvalores'][$x];
 							echo "<tr class='$iter1'><td ><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='2' readonly></td><td><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='40' readonly></td><td><input name='dcargofijos[]' value='" . $_POST['dcargofijos'][$x] . "' type='text' size='12' readonly></td><td><input name='dtarifas[]' value='" . $_POST['dtarifas'][$x] . "' type='text' size='12' readonly></td><td><input name='dsubsidios[]' value='" . $_POST['dsubsidios'][$x] . "' type='text' size='15' readonly></td><td><input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='text' size='12' readonly></td><td><input name='dcontribuciones[]' value='" . $_POST['dcontribuciones'][$x] . "' type='text' size='12' readonly></td><td><input name='dsaldos[]' value='" . $_POST['dsaldos'][$x] . "' type='text' size='12' readonly></td><td><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='12' readonly></td><td><input name='dinteres[]' value='" . $_POST['dinteres'][$x] . "' type='text' size='12' readonly></td><td><input name='dtotales[]' value='" . $total . "' type='text' size='12' readonly></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $total;
-							$_POST['totalcf'] = number_format($_POST['totalc'], 0);
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 0);
 							$aux = $iter1;
 							$iter1 = $iter2;
 							$iter2 = $aux;

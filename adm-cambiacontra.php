@@ -105,7 +105,7 @@ titlepag();
 		//sacar el consecutivo 
 		$sqlr = "SELECT * FROM usuarios WHERE id_usu=$_SESSION[idusuario] ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 		$origpass = $row[4];
 

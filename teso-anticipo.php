@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['valoregreso'] = $_POST['valor'];
 				$_POST['valorretencion'] = $_POST['totaldes'];
 				$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
-				$_POST['valorcheque'] = number_format($_POST['valorcheque'], 2);
+				$_POST['valorcheque'] = number_format((float) ($_POST['valorcheque'] ?? 0), 2);
 			} else {
 				$_POST['cdp'] = "";
 				$_POST['detallecdp'] = "";
@@ -677,7 +677,7 @@ date_default_timezone_set("America/Bogota");
 								if ($ch == '1') {
 									echo "onDblClick='llamarventanaegre(this,$x);'";
 								}
-								echo " >$ " . number_format($_POST['dvalores'][$x], 2, '.', ',') . "</td>
+								echo " >$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
 		 								<td style='width:3%;'><input type='checkbox' name='rubros[]' value='" . $_POST['dcuentas'][$x] . "' onClick='resumar()' $chk></td>
 									</tr>";
 								$aux = $iter;
@@ -686,7 +686,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$resultado = convertir($_POST['totalc']);
 							$_POST['letras'] = $resultado . " PESOS M/CTE";
-							$_POST['totalcf'] = number_format($_POST['totalc'], 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							echo "
 								<input type='hidden' name='totalcf' value='$_POST[totalcf]'/>
 								<input type='hidden' name='totalc' value='$_POST[totalc]'/>

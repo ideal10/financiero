@@ -36,7 +36,7 @@
         }
         public function selectExogenas(){
             $sql = "SELECT id_exo as id, vigencia,descripcion FROM exogena_cab_2276 WHERE estado='S' ORDER BY id_exo DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $sql_det = "SELECT
@@ -56,7 +56,7 @@
                 ON t.cedulanit = det.tercero
                 WHERE det.id_exo = '{$request[$i]['id']}'
                 GROUP BY det.tercero,det.concepto";
-                $terceros =mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
+                $terceros =($legacyQueryResult = mysqli_query($this->linkbd,$sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $request[$i]['terceros'] = $this->configTerceros($terceros,$request[$i]['vigencia']);
             }
             return $request;
@@ -64,7 +64,7 @@
         public function configTerceros($terceros,$vigencia){
             $arrNewTerceros = [];
             $arrNeedles = ["aporte","aportes","valor","tipo","identificacion","apoyo","apoyos","salud","obligatorios","fondos","pensiones"];
-            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S'"),MYSQLI_ASSOC);
+            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $totalColumnas = count($columnas);
             $totalTerceros = count($terceros);
             //Aquí se asigna las columnas que pertenece a cada tercero

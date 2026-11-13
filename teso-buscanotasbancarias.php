@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
                 <td>$row[1]</td>
                 <td>$row[2]</td>
                 <td>$row[5]</td>
-                <td>" . number_format($rn[0], 0) . "</td>
+                <td>" . number_format((float) ($rn[0] ?? 0), 0) . "</td>
                 <td><img $imgsem style='width:18px' ></td>";
                 if ($row[4] == 'S')
                     echo "<td><a href='#' onClick=eliminar($row[1])><img src='imagenes/anular.png'></a></td>";

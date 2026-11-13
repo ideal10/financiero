@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT t1.id, t1.nombre, t1.cuentacontable, t1.estado, t1.tercero FROM tesomediodepago AS t1 WHERE estado='S'  $crit1 ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$entidadAdm = '';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				/* if($conEntidadAdminsitradora == 1){
 							if($row[3]=='S'){
 								$entidadAdm = 'N';

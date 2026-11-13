@@ -104,7 +104,7 @@
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null);
 				// AMS is told first; nothing local changes unless it agrees.
 				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
 				$errorAms = $anulacion->reverseInAms($row);
@@ -138,7 +138,7 @@
 					mysqli_query($linkbd, $sqlr);
 					$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($resp)) {
+					while ($r = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)) {
 						$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
 						mysqli_query($linkbd, $sqlr);
 					}
@@ -155,7 +155,7 @@
 				//$crit1="CASE tipo  WHEN '1' THEN select tesoliquidapredial.tercero from tesoliquidapredial,tesoreciboscaja where idpredial=tesoreciboscaja.id_recaudo";
 				$sqlr = "SELECT * FROM tesoreciboscaja tc WHERE tc.estado<>'' $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$sqlr = "SELECT * FROM tesoreciboscaja tc WHERE tc.estado<>'' $crit1 ORDER BY tc.id_recibos DESC LIMIT $_POST[numpos],$_POST[numres]";
 				$resp = mysqli_query($linkbd, $sqlr);
@@ -228,7 +228,7 @@
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					switch ($row[10]) {
 						case 1:
 							$sqlrt = "select tercero from tesoliquidapredial where idpredial='$row[4]'";
@@ -241,7 +241,7 @@
 							break;
 					}
 					$rest = mysqli_query($linkbd, $sqlrt);
-					$rowt = mysqli_fetch_row($rest);
+					$rowt = $rest instanceof \mysqli_result ? mysqli_fetch_row($rest) : null;
 					$ntercero = buscatercero($rowt[0]);
 					fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 					echo "
@@ -251,7 +251,7 @@
 								<td>$row[2]</td>
 								<td>$rowt[0]</td>
 								<td>$ntercero</td>
-								<td>" . number_format($row[8], 2) . "</td>
+								<td>" . number_format((float) ($row[8] ?? 0), 2) . "</td>
 								<td>$row[4]</td>
 								<td>" . $tipos[$row[10] - 1] . "</td>";
 					if ($row[9] == 'S')

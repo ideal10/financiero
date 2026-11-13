@@ -24,7 +24,7 @@
 	$linkbd->set_charset("utf8");
 	$sqlr="SELECT nit, razonsocial, direccion, telefono,web,email FROM configbasica WHERE estado='S'";
 	$resp = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 	{
 		$nit=$row[0];
 		$rs=strtoupper($row[1]);
@@ -36,7 +36,7 @@
 	$tiporadicado = explode('-', $_POST['tradicacion']);
 	$sqlr="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_RADICACION_AC' AND valor_inicial ='$tiporadicado[0]'  ";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp)){$tprd=$row[0];}
+	while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$tprd=$row[0];}
 	$tam=count((array) $_POST['docres']);   
     for($x=0;$x<$tam;$x++){if($_POST['lecesc'][$x] == "E"){$nomresponsable=$_POST['nomdes'][$x];}}
 	if ($_POST['trescrito'] == 1){$marca1="checked";}

@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
       							<td class='titulos2' style='width:15%;'>Tipo</td>
       							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
     						</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 				if ($r[2] == 'Auxiliar') {

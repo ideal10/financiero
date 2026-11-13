@@ -564,11 +564,11 @@ date_default_timezone_set("America/Bogota");
 					$pptocre = $_POST['pic'][$x];
 					$pptodif = $pptodef - $pptocre;
 					$_POST['ppto'][] = $pptodef;
-					echo "<td>" . number_format($pptodef, 2, ",", ".") . "</td>";
+					echo "<td>" . number_format((float) ($pptodef ?? 0), 2, ",", ".") . "</td>";
 					if ($pptodif < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($pptodif, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($pptodif ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($pptodif, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($pptodif ?? 0), 2, ",", ".") . "</td>";
 					}
 					//-------------------------------------------------------------------------------------------
 
@@ -597,9 +597,9 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cdpc'][] = ($row[1] - $rr[0]);
 					$difcdp = $_POST['cdpd'][$x] - $_POST['cdpc'][$x];
 					if ($difcdp < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difcdp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difcdp ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difcdp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difcdp ?? 0), 2, ",", ".") . "</td>";
 					}
 
 					//RP
@@ -626,9 +626,9 @@ date_default_timezone_set("America/Bogota");
 					$_POST['rpc'][] = $row[1] - $rr[0];
 					$difrp = $_POST['rpd'][$x] - $_POST['rpc'][$x];
 					if ($difrp < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difrp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difrp ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difrp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difrp ?? 0), 2, ",", ".") . "</td>";
 					}
 					//CxP
 					$sqlrr = "select sum(valdebito),sum(valcredito) from pptocomprobante_det p1 where (tipo_comp=8 or tipo_comp=9) and cuenta like '" . $var1[$x] . "%' and (tipomovimiento='402' or tipomovimiento='401') and estado!=0 and p1.fecha>='$f1' and p1.fecha<='$f2' $vigusu";
@@ -653,9 +653,9 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cxpc'][] = ($row[1] - $rr[1]);
 					$difcxp = $_POST['cxpd'][$x] - $_POST['cxpc'][$x];
 					if ($difcxp < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difcxp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difcxp ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difcxp, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difcxp ?? 0), 2, ",", ".") . "</td>";
 					}
 
 					//Egreso
@@ -682,18 +682,18 @@ date_default_timezone_set("America/Bogota");
 					$difeg = $_POST['egd'][$x] - $_POST['egc'][$x];
 
 					if ($difeg < 0) {
-						echo "<td bgcolor='#EE5D64'>" . number_format($difeg, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#EE5D64'>" . number_format((float) ($difeg ?? 0), 2, ",", ".") . "</td>";
 					} else {
-						echo "<td bgcolor='#93E48A'>" . number_format($difeg, 2, ",", ".") . "</td>";
+						echo "<td bgcolor='#93E48A'>" . number_format((float) ($difeg ?? 0), 2, ",", ".") . "</td>";
 					}
 					//-------------------------------------------------------------------------------------------------
 					$sal = $difcdp + $difrp + $difcxp + $difeg + $pptodif;
 					if ($sal != $pptodef or $sal < 0) {
 						echo "
-				<td style='color:#FF0000'>" . number_format($sal, 2, ",", ".") . "</td>";
+				<td style='color:#FF0000'>" . number_format((float) ($sal ?? 0), 2, ",", ".") . "</td>";
 					} else {
 						echo "
-				<td>" . number_format($sal, 2, ",", ".") . "</td>";
+				<td>" . number_format((float) ($sal ?? 0), 2, ",", ".") . "</td>";
 					}
 
 					echo "</tr>";

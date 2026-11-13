@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 		$vigencia = date('Y');
 		$sqlr = "select MAX(RIGHT(codigo,2)) from acti_tipomov where tipom='$_POST[tipom]' order by codigo Desc";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['numero'] = $row[0] + 1;
 		$_POST['numrev'] = $row[0] + 1;
 
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select MAX(RIGHT(codigo,2)) from acti_tipomov where tipom='1' order by codigo Desc";
 			//echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['numero'] = $row[0] + 1;
 			$_POST['numrev'] = $row[0] + 1;
 			if (strlen($_POST['numero']) == 1) {

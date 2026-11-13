@@ -14,7 +14,7 @@ if (@$_POST['oculto'] == "") {
 	$_POST['codid'] = $_GET['cod'];
 	$sqlarc = "SELECT nomarchivo FROM adm_ayuda_det WHERE estado='S' AND tipo='D' AND idayuda='" . $_POST['codid'] . "'";
 	$resarc = mysqli_query($linkbd, $sqlarc);
-	$rowarc = mysqli_fetch_row($resarc);
+	$rowarc = $resarc instanceof \mysqli_result ? mysqli_fetch_row($resarc) : null;
 	$_POST['archidoc'] = "informacion/ayudas/fijo/" . $rowarc[0];
 }
 ?>

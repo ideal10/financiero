@@ -43,7 +43,7 @@
             $sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$parametros['codProyecto']."' AND TB1.idunidadej = '".$parametros['seccion_presupuestal']."' AND TB2.id_fuente = '".$parametros['fuente']."' AND TB2.indicador_producto = '".$parametros['programatico']."' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '".$parametros['vigencia']."' AND TB2.vigencia_gasto = '".$parametros['vigencia_gasto']."' $condicionAreaInv";
             //var_dump($sqlr);
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
             if($parametros['medio_pago'] == 'CSF'){
                 $inicial += $row[0];
@@ -54,11 +54,11 @@
             //saldo del cdp de inversion
             $sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE bpim = '".$parametros['codProyecto']."' AND fuente = '".$parametros['fuente']."' AND indicador_producto = '".$parametros['programatico']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND vigencia = '".$parametros['vigencia']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND tipo_mov = '201' $condicionArea";
             $respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
-            $rowValorCdp = mysqli_fetch_row($respValorCdp);
+            $rowValorCdp = $respValorCdp instanceof \mysqli_result ? mysqli_fetch_row($respValorCdp) : null;
 
             $sqlrValorCdpRev = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE bpim = '".$parametros['codProyecto']."' AND fuente = '".$parametros['fuente']."' AND indicador_producto = '".$parametros['programatico']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND vigencia = '".$parametros['vigencia']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND tipo_mov LIKE '4%' $condicionArea";
             $respValorCdpRev = mysqli_query($linkbd, $sqlrValorCdpRev);
-            $rowValorCdpRev = mysqli_fetch_row($respValorCdpRev);
+            $rowValorCdpRev = $respValorCdpRev instanceof \mysqli_result ? mysqli_fetch_row($respValorCdpRev) : null;
 
             $saldoCdp = $rowValorCdp[0]-$rowValorCdpRev[0];
             
@@ -67,17 +67,17 @@
             /* var_dump($sqlr); */
             
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
             $inicial += $row[0];
 
             $sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND tipo_mov = '201' $condicionArea";
             $respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
-            $rowValorCdp = mysqli_fetch_row($respValorCdp);
+            $rowValorCdp = $respValorCdp instanceof \mysqli_result ? mysqli_fetch_row($respValorCdp) : null;
 
             $sqlrValorCdpRev = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND tipo_mov LIKE '4%' $condicionArea";
             $respValorCdpRev = mysqli_query($linkbd, $sqlrValorCdpRev);
-            $rowValorCdpRev = mysqli_fetch_row($respValorCdpRev);
+            $rowValorCdpRev = $respValorCdpRev instanceof \mysqli_result ? mysqli_fetch_row($respValorCdpRev) : null;
 
             $saldoCdp = $rowValorCdp[0] - $rowValorCdpRev[0];
         }
@@ -88,7 +88,7 @@
         $sqlrAdd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' $condicionArea";
 
         $respValorAdd = mysqli_query($linkbd, $sqlrAdd);
-        $rowValorAdd = mysqli_fetch_row($respValorAdd);
+        $rowValorAdd = $respValorAdd instanceof \mysqli_result ? mysqli_fetch_row($respValorAdd) : null;
 
         $adicion = $rowValorAdd[0];
 
@@ -99,7 +99,7 @@
         $sqlrRed = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' $condicionArea";
 
         $respValorRed = mysqli_query($linkbd, $sqlrRed);
-        $rowValorRed = mysqli_fetch_row($respValorRed);
+        $rowValorRed = $respValorRed instanceof \mysqli_result ? mysqli_fetch_row($respValorRed) : null;
 
         $reduccion = $rowValorRed[0];
 
@@ -110,7 +110,7 @@
         $sqlrCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'C' $condicionArea";
 
         $respValorCredito = mysqli_query($linkbd, $sqlrCredito);
-        $rowValorCredito = mysqli_fetch_row($respValorCredito);
+        $rowValorCredito = $respValorCredito instanceof \mysqli_result ? mysqli_fetch_row($respValorCredito) : null;
 
         $credito = $rowValorCredito[0];
 
@@ -121,7 +121,7 @@
         $sqlrContraCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'R' $condicionArea";
 
         $respValorContraCredito = mysqli_query($linkbd, $sqlrContraCredito);
-        $rowValorContraCredito = mysqli_fetch_row($respValorContraCredito);
+        $rowValorContraCredito = $respValorContraCredito instanceof \mysqli_result ? mysqli_fetch_row($respValorContraCredito) : null;
 
         $contracredito = $rowValorContraCredito[0];
 
@@ -156,7 +156,7 @@
         /* var_dump($sqlr); */
         
         $resp = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($resp);
+        $row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
         $inicial = $row[0];
 
@@ -167,7 +167,7 @@
         $sqlrAdd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
 
         $respValorAdd = mysqli_query($linkbd, $sqlrAdd);
-        $rowValorAdd = mysqli_fetch_row($respValorAdd);
+        $rowValorAdd = $respValorAdd instanceof \mysqli_result ? mysqli_fetch_row($respValorAdd) : null;
 
         $adicion = $rowValorAdd[0];
 
@@ -178,7 +178,7 @@
         $sqlrRed = "SELECT SUM(valor) FROM ccpet_reducciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
 
         $respValorRed = mysqli_query($linkbd, $sqlrRed);
-        $rowValorRed = mysqli_fetch_row($respValorRed);
+        $rowValorRed = $respValorRed instanceof \mysqli_result ? mysqli_fetch_row($respValorRed) : null;
 
         $reduccion = $rowValorRed[0];
 

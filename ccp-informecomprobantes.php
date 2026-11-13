@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 								$def = $ent1 - $ent2 - $ent3;
 								$numero = explode("-", $key);
 								if ($i == $pos) {
-									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format($ent1, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($ent2, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($ent3, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($def, 2, ',', '.') . "</td>";
+									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format((float) ($ent1 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($ent2 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($ent3 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($def ?? 0), 2, ',', '.') . "</td>";
 								}
 								break;
 							case "rp":
@@ -500,7 +500,7 @@ date_default_timezone_set("America/Bogota");
 								$def = $ent1 - $ent2 - $ent3;
 								$numero = explode("-", $key);
 								if ($i == $pos) {
-									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format($ent1, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($ent2, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($ent3, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($def, 2, ',', '.') . "</td>";
+									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format((float) ($ent1 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($ent2 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($ent3 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($def ?? 0), 2, ',', '.') . "</td>";
 								}
 								break;
 							case "cxp":
@@ -512,7 +512,7 @@ date_default_timezone_set("America/Bogota");
 								$def = $ent1 - $ent2 - $ent3;
 								$numero = explode("-", $key);
 								if ($i == $pos) {
-									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format($ent1, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($ent2, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($def, 2, ',', '.') . "</td>";
+									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format((float) ($ent1 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($ent2 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($def ?? 0), 2, ',', '.') . "</td>";
 								}
 								break;
 							case "egreso":
@@ -525,7 +525,7 @@ date_default_timezone_set("America/Bogota");
 								$saldo = generaSaldoCDP($rowcdp[0], $_POST['valor']);
 								$numero = explode("-", $key);
 								if ($i == $pos) {
-									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format($ent1, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($ent2, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($def, 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format($saldo, 2, ',', '.') . "</td>";
+									$acumula .= "<td rowspan='$filas' >$numero[0]</td><td rowspan='$filas' >" . number_format((float) ($ent1 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($ent2 ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($def ?? 0), 2, ',', '.') . "</td><td rowspan='$filas' >" . number_format((float) ($saldo ?? 0), 2, ',', '.') . "</td>";
 								}
 								break;
 						}

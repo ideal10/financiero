@@ -253,7 +253,7 @@
                 
                 $pdf->Cell(40, 6, $item['documento'] ?? 'N/A', 1, 0, 'L', true);
                 $pdf->Cell(95, 6, substr($item['nombre'] ?? 'N/A', 0, 40), 1, 0, 'L', true);
-                $pdf->Cell(55, 6, '$ ' . number_format($item['valor'] ?? 0, 0, ',', '.'), 1, 1, 'R', true);
+                $pdf->Cell(55, 6, '$ ' . number_format((float) ($item['valor'] ?? 0), 0, ',', '.'), 1, 1, 'R', true);
                     
                 $totalDetalle += $item['valor'] ?? 0;
                 if($pdf->GetY()>230){

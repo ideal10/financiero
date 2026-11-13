@@ -155,8 +155,8 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlServicios = "SELECT id, nombre FROM srvservicios";
 					$resServicios = mysqli_query($linkbd, $sqlServicios);
-					$serviciosEncontrados = mysqli_num_rows($resServicios);
-					while ($rowServicios = mysqli_fetch_assoc($resServicios)) {
+					$serviciosEncontrados = $resServicios instanceof \mysqli_result ? mysqli_num_rows($resServicios) : null;
+					while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_assoc($resServicios) : null) {
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
@@ -170,22 +170,22 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlDetallesIngresos = "SELECT SUM(valor_pago) FROM srvrecibo_caja WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S'";
 						$resDetallesIngresos = mysqli_query($linkbd, $sqlDetallesIngresos);
-						$rowDetallesIngresos = mysqli_fetch_row($resDetallesIngresos);
+						$rowDetallesIngresos = $resDetallesIngresos instanceof \mysqli_result ? mysqli_fetch_row($resDetallesIngresos) : null;
 
 						$sqlAnticipos = "SELECT SUM(valor_total) FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal'";
 						$resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
-						$rowAnticipos = mysqli_fetch_row($resAnticipos);
+						$rowAnticipos = $resAnticipos instanceof \mysqli_result ? mysqli_fetch_row($resAnticipos) : null;
 
 						$sqlAcuerdo = "SELECT SUM(valor_abono) FROM srvacuerdos_pago WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado != 'N'";
 						$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-						$rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+						$rowAcuerdo = $resAcuerdo instanceof \mysqli_result ? mysqli_fetch_row($resAcuerdo) : null;
 
 						$totalRecaudado = $rowDetallesIngresos[0] + $rowAnticipos[0] + $rowAcuerdo[0];
 				?>
 						<tr class='<?php echo $iter ?>' style='text-transform:uppercase; text-align:center;'>
 							<td> <?php echo $rowServicios['id'] ?> </td>
 							<td> <?php echo $rowServicios['nombre'] ?> </td>
-							<td> <?php echo "$" . number_format($totalRecaudado, 2) ?> </td>
+							<td> <?php echo "$" . number_format((float) ($totalRecaudado ?? 0), 2) ?> </td>
 						</tr>
 				<?php
 						$contador++;

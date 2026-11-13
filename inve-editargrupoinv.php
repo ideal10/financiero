@@ -162,7 +162,7 @@ if (!checkPermisoLegacy("u", "inve-buscagrupoinv.php")) {
 		}
 		$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from almgrupoinv ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -176,14 +176,14 @@ if (!checkPermisoLegacy("u", "inve-buscagrupoinv.php")) {
 				$sqlr = "select * from  almgrupoinv ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['codigo'] = $row[0];
 		}
 
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "Select *from almgrupoinv where codigo=$_POST[codigo]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[2];
 				$_POST['codigo'] = $row[0];
@@ -195,12 +195,12 @@ if (!checkPermisoLegacy("u", "inve-buscagrupoinv.php")) {
 		//NEXT
 		$sqln = "select *from almgrupoinv WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from almgrupoinv WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$prev = "'" . $row[0] . "'";
 		?>
 		<table class="inicio" align="center">
@@ -236,7 +236,7 @@ if (!checkPermisoLegacy("u", "inve-buscagrupoinv.php")) {
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['concent']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 							} else {

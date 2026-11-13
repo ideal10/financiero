@@ -36,7 +36,7 @@
         }
         public function selectExogenas(){
             $sql = "SELECT id_exo as id, vigencia,descripcion FROM exogena_cab WHERE estado='S' ORDER BY id_exo DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $sql_det = "SELECT
@@ -56,7 +56,7 @@
                 ON t.cedulanit = det.tercero
                 WHERE det.id_exo = '{$request[$i]['id']}'
                 GROUP BY det.tercero,det.concepto";
-                $terceros =mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
+                $terceros =($legacyQueryResult = mysqli_query($this->linkbd,$sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                 $request[$i]['terceros'] = $this->configTerceros($terceros,$request[$i]['vigencia']);
             }
             return $request;
@@ -72,12 +72,12 @@
             FROM contexogenaconceptos
             WHERE estado='S' AND formato='1001' AND codigo IN ($strConcepto)";
 
-            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlColumnas),MYSQLI_ASSOC);
+            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlColumnas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             array_push($columnas,["codigo"=>"2276","nombre"=>"Otros pagos"]);
 
             //Códigos internos
             $sqlCodigosInternos = "SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S' AND codigo IN ($strConceptoInterno)";
-            $arrCodigosInternos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCodigosInternos),MYSQLI_ASSOC);
+            $arrCodigosInternos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlCodigosInternos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($arrCodigosInternos as $data) {
                 array_push($columnas,$data);
             }

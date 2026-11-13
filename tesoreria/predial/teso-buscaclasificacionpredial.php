@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT vigencia FROM teso_clasificacion_predios GROUP BY vigencia ORDER BY vigencia DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($vigencias, $row);
         }
 
@@ -37,7 +37,7 @@
 
         $sqlr = "SELECT vigencia FROM teso_clasificacion_predios WHERE vigencia LIKE '%$vigencia%' GROUP BY vigencia ORDER BY vigencia DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
             array_push($vigencias, $row);
         }
 

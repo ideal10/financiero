@@ -105,7 +105,7 @@
 		$linkmulti -> set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
 		$resmax = mysqli_query($linkmulti, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
+		$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 		$maxVersion = $rowmax[0];
 		//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 		//$resty = mysqli_query($linkbd,$sqlty);
@@ -114,7 +114,7 @@
 		{
 			$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 			$rescta = mysqli_query($linkmulti,$sqlcta);
-			while ($rowcta = mysqli_fetch_row($rescta))
+			while ($rowcta = $rescta instanceof \mysqli_result ? mysqli_fetch_row($rescta) : null)
 			{
 				if($rowcta[1]=='A')
 				{
@@ -123,7 +123,7 @@
 					FROM $nombretablatemporal
 					WHERE codigocuenta LIKE '$rowcta[0]%' $critSecc ";
 					$resver = mysqli_query($linkbd,$sqlver);
-					$rowver = mysqli_fetch_row($resver);
+					$rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null;
 					if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
 					{
 						$saldopresu = $rowver[5] - $rowver[6];
@@ -171,7 +171,7 @@
 					GROUP BY codigocuenta, seccpresupuestal, programatico2,	 bpin, cpc2, fuente2, bpin, vigenciagastos
 					ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 					$resver = mysqli_query($linkbd,$sqlver);
-					while ($rowver = mysqli_fetch_row($resver))
+					while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null)
 					{
 						$saldopresu = $rowver[20] - $rowver[18];
 						$objPHPExcel->setActiveSheetIndex(0)

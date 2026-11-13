@@ -40,7 +40,7 @@ if($action=='show'){
     $res=mysqli_query($linkbd,$sql);
     $secciones = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($secciones, $row);
     }
@@ -56,7 +56,7 @@ if($action=='buscaNombre'){
     $res=mysqli_query($linkbd,$sql);
     $nombreCodigo = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $nombreCodigo = $row[0];
     }
@@ -70,7 +70,7 @@ if($action=='searchSeccion'){
     $res=mysqli_query($linkbd,$sql);
     $secciones = [];
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($secciones, $row);
     }
@@ -85,7 +85,7 @@ if($action=='searchDivision'){
     $res=mysqli_query($linkbd,$sql);
     $divisiones = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($divisiones, $row);
     }
@@ -103,7 +103,7 @@ if($action=='searchGrupo'){
     $res=mysqli_query($linkbd,$sql);
     $grupos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($grupos, $row);
     }
@@ -121,7 +121,7 @@ if($action=='searchClase'){
     $res=mysqli_query($linkbd,$sql);
     $clases = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($clases, $row);
     }
@@ -139,7 +139,7 @@ if($action=='searchSubClase'){
     $res=mysqli_query($linkbd,$sql);
     $subClases = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($subClases, $row);
     }
@@ -152,12 +152,12 @@ if($action=='searchGeneral')
 	$keywordGeneral = $_POST['keywordGeneral'];
 	$sql = "SELECT MAX(version) FROM ccpetservicios";
 	$res = mysqli_query($linkbd,$sql);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$maxversion=$row[0];
 	$sql = "SELECT grupo, titulo, ciiu, cpc FROM ccpetservicios WHERE concat_ws(' ', grupo, titulo) like '%$keywordGeneral%' AND version='$maxversion' AND (LENGTH(grupo) = 7 OR LENGTH(grupo) = 5)";
 	$res = mysqli_query($linkbd,$sql);
 	$subClasesGeneral = [];
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		array_push($subClasesGeneral, $row);
 	}
@@ -171,7 +171,7 @@ if($seccion != "")
     $res=mysqli_query($linkbd,$sqlr);
     $divisiones = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($divisiones, $row);
     }
@@ -186,7 +186,7 @@ if($division != "")
     $res=mysqli_query($linkbd,$sqlr);
     $grupos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($grupos, $row);
     }
@@ -201,7 +201,7 @@ if($grupo != "")
     $res=mysqli_query($linkbd,$sqlr);
     $clases = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($clases, $row);
     }
@@ -216,7 +216,7 @@ if($clase != "")
     $res=mysqli_query($linkbd,$sqlr);
     $subClases = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($subClases, $row);
     }
@@ -231,7 +231,7 @@ if($subClase != "")
     $res=mysqli_query($linkbd,$sqlr);
     $subClases_captura = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($subClases_captura, $row);
     }

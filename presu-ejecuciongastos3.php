@@ -543,11 +543,11 @@ date_default_timezone_set("America/Bogota");
 				if (!empty($numeroCuenta)) {  //----bloque nuevo 17/01/2016
 					if ($tipo == 'Auxiliar' || $tipo == 'auxiliar') {
 						echo "<tr style='font-size:9px; text-rendering: optimizeLegibility;$estilos' class='$iter' ondblclick='direccionaCuentaGastos(this)'>";
-						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format($credito, 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format($contracredito, 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format($cdp, 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format($rp, 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format($cxp, 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format($egreso, 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>";
+						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format((float) ($credito ?? 0), 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format((float) ($contracredito ?? 0), 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format((float) ($cdp ?? 0), 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format((float) ($rp ?? 0), 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format((float) ($cxp ?? 0), 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format((float) ($egreso ?? 0), 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>";
 						echo "</tr>";
 					} else {
 						echo "<tr style='font-weight:bold; font-size:9px; text-rendering: optimizeLegibility' class='$iter'>";
-						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['presuInicial'], 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['adicion'], 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['reduccion'], 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['credito'], 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['conCredito'], 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format($cuentasNuevas[$numeroCuenta]['presuDefinitivo'], 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['cdp'], 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['rp'], 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['cxp'], 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['egreso'], 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['saldo'], 2, ",", ".") . "</td>";
+						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['presuInicial'] ?? 0), 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['adicion'] ?? 0), 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['reduccion'] ?? 0), 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['credito'] ?? 0), 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['conCredito'] ?? 0), 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['presuDefinitivo'] ?? 0), 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['cdp'] ?? 0), 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['rp'] ?? 0), 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['cxp'] ?? 0), 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['egreso'] ?? 0), 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format((float) ($cuentasNuevas[$numeroCuenta]['saldo'] ?? 0), 2, ",", ".") . "</td>";
 						echo "</tr>";
 						$presupuestoInicial = $cuentasNuevas[$numeroCuenta]['presuInicial'];
 						$adicion = $cuentasNuevas[$numeroCuenta]['adicion'];
@@ -598,17 +598,17 @@ date_default_timezone_set("America/Bogota");
 
 			echo "<tr style='font-weight:bold; font-size:10px; text-rendering: optimizeLegibility;background: #BBDEFB' class='$iter'>";
 			echo "<td></td><td></td><td><img src='imagenes/sumatoria.png' style='height: 20px; width: 20px'/></td>";
-			echo "<td>$" . number_format($valTotalPresInicial, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalAdicion, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalReduccion, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalCredito, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalContraCredito, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalPresDef, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalCdp, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalRp, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalCxp, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalEgreso, 2, ",", ".") . "</td>";
-			echo "<td>$" . number_format($valTotalSaldo, 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalPresInicial ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalAdicion ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalReduccion ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalCredito ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalContraCredito ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalPresDef ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalCdp ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalRp ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalCxp ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalEgreso ?? 0), 2, ",", ".") . "</td>";
+			echo "<td>$" . number_format((float) ($valTotalSaldo ?? 0), 2, ",", ".") . "</td>";
 			echo "</tbody></table>
 		</div>";
 			echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>";

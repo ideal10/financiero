@@ -208,7 +208,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from actiorigenes ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -222,14 +222,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from  actiorigenes ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['numero'] = $row[0];
 	}
 
 	if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "6") && ($_POST['oculto'] != "7")) {
 		$sqlr = "select * from actiorigenes where actiorigenes.codigo='$_POST[numero]'  ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['nombre'] = $row[1];
 			$_POST['numero'] = $row[0];
 		}
@@ -245,7 +245,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "select *from  actiorigenes_det  where actiorigenes_det.codigo='$_POST[numero]' ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 			$_POST['dcuentas'][$cont] = $row[3];
 			$_POST['dccs'][$cont] = $row[4];
 			$_POST['dncuentas'][$cont] = buscacuenta($row[3]);
@@ -257,12 +257,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	//NEXT
 	$sqln = "select *from actiorigenes WHERE codigo > '$_POST[numero]' ORDER BY codigo ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from actiorigenes WHERE codigo < '$_POST[numero]' ORDER BY codigo DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 	$prev = "'" . $row[0] . "'";
 
 	?>
@@ -323,7 +323,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 

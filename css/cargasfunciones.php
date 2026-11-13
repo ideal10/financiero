@@ -8,7 +8,7 @@ if($_POST["NOMBRE_PROCESO"]=="BUSCARTERCERO")
  $sqlr="select * from terceros where cedulanit='$documento' and estado='S'";
  //echo $sqlr;
 	$res=mysqli_query($conexion,$sqlr);
-	while($r=mysqli_fetch_row($res))
+	while($r=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
         if ($r[16]=='1')
         {$ntercero=$r[5];}
@@ -49,7 +49,7 @@ if($_POST['NOMBRE_PROCESO']==='BUSCARENTIDAD')
     $id_entidad = $_POST['id_entidad'];
     $sqlr = "SELECT nombre FROM codigoscun WHERE id_entidad='$id_entidad'";
     $res = mysqli_query($conexion,$sqlr);
-    $r = mysqli_fetch_row($res);
+    $r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     
     echo $r[0];
 }

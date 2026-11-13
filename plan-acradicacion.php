@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 			$vigusu = date('Y');
 			$sqlr = "SELECT max(numeror) FROM planacradicacion WHERE tipot='RA' AND YEAR(FECHAR)='$vigusu'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mx = $row[0];
 			}
 			if ($mx == Null || $mx == 0) {
@@ -411,7 +411,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "' AND est_usu='1'";
 			$resfun = mysqli_query($linkbd, $sqlfun);
-			$numfun = mysqli_num_rows($resfun);
+			$numfun = $resfun instanceof \mysqli_result ? mysqli_num_rows($resfun) : null;
 			if ($numfun == 0) {
 				$_POST['estfun'][] = "N";
 			} else {
@@ -550,7 +550,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC ";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 										switch ($row[11]) {
 											case "N":
 												$tipopqr = "N - Ninguno";

@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
 									<td>$nter</td>
 									<td>$row[4]</td>
 									<td>$row[5]</td>
-									<td align='right'>" . number_format($row[1], 2, ',', '.') . "</td>
+									<td align='right'>" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>
 								</tr>
 								<tr>
 									<td align='center'></td>

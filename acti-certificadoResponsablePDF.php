@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null){
 				$nit=$row[0];
 				$rs=$row[1];
  			}
@@ -181,7 +181,7 @@ $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 if($_POST['tipomov']==1)
 {

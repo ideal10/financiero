@@ -42,7 +42,7 @@
 		ORDER BY id ASC";
 	}
 	$resver = mysqli_query($linkbd,$sqlver);
-	while ($rowver = mysqli_fetch_row($resver))
+	while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null)
 	{
 		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -53,8 +53,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td>$rowver[6]</td>
 			<td>$rowver[7]</td>
 			<td>$rowver[10]</td>
-			<td style='text-align:right;'>$".number_format($rowver[8],0,',','.')."</td>
-			<td style='text-align:right;'>$".number_format($rowver[9],0,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[8] ?? 0),0,',','.')."</td>
+			<td style='text-align:right;'>$".number_format((float) ($rowver[9] ?? 0),0,',','.')."</td>
 		</tr>";
 	}
 $tabla.='</table>';
