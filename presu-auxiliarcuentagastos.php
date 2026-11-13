@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 			} else {
@@ -238,14 +238,14 @@ date_default_timezone_set("America/Bogota");
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			$sql = "SELECT cuenta, regalias FROM pptocuentas WHERE cuenta='$_POST[cuenta]'";
 			$result = mysqli_query($linkbd, $sql);
-			if (mysqli_num_rows($result) != 0) {
-				$rwp = mysqli_fetch_array($result);
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0) {
+				$rwp = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 				if ($rwp[1] != 'S') {
 					if ($fecha1[3] == $fecha2[3]) {
 						$correcto = 1;
 						$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 						$resv = mysqli_query($linkbd, $sqlv);
-						if (mysqli_num_rows($resv) != 0) {
+						if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 							$todos = 1;
 						} else {
 							$todos = 0;
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 						$correcto = 1;
 						$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 						$resv = mysqli_query($linkbd, $sqlv);
-						if (mysqli_num_rows($resv) != 0) {
+						if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 							$todos = 1;
 						} else {
 							$todos = 0;
@@ -270,14 +270,14 @@ date_default_timezone_set("America/Bogota");
 							$vigenciarg = $fecha1[3] . ' - ' . $fecha2[3];
 							$sqlv2 = "SELECT * FROM pptocuentas WHERE vigenciarg='$vigenciarg'";
 							$resv2 = mysqli_query($linkbd, $sqlv2);
-							if (mysqli_num_rows($resv2) != 0) {
+							if (($resv2 instanceof \mysqli_result ? mysqli_num_rows($resv2) : null) != 0) {
 								$correcto = 1;
 								if ($numvig > 0) {
 									$todos = 1;
 								} else {
 									$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 									$resv = mysqli_query($linkbd, $sqlv);
-									if (mysqli_num_rows($resv) != 0) {
+									if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 										$todos = 1;
 									} else {
 										$todos = 0;
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				//echo $sqlr;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryPresupuesto);
 			echo "<tr class='$iter'>";
 			echo "<td id='1'>Apropiacion Inicial</td>";
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				echo "<td id='2'>$row[1]</td>";
 				echo "<td id='3'>$row[1]-01-01</td>";
 				echo "<td id='4'>PPTO INICIAL</td>";
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 			//echo $querySalidaPresuDefi;
 			$valCDP = 0.0;
 			$result = mysqli_query($linkbd, $querySalidaPresuDefi);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 				$arregloFinal[0]["salida"] = "0";
 				$arregloFinal[0]["saldo"] = $presuDefinitivo;
 				echo "<td id='7' style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$salida = 0;
 				$reversiones = 0;
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					$salida += $row[4];
 					$reversiones += $row[6];
 				}
@@ -409,11 +409,11 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryAdiciones);
 			$totentAdicion = 0.0;
 			$totsalAdicion = 0.0;
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no tiene adiciones</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td>Adicion</td>";
 					echo "<td>$row[1]</td>";
@@ -453,11 +453,11 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryReducciones);
 			$totentReduccion = 0.0;
 			$totsalReduccion = 0.0;
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no tiene adiciones</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td>Reduccion</td>";
 					echo "<td>$row[1]</td>";
@@ -494,10 +494,10 @@ date_default_timezone_set("America/Bogota");
 			$totentTraslado = 0.0;
 			$totsalTraslado = 0.0;
 			$result = mysqli_query($linkbd, $queryTraslados);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 				//echo "<b>Dicho rubro no tiene traslados</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td>Traslado</td>";
 					echo "<td>" . $row[0] . "</td>";
@@ -555,11 +555,11 @@ date_default_timezone_set("America/Bogota");
 			$queryTraslados = "SELECT C.consvigencia,C.fecha,C.objeto,C.tipo_mov,SUM(D.valor),(SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=C.consvigencia AND (R.vigencia=$vigencia OR R.vigencia=$_POST[valor2]) AND R.tipo_mov='201' AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND (RD.vigencia=$vigencia OR RD.vigencia=$_POST[valor2]) AND  NOT(R.estado='N') AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(DN.valor) FROM pptocdp CN,pptocdp_detalle DN WHERE  DN.cuenta=D.cuenta AND DN.vigencia=D.vigencia AND (DN.tipo_mov='401' OR DN.tipo_mov='402') AND DN.consvigencia=D.consvigencia AND DN.consvigencia=CN.consvigencia AND (CN.tipo_mov='401' OR CN.tipo_mov='402') AND (CN.vigencia=$vigencia OR CN.vigencia=$_POST[valor2]) AND NOT(DN.estado='N') AND DN.valor>0 ),(SELECT SUM(RDN.valor) FROM pptorp RN,pptorp_detalle RDN where RN.idcdp=C.consvigencia AND (RN.vigencia=$vigencia OR RN.vigencia=$_POST[valor2]) AND (RN.tipo_mov='401' OR RN.tipo_mov='402') AND RDN.cuenta='$numCuenta' AND RDN.consvigencia=RN.consvigencia AND (RDN.tipo_mov='401' OR RDN.tipo_mov='402') AND (RDN.vigencia=$vigencia OR RDN.vigencia=$_POST[valor2]) AND  NOT(RN.estado='N') ) FROM pptocdp C, pptocdp_detalle D WHERE C.vigencia=D.vigencia AND D.cuenta='$numCuenta' AND (D.vigencia=$vigencia OR D.vigencia=$_POST[valor2]) AND D.tipo_mov='201' AND D.consvigencia=C.consvigencia AND C.tipo_mov='201' AND (C.vigencia=$vigencia OR C.vigencia=$_POST[valor2]) AND NOT(D.estado='N') AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY C.consvigencia ORDER BY C.consvigencia";
 			//echo $queryTraslados."<br>";
 			$result = mysqli_query($linkbd, $queryTraslados);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//	echo "<b>Dicho rubro no CDPs</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					$mov = $row[3];
 					if ($row[6] > 0) {
 						$mov .= "-401";
@@ -603,12 +603,12 @@ date_default_timezone_set("America/Bogota");
 			$queryTraslados = "SELECT R.consvigencia,R.fecha,R.tipo_mov,SUM(RD.valor),(SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=R.consvigencia AND (T.vigencia=$vigencia OR T.vigencia=$_POST[valor2]) AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.cuentap='$numCuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'),(SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=R.consvigencia AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND (HNR.vigencia=$vigencia OR HNR.vigencia=$_POST[valor2]) AND  NOT(HNR.estado='N' OR HNR.estado='R')),(SELECT SUM(RDN.valor) FROM pptorp RN,pptorp_detalle RDN where  (RN.vigencia=$vigencia OR RN.vigencia=$_POST[valor2]) AND (RN.tipo_mov='401' OR RN.tipo_mov='402') AND RDN.cuenta='$numCuenta' AND RDN.consvigencia=RN.consvigencia AND RN.consvigencia=R.consvigencia AND (RDN.tipo_mov='401' OR RDN.tipo_mov='402') AND (RDN.vigencia=$vigencia OR RDN.vigencia=$_POST[valor2])  AND NOT(RN.estado='N') AND RDN.valor>0 AND EXISTS(SELECT 1 FROM pptorp RAUX  WHERE RAUX.consvigencia=RN.consvigencia AND RAUX.tipo_mov='201' AND RAUX.fecha BETWEEN '$fechaf' AND '$fechaf2' )  ),(SELECT SUM(TDN.valor) FROM tesoordenpago TN,tesoordenpago_det TDN WHERE TN.id_rp=R.consvigencia AND (TN.vigencia=$vigencia OR TN.vigencia=$_POST[valor2]) AND TN.tipo_mov='401' AND TN.id_orden=TDN.id_orden AND TDN.tipo_mov='401' AND NOT(TN.estado='N') AND TDN.cuentap='$numCuenta' AND EXISTS(SELECT 1 FROM tesoordenpago TAUX  WHERE TAUX.id_orden=TN.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2' ) ),R.detalle FROM pptorp R,pptorp_detalle RD where R.vigencia=RD.vigencia AND  (R.vigencia=$vigencia OR R.vigencia=$_POST[valor2]) AND R.tipo_mov='201' AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND RD.tipo_mov='201' AND (RD.vigencia=$vigencia OR RD.vigencia=$_POST[valor2])  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY R.consvigencia";
 			//echo $queryTraslados;
 			$result = mysqli_query($linkbd, $queryTraslados);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no tiene RPs</b>";
 			} else {
 
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					$mov = $row[2];
 					if ($row[6] > 0) {
 						$mov .= "-401";
@@ -651,13 +651,13 @@ date_default_timezone_set("America/Bogota");
 			$totalCxPSal = 0.0;
 			$queryTraslados = "SELECT T.id_orden,T.fecha,T.tipo_mov,TD.valor,T.estado,(SELECT SUM(TDN.valor) FROM tesoordenpago TN,tesoordenpago_det TDN WHERE (TN.vigencia=$vigencia OR TN.vigencia=$_POST[valor2]) AND TN.tipo_mov='401' AND TN.id_orden=TDN.id_orden AND TN.id_orden=T.id_orden AND TDN.tipo_mov='401' AND NOT(TN.estado='N') AND TDN.valor>0 AND TDN.cuentap='$numCuenta' AND EXISTS(SELECT 1 FROM tesoordenpago TAUX  WHERE TAUX.id_orden=TN.id_orden AND TAUX.tipo_mov='201' AND TAUX.fecha BETWEEN '$fechaf' AND '$fechaf2' ) ) FROM tesoordenpago T,tesoordenpago_det TD WHERE (T.vigencia=$vigencia OR T.vigencia=$_POST[valor2]) AND T.tipo_mov='201' AND T.id_orden=TD.id_orden AND TD.tipo_mov='201' AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 			$result = mysqli_query($linkbd, $queryTraslados);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no CxP</b>";
 			} else {
 				$salida = 0.0;
 
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					$mov = $row[2];
 					if ($row[5] > 0) {
 						$mov .= "-401";
@@ -701,9 +701,9 @@ date_default_timezone_set("America/Bogota");
 
 			$queryssf = "SELECT E.id_orden,SUM(ED.valor),E.fecha FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND (E.vigencia=$vigencia OR E.vigencia=$_POST[valor2]) AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
 			$result = mysqli_query($linkbd, $queryssf);
-			if (mysqli_num_rows($result) != 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0) {
 				$salida = 0.0;
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='$iter'>";
 					echo "<td>Egreso SSF</td>";
 					echo "<td>$row[0]</td>";
@@ -728,9 +728,9 @@ date_default_timezone_set("America/Bogota");
 			}
 			$queryEgresoCajaMenor = "SELECT EC.id, SUM(ECD.valor),EC.fecha FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id=ECD.id_egreso AND (EC.vigencia=$vigencia OR EC.vigencia=$_POST[valor2])AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' AND EC.estado='S' GROUP BY EC.id";
 			$result = mysqli_query($linkbd, $queryEgresoCajaMenor);
-			if (mysqli_num_rows($result) != 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0) {
 				$salida = 0.0;
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='$iter'>";
 					echo "<td>Egreso Caja Menor</td>";
 					echo "<td>$row[0]</td>";
@@ -758,15 +758,15 @@ date_default_timezone_set("America/Bogota");
 				$queryTraslados = "SELECT HN.id_nom,HN.periodo,SUM(HNP.valor),HN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,humnomina HN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND (HNR.vigencia=$vigencia OR HNR.vigencia=$_POST[valor2]) AND NOT(HNR.estado='N' OR HNR.estado='R') AND HNP.valor>0 AND HN.id_nom=HNR.nomina AND HN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY HNP.id_nom";
 				//echo $queryTraslados;
 				$result = mysqli_query($linkbd, $queryTraslados);
-				if (mysqli_num_rows($result) == 0)
+				if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0)
 					echo "";
 				else {
-					while ($row = mysqli_fetch_array($result)) {
+					while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 						$queryegreso = "SELECT SUM(TEND.valordevengado) FROM tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE  TEN.id_orden=" . $row[0] . " AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R')  AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE')";
 
 						$resultegre = mysqli_query($linkbd, $queryegreso);
 
-						$rowegre = mysqli_fetch_array($resultegre);
+						$rowegre = $resultegre instanceof \mysqli_result ? mysqli_fetch_array($resultegre) : null;
 
 						echo "<tr class='$iter'>";
 						echo "<td>Cuenta por Pagar</td>";
@@ -798,10 +798,10 @@ date_default_timezone_set("America/Bogota");
 				$queryTraslados = "SELECT TEN.id_orden,TEN.concepto,TEN.id_egreso,TEN.fecha,SUM(TEND.valordevengado) FROM hum_nom_cdp_rp HNR,tesoegresosnomina TEN,tesoegresosnomina_det TEND WHERE HNR.rp=$arregloRP[$i]  AND HNR.vigencia=$vigencia  AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNR.nomina AND  TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' AND TEN.id_egreso=TEND.id_egreso AND TEND.cuentap='$numCuenta' AND NOT(TEND.tipo='SE' OR TEND.tipo='PE' OR TEND.tipo='DS' OR TEND.tipo='RE') GROUP BY TEN.id_egreso";
 				//echo $queryTraslados."<br>";
 				$result = mysqli_query($linkbd, $queryTraslados);
-				if (mysqli_num_rows($result) == 0)
+				if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0)
 					echo "";
 				else {
-					while ($row = mysqli_fetch_array($result)) {
+					while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 						$arregloEgresosNom[] = @[
 							"id" => "$row[2]",
 							"concepto" => "Egreso de nomina",
@@ -822,11 +822,11 @@ date_default_timezone_set("America/Bogota");
 			$queryTraslados = "SELECT TE.id_egreso,TE.fecha,TE.tipo_mov,SUM(TD.valor),(SELECT SUM(TDN.valor) FROM tesoegresos TEN,tesoordenpago_det TDN where (TDN.vigencia=$vigencia OR TDN.vigencia=$_POST[valor2]) AND TEN.tipo_mov='401' AND TDN.cuentap='$numCuenta' AND TEN.id_egreso=TE.id_egreso AND TEN.id_orden=TDN.id_orden AND NOT(TEN.estado='N') AND TDN.valor >0 ) FROM tesoegresos TE,tesoordenpago_det TD,tesoordenpago TIO where (TIO.vigencia=$vigencia OR TIO.vigencia=$_POST[valor2]) AND TIO.id_orden=TD.id_orden AND TE.tipo_mov='201' AND TD.tipo_mov='201' AND TD.cuentap='$numCuenta' AND TE.id_orden=TD.id_orden AND NOT(TE.estado='N') AND TD.valor >0 AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TE.id_egreso";
 			//echo $queryTraslados;
 			$result = mysqli_query($linkbd, $queryTraslados);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no CxP</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					$mov = $row[2];
 					if ($row[4] > 0) {
 						$mov .= "-401";
@@ -885,9 +885,9 @@ date_default_timezone_set("America/Bogota");
 			}
 			$queryssf = "SELECT E.id_orden,SUM(ED.valor),E.fecha FROM  tesossfegreso_cab E, tesossfegreso_det ED WHERE E.id_orden=ED.id_egreso AND (E.vigencia=$vigencia OR E.vigencia=$_POST[valor2]) AND E.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ED.cuentap='$numCuenta' AND E.estado='S' GROUP BY E.id_orden";
 			$result = mysqli_query($linkbd, $queryssf);
-			if (mysqli_num_rows($result) != 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0) {
 				$salida = 0.0;
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='$iter'>";
 					echo "<td>Egreso SSF</td>";
 					echo "<td>$row[0]</td>";
@@ -903,9 +903,9 @@ date_default_timezone_set("America/Bogota");
 
 			$queryEgresoCajaMenor = "SELECT EC.id, SUM(ECD.valor),EC.fecha FROM tesoegresocajamenor EC, tesoegresocajamenor_det ECD WHERE EC.id=ECD.id_egreso AND (EC.vigencia=$vigencia OR EC.vigencia=$_POST[valor2])AND EC.fecha BETWEEN '$fechaf' AND '$fechaf2' AND ECD.cuentap='$numCuenta' AND EC.estado='S' GROUP BY EC.id";
 			$result = mysqli_query($linkbd, $queryEgresoCajaMenor);
-			if (mysqli_num_rows($result) != 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0) {
 				$salida = 0.0;
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='$iter'>";
 					echo "<td>Egreso Caja Menor</td>";
 					echo "<td>$row[0]</td>";
@@ -953,11 +953,11 @@ date_default_timezone_set("America/Bogota");
 				case '1':
 					$querySaldo = "SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where R.idcdp=$id_compro AND (R.vigencia=$vigencia OR R.vigencia=$_POST[valor2]) AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND (RD.vigencia=$vigencia OR RD.vigencia=$_POST[valor2]) AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 					$result = mysqli_query($linkbd, $querySaldo);
-					$valorReversado = mysqli_fetch_array($result);
+					$valorReversado = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 					$querySaldo = "SELECT SUM(D.valor) FROM pptocdp C, pptocdp_detalle D WHERE C.consvigencia=$id_compro AND D.cuenta='$numCuenta' AND (D.vigencia=$vigencia OR D.vigencia=$_POST[valor2]) AND ( D.tipo_mov='401' OR D.tipo_mov='402') AND D.consvigencia=C.consvigencia AND (C.tipo_mov='401' OR C.tipo_mov='402') AND (C.vigencia=$vigencia OR C.vigencia=$_POST[valor2]) AND NOT(D.estado='N') AND D.valor>0 AND C.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 					$result = mysqli_query($linkbd, $querySaldo);
-					$valorReversadoAct = mysqli_fetch_array($result);
+					$valorReversadoAct = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 					$saldo = $entact - $entsig + $valorReversado[0] - $valorReversadoAct[0];
 					return $saldo;
@@ -965,15 +965,15 @@ date_default_timezone_set("America/Bogota");
 				case '2':
 					$querySaldo = "SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_rp=$id_compro AND (T.vigencia=$vigencia OR T.vigencia=$_POST[valor2]) AND (T.tipo_mov='401' OR T.tipo_mov='402') AND T.id_orden=TD.id_orden AND (TD.tipo_mov='401' OR TD.tipo_mov='402') AND TD.cuentap='$numCuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2' ";
 					$result = mysqli_query($linkbd, $querySaldo);
-					$valorReversado1 = mysqli_fetch_array($result);
+					$valorReversado1 = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 					$querySaldo = "SELECT SUM(HNP.valor) FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP WHERE HNR.rp=$id_compro AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND (HNR.vigencia=$vigencia OR HNR.vigencia=$_POST[valor2]) AND HNP.estado='P' AND HNR.estado='R'";
 					$result = mysqli_query($linkbd, $querySaldo);
-					$valorReversado2 = mysqli_fetch_array($result);
+					$valorReversado2 = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 					$querySaldo = "SELECT SUM(RD.valor) FROM pptorp R,pptorp_detalle RD where  R.consvigencia=$id_compro AND (R.vigencia=$vigencia OR R.vigencia=$_POST[valor2]) AND (R.tipo_mov='401' OR R.tipo_mov='402') AND RD.cuenta='$numCuenta' AND RD.consvigencia=R.consvigencia AND (RD.tipo_mov='401' OR RD.tipo_mov='402') AND (RD.vigencia=$vigencia OR RD.vigencia=$_POST[valor2])  AND NOT(R.estado='N') AND RD.valor>0 AND R.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 					$result = mysqli_query($linkbd, $querySaldo);
-					$valorReversado3 = mysqli_fetch_array($result);
+					$valorReversado3 = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 					$saldo = $entact - $entsig + ($valorReversado1[0] + $valorReversado2[0]) - $valorReversado3[0];
 					return $saldo;
@@ -981,11 +981,11 @@ date_default_timezone_set("America/Bogota");
 				case '31':
 					$querySaldo = "SELECT 1 FROM tesoegresos TE,tesoordenpago_det TD where (TE.vigencia=$vigencia OR TE.vigencia=$_POST[valor2]) AND (TE.tipo_mov='401' OR TE.tipo_mov='402') AND TD.cuentap='$numCuenta' AND TE.id_orden=$id_compro AND TE.id_orden=TD.id_orden AND TE.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 					$result = mysql_result($querySaldo, $linkbd);
-					$numRegistros = mysqli_num_rows($result);
+					$numRegistros = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 
 					$querySaldo = "SELECT SUM(TD.valor) FROM tesoordenpago T,tesoordenpago_det TD WHERE T.id_orden=$id_compro AND (T.vigencia=$vigencia OR T.vigencia=$_POST[valor2]) AND T.tipo_mov='401' AND TD.id_orden=T.id_orden AND TD.tipo_mov='401' AND NOT(T.estado='N') AND TD.valor>0 AND TD.cuentap='$numCuenta' AND T.fecha BETWEEN '$fechaf' AND '$fechaf2'";
 					$result = mysql_result($querySaldo, $linkbd);
-					$valorReversado = mysqli_fetch_array($result);
+					$valorReversado = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 
 					if ($numRegistros > 0) {
 						$saldo = $entact - $entsig + $entsig - $valorReversado[0];
@@ -997,7 +997,7 @@ date_default_timezone_set("America/Bogota");
 				case '32':
 					$querySaldo = "SELECT 1 FROM tesoegresosnomina TE WHERE TE.id_orden=$id_compro AND TE.estado='R' AND (TE.vigencia=$vigencia OR TE.vigencia=$_POST[valor2])";
 					$result = mysql_result($querySaldo, $linkbd);
-					$numRegistros = mysqli_num_rows($result);
+					$numRegistros = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 					if ($numRegistros > 0) {
 						$saldo = $entact - $entsig + $entsig;
 					} else {

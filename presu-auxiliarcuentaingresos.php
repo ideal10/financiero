@@ -179,7 +179,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 			} else {
@@ -211,14 +211,14 @@ date_default_timezone_set("America/Bogota");
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			$sql = "SELECT cuenta, regalias FROM pptocuentas WHERE cuenta='$_POST[cuenta]'";
 			$result = mysqli_query($linkbd, $sql);
-			if (mysqli_num_rows($result) != 0) {
-				$rwp = mysqli_fetch_array($result);
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) != 0) {
+				$rwp = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null;
 				if ($rwp[1] != 'S') {
 					if ($fecha1[3] == $fecha2[3]) {
 						$correcto = 1;
 						$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 						$resv = mysqli_query($linkbd, $sqlv);
-						if (mysqli_num_rows($resv) != 0) {
+						if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 							$todos = 1;
 						} else {
 							$todos = 0;
@@ -232,7 +232,7 @@ date_default_timezone_set("America/Bogota");
 						$correcto = 1;
 						$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 						$resv = mysqli_query($linkbd, $sqlv);
-						if (mysqli_num_rows($resv) != 0) {
+						if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 							$todos = 1;
 						} else {
 							$todos = 0;
@@ -243,14 +243,14 @@ date_default_timezone_set("America/Bogota");
 							$vigenciarg = $fecha1[3] . ' - ' . $fecha2[3];
 							$sqlv2 = "SELECT * FROM pptocuentas WHERE vigenciarg='$vigenciarg'";
 							$resv2 = mysqli_query($linkbd, $sqlv2);
-							if (mysqli_num_rows($resv2) != 0) {
+							if (($resv2 instanceof \mysqli_result ? mysqli_num_rows($resv2) : null) != 0) {
 								$correcto = 1;
 								if ($numvig > 0) {
 									$todos = 1;
 								} else {
 									$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]'";
 									$resv = mysqli_query($linkbd, $sqlv);
-									if (mysqli_num_rows($resv) != 0) {
+									if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 										$todos = 1;
 									} else {
 										$todos = 0;
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				//echo $sqlr;
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 		?>
@@ -343,7 +343,7 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryPresupuesto);
 			echo "<tr class='$iter'>";
 			echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Apropiacion Inicial' />Apropiacion Inicial</td>";
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' /> $row[1]</td>";
 				echo "<td id='3'><input type='hidden' name='fecrec[]' id='fecrec[]' value='$row[1]-01-01' /> $row[1]-01-01</td>";
 				echo "<td id='4'><input type='hidden' name='nliq[]' id='nliq[]' value='-' /><input type='hidden' name='tliq[]' id='tliq[]' value='Apropiacion Inicial' /> -</td>";
@@ -357,11 +357,11 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryAdiciones);
 			$totentAdicion = 0.0;
 			$totsalAdicion = 0.0;
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no tiene adiciones</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Adicion' />Adicion</td>";
 					echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
@@ -384,11 +384,11 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryAdiciones);
 			$totentAdicion = 0.0;
 			$totsalAdicion = 0.0;
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no tiene adiciones</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Adicion' />Adicion</td>";
 					echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
@@ -413,11 +413,11 @@ date_default_timezone_set("America/Bogota");
 			$result = mysqli_query($linkbd, $queryReducciones);
 			$totentReduccion = 0.0;
 			$totsalReduccion = 0.0;
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 
 				//echo "<b>Dicho rubro no tiene adiciones</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reduccion' />Reduccion</td>";
 					echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[1]' />$row[1]</td>";
@@ -440,10 +440,10 @@ date_default_timezone_set("America/Bogota");
 			$totentTraslado = 0.0;
 			$totsalTraslado = 0.0;
 			$result = mysqli_query($linkbd, $queryTraslados);
-			if (mysqli_num_rows($result) == 0) {
+			if (($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) == 0) {
 				//echo "<b>Dicho rubro no tiene traslados</b>";
 			} else {
-				while ($row = mysqli_fetch_array($result)) {
+				while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 					echo "<tr class='zebra2'>";
 					echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Traslado' />Traslado</td>";
 					echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' /> $row[0]</td>";
@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
 			$queryreccaja = "SELECT trc.id_recibos,trc.id_recaudo,trc.vigencia,trc.fecha,SUM(prc.valor),trc.tipo FROM pptorecibocajappto prc,tesoreciboscaja trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R' OR prc.tipo='P') AND trc.fecha between '$fechaf' AND '$fechaf2' GROUP BY trc.id_recibos";
 			//echo $queryreccaja;
 			$result = mysqli_query($linkbd, $queryreccaja);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				$tipo = "";
 				switch ($row[5]) {
 					case "1":
@@ -512,7 +512,7 @@ date_default_timezone_set("America/Bogota");
 			$querysinreccaja = "SELECT tsrc.id_recibos,tsrc.id_recaudo,tsrc.vigencia,tsrc.fecha,SUM(psrc.valor) FROM pptosinrecibocajappto psrc,tesosinreciboscaja tsrc WHERE psrc.cuenta='$_POST[cuenta]' AND psrc.vigencia=$_POST[valor] AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY tsrc.id_recibos";
 			//echo $querysinreccaja;
 			$result = mysqli_query($linkbd, $querysinreccaja);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Sin recibo de caja' />SIN RECIBO DE CAJA</td>";
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -529,7 +529,7 @@ date_default_timezone_set("America/Bogota");
 			$queryregalias = "SELECT prd.codigo,prd.liquidacion,prc.vigencia,prc.fecha,SUM(prd.valor) FROM pptoregalias_cab prc,pptoregalias_det prd WHERE prd.rubro='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND prc.codigo=prd.codigo AND NOT(prc.estado='N' OR prc.estado='R') AND prc.fecha between '$fechaf' AND '$fechaf2' GROUP BY prd.codigo";
 			//echo $queryregalias;
 			$result = mysqli_query($linkbd, $queryregalias);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Ingreso de regalias' />INGRESO DE REGALIAS</td>";
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -546,7 +546,7 @@ date_default_timezone_set("America/Bogota");
 			$querysinreccajasp = "SELECT tsrc.id_recibos,tsrc.id_recaudo,tsrc.vigencia,tsrc.fecha,SUM(psrc.valor) FROM pptosinrecibocajaspppto psrc,tesosinreciboscajasp tsrc WHERE psrc.cuenta='$_POST[cuenta]' AND psrc.vigencia=$_POST[valor] AND tsrc.id_recibos=psrc.idrecibo AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha between '$fechaf' AND '$fechaf2' GROUP BY tsrc.id_recibos";
 			//echo $querysinreccaja;
 			$result = mysqli_query($linkbd, $querysinreccajasp);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td id='1'><input type='hidden' name='tiporec[]' id='tiporec[]' value='Sin recibo de caja' />SIN RECIBO DE CAJA SP</td>";
 				echo "<td id='2'><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -564,7 +564,7 @@ date_default_timezone_set("America/Bogota");
 			$queryingssf = "SELECT tissf.id_recaudo,tissf.idcomp,tissf.vigencia,tissf.fecha,SUM(pissf.valor) FROM pptoingssf pissf,tesossfingreso_cab tissf WHERE pissf.cuenta='$_POST[cuenta]' AND pissf.vigencia=$_POST[valor] AND pissf.idrecibo=tissf.id_recaudo AND NOT(tissf.estado='N' OR tissf.estado='R') AND tissf.vigencia=$_POST[valor] AND tissf.fecha between '$fechaf' AND '$fechaf2' GROUP BY tissf.id_recaudo";
 
 			$result = mysqli_query($linkbd, $queryingssf);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Ingreso SSF' />INGRESO SSF</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -580,7 +580,7 @@ date_default_timezone_set("America/Bogota");
 			$querynotasban = "SELECT tnp.id_comp,tnp.id_comp,tnp.vigencia,tnp.fecha,SUM(pnb.valor) FROM pptonotasbanppto pnb,tesonotasbancarias_cab tnp WHERE pnb.cuenta='$_POST[cuenta]' AND pnb.vigencia=$_POST[valor] AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND tnp.vigencia=$_POST[valor] AND tnp.fecha between '$fechaf' AND '$fechaf2' GROUP BY tnp.id_comp";
 			//echo $querynotasban;
 			$result = mysqli_query($linkbd, $querynotasban);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Nota bancaria' />NOTA BANCARIA</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -597,7 +597,7 @@ date_default_timezone_set("America/Bogota");
 			$queryrecatrans = "SELECT titp.id_recaudo,titp.idcomp,titp.vigencia,titp.fecha,SUM(pitp.valor) FROM pptoingtranppto pitp,tesorecaudotransferencia titp WHERE pitp.cuenta='$_POST[cuenta]' AND pitp.vigencia=$_POST[valor] AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.idrecibo";
 			//echo $queryrecatrans;
 			$result = mysqli_query($linkbd, $queryrecatrans);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Recaudo Transferencia' />RECAUDO TRANSFERENCIA</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -613,7 +613,7 @@ date_default_timezone_set("America/Bogota");
 			$queryrecatrans = "SELECT titp.id_recaudo,titp.vigencia,titp.fecha,SUM(pitp.valor) FROM pptoingtranpptosgr pitp,tesorecaudotransferenciasgr titp WHERE pitp.cuenta='$_POST[cuenta]' AND pitp.vigencia=$_POST[valor] AND pitp.idrecibo=titp.id_recaudo AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$fechaf' AND '$fechaf2' GROUP BY pitp.idrecibo";
 			//echo $queryrecatrans;
 			$result = mysqli_query($linkbd, $queryrecatrans);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Recaudo Transferencia' />RECAUDO TRANSFERENCIA SGR</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -630,7 +630,7 @@ date_default_timezone_set("America/Bogota");
 			$querysuperavit = "SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptosuperavit ps, pptosuperavit_detalle psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
 			$result = mysqli_query($linkbd, $querysuperavit);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Superavit' />SUPERAVIT</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -646,7 +646,7 @@ date_default_timezone_set("America/Bogota");
 			$queryreservas = "SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptoreservas ps, pptoreservas_det psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
 			$result = mysqli_query($linkbd, $queryreservas);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reservas' />RESERVA</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -661,7 +661,7 @@ date_default_timezone_set("America/Bogota");
 			$queryreservas = "SELECT ps.consvigencia,ps.vigencia,ps.fecha,SUM(psd.valor) FROM pptoingresopresupuesto ps, pptoingresopresupuesto_det psd WHERE psd.cuenta='$_POST[cuenta]' AND psd.vigencia=$_POST[valor] AND ps.consvigencia=psd.consvigencia AND NOT(ps.estado='N' OR psd.estado='R') AND ps.fecha between '$fechaf' AND '$fechaf2' GROUP BY psd.consvigencia";
 			//echo $queryretencion;
 			$result = mysqli_query($linkbd, $queryreservas);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Reservas' />INGRESO A PRESUPUESTO</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -676,7 +676,7 @@ date_default_timezone_set("America/Bogota");
 			$queryretencion = "SELECT trc.id_egreso,trc.vigencia,trc.fecha,prc.valor FROM pptoretencionpago prc,tesoegresos trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_egreso=prc.idrecibo AND NOT(trc.estado='N') AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401') AND trc.tipo_mov='201' AND trc.fecha between '$fechaf' AND '$fechaf2' ";
 
 			$result = mysqli_query($linkbd, $queryretencion);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Retencion Egreso' />RETENCION EGRESO</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";
@@ -691,7 +691,7 @@ date_default_timezone_set("America/Bogota");
 			$queryretencion1 = "SELECT trc.id_orden,trc.vigencia,trc.fecha,prc.valor FROM pptoretencionpago prc,tesoordenpago trc WHERE prc.cuenta='$_POST[cuenta]' AND prc.vigencia=$_POST[valor] AND trc.id_orden=prc.idrecibo AND NOT(trc.estado='N') AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401') AND trc.tipo_mov='201' AND trc.fecha between '$fechaf' AND '$fechaf2' ";
 			//echo $queryretencion;
 			$result = mysqli_query($linkbd, $queryretencion1);
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				echo "<tr class='zebra1'>";
 				echo "<td><input type='hidden' name='tiporec[]' id='tiporec[]' value='Retencion Orden' />RETENCION ORDEN</td>";
 				echo "<td><input type='hidden' name='nrec[]' id='nrec[]' value='$row[0]' />$row[0]</td>";

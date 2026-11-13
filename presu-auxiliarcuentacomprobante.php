@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_v7();
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 			} else {
@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_v7();
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				//echo $sqlr;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 				$valdebito = 0;
 				$valcredito = 0;
 
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					echo "<tr class='$iter'>
 							<td ><input type='hidden' name='tiporec[]' value='Apropiacion Inicial'>$row[7]</td>
 							<td style='text-align: center;'><input type='hidden' name='com[]' value='$row[4]'>$row[4]</td>

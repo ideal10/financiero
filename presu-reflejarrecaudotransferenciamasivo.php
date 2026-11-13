@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
 			$linkbd->set_charset("utf8");
 			$sqlr = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial<='$fechaf')";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				if ($row[3] == 'N') {
 					if ($row[7] == 'N') {
 						$cuenta = $row[4];
@@ -229,18 +229,18 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select T.id_recaudo, T.valortotal, T.estado,T.idcomp,T.concepto,T.vigencia from tesorecaudotransferencia T where T.estado!='N' $queryDate group by T.id_recaudo";
 			//echo $sqlr;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo = "";
 				$stado = "";
 
 				$sqlrIng = "SELECT SUM(valor) FROM tesorecaudotransferencia_det WHERE id_recaudo=$row[0]";
 				$respIng = mysqli_query($linkbd, $sqlrIng);
-				$rowIng = mysqli_fetch_row($respIng);
+				$rowIng = $respIng instanceof \mysqli_result ? mysqli_fetch_row($respIng) : null;
 
 				$sql = "select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0] AND cuenta!=''";
 				//echo $sql."<br>";
 				$rs = mysqli_query($linkbd, $sql);
-				$rw = mysqli_fetch_row($rs);
+				$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 				//echo $rw[1]." $rw[0] <br>";
 				if ($rw[0] != null) {
 					//echo "hola $row[1] - $rw[1]";
@@ -334,16 +334,16 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrCC = "SELECT cc FROM tesorecaudotransferencia WHERE id_recaudo=$codrecibo";
 				$respCC =  mysqli_query($linkbd, $sqlrCC);
-				$rowCC = mysqli_fetch_row($respCC);
+				$rowCC = $respCC instanceof \mysqli_result ? mysqli_fetch_row($respCC) : null;
 
 				$sqlrSeccion = "SELECT id_sp FROM  centrocostos_seccionpresupuestal WHERE id_cc = '" . $rowCC[0] . "'";
 				$respSeccion = mysqli_query($linkbd, $sqlrSeccion);
-				$rowSeccion =  mysqli_fetch_row($respSeccion);
+				$rowSeccion =  $respSeccion instanceof \mysqli_result ? mysqli_fetch_row($respSeccion) : null;
 
 				$sqlrRecaudoDet = "SELECT ingreso,valor From tesorecaudotransferencia_det WHERE id_recaudo=$codrecibo";
 				//echo $sqlrRecaudoDet." -- <br>";
 				$resRecaudoDet = mysqli_query($linkbd, $sqlrRecaudoDet);
-				while ($rowRecaudoDet = mysqli_fetch_row($resRecaudoDet)) {
+				while ($rowRecaudoDet = $resRecaudoDet instanceof \mysqli_result ? mysqli_fetch_row($resRecaudoDet) : null) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $rowRecaudoDet[0] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $rowRecaudoDet[0] . "') ";
 					if (!$resi = mysqli_query($linkbd, $sqlri)) {
@@ -352,8 +352,8 @@ date_default_timezone_set("America/Bogota");
 					//echo "$sqlri <br>";
 					$sqlFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '" . $rowRecaudoDet[0] . "' AND estado = 'S'";
 					$respFuente = mysqli_query($linkbd, $sqlFuente);
-					$rowFuente = mysqli_fetch_row($respFuente);
-					while ($rowi = mysqli_fetch_row($resi)) {
+					$rowFuente = $respFuente instanceof \mysqli_result ? mysqli_fetch_row($respFuente) : null;
+					while ($rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null) {
 						//**** busqueda concepto contable*****
 						if ($rowi[6] != "") {
 							$porce = $rowi[5];

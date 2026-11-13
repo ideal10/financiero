@@ -276,7 +276,7 @@ date_default_timezone_set("America/Bogota");
 			if (! $res) {
 				throw new RuntimeException('No se pudo calcular el consecutivo del CDP.');
 			}
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$maximo = $r[0];
 			}
 			if (!$maximo) {
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['mesliq'] = mesletras($row[2]);
 								if ($row[1] != '') {
 									$sqlrcc = "SELECT nombre FROM centrocosto where id_cc='$row[1]'";
-									$rowcc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcc));
+									$rowcc = ($legacyQueryResult = mysqli_query($linkbd, $sqlrcc)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 									$_POST['nombrecc'] = $rowcc[0];
 								} else {
 									$_POST['nombrecc'] = "TODOS";

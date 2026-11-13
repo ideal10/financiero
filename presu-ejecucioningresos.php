@@ -323,7 +323,7 @@ error_reporting(0);
 							$sql = "Select * from pptouniejecu  WHERE estado='S' order by id_cc";
 							$query = mysqli_query($linkbd, $sql);
 
-							while ($row = mysqli_fetch_array($query)) {
+							while ($row = $query instanceof \mysqli_result ? mysqli_fetch_array($query) : null) {
 								echo "<label for='" . $row[0] . "'>";
 								echo "<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - $row[1]";
 								echo "</label>";
@@ -352,7 +352,7 @@ error_reporting(0);
 						<?php
 						$sql = "SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuenteinv ORDER BY CAST(codigo AS SIGNED) ASC";
 						$result = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_row($result)) {
+						while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 							echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
 						}
 						?>
@@ -388,7 +388,7 @@ error_reporting(0);
 
 							$query = mysqli_query($linkbd, $sql);
 							$i = 10;
-							while ($row = mysqli_fetch_array($query)) {
+							while ($row = $query instanceof \mysqli_result ? mysqli_fetch_array($query) : null) {
 								echo "<label for='" . $i . "' style='color:#BDBDBD'>";
 								echo "<input type='checkbox' class='" . $i . "' name='clasifica' id='" . $i . "' disabled/>$i - " . strtoupper($row[2]) . " ";
 								echo "</label>";
@@ -406,7 +406,7 @@ error_reporting(0);
 						<?php
 						$sqlr = "Select * from presusectores order by sector ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if (0 == strcmp($i, $_POST['sectores'])) {
@@ -438,7 +438,7 @@ error_reporting(0);
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 					$resv = mysqli_query($linkbd, $sqlv);
-					if (mysqli_num_rows($resv) != 0) {
+					if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 						$todos = 1;
 					} else {
 						$todos = 0;
@@ -453,7 +453,7 @@ error_reporting(0);
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 					//echo $sqlv;
 					$resv = mysqli_query($linkbd, $sqlv);
-					if (mysqli_num_rows($resv) != 0) {
+					if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 						$todos = 1;
 					} else {
 						$todos = 0;
@@ -464,14 +464,14 @@ error_reporting(0);
 						$vigenciarg = $fecha1[3] . ' - ' . $fecha2[3];
 						$sqlv2 = "SELECT * FROM pptocuentas WHERE vigenciarg='$vigenciarg'";
 						$resv2 = mysqli_query($linkbd, $sqlv2);
-						if (mysqli_num_rows($resv2) != 0) {
+						if (($resv2 instanceof \mysqli_result ? mysqli_num_rows($resv2) : null) != 0) {
 							$correcto = 1;
 							if ($numvig > 0) {
 								$todos = 1;
 							} else {
 								$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 								$resv = mysqli_query($linkbd, $sqlv);
-								if (mysqli_num_rows($resv) != 0) {
+								if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 									$todos = 1;
 								} else {
 									$todos = 0;
@@ -600,7 +600,7 @@ error_reporting(0);
 
 			$sqlRep = "SELECT * FROM meci_reportepersonalizado WHERE sist_cod='90' ORDER BY id_reporte";
 			$resRep = mysqli_query($linkbd, $sqlRep);
-			$rowRep = mysqli_fetch_row($resRep);
+			$rowRep = $resRep instanceof \mysqli_result ? mysqli_fetch_row($resRep) : null;
 			$sqlReporte = $rowRep[5];
 
 			$namearch = "archivos/FORMATO_6_Ejecucion_Presupuestal_de_Ingresos.csv";
@@ -750,7 +750,7 @@ error_reporting(0);
 				echo "<input type='hidden' name='tcodcuenta[]' id='tcodcuenta[]' value='" . $tipo . "' />";
 			}
 			$result = mysqli_query($linkbd, $sqlReporte);
-			while ($row = mysqli_fetch_assoc($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null) {
 				fputs($Descriptor1, $row['CodigoRubro'] . "," . $row['DescripcionIngreso'] . "," . $row['AforoInicial'] . "," . $row['Adiciones'] . "," . $row['Reduciones'] . "," . $row['AforoDefinitivo'] . "," . $row['TotalRecaudado'] . "," . $row['SaldoPorRecaudar'] . "," . $row['porcentajeRecaudar'] . "\r\n");
 			}
 			fclose($Descriptor1);
@@ -858,9 +858,9 @@ error_reporting(0);
 				$sql = "SELECT pptocuentas.cuenta,pptocuentas.nombre,pptocuentas.tipo,pptocuentas.futfuentefunc,pptocuentas.futfuenteinv,SUBSTR(pptocuentas.cuenta,1,1) AS c,pptocuentas.regalias,pptocuentas.vigencia,pptocuentas.vigenciaf FROM pptocuentas,pptocuentas_pos $tabla2 WHERE pptocuentas.estado='S' AND pptocuentas.clasificacion LIKE '%ingresos%' AND pptocuentas_pos.cuentapos = pptocuentas.cuenta AND pptocuentas_pos.tipo LIKE '%ingresos%' $regalias AND (pptocuentas.vigencia=$vigencia OR pptocuentas.vigenciaf=$vigencia) AND pptocuentas.cuenta between '$cuentaInicial' AND '$cuentaFinal' AND pptocuentas_pos.vigencia=$vigencia $buqueda ORDER BY pptocuentas_pos.posicion,pptocuentas_pos.cuentapos";
 			}
 			$result = mysqli_query($linkbd, $sql);
-			$cont = mysqli_num_rows($result);
+			$cont = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
 
-			while ($row = mysqli_fetch_row($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 				if ($row[2] == 'Auxiliar' || $row[2] == 'auxiliar') {
 					$arregloCuenta = generaReporteIngresos($row[0], $vigencia, $f1, $f2);
 					$cuentas[$row[0]]["numCuenta"] = $row[0];
@@ -923,7 +923,7 @@ error_reporting(0);
 			$acumsuperavit = 0.0;
 			$acumsaldoingresos = 0.0;
 			$acumporcentaje = 0.0;
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				$acumdisponibilidad += $cuentas[$row[0]]["disponibilidad"];
 				$acumpptoini += $cuentas[$row[0]]["presuInicial"];
 				$acumadic += $cuentas[$row[0]]["adicion"];
@@ -959,7 +959,7 @@ error_reporting(0);
 				$sql = "SELECT codigo,nombre FROM pptofutfuenteinv WHERE codigo=$fuenInversion";
 			}
 			$result = mysqli_query($linkbd, $sql);
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				$codigo = $row[0];
 				$nombre = $row[1];
 				break;

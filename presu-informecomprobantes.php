@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 			} else {
@@ -209,11 +209,11 @@ date_default_timezone_set("America/Bogota");
 			$sql1 = "SELECT pptorp.consvigencia,SUM(IF(pptorp.tipo_mov=201,pptorp_detalle.valor,0)) AS valentrada,SUM(IF(pptorp.tipo_mov=401,pptorp_detalle.valor,0)) AS valrevertot,SUM(IF(pptorp.tipo_mov=402,pptorp_detalle.valor,0)) AS valreverpac FROM pptorp,pptorp_detalle WHERE pptorp.idcdp = '$cdp' AND pptorp_detalle.consvigencia = pptorp.consvigencia  AND pptorp.vigencia='$vigencia' AND pptorp_detalle.tipo_mov = pptorp.tipo_mov AND  pptorp_detalle.vigencia=pptorp.vigencia AND pptorp_detalle.cuenta='$numcuenta' AND pptorp.fecha BETWEEN '$fechai' AND '$fechaf' GROUP BY pptorp.consvigencia";
 			//echo $sql1;
 			$res1 = mysqli_query($linkbd, $sql1);
-			while ($rowrp = mysqli_fetch_row($res1)) {
+			while ($rowrp = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null) {
 				$llaverp = $rowrp[0] . "-rp";
 				$sql = "SELECT IF(COUNT(tesoordenpago.id_orden)=0,1,COUNT(tesoordenpago.id_orden)) FROM tesoordenpago,tesoordenpago_det WHERE tesoordenpago.id_rp='$rowrp[0]' AND tesoordenpago.vigencia='$vigencia' AND tesoordenpago.tipo_mov='201' AND tesoordenpago_det.cuentap='$numcuenta' AND tesoordenpago_det.id_orden=tesoordenpago.id_orden AND tesoordenpago_det.tipo_mov=tesoordenpago.tipo_mov  ";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$arregloPos[$llaverp]["tipo"] = "rp";
 				$arregloPos[$llaverp]["combina"] = $row[0];
 				$arregloPos[$llaverp]["acumula"] = $acumularp;
@@ -224,11 +224,11 @@ date_default_timezone_set("America/Bogota");
 				$sql2 = "SELECT tesoordenpago.id_orden ,SUM(IF(tesoordenpago.tipo_mov=201,tesoordenpago_det.valor,0)) AS valentrada,SUM(IF(tesoordenpago.tipo_mov=401,tesoordenpago_det.valor,0)) AS valrevertot FROM tesoordenpago,tesoordenpago_det WHERE tesoordenpago.id_rp = '" . $rowrp[0] . "' AND tesoordenpago_det.id_orden = tesoordenpago.id_orden AND tesoordenpago.vigencia='$vigencia' AND tesoordenpago_det.cuentap='$numcuenta' AND tesoordenpago.fecha BETWEEN '$fechai' AND '$fechaf' GROUP BY  tesoordenpago.id_orden";
 				//echo $sql2;
 				$res2 = mysqli_query($linkbd, $sql2);
-				while ($rowcxp = mysqli_fetch_row($res2)) {
+				while ($rowcxp = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 					$llavecxp = $rowcxp[0] . "-cxp";
 					$sql = "SELECT IF(COUNT(tesoegresos.id_egreso)=0,1,COUNT(tesoegresos.id_egreso)) FROM tesoegresos WHERE tesoegresos.id_orden='$rowcxp[0]' AND tesoegresos.vigencia='$vigencia' AND tesoegresos.tipo_mov='201'";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 					$arregloPos[$llavecxp]["tipo"] = "cxp";
 					$arregloPos[$llavecxp]["combina"] = $row[0];
 					$arregloPos[$llavecxp]["acumula"] = $acumulacxp;
@@ -239,8 +239,8 @@ date_default_timezone_set("America/Bogota");
 
 					$sql3 = "SELECT tesoegresos.id_egreso,SUM(IF(tesoegresos.tipo_mov=201,tesoordenpago_det.valor,0) ) AS valentrada,SUM(IF(tesoegresos.tipo_mov=401,tesoordenpago_det.valor,0) ) AS valentrada,SUM(IF(tesoegresos.tipo_mov=402,tesoordenpago_det.valor,0) ) AS valentrada FROM tesoegresos,tesoordenpago_det WHERE tesoegresos.id_orden='$rowcxp[0]' AND tesoordenpago_det.id_orden=tesoegresos.id_orden AND tesoegresos.vigencia='$vigencia' AND tesoordenpago_det.cuentap='$numcuenta' AND tesoegresos.fecha BETWEEN '$fechai' AND '$fechaf' GROUP BY tesoegresos.id_egreso";
 					$res3 = mysqli_query($linkbd, $sql3);
-					$total += mysqli_num_rows($res3);
-					while ($rowegre = mysqli_fetch_row($res3)) {
+					$total += $res3 instanceof \mysqli_result ? mysqli_num_rows($res3) : null;
+					while ($rowegre = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {
 						$llaveegreso = $rowegre[0] . "-egreso";
 						$arregloPos[$llaveegreso]["tipo"] = "egreso";
 						$arregloPos[$llaveegreso]["combina"] = 1;
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 
@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 
@@ -465,7 +465,7 @@ date_default_timezone_set("America/Bogota");
 			$rescdp = mysqli_query($linkbd, $sqlcdp);
 			$zebra1 = "zebra1";
 			$zebra2 = "zebra2";
-			while ($rowcdp = mysqli_fetch_row($rescdp)) {
+			while ($rowcdp = $rescdp instanceof \mysqli_result ? mysqli_fetch_row($rescdp) : null) {
 				$acumula = "";
 				$arreglo = obtenerCombinacion($rowcdp[0], $rowcdp[1], $rowcdp[2], $rowcdp[3], $_POST['valor'], $numCuenta, $fechaf, $fechaf2);
 				$max = $totalreg;

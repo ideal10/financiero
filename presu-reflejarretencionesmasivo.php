@@ -198,10 +198,10 @@ date_default_timezone_set("America/Bogota");
 				$sqlrRetenciones = "SELECT TB2.codigo, TB1.valor FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='$numCxp' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0) AND TB1.valor > 0";
 				$resRetenciones = mysqli_query($linkbd, $sqlrRetenciones);
 
-				while ($rowRetenciones = mysqli_fetch_row($resRetenciones)) {
+				while ($rowRetenciones = $resRetenciones instanceof \mysqli_result ? mysqli_fetch_row($resRetenciones) : null) {
 					$sqlrPorcentaje = "SELECT porcentaje FROM tesoretenciones_det WHERE codigo='$rowRetenciones[0]' AND conceptocausa!='-1'";
 					$resPorcentaje = mysqli_query($linkbd, $sqlrPorcentaje);
-					$rowPorcentaje = mysqli_fetch_row($resPorcentaje);
+					$rowPorcentaje = $resPorcentaje instanceof \mysqli_result ? mysqli_fetch_row($resPorcentaje) : null;
 					$totalRetenciones += (($rowPorcentaje[0] / 100) * $rowRetenciones[1]);
 				}
 				return $totalRetenciones;
@@ -218,14 +218,14 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT TE.id_egreso, TE.id_orden, TE.concepto, TE.vigencia FROM tesoegresos TE, tesoordenpago TEO WHERE TE.estado = 'S' AND TE.id_orden=TEO.id_orden AND TEO.medio_pago!='2' $queryDate ORDER BY TE.id_egreso DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$estilo = "";
 				$stado = "";
 				$dif_retencion = 0;
 				$dif_retencion = calcularRetenciones($row[1]);
 				$sql = "select C.idrecibo,sum(C.valor) FROM pptoretencionpago C  where C.idrecibo=$row[0]";
 				$rs = mysqli_query($linkbd, $sql);
-				$rw = mysqli_fetch_row($rs);
+				$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 				if ($dif_retencion > 0) {
 					if ($rw[0] != null) {
 						$difround = round($dif_retencion - $rw[1]);
@@ -304,7 +304,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $elimina);
 				$sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['recaudocc1'][$n] . "' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
 				$resRetencion = mysqli_query($linkbd, $sqlrRetencion);
-				while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
+				while ($rowRetencion = $resRetencion instanceof \mysqli_result ? mysqli_fetch_row($resRetencion) : null) {
 					$sqlr = "SELECT DISTINCT tr.*, 
                 tp.cod_presu,
                 tp.cuentapres,
@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
                 WHERE tr.codigo ='" . $rowRetencion[8] . "'";
 					$resdes = mysqli_query($linkbd, $sqlr);
 					$valordes = 0;
-					while ($rowdes = mysqli_fetch_assoc($resdes)) {
+					while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_assoc($resdes) : null) {
 						if ($_POST['iva'] > 0 && $rowdes['tercero'] == 1) {
 							$valordes = round($rowRetencion[3] * ($rowdes['porcentaje'] / 100), 0);
 						} else {

@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
                     }
                     $sqlr = "SELECT TB1.* FROM pptorp TB1 WHERE TB1.estado<>'' $crit1 $crit2 $crit3 AND tipo_mov='201' ORDER BY TB1.consvigencia DESC";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     echo "
                             <table class='inicio' align='center' width='80%'>
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
                                 </tr>";
                     $iter = 'saludo1a';
                     $iter2 = 'saludo2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         switch ($row[3]) {
                             case "S":
                                 $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -219,10 +219,10 @@ date_default_timezone_set("America/Bogota");
                         $ntercero = buscatercero($row[5]);
                         $sqlr2 = "select pptocdp.objeto from pptocdp where pptocdp.consvigencia=$row[2] and pptocdp.vigencia=$row[0] and tipo_mov='201' ";
                         $resp2 = mysqli_query($linkbd, $sqlr2);
-                        $r2 = mysqli_fetch_row($resp2);
+                        $r2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;
                         $sqlr3 = "select concepto from pptocomprobante_cab where tipo_comp='7' and vigencia='$row[0]' and numerotipo='$row[1]'";
                         $resp3 = mysqli_query($linkbd, $sqlr3);
-                        $r3 = mysqli_fetch_row($resp3);
+                        $r3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
                         echo "
                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT TB1.*,(select valor FROM pptorp TB2 where TB2.consvigencia=TB1.consvigencia AND TB2.tipo_mov='201' AND TB2.vigencia = TB1.vigencia ) FROM pptorp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='401' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
                     // echo $sqlr;
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     echo "
                             <table class='inicio' align='center'>
@@ -273,10 +273,10 @@ date_default_timezone_set("America/Bogota");
 								</tr>";
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         $sqlr1 = "SELECT sum(saldo) from pptorp_detalle where consvigencia='$row[1]' and vigencia='$row[0]' and tipo_mov like '4%' ";
                         $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
+                        $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
@@ -307,7 +307,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT TB1.* FROM pptorp TB1 WHERE TB1.estado='R' AND TB1.tipo_mov='402' $crit1 $crit2 $crit3 ORDER BY TB1.consvigencia DESC";
 
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
                     echo "
                             <table class='inicio' align='center'>
@@ -326,10 +326,10 @@ date_default_timezone_set("America/Bogota");
 								</tr>";
                     $iter = 'zebra1';
                     $iter2 = 'zebra2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
                         $sqlr1 = "SELECT sum(saldo) from pptorp_det_r where consvigencia='$row[1]' and vigencia='$row[0]'";
                         $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
+                        $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >

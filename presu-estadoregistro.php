@@ -95,7 +95,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_v7();
 				$sqlr = "select vigencia, vigenciaf from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
 			} else {
@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd = conectar_v7();
 				$sqlr = "select vigencia, vigenciaf from pptocuentas where cuenta='$_POST[cuenta]' and (vigencia=" . $vigusu . " or vigenciaf='$vigusu')";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				//echo $sqlr;
 				$_POST['valor'] = $row[0];
 				$_POST['valor2'] = $row[1];
@@ -363,12 +363,12 @@ date_default_timezone_set("America/Bogota");
 					$res = mysqli_query($linkbd, $sqlr3);
 					$valdebito = 0;
 					$valcredito = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
 						$sql4 = "SELECT COUNT(numerotipo) FROM pptocomprobante_det WHERE cuenta='$row[0]' AND numerotipo='$row[4]'";
 
 						$res4 = mysqli_query($linkbd, $sql4);
-						$row4 = mysqli_fetch_row($res4);
+						$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 						if ($row4[0] == 1) {
 							echo "<tr class='$iter'>
 									<td ><input type='hidden' name='cuentas[]' value='$row[0]'>$row[0]</td>
@@ -450,10 +450,10 @@ date_default_timezone_set("America/Bogota");
 
 					$res = mysqli_query($linkbd, $sqlr3);
 
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$sql4 = "SELECT MAX(numerotipo) FROM pptocomprobante_cab WHERE tipo_comp='$row[1]'";
 						$res4 = mysqli_query($linkbd, $sql4);
-						$row4 = mysqli_fetch_row($res4);
+						$row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null;
 
 						//echo '<br>'.$sql4.'<br>';
 						//echo '------------'.$row[0].'-------------<br>';
@@ -461,7 +461,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sql5 = "SELECT numerotipo FROM pptocomprobante_cab WHERE tipo_comp='$row[1]' AND vigencia='2016' ORDER BY numerotipo ASC";
 						$res5 = mysqli_query($linkbd, $sql5);
-						$row5 = mysqli_fetch_row($res);
+						$row5 = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 						//echo $sql5;
 						$auxNumeroTipo = 1;
 						//echo '<br>***************'.$row[0].'********************<br>';
@@ -480,7 +480,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								if ($i < ($row4[0] - 1)) {
 									//echo '------->'.$row[0].'-----<br>';
-									$row = mysqli_fetch_row($res);
+									$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									//echo '------->>	>'.$row[0].'-----<br>';
 								}
 							}
@@ -560,7 +560,7 @@ date_default_timezone_set("America/Bogota");
 					$res = mysqli_query($linkbd, $sqlr3);
 					$valdebito = 0;
 					$valcredito = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
 						echo "<tr class='$iter'>
 									<td ><input type='hidden' name='cuentas[]' value='$row[1]'>$row[1]</td>
@@ -611,10 +611,10 @@ date_default_timezone_set("America/Bogota");
 					$valdebito = 0;
 					$valcredito = 0;
 					$valdiferencia = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 						$sqlrvacio = "SELECT numerotipo, tipo_comp FROM pptocomprobante_det WHERE numerotipo='$row[0]' AND tipo_comp='$row[1]'";
 						$resvacio = mysqli_query($linkbd, $sqlrvacio);
-						if (mysqli_num_rows($resvacio) == 0) {
+						if (($resvacio instanceof \mysqli_result ? mysqli_num_rows($resvacio) : null) == 0) {
 
 							echo "<tr class='$iter'>
 									<td style='text-align: center;'><input type='hidden' name='tiporec[]' value='$row[1]'>$row[1]</td>
