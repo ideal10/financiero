@@ -5,26 +5,25 @@
             session_start();
             parent::__construct();
         }
+        /**
+         * Stores an image pasted or uploaded in TinyMCE in the tinymce image
+         * folder of the tenant's uploads and answers the file.php link
+         * TinyMCE inserts in the edited HTML.
+         */
         public function upload(){
-            $imageFolder ='assets/img/tinymce/'; 
-            $name= "ayuda_".bin2hex(random_bytes(6)).".jpg";
-            $filetowrite = $imageFolder.$name; 
-            reset ($_FILES); 
-            $temp = current($_FILES); 
-            $name= "ayuda_".bin2hex(random_bytes(6)).".jpg";
-            // Accept upload if there was no origin, or if it is an accepted origin 
-            $filetowrite = $imageFolder.$name; 
-
-            if(!is_dir($imageFolder)){
-                mkdir($imageFolder,0755,true);
+            if (!\App\Storage\FileServer::isLoggedIn($_SESSION ?? [])) {
+                header("HTTP/1.1 403 Forbidden");
+                return;
             }
+            $temp = current($_FILES);
+            $name = "ayuda_".bin2hex(random_bytes(6)).".jpg";
 
-            if(move_uploaded_file($temp['tmp_name'], $filetowrite)){
-                $baseurl = URL."/".$filetowrite;
-                echo json_encode(['location' => $baseurl]); 
-            }else{ 
-                header("HTTP/1.1 400 Upload failed."); 
-                return; 
+            try {
+                $path = \App\Storage::uploads()->storeUpload(is_array($temp) ? $temp : [], 'assets/img/tinymce/', $name);
+                echo json_encode(['location' => \App\Storage::uploads()->url($path)]);
+            } catch (\App\Storage\StorageException) {
+                header("HTTP/1.1 400 Upload failed.");
+                return;
             }
         }
     }
