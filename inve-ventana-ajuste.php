@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT consecutivo FROM almactoajusteent WHERE estado='A' AND valorsaldo>0 AND tipo_mov=$tipoEntrada $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT consecutivo,fecha,motivo,doctercero,nomtercero,valorsaldo FROM almactoajusteent WHERE estado='A' AND tipo_mov=$tipoEntrada AND valorsaldo>0 $crit1 $crit2 ORDER BY id ASC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
 							<td style='width:50%'>Tercero</td>
 							<td style='width:20%'>Valor Autorizado</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 						<tr class='$co' onClick=\"ponprefijo('$row[0]','$row[2]','$row[3]','$row[4]','$row[5]')\" style='text-transform:uppercase'>
 							<td>$row[0]</td>

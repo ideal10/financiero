@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -76,7 +76,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -99,7 +99,7 @@
 				$consecutivo = $_POST["consecutivo"];
 
 				$sql_rp = "SELECT supervisor, tercero FROM ccpetrp WHERE vigencia = '$vigenciaRp' AND consvigencia = $rp";
-				$row_rp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp));
+				$row_rp = ($legacyQueryResult = mysqli_query($linkbd, $sql_rp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 				
 				$documentoSupervisor = $row_rp["supervisor"];
 				$arrSupervisor = buscaNombreTercero($row_rp["supervisor"]);
@@ -110,14 +110,14 @@
 				$nombreContratista = $arrContratista[0] != "" ? $arrContratista[0] : "NOMBRE CONTRATISTA";
 
 				$sql_almacenista = "SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S'";
-				$row_almacenista = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_almacenista));
+				$row_almacenista = ($legacyQueryResult = mysqli_query($linkbd, $sql_almacenista)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 				$documentoAlmacenista = $row_almacenista["documento"];
 				$nombreAlmacenista = $row_almacenista["funcionario"];
 				$cargoAlmacenista = $row_almacenista["nomcargo"];
 
 				$sql_entrada_cab = "SELECT certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
-				$row_entrada_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_entrada_cab));
+				$row_entrada_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_entrada_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 				$certifica = $row_entrada_cab["certifica_alm"];
 
@@ -189,15 +189,15 @@
 
 
             $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Solicitud Cdp'";
-            $row_funcion = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion));
+            $row_funcion = ($legacyQueryResult = mysqli_query($linkbd, $sql_funcion)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             $sql_auditoria = "SELECT usuario FROM ccpet_auditoria WHERE ccpet_funciones_id = $row_funcion[id] AND consecutivo = '$_POST[consecutivo]'";
-            $row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+            $row_auditoria = ($legacyQueryResult = mysqli_query($linkbd, $sql_auditoria)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
             if ($row_auditoria["usuario"] != "") {
                 $strUsuario = $row_auditoria["usuario"];
             } else {
                 $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
                 $respcc=mysqli_query($linkbd, $sqlrcc);
-                $rowcc=mysqli_fetch_row($respcc);
+                $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
                 $strUsuario = $rowcc[1];
             }
 
@@ -216,7 +216,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res)) {
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 		$nit = $row[0];
 		$rs  = $row[1];
 	}
@@ -232,12 +232,12 @@
 	$titulo01 = strtoupper($titulo01);
 	
 	$sql_entrada_cab = "SELECT certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
-	$row_entrada_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_entrada_cab));
+	$row_entrada_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_entrada_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 	$certifica = $row_entrada_cab["certifica_alm"];
 
 	$sql_rp = "SELECT supervisor, tercero, detalle FROM ccpetrp WHERE vigencia = '$vigenciaRp' AND consvigencia = $rp";
-	$row_rp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp));
+	$row_rp = ($legacyQueryResult = mysqli_query($linkbd, $sql_rp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 	
 	$documentoSupervisor = $row_rp["supervisor"];
 	$arrSupervisor = buscaNombreTercero($row_rp["supervisor"]);
@@ -255,7 +255,7 @@
 	
 
 	$sql_almacenista = "SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S'";
-	$row_almacenista = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_almacenista));
+	$row_almacenista = ($legacyQueryResult = mysqli_query($linkbd, $sql_almacenista)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
 	$documentoAlmacenista = $row_almacenista["documento"];
 	$nombreAlmacenista = $row_almacenista["funcionario"];
@@ -265,7 +265,7 @@
 	$titulo03 = strtoupper($titulo03);
 
 	$sql_articulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo ORDER BY CAST(cod_articulo AS UNSIGNED) ASC";
-	$arrArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sql_articulos), MYSQLI_ASSOC);
+	$arrArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sql_articulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);

@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$nit = $row[0];
 			$this->rs = $row[1];
 			$consecutivo = $_POST['consecutivo'];
@@ -52,12 +52,12 @@
 			$linkbd -> set_charset("utf8");
 			$sql1="SELECT lema FROM interfaz01 ";
 			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 			$lema = $row1[0];
 
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$direcc = $row[0];
 			$telefonos = $row[1];
 			$dirweb = $row[3];
@@ -107,7 +107,7 @@ EOD;
 	$consecutivo = $_POST['consecutivo'];
 	$sql1 = "SELECT fecha, user, certifica_alm FROM  alm_entrada_servicio_cab WHERE consecutivo = '$consecutivo'";
 	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
+	$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 	$dia1 = date('d',strtotime($row1[0]));
 	$dmes1 = date('m',strtotime($row1[0]));
 	$dmesl1 = mesletras((int)$dmes1);
@@ -123,7 +123,7 @@ EOD;
 	$idrp = $_POST['rp'];
 	$sql1 = "SELECT tercero, detalle, supervisor FROM  ccpetrp WHERE vigencia = '$vigenciarp' AND consvigencia='$idrp'";
 	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
+	$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
@@ -133,18 +133,18 @@ EOD;
 
 	$sqlAlmacen="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$resAlmacen=mysqli_query($linkbd,$sqlAlmacen);
-	$rowAlmacen=mysqli_fetch_row($resAlmacen);
+	$rowAlmacen=$resAlmacen instanceof \mysqli_result ? mysqli_fetch_row($resAlmacen) : null;
 	$fulanito3 = $rowAlmacen[0];
 	$cargof3 = $rowAlmacen[1];
 
 	$sql1 = "SELECT nombrecargo FROM  planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T1.codcargo = T2.codcargo WHERE T2.cedulanit = '$documento1' AND T1.estado = 'S'";
 	$res1 = mysqli_query($linkbd,$sql1);
-	$row1 = mysqli_fetch_row($res1);
+	$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 	$cargof1 = $row1[0];
 
 	$sql2 = "SELECT cod_articulo FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo'";
 	$res2 = mysqli_query($linkbd,$sql2);
-	$totalarticulos = mysqli_num_rows($res2);
+	$totalarticulos = $res2 instanceof \mysqli_result ? mysqli_num_rows($res2) : null;
 
 	if($totalarticulos > 0){
 		$infoadicional = '<label> de la siguiente manera:</label>';
@@ -154,7 +154,7 @@ EOD;
 	$pdf->ln(6);
 	$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 	$res = mysqli_query($linkbd,$sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$nit = $row[0];
 	$entidad = $row[1];
 
@@ -179,7 +179,7 @@ EOD;
 		$sql1 = "SELECT cod_articulo, nom_articulo, cantidad, valor, marca, modelo, serial FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
 		$res1 = mysqli_query($linkbd,$sql1);
         
-		while($row1 = mysqli_fetch_row($res1)){
+		while($row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null){
             $contador++;
 			$altura = 5;
 			$altini = 6;
@@ -240,7 +240,7 @@ EOD;
 	}
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 
 	

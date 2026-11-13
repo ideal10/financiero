@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE requiereacto='2' ORDER BY tipom, codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[1]$row[0]" == $_POST['tipoentra']) {
 								$_POST['tipoentra'] = "$row[1]$row[0]";
 								$_POST['ntipoentra'] = $row[2];
@@ -241,12 +241,12 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT id FROM almactoajusteent $crit1 $crit2 $crit3";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "
 					SELECT id,fecha,nomtercero,motivo,valortotal,estado FROM almactoajusteent $crit1 $crit2 $crit3 GROUP BY id ASC LIMIT $_POST[numpos], $_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				switch ($row[5]) {
 					case 'S':
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Asignada'";

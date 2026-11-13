@@ -171,7 +171,7 @@ ini_set('max_execution_time', 3600);
 						<?php
 						$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[0]" == $_POST['bodega']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['bodega'] = $row[0];
@@ -198,8 +198,8 @@ ini_set('max_execution_time', 3600);
 			if ($_POST['oculto'] == "3") {
 				$sqlr = "SELECT nombre FROM almarticulos WHERE estado='S' AND concat_ws('', grupoinven, codigo) LIKE '$_POST[articulo]'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$numres = mysqli_num_rows($resp);
-				$row = mysqli_fetch_row($resp);
+				$numres = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
+				$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 				if ($numres == 0) {
 					echo "<script>despliegamodalm('visible','2','No existe un Art�culo con el c�digo: $_POST[articulo]');</script>";
 				} else {
@@ -232,7 +232,7 @@ ini_set('max_execution_time', 3600);
 					GROUP BY T1.grupoinven, T1.codigo, T1.nombre 
 					ORDER BY T1.grupoinven ASC, T1.codigo ASC ";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					echo "<table class='inicio' style='text-align:center;'>
 							<tr class='tkardes01'>
 								<td colspan='4'>
@@ -269,11 +269,11 @@ ini_set('max_execution_time', 3600);
 						WHERE T1.codart = '$row[0]$row[1]' AND T2.valcredito <> 0 AND T4.fecha < '$fecha1g' AND T4.tipomov = '1' ORDER BY T4.fecha, T1.codigo";
 
 					$resSaldo = mysqli_query($linkbd, $sqlSaldo);
-					$rowSaldo = mysqli_fetch_row($resSaldo);
+					$rowSaldo = $resSaldo instanceof \mysqli_result ? mysqli_fetch_row($resSaldo) : null;
 
 					$sqlSaldo2 = "SELECT SUM(T1.cantidad_salida), SUM(T1.valorunit), SUM(T1.valortotal), T1.unidad FROM almginventario T4,almginventario_det T1 INNER JOIN comprobante_det T2 ON T1.codigo=T2.numerotipo AND T1.codart=T2.numacti INNER JOIN almtipomov T3 ON T3.tipo_comp=T2.tipo_comp AND CONCAT(T1.tipomov,T1.tiporeg)=CONCAT(T3.tipom,T3.codigo) WHERE T1.codart='$row[0]$row[1]' AND T2.valcredito<>0 AND CONCAT(T1.tipomov,T1.tiporeg,T1.codigo)=CONCAT(T4.tipomov,T4.tiporeg,T4.consec) AND T4.fecha < '$fecha1g' AND T4.tipomov = '2' ORDER BY T4.fecha,T1.codigo";
 					$resSaldo2 = mysqli_query($linkbd, $sqlSaldo2);
-					$rowSaldo2 = mysqli_fetch_row($resSaldo2);
+					$rowSaldo2 = $resSaldo2 instanceof \mysqli_result ? mysqli_fetch_row($resSaldo2) : null;
 
 					$saldo = $rowSaldo[0] - $rowSaldo2[0];
 					$valorUnit = $rowSaldo[1] - $rowSaldo2[1];
@@ -312,10 +312,10 @@ ini_set('max_execution_time', 3600);
 					$valunitariopro = $valorUnit;
 					$iter1 = 'saludo1c';
 					$iter2 = 'saludo2c';
-					while ($rowkar = mysqli_fetch_array($reskar)) {
+					while ($rowkar = $reskar instanceof \mysqli_result ? mysqli_fetch_array($reskar) : null) {
 						$sqlCC = "SELECT nombre FROM centrocosto WHERE id_cc = $rowkar[8]";
 						$resCC = mysqli_query($linkbd, $sqlCC);
-						$rowCC = mysqli_fetch_row($resCC);
+						$rowCC = $resCC instanceof \mysqli_result ? mysqli_fetch_row($resCC) : null;
 						$fecha3 = $rowkar[4];
 						$fecha3g = $rowkar[4];
 						switch ($rowkar[2]) {
@@ -326,7 +326,7 @@ ini_set('max_execution_time', 3600);
 									$valunitariopro = $totalcosto / $totalcantidad;
 									if ((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g)) || ($fecha1g == $fecha2g)) {
 										$sqlrtmv = "SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$wkar[3]$wkar[4]'";
-										$rowtmv = mysqli_fetch_row(mysqli_query($linkbd, $sqlrtmv));
+										$rowtmv = ($legacyQueryResult = mysqli_query($linkbd, $sqlrtmv)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 										echo "
 										<tr class='$iter1'>
 											<td style='text-align:center;'>" . date('d-m-Y', strtotime($rowkar[4])) . "</td>
@@ -356,7 +356,7 @@ ini_set('max_execution_time', 3600);
 									$valunitariopro = $totalcosto / $totalcantidad;
 									if ((($fecha1g <= $fecha3g) && ($fecha3g <= $fecha2g)) || ($fecha1g == $fecha2g)) {
 										$sqlrtmv = "SELECT nombre FROM almtipomov WHERE concat_ws('', tipom,codigo)='$rowkar[3]$rowkar[4]'";
-										$rowtmv = mysqli_fetch_row(mysqli_query($linkbd, $sqlrtmv));
+										$rowtmv = ($legacyQueryResult = mysqli_query($linkbd, $sqlrtmv)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 										echo "
 										<tr class='$iter1'>
 											<td style='text-align:center;'>" . date('d-m-Y', strtotime($rowkar[4])) . "</td>

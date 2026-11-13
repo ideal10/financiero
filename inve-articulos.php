@@ -218,7 +218,7 @@ titlepag();
 						<?php
 						$sqlr = "SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['grupoinv']) {
 								echo "<option value='$row[0]' style='text-transform:uppercase' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -266,7 +266,7 @@ titlepag();
 						<?php
 						$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[2] == $_POST['umedida']) {
 								echo "<option value='$row[2]' style='text-transform:uppercase' SELECTED>$row[2]</option>";
 							} else {
@@ -407,7 +407,7 @@ titlepag();
 		if ($_POST['cod'] == 1) {
 			$sqlr = "select MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almarticulos WHERE grupoinven='$_POST[grup]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$codigo = '0000' . ($row[0] + 1);
 			$ta = strlen($codigo);;
 			$codigob = substr($codigo, $ta - 5, $ta);
@@ -420,7 +420,7 @@ titlepag();
 
 		if ($_POST['busqueda'] == '1') {
 			$sqlr1 = "SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
-			$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+			$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
 			if ($row1 != '') {
 				$_POST['ncuenta'] == $row1[0];

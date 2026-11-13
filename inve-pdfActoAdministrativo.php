@@ -10,7 +10,7 @@
 
     $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
     $_POST['ppto'][] = $rowCargo[0];
     $_POST['nomcargo'][] = $rowCargo[1];
@@ -23,7 +23,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=$row[1];}
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$nit=$row[0];$rs=$row[1];}
 
             //-------------- RECUADRO DEL ENCABEZADO  --------------------------------
 			$this->Image('imagenes/escudo.jpg', 15, 14, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -85,7 +85,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -230,7 +230,7 @@
     //-------------------  Nombre/ Cargo / Valor total ----------------
 	$sql="SELECT user FROM pptocdp WHERE consvigencia='".$_POST['numero']."' AND vigencia='".$_POST['vigencia']."' ";
 	$res=mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$pdf->Cell(225,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
 	$pdf->Cell(40,6,"$ ".number_format($_POST['totalValores'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'C',false,0,0,false,'T','C');

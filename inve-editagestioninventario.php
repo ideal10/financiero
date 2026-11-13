@@ -227,12 +227,12 @@ date_default_timezone_set("America/Bogota");
 			$_POST['movr'] = $_GET['mov'];
 			$sqlb = "SELECT MIN(consec),MAX(consec) FROM almginventario WHERE tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "'";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = $resb instanceof \mysqli_result ? mysqli_fetch_array($resb) : null;
 			$_POST['maximo'] = $rowb[1];
 			$_POST['minimo'] = $rowb[0];
 			$sqlb = "SELECT * FROM almginventario WHERE consec='" . $_GET['is'] . "' AND tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "' ";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = $resb instanceof \mysqli_result ? mysqli_fetch_array($resb) : null;
 			$_POST['numacta'] = $rowb[11];
 			$_POST['vigencia'] = $rowb[12];
 			$_POST['fecha'] = date('d/m/Y', strtotime($rowb[1]));
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE tipom = '" . $_POST['tipomov'] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['tipoentra']) {
 								echo "<option value='$row[0]' SELECTED> $row[1]$row[0] - $row[2]</option>";
 							}
@@ -349,7 +349,7 @@ date_default_timezone_set("America/Bogota");
 				$sumvalortotal = $contart = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($rowd = mysqli_fetch_array($resd)) {
+				while ($rowd = $resd instanceof \mysqli_result ? mysqli_fetch_array($resd) : null) {
 					if ($rowd[5] == 0) {
 						$cant = $rowd[6];
 					} else {
@@ -358,7 +358,7 @@ date_default_timezone_set("America/Bogota");
 					$crit1 = "WHERE concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$rowd[3]'";
 					$sqlr = "SELECT * FROM almarticulos $crit1 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
 					$rart = mysqli_query($linkbd, $sqlr);
-					$wart = mysqli_fetch_array($rart);
+					$wart = $rart instanceof \mysqli_result ? mysqli_fetch_array($rart) : null;
 					if ($_POST['marcaart'][$contart] == '') {
 						$_POST['marcaart'][$contart] = $rowd[16];
 					}

@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -52,7 +52,7 @@
 			
             $id = $_GET["id"];
             $sql_cab = "SELECT estado FROM almginventario WHERE codigo = $id";
-            $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+            $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             if($row_cab["estado"] != "S"){
                 $img_file = "assets/img/reversado.png";
@@ -71,7 +71,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -91,10 +91,10 @@
             if ($this->last_page_flag)  {
                 $id = $_GET["id"];
                 $sql_cab = "SELECT codmov FROM almginventario WHERE codigo = $id";
-                $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+                $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $acto_administrativo = $row_cab["codmov"];
                 $sql_tercero = "SELECT doctercero, nomtercero FROM almactoajusteent WHERE tipo_mov = '104' AND consecutivo = $acto_administrativo";
-                $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+                $row_tercero = ($legacyQueryResult = mysqli_query($linkbd, $sql_tercero)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
                 $doc_tercero = $row_tercero["doctercero"];
                 $nombre_tercero = $row_tercero["nomtercero"];
                 $this->setY(240);
@@ -140,11 +140,11 @@
 
             $id = $_GET["id"];
             $sql_cab = "SELECT usuario FROM almginventario WHERE codigo = $id";
-            $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+            $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
             $sqlrcc="SELECT usu_usu FROM usuarios WHERE cc_usu = '$row_cab[usuario]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_assoc($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_assoc($respcc) : null;
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc["usu_usu"], 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -182,7 +182,7 @@
     
     $id = $_GET["id"];
     $sql_cab = "SELECT fecha, usuario, estado, nombre, tipomov, tiporeg, consec, valortotal, codmov FROM almginventario WHERE codigo = $id";
-    $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+    $row_cab = ($legacyQueryResult = mysqli_query($linkbd, $sql_cab)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
     $fecha = DateTime::createFromFormat('Y-m-d', $row_cab["fecha"])->format('d-m-Y');
     $vigencia = DateTime::createFromFormat('Y-m-d', $row_cab["fecha"])->format('Y');
@@ -204,20 +204,20 @@
     INNER JOIN almbodegas AS bodega ON det.bodega = bodega.id_cc
     INNER JOIN centrocosto AS cc ON det.cc = cc.id_cc
     WHERE codigo = $consecutivo AND tipomov = '$tipo_mov' AND tiporeg = '$tipo_reg'";
-    $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
+    $row_det = ($legacyQueryResult = mysqli_query($linkbd, $sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
    
     foreach ($row_det as $key => $det) {
         $grupo = substr($det["codigo_articulo"], 0, 4);
         $codigo = substr($det["codigo_articulo"], 4, 5);
         $sql_articulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-        $row_articulo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_articulo));
+        $row_articulo = ($legacyQueryResult = mysqli_query($linkbd, $sql_articulo)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $row_det[$key]["nombre_articulo"] = strtoupper(replaceChar(strClean($row_articulo["nombre"])));
     }
 
     $arr_det = $row_det;
 
     $sql_tercero = "SELECT doctercero, nomtercero FROM almactoajusteent WHERE tipo_mov = '104' AND consecutivo = $acto_administrativo";
-    $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+    $row_tercero = ($legacyQueryResult = mysqli_query($linkbd, $sql_tercero)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
     $doc_tercero = $row_tercero["doctercero"];
     $nombre_tercero = $row_tercero["nomtercero"];
 
@@ -229,11 +229,11 @@
     AND numerotipo = '$consecutivo' 
     GROUP BY cuenta";
 
-    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_cuenta = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuenta)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 

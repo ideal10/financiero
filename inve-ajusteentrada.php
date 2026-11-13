@@ -287,7 +287,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE requiereacto='2' AND estado='S' ORDER BY tipom, codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[1]$row[0]" == $_POST['tipoentra']) {
 								$_POST['tipoentra'] = "$row[1]$row[0]";
 								$_POST['ntipoentra'] = $row[2];
