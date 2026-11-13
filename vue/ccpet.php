@@ -24,7 +24,7 @@ if($action=='show'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -40,7 +40,7 @@ if($codigo != ""){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }
@@ -52,7 +52,7 @@ if(isset($_GET['nombre'])){
     $codigo_nivel = $_GET['nombre'];
     $sql="SELECT nombre FROM cuentasccpet WHERE version='$maxVersion' AND codigo='$codigo_nivel' ORDER BY id ASC";
     $res=mysqli_query($linkbd,$sql);
-	$out['nombre'] = $row=mysqli_fetch_row($res);
+	$out['nombre'] = $row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 }
 
 if($action=='search'){
@@ -61,7 +61,7 @@ if($action=='search'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = []; 
 
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }

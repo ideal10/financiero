@@ -354,7 +354,7 @@ date_default_timezone_set("America/Bogota");
 							$ti = 'Otros Recaudos';
 							$res = mysqli_query($linkbd, $sqlr2);
 							while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
-								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>$row2[1]</td><td>" . number_format($row2[8], 2) . "</td><td >" . $ti . "</td><td>" . $row[5] . "</td></tr>";
+								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>$row2[1]</td><td>" . number_format((float) ($row2[8] ?? 0), 2) . "</td><td >" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								$detalles[$cd][0] = $row2[7];
 								$detalles[$cd][2] = $row2[8];
 								$detalles[$cd][1] = buscaingreso($row2[7]);
@@ -372,7 +372,7 @@ date_default_timezone_set("America/Bogota");
 									$detalles[$cd][2] = $nvdesc;
 									$detalles[$cd][1] = "INDUSTRIA Y COMERCIO";
 									$cd += 1;
-									echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>INDUSTRIA Y COMERCIO $row2[8]</td><td >" . number_format($nvdesc, 2) . "</td><td>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
+									echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>INDUSTRIA Y COMERCIO $row2[8]</td><td >" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td>" . $ti . "</td><td class='$iter'>" . $row[5] . "</td></tr>";
 								}
 								if ($row2[2] == '05') {
 									$nvdesc = $row2[10];
@@ -380,7 +380,7 @@ date_default_timezone_set("America/Bogota");
 									$detalles[$cd][2] = $nvdesc;
 									$detalles[$cd][1] = "AVISOS Y TABLEROS";
 									$cd += 1;
-									echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>AVISOS Y TABLEROS $row2[8]</td><td>" . number_format($nvdesc, 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
+									echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>AVISOS Y TABLEROS $row2[8]</td><td>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								}
 								if ($row2[2] == '06') {
 									$nvdesc = $row2[11];
@@ -388,7 +388,7 @@ date_default_timezone_set("America/Bogota");
 									$detalles[$cd][2] = $nvdesc;
 									$detalles[$cd][1] = "SOBRETASA BOMBERIL - ICA";
 									$cd += 1;
-									echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>SOBRETASA BOMBERIL - ICA $row2[8]</td><td>" . number_format($nvdesc, 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
+									echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>SOBRETASA BOMBERIL - ICA $row2[8]</td><td>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								}
 							}
 						}
@@ -401,20 +401,20 @@ date_default_timezone_set("America/Bogota");
 								$vdesc = $row2[18];
 								$pdesc = $vdesc / ($row2[12] + $row2[14]);
 								$nvdesc = $row2[12] - ($row2[12] * $pdesc);
-								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>IMPUESTO PREDIAL $row2[9]</td><td>" . number_format($nvdesc, 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
+								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>IMPUESTO PREDIAL $row2[9]</td><td>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								$detalles[$cd][0] = '01-01';
 								$detalles[$cd][2] = $nvdesc;
 								$detalles[$cd][1] = "IMPUESTO PREDIAL";
 								$cd += 1;
 								$nvdesc = $row2[14] - ($row2[14] * $pdesc);
 								//$detalles[$row2[2]]=number_format($row2[7],2);
-								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>SOBRETASA BOMBERIL $row2[9]</td><td>" . number_format($nvdesc, 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
+								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>SOBRETASA BOMBERIL $row2[9]</td><td>" . number_format((float) ($nvdesc ?? 0), 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								$detalles[$cd][0] = '01-02';
 								$detalles[$cd][2] = $nvdesc;
 								$detalles[$cd][1] = "SOBRETASA BOMBERIL ";
 								$cd += 1;
 
-								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>SOBRETASA AMBIENTAL $row2[9]</td><td>" . number_format($row2[16], 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
+								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>SOBRETASA AMBIENTAL $row2[9]</td><td>" . number_format((float) ($row2[16] ?? 0), 2) . "</td><td>" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								$detalles[$cd][0] = '01-03';
 								$detalles[$cd][2] = $row2[16];
 								$detalles[$cd][1] = "SOBRETASA AMBIENTAL";
@@ -475,31 +475,31 @@ date_default_timezone_set("America/Bogota");
 						$iter = $iter2;
 						$iter2 = $aux;
 					}
-					$_POST['totalresumen'] = number_format($totalr, 2);
+					$_POST['totalresumen'] = number_format((float) ($totalr ?? 0), 2);
 					$_POST['totalresumen2'] = $totalr;
 					$_POST['totalban2'] = $cuentaban;
-					$_POST['totalban'] = number_format($cuentaban, 2);
+					$_POST['totalban'] = number_format((float) ($cuentaban ?? 0), 2);
 					$_POST['totalefec2'] = $cuentaefe;
-					$_POST['totalefec'] = number_format($cuentaefe, 2);
+					$_POST['totalefec'] = number_format((float) ($cuentaefe ?? 0), 2);
 					$_POST['totalpredial2'] = $totalp;
-					$_POST['totalpredial'] = number_format($totalp, 2);
+					$_POST['totalpredial'] = number_format((float) ($totalp ?? 0), 2);
 					$_POST['totalpredialefe2'] = $cuentaefep;
-					$_POST['totalpredialefe'] = number_format($cuentaefep, 2);
+					$_POST['totalpredialefe'] = number_format((float) ($cuentaefep ?? 0), 2);
 					$_POST['totalpredialban2'] = $cuentabanp;
-					$_POST['totalpredialban'] = number_format($cuentabanp, 2);
+					$_POST['totalpredialban'] = number_format((float) ($cuentabanp ?? 0), 2);
 					$_POST['totalindustria2'] = $totalic;
-					$_POST['totalindustria'] = number_format($totalic, 2);
+					$_POST['totalindustria'] = number_format((float) ($totalic ?? 0), 2);
 					$_POST['totalindustriaefe2'] = $cuentaefeic;
-					$_POST['totalindustriaefe'] = number_format($cuentaefeic, 2);
+					$_POST['totalindustriaefe'] = number_format((float) ($cuentaefeic ?? 0), 2);
 					$_POST['totalindustriaban2'] = $cuentaefeic;
-					$_POST['totalindustriaban'] = number_format($cuentaefeic, 2);
+					$_POST['totalindustriaban'] = number_format((float) ($cuentaefeic ?? 0), 2);
 
 					$_POST['totalotros2'] = $totalor;
-					$_POST['totalotros'] = number_format($totalor, 2);
+					$_POST['totalotros'] = number_format((float) ($totalor ?? 0), 2);
 					$_POST['totalotrosefe2'] = $cuentaefeor;
-					$_POST['totalotrosefe'] = number_format($cuentaefeor, 2);
+					$_POST['totalotrosefe'] = number_format((float) ($cuentaefeor ?? 0), 2);
 					$_POST['totalotrosban2'] = $cuentabanor;
-					$_POST['totalotrosban'] = number_format($cuentabanor, 2);
+					$_POST['totalotrosban'] = number_format((float) ($cuentabanor ?? 0), 2);
 				}
 				?>
 			</table>
@@ -547,11 +547,11 @@ date_default_timezone_set("America/Bogota");
 			{
 
 				//  echo "<tr><td class='saludo1'><input name='codigos[]' type='hidden' value='$acumula[$y]'>$acumula[$y]</td><td class='saludo1'><input name='inombres[]' type='hidden' value='$nombresi[$y]'>$nombresi[$y]</td><td class='saludo1'><input type='hidden' name='valoresi[]' value='".number_format($calculando[$y],2)."'>".number_format($calculando[$y],2)."</td></tr>";
-				echo "<tr><td class='saludo1a'><input name='codigos[]' type='hidden' value='$row[1]'>$row[1]</td><td class='saludo1'><input name='inombres[]' type='hidden' value='$row[2]'>$row[2]</td><td class='saludo1'><input type='hidden' name='valoresi[]' value='" . number_format($row[3], 2) . "'>" . number_format($row[3], 2) . "</td></tr>";
+				echo "<tr><td class='saludo1a'><input name='codigos[]' type='hidden' value='$row[1]'>$row[1]</td><td class='saludo1'><input name='inombres[]' type='hidden' value='$row[2]'>$row[2]</td><td class='saludo1'><input type='hidden' name='valoresi[]' value='" . number_format((float) ($row[3] ?? 0), 2) . "'>" . number_format((float) ($row[3] ?? 0), 2) . "</td></tr>";
 				$suming += $row[3];
 				$y += 1;
 			}
-			echo "<tr><td></td><td class='saludo1a' align='right' >TOTAL:</td><td class='saludo1a'>" . number_format($suming, 2) . "<input name='itotales' type='hidden' value='$suming'></td></tr>";
+			echo "<tr><td></td><td class='saludo1a' align='right' >TOTAL:</td><td class='saludo1a'>" . number_format((float) ($suming ?? 0), 2) . "<input name='itotales' type='hidden' value='$suming'></td></tr>";
 			?>
 		</table>
 		<?php

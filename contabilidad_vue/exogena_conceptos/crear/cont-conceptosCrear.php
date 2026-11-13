@@ -58,7 +58,7 @@
         }
         public function insertConcepto($data){
             $sql = "SELECT * FROM contexogenaconce_cab WHERE codigo = '$data[codigo]' AND formato = '$data[formato]'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             if(empty($request)){
                 $sql ="INSERT INTO contexogenaconce_cab(codigo,formato,usuario,estado)
                 VALUES('$data[codigo]','$data[formato]','$_SESSION[usuario]','S')";
@@ -79,17 +79,17 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos WHERE estado ='S' ORDER BY formato";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectConceptos(){
             $sql = "SELECT * FROM contexogenaconceptos WHERE estado ='S' ORDER BY codigo";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectCuentas(){
             $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) <= 6 AND estado = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return ["data"=>$request,"total"=>count($request)];
         }
     }

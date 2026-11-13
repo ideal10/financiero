@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 			//$sqlr = "SELECT id_rp FROM pptorp_almacen WHERE vigencia='$vigusu' AND destino='01'";
 			$sqlr = "SELECT idrp FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			//$sqlr="SELECT DISTINCT TB1.consvigencia FROM pptorp_detalle TB1, pptocuentas TB2, conceptoscontables TB3 WHERE TB1.cuenta = TB2.cuenta AND TB1.tipo_mov='201' AND TB1.vigencia='$vigusu' $crit1 AND TB2.codconcecausa = TB3.codigo AND TB3.almacen = 'S' ORDER BY TB1.consvigencia DESC";
 			$sqlr = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigusu' AND destino_compra='01' GROUP BY idrp";
@@ -147,16 +147,16 @@ date_default_timezone_set("America/Bogota");
 
 
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[3] <= 4) {
 					$sqlrAlm = "SELECT consec, tiporeg FROM almginventario WHERE codmov = '" . $row[0] . "' AND fecha LIKE '%" . $row[2] . "%' AND tipomov = '1'";
 					$resAlm = mysqli_query($linkbd, $sqlrAlm);
 					$totRp = 0;
-					while ($rowAlm = mysqli_fetch_row($resAlm)) {
+					while ($rowAlm = $resAlm instanceof \mysqli_result ? mysqli_fetch_row($resAlm) : null) {
 
 						$sqlrAlmDet = "SELECT SUM(valortotal) FROM almginventario_det WHERE codigo = '" . $rowAlm[0] . "' AND tipomov = '1' AND tiporeg = '" . $rowAlm[1] . "' GROUP BY codigo, tiporeg";
 						$resAlmDet = mysqli_query($linkbd, $sqlrAlmDet);
-						$rowAlmDet = mysqli_fetch_row($resAlmDet);
+						$rowAlmDet = $resAlmDet instanceof \mysqli_result ? mysqli_fetch_row($resAlmDet) : null;
 						$totRp += $rowAlmDet[0];
 						//echo $rowAlmDet[0]." < ".$row[1]."---->".$row[0]."<br>";
 
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr1 = "SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$row[0]' and vigencia='$vigusu'";
 						$result = mysqli_query($linkbd, $sqlr1);
-						$row2 = mysqli_fetch_row($result);
+						$row2 = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null;
 						echo "<tr class='$co' onClick=\"ponprefijo('$row[0]','$row2[1]','$row2[2]','$row2[3]')\" style='text-transform:uppercase'>
 										<td>$row[0]</td>
 										<td>$row2[0]</td>

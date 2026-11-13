@@ -104,7 +104,7 @@
         public function insert(string $strName){
             $this->strName = $strName;
             $sql = "SELECT * FROM teso_funciones WHERE nombre = '$this->strName'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $return ="";
             if(empty($request)){
                 $sql = "INSERT INTO teso_funciones(nombre) VALUES('$this->strName')";
@@ -118,7 +118,7 @@
             $this->strName = $strName;
             $this->intId = $intId;
             $sql = "SELECT * FROM teso_funciones WHERE nombre = '$this->strName' AND id != $this->intId ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $return ="";
             if(empty($request)){
                 $sql = "UPDATE teso_funciones SET nombre = '$this->strName' WHERE id = $this->intId";
@@ -131,7 +131,7 @@
         public function delete(int $intId){
             $this->intId = $intId;
             $sql = "SELECT * FROM teso_auditoria WHERE teso_funciones_id = $this->intId ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $return ="";
             if(empty($request)){
                 $sql = "DELETE FROM teso_funciones WHERE id = $this->intId";
@@ -143,7 +143,7 @@
         }
         public function selectData(){
             $sql = "SELECT * FROM teso_funciones";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectInfo(int $intId){

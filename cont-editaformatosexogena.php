@@ -169,21 +169,21 @@ $linkbd->set_charset("utf8");
 				//*****datos basicos *******
 				$sqlr = "select *from contexogenaforma_cab where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['codigo'] = $row[0];
 					$_POST['nombre'] = $row[1];
 				}
 				//*****datos terceros *******
 				$sqlr = "select *from contexogenaforma_basicos where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['listadatos'][] = $row[1];
 				}
 
 				//*****campos *******
 				$sqlr = "select *from contexogenaforma_campos where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['idcampos'][] = $row[1];
 					$_POST['dcampos'][] = $row[2];
 					$_POST['dvalores'][] = $row[3];
@@ -191,17 +191,17 @@ $linkbd->set_charset("utf8");
 				//*****conceptos *******
 				$sqlr = "select *from contexogenaforma_det where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['dcuentas'][] = $row[1];
 					$sqlr = "select *from contexogenaconce_cab where codigo='$row[1]' ";
 					$resc = mysqli_query($linkbd, $sqlr);
-					while ($rowc = mysqli_fetch_row($resc))
+					while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null)
 						$_POST['dncuentas'][] = $rowc[1];
 				}
 				//*****CONCEPTOS - CAMPOS *******
 				$sqlr = "select *from contexogenaforma_campos_conce where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['camposvar'][] = $row[1];
 					$_POST['didconc'][] = $row[2];
 					$_POST['didcuentas'][] = $row[3];
@@ -264,7 +264,7 @@ $linkbd->set_charset("utf8");
 								if ($resp > 0) {
 									$cont = 0;
 									$_POST['total'] = 0;
-									$nrow = mysqli_num_rows($resp);
+									$nrow = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 									while ($cont < $nrow) {
 										//   $comentario=mysqli_result($resp,$cont,('Comment'));
 										//   $campo=mysqli_result($resp,$cont,('Field'));
@@ -363,7 +363,7 @@ $linkbd->set_charset("utf8");
 								$co2 = "saludo2";
 								$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 								for ($x = 0; $x < $numctas; $x++) {
-									echo "<tr class='$co'><td ><input type='hidden' name='idcampos[]' value='" . ($x + 1) . "'>" . ($x + 1) . "</td><td ><input type='hidden' name='dcampos[]' value='" . $_POST['dcampos'][$x] . "'> " . strtoupper($_POST['dcampos'][$x]) . "</td><td ><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'> " . number_format($_POST['dvalores'][$x], 0, ",", ".") . "</td><td ><center><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></center></td></tr>";
+									echo "<tr class='$co'><td ><input type='hidden' name='idcampos[]' value='" . ($x + 1) . "'>" . ($x + 1) . "</td><td ><input type='hidden' name='dcampos[]' value='" . $_POST['dcampos'][$x] . "'> " . strtoupper($_POST['dcampos'][$x]) . "</td><td ><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'> " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0, ",", ".") . "</td><td ><center><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></center></td></tr>";
 									$aux = $co;
 									$co = $co2;
 									$co2 = $aux;
@@ -390,7 +390,7 @@ $linkbd->set_charset("utf8");
 
 											$sqlr = "select *from contexogenaconce_cab where estado='S' ORDER BY codigo";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 
@@ -501,7 +501,7 @@ $linkbd->set_charset("utf8");
 									$nombreconc = strtoupper($_POST['dncuentas'][$x]);
 									$sqlr = "select *from contexogenaconce_det where codigo='" . $_POST['dcuentas'][$x] . "'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 										$ncuenta = buscacuentacont($row[1]);
 										echo "<tr class=$co><td><input type='hidden' name='didconc[]' value='" . $row[0] . "'> " . $row[0] . "</td><td ><input type='hidden' name='didnconc[]' value='" . $nombreconc . "'> " . $nombreconc . "</td><td><input type='hidden' name='didcuentas[]' value='" . $row[1] . "'> " . $row[1] . "</td><td><input type='hidden' name='didncuentas[]' value='" . $ncuenta . "'> " . $ncuenta . "</td>";
 										echo "<td>";

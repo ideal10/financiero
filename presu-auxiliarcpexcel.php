@@ -17,7 +17,7 @@
     $conexion = conectar_v7();
     $sqlr="select *from configbasica where estado='S'";
     $res=mysqli_query($conexion,$sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         $nit=$row[0];
         $rs=$row[1];
@@ -86,7 +86,7 @@
     $sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 ".$crit." ".$crit1." order by tesoordenpago.id_orden desc";
     $resp = mysqli_query($conexion, $sqlr);
 
-    while ($row = mysqli_fetch_row($resp))
+    while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
     {
 
         if($row[13]=='S')

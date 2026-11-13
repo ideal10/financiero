@@ -124,7 +124,7 @@ $linkbd = conectar_bd();
 						 <tr class='$iter' onClick=\"javascript:ponprefijo('$vigusu','$row[0]','$ro[0]','$ro[1]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 						 <td>$vigusu</td>
 						 <td>$row[0]</td>
-						 <td style='text-align:right;'>" . number_format($row[1], 2) . "</td>
+						 <td style='text-align:right;'>" . number_format((float) ($row[1] ?? 0), 2) . "</td>
 						 <td>$ro[0]</td>
 						 <td>$ro[1]</td>
 						 <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>

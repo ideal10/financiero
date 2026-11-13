@@ -318,7 +318,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sql = "Select * from pptouniejecu  WHERE estado='S' order by id_cc";
 							$query = mysqlI_query($linkbd, $sql);
-							while ($row = mysqlI_fetch_array($query)) {
+							while ($row = $query instanceof \mysqli_result ? mysqlI_fetch_array($query) : null) {
 								echo "<label for='" . $row[0] . "'><input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='unidad'/>$row[0] - " . mb_convert_encoding($row[1], 'UTF-8', 'ISO-8859-1') . " </label>";
 							}
 							?>
@@ -345,7 +345,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sql = "SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuenteinv ORDER BY CAST(codigo AS SIGNED) ASC";
 						$result = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_row($result)) {
+						while ($row = $result instanceof \mysqli_result ? mysqli_fetch_row($result) : null) {
 							echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
 						}
 						?>
@@ -380,7 +380,7 @@ date_default_timezone_set("America/Bogota");
 
 							$query = mysqli_query($linkbd, $sql);
 							$i = 10;
-							while ($row = mysqli_fetch_array($query)) {
+							while ($row = $query instanceof \mysqli_result ? mysqli_fetch_array($query) : null) {
 								echo "<label for='" . $i . "' style='color:#BDBDBD'>";
 								echo "<input type='checkbox' class='" . $i . "' name='clasifica' id='" . $i . "' disabled/>$i - " . strtoupper($row[2]) . " ";
 								echo "</label>";
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from presusectores order by sector ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if (0 == strcmp($row[0], $_POST['sectores'])) {
 								echo "<option value='$row[0]' SELECTED >$row[0]</option>";
 							} else {
@@ -429,7 +429,7 @@ date_default_timezone_set("America/Bogota");
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 					$resv = mysqli_query($linkbd, $sqlv);
-					if (mysqli_num_rows($resv) != 0) {
+					if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 						$todos = 1;
 					} else {
 						$todos = 0;
@@ -443,7 +443,7 @@ date_default_timezone_set("America/Bogota");
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 					$resv = mysqli_query($linkbd, $sqlv);
-					if (mysqli_num_rows($resv) != 0) {
+					if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 						$todos = 1;
 					} else {
 						$todos = 0;
@@ -454,14 +454,14 @@ date_default_timezone_set("America/Bogota");
 						$vigenciarg = $fecha1[3] . ' - ' . $fecha2[3];
 						$sqlv2 = "SELECT * FROM pptocuentas WHERE vigenciarg='$vigenciarg'";
 						$resv2 = mysqli_query($linkbd, $sqlv2);
-						if (mysqli_num_rows($resv2) != 0) {
+						if (($resv2 instanceof \mysqli_result ? mysqli_num_rows($resv2) : null) != 0) {
 							$correcto = 1;
 							if ($numvig > 0) {
 								$todos = 1;
 							} else {
 								$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
 								$resv = mysqli_query($linkbd, $sqlv);
-								if (mysqli_num_rows($resv) != 0) {
+								if (($resv instanceof \mysqli_result ? mysqli_num_rows($resv) : null) != 0) {
 									$todos = 1;
 								} else {
 									$todos = 0;
@@ -552,7 +552,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlRep = "SELECT * FROM meci_reportepersonalizado WHERE sist_cod='91' ORDER BY id_reporte";
 			$resRep = mysqli_query($linkbd, $sqlRep);
-			$rowRep = mysqli_fetch_row($resRep);
+			$rowRep = $resRep instanceof \mysqli_result ? mysqli_fetch_row($resRep) : null;
 			$sqlReporte = $rowRep[5];
 
 
@@ -602,17 +602,17 @@ date_default_timezone_set("America/Bogota");
 									<td id='1' style='width: 5%'>$numeroCuenta</td>
 									<td id='2' style='width: 20%'>$nombreCuenta</td>
 									<td id='3' style='width: 20%'>$fuenteCuenta</td>
-									<td id='4' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td>
-									<td id='5' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td>
-									<td id='6' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td>
-									<td id='7' style='width: 4.5%'>" . number_format($credito, 2, ",", ".") . "</td>
-									<td id='8' style='width: 4.5%'>" . number_format($contracredito, 2, ",", ".") . "</td>
-									<td id='9' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td>
-									<td id='10' style='width: 4.5%'>" . number_format($cdp, 2, ",", ".") . "</td>
-									<td id='11' style='width: 4.5%'>" . number_format($rp, 2, ",", ".") . "</td>
-									<td id='12' style='width: 4.5%'>" . number_format($cxp, 2, ",", ".") . "</td>
-									<td id='13' style='width: 4.5%'>" . number_format($egreso, 2, ",", ".") . "</td>
-									<td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>
+									<td id='4' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td>
+									<td id='5' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td>
+									<td id='6' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td>
+									<td id='7' style='width: 4.5%'>" . number_format((float) ($credito ?? 0), 2, ",", ".") . "</td>
+									<td id='8' style='width: 4.5%'>" . number_format((float) ($contracredito ?? 0), 2, ",", ".") . "</td>
+									<td id='9' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td>
+									<td id='10' style='width: 4.5%'>" . number_format((float) ($cdp ?? 0), 2, ",", ".") . "</td>
+									<td id='11' style='width: 4.5%'>" . number_format((float) ($rp ?? 0), 2, ",", ".") . "</td>
+									<td id='12' style='width: 4.5%'>" . number_format((float) ($cxp ?? 0), 2, ",", ".") . "</td>
+									<td id='13' style='width: 4.5%'>" . number_format((float) ($egreso ?? 0), 2, ",", ".") . "</td>
+									<td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>
 								</tr>";
 					} else {
 						echo "
@@ -620,17 +620,17 @@ date_default_timezone_set("America/Bogota");
 									<td id='1' style='width: 5%'>$numeroCuenta</td>
 									<td id='2' style='width: 20%'>$nombreCuenta</td>
 									<td id='3' style='width: 20%'>$fuenteCuenta</td>
-									<td id='4' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td>
-									<td id='5' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td>
-									<td id='6' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td>
-									<td id='7' style='width: 4.5%'>" . number_format($credito, 2, ",", ".") . "</td>
-									<td id='8' style='width: 4.5%'>" . number_format($contracredito, 2, ",", ".") . "</td>
-									<td id='9' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td>
-									<td id='10' style='width: 4.5%'>" . number_format($cdp, 2, ",", ".") . "</td>
-									<td id='11' style='width: 4.5%'>" . number_format($rp, 2, ",", ".") . "</td>
-									<td id='12' style='width: 4.5%'>" . number_format($cxp, 2, ",", ".") . "</td>
-									<td id='13' style='width: 4.5%'>" . number_format($egreso, 2, ",", ".") . "</td>
-									<td id='14' style='width: 4.5%'>" . number_format($saldo, 2, ",", ".") . "</td>
+									<td id='4' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td>
+									<td id='5' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td>
+									<td id='6' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td>
+									<td id='7' style='width: 4.5%'>" . number_format((float) ($credito ?? 0), 2, ",", ".") . "</td>
+									<td id='8' style='width: 4.5%'>" . number_format((float) ($contracredito ?? 0), 2, ",", ".") . "</td>
+									<td id='9' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td>
+									<td id='10' style='width: 4.5%'>" . number_format((float) ($cdp ?? 0), 2, ",", ".") . "</td>
+									<td id='11' style='width: 4.5%'>" . number_format((float) ($rp ?? 0), 2, ",", ".") . "</td>
+									<td id='12' style='width: 4.5%'>" . number_format((float) ($cxp ?? 0), 2, ",", ".") . "</td>
+									<td id='13' style='width: 4.5%'>" . number_format((float) ($egreso ?? 0), 2, ",", ".") . "</td>
+									<td id='14' style='width: 4.5%'>" . number_format((float) ($saldo ?? 0), 2, ",", ".") . "</td>
 								</tr>";
 					}
 					$inserta = "INSERT INTO pptoejecucionpresu_gastos(cuenta,nombre,pptoinicial,adicion,reduccion,credito, contracredito, pptodefinitivo,cdp,rp,cxp,egreso,saldo_dispo,unidad,vigencia) VALUES ('$numeroCuenta','$nombreCuenta','$presupuestoInicial', '$adicion','$reduccion','$credito','$contracredito','$presupuestoDefinitivo','$cdp','$rp','$cxp','$egreso', '$saldo','central','$_POST[vigencia]')";
@@ -657,7 +657,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<input type='hidden' name='saldos[]' id='saldos[]' value='" . $saldo . "' />";
 			}
 			$result = mysqli_query($linkbd, $sqlReporte);
-			while ($row = mysqli_fetch_assoc($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_assoc($result) : null) {
 				fputs($Descriptor1, $row['Codigo'] . "," . $row['Descripcion'] . "," . $row['FuenteDeRecursos'] . "," . $row['ApropiacionInicial'] . "," . $row['Adiciones'] . "," . $row['Reducciones'] . "," . $row['Creditos'] . "," . $row['Contracreditos'] . "," . $row['ApropiacionDefinitiva'] . "," . $row['Compromisos'] . "," . $row['SaldoPorComprometer'] . "," . $row['Obligaciones'] . "," . $row['CompromisosPorEjecutar'] . "," . $row['Pagos'] . "," . $row['ObligacionesPorPagar'] . "\r\n");
 			}
 			fclose($Descriptor1);
@@ -668,29 +668,29 @@ date_default_timezone_set("America/Bogota");
 						<table class='inicio' align='center' id='valores' >
 							<tr>
 								<td class='saludo1'>Presupueso Inicial</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totPresuInicial) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totPresuInicial ?? 0)) . "</td>
 								<td class='saludo1'>Adiciones</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totAdiciones) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totAdiciones ?? 0)) . "</td>
 								<td class='saludo1'>Reducciones</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totReducciones) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totReducciones ?? 0)) . "</td>
 								<td class='saludo1'>Creditos</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totCreditos) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totCreditos ?? 0)) . "</td>
 								<td class='saludo1' colspan='4'>Contracreditos</td>
-								<td style='width:6%;border-right: 1px solid gray'>$" . number_format($totContraCreditos) . "</td>
+								<td style='width:6%;border-right: 1px solid gray'>$" . number_format((float) ($totContraCreditos ?? 0)) . "</td>
 							</tr>
 							<tr>
 								<td class='saludo1'>Presupueso Definitivo</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totPresuDefinitivo) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totPresuDefinitivo ?? 0)) . "</td>
 								<td class='saludo1'>CDP</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totCdp) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totCdp ?? 0)) . "</td>
 								<td class='saludo1'>RP</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totRp) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totRp ?? 0)) . "</td>
 								<td class='saludo1'>CXP</td>
-								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format($totCxp) . "</td>
+								<td style='width: 6%;border-right: 1px solid gray'>$" . number_format((float) ($totCxp ?? 0)) . "</td>
 								<td class='saludo1'>Egresos</td>
-								<td style='width:6%;border-right: 1px solid gray'>$" . number_format($totEgresos) . "</td>
+								<td style='width:6%;border-right: 1px solid gray'>$" . number_format((float) ($totEgresos ?? 0)) . "</td>
 								<td class='saludo1' colspan='2'>Saldo</td>
-								<td style='width:6%;border-right: 1px solid gray'>$" . number_format($totSaldos) . "</td>
+								<td style='width:6%;border-right: 1px solid gray'>$" . number_format((float) ($totSaldos ?? 0)) . "</td>
 							</tr>
 						</table>
 					</div>
@@ -816,7 +816,7 @@ date_default_timezone_set("America/Bogota");
 				$sql = "SELECT * FROM (SELECT pptocuentas.cuenta,pptocuentas.nombre,pptocuentas.tipo,pptocuentas.futfuentefunc,pptocuentas.futfuenteinv,SUBSTR(pptocuentas.cuenta,1,1) AS c,pptocuentas.regalias,pptocuentas.vigencia,pptocuentas.vigenciaf,pptocuentas_pos.entidad,pptocuentas_pos.posicion,pptocuentas_pos.cuentapos FROM pptocuentas,pptocuentas_pos $tabla2  WHERE pptocuentas.estado='S' AND pptocuentas.clasificacion NOT LIKE '%ingresos%' $regalias AND (pptocuentas.vigencia=$vigencia OR pptocuentas.vigenciaf=$vigencia) AND pptocuentas_pos.cuentapos = pptocuentas.cuenta AND pptocuentas_pos.tipo='gastos' AND  pptocuentas_pos.entidad='interna' AND pptocuentas_pos.vigencia=$vigencia  $agregado AND pptocuentas.cuenta between '$cuentaInicial' AND '$cuentaFinal' $buqueda $bentidades) AS tabla ORDER BY posicion,cuentapos,entidad DESC";
 			}
 			$result = mysqli_query($linkbd, $sql);
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				if ($row[9] == 'interna') {
 					if ($row[2] == 'Auxiliar' || $row[2] == 'auxiliar') {
 						$arregloCuenta = generaReporteGastos($row[0], $vigencia, $f1, $f2, $row[6], $row[7], $row[8], "N");
@@ -881,7 +881,7 @@ date_default_timezone_set("America/Bogota");
 			global $linkbd;
 			$sql = "SELECT cuenta FROM pptocuentas WHERE cuenta LIKE '%-$cuentas.%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia='$vigencia' AND (tipo='Auxiliar' OR tipo='auxiliar')";
 			$res = mysqli_query($linkbd, $sql);
-			return mysqli_num_rows($res);
+			return $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 		}
 		function buscaCuentasHijo($cuenta)
 		{
@@ -926,7 +926,7 @@ date_default_timezone_set("America/Bogota");
 			$acumcxp = 0.0;
 			$acumegreso = 0.0;
 			$acumsaldo = 0.0;
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				if ($cuentas[$row[0]]["entidad"] == "interna") {
 					$acumpptoini += $cuentas[$row[0]]["presuInicial"];
 					$acumadic += $cuentas[$row[0]]["adicion"];
@@ -943,7 +943,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sql = "SELECT cuenta FROM pptocuentasentidades WHERE cuenta LIKE '$cuenta%' AND estado='S' AND clasificacion NOT LIKE '%ingresos%' AND vigencia=$vigencia AND (tipo='Auxiliar' OR tipo='auxiliar') ";
 			$result = mysqli_query($linkbd, $sql);
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				if ($cuentas[$row[0]]["entidad"] == "externa") {
 					$acumpptoini += $cuentas[$row[0]]["presuInicial"];
 					$acumadic += $cuentas[$row[0]]["adicion"];
@@ -996,7 +996,7 @@ date_default_timezone_set("America/Bogota");
 				$sql = "SELECT codigo,nombre FROM pptofutfuenteinv WHERE codigo=$fuenInversion";
 			}
 			$result = mysqli_query($linkbd, $sql);
-			while ($row = mysqli_fetch_array($result)) {
+			while ($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null) {
 				$codigo = $row[0];
 				$nombre = $row[1];
 				break;

@@ -280,7 +280,7 @@
 										<input type='hidden' name='conceptoE[]' value='" . $rowt[6] . "'>
 										<input type='hidden' name='fechaE[]' value='" . $row[2] . "'>
 										<input type='hidden' name='nomContribuyenteE[]' value='" . $row[15], " - ", $ntercero . "'>
-										<input type='hidden' name='valorE[]' value='" . number_format($row[8], 2) . "'>
+										<input type='hidden' name='valorE[]' value='" . number_format((float) ($row[8] ?? 0), 2) . "'>
 										<input type='hidden' name='nliquiE[]' value='" . $row[4] . "'>
 										<input type='hidden' name='tipoE[]' value='" . $tipos[$row[10] - 1] . "'>
 									";
@@ -300,7 +300,7 @@
 										<td style='width:10%;text-align:center;'>$row[2]</td>
 										<td style='width:16%;text-align:left;'>$row[3]</td>
 										<td style='width:22%;text-align:left;'>$ntercero</td>
-										<td style='width:10%;text-align:right;'>" . number_format($row[5], 2) . "</td>"; //$
+										<td style='width:10%;text-align:right;'>" . number_format((float) ($row[5] ?? 0), 2) . "</td>"; //$
 							if ($row[6] == 'S') {
 								echo "<td style='width:12%;'><center><img src='imagenes/sema_verdeON.jpg' style='width:18px;'></center></td>";
 							}

@@ -20,7 +20,7 @@
     
     foreach ($dataPlacas as $placa) {
         $sqlPlaca = "SELECT MAX(SUBSTR(placa, 7, 4) * 1) FROM acticrearact_det WHERE SUBSTR(placa, 1, 6) LIKE '$clasificacion%' AND tipo_mov = '101' ORDER BY placa ASC";
-        $rowPlaca = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlaca));
+        $rowPlaca = ($legacyQueryResult = mysqli_query($linkbd, $sqlPlaca)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
         $orden = $rowPlaca[0] + 1;
         $orden = $clasificacion.substr("0000".$orden, -4);

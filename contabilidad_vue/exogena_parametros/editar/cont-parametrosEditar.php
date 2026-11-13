@@ -59,11 +59,11 @@
         public function selectFormato($codigo){
 
             $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '$codigo'";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrDetalle = [];
             if(!empty($arrData)){
                 $sql = "SELECT * FROM contexogenaparametros_det WHERE formato = '$codigo'";
-                $arrDetalle = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                $arrDetalle = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             }
             return ["cabecera"=>$arrData,"detalle"=>$arrDetalle];
         }
@@ -97,12 +97,12 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectColumnas(){
             $sql = "SELECT * FROM contexogenacolumnas ORDER BY id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
         public function selectConceptos(){
@@ -114,13 +114,13 @@
             ON f.formato = cab.formato
             WHERE cab.estado = 'S'
             GROUP BY cab.codigo";
-            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrConceptos = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrDetalle = [];
             if(!empty($arrConceptos)){
                 $total = count($arrConceptos);
                 for ($i=0; $i < $total ; $i++) {
                     $sql = "SELECT cuenta,nombre,tipo FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY id";
-                    $detalles = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                    $detalles = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
                     $totalDet = count($detalles);
                     for ($j=0; $j < $totalDet ; $j++) {
                         $det['codigo_concepto'] = $arrConceptos[$i]['codigo'];

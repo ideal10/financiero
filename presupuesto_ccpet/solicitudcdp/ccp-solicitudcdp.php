@@ -28,11 +28,11 @@ if ($action == 'show') {
     $user = $_SESSION['cedulausu'];
     $sql = "SELECT * FROM permisos_movimientos WHERE usuario='$user' AND estado='T' ";
     $res = mysqli_query($linkbd, $sql);
-    $num = mysqli_num_rows($res);
+    $num = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
     if ($num == 1) {
         $sqlr = "SELECT id, codigo, descripcion FROM tipo_movdocumentos WHERE estado='S' AND modulo=3 AND (id='2' OR id='4')";
         $resp = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
             $unionMovimiento = '';
             $codigoMovimiento = [];
 
@@ -46,7 +46,7 @@ if ($action == 'show') {
     } else {
         $sql = "SELECT codmov,tipomov FROM permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='3' AND transaccion='PGA' ";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
             array_push($tiposDeMovimiento, $row);
         }
     }
@@ -59,13 +59,13 @@ if ($action == 'solicitudesCdp') {
     $solicitudesCdp = [];
     $sqlr = "SELECT * FROM plan_solicitud_cdp WHERE estado = 'S' ORDER BY consecutivo DESC";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($solicitudesCdp, $row);
     }
 
     $sql = "SELECT MAX(fecha) AS fecha FROM ccpetcdp WHERE estado = 'S'";
     $res = mysqli_query($linkbd, $sql);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
     $out['fechaMax'] = $row[0];
 
 
@@ -74,7 +74,7 @@ if ($action == 'solicitudesCdp') {
     $areas = [];
     $sqlr = "SELECT codarea AS codigo, nombrearea AS nombre FROM planacareas WHERE estado = 'S' ORDER BY codarea";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($areas, $row);
     }
 
@@ -96,13 +96,13 @@ if ($action == 'seleccionarSolicitud') {
 
     $sqlrDep = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
     $resDep = mysqli_query($linkbd, $sqlrDep);
-    while ($rowDep = mysqli_fetch_row($resDep)) {
+    while ($rowDep = $resDep instanceof \mysqli_result ? mysqli_fetch_row($resDep) : null) {
         $dependencias[$rowDep[0]] = $rowDep[1];
     }
 
     $sqlrVig = "SELECT codigo, nombre FROM ccpet_vigenciadelgasto";
     $resVig = mysqli_query($linkbd, $sqlrVig);
-    while ($rowVig = mysqli_fetch_row($resVig)) {
+    while ($rowVig = $resVig instanceof \mysqli_result ? mysqli_fetch_row($resVig) : null) {
         $vigencias[$rowVig[0]] = $rowVig[1];
     }
 
@@ -110,7 +110,7 @@ if ($action == 'seleccionarSolicitud') {
 
     $sqlr = "SELECT * FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = '$idSolicitud'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 
         $det = [];
 
@@ -125,7 +125,7 @@ if ($action == 'seleccionarSolicitud') {
 
         $sqlrBpim = "SELECT codigo, nombre FROM ccpproyectospresupuesto WHERE id = '$idBpim'";
         $resBpim = mysqli_query($linkbd, $sqlrBpim);
-        $rowBpim = mysqli_fetch_row($resBpim);
+        $rowBpim = $resBpim instanceof \mysqli_result ? mysqli_fetch_row($resBpim) : null;
 
         $proyecto = $rowBpim[0];
         $nombreProyecto = $rowBpim[1];
@@ -134,14 +134,14 @@ if ($action == 'seleccionarSolicitud') {
 
         $sqlrInd = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$indicador'";
         $resInd = mysqli_query($linkbd, $sqlrInd);
-        $rowInd = mysqli_fetch_row($resInd);
+        $rowInd = $resInd instanceof \mysqli_result ? mysqli_fetch_row($resInd) : null;
 
         $indicadorProducto = $rowInd[0];
 
         $cuentaCcpet = $row[6];
         $sqlrCcpet = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuentaCcpet' AND version = $maxVersion";
         $resCcpet = mysqli_query($linkbd, $sqlrCcpet);
-        $rowCcpet = mysqli_fetch_row($resCcpet);
+        $rowCcpet = $resCcpet instanceof \mysqli_result ? mysqli_fetch_row($resCcpet) : null;
 
         $nombreCuenta = $rowCcpet[0];
 
@@ -149,7 +149,7 @@ if ($action == 'seleccionarSolicitud') {
 
         $sqlrFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fuente'";
         $resFuente = mysqli_query($linkbd, $sqlrFuente);
-        $rowFuente = mysqli_fetch_row($resFuente);
+        $rowFuente = $resFuente instanceof \mysqli_result ? mysqli_fetch_row($resFuente) : null;
 
         $nombreFuente = $rowFuente[0];
 
@@ -160,12 +160,12 @@ if ($action == 'seleccionarSolicitud') {
         if ($digitoInicial >= 5) {
             $sqlrCpc = "SELECT titulo FROM ccpetservicios WHERE GRUPO = '$cpc'";
             $resCpc = mysqli_query($linkbd, $sqlrCpc);
-            $rowCpc = mysqli_fetch_row($resCpc);
+            $rowCpc = $resCpc instanceof \mysqli_result ? mysqli_fetch_row($resCpc) : null;
             $nombreCpc = $rowCpc[0];
         } else {
             $sqlrCpc = "SELECT titulo FROM ccpetbienestransportables WHERE GRUPO = '$cpc'";
             $resCpc = mysqli_query($linkbd, $sqlrCpc);
-            $rowCpc = mysqli_fetch_row($resCpc);
+            $rowCpc = $resCpc instanceof \mysqli_result ? mysqli_fetch_row($resCpc) : null;
             $nombreCpc = $rowCpc[0];
         }
 
@@ -211,7 +211,7 @@ if ($action == 'sectores') {
 
     $sqlr = "SELECT codigo, nombre FROM ccpetsectores ORDER BY codigo ASC";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($sectores, $row);
     }
 
@@ -223,7 +223,7 @@ if ($action == 'programas') {
 
     $sqlr = "SELECT codigo, nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas ORDER BY codigo ASC";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($programas, $row);
     }
 
@@ -235,7 +235,7 @@ if ($action == 'productos') {
 
     $sqlr = "SELECT cod_producto, producto FROM ccpetproductos ORDER BY cod_producto ASC";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($productos, $row);
     }
 
@@ -271,7 +271,7 @@ if ($action == 'cargarTiposDeGasto') {
 
     $sqlr = "SELECT * FROM ccpettipo_gasto WHERE estado = 'S'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($tiposDeGasto, $row);
     }
 
@@ -284,7 +284,7 @@ if ($action == 'cargarCuentas') {
     $inicioCuenta = $_GET['inicioCuenta'];
     $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' ORDER BY id ASC";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($cuentasCcpet, $row);
     }
 
@@ -300,15 +300,15 @@ if ($action == 'cargarProgramaticos') {
     $sqlr = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
     $res = mysqli_query($linkbd, $sqlr);
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $sqlrP = "SELECT indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = '$row[0]' GROUP BY indicador";
         $resP = mysqli_query($linkbd, $sqlrP);
         $programatico = [];
-        while ($rowP = mysqli_fetch_row($resP)) {
+        while ($rowP = $resP instanceof \mysqli_result ? mysqli_fetch_row($resP) : null) {
             $programatico = [];
             $sqlrNom = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowP[0]'";
             $resNom = mysqli_query($linkbd, $sqlrNom);
-            $rowNom = mysqli_fetch_row($resNom);
+            $rowNom = $resNom instanceof \mysqli_result ? mysqli_fetch_row($resNom) : null;
             array_push($programatico, $rowP[0]);
             array_push($programatico, $rowNom[0]);
 
@@ -326,7 +326,7 @@ if ($action == 'cargarProyecto') {
     $vigencia = $_GET['vigencia'];
     $sqlr = "SELECT * FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($proyectosCcpet, $row);
     }
 
@@ -341,7 +341,7 @@ if ($action == 'validarCdpRev') {
     $consvigencia = $_GET['consvigencia'];
     $sqlr = "SELECT consvigencia, vigencia, objeto FROM ccpetcdp WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND consvigencia = '$consvigencia' ";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         $valorCDP = 0;
         $valorCDP = generaSaldoCDPccpetBasico($row[0], $row[1], $fecha);
         if ($valorCDP > 0) {
@@ -358,7 +358,7 @@ if ($action == 'buscarCuenta') {
 
     $sqlr = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$cuenta' ORDER BY id ASC";
     $res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaCuenta, $row);
     }
 
@@ -371,7 +371,7 @@ if ($action == 'buscarProyecto') {
 
     $sqlr = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$proyecto'";
     $res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaProyecto, $row);
     }
 
@@ -384,7 +384,7 @@ if ($action == 'buscarProgramatico') {
 
     $sqlr = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$programatico'";
     $res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaProgramatico, $row);
     }
 
@@ -397,7 +397,7 @@ if ($action == 'buscarFuente') {
 
     $sqlr = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente = '$fuente' ";
     $res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaFuente, $row);
     }
 
@@ -410,7 +410,7 @@ if ($action == 'buscarDivipola') {
 
     $sqlr = "SELECT nombre FROM ccpet_divipolas WHERE version = (SELECT MAX(version) FROM ccpet_divipolas ) AND codigo = '$divipola'";
     $res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaDivipola, $row);
     }
 
@@ -423,7 +423,7 @@ if ($action == 'buscarChip') {
 
     $sqlr = "SELECT nombre FROM ccpet_chip WHERE version = (SELECT MAX(version) FROM ccpet_chip ) AND codigo = '$chip'";
     $res = mysqli_query($linkbd, $sqlr); //echo $sqlr;
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaChip, $row);
     }
 
@@ -444,7 +444,7 @@ if ($action == 'buscarCpc') {
     }
 
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($resultBusquedaCpc, $row);
     }
 
@@ -463,7 +463,7 @@ if ($action == 'filtrarCuentas') {
 
     $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion AND codigo LIKE '$inicioCuenta%' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordCuenta%' ORDER BY id ASC"; //echo $sqlr;
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($cuentasCcpet, $row);
     }
 
@@ -478,7 +478,7 @@ if ($action == 'filtrarProyectos') {
     $vigencia = $_GET['vigencia'];
     $sqlr = "SELECT * FROM ccpproyectospresupuesto WHERE vigencia = '$vigencia' AND concat_ws(' ', codigo, nombre) LIKE '%$keywordProyecto%'";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($proyectosCcpet, $row);
     }
 
@@ -490,7 +490,7 @@ if ($action == 'cargarFuentes') {
     $fuentes = [];
     $sqlrMaxFuente = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
     $resMaxFuente = mysqli_query($linkbd, $sqlrMaxFuente);
-    $rowMaxFuente = mysqli_fetch_row($resMaxFuente);
+    $rowMaxFuente = $resMaxFuente instanceof \mysqli_result ? mysqli_fetch_row($resMaxFuente) : null;
 
     $cuenta = $_GET['cuenta'];
     $tipoGasto = $_GET['tipoGasto'];
@@ -508,7 +508,7 @@ if ($action == 'cargarFuentes') {
     //echo $sql;
     $res = mysqli_query($linkbd, $sql);
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($fuentes, $row);
     }
 
@@ -516,7 +516,7 @@ if ($action == 'cargarFuentes') {
 
     $resAd = mysqli_query($linkbd, $sqlrAd);
 
-    while ($rowAd = mysqli_fetch_row($resAd)) {
+    while ($rowAd = $resAd instanceof \mysqli_result ? mysqli_fetch_row($resAd) : null) {
         array_push($fuentes, $rowAd);
     }
 
@@ -524,7 +524,7 @@ if ($action == 'cargarFuentes') {
 
     $resCred = mysqli_query($linkbd, $sqlrCred);
 
-    while ($rowCred = mysqli_fetch_row($resCred)) {
+    while ($rowCred = $resCred instanceof \mysqli_result ? mysqli_fetch_row($resCred) : null) {
         array_push($fuentes, $rowCred);
     }
 
@@ -537,7 +537,7 @@ if ($action == 'cargarDivipolas') {
     $sql = "SELECT codigo, nombre FROM ccpet_divipolas WHERE version = (SELECT MAX(version) FROM ccpet_divipolas )";
     $res = mysqli_query($linkbd, $sql);
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($divipolas, $row);
     }
 
@@ -550,7 +550,7 @@ if ($action == 'cargarChips') {
     $sql = "SELECT codigo, nombre FROM ccpet_chip WHERE version = (SELECT MAX(version) FROM ccpet_chip )";
     $res = mysqli_query($linkbd, $sql);
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($chips, $row);
     }
 
@@ -566,7 +566,7 @@ if ($action == 'filtrarFuentes') {
 
     $fuentes = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($fuentes, $row);
     }
 
@@ -581,7 +581,7 @@ if ($action == 'filtrarDivipolas') {
     $res = mysqli_query($linkbd, $sql);
     $divipolas = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($divipolas, $row);
     }
 
@@ -596,7 +596,7 @@ if ($action == 'filtrarChips') {
     $res = mysqli_query($linkbd, $sql);
     $chips = [];
 
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
         array_push($chips, $row);
     }
 
@@ -865,7 +865,7 @@ if ($action == 'tieneCpc') {
 
     $sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadoresgastos WHERE cuenta = '$cuenta' AND clasificadores != '' ";
     $res = mysqli_query($linkbd, $sqlr);
-    $row = mysqli_fetch_row($res);
+    $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
     $tieneCpc =  $row[0];
 

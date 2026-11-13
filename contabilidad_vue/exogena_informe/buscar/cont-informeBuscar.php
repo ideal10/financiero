@@ -222,7 +222,7 @@
             INNER JOIN contexogenaparametros_cab cab
             ON cab.columna = det.columna_id
             WHERE cab.formato = '$formato'";
-            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlConceptos),MYSQLI_ASSOC);
+            $arrConceptos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlConceptos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrMovimientosCuenta = [];
             $arrMovPrincipal = [];
             $arrMovSecundarios = [];
@@ -339,7 +339,7 @@
             ORDER BY comprobante_det.cuenta, comprobante_cab.fecha,
             comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $movimientos = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $total = count($movimientos);
             for ($i=0; $i < $total ; $i++) {
                 /*
@@ -401,7 +401,7 @@
 
         public function selectTerceros(){
             $sql="SELECT * FROM terceros";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrTerceros = [];
 
             foreach ($request as $req) {
@@ -417,7 +417,7 @@
             INNER JOIN contexogenacolumnas col
             ON cab.columna = col.id
             WHERE cab.formato = '$formato'";
-            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $totalCol = count($columnas);
             for ($i=0; $i < $totalCol ; $i++) {
                 $columnas[$i]['check'] = boolval($columnas[$i]['visible']);
@@ -432,7 +432,7 @@
             INNER JOIN contexogenaformatos f
             ON f.formato = cab.formato
             GROUP BY cab.formato ORDER BY cab.formato";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
 
@@ -440,7 +440,7 @@
             $arrCriterio = [];
             $strCriterio ="";
             $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             foreach ($request as $r) {
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);

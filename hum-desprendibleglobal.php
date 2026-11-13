@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$auxalimen = $salabasico = 0;
 					$vmes = mesletras($row[1]);
 
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$sqlax = "SELECT netopagar FROM humnomina_det WHERE id_nom='$row[0]' AND cedulanit = '" . $_POST['tercero'] . "' AND tipopago='07'";
 						$resax = mysqli_query($linkbd, $sqlax);
-						while ($rowax = mysqli_fetch_row($resax)) {
+						while ($rowax = $resax instanceof \mysqli_result ? mysqli_fetch_row($resax) : null) {
 							$auxalimen = $rowax[0];
 							$salabasico = $row[5] - $rowax[0];
 						}
@@ -275,13 +275,13 @@ date_default_timezone_set("America/Bogota");
 								<td>$row[2]</td>
 								<td>" . $_POST['ntercero'] . "</rd>
 								<td>$row[4]</td>
-								<td style='text-align:right;'>" . number_format($salabasico, 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($auxalimen, 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[7], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[10], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[11], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[8], 2, ",", ".") . "</td>
-								<td style='text-align:right;'>" . number_format($row[3], 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($salabasico ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($auxalimen ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[7] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[10] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[11] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[8] ?? 0), 2, ",", ".") . "</td>
+								<td style='text-align:right;'>" . number_format((float) ($row[3] ?? 0), 2, ",", ".") . "</td>
 							</tr>";
 					$aux = $co;
 					$co = $co2;

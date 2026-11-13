@@ -25,7 +25,7 @@ if($action == 'get_codigos'){
     $res=mysqli_query($linkbd,$sql);
     $codes = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codes, $row);
     }
@@ -38,7 +38,7 @@ if($action=='show'){
     $res=mysqli_query($linkbd,$sql);
     $codigos = [];
 
-    while($row=mysqli_fetch_row($res))
+    while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
     {
         array_push($codigos, $row);
     }

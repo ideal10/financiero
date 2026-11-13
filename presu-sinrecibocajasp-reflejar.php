@@ -401,7 +401,7 @@
 						<tr>
 							<td class="saludo1" style="width:2.5cm;">Valor:</td>
 							<td>
-								<input type="text" id="valorecaudo" name="valorecaudo" value="<?php echo number_format($_POST['valorecaudo'], 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
+								<input type="text" id="valorecaudo" name="valorecaudo" value="<?php echo number_format((float) ($_POST['valorecaudo'] ?? 0), 2, ',', '.') ?>" style="width:100%; text-align:right;" onKeyUp="return tabular(event,this)" readonly>
 							</td>
 							<td class="saludo1">Documento: </td>
 							<td>
@@ -464,11 +464,11 @@
 						<input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='hidden'>" . $_POST['dncoding'][$x] . "
 					</td>
 					<td style='width:20%' align='right'>
-						<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>$ " . number_format($_POST['dvalores'][$x], 2, ',', '.') . "
+						<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
 					</td>
 				</tr>";
 								$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-								$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
@@ -481,7 +481,7 @@
 				<td align='right'>
 					<input name='totalcf' type='hidden' value='$_POST[totalcf]'>
 					<input name='totalc' type='hidden' value='$_POST[totalc]'>
-					$ " . number_format($_POST['totalc'], 2, ',', '.') . "
+					$ " . number_format((float) ($_POST['totalc'] ?? 0), 2, ',', '.') . "
 				</td>
 			</tr>
 			<tr class='titulos2'>

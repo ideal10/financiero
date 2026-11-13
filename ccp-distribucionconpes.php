@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 	$sqlr = "select  MAX(ID_CONPES) from presuconpes  ";
 	//echo $sqlr;
 	$res = mysqli_query($linkbd, $sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$_POST['codigo'] = $row[0] + 1;
 
 	if ($_POST['oculto'] == "") {
@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select  MAX(ID_CONPES) from presuconpes  ";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$_POST['codigo'] = $row[0] + 1;
 	}
 	?>
@@ -260,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from tesoingresos  where estado='S' and tipoIngreso='sgp' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['ingreso']) {
@@ -279,7 +279,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "<tr><td class='saludo1'><input name='dmovs[]' value='" . $_POST['dmovs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='4' readonly><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='" . $_POST['dterceros'][$x] . "' type='text' size='10' readonly><input name='dnterceros[]' value='" . $_POST['dnterceros'][$x] . "' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 				$resultado = convertir($_POST['totalc']);
 				$_POST['letras'] = $resultado . " Pesos";
@@ -416,17 +416,17 @@ date_default_timezone_set("America/Bogota");
 					$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "')";
 					$resi = mysqli_query($linkbd, $sqlri);
 					//	echo "$sqlri <br>";	    
-					while ($rowi = mysqli_fetch_row($resi)) {
+					while ($rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null) {
 						//**** busqueda concepto contable*****
 						$sq = "select fechainicial from conceptoscontables_det where codigo=" . $rowi[2] . " and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 						$re = mysqli_query($linkbd, $sq);
-						while ($ro = mysqli_fetch_assoc($re)) {
+						while ($ro = $re instanceof \mysqli_result ? mysqli_fetch_assoc($re) : null) {
 							$_POST['fechacausa'] = $ro["fechainicial"];
 						}
 						$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 						$resc = mysqli_query($linkbd, $sqlrc);
 						//	echo "con: $sqlrc <br>";	      
-						while ($rowc = mysqli_fetch_row($resc)) {
+						while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 							if ($_POST['dmovs'][$x] == 'A') {
 								$porce = $rowi[5];
 								if ($rowc[6] == 'S') {

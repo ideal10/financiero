@@ -529,11 +529,11 @@ date_default_timezone_set("America/Bogota");
 					$valorp = pptovalor($_POST['mdctasp'][$x], $_POST['mes'], $_SESSION['vigencia']);
 					// echo "<br>".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);		 
 					echo "<tr class='saludo2'><td><input name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST['mtdescuentos'][$x] . "' type='hidden'></td><td><input name='mnbancos[]' value='" . $_POST['mnbancos'][$x] . "' type='text' size='50' readonly></td><td><input name='mctanbancos[]' value='" . $_POST['mctanbancos'][$x] . "' type='text' size='15' readonly></td><td><input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='text' size='15' readonly></td><td><input name='mdctasp[]' value='" . $_POST['mdctasp'][$x] . "' type='text' size='15' readonly>$valorp</td>";
-					echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "' type='text' size='15' readonly></td></tr>";
+					echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "' type='text' size='15' readonly></td></tr>";
 				}
 				$resultado = convertir($totalpagar);
 				$_POST['letras'] = $resultado . " PESOS M/CTE";
-				echo "<tr><td></td><td></td><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
+				echo "<tr><td></td><td></td><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 0) . "' size='15' readonly></td></tr>";
 				echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 				?>
 				<script>

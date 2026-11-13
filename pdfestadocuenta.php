@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -22,7 +22,7 @@
 			$sqlr="select *from interfaz01 ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  			{
 				$lemas=$row[0];
 				$escentidad=$row[12];
@@ -310,28 +310,28 @@ if($_POST['tipop']=='rural')
 					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 					$pdf->Cell(15,4,''.$_POST['dvigencias'][$cont],'BR',0,'C');
 				    $pdf->Cell(12,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');
-				    $pdf->Cell(22,4,''.number_format($_POST['dpredial'][$cont],2),'LBR',0,'C');
-				    $pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-				    $pdf->Cell(22,4,''.number_format($_POST['dimpuesto2'][$cont],2),'LBR',0,'R');
-				    $pdf->Cell(22,4,''.number_format($_POST['dinteres2'][$cont],2),'LBR',0,'R');
-				    $pdf->Cell(20,4,''.number_format($_POST['dimpuesto1'][$cont],2),'LBR',0,'R');
-				    $pdf->Cell(22,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2),'LBR',0,'R');
-				    $pdf->Cell(20,4,''.number_format($_POST['ddescuentos'][$cont],2),'LBR',0,'R');
-				    $pdf->Cell(22,4,''.number_format($_POST['dhavaluos'][$x],2),'LB',1,'R');
+				    $pdf->Cell(22,4,''.number_format((float) ($_POST['dpredial'][$cont] ?? 0),2),'LBR',0,'C');
+				    $pdf->Cell(22,4,''.number_format((float) ($interes ?? 0),2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format((float) ($_POST['dimpuesto2'][$cont] ?? 0),2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format((float) ($_POST['dinteres2'][$cont] ?? 0),2),'LBR',0,'R');
+				    $pdf->Cell(20,4,''.number_format((float) ($_POST['dimpuesto1'][$cont] ?? 0),2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format((float) ($_POST['dvalorAlumbrado'][$cont] ?? 0),2),'LBR',0,'R');
+				    $pdf->Cell(20,4,''.number_format((float) ($_POST['ddescuentos'][$cont] ?? 0),2),'LBR',0,'R');
+				    $pdf->Cell(22,4,''.number_format((float) ($_POST['dhavaluos'][$x] ?? 0),2),'LB',1,'R');
 				}
 				else
 				{
 					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
-				    $pdf->Cell(25,4,''.number_format($_POST['dvaloravaluo'][$cont],2),'BR',0,'C');
+				    $pdf->Cell(25,4,''.number_format((float) ($_POST['dvaloravaluo'][$cont] ?? 0),2),'BR',0,'C');
 					$pdf->Cell(10,4,''.$_POST['dvigencias'][$cont],'LBR',0,'C');
 					$pdf->Cell(10,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');
-					$pdf->Cell(22,4,''.number_format($_POST['dpredial'][$cont],2),'LBR',0,'R');
-					$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-					$pdf->Cell(22,4,''.number_format($_POST['dimpuesto2'][$cont],2),'LBR',0,'R');
-					$pdf->Cell(20,4,''.number_format($_POST['dinteres2'][$cont],2),'LBR',0,'R');
-					$pdf->Cell(22,4,''.number_format($_POST['dimpuesto1'][$cont],2),'LBR',0,'R');
-					$pdf->Cell(20,4,''.number_format($_POST['ddescuentos'][$cont],2),'LBR',0,'R');
-					$pdf->Cell(26,4,''.number_format($_POST['dhavaluos'][$x],2),'LB',1,'R');
+					$pdf->Cell(22,4,''.number_format((float) ($_POST['dpredial'][$cont] ?? 0),2),'LBR',0,'R');
+					$pdf->Cell(22,4,''.number_format((float) ($interes ?? 0),2),'LBR',0,'R');
+					$pdf->Cell(22,4,''.number_format((float) ($_POST['dimpuesto2'][$cont] ?? 0),2),'LBR',0,'R');
+					$pdf->Cell(20,4,''.number_format((float) ($_POST['dinteres2'][$cont] ?? 0),2),'LBR',0,'R');
+					$pdf->Cell(22,4,''.number_format((float) ($_POST['dimpuesto1'][$cont] ?? 0),2),'LBR',0,'R');
+					$pdf->Cell(20,4,''.number_format((float) ($_POST['ddescuentos'][$cont] ?? 0),2),'LBR',0,'R');
+					$pdf->Cell(26,4,''.number_format((float) ($_POST['dhavaluos'][$x] ?? 0),2),'LB',1,'R');
 				}
 	 		}
 	   		$cont=$cont +1;
@@ -375,14 +375,14 @@ while($cont<(6-count((array) $_POST['dselvigencias'])))
 	$pdf->Cell(20,4,'TOTAL A PAGAR',0,0,'L');
 	$pdf->SetFont('times','B',14);
 		$pdf->cell(12);
-	$pdf->Cell(55,4,'$'.number_format($_POST['totliquida'],2),0,1,'L'); 
+	$pdf->Cell(55,4,'$'.number_format((float) ($_POST['totliquida'] ?? 0),2),0,1,'L'); 
 			
 	$y=$pdf->GetY();		
 	
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 		$nit=$row[0];
 		$rs=$row[1];

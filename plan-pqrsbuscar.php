@@ -112,7 +112,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planacareas WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ("$row[0]" == $_POST['dependencias']) {
 								echo "<option value='$row[0]' SELECTED>- $row[1]</option>";
 								$_POST['nomdep'] = "Dependencia: $row[1]";
@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT T1.fechar, T2.clasificacion, T1.mrecepcion, T1.numeror, T1.idtercero, T1.descripcionr, T1.fechalimite FROM planacradicacion AS T1 INNER JOIN plantiporadicacion AS T2 ON T2.codigo = T1.tipor AND T2.clasificacion <> 'N' $crit1 $crit2 $crit3 ORDER BY T1.numeror";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$conta = 0;
 				echo "
 							<table class='inicio'>
@@ -250,14 +250,14 @@ date_default_timezone_set("America/Bogota");
 				$c = 0;
 				$iter = 'saludo1b';
 				$iter2 = 'saludo2b';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					if ($_POST['dependencias'] != '') {
 						$sqlt1 = "SELECT MAX(codigo) FROM planacresponsables WHERE codradicacion = '$row[3]'";
 						$rest1 = mysqli_query($linkbd, $sqlt1);
-						$rowt1 = mysqli_fetch_row($rest1);
+						$rowt1 = $rest1 instanceof \mysqli_result ? mysqli_fetch_row($rest1) : null;
 						$sqlt2 = "SELECT TB1.estado FROM planacresponsables TB1, planaccargos TB2 WHERE TB1.codigo = '$rowt1[0]' AND TB2.codcargo = TB1.codcargo AND TB2.dependencia = '" . $_POST['dependencias'] . "'";
 						$rest2 = mysqli_query($linkbd, $sqlt2);
-						$rowt2 = mysqli_fetch_row($rest2);
+						$rowt2 = $rest2 instanceof \mysqli_result ? mysqli_fetch_row($rest2) : null;
 						if ($rowt2[0] != '') {
 							$bandera1 = 1;
 						} else {
@@ -373,21 +373,21 @@ date_default_timezone_set("America/Bogota");
 						$numradi = substr($row[3], 4);
 						if ($row[4] != '') {
 							$nomsoli = buscatercero($row[4]);
-							$nundocu = number_format($row[4], 0, '', '.');
+							$nundocu = number_format((float) ($row[4] ?? 0), 0, '', '.');
 						} else {
 							$sqlter = "SELECT nombre FROM planradicacionsindoc WHERE numeror = '$row[3]'";
 							$rester = mysqli_query($linkbd, $sqlter);
-							$rowter = mysqli_fetch_row($rester);
+							$rowter = $rester instanceof \mysqli_result ? mysqli_fetch_row($rester) : null;
 							$nomsoli = $rowter[0];
 							$nundocu = "Sin Documento";
 						}
 						$descrip = $row[5];
 						$sql = "SELECT estado,fechares,usuariocon,respuesta,proceso FROM planacresponsables WHERE codradicacion = '$row[3]' AND fechares <> '' ORDER BY fechares DESC";
 						$res = mysqli_query($linkbd, $sql);
-						$numres = mysqli_num_rows($res);
+						$numres = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 						$connumres = 1;
 						if ($numres == 1) {
-							$rows = mysqli_fetch_row($res);
+							$rows = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 							$docres = $rows[2];
 							$respuesta = $rows[3];
 							$nproceso = $rows[4];
@@ -397,9 +397,9 @@ date_default_timezone_set("America/Bogota");
 								$fechares = "00-00-0000";
 							}
 						} else {
-							while ($rows = mysqli_fetch_row($res)) {
+							while ($rows = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								if (($rows[0] == 'AN') || ($rows[0] == 'AC') || ($rows[0] == 'AR') || ($rows[0] == 'CS') || ($rows[0] == 'CN')) {
-									$rows = mysqli_fetch_row($res);
+									$rows = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 									$docres = $rows[2];
 									$respuesta = $rows[3];
 									if ($respuesta != '') {
@@ -427,7 +427,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sqlr1 = "SELECT T1.nombrecargo FROM planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T2.codcargo=T1.codcargo AND T2.cedulanit = '$docres'";
 						$resp1 = mysqli_query($linkbd, $sqlr1);
-						$row1 = mysqli_fetch_row($resp1);
+						$row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
 						echo "
 								<input type='hidden' name='tpclasifica[]' value='$tipoclasificacion'/>
 								<input type='hidden' name='tprecep[]' value='$tiporecepcion'/>

@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado = 'S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -61,7 +61,7 @@
 			$user = $_SESSION['nickusu'];	
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp)) {
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
 				$dirweb=strtoupper($row[3]);
@@ -124,9 +124,9 @@
 			foreach ($data as $d) {
 				$this->Cell($w[0], 6, $d["codFuente"], '', 0, 'C', $fill);
 				$this->Cell($w[1], 6, $d["nombreFuente"], '', 0, 'L', $fill);
-				$this->Cell($w[2], 6, '$'.number_format($d["ingresos"]), '', 0, 'C', $fill);
-				$this->Cell($w[3], 6, '$'.number_format($d["gastos"]), '', 0, 'C', $fill);
-				$this->Cell($w[4], 6, '$'.number_format($d["diferencia"]), '', 0, 'C', $fill);
+				$this->Cell($w[2], 6, '$'.number_format((float) ($d["ingresos"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[3], 6, '$'.number_format((float) ($d["gastos"] ?? 0)), '', 0, 'C', $fill);
+				$this->Cell($w[4], 6, '$'.number_format((float) ($d["diferencia"] ?? 0)), '', 0, 'C', $fill);
 				$this->Ln();
 			}
         }

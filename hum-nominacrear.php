@@ -90,7 +90,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT valpago FROM hum_otrospagos WHERE codpre = '$prenom' AND codpag = '$tipo' AND codigofun = '$codfunc'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	function totalvalorotrospagossinaux($prenom, $codfunc)
@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT SUM(valpago) FROM hum_otrospagos WHERE codpre = '$prenom' AND (codpag<>'01' AND codpag<>'04' AND codpag<>'05') AND codigofun = '$codfunc'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	function calcularibc($prenom, $codfunc, $tipo)
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT SUM(valpago) FROM hum_otrospagos WHERE codpre='$prenom' AND codigofun='$codfunc' AND $condi";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return 0;
 	}
 	function calcularibcfs($prenom, $codfunc)
@@ -131,7 +131,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT salarifun, diast, diasi, diasv, ppen FROM hum_prenomina_det WHERE codigo = '$prenom' AND codigofun = '$codfunc'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if ($r[4] == 'S') {
 			$sumdias = $r[1] + $r[2] + $r[3];
 			$totaldias = ($r[0] / 30) * $sumdias;
@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT SUM(valpago) FROM hum_otrospagos WHERE codpre = '$prenom' AND codigofun = '$codfunc' AND ppen = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		$totalotros = $r[0];
 		$totalpago = $totaldias + $totalotros;
 		return $totalpago;
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 				GROUP BY codfun
 				ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return $r[0];
 	}
 	function para_admfiscales2($vigencia)
@@ -197,7 +197,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM admfiscales WHERE vigencia = (SELECT MAX(vigencia) FROM admfiscales)";
 		}
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 		$_POST['salmin'] = $row[3];
 		$_POST['bfsol'] = $row[6];
 		$_POST['icbf'] = $row[10];
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 			//**** carga parametros de nomina
 			$sqlr = "SELECT * FROM humparametrosliquida";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['aprueba'] = $row[1];
 			$_POST['naprueba'] = buscatercero($row[1]);
 			$_POST['tsueldo'] = $row[2];
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 			//carga parametros nomina redondeos
 			$sqlr = "SELECT * FROM hum_parametros_nom ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$_POST['salrioaux'] = $row[0];
 			$_POST['redondeoibc'] = $row[1];
 			$_POST['redonpension'] = $row[2];
@@ -485,7 +485,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo,mes,vigencia FROM hum_prenomina T1 WHERE estado='S' AND num_liq='0' ORDER BY codigo DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($row[0] == $_POST['idpreli']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - " . mesletras($row[1]) . " $row[2]</option>";
 							} else {
@@ -558,7 +558,7 @@ date_default_timezone_set("America/Bogota");
 			$numnovedad = numero_novedad($_POST['idpreli']);
 			$sqlr = "SELECT * FROM hum_prenomina_det WHERE codigo='" . $_POST['idpreli'] . "' ORDER BY id_det";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($_POST['mesnomina'] == '') {
 					$_POST['mesnomina'] = $row[2];
 				}
@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 				if ($otrospag > 0) { //verificar que hace luego
 					$sqlrotos = "SELECT valpago, codpag FROM hum_otrospagos WHERE codpre='" . $_POST['idpreli'] . "' AND (codpag <> '01' AND codpag <> '04' AND codpag <> '05') AND codigofun = '$row[4]'";
 					$resotos = mysqli_query($linkbd, $sqlrotos);
-					while ($rotos = mysqli_fetch_row($resotos)) {
+					while ($rotos = $resotos instanceof \mysqli_result ? mysqli_fetch_row($resotos) : null) {
 						if ($rotos[0] > 0) {
 							$cuantapresu = buscacuentapresupuestalccp($rotos[1], $row[4], '1', '');
 							$pfcp[$cuantapresu] += $rotos[0];
@@ -737,7 +737,7 @@ date_default_timezone_set("America/Bogota");
 						$devendadofondo = calcularibcfs($_POST['idpreli'], $row[4]);
 						$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo BETWEEN (rangoinicial * " . $_POST['salmin'] . ") AND (rangofinal * " . $_POST['salmin'] . ")";
 						$respfs = mysqli_query($linkbd, $sqlrfs);
-						$rowfs = mysqli_fetch_row($respfs);
+						$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 						$fondosol = 0;
 						if ($_POST['tipofondosol'] == 0) {
 							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
@@ -785,14 +785,14 @@ date_default_timezone_set("America/Bogota");
 				{
 					$sqlrete = "SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE estado = 'S' AND estadopago = 'N' AND mes = '$row[2]' AND docfuncionario = '$row[7]' AND vigencia = '$row[3]' AND tipopago = '01'";
 					$resrete = mysqli_query($linkbd, $sqlrete);
-					$rowrete = mysqli_fetch_row($resrete);
+					$rowrete = $resrete instanceof \mysqli_result ? mysqli_fetch_row($resrete) : null;
 					$listaretenciones[] = $valorretencion = $rowrete[0];
 				}
 				// calcular Descuentos
 				{
 					$sqlrds = "SELECT SUM(T1.valorcuota) FROM humretenempleados T1 WHERE T1.empleado = '$row[7]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND T1.tipopago = '01' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$row[7]' AND T2.id = T1.id AND estado = 'P')";
 					$respds = mysqli_query($linkbd, $sqlrds);
-					$rowds = mysqli_fetch_row($respds);
+					$rowds = $respds instanceof \mysqli_result ? mysqli_fetch_row($respds) : null;
 					$listaotrasdeducciones[] = $otrasrete = round($rowds[0]);
 				}
 				//calcular total descuentos
@@ -942,7 +942,7 @@ date_default_timezone_set("America/Bogota");
 							ON T1.num_inca = T2.num_inca
 							WHERE T2.estado <> 'N' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' AND T1.tipo_inca <> 'LNR' AND T2.cod_fun = '$row[4]'";
 					$respic = mysqli_query($linkbd, $sqlric);
-					while ($rowic = mysqli_fetch_row($respic)) {
+					while ($rowic = $respic instanceof \mysqli_result ? mysqli_fetch_row($respic) : null) {
 						if ($rowic[4] != NULL) {
 							$veribc01 = 0;
 							$veribc02 = 0;
@@ -1098,7 +1098,7 @@ date_default_timezone_set("America/Bogota");
 							$devendadofondo = calcularibcfs($_POST['idpreli'], $row[4]);
 							$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo BETWEEN (rangoinicial * " . $_POST['salmin'] . ") AND (rangofinal * " . $_POST['salmin'] . ")";
 							$respfs = mysqli_query($linkbd, $sqlrfs);
-							$rowfs = mysqli_fetch_row($respfs);
+							$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 							$fondosol = 0;
 							if ($rowic[5] != '180') {
 								if ($_POST['tipofondosol'] == 0) {
@@ -1242,7 +1242,7 @@ date_default_timezone_set("America/Bogota");
 							ON T1.num_inca = T2.num_inca
 							WHERE T2.estado <> 'N' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' AND T1.tipo_inca = 'LNR' AND T2.cod_fun = '$row[4]'";
 					$respic = mysqli_query($linkbd, $sqlric);
-					while ($rowic = mysqli_fetch_row($respic)) {
+					while ($rowic = $respic instanceof \mysqli_result ? mysqli_fetch_row($respic) : null) {
 						if ($rowic[4] != NULL) {
 							$veribc01 = 0;
 							$veribc02 = 0;
@@ -1389,7 +1389,7 @@ date_default_timezone_set("America/Bogota");
 							$devendadofondo = calcularibcfs($_POST['idpreli'], $row[4]);
 							$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * " . $_POST['salmin'] . ") AND (rangofinal * " . $_POST['salmin'] . ")";
 							$respfs = mysqli_query($linkbd, $sqlrfs);
-							$rowfs = mysqli_fetch_row($respfs);
+							$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 							$fondosol = 0;
 							if ($_POST['tipofondosol'] == 0) {
 								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
@@ -1537,7 +1537,7 @@ date_default_timezone_set("America/Bogota");
 				if ($row[17] > 0) { //calcular Vacaciones
 					$sqlrva = "SELECT T1.valor_total, T1.dias_vaca, T2.valor_total, T2.estado, T1.pagar_ibc, T1.pagar_arl, T1.pagar_para FROM hum_vacaciones_det T1, hum_vacaciones T2 WHERE T1.num_vaca = T2.num_vaca AND T2.estado <> 'N' AND T1.doc_funcionario = '$row[7]' AND T1.mes = '$row[2]' AND T1.vigencia = '$row[3]' AND T1.estado = 'S' ";
 					$respva = mysqli_query($linkbd, $sqlrva);
-					while ($rowva = mysqli_fetch_row($respva)) {
+					while ($rowva = $respva instanceof \mysqli_result ? mysqli_fetch_row($respva) : null) {
 						$veribc01 = 0;
 						$veribc02 = 0;
 						$listatipomov[] = "Vacaciones";
@@ -1672,7 +1672,7 @@ date_default_timezone_set("America/Bogota");
 							$devendadofondo = calcularibcfs($_POST['idpreli'], $row[4]);
 							$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * " . $_POST['salmin'] . ") AND (rangofinal * " . $_POST['salmin'] . ")";
 							$respfs = mysqli_query($linkbd, $sqlrfs);
-							$rowfs = mysqli_fetch_row($respfs);
+							$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 							$fondosol = 0;
 							if ($_POST['tipofondosol'] == 0) {
 								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
@@ -1862,7 +1862,7 @@ date_default_timezone_set("America/Bogota");
 			//calcula el listado de otros pagos
 			$sqlr = "SELECT T1.* FROM hum_otrospagos T1 WHERE T1.codpre = '" . $_POST['idpreli'] . "' ORDER BY T1.id_det";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				if ($row[10] > 0) {
 					$veribc01 = 0;
 					$veribc02 = 0;
@@ -1876,7 +1876,7 @@ date_default_timezone_set("America/Bogota");
 					$listadocfdc[] = presservsocial($row[5], '4');
 					$sqlrtp = "SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento = '$numafp' AND estado = 'S'";
 					$resptp = mysqli_query($linkbd, $sqlrtp);
-					$rowtp = mysqli_fetch_row($resptp);
+					$rowtp = $resptp instanceof \mysqli_result ? mysqli_fetch_row($resptp) : null;
 					$listatipopension[] = $rowtp[0];
 					$listaempleados[] = $row[8];
 					$listadocumentos[] = $row[7];
@@ -2025,7 +2025,7 @@ date_default_timezone_set("America/Bogota");
 						$devendadofondo = calcularibcfs($_POST['idpreli'], $row[5]);
 						$sqlrfs = "SELECT * FROM humfondosoli WHERE estado='S' AND $devendadofondo between (rangoinicial * " . $_POST['salmin'] . ") AND (rangofinal * " . $_POST['salmin'] . ")";
 						$respfs = mysqli_query($linkbd, $sqlrfs);
-						$rowfs = mysqli_fetch_row($respfs);
+						$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 						$fondosol = 0;
 						if ($_POST['tipofondosol'] == 0) {
 							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
@@ -2071,14 +2071,14 @@ date_default_timezone_set("America/Bogota");
 					{
 						$sqlrete = "SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE estado = 'S' AND estadopago = 'N' AND mes = '$row[3]' AND docfuncionario = '$row[7]' AND vigencia = '$row[4]' AND tipopago = '$row[2]'";
 						$resrete = mysqli_query($linkbd, $sqlrete);
-						$rowrete = mysqli_fetch_row($resrete);
+						$rowrete = $resrete instanceof \mysqli_result ? mysqli_fetch_row($resrete) : null;
 						$listaretenciones[] = $valorretencion = $rowrete[0];
 					}
 					// calcular Descuentos
 					{
 						$sqlrds = "SELECT SUM(T1.valorcuota) FROM humretenempleados T1 WHERE T1.empleado = '$row[7]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND T1.tipopago = '$row[2]' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$row[7]' AND T2.id = T1.id AND estado = 'P')";
 						$respds = mysqli_query($linkbd, $sqlrds);
-						$rowds = mysqli_fetch_row($respds);
+						$rowds = $respds instanceof \mysqli_result ? mysqli_fetch_row($respds) : null;
 						$listaotrasdeducciones[] = $otrasrete = round($rowds[0]);
 					}
 					//calcular total descuentos
@@ -2303,33 +2303,33 @@ date_default_timezone_set("America/Bogota");
 										<td>$listatipopension[$x]</td>
 										<td>$listaempleados[$x]</td>
 										<td style='text-align:right;'>$listadocumentos[$x]&nbsp;</td>
-										<td style='text-align:right;' title='Salario Basico'>$" . number_format($listasalariobasico[$x], 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salario Basico'>$" . number_format((float) ($listasalariobasico[$x] ?? 0), 0, ',', '.') . "</td>
 										<td style='text-align:right;'>$listadiasliquidados[$x]&nbsp;</td>
-										<td style='text-align:right;' title='Salario Devengado'>$" . number_format($listadevengados[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format($listaauxalimentacion[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format($listaauxtrasporte[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Otros Pagos'>$" . number_format($listaotrospagos[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Total Devengado'>$" . number_format($listatotaldevengados[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='IBC'>$" . number_format($listaibc[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Base Parafiscales'>$" . number_format($listabaseparafiscales[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Base ARP'>$" . number_format($listabasearp[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Valor ARP'>$" . number_format($listaarp[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Salud Empleado'>$" . number_format($listasaludempleado[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Salud Empresa'>$" . number_format($listasaludempresa[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Salud Total'>$" . number_format($listasaludtotal[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Pension Empleado'>$" . number_format($listapensionempleado[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Pension Empresa'>$" . number_format($listapensionempresa[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Pension Total'>$" . number_format($listapensiontotal[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($listafondosolidaridad[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Retefunte'>$" . number_format($listaretenciones[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Otras Deducciones'>$" . number_format($listaotrasdeducciones[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Total Deducciones'>$" . number_format($listatotaldeducciones[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Neto a Pagar'>$" . number_format($valornetor, 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='CCF'>$" . number_format($listaccf[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='SENA'>$" . number_format($listasena[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='ICBF'>$" . number_format($listaicbf[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format($listainstecnicos[$x], 0, ',', '.') . "</td>
-										<td style='text-align:right;' title='ESAP'>$" . number_format($listaesap[$x], 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salario Devengado'>$" . number_format((float) ($listadevengados[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format((float) ($listaauxalimentacion[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format((float) ($listaauxtrasporte[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Otros Pagos'>$" . number_format((float) ($listaotrospagos[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Total Devengado'>$" . number_format((float) ($listatotaldevengados[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='IBC'>$" . number_format((float) ($listaibc[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Base Parafiscales'>$" . number_format((float) ($listabaseparafiscales[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Base ARP'>$" . number_format((float) ($listabasearp[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Valor ARP'>$" . number_format((float) ($listaarp[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salud Empleado'>$" . number_format((float) ($listasaludempleado[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salud Empresa'>$" . number_format((float) ($listasaludempresa[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Salud Total'>$" . number_format((float) ($listasaludtotal[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Pension Empleado'>$" . number_format((float) ($listapensionempleado[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Pension Empresa'>$" . number_format((float) ($listapensionempresa[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Pension Total'>$" . number_format((float) ($listapensiontotal[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;'>$" . number_format((float) ($listafondosolidaridad[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Retefunte'>$" . number_format((float) ($listaretenciones[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Otras Deducciones'>$" . number_format((float) ($listaotrasdeducciones[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Total Deducciones'>$" . number_format((float) ($listatotaldeducciones[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Neto a Pagar'>$" . number_format((float) ($valornetor ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='CCF'>$" . number_format((float) ($listaccf[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='SENA'>$" . number_format((float) ($listasena[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='ICBF'>$" . number_format((float) ($listaicbf[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format((float) ($listainstecnicos[$x] ?? 0), 0, ',', '.') . "</td>
+										<td style='text-align:right;' title='ESAP'>$" . number_format((float) ($listaesap[$x] ?? 0), 0, ',', '.') . "</td>
 										</tr>";
 								$aux = $iter;
 								$iter = $iter2;
@@ -2471,33 +2471,33 @@ date_default_timezone_set("America/Bogota");
 											<td>$listatipopension[$x]</td>
 											<td>$listaempleados[$x]</td>
 											<td style='text-align:right;'>$listadocumentos[$x]&nbsp;</td>
-											<td style='text-align:right;' title='Salario Basico'>$" . number_format($listasalariobasico[$x], 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salario Basico'>$" . number_format((float) ($listasalariobasico[$x] ?? 0), 0, ',', '.') . "</td>
 											<td style='text-align:right;'>$totaldias&nbsp;</td>
-											<td style='text-align:right;' title='Salario Devengado'>$" . number_format($totaldeven, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format($totalauxalim, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format($totalauxtrans, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Otros Pagos'>$" . number_format($totalotrospag, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Total Devengado'>$" . number_format($totalrdevenga, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='IBC'>$" . number_format($totalsumibc, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Base Parafiscales'>$" . number_format($totalibcpara, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Base ARP'>$" . number_format($totalibcarl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Valor ARP'>$" . number_format($totalsumarl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Salud Empleado'>$" . number_format($totalsaludempl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Salud Empresa'>$" . number_format($totalsaludempr, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Salud Total'>$" . number_format($totalsalud, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Pension Empleado'>$" . number_format($totalpensionempl, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Pension Empresa'>$" . number_format($totalpensionempr, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Pension Total'>$" . number_format($totalpension, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Fondo Solidaridad'>$" . number_format($totalfondosol, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Retefunte'>$" . number_format($totalretefuente, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Otras Deducciones'>$" . number_format($totalotrasdedu, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Total Deducciones'>$" . number_format($totaldeducciones, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Neto a Pagar'>$" . number_format($totalnetoapagar, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='CCF'>$" . number_format($totalccf, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='SENA'>$" . number_format($totalsena, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='ICBF'>$" . number_format($totalicbf, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format($totalinstecnicos, 0, ',', '.') . "</td>
-											<td style='text-align:right;' title='ESAP'>$" . number_format($totalesap, 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salario Devengado'>$" . number_format((float) ($totaldeven ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Auxilio Alimentacion'>$" . number_format((float) ($totalauxalim ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Auxilio Transporte'>$" . number_format((float) ($totalauxtrans ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Otros Pagos'>$" . number_format((float) ($totalotrospag ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Total Devengado'>$" . number_format((float) ($totalrdevenga ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='IBC'>$" . number_format((float) ($totalsumibc ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Base Parafiscales'>$" . number_format((float) ($totalibcpara ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Base ARP'>$" . number_format((float) ($totalibcarl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Valor ARP'>$" . number_format((float) ($totalsumarl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salud Empleado'>$" . number_format((float) ($totalsaludempl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salud Empresa'>$" . number_format((float) ($totalsaludempr ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Salud Total'>$" . number_format((float) ($totalsalud ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Pension Empleado'>$" . number_format((float) ($totalpensionempl ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Pension Empresa'>$" . number_format((float) ($totalpensionempr ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Pension Total'>$" . number_format((float) ($totalpension ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Fondo Solidaridad'>$" . number_format((float) ($totalfondosol ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Retefunte'>$" . number_format((float) ($totalretefuente ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Otras Deducciones'>$" . number_format((float) ($totalotrasdedu ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Total Deducciones'>$" . number_format((float) ($totaldeducciones ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Neto a Pagar'>$" . number_format((float) ($totalnetoapagar ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='CCF'>$" . number_format((float) ($totalccf ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='SENA'>$" . number_format((float) ($totalsena ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='ICBF'>$" . number_format((float) ($totalicbf ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='Institutos Tecnicos'>$" . number_format((float) ($totalinstecnicos ?? 0), 0, ',', '.') . "</td>
+											<td style='text-align:right;' title='ESAP'>$" . number_format((float) ($totalesap ?? 0), 0, ',', '.') . "</td>
 											</tr>";
 									$y++;
 									$aux = $iter;
@@ -2570,7 +2570,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = "zebra2";
 							$sqlr = "SELECT * from humparafiscalesccpet WHERE estado = 'S' ORDER BY codigo";
 							$resp2 = mysqli_query($linkbd, $sqlr);
-							while ($row2 = mysqli_fetch_row($resp2)) {
+							while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 								if ($listatotalparafiscales[$row2[1]] > 0) {
 									echo "
 											<tr class='$iter'>
@@ -2582,7 +2582,7 @@ date_default_timezone_set("America/Bogota");
 												<td>$row2[1]</td>
 												<td>$row2[2]</td>
 												<td style='text-align:right;'>$row2[4] %</td>
-												<td style='text-align:right;'>$ " . number_format($listatotalparafiscales[$row2[1]], 0) . "&nbsp;</td>";
+												<td style='text-align:right;'>$ " . number_format((float) ($listatotalparafiscales[$row2[1]] ?? 0), 0) . "&nbsp;</td>";
 									if ($row2[3] == "A") {
 										echo "<td>&nbsp;APORTES EMPRESA</td>";
 									} else {
@@ -2702,7 +2702,7 @@ date_default_timezone_set("America/Bogota");
 											<td>" . strtoupper($ncta) . "</td>
 											<td>$datoscuenta[2]</td>
 											<td>$numbpim</td>
-											<td style='text-align:right;'>" . number_format($valfuente, 0) . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($valfuente ?? 0), 0) . "</td>
 											<td $color>" . $saldo . "</td>
 										</tr>";
 								$totalrubro += $valfuente;
@@ -2715,7 +2715,7 @@ date_default_timezone_set("America/Bogota");
 								<tr class='$iter'>
 									<td></td>
 									<td style='text-align:right;'>Total:</td>
-									<td style='text-align:right;'>" . number_format($totalrubro, 2) . "</td>
+									<td style='text-align:right;'>" . number_format((float) ($totalrubro ?? 0), 2) . "</td>
 								</tr>";
 						?>
 					</table>
@@ -2747,13 +2747,13 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = "zebra2";
 							$sqlr = "SELECT mes,vigencia,salarifun,documefun,nombrefun FROM hum_prenomina_det WHERE codigo = '" . $_POST['idpreli'] . "' AND diasv > 0 ORDER BY id_det";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								$sqlr2 = "SELECT * FROM hum_vacaciones_det WHERE mes = '$row[0]' AND vigencia = '$row[1]' AND doc_funcionario = '$row[3]' AND estado = 'S'";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($resp2)) {
+								while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 									$sqlr3 = "SELECT fecha_ini,fecha_fin FROM hum_vacaciones WHERE num_vaca = '$row2[0]'";
 									$resp3 = mysqli_query($linkbd, $sqlr3);
-									$row3 = mysqli_fetch_row($resp3);
+									$row3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
 									if ($row2[8] == "S") {
 										$imasem1 = "<img src='imagenes/sema_verdeON.jpg' title='Si Paga' style='width:20px'/>";
 									} else {
@@ -2774,9 +2774,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$row2[0]</td>
 												<td>$row[3]</td>
 												<td>$row[4]</td>
-												<td style='text-align:right;'>$" . number_format($row[2], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[6], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[7], 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[6] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[7] ?? 0), 0, ',', '.') . "</td>
 												<td style='text-align:center;'>" . date('d-m-Y', strtotime($row3[0])) . "</td>
 												<td style='text-align:center;'>" . date('d-m-Y', strtotime($row3[1])) . "</td>
 												<td style='text-align:right;'>$row2[5]</td>
@@ -2820,10 +2820,10 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = "zebra2";
 							$sqlr = "SELECT mes, vigencia, salarifun, documefun, nombrefun FROM hum_prenomina_det WHERE codigo = '" . $_POST['idpreli'] . "' AND diasi > 0 ORDER BY id_det";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								$sqlr2 = "SELECT * FROM hum_incapacidades_det WHERE mes = '$row[0]' AND vigencia = '$row[1]' AND doc_funcionario = '$row[3]' AND estado = 'S'";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($resp2)) {
+								while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 									if ($row2[10] == "S") {
 										$imasem4 = "<img src='imagenes/sema_verdeON.jpg' title='Si Paga' style='width:20px'>";
 									} else {
@@ -2847,9 +2847,9 @@ date_default_timezone_set("America/Bogota");
 												<td>$row[4]</td>
 												<td style='text-align:right;'>$row2[6]</td>
 												<td style='text-align:right;'>$row2[7]%</td>
-												<td style='text-align:right;'>$" . number_format($row[2], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[8], 0, ',', '.') . "</td>
-												<td style='text-align:right;'>$" . number_format($row2[9], 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row[2] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[8] ?? 0), 0, ',', '.') . "</td>
+												<td style='text-align:right;'>$" . number_format((float) ($row2[9] ?? 0), 0, ',', '.') . "</td>
 												<td style='text-align:center;'>$imasem4</td>
 												<td style='text-align:center;'>$imasem5</td>
 												<td style='text-align:center;'>$imasem6</td>
@@ -2886,13 +2886,13 @@ date_default_timezone_set("America/Bogota");
 							$con = 1;
 							$sqlr = "SELECT mes, vigencia, salarifun, documefun, nombrefun FROM hum_prenomina_det WHERE codigo = '" . $_POST['idpreli'] . "' ORDER BY id_det";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 								$sqlr2 = "SELECT T1.* FROM humretenempleados T1 WHERE T1.empleado = '$row[3]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND tipopago = '01' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$row[3]' AND T2.id = T1.id AND estado = 'P') ORDER BY T1.fecha, T1.descripcion";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($resp2)) {
+								while ($row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null) {
 									$sqlrdes = "SELECT COUNT(*) FROM humnominaretenemp WHERE cedulanit = '$row[3]' AND id = '$row2[0]' AND estado = 'P'";
 									$respdes = mysqli_query($linkbd, $sqlrdes);
-									$rowdes = mysqli_fetch_row($respdes);
+									$rowdes = $respdes instanceof \mysqli_result ? mysqli_fetch_row($respdes) : null;
 									$numcot = $rowdes[0] + 1;
 									echo "
 											<tr class='$iter'>
@@ -2935,7 +2935,7 @@ date_default_timezone_set("America/Bogota");
 							$con = 1;
 							$sqlrxre = "SELECT * FROM hum_retencionesfun WHERE estadopago = 'N' AND estado = 'S' AND mes = '" . $_POST['mesnomina'] . "'";
 							$respli = mysqli_query($linkbd, $sqlrxre);
-							while ($rowr = mysqli_fetch_row($respli)) {
+							while ($rowr = $respli instanceof \mysqli_result ? mysqli_fetch_row($respli) : null) {
 								echo "<tr class='$iter'>
 											<td>$con</td>
 											<td>$rowr[1]</td>
@@ -2996,7 +2996,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '" . $_POST['idpreli'] . "'";
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		if (($_POST['oculto'] == 2) && ($row[0] == "0")) {
 			if (($_POST['oculto'] == 2)) {
 				$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
@@ -3004,7 +3004,7 @@ date_default_timezone_set("America/Bogota");
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$sqlrcn = "SELECT mes,vigencia FROM hum_prenomina WHERE codigo='" . $_POST['idpreli'] . "' ";
 				$respcn = mysqli_query($linkbd, $sqlrcn);
-				$rowcn = mysqli_fetch_row($respcn);
+				$rowcn = $respcn instanceof \mysqli_result ? mysqli_fetch_row($respcn) : null;
 				$sqlr = "INSERT INTO humnomina (id_nom, fecha, periodo, mes, diasp, mesnum, cc, vigencia, estado) VALUES ('" . $_POST['idcomp'] . "', '$fechaf', '1', '$rowcn[0]', '0', '1', '00', '$rowcn[1]', 'S')";
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "
@@ -3070,7 +3070,7 @@ date_default_timezone_set("America/Bogota");
 						if ($listaretenciones[$x] > 0) { //********RETENCIONES *****
 							$sqlrxre = "SELECT * FROM hum_retencionesfun WHERE docfuncionario = '$listadocumentos[$x]' AND estadopago = 'N' AND estado = 'S' AND mes = '" . $rowcn[0] . "'";
 							$respli = mysqli_query($linkbd, $sqlrxre);
-							while ($rowh = mysqli_fetch_row($respli)) {
+							while ($rowh = $respli instanceof \mysqli_result ? mysqli_fetch_row($respli) : null) {
 								$iddescu = selconsecutivo('humnominaretenemp', 'id_des');
 								$numcot = 1;
 								$sqlret = "INSERT INTO humnominaretenemp (id_nom, id, cedulanit, fecha, descripcion, valor, ncta, estado, id_des, tipo_des) VALUES ('$id', '$rowh[0]', '$rowh[3]', '$fechaf', 'RETENCIÓN $rowh[4]', '$rowh[6]', '$numcot', 'S', '$iddescu', 'RE')";
@@ -3082,11 +3082,11 @@ date_default_timezone_set("America/Bogota");
 						if ($listaotrasdeducciones[$x] > 0) { //********OTROS DESCUENTOS EMPLEADO *****
 							$sqlrxde = "SELECT T1.* FROM humretenempleados T1 WHERE T1.empleado = '$listadocumentos[$x]' AND T1.habilitado = 'H' AND T1.estado = 'S' AND ncuotas > (SELECT COUNT(T2.id) FROM humnominaretenemp T2 WHERE T2.cedulanit = '$listaempleados[$x]' AND T2.id = T1.id )";
 							$respli = mysqli_query($linkbd, $sqlrxde);
-							while ($rowh = mysqli_fetch_row($respli)) {
+							while ($rowh = $respli instanceof \mysqli_result ? mysqli_fetch_row($respli) : null) {
 								$iddescu = selconsecutivo('humnominaretenemp', 'id_des');
 								$sqlrdes = "SELECT COUNT(*) FROM humnominaretenemp WHERE cedulanit = '$listadocumentos[$x]' AND id = '$rowh[0]'";
 								$respdes = mysqli_query($linkbd, $sqlrdes);
-								$rowdes = mysqli_fetch_row($respdes);
+								$rowdes = $respdes instanceof \mysqli_result ? mysqli_fetch_row($respdes) : null;
 								$numcot = $rowdes[0] + 1;
 								$sqlret = "INSERT INTO humnominaretenemp (id_nom, id, cedulanit, fecha, descripcion, valor, ncta, estado, id_des, tipo_des, tipopago, cod_fun, fuente, indicador_producto, bpin, productoservicio, medio_pago, codigo_politicap, tipo_mov, proyecto, seccion_presupuestal, cuenta_presu, idtercero) VALUES ($id, $rowh[0], '$rowh[4]', '$fechaf', '$rowh[1]', '$rowh[8]', '$numcot', 'S', '$iddescu', 'DS', '$rowh[11]', '$rowh[13]', '$listafuentes[$x]', '$listaprogramatico[$x]', '$listabpin[$x]', '', 'CSF', '1', '201', '$listaproyecto[$x]','$listasecpresu[$x]','$listacuentapresu[$x]','$rowh[2]')";
 								mysqli_query($linkbd, $sqlret);

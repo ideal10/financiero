@@ -240,7 +240,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['oculto'] == "") {
 			$sqlr = " SELECT MIN(id), MAX(id) FROM srvrutas";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -248,18 +248,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//Siguiente 	
 			$sqln = "SELECT id FROM srvrutas WHERE id > '$_GET[idban]' ORDER BY id ASC LIMIT 1";
 			$resn = mysqli_query($linkbd, $sqln);
-			$row = mysqli_fetch_row($resn);
+			$row = $resn instanceof \mysqli_result ? mysqli_fetch_row($resn) : null;
 			$next = $row[0];
 
 			//Anterior
 			$sqlp = "SELECT id FROM srvrutas WHERE id < '$_GET[idban]' ORDER BY id DESC LIMIT 1";
 			$resp = mysqli_query($linkbd, $sqlp);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 			$prev = $row[0];
 
 			$sqlr = " SELECT * FROM srvrutas WHERE id='" . $_GET['idban'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
 
 			$_POST['codban'] = $row[0];
 			$_POST['nomban'] = $row[1];
@@ -269,7 +269,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$_POST['idrutbar'][] = $row[0];
 				$_POST['idbar'][] = $row[1];
 
@@ -277,7 +277,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				$resbr = mysqli_query($linkbd, $sqlbr);
 
-				$rowbr = mysqli_fetch_row($resbr);
+				$rowbr = $resbr instanceof \mysqli_result ? mysqli_fetch_row($resbr) : null;
 
 				$_POST['nbarrio'][] = $rowbr[0];
 			}
@@ -346,7 +346,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 						$resp = mysqli_query($linkbd, $sqlr);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							if ($_POST['idbarrio'] == $row[0]) {
 								echo "
 										<option value='$row[0]' SELECTED>$row[1]</option>";

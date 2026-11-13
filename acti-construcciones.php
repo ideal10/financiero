@@ -232,7 +232,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 
 		$sqlCodigo = "SELECT orden FROM acti_construccion ORDER BY orden DESC LIMIT 1";
 		$resCodigo = mysqli_query($linkbd, $sqlCodigo);
-		$rowCodigo = mysqli_fetch_row($resCodigo);
+		$rowCodigo = $resCodigo instanceof \mysqli_result ? mysqli_fetch_row($resCodigo) : null;
 
 		if ($rowCodigo[0] != '') {
 

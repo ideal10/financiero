@@ -622,9 +622,9 @@ date_default_timezone_set("America/Bogota");
 											<td>" . $_POST['dncoding'][$x] . "</td>
 											<td>" . $_POST['dncc'][$x] . "</td>
 											<td>" . $_POST['dfuente'][$x] . "</td>
-											<td style='text-align:right;'>" . number_format($_POST['dvalores'][$x], 2, ".", ",") . "</td>
-											<td style='text-align:right;'>" . number_format($_POST['dvaloriva'][$x], 2, ".", ",") . "</td>
-											<td style='text-align:right;'>" . number_format($_POST['dvalorestotal'][$x], 2, ".", ",") . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ".", ",") . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($_POST['dvaloriva'][$x] ?? 0), 2, ".", ",") . "</td>
+											<td style='text-align:right;'>" . number_format((float) ($_POST['dvalorestotal'][$x] ?? 0), 2, ".", ",") . "</td>
 											
 										
 											<td>
@@ -639,9 +639,9 @@ date_default_timezone_set("America/Bogota");
 							$total2 = is_array($_POST['dvaloriva']) ? array_sum($_POST['dvaloriva']) : null;
 							$total3 = is_array($_POST['dvalorestotal']) ? array_sum($_POST['dvalorestotal']) : null;
 							$resultado = convertir($total3);
-							$_POST['totalcf'] = number_format($total1, 2, ".", ",");
-							$ftotaliva = number_format($total2, 2, ".", ",");
-							$ftotalgl = number_format($total3, 2, ".", ",");
+							$_POST['totalcf'] = number_format((float) ($total1 ?? 0), 2, ".", ",");
+							$ftotaliva = number_format((float) ($total2 ?? 0), 2, ".", ",");
+							$ftotalgl = number_format((float) ($total3 ?? 0), 2, ".", ",");
 							$_POST['letras'] = $resultado . " Pesos";
 							echo "
 										<input type='hidden' name='totalc' value='$total1'>

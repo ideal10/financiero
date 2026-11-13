@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 							<td>" . $_POST['cuentaCredito'] . "</td>
 						</tr>
 						";
-			while ($rowadd = mysqli_fetch_row($resadd)) {
+			while ($rowadd = $resadd instanceof \mysqli_result ? mysqli_fetch_row($resadd) : null) {
 				$nombreCuentaContable = buscacuenta($rowadd[0]);
 				echo "
 							<tr class='$iter' onClick=\"javascript:ponprefijo('$rowadd[0]','$rowadd[1]')\" style='text-transform:uppercase'>

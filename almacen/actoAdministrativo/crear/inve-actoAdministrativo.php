@@ -27,21 +27,21 @@
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
-        while ($rowBodegas = mysqli_fetch_row($resBodegas)) {
+        while ($rowBodegas = $resBodegas instanceof \mysqli_result ? mysqli_fetch_row($resBodegas) : null) {
             
             array_push($bodegas, $rowBodegas);
         }
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+        while ($rowCentroCosto = $resCentroCosto instanceof \mysqli_result ? mysqli_fetch_row($resCentroCosto) : null) {
             
             array_push($cc, $rowCentroCosto);
         }
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = $resTercero instanceof \mysqli_result ? mysqli_fetch_row($resTercero) : null) {
             
             $temporal = [];
 
@@ -61,7 +61,7 @@
 
         $sqlArticulos = "SELECT codigo, grupoinven, nombre FROM almarticulos WHERE estado = 'S'";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
+        while ($rowArticulos = $resArticulos instanceof \mysqli_result ? mysqli_fetch_row($resArticulos) : null) {
             
             $datosTemp = [];
             $codArticulo = $nombre = $unidad = "";
@@ -71,7 +71,7 @@
 
             $sqlUnidad = "SELECT unidad FROM almarticulos_det WHERE articulo = $codArticulo";
             $resUnidad = mysqli_query($linkbd, $sqlUnidad);
-            $rowUnidad = mysqli_fetch_row($resUnidad);
+            $rowUnidad = $resUnidad instanceof \mysqli_result ? mysqli_fetch_row($resUnidad) : null;
 
             if ($rowUnidad[0] != null && $rowUnidad != "") {
                 $unidad = $rowUnidad[0];
@@ -99,7 +99,7 @@
             $out['conse'] = '';
             $out['error'] = 'No se pudo calcular el consecutivo del acto administrativo.';
         } else {
-            $rowCab = mysqli_fetch_row($resCab);
+            $rowCab = $resCab instanceof \mysqli_result ? mysqli_fetch_row($resCab) : null;
             $out['conse'] = $rowCab[0] + 1;
         }
     }
@@ -157,7 +157,7 @@
 
         $sqlr="SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
         $res=mysqli_query($linkbd,$sqlr);
-        $rowCargo=mysqli_fetch_row($res);
+        $rowCargo=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
         $documento = $rowCargo[0];
         $funcionario = $rowCargo[1];

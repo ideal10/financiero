@@ -356,7 +356,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					while ($r = mysql_fetch_row($res)) {
 						$_POST['dtdescuentos'][] = $r[2];
 						// $_POST[dndescuentos][]=$r[2].'-'.$r[1];
-						$_POST['dfvalores'][] = number_format($r[3], 2);
+						$_POST['dfvalores'][] = number_format((float) ($r[3] ?? 0), 2);
 						$_POST['dvalores'][] = $r[3];
 						$_POST['dcontable'][] = $r[4];
 						//mddescuentos		 
@@ -620,7 +620,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$_POST['ddescuentos'][] = $_POST['retencion'];
 						$_POST['dndescuentos'][] = $_POST['nretencion'];
 						$_POST['dvalores'][] = $_POST['valor'];
-						$_POST['dfvalores'][] = number_format($_POST['valor'], 2);
+						$_POST['dfvalores'][] = number_format((float) ($_POST['valor'] ?? 0), 2);
 						$_POST['agregadetdes'] = '0';
 					?>
 						<script>
@@ -711,7 +711,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					<?php
 					$resultado = convertir($totalpagar);
 					$_POST['letras'] = $resultado . " PESOS M/CTE";
-					echo "<tr><td></td><td>Total:</td><td class='saludo2'><input type='hidden' name='totalpago2' value='$totalpagar' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 2) . "' size='20' readonly></td></tr>";
+					echo "<tr><td></td><td>Total:</td><td class='saludo2'><input type='hidden' name='totalpago2' value='$totalpagar' ><input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' size='20' readonly></td></tr>";
 					echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 					?>
 					<script>

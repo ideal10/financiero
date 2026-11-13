@@ -167,7 +167,7 @@ $linkbd = conectar_bd();
                             <td>$row[8]</td>
                             <td>$row[9]</td>
 							<td>$row[10]</td>
-							<td> $ " . number_format($row[11], 2, ',', '.') . "</td>
+							<td> $ " . number_format((float) ($row[11] ?? 0), 2, ',', '.') . "</td>
 							<td>$row[12]</td>
                             <td colspan='2'>$row[0]</td>
                         </tr>";

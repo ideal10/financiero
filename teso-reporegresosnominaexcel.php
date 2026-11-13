@@ -98,7 +98,7 @@
 	while ($row =mysql_fetch_row($resp)) 
 	{
 		$ntr=buscatercero($row[11]);
-		$objWorksheet->fromArray([$row[0],$row[2],$row[11],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[3])),$row[10],number_format($row[5],2),number_format($row[7],2),number_format($row[6],2),strtoupper("EGRESOS NOMINA".$row[8]),$row[13]],NULL,"A$cont");
+		$objWorksheet->fromArray([$row[0],$row[2],$row[11],mb_convert_encoding($ntr, 'UTF-8', 'ISO-8859-1'),date('d-m-Y',strtotime($row[3])),$row[10],number_format((float) ($row[5] ?? 0),2),number_format((float) ($row[7] ?? 0),2),number_format((float) ($row[6] ?? 0),2),strtoupper("EGRESOS NOMINA".$row[8]),$row[13]],NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:K$cont")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);

@@ -407,7 +407,7 @@
 					$_POST['mdctas'] = [];
 					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['dtdescuentos'][] = $r[2];
-						$_POST['dfvalores'][] = number_format($r[3], 2);
+						$_POST['dfvalores'][] = number_format((float) ($r[3] ?? 0), 2);
 						$_POST['dvalores'][] = $r[3];
 						$_POST['dcontable'][] = $r[4];
 						$_POST['dcc'][] = $_POST['cc'];
@@ -943,7 +943,7 @@
 									$_POST['dcontable'][] = $vcont;
 									$_POST['dvalores'][] = $_POST['valor'];
 									$_POST['dcc'][] = $_POST['cc'];
-									$_POST['dfvalores'][] = number_format($_POST['valor'], 2);
+									$_POST['dfvalores'][] = number_format((float) ($_POST['valor'] ?? 0), 2);
 									$_POST['agregadetdes'] = '0';
 							?>
 									<script>
@@ -1003,7 +1003,7 @@
 											<td>Total:</td>
 											<td class='saludo2'>
 												<input type='hidden' name='totalpago2' value='$totalpagar' >
-												<input type='text' name='totalpago' class='inpnovisibles' value='" . number_format($totalpagar, 2) . "' size='20' readonly>
+												<input type='text' name='totalpago' class='inpnovisibles' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' size='20' readonly>
 											</td>
 										</tr>";
 							echo "<tr>

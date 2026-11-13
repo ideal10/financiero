@@ -108,11 +108,11 @@ ini_set('max_execution_time', 720);
 		$linkbd->set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 		$resmax = mysqli_query($linkbd, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
+		$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 		$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
 		$res = mysqli_query($linkbd, $sql);
-		$totalcli = mysqli_num_rows($res);
-		$row = mysqli_fetch_row($res);
+		$totalcli = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	function buscarcpccuipo($codigo) //0-4
@@ -122,16 +122,16 @@ ini_set('max_execution_time', 720);
 		if (substr($codigo, 0, 1) <= 4) {
 			$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 			$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		} else {
 			$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = $resmax instanceof \mysqli_result ? mysqli_fetch_row($resmax) : null;
 			$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		}
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 		return ($row[0]);
 	}
 	function buscarprogramatico($codigo, $tipo)
@@ -145,7 +145,7 @@ ini_set('max_execution_time', 720);
 			$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
 		}
 		$resproducto = mysqli_query($linkbd, $sqlproducto);
-		$rowproducto = mysqli_fetch_row($resproducto);
+		$rowproducto = $resproducto instanceof \mysqli_result ? mysqli_fetch_row($resproducto) : null;
 		return ($rowproducto[0]);
 	}
 	titlepag();
@@ -269,7 +269,7 @@ ini_set('max_execution_time', 720);
 				WHERE codigocuenta = '" . $_POST['vcuenta'] . "' AND seccpresupuestal = '" . $_POST['vseccpresupuestal'] . "' AND programatico2 = '" . $_POST['vprogramatico'] . "' AND cpc2 = '" . $_POST['vcpc'] . "' AND fuente2 = '" . $_POST['vfuente'] . "' AND bpin = '" . $_POST['vbpin'] . "' AND vigenciagastos = '" . $_POST['vvigengasto'] . "'
 				ORDER BY id ASC";
 		$resver = mysqli_query($linkbd, $sqlver);
-		while ($rowver = mysqli_fetch_row($resver)) {
+		while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null) {
 			if (($rowver[31] == $_POST['selcdp']) || ($_POST['selcdp'] == '-1')) {
 				$rowredglobal = array_map(fn ($redglobalMember) => [$redglobalMember['tipo']], \App\TenantNetwork::members(['code' => (string) $rowver[3]]))[0] ?? null;
 				$vardobleclick = '';
@@ -323,16 +323,16 @@ ini_set('max_execution_time', 720);
 								<td>$rowver[9]</td>
 								<td>$rowver[10]</td>
 								<td>$rowver[11]</td>
-								<td style='text-align:right;'>$" . number_format($rowver[20], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[22], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[23], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[24], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[25], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[21], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[19], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[12], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[13], 2, ',', '.') . "</td>
-								<td style='text-align:right;'>$" . number_format($rowver[14], 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[20] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[22] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[23] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[24] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[25] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[21] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[19] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[12] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[13] ?? 0), 2, ',', '.') . "</td>
+								<td style='text-align:right;'>$" . number_format((float) ($rowver[14] ?? 0), 2, ',', '.') . "</td>
 								<td>$rowver[15]</td>
 							</tr>";
 				$aux = $iter;
@@ -352,10 +352,10 @@ ini_set('max_execution_time', 720);
 					</table>
 				</div>
 				<script>
-				document.form2.totaldisponibilidad.value = '$" . number_format($auxdisponibilidad, 0, ',', '.') . "';
-				document.form2.totalcompromisos.value = '$" . number_format($auxcompromisos, 0, ',', '.') . "';
-				document.form2.totalobligaciones.value = '$" . number_format($auxobligaciones, 0, ',', '.') . "';
-				document.form2.totalpagos.value = '$" . number_format($auxpagos, 0, ',', '.') . "';
+				document.form2.totaldisponibilidad.value = '$" . number_format((float) ($auxdisponibilidad ?? 0), 0, ',', '.') . "';
+				document.form2.totalcompromisos.value = '$" . number_format((float) ($auxcompromisos ?? 0), 0, ',', '.') . "';
+				document.form2.totalobligaciones.value = '$" . number_format((float) ($auxobligaciones ?? 0), 0, ',', '.') . "';
+				document.form2.totalpagos.value = '$" . number_format((float) ($auxpagos ?? 0), 0, ',', '.') . "';
 				</script>";
 		for ($zz = 0; $zz < count($auxttcdp); $zz++) {
 			if ($_POST['selcdp'] == $auxttcdp[$zz]) {

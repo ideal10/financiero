@@ -63,7 +63,7 @@ date_default_timezone_set("America/Bogota");
 		$codunspsc = explode("-", $row[4]);
 		foreach ($codunspsc as &$valor) {
 			$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='" . $valor . "'";
-			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+			$row2 = ($legacyQueryResult = mysqli_query($linkbd, $sqlr2)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['dproductos'][] = $valor;
 			$_POST['dnproductos'][] = $row2[0];
 			$nt = buscaproductotipo($valor);
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 					<td>" . $_POST['dfuentes'][$x] . "
 						<input type='hidden' name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "'>
 						<input type='hidden' name='dfuentes[]' value='" . $_POST['dfuentes'][$x] . "' ></td>
-					<td style='width:10%; text-align:right;'>$" . number_format($_POST['dgastos'][$x], 2, ",", ".") . "</td>
+					<td style='width:10%; text-align:right;'>$" . number_format((float) ($_POST['dgastos'][$x] ?? 0), 2, ",", ".") . "</td>
 
 				</tr>";
 				$auxn = $itern;
@@ -218,8 +218,8 @@ date_default_timezone_set("America/Bogota");
 				$gas = $_POST['dgastos'][$x];
 				$cuentagas = $cuentagas + $gas;
 				$_POST['cuentagas2'] = $cuentagas;
-				$total = number_format($total, 2, ",", "");
-				$_POST['cuentagas'] = number_format($cuentagas, 2, ",", ".");
+				$total = number_format((float) ($total ?? 0), 2, ",", "");
+				$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ",", ".");
 				$resultado = convertir($_POST['cuentagas2']);
 				$_POST['letras'] = $resultado . " PESOS";
 			}

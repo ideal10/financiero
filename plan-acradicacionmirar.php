@@ -88,12 +88,12 @@ date_default_timezone_set("America/Bogota");
 			$_POST['oculid'] = $_GET['id'];
 			$_POST['estrad'] = $_GET['esra'];
 			$sqlr = "SELECT * FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "' AND tipot='RA'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['nradicado'] = $row[1];
 			$_POST['fecharad'] = date("d-m-Y", strtotime($row[2]));
 			$_POST['horarad'] = date("h:i a", strtotime($row[3]));
 			$sqlrtp = "SELECT nombre FROM plantiporadicacion WHERE codigo='$row[5]'";
-			$rowtp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrtp));
+			$rowtp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrtp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			$_POST['tradicacion'] = $rowtp[0];
 			if ($row[6] == "0000-00-00") {
 				$_POST['fechares'] = "SIN LIMITE";
@@ -114,18 +114,18 @@ date_default_timezone_set("America/Bogota");
 			$_POST['mararcori'] = $row[19];
 			$sqlrar = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '" . $_POST['oculid'] . "' AND tipot='RA' ORDER BY idarchivoad ASC";
 			$resar = mysqli_query($linkbd, $sqlrar);
-			while ($rowar = mysqli_fetch_row($resar)) {
+			while ($rowar = $resar instanceof \mysqli_result ? mysqli_fetch_row($resar) : null) {
 				$_POST['nomarchivo'][] = $rowar[0];
 			}
 			$sqlres = "SELECT usuariocon,estado FROM planacresponsables WHERE codradicacion = '" . $_POST['oculid'] . "' AND tipot='RA' ORDER BY codigo ASC";
 			$resre = mysqli_query($linkbd, $sqlres);
-			while ($rowre = mysqli_fetch_row($resre)) {
+			while ($rowre = $resre instanceof \mysqli_result ? mysqli_fetch_row($resre) : null) {
 				$_POST['docres'][] = $rowre[0];
 				$_POST['nomdes'][] = buscaresponsable($rowre[0]);
 				$_POST['estadoes'][] = $rowre[1];
 				$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='$rowre[0]' AND est_usu='1'";
 				$resfun = mysqli_query($linkbd, $sqlfun);
-				$numfun = mysqli_num_rows($resfun);
+				$numfun = $resfun instanceof \mysqli_result ? mysqli_num_rows($resfun) : null;
 				if ($numfun == 0) {
 					$_POST['estfun'][] = "N";
 				} else {
@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$iter3 = 'saludo12';
-					$ntr = mysqli_num_rows($res2);
+					$ntr = $res2 instanceof \mysqli_result ? mysqli_num_rows($res2) : null;
 					$cont = 1;
 					if ($ntr > 0) {
 						echo "
@@ -401,7 +401,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:7%'>Fecha</td>
 										<td class='titulos2' style='width:7%'>Hora</td>
 									 </tr>";
-						while ($row2 = mysqli_fetch_row($res2)) {
+						while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 							$hisasig = buscaresponsable($row2[4]);
 							$hiscont = buscaresponsable($row2[5]);
 							if ($cont == 1) {
@@ -485,9 +485,9 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 
 							$sqlr4 = "SELECT nomarchivo FROM planarchresponsables WHERE codresponsable='$row2[0]' ORDER BY nomarchivo ASC ";
 							$res4 = mysqli_query($linkbd, $sqlr4);
-							if (mysqli_num_rows($res4) > 0) {
+							if (($res4 instanceof \mysqli_result ? mysqli_num_rows($res4) : null) > 0) {
 								echo "<option onChange='' value='' >Seleccione....</option>";
-								while ($row4 = mysqli_fetch_row($res4)) {
+								while ($row4 = $res4 instanceof \mysqli_result ? mysqli_fetch_row($res4) : null) {
 									if ($row4[0] == $_POST["archiad" . $row2[0]]) {
 										echo "<option value='$row4[0]' SELECTED> - $row4[0]</option>";
 									} else {

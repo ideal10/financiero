@@ -136,7 +136,7 @@
             //Traigo predios registrados en detalle
             $sqlCompDet = "SELECT cedula_catastral FROM comprobante_det
             WHERE vigencia = '$this->strVigencia' AND cedula_catastral != ''";
-            $request_comp_det = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCompDet),MYSQLI_ASSOC);
+            $request_comp_det = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlCompDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             $arrPrediosCompDet = array_values(array_unique(array_column($request_comp_det,'cedula_catastral')));
 
             foreach ($data as $value) {
@@ -175,9 +175,9 @@
                     'nombre_propietario' => $owner['name'] ?? null,
                     'valor_avaluo' => $avaluo,
                     'tasa_por_mil' => $tasa,
-                    'formato_avaluo' => number_format($avaluo,0,",","."),
-                    'formato_predial' => number_format($predial,0,",","."),
-                    'formato_ambiental' => number_format($ambiental,0,",","."),
+                    'formato_avaluo' => number_format((float) ($avaluo ?? 0),0,",","."),
+                    'formato_predial' => number_format((float) ($predial ?? 0),0,",","."),
+                    'formato_ambiental' => number_format((float) ($ambiental ?? 0),0,",","."),
                     'predial' => $predial,
                     'ambiental' => $ambiental,
                     'concepto_predio' => $tipoPredio,

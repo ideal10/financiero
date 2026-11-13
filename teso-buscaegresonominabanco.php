@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 									<td>$row[3]</td>
 									<td>$banco</td>
 									<td>$row[12]</td>
-									<td>" . number_format($row[7], 2) . "</td>
+									<td>" . number_format((float) ($row[7] ?? 0), 2) . "</td>
 									<td>" . strtoupper($row[8]) . "</td>
 									<td style='text-align:center;'><img $imgsem style='width:20px'/></td>
 									<td style='text-align:center;'>$iconanu</td>

@@ -351,13 +351,13 @@ date_default_timezone_set("America/Bogota");
 			 <td >$row[1]</td>
 			 <td >$row[16]</td>
 		 	 <td >" . str_replace(",", " ", $nrub) . "</td><td>" . $fechaf . "</td>
-		 	<td >" . number_format($row[18], 0) . "</td>
+		 	<td >" . number_format((float) ($row[18] ?? 0), 0) . "</td>
 			<td >$row[2]</td>
 		 	<td >" . $row[8] . "</td>
 			<td >" . str_replace(",", " ", $r2[0]) . "</td>
 		 	<td >$row[5]</td><td >" . str_replace(",", " ", $tercero) . "</td></tr>";
-								fputs($Descriptor1, $row[1] . ";" . $row[16] . ";" . $fechaf . ";" . number_format($row[18], 2, ".", "") . ";" . $row[2] . ";" . $row[8] . ";" . str_replace(",", " ", $r2[0]) . ";" . str_replace(",", " ", $tercero) . ";" . $row[5] . "\r\n");
-								fputs($Descriptor2, "D\t" . $row[1] . "\t" . $row[16] . "\t" . $fechaf . "\t" . number_format($row[18], 2, ".", "") . "\t" . $row[2] . "\t1\t" . $row[8] . "\t" . str_replace(",", " ", $r2[0]) . "\t" . str_replace(",", " ", $tercero) . "\t" . $row[5] . "\r\n");
+								fputs($Descriptor1, $row[1] . ";" . $row[16] . ";" . $fechaf . ";" . number_format((float) ($row[18] ?? 0), 2, ".", "") . ";" . $row[2] . ";" . $row[8] . ";" . str_replace(",", " ", $r2[0]) . ";" . str_replace(",", " ", $tercero) . ";" . $row[5] . "\r\n");
+								fputs($Descriptor2, "D\t" . $row[1] . "\t" . $row[16] . "\t" . $fechaf . "\t" . number_format((float) ($row[18] ?? 0), 2, ".", "") . "\t" . $row[2] . "\t1\t" . $row[8] . "\t" . str_replace(",", " ", $r2[0]) . "\t" . str_replace(",", " ", $tercero) . "\t" . $row[5] . "\r\n");
 								$con += 1;
 								$aux = $iter;
 								$iter = $iter2;
@@ -571,11 +571,11 @@ date_default_timezone_set("America/Bogota");
 						<td id='1' style='width: 5%'>$numeroCuenta</td>
 						<td id='2' style='width: 15%'>$nombreCuentaff</td>
 						<td id='2' style='width: 15%'></td>
-						<td id='3' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td>
-						<td id='4' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td>
-						<td id='5' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td>
-						<td id='6' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td>
-						<td id='10' style='width: 4.5%'>" . number_format($ingresos_tot, 2, ",", ".") . "</td>
+						<td id='3' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td>
+						<td id='4' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td>
+						<td id='5' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td>
+						<td id='6' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td>
+						<td id='10' style='width: 4.5%'>" . number_format((float) ($ingresos_tot ?? 0), 2, ",", ".") . "</td>
 						<td id='12' style='width: 4.5%'>" . $porcentaje . "%</td>";
 									$vporcentaje = $porcentaje;
 									echo "</tr>";
@@ -591,17 +591,17 @@ date_default_timezone_set("America/Bogota");
 						<td id='1' style='width: 5%'>$numeroCuenta</td>
 						<td id='2' style='width: 15%'>$nombreCuentaff</td>
 						<td id='2' style='width: 15%'></td>
-						<td id='3' style='width: 5.5%'>" . number_format($presupuestoInicial, 2, ",", ".") . "</td>
-						<td id='4' style='width: 4.5%'>" . number_format($adicion, 2, ",", ".") . "</td>
-						<td id='5' style='width: 4.5%'>" . number_format($reduccion, 2, ",", ".") . "</td>
-						<td id='6' style='width: 5%'>" . number_format($presupuestoDefinitivo, 2, ",", ".") . "</td>
-						<td id='10' style='width: 4.5%'>" . number_format($ingresos_tot, 2, ",", ".") . "</td>
+						<td id='3' style='width: 5.5%'>" . number_format((float) ($presupuestoInicial ?? 0), 2, ",", ".") . "</td>
+						<td id='4' style='width: 4.5%'>" . number_format((float) ($adicion ?? 0), 2, ",", ".") . "</td>
+						<td id='5' style='width: 4.5%'>" . number_format((float) ($reduccion ?? 0), 2, ",", ".") . "</td>
+						<td id='6' style='width: 5%'>" . number_format((float) ($presupuestoDefinitivo ?? 0), 2, ",", ".") . "</td>
+						<td id='10' style='width: 4.5%'>" . number_format((float) ($ingresos_tot ?? 0), 2, ",", ".") . "</td>
 						<td id='12' style='width: 4.5%'>" . ROUND(($ingresos_tot / $presupuestoDefinitivo) * 100, 2) . "%</td>";
 									$vporcentaje = ROUND(($ingresos_tot / $presupuestoDefinitivo) * 100, 2);
 									echo "</tr>";
 								}
 								$nombreCuentaffcsv = str_replace(',', ' ', $nombreCuentaff);
-								fputs($Descriptor1, $numeroCuenta . "," . strtoupper($nombreCuentaffcsv) . "," . number_format($presupuestoInicial, 0, '.', '') . "," . number_format($adicion, 0, '.', '') . "," . number_format($reduccion, 0, '.', '') . "," . number_format($presupuestoDefinitivo, 0, '.', '') . "," . number_format($ingresos_tot, 0, '.', '') . "," . number_format($vporcentaje, 2, ".", "") . "\r\n");
+								fputs($Descriptor1, $numeroCuenta . "," . strtoupper($nombreCuentaffcsv) . "," . number_format((float) ($presupuestoInicial ?? 0), 0, '.', '') . "," . number_format((float) ($adicion ?? 0), 0, '.', '') . "," . number_format((float) ($reduccion ?? 0), 0, '.', '') . "," . number_format((float) ($presupuestoDefinitivo ?? 0), 0, '.', '') . "," . number_format((float) ($ingresos_tot ?? 0), 0, '.', '') . "," . number_format((float) ($vporcentaje ?? 0), 2, ".", "") . "\r\n");
 								//fputs($Descriptor2,"D\t".$numeroCuenta."\t".$nombreCuenta."\t".$fuenteCuenta."\t".number_format($presupuestoInicial,2,",",".")."\t".number_format($adicion,2,",",".")."\t".number_format($reduccion,2,",",".")."\t".number_format($presupuestoDefinitivo,2,",",".")."\t".number_format($superavit,2,",",".")."\t".number_format($ingresos_ant,2,",",".")."\t".number_format($ingresos_mes,2,",",".")."\t".number_format($ingresos_tot,2,",",".")."\t".number_format($saldo_ing,2,",",".")."\t".ROUND(($ingresos_tot/$presupuestoDefinitivo)*100,2)."\r\n");
 
 								$aux = $iter;
@@ -632,7 +632,7 @@ date_default_timezone_set("America/Bogota");
 						//fin for
 
 						$vportot = round(($sumareca / $sumai) * 100, 2);
-						echo "<tr><td ></td><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>" . number_format($sumapi, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumapad, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumapred, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumai, 2) . "</td><td class='saludo3' align='right'>" . number_format($sumareca, 2) . "</td><td class='saludo3' align='right'>" . number_format($vportot, 2) . "%</td></tr>";
+						echo "<tr><td ></td><td ></td><td  align='right'>Totales:</td><td class='saludo3' align='right'>" . number_format((float) ($sumapi ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumapad ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumapred ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumai ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($sumareca ?? 0), 2) . "</td><td class='saludo3' align='right'>" . number_format((float) ($vportot ?? 0), 2) . "%</td></tr>";
 
 						fclose($Descriptor1);
 						break;
@@ -1125,7 +1125,7 @@ date_default_timezone_set("America/Bogota");
 									$valorpago = buscapagotercero_detalle($_POST['mddescuentos'][$x], $_POST['mdmes'][$x], $vigusu);
 
 									echo "<tr  class='$iter'><td><input name='mdmes[]' value='" . $_POST['mdmes'][$x] . "' type='text' size='15' readonly></td><td>" . $valorpago[0] . "</td><td>" . $valorpago[1] . "</td><td><input name='mdndescuentos[]' value='" . $_POST['mdndescuentos'][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST['mddescuentos'][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST['mtdescuentos'][$x] . "' type='hidden'></td><td><input name='mdctas[]' value='" . $_POST['mdctas'][$x] . "' type='text' size='15' readonly></td>";
-									echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format($_POST['mddesvalores2'][$x], 0) . "' type='text' size='15' readonly></td></tr>";
+									echo "<td><input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'><input name='mddesvalores2[]' value='" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "' type='text' size='15' readonly></td></tr>";
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
@@ -1138,7 +1138,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								$resultado = convertir(round($vmil, 0));
 								$_POST['letras'] = $resultado . " PESOS M/CTE";
-								echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format($totalpagar, 0) . "' size='15' readonly></td></tr>";
+								echo "<tr><td></td><td>Total:</td><td><input type='hidden' name='totalpago2' value='" . round($totalpagar, 0) . "' ><input type='text' name='totalpago' value='" . number_format((float) ($totalpagar ?? 0), 0) . "' size='15' readonly></td></tr>";
 								echo "<tr><td colspan='3'><input name='letras' type='text' value='$_POST[letras]' size='150' ></td>";
 								$dif = $vmil - $totalpagar;
 								?>
@@ -1440,9 +1440,9 @@ date_default_timezone_set("America/Bogota");
 												$_POST['tsaldofinal'] += $row[6];
 											}
 											echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
-onMouseOut=\"this.style.backgroundColor=anterior\" ><td $negrilla>$row[1]</td><td $negrilla>$row[2]</td><td $negrilla align='right'>" . number_format($row[3], 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format($row[4], 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format($row[5], 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format($row[6], 2, ".", ",") . "";
+onMouseOut=\"this.style.backgroundColor=anterior\" ><td $negrilla>$row[1]</td><td $negrilla>$row[2]</td><td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
 											echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'> <input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'><input type='hidden' name='dsaldoant[]' value= '" . round($row[3], 2) . "'> <input type='hidden' name='ddebitos[]' value= '" . round($row[4], 2) . "'> <input type='hidden' name='dcreditos[]' value= '" . round($row[5], 2) . "'><input type='hidden' name='dsaldo[]' value= '" . round($row[6], 2) . "'></td></tr>";
-											fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format($row[3], 3, ",", "") . ";" . number_format($row[4], 3, ",", "") . ";" . number_format($row[5], 3, ",", "") . ";" . number_format($row[6], 3, ",", "") . "\r\n");
+											fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");
 											$aux = $co;
 											$co = $co2;
 											$co2 = $aux;
@@ -1450,7 +1450,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" ><td $negrilla>$row[1]</td><t
 											//$nomvuenta=$row[2];
 										}
 										fclose($Descriptor1);
-										echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
+										echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
 										$horafin = date('h:i:s');
 										echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 									}

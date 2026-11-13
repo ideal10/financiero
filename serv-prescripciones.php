@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 											<tr>
 												<td class='saludo1'>.: Servicio $row[0]:</td>
 												<td style='width:60%;'><input type='text'name='nomserv[]' value='$row1[0]' style='width:100%;' readonly/></td>
-												<td><input type='text' name='valserv[]' value='$ " . number_format($row[1], 2, ',', '.') . "' style='width:100%;text-align:right;' readonly/></td>
+												<td><input type='text' name='valserv[]' value='$ " . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "' style='width:100%;text-align:right;' readonly/></td>
 											</tr>
 											<input type='hidden' name='netoserv[]' value='$valneto'/>";
 								}
@@ -248,15 +248,15 @@ date_default_timezone_set("America/Bogota");
 							?>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: Deuda Total:</td>
-								<td colspan="2"><input type="text" name="deuda" id="deuda" value="<?php echo "$ " . number_format($_POST['deuda'], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
+								<td colspan="2"><input type="text" name="deuda" id="deuda" value="<?php echo "$ " . number_format((float) ($_POST['deuda'] ?? 0), 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: Descuento:</td>
-								<td colspan="2"><input type="text" name="descuento" id="descuento" value="<?php echo "-$ " . number_format($_POST['descuento'], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
+								<td colspan="2"><input type="text" name="descuento" id="descuento" value="<?php echo "-$ " . number_format((float) ($_POST['descuento'] ?? 0), 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
 							</tr>
 							<tr>
 								<td class='saludo1' style="width:3cm;">.: Total a Pagar:</td>
-								<td colspan="2"><input type="text" name="totalpag" id="totalpag" value="<?php echo "$ " . number_format($_POST['totalpag'], 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
+								<td colspan="2"><input type="text" name="totalpag" id="totalpag" value="<?php echo "$ " . number_format((float) ($_POST['totalpag'] ?? 0), 2, ',', '.'); ?>" style="width:100%;text-align:right;" readonly /></td>
 							</tr>
 							<input type="hidden" name="descuento1" id="descuento1" value="<?php echo $_POST['descuento1']; ?>" />
 							<input type="hidden" name="ultimafac" id="ultimafac" value="<?php echo $_POST['ultimafac']; ?>" />
@@ -317,8 +317,8 @@ date_default_timezone_set("America/Bogota");
 											<td>" . str_pad($row[0], 10, "0", STR_PAD_LEFT) . "</td>
 											<td>$row[1]</td>
 											<td>$row[2]</td>
-											<td style='text-align:right;'>$ " . number_format($divvalores[0], 2, ',', '.') . "</td>
-											<td style='text-align:right;'>$ " . number_format($abonos, 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$ " . number_format((float) ($divvalores[0] ?? 0), 2, ',', '.') . "</td>
+											<td style='text-align:right;'>$ " . number_format((float) ($abonos ?? 0), 2, ',', '.') . "</td>
 											<td style='text-align:center;'>$imgest</td>            
 										</tr>";
 								$con += 1;

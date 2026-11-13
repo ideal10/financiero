@@ -195,10 +195,10 @@ date_default_timezone_set("America/Bogota");
 			$iddivi = explode('_', $_POST['idestado2']);
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE acti_activos_det SET estado='S' WHERE id='$iddivi[0]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
 				$sqlr = "UPDATE acti_activos_det SET estado='N' WHERE id='$iddivi[0]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 				$crit2 = " ";
 				$sqlr = "SELECT * FROM acti_activos_cab WHERE estado='S'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$cond2 = "";
 				if ($_POST['numres'] != "-1") {
@@ -295,10 +295,10 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					$sqlrDet = "SELECT tipo FROM acti_activos_det WHERE id_cab = '$row[0]'";
 					$respDet = mysqli_query($linkbd, $sqlrDet);
-					$rowDet = mysqli_fetch_row($respDet);
+					$rowDet = $respDet instanceof \mysqli_result ? mysqli_fetch_row($respDet) : null;
 
 					$clase = substr($rowDet[0], 0, 1);
 					$grupo = substr($rowDet[0], 1, 2);
@@ -306,15 +306,15 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlrClase = "SELECT nombre FROM actipo WHERE codigo = '$clase'";
 					$respClase = mysqli_query($linkbd, $sqlrClase);
-					$rowClase = mysqli_fetch_row($respClase);
+					$rowClase = $respClase instanceof \mysqli_result ? mysqli_fetch_row($respClase) : null;
 
 					$sqlrGrupo = "SELECT nombre FROM actipo WHERE codigo = '$grupo' AND niveluno = '$clase' AND tipo = 2";
 					$respGrupo = mysqli_query($linkbd, $sqlrGrupo);
-					$rowGrupo = mysqli_fetch_row($respGrupo);
+					$rowGrupo = $respGrupo instanceof \mysqli_result ? mysqli_fetch_row($respGrupo) : null;
 
 					$sqlrTipo = "SELECT nombre FROM actipo WHERE codigo = '$tipo' AND niveluno = '$grupo' AND niveldos = '$clase' AND tipo = 3";
 					$respTipo = mysqli_query($linkbd, $sqlrTipo);
-					$rowTipo = mysqli_fetch_row($respTipo);
+					$rowTipo = $respTipo instanceof \mysqli_result ? mysqli_fetch_row($respTipo) : null;
 
 					$estilo2 = "";
 					if ($_GET['idcta'] == $row[0]) {

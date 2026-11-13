@@ -404,7 +404,7 @@ date_default_timezone_set("America/Bogota");
 					<td>$row[16]</td>
 					<td>$row[3]</td>
 					<td>$row[17]</td>
-					<td>$ " . number_format($row1[0], 2) . "</td>
+					<td>$ " . number_format((float) ($row1[0] ?? 0), 2) . "</td>
 					<td align='center'><img src='$p2luzcem1' title='Persuasivo' width='16' height='16'><img src='$p2luzcem2' title='Coactivo' width='16' height='16'><img src='$p2luzcem3' title='Mandamiento de Pago' width='16' height='16'></td>
 					<td><a href='teso-reportecobropredialver.php?resolucion=$row[16]'><center><img src='imagenes/buscarep.png'></center></a></td>
 				</tr>";

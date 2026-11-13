@@ -35,7 +35,7 @@
             INNER JOIN contexogenaformatos f
             ON f.formato = cab.formato
             GROUP BY cab.formato ORDER BY cab.id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
             return $request;
         }
     }

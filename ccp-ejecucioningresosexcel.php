@@ -140,8 +140,8 @@
 
 		$sqlr = "SELECT fuente, medio_pago, producto_servicio, seccion_presupuestal, valor, vigencia_gasto FROM ccpetinicialing  WHERE cuenta = '".$_POST['codigo'][$xx]."' AND vigencia='$vigencia' $crit $crit1";
 		$result = mysqli_query($linkbd, $sqlr);
-		if(mysqli_num_rows($result) > 0){
-			while($row = mysqli_fetch_array($result)){
+		if(($result instanceof \mysqli_result ? mysqli_num_rows($result) : null) > 0){
+			while($row = $result instanceof \mysqli_result ? mysqli_fetch_array($result) : null){
 
 				$arregloGastos = reporteIngresosCcpet($_POST['codigo'][$xx], $row[3], $row[1], $vigencia, $fechaIni, $fechaFin, $row[0], $row[5]);
 
@@ -154,15 +154,15 @@
 
 				$sqlr_fuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[0]'";
 				$result_fuente = mysqli_query($linkbd, $sqlr_fuente);
-				$row_fuente = mysqli_fetch_array($result_fuente);
+				$row_fuente = $result_fuente instanceof \mysqli_result ? mysqli_fetch_array($result_fuente) : null;
 
 				$sqlr_bienes = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[2]'";
 				$result_bienes = mysqli_query($linkbd, $sqlr_bienes);
-				$row_bienes = mysqli_fetch_array($result_bienes);
+				$row_bienes = $result_bienes instanceof \mysqli_result ? mysqli_fetch_array($result_bienes) : null;
 
 				$sqlr_unidad = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$row[3]'";
 				$result_unidad = mysqli_query($linkbd, $sqlr_unidad);
-				$row_unidad = mysqli_fetch_array($result_unidad);
+				$row_unidad = $result_unidad instanceof \mysqli_result ? mysqli_fetch_array($result_unidad) : null;
 
 				$i++;
 				$objPHPExcel->setActiveSheetIndex(0)

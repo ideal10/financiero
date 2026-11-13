@@ -29,20 +29,20 @@
 	WHERE codigocuenta = '$cuenta'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
-	while ($rowver = mysqli_fetch_row($resver))
+	while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null)
 	{
 		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td>$rowver[1]</td>
 			<td>$rowver[2]</td>
-			<td>$".number_format($rowver[3],0,',','.')."</td>
-			<td>$".number_format($rowver[4],0,',','.')."</td>
-			<td>$".number_format($rowver[5],0,',','.')."</td>
-			<td>$".number_format($rowver[6],0,',','.')."</td>
-			<td>$".number_format($rowver[7],0,',','.')."</td>
-			<td>$".number_format($rowver[8],0,',','.')."</td>
-			<td>$".number_format($rowver[9],0,',','.')."</td>
-			<td>$".number_format($rowver[10],0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[3] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[4] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[5] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[6] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[7] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[8] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[9] ?? 0),0,',','.')."</td>
+			<td>$".number_format((float) ($rowver[10] ?? 0),0,',','.')."</td>
 		</tr>";
 	}
 $tabla.='</table>';

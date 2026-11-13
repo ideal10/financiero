@@ -256,7 +256,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from almdestinocompra ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 
@@ -264,7 +264,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['vareliminadas'] = '';
 				$sqlCab = "SELECT * FROM almdestinocompra WHERE codigo = '$_GET[is]' ";
 				$resCab = mysqli_query($linkbd, $sqlCab);
-				$rowCab = mysqli_fetch_row($resCab);
+				$rowCab = $resCab instanceof \mysqli_result ? mysqli_fetch_row($resCab) : null;
 				$_POST['numero'] = $rowCab[0];
 				$_POST['nombre'] = $rowCab[1];
 
@@ -277,17 +277,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT cuenta_inicial, cuenta_final, estado, fecha, id_det FROM almdestinocompra_det WHERE codigo='" . $_GET['is'] . "' ORDER BY id_det ";
 				$res = mysqli_query($linkbd, $sqlr);
 				$cont = 0;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 					$_POST['iddetalle'][] = $row[4];
 					$_POST['cuenta1'][] = $row[0];
 					$sqlNom1 = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$row[0]'";
 					$resNom1 = mysqli_query($linkbd, $sqlNom1);
-					$rowNom1 = mysqli_fetch_row($resNom1);
+					$rowNom1 = $resNom1 instanceof \mysqli_result ? mysqli_fetch_row($resNom1) : null;
 					$_POST['nombre1'][] = $rowNom1[0];
 					$_POST['cuenta2'][] = $row[1];
 					$sqlNom1 = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$row[1]'";
 					$resNom1 = mysqli_query($linkbd, $sqlNom1);
-					$rowNom1 = mysqli_fetch_row($resNom1);
+					$rowNom1 = $resNom1 instanceof \mysqli_result ? mysqli_fetch_row($resNom1) : null;
 					$_POST['nombre2'][] = $rowNom1[0];
 					$cont = $cont + 1;
 				}
@@ -309,7 +309,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				if ($_POST['bcnt'] == '1') {
 					$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuenta'] . "'";
 					$resNCA = mysqli_query($linkbd, $sqlNCA);
-					$nca = mysqli_fetch_row($resNCA);
+					$nca = $resNCA instanceof \mysqli_result ? mysqli_fetch_row($resNCA) : null;
 					if ($nca[0] != '') {
 						$_POST['ncuenta'] = $nca[0];
 					} else {
@@ -321,7 +321,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					if ($_POST['cuenta'] != '') {
 						$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuentaF'] . "'";
 						$resNCA = mysqli_query($linkbd, $sqlNCA);
-						$nca = mysqli_fetch_row($resNCA);
+						$nca = $resNCA instanceof \mysqli_result ? mysqli_fetch_row($resNCA) : null;
 						if ($nca[0] != '') {
 							$_POST['nomCuentaF'] = $nca[0];
 						} else {

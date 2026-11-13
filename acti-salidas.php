@@ -375,16 +375,16 @@ date_default_timezone_set("America/Bogota");
 								<input name='dntipo[]' value='" . $_POST['dntipo'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:10%'>
-								<input name='dvalact[]' value='" . number_format($_POST['dvalact'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+								<input name='dvalact[]' value='" . number_format((float) ($_POST['dvalact'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:7%'>
-								<input name='dvaldep[]' value='" . number_format($_POST['dvaldep'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+								<input name='dvaldep[]' value='" . number_format((float) ($_POST['dvaldep'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:10%'>
-								<input name='dvalx[]' value='" . number_format($_POST['dvalx'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+								<input name='dvalx[]' value='" . number_format((float) ($_POST['dvalx'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:7%'>
-								<input name='dvalmen[]' value='" . number_format($_POST['dvalmen'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+								<input name='dvalmen[]' value='" . number_format((float) ($_POST['dvalmen'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 							</td>
 							<td style='width:3%'>
 								<input name='dages[]' value='" . $_POST['dages'][$x] . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
@@ -942,16 +942,16 @@ date_default_timezone_set("America/Bogota");
 									<input name='dntipo[]' value='" . $_POST['dntipo'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>
 								</td>
 								<td style='width:10%'>
-									<input name='dvalact[]' value='" . number_format($_POST['dvalact'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+									<input name='dvalact[]' value='" . number_format((float) ($_POST['dvalact'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 								</td>
 								<td style='width:7%'>
-									<input name='dvaldep[]' value='" . number_format($_POST['dvaldep'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+									<input name='dvaldep[]' value='" . number_format((float) ($_POST['dvaldep'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 								</td>
 								<td style='width:10%'>
-									<input name='dvalx[]' value='" . number_format($_POST['dvalx'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+									<input name='dvalx[]' value='" . number_format((float) ($_POST['dvalx'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 								</td>
 								<td style='width:7%'>
-									<input name='dvalmen[]' value='" . number_format($_POST['dvalmen'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+									<input name='dvalmen[]' value='" . number_format((float) ($_POST['dvalmen'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 								</td>
 								<td style='width:3%'>
 									<input name='dages[]' value='" . $_POST['dages'][$x] . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
@@ -972,7 +972,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<tr class='$co'>
 							<td colspan='2'>Totales</td>
 							<td></td><td></td><td></td><td></td><td></td><td></td>
-							<td style='text-align:right;'>" . number_format($sumatotdep, 2) . "</td><td></td><td></td><td></td>
+							<td style='text-align:right;'>" . number_format((float) ($sumatotdep ?? 0), 2) . "</td><td></td><td></td><td></td>
 						</tr>";
 			}
 			//CALCULAR Depreciacion
@@ -1059,16 +1059,16 @@ date_default_timezone_set("America/Bogota");
 										<input name='dntipo[]' value='" . $_POST['dntipo'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>
 									</td>
 									<td style='width:10%'>
-										<input name='dvalact[]' value='" . number_format($_POST['dvalact'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+										<input name='dvalact[]' value='" . number_format((float) ($_POST['dvalact'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 									</td>
 									<td style='width:7%'>
-										<input name='dvaldep[]' value='" . number_format($_POST['dvaldep'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+										<input name='dvaldep[]' value='" . number_format((float) ($_POST['dvaldep'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 									</td>
 									<td style='width:10%'>
-										<input name='dvalx[]' value='" . number_format($_POST['dvalx'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+										<input name='dvalx[]' value='" . number_format((float) ($_POST['dvalx'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 									</td>
 									<td style='width:7%'>
-										<input name='dvalmen[]' value='" . number_format($_POST['dvalmen'][$x], 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
+										<input name='dvalmen[]' value='" . number_format((float) ($_POST['dvalmen'][$x] ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly>
 									</td>
 									<td style='width:3%'>
 										<input name='dages[]' value='" . $_POST['dages'][$x] . "' type='text' style='width:100%; text-align:center;' class='inpnovisibles' readonly>
@@ -1092,7 +1092,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<tr class='$co'>
 							<td colspan='2'>Totales</td>
 							<td></td><td></td><td></td><td></td><td></td><td></td>
-							<td style='text-align:right;'>" . number_format($sumatotdep, 2) . "</td><td></td><td></td><td></td>
+							<td style='text-align:right;'>" . number_format((float) ($sumatotdep ?? 0), 2) . "</td><td></td><td></td><td></td>
 						</tr>";
 				if ($valmes == 1) {
 					echo "<script>despliegamodalm('visible','2','Hay Activos con mas de Un (1) mes Sin Depreciacion');</script>";

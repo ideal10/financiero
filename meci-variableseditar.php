@@ -192,7 +192,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 					$_POST['bloqueo5'] = "disabled";
 					$_POST['bloqueo6'] = "disabled";
 					$sql1 = "SELECT * FROM mecivariables WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sql1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['nombre1'] = $row1[1];
 					$_POST['descripcion1'] = $row1[2];
 					break;
@@ -205,7 +205,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 					$_POST['bloqueo5'] = "disabled";
 					$_POST['bloqueo6'] = "";
 					$sql1 = "SELECT * FROM mecivariables WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sql1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['nombre6'] = $row1[1];
 					$_POST['descripcion6'] = $row1[2];
 					break;
@@ -218,7 +218,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 					$_POST['bloqueo5'] = "disabled";
 					$_POST['bloqueo6'] = "disabled";
 					$sql1 = "SELECT * FROM mecivariables WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sql1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['nombre2'] = $row1[1];
 					$_POST['descripcion2'] = $row1[2];
 					break;
@@ -231,7 +231,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 					$_POST['bloqueo5'] = "disabled";
 					$_POST['bloqueo6'] = "disabled";
 					$sql1 = "SELECT * FROM mecivariables WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sql1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['nombre3'] = $row1[1];
 					$_POST['descripcion3'] = $row1[2];
 					break;
@@ -244,7 +244,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 					$_POST['bloqueo5'] = "disabled";
 					$_POST['bloqueo6'] = "disabled";
 					$sql1 = "SELECT * FROM mecivariables WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sql1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['nombre4'] = $row1[1];
 					$_POST['descripcion4'] = $row1[2];
 					break;
@@ -257,7 +257,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 					$_POST['bloqueo5'] = "";
 					$_POST['bloqueo6'] = "disabled";
 					$sql1 = "SELECT * FROM mecivariables WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = ($legacyQueryResult = mysqli_query($linkbd, $sql1)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 					$_POST['nombre5'] = $row1[1];
 					$_POST['descripcion5'] = $row1[2];
 					break;

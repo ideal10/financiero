@@ -49,7 +49,7 @@
 			$this->Cell(70,9,'Descuento',1,0,'C',true,0,1,false,'T','C');
 			$this->Cell(35,9,'Valor',1,0,'C',true,0,1,false,'T','C');
 		}
-		
+
 		public function Footer() 
 		{
 			$linkbd=conectar_bd();
@@ -105,10 +105,10 @@
 		$pdf->Cell(30,6,$listadocumento[$ii],1,0,'C',true,0,0,false,'T','C');
 		$pdf->Cell(70,6,mb_convert_encoding($listafuncionario[$ii], 'UTF-8', 'ISO-8859-1'),1,0,'L',true,0,0,false,'T','C');
 		$pdf->Cell(70,6,$listanomdescuento[$ii],1,0,'L',true,0,0,false,'T','C');
-		$pdf->Cell(35,6,'$'.number_format($listavaldescuento[$ii],2),1,1,'R',true,1,0,false,'T','C');
+		$pdf->Cell(35,6,'$'.number_format((float) ($listavaldescuento[$ii] ?? 0),2),1,1,'R',true,1,0,false,'T','C');
 	}
 	$pdf->Cell(243,6,"TOTAL:",1,0,'R',true,0,0,false,'T','C');
 	$pdf->Cell(35,6,'$'.number_format(array_sum($listavaldescuento),2),1,1,'R',true,1,0,false,'T','C');
 	$pdf->Output('Reporte.pdf', 'I');//Close and output PDF document
-	
+
 ?>

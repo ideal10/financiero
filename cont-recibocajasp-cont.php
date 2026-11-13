@@ -166,15 +166,15 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 			$arreglo = [];
 			$co = "zebra1";
 			$co2 = "zebra2";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sq = "select TD.ingreso,T.codigo,T.terceros from servreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo";
 				$re = mysqli_query($linkbd, $sq);
-				$ro = mysqli_fetch_row($re);
+				$ro = $re instanceof \mysqli_result ? mysqli_fetch_row($re) : null;
 				$estilo = "";
 				$stado = "";
 				$sql = "select C.numerotipo,sum(C.valdebito),C.cuenta,T.estado from comprobante_det C, comprobante_cab T  where T.numerotipo=C.numerotipo and T.tipo_comp=C.tipo_comp and C.numerotipo='$row[0]' and C.tipo_comp='30' and LEFT(cuenta,2)='11'";
 				$rs = mysqli_query($linkbd, $sql);
-				$rw = mysqli_fetch_row($rs);
+				$rw = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null;
 				$dif = round($row[1]) - round($rw[1]);
 				if ($row[2] == 'N') {
 					$stado = "color:red";
@@ -192,13 +192,13 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				}
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo='5'";
 				$res2 = mysqli_query($linkbd, $sqlr1);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 				echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo; $stado' >
 										<td style='width:7%;' id='1'>$row[0]</td>
 										<td id='2'>$row[4]</td>
 										<td style='text-align:right;width:10%;' id='3'>$" . number_format(round($row[1]), 2, ',', '.') . "</td>
 										<td  style='text-align:right;width:10%;' id='6'>$" . number_format(round($rw[1]), 2, ',', '.') . "</td>
-										<td  style='text-align:right;width:10%;' id='7'>$" . number_format($dif, 2, ',', '.') . "</td>
+										<td  style='text-align:right;width:10%;' id='7'>$" . number_format((float) ($dif ?? 0), 2, ',', '.') . "</td>
 
 									</tr>";
 

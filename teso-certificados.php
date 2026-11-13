@@ -341,7 +341,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                         $valorBase = $row[11];
                     }
                     $ntr = buscatercero($row[2]);
-                    echo "<tr class='$iter'><td >$row[0]</td><td >$row[1]</td><td >$row[2]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format($valorBase, 2) . "</td><td >" . strtoupper($row[6]) . " " . strtoupper($row[7]) . "</td><td >" . strtoupper($row[8]) . "</td></tr>";
+                    echo "<tr class='$iter'><td >$row[0]</td><td >$row[1]</td><td >$row[2]</td><td >$ntr</td><td >$row[3]</td><td >" . number_format((float) ($valorBase ?? 0), 2) . "</td><td >" . strtoupper($row[6]) . " " . strtoupper($row[7]) . "</td><td >" . strtoupper($row[8]) . "</td></tr>";
                     $retenciones["$row[6]"][0] = $row[6];
                     $retenciones["$row[6]"][1] = $row[7];
                     $retenciones["$row[6]"][2] += $row[8];
@@ -352,7 +352,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                     $iter2 = $aux;
                     $sumaegresos += $row[4];
                     $sumaretenciones += $row[8];
-                    fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . '' . ";" . $ntr . ";" . $row[3] . ";" . number_format($row[7], 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
+                    fputs($Descriptor1, $row[0] . ";" . $row[2] . ";" . '' . ";" . $ntr . ";" . $row[3] . ";" . number_format((float) ($row[7] ?? 0), 2, ",", "") . ";" . strtoupper($row[8]) . ";" . strtoupper($row[13]) . "\r\n");
                 }
 
                 $sqlrOtrosEgresos = "SELECT TB1.id_pago, TB1.tercero, TB1.fecha, TB1.valor, TB1.concepto, TB3.codigo, TB3.nombre, TB2.valor FROM tesopagotercerosvigant AS TB1, tesopagotercerosvigant_retenciones AS TB2, tesoretenciones AS TB3 WHERE TB1.tercero='$_POST[tercero]' " . $condFechaOtrosEgresos . " AND TB1.estado != 'N' AND TB1.id_pago = TB2.id_egreso AND TB2.id_retencion = TB3.id AND TB3.destino = '$_POST[tiporet]' " . $cond . $crit2 . " ORDER BY TB1.id_pago DESC";
@@ -371,7 +371,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                                 <td >$rowOtrosEgresos[1]</td>
                                 <td >$ntr</td>
                                 <td >$rowOtrosEgresos[2]</td>
-                                <td >" . number_format($valorBase, 2) . "</td>
+                                <td >" . number_format((float) ($valorBase ?? 0), 2) . "</td>
                                 <td >" . strtoupper($rowOtrosEgresos[5]) . " " . strtoupper($rowOtrosEgresos[6]) . "</td>
                                 <td >" . strtoupper($rowOtrosEgresos[7]) . "</td>
                             </tr>";
@@ -386,11 +386,11 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                     $iter2 = $aux;
                     $sumaegresos += $rowOtrosEgresos[3];
                     $sumaretenciones += $rowOtrosEgresos[7];
-                    fputs($Descriptor1, $rowOtrosEgresos[0] . ";" . $rowOtrosEgresos[1] . ";" . '' . ";" . $ntr . ";" . $rowOtrosEgresos[2] . ";" . number_format($rowOtrosEgresos[6], 2, ",", "") . ";" . strtoupper($rowOtrosEgresos[7]) . ";" . strtoupper($rowOtrosEgresos[4]) . "\r\n");
+                    fputs($Descriptor1, $rowOtrosEgresos[0] . ";" . $rowOtrosEgresos[1] . ";" . '' . ";" . $ntr . ";" . $rowOtrosEgresos[2] . ";" . number_format((float) ($rowOtrosEgresos[6] ?? 0), 2, ",", "") . ";" . strtoupper($rowOtrosEgresos[7]) . ";" . strtoupper($rowOtrosEgresos[4]) . "\r\n");
                 }
 
 
-                echo "<tr class='$iter'><td class='saludo1' colspan='7'>TOTALES:</td><td class='saludo1'>" . number_format($sumaretenciones, 2, ".", ",") . "</td></tr>";
+                echo "<tr class='$iter'><td class='saludo1' colspan='7'>TOTALES:</td><td class='saludo1'>" . number_format((float) ($sumaretenciones ?? 0), 2, ".", ",") . "</td></tr>";
                 fclose($Descriptor1);
                 echo "</table>";
                 $tam = count(is_array($retenciones ?? null) ? $retenciones : []);

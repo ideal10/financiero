@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT DISTINCT * FROM cuentasnicsp WHERE estado='S' AND cuenta LIKE '7%' AND LENGTH(cuenta) = (4) $crit1 ORDER BY cuenta ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 		$co = 'saludo1a';
 		$co2 = 'saludo2';
 		$i = 1;
@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</thead>
 						<tbody>";
-		while ($r = mysqli_fetch_row($resp)) {
+		while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 			$con2 = $i + $_POST['numpos'];
 			echo "
 							<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\" style='text-transform:uppercase'>

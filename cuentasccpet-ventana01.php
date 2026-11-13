@@ -92,7 +92,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 
 				$sqlrProy = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$_POST[bpim]'";
 				$respProy = mysqli_query($linkbd_v7, $sqlrProy);
-				$rowProy = mysqli_fetch_row($respProy);
+				$rowProy = $respProy instanceof \mysqli_result ? mysqli_fetch_row($respProy) : null;
 
 				if ($rowProy[0] != '') {
 					$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpproyectospresupuesto_presupuesto  AS CP WHERE  C.municipio = 1 AND CP.codproyecto = '$rowProy[0]' AND C.codigo = CP.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond";
@@ -100,7 +100,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 
 				$sqlrAd = "SELECT id FROM ccpetadicion_inversion WHERE codigo = '$_POST[bpim]'";
 				$respAd = mysqli_query($linkbd_v7, $sqlrAd);
-				$rowAd = mysqli_fetch_row($respAd);
+				$rowAd = $respAd instanceof \mysqli_result ? mysqli_fetch_row($respAd) : null;
 				if ($rowAd[0] != '') {
 					$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpetadicion_inversion_detalles AS CPA WHERE  C.municipio = 1 AND  CPA.codproyecto = '$rowAd[0]' AND  C.codigo = CPA.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond";
 				}
@@ -112,7 +112,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 
 			$resp = mysqli_query($linkbd_v7, $sqlr);
 
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -124,15 +124,15 @@ $maxVersion = ultimaVersionGastosCCPET();
 			if ($_POST['tipoGasto'] == '4') {
 				$sqlrProy = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$_POST[bpim]'";
 				$respProy = mysqli_query($linkbd_v7, $sqlrProy);
-				$rowProy = mysqli_fetch_row($respProy);
+				$rowProy = $respProy instanceof \mysqli_result ? mysqli_fetch_row($respProy) : null;
 
 				$sqlrAd = "SELECT id FROM ccpetadicion_inversion WHERE codigo = '$_POST[bpim]'";
 				$respAd = mysqli_query($linkbd_v7, $sqlrAd);
-				$rowAd = mysqli_fetch_row($respAd);
+				$rowAd = $respAd instanceof \mysqli_result ? mysqli_fetch_row($respAd) : null;
 
 				$sqlrProy = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$_POST[bpim]'";
 				$respProy = mysqli_query($linkbd_v7, $sqlrProy);
-				$rowProy = mysqli_fetch_row($respProy);
+				$rowProy = $respProy instanceof \mysqli_result ? mysqli_fetch_row($respProy) : null;
 
 				if ($rowProy[0] != '') {
 
@@ -141,7 +141,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 
 				$sqlrAd = "SELECT id FROM ccpetadicion_inversion WHERE codigo = '$_POST[bpim]'";
 				$respAd = mysqli_query($linkbd_v7, $sqlrAd);
-				$rowAd = mysqli_fetch_row($respAd);
+				$rowAd = $respAd instanceof \mysqli_result ? mysqli_fetch_row($respAd) : null;
 				if ($rowAd[0] != '') {
 					$sqlr = "SELECT DISTINCT C.codigo, C.nombre, C.tipo FROM cuentasccpet AS C, ccpetadicion_inversion_detalles AS CPA WHERE  C.municipio = 1 AND  CPA.codproyecto = '$rowAd[0]' AND  C.codigo = CPA.rubro AND C.codigo like '$inicioCodigo%' AND C.version='$maxVersion' $cond ORDER BY codigo $cond2";
 				}
@@ -217,7 +217,7 @@ $maxVersion = ultimaVersionGastosCCPET();
       							<td class='titulos2' style='width:15%;'>Tipo</td>
       							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
     						</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 				if ($r[2] == 'C') {

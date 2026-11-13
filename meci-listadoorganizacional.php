@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM meciestructuraorg WHERE estado<>'' " . $crit1 . " ORDER BY id DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
@@ -161,7 +161,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:8%'>Fecha</td>
 										<td class='titulos2' style='width:8%'>Estado</td>
 									</tr>";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					switch ($row[1]) {
 						case "VIS":
 							$clase = "Visi&oacute;n";
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos2' style='width:8%'>Fecha</td>
 									<td class='titulos2' style='width:8%'>Estado</td>
 								</tr>";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					switch ($row[1]) {
 						case "VIS":
 							$clase = "Visi&oacute;n";

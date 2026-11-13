@@ -82,7 +82,7 @@
                         <td>'.$row['consecutivo'].'</td>
                         <td>'.$row['documento'].'</td>
                         <td>'.$row['concepto'].'</td>
-                        <td>'.number_format($row['valor']).'</td>
+                        <td>'.number_format((float) ($row['valor'] ?? 0)).'</td>
                     </tr>';
                 $retencion = $row['nombre_descuentos'];
                 $acumulador += round($row['valor'],0);

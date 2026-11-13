@@ -21,7 +21,7 @@
 
         $sqlTipoConsumos = "SELECT id, consumo, rango_inicial, rango_final FROM srv_rango_consumo ORDER BY id ASC";
         $resTipoConsumos = mysqli_query($linkbd, $sqlTipoConsumos);
-        while ($rowTipoConsumos = mysqli_fetch_row($resTipoConsumos)) {
+        while ($rowTipoConsumos = $resTipoConsumos instanceof \mysqli_result ? mysqli_fetch_row($resTipoConsumos) : null) {
             
             array_push($tiposConsumo, $rowTipoConsumos);
         }

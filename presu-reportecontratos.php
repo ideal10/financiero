@@ -333,9 +333,9 @@ date_default_timezone_set("America/Bogota");
                             <td style='width:20%'>" . $rowd['tercero'] . " - " . buscatercero($rowd['tercero']) . "</td>
                             <td style='width:20%'>" . $rowDet[$xx]['cuenta'] . " - " . buscacuentapres($rowDet[$xx]['cuenta']) . "</td>
                             <td style='width:8%'>" . $rowd['fecha'] . "</td>
-                            <td style='width:10%'>" . number_format($rowDet[$xx]['valor'], 2) . "</td>
+                            <td style='width:10%'>" . number_format((float) ($rowDet[$xx]['valor'] ?? 0), 2) . "</td>
                             <td style='width:10%'>" . $rowCdp[0]['fecha'] . "</td>
-                            <td style='width:10%'>" . number_format($rowDetCdp[0]['valor'], 2) . "</td>
+                            <td style='width:10%'>" . number_format((float) ($rowDetCdp[0]['valor'] ?? 0), 2) . "</td>
                             <td>" . $rowd['estado'] . "</td></tr>";
                                 echo "
                                 <input type='hidden' name='contrato[]' id='contrato[]' value='" . $rowd['contrato'] . "'>

@@ -214,7 +214,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['fechadet'] = [];
 				$sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM almdestinocompra_almacen ORDER BY codigo Desc";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['numero'] = $row[0] + 1;
 				if (strlen($_POST['numero']) == 1) {
 					$_POST['numero'] = '0' . $_POST['numero'];
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['bcnt'] == '1') {
 					$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuenta'] . "'";
 					$resNCA = mysqli_query($linkbd, $sqlNCA);
-					$nca = mysqli_fetch_row($resNCA);
+					$nca = $resNCA instanceof \mysqli_result ? mysqli_fetch_row($resNCA) : null;
 					if ($nca[0] != '') {
 						$_POST['ncuenta'] = $nca[0];
 					} else {
@@ -250,7 +250,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['cuenta'] != '') {
 						$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuentaF'] . "'";
 						$resNCA = mysqli_query($linkbd, $sqlNCA);
-						$nca = mysqli_fetch_row($resNCA);
+						$nca = $resNCA instanceof \mysqli_result ? mysqli_fetch_row($resNCA) : null;
 						if ($nca[0] != '') {
 							$_POST['nomCuentaF'] = $nca[0];
 						} else {

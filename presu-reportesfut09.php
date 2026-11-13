@@ -354,7 +354,7 @@ date_default_timezone_set("America/Bogota");
 					$pagos = $rowt[7];
 					$cuenta = $rowt[8];
 					if (!empty($codigo) && !($presuini == 0 && $predef == 0 && $rps == 0 && $cxps == 0 && $pagos == 0) && $codigo != '-1') {
-						echo "<tr class='$iter'><td >$codigo</td><td >$fuente</td><td >" . number_format($presuini, 2, ",", ".") . "</td><td >" . number_format($predef, 2, ",", ".") . "</td><td >" . number_format($rps, 2, ",", ".") . "</td><td>" . number_format($cxps, 2, ",", ".") . "</td><td >" . number_format($pagos, 2, ",", ".") . "</td></tr>";
+						echo "<tr class='$iter'><td >$codigo</td><td >$fuente</td><td >" . number_format((float) ($presuini ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($predef ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($rps ?? 0), 2, ",", ".") . "</td><td>" . number_format((float) ($cxps ?? 0), 2, ",", ".") . "</td><td >" . number_format((float) ($pagos ?? 0), 2, ",", ".") . "</td></tr>";
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;

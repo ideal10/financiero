@@ -98,7 +98,7 @@ date_default_timezone_set("America/Bogota");
 
 					$i = 1;
 
-					while ($r = mysqli_fetch_row($resp)) {
+					while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						echo
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 						if ($r[3] == 'C') {

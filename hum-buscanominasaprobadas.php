@@ -179,7 +179,7 @@ date_default_timezone_set("America/Bogota");
 					ON T1.id_nom = T2.id_nom
 					WHERE T2.estado='S' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT " . $_POST['numpos'] . ", " . $_POST['numres'];
@@ -264,10 +264,10 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$sqlreg = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden='$row[0]' AND estado='S'";
 				$respeg = mysqli_query($linkbd, $sqlreg);
-				$numegr = mysqli_num_rows($respeg);
+				$numegr = $respeg instanceof \mysqli_result ? mysqli_num_rows($respeg) : null;
 
 				if ($numegr == 0) {
 					$fundes = "fundeshacer(\"$row[0]\");";

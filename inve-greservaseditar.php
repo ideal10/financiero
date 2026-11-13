@@ -366,8 +366,8 @@ date_default_timezone_set("America/Bogota");
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 							<td><input type='text' class='inpnovisibles' name='agcodi[]' value='" . $_POST['agcodi'][$x] . "' style='width:100%;' readonly></td>
 							<td><input type='text' class='inpnovisibles' name='agarti[]' value='" . $_POST['agarti'][$x] . "' style='width:100%;' readonly></td>
-							<td style='text-align:right;font-size:11px;'>" . number_format($_POST['agnbod'][$x], 0, ',', '.') . "</td>
-							<td style='text-align:right;font-size:11px;'>" . number_format($_POST['agnres'][$x], 0, ',', '.') . "</td>
+							<td style='text-align:right;font-size:11px;'>" . number_format((float) ($_POST['agnbod'][$x] ?? 0), 0, ',', '.') . "</td>
+							<td style='text-align:right;font-size:11px;'>" . number_format((float) ($_POST['agnres'][$x] ?? 0), 0, ',', '.') . "</td>
 							<td><input type='text' class='inpnovisibles' name='agcuen[]' value='" . $_POST['agcuen'][$x] . "' style='width:100%;' readonly></td>
 							<td><input type='text' class='inpnovisibles' name='agncue[]' value='" . $r[0] . "' style='width:100%;' readonly></td>
 							<td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>

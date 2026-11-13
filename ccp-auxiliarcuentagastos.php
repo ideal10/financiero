@@ -366,7 +366,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<td id='3'>$row[1]-01-01</td>";
 				echo "<td id='4'>PPTO INICIAL</td>";
 				echo "<td id='5'>201</td>";
-				echo "<td id='6' style='text-align:right'>$" . number_format($row[0], 2, ',', '.') . "</td>";
+				echo "<td id='6' style='text-align:right'>$" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 				$presuDefinitivo += $row[0];
 				$arregloFinal[] = @[
 					"tipocompro" => "Apropiacion Inicial",
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
 			if (mysql_num_rows($result) == 0) {
 				$arregloFinal[0]["salida"] = "0";
 				$arregloFinal[0]["saldo"] = $presuDefinitivo;
-				echo "<td id='7' style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
+				echo "<td id='7' style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
 				echo "<td id='8' style='text-align:right'></td>";
 			} else {
 				$salida = 0;
@@ -421,8 +421,8 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>$row[2]</td>";
 					echo "<td>ADICION PPTAL</td>";
 					echo "<td>201</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[0], 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'></td>";
 					echo "</tr>";
 					$presuDefinitivo += $row[0];
@@ -444,7 +444,7 @@ date_default_timezone_set("America/Bogota");
 
 
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Adiciones</b></td><td></td><td style='text-align:right'>$" . number_format($totentAdicion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalAdicion, 2, ',', '.') . "</td><td style='text-align:right'></td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Adiciones</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totentAdicion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalAdicion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'></td>";
 			echo "</tr>";
 
 
@@ -465,8 +465,8 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>$row[2]</td>";
 					echo "<td>REDUCCION PPTAL</td>";
 					echo "<td>201</td>";
-					echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[0], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[0] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'></td>";
 					echo "</tr>";
 					$presuDefinitivo -= $row[0];
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 
 
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Reducciones</b></td><td></td><td style='text-align:right'>$" . number_format($totentReduccion, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalReduccion, 2, ',', '.') . "</td><td style='text-align:right'></td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Reducciones</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totentReduccion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalReduccion ?? 0), 2, ',', '.') . "</td><td style='text-align:right'></td>";
 			echo "</tr>";
 
 			$queryTraslados = "SELECT pt.id_acuerdo,pt.tipo,SUM(pt.valor),pa.fecha FROM pptotraslados pt,pptoacuerdos pa WHERE pt.cuenta='$numCuenta' AND pt.vigencia=$vigencia AND pt.id_acuerdo>0 AND  pt.id_acuerdo=pa.id_acuerdo AND pa.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY pt.id_acuerdo,pt.tipo";
@@ -511,8 +511,8 @@ date_default_timezone_set("America/Bogota");
 						$entrada = 0.0;
 						$salida = $row[2];
 						$saldo = 0 - $row[2];
-						echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
-						echo "<td style='text-align:right'>$" . number_format($row[2], 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>";
 						echo "<td style='text-align:right'></td>";
 						$totsalTraslado += $row[2];
 					} else {
@@ -520,8 +520,8 @@ date_default_timezone_set("America/Bogota");
 						$entrada = $row[2];
 						$salida = 0.0;
 						$saldo = $row[2];
-						echo "<td style='text-align:right'>$" . number_format($row[2], 2, ',', '.') . "</td>";
-						echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
 						echo "<td style='text-align:right'></td>";
 						$totentTraslado += $row[2];
 					}
@@ -540,14 +540,14 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Traslados</b></td><td></td><td style='text-align:right'>$" . number_format($totentTraslado, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totsalTraslado, 2, ',', '.') . "</td><td style='text-align:right'></td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Traslados</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totentTraslado ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totsalTraslado ?? 0), 2, ',', '.') . "</td><td style='text-align:right'></td>";
 			echo "</tr>";
 
 
 			$presuDefinitivoSalida = $valCDP;
 
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>PRESUPUESTO DEFINITIVO</b></td><td></td><td style='text-align:right'>$" . number_format($presuDefinitivo, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($presuDefinitivoSalida, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($presuDefinitivo - $presuDefinitivoSalida, 2, ',', '.') . "</td>";
+			echo "<td colspan='3'></td><td><b>PRESUPUESTO DEFINITIVO</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($presuDefinitivo ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($presuDefinitivoSalida ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($presuDefinitivo - $presuDefinitivoSalida, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 
@@ -592,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal DISPONIBILIDADES</b></td><td></td><td style='text-align:right'>$" . number_format($totalCDPEnt, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalCDPSal, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalCDPEnt - $totalCDPSal, 2, ',', '.') . "</td>";
+			echo "<td colspan='3'></td><td><b>Subtotal DISPONIBILIDADES</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totalCDPEnt ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totalCDPSal ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalCDPEnt - $totalCDPSal, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 
@@ -643,7 +643,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Registros Presupuestales</b></td><td></td><td style='text-align:right'>$" . number_format($totalRPEnt, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalRPSal, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalRPEnt - $totalRPSal, 2, ',', '.') . "</td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Registros Presupuestales</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totalRPEnt ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totalRPSal ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalRPEnt - $totalRPSal, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 
@@ -679,7 +679,7 @@ date_default_timezone_set("America/Bogota");
 						$salidam = $row[3] - $row[5];
 						$saldom = 0;
 					} else {
-						echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
 						echo "<td style='text-align:right'>$" . number_format($row[3] - $row[5], 2, ',', '.') . "</td>";
 						$salida = 0.0;
 						$salidam = 0;
@@ -711,9 +711,9 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>$row[2]</td>";
 					echo "<td>Egreso SSF</td>";
 					echo "<td>201</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					$totalCxPEnt += $row[1];
 					$arregloFinal[] = @[
 						"tipocompro" => "Egreso SSF",
@@ -738,9 +738,9 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>$row[2]</td>";
 					echo "<td>Egreso Caja Menor</td>";
 					echo "<td>201</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					$totalCxPEnt += $row[1];
 					$arregloFinal[] = @[
 						"tipocompro" => "Egreso Caja Menor",
@@ -775,8 +775,8 @@ date_default_timezone_set("America/Bogota");
 						echo "<td>$row[3]</td>";
 						echo "<td>Cuenta por Pagar de nomina</td>";
 						echo "<td>201</td>";
-						echo "<td style='text-align:right'>$" . number_format($row[2], 2, ',', '.') . "</td>";
-						echo "<td style='text-align:right'>$" . number_format($rowegre[0], 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) ($row[2] ?? 0), 2, ',', '.') . "</td>";
+						echo "<td style='text-align:right'>$" . number_format((float) ($rowegre[0] ?? 0), 2, ',', '.') . "</td>";
 						echo "<td style='text-align:right'>$" . number_format($row[2] - $rowegre[0], 2, ',', '.') . "</td>";
 						echo "</tr>";
 						$totalCxPEnt += $row[2];
@@ -813,7 +813,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Cuentas por Pagar</b></td><td></td><td style='text-align:right'>$" . number_format($totalCxPEnt, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalCxPSal, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalCxPEnt - $totalCxPSal, 2, ',', '.') . "</td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Cuentas por Pagar</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totalCxPEnt ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totalCxPSal ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalCxPEnt - $totalCxPSal, 2, ',', '.') . "</td>";
 			echo "</tr>";
 
 
@@ -839,7 +839,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>EGRESO</td>";
 					echo "<td>$mov</td>";
 					echo "<td style='text-align:right'>$" . number_format($row[3] - $row[4], 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format($row[3] - $row[4], 2, ',', '.') . "</td>";
 					echo "</tr>";
 					$totalEgresoEnt += ($row[3] - $row[4]);
@@ -868,9 +868,9 @@ date_default_timezone_set("America/Bogota");
 				echo "<td>$fecha</td>";
 				echo "<td>$concepto</td>";
 				echo "<td>201</td>";
-				echo "<td style='text-align:right'>$" . number_format($valor, 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'>$" . number_format('0', 2, ',', '.') . "</td>";
-				echo "<td style='text-align:right'>$" . number_format($valor, 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'>$" . number_format((float) ($valor ?? 0), 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'>$" . number_format((float) '0', 2, ',', '.') . "</td>";
+				echo "<td style='text-align:right'>$" . number_format((float) ($valor ?? 0), 2, ',', '.') . "</td>";
 				echo "</tr>";
 				$arregloFinal[] = @[
 					"tipocompro" => "Pagos",
@@ -895,9 +895,9 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>$row[2]</td>";
 					echo "<td>Egreso SSF</td>";
 					echo "<td>201</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					$totalEgresoEnt += $row[1];
 				}
 			}
@@ -913,9 +913,9 @@ date_default_timezone_set("America/Bogota");
 					echo "<td>$row[2]</td>";
 					echo "<td>Egreso Caja Menor</td>";
 					echo "<td>201</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					echo "<td style='text-align:right'>$" . number_format(0, 2, ',', '.') . "</td>";
-					echo "<td style='text-align:right'>$" . number_format($row[1], 2, ',', '.') . "</td>";
+					echo "<td style='text-align:right'>$" . number_format((float) ($row[1] ?? 0), 2, ',', '.') . "</td>";
 					$totalCxPEnt += $row[1];
 					$arregloFinal[] = @[
 						"tipocompro" => "Egreso Caja Menor",
@@ -930,7 +930,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			echo "<tr class='saludo1'>";
-			echo "<td colspan='3'></td><td><b>Subtotal Cuentas Pagos</b></td><td></td><td style='text-align:right'>$" . number_format($totalEgresoEnt, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalEgresoSal, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalEgresoEnt - $totalEgresoSal, 2, ',', '.') . "</td>";
+			echo "<td colspan='3'></td><td><b>Subtotal Cuentas Pagos</b></td><td></td><td style='text-align:right'>$" . number_format((float) ($totalEgresoEnt ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format((float) ($totalEgresoSal ?? 0), 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($totalEgresoEnt - $totalEgresoSal, 2, ',', '.') . "</td>";
 			echo "</tr>";
 			echo "<tr class='saludo1'>";
 			echo "<td colspan='3'></td><td><b>Saldo Disponible</b></td><td></td><td style='text-align:right'>$" . number_format($presuDefinitivo - $totalCDPEnt, 2, ',', '.') . "</td><td style='text-align:right'>$" . number_format($presuDefinitivo - $totalCDPEnt, 2, ',', '.') . "</td><td style='text-align:right'></td>";

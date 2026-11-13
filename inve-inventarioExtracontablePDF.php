@@ -14,7 +14,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -62,7 +62,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null)
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -90,7 +90,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=$respcc instanceof \mysqli_result ? mysqli_fetch_row($respcc) : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -178,8 +178,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$pdf->MultiCell(25,$value,$articulo[10],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(30,$value,$articulo[11],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(15,$value,$articulo[7],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$value,"$".number_format($articulo[8], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$value,"$".number_format($articulo[9], 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$value,"$".number_format((float) ($articulo[8] ?? 0), 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(25,$value,"$".number_format((float) ($articulo[9] ?? 0), 2),"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 
 			$index++;
 			if ($pdf->GetY()>210) $pdf-> addPage();

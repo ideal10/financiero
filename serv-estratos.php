@@ -183,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlTipoUso = "SELECT id,nombre FROM srvtipo_uso WHERE estado = 'S' ";
 						$resTipoUso = mysqli_query($linkbd, $sqlTipoUso);
 
-						while ($rowTipoUso = mysqli_fetch_row($resTipoUso)) {
+						while ($rowTipoUso = $resTipoUso instanceof \mysqli_result ? mysqli_fetch_row($resTipoUso) : null) {
 							if ($_POST['tipoUso'] == $rowTipoUso[0]) {
 								echo "<option value='$rowTipoUso[0]' SELECTED>$rowTipoUso[1]</option>";
 							} else {

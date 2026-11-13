@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
 										<input type='hidden' name='ddesvalores[]' value='" . ($_POST['ddesvalores'][$x]) . "'>
 										<tr class='$iter'>
 											<td>" . $_POST['dndescuentos'][$x] . "</td>
-											<td style='width:20%;text-align:right;''>$" . number_format($_POST['ddesvalores'][$x], 0, ',', '.') . "</td>
+											<td style='width:20%;text-align:right;''>$" . number_format((float) ($_POST['ddesvalores'][$x] ?? 0), 0, ',', '.') . "</td>
 											<td style='width:8%;text-align:center;'><img src='imagenes/del.png' class='icoop' onclick='eliminard($x)'></td>
 										</tr>";
 									$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
@@ -718,7 +718,7 @@ date_default_timezone_set("America/Bogota");
 								</td>
 							</tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
-					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
+					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 				$resultado = convertir($_POST['totalc']);
 				$_POST['letras'] = $resultado . " Pesos";

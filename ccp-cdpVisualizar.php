@@ -679,7 +679,7 @@ date_default_timezone_set("America/Bogota");
                                                 <td style='width:20%;'>" . $_POST['dcuenta'][$x] . "</td>
                                                 <td style='width:10%;'>" . $_POST['dfuente'][$x] . "</td>
                                                 <td style='width:20%;'>" . $_POST['dproductoservicio'][$x] . " - " . $_POST['nomCpc'][$x] . "</td>
-                                                <td style='width:10%;text-align:right;'>" . number_format($_POST['dvalor'][$x], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
+                                                <td style='width:10%;text-align:right;'>" . number_format((float) ($_POST['dvalor'][$x] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
                                             </tr>";
                             $gas = $_POST['dvalor'][$x];
                             $aux = $iter1;
@@ -688,8 +688,8 @@ date_default_timezone_set("America/Bogota");
                             $gas = $gas;
                             $cuentagas = $cuentagas + $gas;
                             $_POST['cuentagas2'] = $cuentagas;
-                            $total = number_format($total, 2, $_SESSION["spdecimal"], "");
-                            $_POST['cuentagas'] = number_format($cuentagas, 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);
+                            $total = number_format((float) ($total ?? 0), 2, $_SESSION["spdecimal"], "");
+                            $_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);
                             $resultado = convertir($_POST['cuentagas2']);
                             $_POST['letras'] = $resultado . " Pesos";
                         }

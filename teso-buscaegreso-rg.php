@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota"); ?>
 						$imagen = "src='imagenes/dinero3.png' title='Pago'";
 					if ($row[13] == 'N')
 						$imagen = "src='imagenes/cross.png' title='Anulado'";
-					echo "<tr class='$iter'><td>$row[0]</td><td>" . strtoupper($row[3]) . "</td><td>" . strtoupper($row[4]) . "</td><td>" . strtoupper($row[7]) . "</td><td>" . number_format($row[10], 2) . "</td><td>" . $row[2] . "</td><td style='text-align:center;'><img $imagen style='width:16px'></td>";
+					echo "<tr class='$iter'><td>$row[0]</td><td>" . strtoupper($row[3]) . "</td><td>" . strtoupper($row[4]) . "</td><td>" . strtoupper($row[7]) . "</td><td>" . number_format((float) ($row[10] ?? 0), 2) . "</td><td>" . $row[2] . "</td><td style='text-align:center;'><img $imagen style='width:16px'></td>";
 					if ($row[13] == 'S')
 						echo "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
 					if ($row[13] == 'P' || $row[13] == 'N')
