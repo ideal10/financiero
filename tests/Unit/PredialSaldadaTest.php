@@ -10,19 +10,20 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+require_once __DIR__.'/ThrowawayDatabase.php';
 require_once __DIR__.'/../../Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php';
 
 /**
  * Write-off voucher lines (prescripción 18, exoneración 32, exento 33).
  *
- * The line-building cases need a MariaDB/MySQL server where the configured user
- * may create databases (PREDIAL_TEST_DB_HOST, _PORT, _USER, _PASSWORD); they are
- * skipped otherwise. Each case works in its own uniquely named database, seeded
- * with the write-off concepts as the Cubarral chart configures them, and drops
- * it afterwards.
+ * The cases that read or write the chart need a database server (see
+ * ThrowawayDatabase) and are skipped without one. They work on the write-off
+ * concepts as the Cubarral chart configures them.
  */
 final class PredialSaldadaTest extends TestCase
 {
+    use ThrowawayDatabase;
+
     /**
      * Rows of `conceptoscontables_det` (modulo 4, tipo PR): codigo => [[cuenta, debito], ...].
      */
@@ -37,24 +38,6 @@ final class PredialSaldadaTest extends TestCase
         '08' => [['419548002', 'S'], ['130562001', 'N']],
         '09' => [['939015001', 'S'], ['991590001', 'N']],
     ];
-
-    private ?mysqli $con = null;
-
-    private ?string $database = null;
-
-    protected function tearDown(): void
-    {
-        if ($this->con !== null && $this->database !== null) {
-            $this->con->query("DROP DATABASE `{$this->database}`");
-        }
-
-        if ($this->con !== null) {
-            $this->con->close();
-        }
-
-        $this->con = null;
-        $this->database = null;
-    }
 
     /**
      * @return array<string, array{int, array{predial: string, bomberil: string, ambiental: string}}>
@@ -93,7 +76,7 @@ final class PredialSaldadaTest extends TestCase
     {
         $con = $this->seededConnection();
 
-        $lineas = predial_saldada_lineas($con, $tipoComp, [$this->vigencia(2019, 1000.0, 100.0, 50.0)], 'Etiqueta', '010001000009001', '2026-11-04');
+        $lineas = predial_saldada_lineas($con, $tipoComp, [$this->vigencia(2019, 1000.0, 100.0, 50.0)], 'Etiqueta', '010001000009001');
 
         $expected = [];
         foreach (['predial' => 1000.0, 'bomberil' => 100.0, 'ambiental' => 50.0] as $campo => $valor) {
@@ -126,7 +109,7 @@ final class PredialSaldadaTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('concepto 06');
 
-        predial_saldada_lineas($con, 32, [$this->vigencia(2019, 0.0, 0.0, 50.0)], 'Exoneracion', '010001000009001', '2026-11-04');
+        predial_saldada_lineas($con, 32, [$this->vigencia(2019, 0.0, 0.0, 50.0)], 'Exoneracion', '010001000009001');
     }
 
     public function test_a_concept_without_an_amount_is_not_looked_up(): void
@@ -134,35 +117,56 @@ final class PredialSaldadaTest extends TestCase
         $con = $this->seededConnection();
         $con->query("DELETE FROM conceptoscontables_det WHERE codigo IN ('08', '09')");
 
-        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001', '2026-11-04');
+        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lineas, 'cuenta'));
     }
 
-    public function test_the_accounts_in_force_on_the_voucher_date_are_used(): void
+    public function test_the_latest_parametrization_of_a_concept_is_used_whatever_its_date(): void
     {
         $con = $this->seededConnection();
-        $con->query(
-            "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial) VALUES
-                ('07', 'PR', 'N', '419510099', '01', 'S', 'N', 'S', '4', '2027-01-01'),
-                ('07', 'PR', 'N', '130507099', '01', 'N', 'S', 'S', '4', '2027-01-01')"
-        );
+        $this->seedConceptAccount($con, '07', '419510000', 'S', '2020-01-01');
+        // AMS v0.1 took the newest rows even when they start after the voucher's date.
+        $this->seedConceptAccount($con, '07', '419510099', 'S', '2099-01-01');
+        $this->seedConceptAccount($con, '07', '130507099', 'N', '2099-01-01');
 
-        $vigencias = [$this->vigencia(2019, 1000.0, 0.0, 0.0)];
+        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
 
-        $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column(predial_saldada_lineas($con, 33, $vigencias, 'Exento', '010001000009001', '2026-12-31'), 'cuenta'));
-        $this->assertEqualsCanonicalizing(['419510099', '130507099'], array_column(predial_saldada_lineas($con, 33, $vigencias, 'Exento', '010001000009001', '2027-01-01'), 'cuenta'));
+        $this->assertEqualsCanonicalizing(['419510099', '130507099'], array_column($lineas, 'cuenta'));
     }
 
-    public function test_a_concept_configured_only_after_the_voucher_date_is_refused(): void
+    public function test_inactive_account_rows_are_ignored(): void
     {
         $con = $this->seededConnection();
-        $con->query("UPDATE conceptoscontables_det SET fechainicial = '2025-01-01' WHERE codigo = '03'");
+        $this->seedConceptAccount($con, '07', '419510099', 'S', '2099-01-01', 'N');
 
-        $this->expectException(RuntimeException::class);
-        $this->expectExceptionMessage('concepto 03');
+        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
 
-        predial_saldada_lineas($con, 18, [$this->vigencia(2019, 0.0, 0.0, 50.0)], 'Prescripcion', '010001000009001', '2024-06-01');
+        $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lineas, 'cuenta'));
+    }
+
+    public function test_a_voucher_is_written_with_every_required_column_and_the_next_number_of_its_type(): void
+    {
+        $con = $this->seededConnection();
+        $this->createVoucherTables($con);
+        predial_saldada_crear_registro($con);
+        $con->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
+        // The legacy screen already numbered vouchers of this type.
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (692, 18, '2026-09-09', 'PRESCRIPCION', 0, 0, 0, 0, '1')");
+
+        $lineas = predial_saldada_lineas($con, 18, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Prescripcion', '010001000009001');
+        $numerotipo = predial_saldada_registrar($con, 18, 7, $lineas, 'PRESCRIPCION No. 7', '2026-11-04', '17300000', '010001000009001');
+
+        $this->assertSame(693, $numerotipo);
+        $this->assertSame(
+            [['419510002', '1000', '0', '1', '2026', '18', '693', '010001000009001'], ['130507002', '0', '1000', '1', '2026', '18', '693', '010001000009001']],
+            $con->query("SELECT cuenta, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, cedula_catastral FROM comprobante_det WHERE id_comp = '18 693' ORDER BY id_det")->fetch_all(MYSQLI_NUM)
+        );
+        $this->assertSame(
+            ['1000', '1000', '0', '1'],
+            $con->query('SELECT total_debito, total_credito, diferencia, estado FROM comprobante_cab WHERE tipo_comp = 18 AND numerotipo = 693')->fetch_row()
+        );
+        $this->assertSame(['numerotipo' => 693, 'reversed_at' => null], predial_saldada_registro($con, 18, 7));
     }
 
     /**
@@ -175,46 +179,15 @@ final class PredialSaldadaTest extends TestCase
 
     private function seededConnection(): mysqli
     {
-        $host = getenv('PREDIAL_TEST_DB_HOST');
-
-        if ($host === false || $host === '') {
-            $this->markTestSkipped('PREDIAL_TEST_DB_HOST is not set.');
-        }
-
-        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-        $this->con = new mysqli($host, (string) getenv('PREDIAL_TEST_DB_USER'), (string) getenv('PREDIAL_TEST_DB_PASSWORD'), '', (int) (getenv('PREDIAL_TEST_DB_PORT') ?: 3306));
-        $this->con->set_charset('utf8');
-
-        $database = 'predial_saldada_test_'.bin2hex(random_bytes(6));
-        $this->con->query("CREATE DATABASE `{$database}`");
-        $this->database = $database;
-        $this->con->select_db($database);
-
-        $this->con->query(
-            "CREATE TABLE conceptoscontables_det (
-                id_det INT AUTO_INCREMENT PRIMARY KEY,
-                codigo VARCHAR(5) NOT NULL, tipo VARCHAR(2) NOT NULL, tipocuenta VARCHAR(3) NOT NULL,
-                cuenta VARCHAR(10) NOT NULL, cc VARCHAR(2) NOT NULL, debito VARCHAR(1) NOT NULL,
-                credito VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL, modulo VARCHAR(2) NOT NULL,
-                fechainicial DATE NOT NULL
-            )"
-        );
-
-        $stmt = $this->con->prepare(
-            "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial)
-             VALUES (?, 'PR', 'N', ?, '01', ?, ?, 'S', '4', '2022-01-01')"
-        );
+        $con = $this->throwawayDatabase();
+        $this->createConceptAccountsTable($con);
 
         foreach (self::CHART as $codigo => $cuentas) {
             foreach ($cuentas as [$cuenta, $debito]) {
-                $codigo = (string) $codigo;
-                $credito = $debito === 'S' ? 'N' : 'S';
-                $stmt->bind_param('ssss', $codigo, $cuenta, $debito, $credito);
-                $stmt->execute();
+                $this->seedConceptAccount($con, (string) $codigo, $cuenta, $debito);
             }
         }
 
-        return $this->con;
+        return $con;
     }
 }
