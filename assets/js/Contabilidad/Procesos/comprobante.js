@@ -587,6 +587,12 @@ const app = ({
         },
 
         async exportData(type) {
+            const tipoComprobante = Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante;
+            if (tipoComprobante === "" || this.intConsecutivo === "") {
+                Swal.fire("Atención!","Primero busque y cargue un comprobante contable para exportarlo","warning");
+                return false;
+            }
+
             let urlExport ="";
             const form = document.createElement("form");
             form.method ="post";
