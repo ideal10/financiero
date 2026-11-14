@@ -1,6 +1,6 @@
 <?php
-    require_once '../../../Librerias/vendor/autoload.php';
-    require '../../../vendor/autoload.php';
+    //teso-abonosPredialCrear.php already loads Librerias/vendor; AMS\ comes from the root autoloader
+    require_once __DIR__ . '/../../../vendor/autoload.php';
 
     use AMS\PropertyTax;
 
@@ -26,57 +26,63 @@
         } */
 
         /**
-         * Annuls the AMS Agreement backing this local acuerdo ($id is the
-         * financiero idacuerdo, defined to match the Agreement's
-         * `consecutive` like every other financiero-facing bridge). Reverses
-         * any recorded AgreementPayments AMS-side and returns the agreement's
-         * fiscal years, same shape the caller previously read out of the
-         * legacy `factura_predials` JSON blob.
-         *
-         * This (and insertLiquidacion() below, via recordAgreementPayment())
-         * is also what owns flipping the predio's "paid" state AMS-side —
-         * there is no separate local `predio_avaluos.pagado` flag left to
-         * update once this has run.
+         * The AMS property-tax client. Kept apart so tests can stand in for AMS.
          */
-        public function revertLiquidacion($con, int $id): array
-        {
-            $agreement = (new PropertyTax())->annulAgreement($id);
+        public function propertyTax(){
+            return new PropertyTax();
+        }
 
-            return $agreement['years'] ?? [];
+        /**
+         * Reverses one AMS AgreementPayment. A payment AMS does not know (a
+         * legacy abono the DFU migration could not apply to any installment)
+         * has nothing to reverse there.
+         */
+        public function revertirPagoAcuerdo(int $intPago): void
+        {
+            try {
+                $this->propertyTax()->reverseAgreementPayment($intPago);
+            } catch (\AMS\ApiException $e) {
+                if ($e->statusCode !== 404) {
+                    throw $e;
+                }
+            }
         }
 
         /**
          * Records an abono (installment payment) against the AMS Agreement
          * backing this acuerdo. $arrAcuerdo['id'] is the financiero idacuerdo
          * (= Agreement consecutive); $arrAcuerdo['cuotas'] is the payment
-         * schedule already loaded by the caller (selectAcuerdos()). Applies
-         * the abono total to unpaid cuotas in order, the same threshold
-         * logic the legacy selectcuotas() used to mark cuotas paid.
+         * schedule and $arrAcuerdo['abono'] what earlier abonos already paid,
+         * both as selectAcuerdos() loads them.
+         *
+         * AMS records the money collected, $abonoTotal, the way the DFU
+         * migration recorded legacy abonos: it is applied to the cuotas in
+         * order, each up to what is still owed on it.
          *
          * Unlike the pre-AMS-0.2 version, this does not recompute
          * predial/bomberil/ambiental/interest totals itself — those are
          * already computed by AMS's Assessment model; AMS's Agreement model
          * is the single place that now owns this liquidación.
          */
-        public function insertLiquidacion($con,array $arrData,string $strFecha){
-            $abonoTotal = array_reduce(
-                $arrData['detalle'] ?? [],
-                fn ($carry, $det) => $carry + $det['total_liquidacion'],
-                0,
-            );
-
+        public function insertLiquidacion($con,array $arrData,float $abonoTotal){
             if ($abonoTotal <= 0) {
                 throw new \Exception('El valor del abono debe ser mayor a cero.');
             }
 
+            $pagado = (float) ($arrData['abono'] ?? 0);
+            $acumulado = 0.0;
             $installments = [];
-            $running = 0;
+            $running = 0.0;
             foreach ($arrData['cuotas'] ?? [] as $cuota) {
-                if ($cuota['estado'] !== 'S' || $running >= $abonoTotal) {
+                $valor = (float) $cuota['valor'];
+                $saldo = max(0.0, min($valor, $acumulado + $valor - $pagado));
+                $acumulado += $valor;
+
+                if ($saldo <= 0 || $running >= $abonoTotal) {
                     continue;
                 }
 
-                $amount = min((float) $cuota['valor'], $abonoTotal - $running);
+                $amount = round(min($saldo, $abonoTotal - $running), 2);
                 $installments[] = ['number' => (int) $cuota['cuota'], 'amount' => $amount];
                 $running += $amount;
             }
@@ -85,7 +91,11 @@
                 throw new \Exception('No hay cuotas pendientes para aplicar el abono.');
             }
 
-            $payment = (new PropertyTax())->recordAgreementPayment((int) $arrData['id'], $installments);
+            if (round($running, 2) < round($abonoTotal, 2)) {
+                throw new \Exception("El abono ({$abonoTotal}) supera lo que se debe en las cuotas del acuerdo ({$running}).");
+            }
+
+            $payment = $this->propertyTax()->recordAgreementPayment((int) $arrData['id'], $installments);
 
             if (! isset($payment['consecutive'])) {
                 throw new \Exception('AMS no devolvió un consecutivo válido para el pago del acuerdo.');
