@@ -69,6 +69,15 @@ trait ThrowawayDatabase
     }
 
     /**
+     * `comprobante_cab` and `comprobante_det` with the columns of the production tables.
+     */
+    private function createVoucherTables(mysqli $con): void
+    {
+        $con->query('CREATE TABLE comprobante_cab (id_comp DOUBLE NOT NULL AUTO_INCREMENT, numerotipo DOUBLE NOT NULL, tipo_comp INT NOT NULL, fecha DATE NOT NULL, concepto VARCHAR(500) NOT NULL, total DOUBLE NOT NULL, total_debito DOUBLE NOT NULL, total_credito DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, PRIMARY KEY (id_comp, numerotipo, estado))');
+        $con->query('CREATE TABLE comprobante_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_comp VARCHAR(10) NOT NULL, cuenta VARCHAR(10) NOT NULL, tercero VARCHAR(100) NOT NULL, centrocosto VARCHAR(2) NOT NULL, detalle VARCHAR(400) NOT NULL, cheque VARCHAR(50) NOT NULL, valdebito DOUBLE NOT NULL, valcredito DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, tipo_comp INT NOT NULL, numerotipo DOUBLE NOT NULL, numacti DOUBLE NOT NULL, cantarticulo DOUBLE NOT NULL, bodega_ubicacion VARCHAR(100) DEFAULT NULL, cedula_catastral VARCHAR(30) NOT NULL)');
+    }
+
+    /**
      * Seeds one account row of a PR concept (modulo 4).
      */
     private function seedConceptAccount(mysqli $con, string $codigo, string $cuenta, string $debito, string $fechaInicial = '2022-01-01', string $estado = 'S'): void

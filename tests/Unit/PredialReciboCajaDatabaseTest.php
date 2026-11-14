@@ -104,6 +104,7 @@ final class PredialReciboCajaDatabaseTest extends TestCase
     {
         $con = $this->throwawayDatabase();
         $this->createConceptAccountsTable($con);
+        $this->createVoucherTables($con);
 
         foreach ([
             "CREATE TABLE tesoingresos_predial (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL, terceros VARCHAR(20) NOT NULL, tipoIngreso VARCHAR(30) NOT NULL, gravado VARCHAR(1) NOT NULL)",
@@ -111,8 +112,6 @@ final class PredialReciboCajaDatabaseTest extends TestCase
             "CREATE TABLE tesoingresos_predial_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, modulo VARCHAR(2) NOT NULL, tipoconce VARCHAR(2) NOT NULL, porcentaje VARCHAR(5) NOT NULL, cuentapres VARCHAR(40) NOT NULL, cuenta_clasificadora VARCHAR(50) NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, fuente VARCHAR(30) NOT NULL)",
             "CREATE TABLE tesoreciboscaja (id_recibos FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_comp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia INT NOT NULL, id_recaudo DOUBLE NOT NULL, recaudado VARCHAR(8) NOT NULL, cuentacaja VARCHAR(30) NOT NULL, cuentabanco VARCHAR(30) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo VARCHAR(10) NOT NULL, descripcion VARCHAR(100) NOT NULL, usuario VARCHAR(20) NOT NULL, tipo_mov VARCHAR(3) NOT NULL)",
             "CREATE TABLE tesoreciboscaja_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recibos FLOAT NOT NULL, ingreso VARCHAR(5) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)",
-            "CREATE TABLE comprobante_cab (id_comp DOUBLE NOT NULL AUTO_INCREMENT, numerotipo DOUBLE NOT NULL, tipo_comp INT NOT NULL, fecha DATE NOT NULL, concepto VARCHAR(500) NOT NULL, total DOUBLE NOT NULL, total_debito DOUBLE NOT NULL, total_credito DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, PRIMARY KEY (id_comp, numerotipo, estado))",
-            "CREATE TABLE comprobante_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_comp VARCHAR(10) NOT NULL, cuenta VARCHAR(10) NOT NULL, tercero VARCHAR(100) NOT NULL, centrocosto VARCHAR(2) NOT NULL, detalle VARCHAR(400) NOT NULL, cheque VARCHAR(50) NOT NULL, valdebito DOUBLE NOT NULL, valcredito DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, tipo_comp INT NOT NULL, numerotipo DOUBLE NOT NULL, numacti DOUBLE NOT NULL, cantarticulo DOUBLE NOT NULL, bodega_ubicacion VARCHAR(100) DEFAULT NULL, cedula_catastral VARCHAR(30) NOT NULL)",
             "CREATE TABLE pptorecibocajappto (id FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(40) NOT NULL, idrecibo DOUBLE NOT NULL, valor DOUBLE NOT NULL, vigencia VARCHAR(4) NOT NULL, tipo VARCHAR(10) NOT NULL, ingreso VARCHAR(20) NOT NULL, fuente VARCHAR(30) NOT NULL, productoservicio VARCHAR(30) NOT NULL, seccion_presupuestal VARCHAR(2) NOT NULL, medio_pago VARCHAR(3) NOT NULL, vigencia_gasto VARCHAR(30) NOT NULL)",
         ] as $sql) {
             $con->query($sql);
