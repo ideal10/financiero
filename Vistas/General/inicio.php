@@ -107,11 +107,12 @@
                             $titulo = ucfirst(strtolower($publicacion['titulos']));
                             $fecha = $publicacion['fecha_inicio'];
                             $fecha = date_format(date_create($fecha),"d/m/Y");
-                            $imgUrl = App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']));
-                            $url = "plan-mostrainformacion.php?idinfo=".$publicacion['indices'];
+                            $imgTag = $publicacion['imgnombre']
+                                ? '<img height="50" class="img-cover" src="'.htmlspecialchars(App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']))).'">'
+                                : '';
                             $html='
                             <li class="d-flex align-items-center gap-2">
-                                <img height= "50" class="img-cover" src="'.$url.'">
+                                '.$imgTag.'
                                 <a href="#" class="fs-3 fw-normal" @click="loadContentIntoModal('."'".$publicacion['indices']."'".')">'.$fecha." - ". $titulo.'</a>
                             </li>';
                             echo $html;
