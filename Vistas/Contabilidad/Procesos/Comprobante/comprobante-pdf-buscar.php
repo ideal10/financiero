@@ -96,8 +96,7 @@ $concepto = $data['data']['concepto'];
 $estado = $data['data']['estado'];
 $items = json_decode($data['data']['items'], true);
 
-$sqlTipoComprobante = "SELECT nombre FROM tipo_comprobante WHERE codigo = $tipoComprobante";
-$rowTipoComprobante = $con->select($sqlTipoComprobante);
+$rowTipoComprobante = $con->select("SELECT nombre FROM tipo_comprobante WHERE codigo = ?", [$tipoComprobante]) ?: ['nombre' => ''];
 
 $strFileName = $data['nombre_archivo'];
 $strModulo = $data['modulo'];

@@ -14,8 +14,7 @@
     $arrFecha = explode("-",$fecha);
     $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
     $consecutivo = $data['data']['consecutivo'];
-    $sqlTipoComprobante = "SELECT nombre FROM tipo_comprobante WHERE codigo = $tipoComprobante";
-    $rowTipoComprobante = $con->select($sqlTipoComprobante);    
+    $rowTipoComprobante = $con->select("SELECT nombre FROM tipo_comprobante WHERE codigo = ?", [$tipoComprobante]) ?: ['nombre' => ''];
     $strFileName = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'] . " - " . $rowTipoComprobante['nombre'] . " - " . $consecutivo . " - " . $strFecha;
