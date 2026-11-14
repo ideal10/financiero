@@ -74,12 +74,11 @@ if (round($liquidado + $cargoAdministrativo, 2) !== $amount) {
     respond(422, ['error' => "The assessment details ({$liquidado}) plus the administrative charge ({$cargoAdministrativo}) do not add up to the paid amount {$amount}."]);
 }
 
-// The predial chart has no income concept for the receipt fee (recibo_caja), so it
-// never gets a comprobante_det line of its own. This matches the retired abono flow's
-// own PredialTransactionContabilidad: recibo_caja was folded into Liquidacion's
-// total_liquidacion and collected as part of the cash receipt, but was never carried
-// into tesoliquidapredial_det or booked against any account. $amount below (passed as
-// the receipt total) already includes $cargoAdministrativo, same as the old flow.
+// The receipt fee rides on the latest fiscal year, inside that year's total, the way AMS
+// mirrors it for the cash desk. It is booked on concept 35 where the tenant configures
+// it (see predial_asientos_de_vigencia()); elsewhere it stays part of the receipt total
+// without a line of its own, as AMS v0.1 left it.
+$vigencias = predial_asignar_cargo_administrativo($vigencias, $cargoAdministrativo);
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -110,13 +109,11 @@ try {
     }
 
     $vigenciaActual = (int) date('Y');
-    $parametros = $linkbd->query('SELECT cobro_ambiental FROM tesoparametros LIMIT 1')->fetch_assoc() ?: [];
 
     $asientos = predial_construir_asientos(
         $linkbd,
         (string) $input['cadastral_code'],
         $vigencias,
-        $parametros,
         (string) $input['debit_account'],
         $vigenciaActual
     );
