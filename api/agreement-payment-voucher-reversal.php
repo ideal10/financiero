@@ -3,6 +3,10 @@
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
+use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
+use App\Treasury\PropertyTax\Agreements\AbonoService;
+
 header('Content-Type: application/json;charset=utf8');
 
 ams_require_inbound_token();
@@ -17,20 +21,10 @@ ams_require_inbound_token();
  * Idempotent: a payment that was never booked, or is already reversed, answers
  * ok without touching anything.
  */
-const AGREEMENT_PAYMENT_TIPO_COMP = 34;
-const RECIBO_CAJA_TIPO_COMP = 5;
-
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
-
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (! is_array($input) || ! isset($input['payment_consecutive']) || ! is_numeric($input['payment_consecutive'])) {
-    respond(422, ['error' => 'payment_consecutive is required and must be numeric.']);
+    JsonResponse::send(422, ['error' => 'payment_consecutive is required and must be numeric.']);
 }
 
 $paymentConsecutive = (int) $input['payment_consecutive'];
@@ -46,7 +40,7 @@ try {
     $table = $linkbd->query("SHOW TABLES LIKE 'ams_agreement_payment_vouchers'")->num_rows;
 
     if ($table === 0) {
-        respond(200, ['ok' => true, 'nothing_to_reverse' => true]);
+        JsonResponse::send(200, ['ok' => true, 'nothing_to_reverse' => true]);
     }
 
     $stmt = $linkbd->prepare('SELECT id_recibos, reversed_at FROM ams_agreement_payment_vouchers WHERE payment_consecutive = ?');
@@ -55,11 +49,11 @@ try {
     $voucher = $stmt->get_result()->fetch_assoc();
 
     if (! $voucher) {
-        respond(200, ['ok' => true, 'nothing_to_reverse' => true]);
+        JsonResponse::send(200, ['ok' => true, 'nothing_to_reverse' => true]);
     }
 
     if ($voucher['reversed_at'] !== null) {
-        respond(200, ['ok' => true, 'already_reversed' => true]);
+        JsonResponse::send(200, ['ok' => true, 'already_reversed' => true]);
     }
 
     $recibos = json_decode($voucher['id_recibos'], true) ?: [];
@@ -77,7 +71,7 @@ try {
         $stmt->execute();
     };
 
-    $voidComprobante(AGREEMENT_PAYMENT_TIPO_COMP, $paymentConsecutive);
+    $voidComprobante(AbonoService::VOUCHER_TYPE, $paymentConsecutive);
 
     foreach ($recibos as $idRecibo) {
         $idRecibo = (int) $idRecibo;
@@ -94,7 +88,7 @@ try {
         $stmt->bind_param('i', $idRecibo);
         $stmt->execute();
 
-        $voidComprobante(RECIBO_CAJA_TIPO_COMP, $idRecibo);
+        $voidComprobante(CashReceiptAccounting::VOUCHER_TYPE, $idRecibo);
     }
 
     $stmt = $linkbd->prepare('UPDATE ams_agreement_payment_vouchers SET reversed_at = NOW() WHERE payment_consecutive = ?');
@@ -103,11 +97,11 @@ try {
 
     $linkbd->commit();
 
-    respond(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $recibos]);
+    JsonResponse::send(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $recibos]);
 } catch (Throwable $e) {
     if ($linkbd) {
         $linkbd->rollback();
     }
 
-    respond(500, ['error' => $e->getMessage()]);
+    JsonResponse::send(500, ['error' => $e->getMessage()]);
 }

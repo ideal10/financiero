@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-require_once __DIR__.'/../../Modelos/Tesoreria/Predial/ContabilidadPredialShared.php';
+require_once __DIR__.'/../../vendor/autoload.php';
 
 /**
  * Concept rules of a predial cash receipt (comprobante type 5), checked against
@@ -77,7 +78,7 @@ final class PredialReciboCajaTest extends TestCase
     #[DataProvider('incomeCodes')]
     public function test_the_income_code_follows_the_property_zone_and_the_fiscal_year(string $cedula, int $vigencia, string $codigo): void
     {
-        $this->assertSame($codigo, predial_codigo_ingreso($cedula, $vigencia === 2026));
+        $this->assertSame($codigo, CashReceiptAccounting::incomeCode($cedula, $vigencia === 2026));
         $this->assertSame([['codigo' => $codigo, 'valor' => 4670.0]], $this->construir($cedula, [$this->vigencia2018(['vigencia' => $vigencia])])['recibo_det']);
     }
 
@@ -100,7 +101,7 @@ final class PredialReciboCajaTest extends TestCase
             ['411003002', 0.0, 83.0], ['138435002', 83.0, 0.0], ['138435002', 0.0, 83.0], [self::BANCO, 83.0, 0.0],
         ], $this->movimientos($asientos['lineas']));
 
-        predial_verificar_balance($asientos['lineas']);
+        CashReceiptAccounting::assertBalanced($asientos['lineas']);
     }
 
     #[DataProvider('incomeCodes')]
@@ -111,7 +112,7 @@ final class PredialReciboCajaTest extends TestCase
 
         $asientos = $this->construir($cedula, [$d]);
 
-        predial_verificar_balance($asientos['lineas']);
+        CashReceiptAccounting::assertBalanced($asientos['lineas']);
         $this->assertSame($d['total_liquidacion'], $this->debitoEn(self::BANCO, $asientos['lineas']));
     }
 
@@ -211,7 +212,7 @@ final class PredialReciboCajaTest extends TestCase
 
     public function test_the_receipt_fee_rides_on_the_latest_fiscal_year(): void
     {
-        $vigencias = predial_asignar_cargo_administrativo([
+        $vigencias = CashReceiptAccounting::assignAdministrativeCharge([
             ['vigencia' => 2026, 'total_liquidacion' => 100.0, 'cargo_administrativo' => 0.0],
             ['vigencia' => 2018, 'total_liquidacion' => 50.0, 'cargo_administrativo' => 0.0],
         ], 2619.0);
@@ -226,7 +227,7 @@ final class PredialReciboCajaTest extends TestCase
             'type' => $type, 'net_value' => '0', 'incentive_discount' => '0', 'interest' => '0', 'interest_discount' => '0', 'total' => '0',
         ];
 
-        [$conAmbiental, $sinAmbiental] = predial_resumen_por_vigencia([
+        [$conAmbiental, $sinAmbiental] = CashReceiptAccounting::summarizeAssessments([
             ['fiscal_year' => 2018, 'details' => [
                 $detalle('property', ['net_value' => '900', 'incentive_discount' => '100', 'interest' => '50', 'interest_discount' => '20', 'total' => '930']),
                 $detalle('environmental', ['net_value' => '179', 'interest' => '416', 'total' => '595']),
@@ -302,7 +303,7 @@ final class PredialReciboCajaTest extends TestCase
             $cuentas[$concepto] ?? []
         );
 
-        return predial_construir_asientos_con($ingresosDe, $cuentasDe, $cedula, $vigencias, self::BANCO, 2026);
+        return CashReceiptAccounting::buildEntriesWith($ingresosDe, $cuentasDe, $cedula, $vigencias, self::BANCO, 2026);
     }
 
     /**

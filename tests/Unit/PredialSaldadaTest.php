@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
+use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
 use InvalidArgumentException;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -11,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__.'/ThrowawayDatabase.php';
-require_once __DIR__.'/../../Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php';
+require_once __DIR__.'/../../vendor/autoload.php';
 
 /**
  * Write-off voucher lines (prescripción 18, exoneración 32, exento 33).
@@ -57,7 +59,7 @@ final class PredialSaldadaTest extends TestCase
     #[DataProvider('conceptSets')]
     public function test_each_voucher_type_has_its_own_write_off_concepts(int $tipoComp, array $expected): void
     {
-        $this->assertSame($expected, predial_saldada_conceptos($tipoComp));
+        $this->assertSame($expected, SettlementVoucherAccounting::concepts($tipoComp));
     }
 
     public function test_an_unknown_voucher_type_is_refused(): void
@@ -65,7 +67,7 @@ final class PredialSaldadaTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('comprobante type 5');
 
-        predial_saldada_conceptos(5);
+        SettlementVoucherAccounting::concepts(5);
     }
 
     /**
@@ -76,7 +78,7 @@ final class PredialSaldadaTest extends TestCase
     {
         $con = $this->seededConnection();
 
-        $lineas = predial_saldada_lineas($con, $tipoComp, [$this->vigencia(2019, 1000.0, 100.0, 50.0)], 'Etiqueta', '010001000009001');
+        $lineas = SettlementVoucherAccounting::lines($con, $tipoComp, [$this->vigencia(2019, 1000.0, 100.0, 50.0)], 'Etiqueta', '010001000009001');
 
         $expected = [];
         foreach (['predial' => 1000.0, 'bomberil' => 100.0, 'ambiental' => 50.0] as $campo => $valor) {
@@ -98,7 +100,7 @@ final class PredialSaldadaTest extends TestCase
         ], $lineas);
 
         $this->assertEqualsCanonicalizing($expected, $actual);
-        predial_verificar_balance($lineas);
+        CashReceiptAccounting::assertBalanced($lineas);
     }
 
     public function test_exoneration_does_not_fall_back_to_the_prescription_concepts(): void
@@ -109,7 +111,7 @@ final class PredialSaldadaTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('concepto 06');
 
-        predial_saldada_lineas($con, 32, [$this->vigencia(2019, 0.0, 0.0, 50.0)], 'Exoneracion', '010001000009001');
+        SettlementVoucherAccounting::lines($con, 32, [$this->vigencia(2019, 0.0, 0.0, 50.0)], 'Exoneracion', '010001000009001');
     }
 
     public function test_a_concept_without_an_amount_is_not_looked_up(): void
@@ -117,7 +119,7 @@ final class PredialSaldadaTest extends TestCase
         $con = $this->seededConnection();
         $con->query("DELETE FROM conceptoscontables_det WHERE codigo IN ('08', '09')");
 
-        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
+        $lineas = SettlementVoucherAccounting::lines($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lineas, 'cuenta'));
     }
@@ -130,7 +132,7 @@ final class PredialSaldadaTest extends TestCase
         $this->seedConceptAccount($con, '07', '419510099', 'S', '2099-01-01');
         $this->seedConceptAccount($con, '07', '130507099', 'N', '2099-01-01');
 
-        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
+        $lineas = SettlementVoucherAccounting::lines($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
 
         $this->assertEqualsCanonicalizing(['419510099', '130507099'], array_column($lineas, 'cuenta'));
     }
@@ -140,7 +142,7 @@ final class PredialSaldadaTest extends TestCase
         $con = $this->seededConnection();
         $this->seedConceptAccount($con, '07', '419510099', 'S', '2099-01-01', 'N');
 
-        $lineas = predial_saldada_lineas($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
+        $lineas = SettlementVoucherAccounting::lines($con, 33, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Exento', '010001000009001');
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lineas, 'cuenta'));
     }
@@ -149,13 +151,13 @@ final class PredialSaldadaTest extends TestCase
     {
         $con = $this->seededConnection();
         $this->createVoucherTables($con);
-        predial_saldada_crear_registro($con);
+        SettlementVoucherAccounting::ensureRegistry($con);
         $con->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
         // The legacy screen already numbered vouchers of this type.
         $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (692, 18, '2026-09-09', 'PRESCRIPCION', 0, 0, 0, 0, '1')");
 
-        $lineas = predial_saldada_lineas($con, 18, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Prescripcion', '010001000009001');
-        $numerotipo = predial_saldada_registrar($con, 18, 7, $lineas, 'PRESCRIPCION No. 7', '2026-11-04', '17300000', '010001000009001');
+        $lineas = SettlementVoucherAccounting::lines($con, 18, [$this->vigencia(2019, 1000.0, 0.0, 0.0)], 'Prescripcion', '010001000009001');
+        $numerotipo = SettlementVoucherAccounting::record($con, 18, 7, $lineas, 'PRESCRIPCION No. 7', '2026-11-04', '17300000', '010001000009001');
 
         $this->assertSame(693, $numerotipo);
         $this->assertSame(
@@ -166,7 +168,7 @@ final class PredialSaldadaTest extends TestCase
             ['1000', '1000', '0', '1'],
             $con->query('SELECT total_debito, total_credito, diferencia, estado FROM comprobante_cab WHERE tipo_comp = 18 AND numerotipo = 693')->fetch_row()
         );
-        $this->assertSame(['numerotipo' => 693, 'reversed_at' => null], predial_saldada_registro($con, 18, 7));
+        $this->assertSame(['numerotipo' => 693, 'reversed_at' => null], SettlementVoucherAccounting::registryEntry($con, 18, 7));
     }
 
     /**

@@ -16,21 +16,23 @@ namespace {
 
 namespace Tests\Unit {
     use AMS\ApiException;
-    use mysqli;
+    use AMS\PropertyTax;
+    use App\Treasury\PropertyTax\Agreements\AbonoService;
     use PHPUnit\Framework\TestCase;
-    use RuntimeException;
 
     require_once __DIR__.'/ThrowawayDatabase.php';
-    require_once __DIR__.'/../../tesoreria/predial_abonos/crear/ContabilidadTrait.php';
-    require_once __DIR__.'/../../tesoreria/predial_abonos/crear/LiquidacionTrait.php';
-    require_once __DIR__.'/../../tesoreria/predial_abonos/crear/ReciboTrait.php';
-    require_once __DIR__.'/../../tesoreria/predial_abonos/crear/AbonoTrait.php';
+    require_once __DIR__.'/../../vendor/autoload.php';
 
     /**
      * Stands in for AMS: records the calls and answers like the bridge does.
+     * It never reaches the HTTP client, so the parent constructor is skipped.
      */
-    final class FakeAmsAgreements
+    final class FakeAmsAgreements extends PropertyTax
     {
+        public function __construct()
+        {
+        }
+
         /** @var array<int, array{string, mixed}> */
         public $calls = [];
 
@@ -67,7 +69,7 @@ namespace Tests\Unit {
     }
 
     /**
-     * The abono screen's save path (teso-abonosPredialCrear.php) against tables
+     * The abono screen's save path (AbonoService, behind teso-abonosPredialCrear.php) against tables
      * with the production columns, the Cubarral chart and a fake AMS. The server
      * runs in strict SQL mode, which production does not, so every insert must
      * give each required column a value.
@@ -89,7 +91,7 @@ namespace Tests\Unit {
         {
             $abonos = $this->abonos();
 
-            $id = $abonos->insertAbono('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
+            $id = $abonos->record('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
 
             $this->assertSame(254, $id);
             $this->assertSame([['record', [53, [['number' => 1, 'amount' => 391921.0]]]]], $this->ams->calls);
@@ -120,7 +122,7 @@ namespace Tests\Unit {
             $solicitud = $this->solicitud(2026, 100000.0);
             $solicitud['acuerdo']['detalle'][1]['estado'] = 'S';
 
-            $abonos->insertAbono('admin', $solicitud, '201', 'S', '2026-11-14');
+            $abonos->record('admin', $solicitud, '201', 'S', '2026-11-14');
 
             $this->assertSame([['record', [53, [['number' => 1, 'amount' => 100000.0]]]]], $this->ams->calls);
             $this->assertSame('0', $this->con->query("SELECT recibo FROM tesoabono WHERE id_abono = 254")->fetch_row()[0]);
@@ -135,7 +137,7 @@ namespace Tests\Unit {
             // An earlier abono already paid 300,000 of the first 394,421 cuota.
             $solicitud['acuerdo']['abono'] = 300000;
 
-            $abonos->insertAbono('admin', $solicitud, '201', 'S', '2026-11-14');
+            $abonos->record('admin', $solicitud, '201', 'S', '2026-11-14');
 
             $this->assertSame([['record', [53, [['number' => 1, 'amount' => 94421.0], ['number' => 2, 'amount' => 55579.0]]]]], $this->ams->calls);
         }
@@ -145,7 +147,7 @@ namespace Tests\Unit {
             $abonos = $this->abonos();
 
             try {
-                $abonos->insertAbono('admin', $this->solicitud(2026, 9000000.0), '201', 'S', '2026-11-14');
+                $abonos->record('admin', $this->solicitud(2026, 9000000.0), '201', 'S', '2026-11-14');
                 $this->fail('The abono should have been refused.');
             } catch (\Exception $e) {
                 $this->assertStringContainsString('supera', $e->getMessage());
@@ -163,7 +165,7 @@ namespace Tests\Unit {
             $this->con->query("INSERT INTO tesoabono (id_abono, idacuerdo, fecha, tercero, valortotal, concepto, estado, tipomovimiento, cierre, recaudado, cuentacaja, cuentabanco, usuario, recibo) VALUES (254, 53, '2025-09-09', '1', 1, 'x', 'S', '201', 0, 'banco', '', '', 'x', 0)");
 
             try {
-                $abonos->insertAbono('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
+                $abonos->record('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
                 $this->fail('The abono should have been refused.');
             } catch (\Exception $e) {
                 $this->assertStringContainsString('254', $e->getMessage());
@@ -177,10 +179,10 @@ namespace Tests\Unit {
         public function test_reversing_an_abono_undoes_its_receipt_and_its_ams_payment(): void
         {
             $abonos = $this->abonos();
-            $abonos->insertAbono('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
+            $abonos->record('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
             $recibo = (int) $this->con->query('SELECT recibo FROM tesoabono WHERE id_abono = 254')->fetch_row()[0];
 
-            $reversa = $abonos->revertAbono(254, 'admin', '401', 'N', 'Reversion de prueba', '2026-11-15');
+            $reversa = $abonos->reverse(254, 'admin', '401', 'N', 'Reversion de prueba', '2026-11-15');
 
             $this->assertSame(255, $reversa);
             $this->assertSame(['reverse', 254], end($this->ams->calls));
@@ -201,14 +203,14 @@ namespace Tests\Unit {
         public function test_nothing_changes_locally_when_ams_cannot_reverse_the_payment(): void
         {
             $abonos = $this->abonos();
-            $abonos->insertAbono('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
+            $abonos->record('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
             $antes = $this->snapshot();
             $this->ams->reverseFails = new ApiException('AMS is down', 503);
 
             $this->expectException(ApiException::class);
 
             try {
-                $abonos->revertAbono(254, 'admin', '401', 'N', 'Reversion de prueba', '2026-11-15');
+                $abonos->reverse(254, 'admin', '401', 'N', 'Reversion de prueba', '2026-11-15');
             } finally {
                 $this->assertSame($antes, $this->snapshot());
             }
@@ -217,10 +219,10 @@ namespace Tests\Unit {
         public function test_a_payment_ams_does_not_know_does_not_block_the_reversal(): void
         {
             $abonos = $this->abonos();
-            $abonos->insertAbono('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
+            $abonos->record('admin', $this->solicitud(2026, 391921.0), '201', 'S', '2026-11-14');
             $this->ams->reverseFails = new ApiException('Not found', 404);
 
-            $this->assertSame(255, $abonos->revertAbono(254, 'admin', '401', 'N', 'Reversion de prueba', '2026-11-15'));
+            $this->assertSame(255, $abonos->reverse(254, 'admin', '401', 'N', 'Reversion de prueba', '2026-11-15'));
         }
 
         public function test_the_ams_payment_of_each_kind_of_abono(): void
@@ -231,12 +233,12 @@ namespace Tests\Unit {
                 (42873, 0, '2025-09-09', 2025, 32001, 'banco', '', '', 1, 'S', '1', 'x', 'x', '')");
 
             // Saved by this screen: one number for both.
-            $this->assertSame(254, $abonos->pagoAmsDeAbono(['id_abono' => '254', 'cierre' => '254', 'recibo' => '910']));
+            $this->assertSame(254, $abonos->amsPaymentOf(['id_abono' => '254', 'cierre' => '254', 'recibo' => '910']));
             // Saved by the earlier v0.2 screen: cierre left empty, the receipt holds the AMS payment.
-            $this->assertSame(312, $abonos->pagoAmsDeAbono(['id_abono' => '201', 'cierre' => '0', 'recibo' => '900']));
+            $this->assertSame(312, $abonos->amsPaymentOf(['id_abono' => '201', 'cierre' => '0', 'recibo' => '900']));
             // Legacy, migrated by DFU with consecutive = id_abono; cierre is the old liquidation.
-            $this->assertSame(253, $abonos->pagoAmsDeAbono(['id_abono' => '253', 'cierre' => '32001', 'recibo' => '42873']));
-            $this->assertSame(180, $abonos->pagoAmsDeAbono(['id_abono' => '180', 'cierre' => '0', 'recibo' => '0']));
+            $this->assertSame(253, $abonos->amsPaymentOf(['id_abono' => '253', 'cierre' => '32001', 'recibo' => '42873']));
+            $this->assertSame(180, $abonos->amsPaymentOf(['id_abono' => '180', 'cierre' => '0', 'recibo' => '0']));
         }
 
         public function test_reversing_an_unknown_abono_is_refused(): void
@@ -246,14 +248,14 @@ namespace Tests\Unit {
             $this->expectException(\Exception::class);
             $this->expectExceptionMessage('no existe');
 
-            $abonos->revertAbono(999, 'admin', '401', 'N', 'x', '2026-11-15');
+            $abonos->reverse(999, 'admin', '401', 'N', 'x', '2026-11-15');
         }
 
         /**
          * The abono screen's save path over a fresh tenant: agreement 53 of
          * Cubarral (two cuotas, fiscal year 2026 urban), its chart and parameters.
          */
-        private function abonos()
+        private function abonos(): AbonoService
         {
             $con = $this->throwawayDatabase();
             $this->createConceptAccountsTable($con);
@@ -285,38 +287,9 @@ namespace Tests\Unit {
 
             $con->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
             $GLOBALS['auditoria'] = [];
-            $this->ams = new FakeAmsAgreements;
+            $this->ams = new FakeAmsAgreements();
 
-            return new class($con, $this->ams)
-            {
-                use \ContabilidadTrait, \LiquidacionTrait, \ReciboTrait, \AbonoTrait;
-
-                /** @var mysqli */
-                private $linkbd;
-
-                private $ams;
-
-                private $intTipoComp = 34;
-
-                private $intTipoRevertComp = 2034;
-
-                private $intDiferencia = 0;
-
-                private $chrCentroCosto = '01';
-
-                private $intEstadoCont = 1;
-
-                public function __construct(mysqli $con, FakeAmsAgreements $ams)
-                {
-                    $this->linkbd = $con;
-                    $this->ams = $ams;
-                }
-
-                public function propertyTax()
-                {
-                    return $this->ams;
-                }
-            };
+            return new AbonoService($con, $this->ams);
         }
 
         /**

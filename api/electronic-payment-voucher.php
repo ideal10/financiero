@@ -2,7 +2,10 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/../Modelos/Tesoreria/Predial/ContabilidadPredialShared.php';
+
+use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
+use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -14,71 +17,56 @@ ams_require_inbound_token();
  * has no matching Financiero liquidation) and may send the same payment more
  * than once, so the call is idempotent on `electronic_payment_id`.
  */
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
-
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (! is_array($input)) {
-    respond(422, ['error' => 'The request body must be a JSON object.']);
+    JsonResponse::send(422, ['error' => 'The request body must be a JSON object.']);
 }
 
 foreach (['electronic_payment_id', 'payable_type', 'payable_consecutive', 'cadastral_code', 'payer_identification', 'amount', 'debit_account', 'assessments'] as $field) {
     if (! isset($input[$field]) || $input[$field] === '' || $input[$field] === []) {
-        respond(422, ['error' => "Missing field: {$field}"]);
+        JsonResponse::send(422, ['error' => "Missing field: {$field}"]);
     }
 }
 
 if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
-    respond(422, ['error' => 'amount must be a positive number']);
+    JsonResponse::send(422, ['error' => 'amount must be a positive number']);
 }
 
 if (! is_numeric($input['payable_consecutive'])) {
-    respond(422, ['error' => 'payable_consecutive must be numeric']);
+    JsonResponse::send(422, ['error' => 'payable_consecutive must be numeric']);
 }
 
-foreach ($input['assessments'] as $assessment) {
-    if (! isset($assessment['fiscal_year'], $assessment['details']) || ! is_array($assessment['details']) || $assessment['details'] === []) {
-        respond(422, ['error' => 'Every assessment needs fiscal_year and a non-empty details list.']);
-    }
-
-    foreach ($assessment['details'] as $detail) {
-        foreach (['type', 'net_value', 'incentive_discount', 'interest', 'interest_discount', 'total'] as $field) {
-            if (! array_key_exists($field, $detail) || ($field !== 'type' && ! is_numeric($detail[$field]))) {
-                respond(422, ['error' => "Every detail needs a valid {$field}."]);
-            }
-        }
-    }
+try {
+    CashReceiptAccounting::validateAssessments($input['assessments']);
+} catch (InvalidPayloadException $e) {
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
 
 $amount = round((float) $input['amount'], 2);
 $cargoAdministrativo = round((float) ($input['administrative_charge'] ?? 0), 2);
 
 if ($cargoAdministrativo < 0) {
-    respond(422, ['error' => 'administrative_charge cannot be negative']);
+    JsonResponse::send(422, ['error' => 'administrative_charge cannot be negative']);
 }
 
 try {
-    $vigencias = predial_resumen_por_vigencia($input['assessments']);
+    $vigencias = CashReceiptAccounting::summarizeAssessments($input['assessments']);
 } catch (InvalidArgumentException $e) {
-    respond(422, ['error' => $e->getMessage()]);
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
 
 $liquidado = round(array_sum(array_column($vigencias, 'total_liquidacion')), 2);
 
 if (round($liquidado + $cargoAdministrativo, 2) !== $amount) {
-    respond(422, ['error' => "The assessment details ({$liquidado}) plus the administrative charge ({$cargoAdministrativo}) do not add up to the paid amount {$amount}."]);
+    JsonResponse::send(422, ['error' => "The assessment details ({$liquidado}) plus the administrative charge ({$cargoAdministrativo}) do not add up to the paid amount {$amount}."]);
 }
 
 // The receipt fee rides on the latest fiscal year, inside that year's total, the way AMS
 // mirrors it for the cash desk. It is booked on concept 35 where the tenant configures
-// it (see predial_asientos_de_vigencia()); elsewhere it stays part of the receipt total
+// it (see CashReceiptAccounting::fiscalYearEntries()); elsewhere it stays part of the receipt total
 // without a line of its own, as AMS v0.1 left it.
-$vigencias = predial_asignar_cargo_administrativo($vigencias, $cargoAdministrativo);
+$vigencias = CashReceiptAccounting::assignAdministrativeCharge($vigencias, $cargoAdministrativo);
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -105,19 +93,19 @@ try {
     $existing = $stmt->get_result()->fetch_assoc();
 
     if ($existing) {
-        respond(200, ['ok' => true, 'already_processed' => true, 'id_recibos' => (int) $existing['id_recibos']]);
+        JsonResponse::send(200, ['ok' => true, 'already_processed' => true, 'id_recibos' => (int) $existing['id_recibos']]);
     }
 
     $vigenciaActual = (int) date('Y');
 
-    $asientos = predial_construir_asientos(
+    $asientos = CashReceiptAccounting::buildEntries(
         $linkbd,
         (string) $input['cadastral_code'],
         $vigencias,
         (string) $input['debit_account'],
         $vigenciaActual
     );
-    predial_verificar_balance($asientos['lineas']);
+    CashReceiptAccounting::assertBalanced($asientos['lineas']);
 
     $concepto = sprintf(
         'Pago electronico %s %s %d',
@@ -128,7 +116,7 @@ try {
 
     $linkbd->begin_transaction();
 
-    $idRecibo = predial_registrar_recibo_caja(
+    $idRecibo = CashReceiptAccounting::recordReceipt(
         $linkbd,
         $asientos,
         $concepto,
@@ -145,7 +133,7 @@ try {
 
     $linkbd->commit();
 
-    respond(200, ['ok' => true, 'already_processed' => false, 'id_recibos' => $idRecibo]);
+    JsonResponse::send(200, ['ok' => true, 'already_processed' => false, 'id_recibos' => $idRecibo]);
 } catch (mysqli_sql_exception $e) {
     if ($linkbd) {
         $linkbd->rollback();
@@ -153,14 +141,14 @@ try {
 
     // Two requests for the same payment raced; the other one recorded it.
     if ($e->getCode() === 1062) {
-        respond(200, ['ok' => true, 'already_processed' => true]);
+        JsonResponse::send(200, ['ok' => true, 'already_processed' => true]);
     }
 
-    respond(500, ['error' => 'Database error: ' . $e->getMessage()]);
+    JsonResponse::send(500, ['error' => 'Database error: ' . $e->getMessage()]);
 } catch (Throwable $e) {
     if ($linkbd) {
         $linkbd->rollback();
     }
 
-    respond(500, ['error' => $e->getMessage()]);
+    JsonResponse::send(500, ['error' => $e->getMessage()]);
 }

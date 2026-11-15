@@ -5,7 +5,6 @@ ini_set('display_errors', '0');
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/../Modelos/Tesoreria/Predial/ContabilidadPredialShared.php';
 require __DIR__ . '/../Modelos/Tesoreria/Industria/ContabilidadIcaShared.php';
 
 header('Content-Type: application/json;charset=utf8');

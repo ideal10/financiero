@@ -14,41 +14,17 @@
     require '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    require_once 'ContabilidadTrait.php';
-    require_once 'LiquidacionTrait.php';
-    require_once 'ReciboTrait.php';
-    require_once 'AbonoTrait.php';
+    //AMS\ y App\ vienen del autoloader raíz
+    require_once __DIR__ . '/../../../vendor/autoload.php';
+
+    use App\Treasury\PropertyTax\Agreements\AbonoService;
 
 
     class Plantilla{
-        use ContabilidadTrait,LiquidacionTrait,ReciboTrait,AbonoTrait;
         private $linkbd;
-        private $intId;
-        private $intTipoComp;
-        private $strTipoComp;
-        private $intDebito;
-        private $intCredito;
-        private $intDiferencia;
-        private $chrEstado;
-        private $chrCentroCosto;
-        private $strConcepto;
-        private $strCuenta;
-        private $strTercero;
-        private $intTotal;
-        private $strVigencia;
-        private $intTipoRevertComp;
-        private $intEstadoCont;
-        private $strFecha;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
-            $this->chrEstado = 1;
-            $this->intDiferencia = 0;
-            $this->intTotal = 0;
-            $this->intTipoComp = 34;
-            $this->intTipoRevertComp = 2034;
-            $this->chrCentroCosto = "01";
-            $this->intEstadoCont = 1;
         }
         public function save(){
             if(!empty($_SESSION)){
@@ -70,7 +46,7 @@
                             $strEstado = "S";
                             $strMensajeError = null;
                             try {
-                                $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
+                                $request = (new AbonoService($this->linkbd))->record($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
                             } catch (\AMS\ApiException $e) {
                                 $request = false;
                                 $strMensajeError = "Error de AMS: " . $e->getMessage();
@@ -93,7 +69,7 @@
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
                             $strMensajeError = null;
                             try {
-                                $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
+                                $request = (new AbonoService($this->linkbd))->reverse($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
                             } catch (\AMS\ApiException $e) {
                                 $request = false;
                                 $strMensajeError = "Error de AMS: " . $e->getMessage();

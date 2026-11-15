@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__.'/ThrowawayDatabase.php';
-require_once __DIR__.'/../../Modelos/Tesoreria/Predial/ContabilidadPredialShared.php';
+require_once __DIR__.'/../../vendor/autoload.php';
 
 /**
  * The chart lookups and the writes of a predial cash receipt, against tables
@@ -29,8 +30,8 @@ final class PredialReciboCajaDatabaseTest extends TestCase
             $con->query("INSERT INTO tesoingresos_predial_det (codigo, concepto, modulo, tipoconce, porcentaje, cuentapres, cuenta_clasificadora, estado, vigencia, fuente) VALUES ('{$codigo}', '{$concepto}', '4', 'PR', '100', '{$cuentapres}', '', 'S', '{$vigencia}', 'F')");
         }
 
-        $this->assertSame([['20', 'new'], ['26', 'bomberil']], array_map(fn (array $fila): array => [$fila['concepto'], $fila['cuentapres']], predial_ingresos_de($con, '01')));
-        $this->assertSame([['22', 'prior']], array_map(fn (array $fila): array => [$fila['concepto'], $fila['cuentapres']], predial_ingresos_de($con, '02')));
+        $this->assertSame([['20', 'new'], ['26', 'bomberil']], array_map(fn (array $fila): array => [$fila['concepto'], $fila['cuentapres']], CashReceiptAccounting::incomeConcepts($con, '01')));
+        $this->assertSame([['22', 'prior']], array_map(fn (array $fila): array => [$fila['concepto'], $fila['cuentapres']], CashReceiptAccounting::incomeConcepts($con, '02')));
     }
 
     public function test_an_unknown_income_code_is_refused(): void
@@ -40,7 +41,7 @@ final class PredialReciboCajaDatabaseTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('codigo 03');
 
-        predial_ingresos_de($con, '03');
+        CashReceiptAccounting::incomeConcepts($con, '03');
     }
 
     public function test_a_concepts_accounts_come_from_its_own_latest_parametrization(): void
@@ -54,9 +55,9 @@ final class PredialReciboCajaDatabaseTest extends TestCase
         $this->seedConceptAccount($con, '35', '131190001', 'S', '2025-01-01');
         $this->seedConceptAccount($con, '35', '411090001', 'N', '2025-01-01');
 
-        $this->assertSame(['130507009'], array_column(predial_cuentas_contables($con, '21'), 'cuenta'));
-        $this->assertEqualsCanonicalizing(['131190001', '411090001'], array_column(predial_cuentas_contables($con, '35'), 'cuenta'));
-        $this->assertSame([], predial_cuentas_contables($con, '34'));
+        $this->assertSame(['130507009'], array_column(CashReceiptAccounting::conceptAccounts($con, '21'), 'cuenta'));
+        $this->assertEqualsCanonicalizing(['131190001', '411090001'], array_column(CashReceiptAccounting::conceptAccounts($con, '35'), 'cuenta'));
+        $this->assertSame([], CashReceiptAccounting::conceptAccounts($con, '34'));
     }
 
     public function test_a_receipt_is_written_with_every_required_column(): void
@@ -73,7 +74,7 @@ final class PredialReciboCajaDatabaseTest extends TestCase
             'recibo_det' => [['codigo' => '04', 'valor' => 1188.0]],
         ];
 
-        $idRecibo = predial_registrar_recibo_caja($con, $asientos, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, 2026);
+        $idRecibo = CashReceiptAccounting::recordReceipt($con, $asientos, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, 2026);
 
         $recibo = $con->query("SELECT * FROM tesoreciboscaja WHERE id_recibos = {$idRecibo}")->fetch_assoc();
         $this->assertSame(
