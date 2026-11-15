@@ -1,4 +1,9 @@
 <?php
+/**
+ * DEPRECATED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Predial > Acuerdos de pago (teso-reporteacuerdosdepago.php).
+ * Writes are not blocked yet. Do not extend or reuse.
+ */
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';

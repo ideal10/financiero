@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Predial > Exoneraciones y exentos.
+ * Kept in place because menu options are not moved; writes are blocked by
+ * ams/predial-retirement.php. Do not extend or reuse.
+ */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -454,6 +460,8 @@ date_default_timezone_set("America/Bogota");
 				</div>
 				<?php
 				if ($_POST['oculto'] == '2') {
+					require_once __DIR__ . '/ams/predial-retirement.php';
+					predial_retired_write_guard('AMS Predial > Exoneraciones y exentos');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					if ($_POST['tipoex'] == 'exoneracion') {

@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php).
+ * Kept in place because menu options are not moved; writes are blocked by
+ * ams/predial-retirement.php. Do not extend or reuse.
+ */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -282,6 +288,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		</table>
 		<?php
 		if ($_POST['oculto'] == '2') {
+			require_once __DIR__ . '/ams/predial-retirement.php';
+			predial_retired_write_guard('AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php)');
 			$sqlr = "select *from tesotasainteres where tesotasainteres.vigencia=$_POST[vigencia]";
 			$resp = (mysqli_query($linkbd, $sqlr));
 			$p1 = substr($_POST['fecha'], 0, 2);

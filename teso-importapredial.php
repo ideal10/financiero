@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php).
+ * Kept in place because menu options are not moved; writes are blocked by
+ * ams/predial-retirement.php. Do not extend or reuse.
+ */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -142,6 +148,8 @@ date_default_timezone_set("America/Bogota");
 					$guardar = $_POST['o2'];
 
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
+						require_once __DIR__ . '/ams/predial-retirement.php';
+						predial_retired_write_guard('AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php)');
 						$location_file = $_FILES['archivotexto']['tmp_name'];
 						$name_file = $_FILES['archivotexto']['name'];
 						$type_file = $_FILES['archivotexto']['type'];
