@@ -14,18 +14,18 @@ header('Content-Type: application/json;charset=utf8');
 ams_require_inbound_token();
 
 /**
- * Voids the type 32/33 voucher booked for an exoneración or exento AMS
+ * Voids the type 32/33 voucher booked for an exoneration or exemption AMS
  * annulled. Idempotent: one never booked, or already reversed, answers ok
  * untouched.
  */
-$tiposComp = [
+$voucherTypes = [
     'exoneration' => SettlementVoucherAccounting::EXONERATION,
     'exemption' => SettlementVoucherAccounting::EXEMPTION,
 ];
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (! is_array($input) || ! isset($tiposComp[$input['kind'] ?? null])) {
+if (! is_array($input) || ! isset($voucherTypes[$input['kind'] ?? null])) {
     JsonResponse::send(422, ['error' => 'kind must be exoneration or exemption.']);
 }
 
@@ -39,7 +39,7 @@ try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    JsonResponse::send(200, SettlementVoucherAccounting::reverse($con, $tiposComp[$input['kind']], (int) $input['exemption_consecutive']));
+    JsonResponse::send(200, SettlementVoucherAccounting::reverse($con, $voucherTypes[$input['kind']], (int) $input['exemption_consecutive']));
 } catch (Throwable $e) {
     JsonResponse::send(500, ['error' => $e->getMessage()]);
 }

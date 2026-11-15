@@ -5,7 +5,7 @@ require __DIR__ . '/../comun.inc';
 
 use App\Http\JsonResponse;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
-use App\Treasury\PropertyTax\Agreements\AbonoService;
+use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -31,19 +31,19 @@ $paymentConsecutive = (int) $input['payment_consecutive'];
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$linkbd = null;
+$con = null;
 
 try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
+    $con = conectar_v7();
+    $con->set_charset('utf8');
 
-    $table = $linkbd->query("SHOW TABLES LIKE 'ams_agreement_payment_vouchers'")->num_rows;
+    $table = $con->query("SHOW TABLES LIKE 'ams_agreement_payment_vouchers'")->num_rows;
 
     if ($table === 0) {
         JsonResponse::send(200, ['ok' => true, 'nothing_to_reverse' => true]);
     }
 
-    $stmt = $linkbd->prepare('SELECT id_recibos, reversed_at FROM ams_agreement_payment_vouchers WHERE payment_consecutive = ?');
+    $stmt = $con->prepare('SELECT id_recibos, reversed_at FROM ams_agreement_payment_vouchers WHERE payment_consecutive = ?');
     $stmt->bind_param('i', $paymentConsecutive);
     $stmt->execute();
     $voucher = $stmt->get_result()->fetch_assoc();
@@ -56,51 +56,51 @@ try {
         JsonResponse::send(200, ['ok' => true, 'already_reversed' => true]);
     }
 
-    $recibos = json_decode($voucher['id_recibos'], true) ?: [];
+    $receiptIds = json_decode($voucher['id_recibos'], true) ?: [];
 
-    $linkbd->begin_transaction();
+    $con->begin_transaction();
 
-    $voidComprobante = function (int $tipoComp, int $numerotipo) use ($linkbd) {
-        $stmt = $linkbd->prepare('UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp = ? AND numerotipo = ?');
-        $stmt->bind_param('ii', $tipoComp, $numerotipo);
+    $voidVoucher = function (int $voucherType, int $numerotipo) use ($con) {
+        $stmt = $con->prepare('UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp = ? AND numerotipo = ?');
+        $stmt->bind_param('ii', $voucherType, $numerotipo);
         $stmt->execute();
 
-        $idComp = "{$tipoComp} {$numerotipo}";
-        $stmt = $linkbd->prepare("UPDATE comprobante_det SET estado = '0' WHERE id_comp = ?");
-        $stmt->bind_param('s', $idComp);
+        $voucherId = "{$voucherType} {$numerotipo}";
+        $stmt = $con->prepare("UPDATE comprobante_det SET estado = '0' WHERE id_comp = ?");
+        $stmt->bind_param('s', $voucherId);
         $stmt->execute();
     };
 
-    $voidComprobante(AbonoService::VOUCHER_TYPE, $paymentConsecutive);
+    $voidVoucher(AgreementPaymentService::VOUCHER_TYPE, $paymentConsecutive);
 
-    foreach ($recibos as $idRecibo) {
-        $idRecibo = (int) $idRecibo;
+    foreach ($receiptIds as $receiptId) {
+        $receiptId = (int) $receiptId;
 
-        $stmt = $linkbd->prepare("UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?");
-        $stmt->bind_param('i', $idRecibo);
+        $stmt = $con->prepare("UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = ?");
+        $stmt->bind_param('i', $receiptId);
         $stmt->execute();
 
-        $stmt = $linkbd->prepare("UPDATE tesoreciboscaja_det SET estado = 'N' WHERE id_recibos = ?");
-        $stmt->bind_param('i', $idRecibo);
+        $stmt = $con->prepare("UPDATE tesoreciboscaja_det SET estado = 'N' WHERE id_recibos = ?");
+        $stmt->bind_param('i', $receiptId);
         $stmt->execute();
 
-        $stmt = $linkbd->prepare('DELETE FROM pptorecibocajappto WHERE idrecibo = ?');
-        $stmt->bind_param('i', $idRecibo);
+        $stmt = $con->prepare('DELETE FROM pptorecibocajappto WHERE idrecibo = ?');
+        $stmt->bind_param('i', $receiptId);
         $stmt->execute();
 
-        $voidComprobante(CashReceiptAccounting::VOUCHER_TYPE, $idRecibo);
+        $voidVoucher(CashReceiptAccounting::VOUCHER_TYPE, $receiptId);
     }
 
-    $stmt = $linkbd->prepare('UPDATE ams_agreement_payment_vouchers SET reversed_at = NOW() WHERE payment_consecutive = ?');
+    $stmt = $con->prepare('UPDATE ams_agreement_payment_vouchers SET reversed_at = NOW() WHERE payment_consecutive = ?');
     $stmt->bind_param('i', $paymentConsecutive);
     $stmt->execute();
 
-    $linkbd->commit();
+    $con->commit();
 
-    JsonResponse::send(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $recibos]);
+    JsonResponse::send(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $receiptIds]);
 } catch (Throwable $e) {
-    if ($linkbd) {
-        $linkbd->rollback();
+    if ($con) {
+        $con->rollback();
     }
 
     JsonResponse::send(500, ['error' => $e->getMessage()]);

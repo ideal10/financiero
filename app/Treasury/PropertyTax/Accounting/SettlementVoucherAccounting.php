@@ -9,30 +9,34 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Accounting for predial fiscal years whose debt AMS ended without a payment:
- * prescripción (comprobante type 18), exoneración (32) and exento (33). Used by
- * api/forgiveness-vouchers.php and api/exemption-vouchers.php and their
- * reversals.
+ * Accounting for property tax fiscal years whose debt AMS ended without a
+ * payment: forgiveness (prescripción, comprobante type 18), exoneration (32)
+ * and exemption (exento, 33). Used by api/forgiveness-vouchers.php and
+ * api/exemption-vouchers.php and their reversals.
  *
  * The rules are AMS v0.1's (`PrescripcionController::store`), themselves the
  * legacy screens' (teso-prescripciones.php, teso-exoneracionpredios.php): per
- * fiscal year, the principal of predial, bomberil and sobretasa ambiental is
- * booked on the concept's accounts in `conceptoscontables_det` (modulo 4, tipo
- * PR), on the debit side when the account row has debito = 'S' and on the
- * credit side otherwise. Interest and street lighting were never booked there
- * and still are not.
+ * fiscal year, the principal of the property tax, fire department surcharge
+ * and environmental surcharge is booked on the concept's accounts in
+ * `conceptoscontables_det` (modulo 4, tipo PR), on the debit side when the
+ * account row has debito = 'S' and on the credit side otherwise. Interest and
+ * street lighting were never booked there and still are not.
+ *
+ * Amounts arrive as AMS assessments and are summarized with
+ * CashReceiptAccounting::summarizeAssessments(); only the `property`,
+ * `fire_department` and `environmental` amounts are booked.
  *
  * Each voucher type has its own write-off concepts (CONCEPTS), as the concept
  * catalog names them (`conceptoscontables`, modulo 4, tipo PR: PRESCRIPCION
  * 01-03, EXONERACION 04-06, EXENTO 07-09). The legacy screens disagree with
- * each other: teso-exoneracionpredios.php booked exoneraciones and exentos on
- * 01-03, and the cont-*-reflejar.php re-post screens mix sets (02/09/07 and
+ * each other: teso-exoneracionpredios.php booked exonerations and exemptions
+ * on 01-03, and the cont-*-reflejar.php re-post screens mix sets (02/09/07 and
  * 08/09/07). The catalog names are the one consistent source.
  *
- * Other differences from the legacy screens: amounts arrive in the payload (AMS
- * computed each year with its own rate, where the legacy screen reused the
- * current year's), and each call is recorded in `ams_settlement_vouchers` so
- * replays and reversals are idempotent.
+ * Other differences from the legacy screens: amounts arrive in the payload
+ * (AMS computed each year with its own rate, where the legacy screen reused
+ * the current year's), and each call is recorded in `ams_settlement_vouchers`
+ * so replays and reversals are idempotent.
  */
 final class SettlementVoucherAccounting
 {
@@ -42,31 +46,49 @@ final class SettlementVoucherAccounting
 
     public const EXEMPTION = 33;
 
-    /** Write-off concept (`conceptoscontables_det.codigo`, tipo PR) per voucher type and amount. */
+    /** Write-off concept (`conceptoscontables_det.codigo`, tipo PR) per voucher type and AMS amount. */
     public const CONCEPTS = [
-        self::FORGIVENESS => ['predial' => '01', 'bomberil' => '02', 'ambiental' => '03'],
-        self::EXONERATION => ['predial' => '04', 'bomberil' => '05', 'ambiental' => '06'],
-        self::EXEMPTION => ['predial' => '07', 'bomberil' => '08', 'ambiental' => '09'],
+        self::FORGIVENESS => ['property' => '01', 'fire_department' => '02', 'environmental' => '03'],
+        self::EXONERATION => ['property' => '04', 'fire_department' => '05', 'environmental' => '06'],
+        self::EXEMPTION => ['property' => '07', 'fire_department' => '08', 'environmental' => '09'],
+    ];
+
+    /** How each amount is named in the voucher line descriptions, which stay as the legacy screens wrote them. */
+    private const DESCRIPTION_BY_AMOUNT = [
+        'property' => 'PREDIAL',
+        'fire_department' => 'BOMBERIL',
+        'environmental' => 'AMBIENTAL',
     ];
 
     /**
      * The write-off concepts of a voucher type. An unknown type is refused
      * rather than booked on another type's accounts.
      *
-     * @return array{predial: string, bomberil: string, ambiental: string}
+     * @return array{property: string, fire_department: string, environmental: string}
      */
-    public static function concepts(int $tipoComp): array
+    public static function concepts(int $voucherType): array
     {
-        if (! isset(self::CONCEPTS[$tipoComp])) {
-            throw new InvalidArgumentException("No write-off concepts are defined for comprobante type {$tipoComp}.");
+        if (! isset(self::CONCEPTS[$voucherType])) {
+            throw new InvalidArgumentException("No write-off concepts are defined for comprobante type {$voucherType}.");
         }
 
-        return self::CONCEPTS[$tipoComp];
+        return self::CONCEPTS[$voucherType];
     }
 
     /**
-     * Validates the shared payload fields and returns the per-fiscal-year
-     * amounts.
+     * The cadastral code AMS sent. AMS deployments from before the
+     * nomenclature change still send it as `codigo_catastro`; that fallback
+     * goes away with the property tax retirement cutover.
+     *
+     * @param array<string, mixed> $input
+     */
+    public static function cadastralCode(array $input): string
+    {
+        return (string) ($input['cadastral_code'] ?? $input['codigo_catastro'] ?? '');
+    }
+
+    /**
+     * Validates the shared payload fields and returns the year amounts.
      *
      * @param array<string, mixed> $input
      *
@@ -76,19 +98,23 @@ final class SettlementVoucherAccounting
      */
     public static function validate(array $input, string $consecutiveField): array
     {
-        foreach ([$consecutiveField, 'codigo_catastro', 'date', 'assessments'] as $field) {
+        foreach ([$consecutiveField, 'date', 'assessments'] as $field) {
             if (! isset($input[$field]) || $input[$field] === '') {
                 throw new InvalidPayloadException("Missing field: {$field}");
             }
+        }
+
+        if (self::cadastralCode($input) === '') {
+            throw new InvalidPayloadException('Missing field: cadastral_code');
         }
 
         if (! is_numeric($input[$consecutiveField])) {
             throw new InvalidPayloadException("{$consecutiveField} must be numeric");
         }
 
-        $fecha = DateTime::createFromFormat('Y-m-d', (string) $input['date']);
+        $date = DateTime::createFromFormat('Y-m-d', (string) $input['date']);
 
-        if (! $fecha || $fecha->format('Y-m-d') !== $input['date']) {
+        if (! $date || $date->format('Y-m-d') !== $input['date']) {
             throw new InvalidPayloadException('date must be a Y-m-d date');
         }
 
@@ -124,17 +150,20 @@ final class SettlementVoucherAccounting
     }
 
     /**
-     * @return array{numerotipo: int, reversed_at: string|null}|null
+     * The voucher already booked for an AMS document, if any.
+     *
+     * @return array{voucher_number: int, reversed_at: string|null}|null
      */
-    public static function registryEntry(mysqli $con, int $tipoComp, int $amsConsecutive): ?array
+    public static function registryEntry(mysqli $con, int $voucherType, int $amsConsecutive): ?array
     {
         $stmt = $con->prepare(
             'SELECT numerotipo, reversed_at FROM ams_settlement_vouchers WHERE tipo_comp = ? AND ams_consecutive = ?'
         );
-        $stmt->bind_param('ii', $tipoComp, $amsConsecutive);
+        $stmt->bind_param('ii', $voucherType, $amsConsecutive);
         $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
 
-        return $stmt->get_result()->fetch_assoc() ?: null;
+        return $row ? ['voucher_number' => (int) $row['numerotipo'], 'reversed_at' => $row['reversed_at']] : null;
     }
 
     /**
@@ -142,9 +171,9 @@ final class SettlementVoucherAccounting
      * voucher's date, as AMS v0.1 chose them
      * (`PrescripcionController::selectCuentasContables`).
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{account: string, cost_center: string, is_debit: bool}>
      */
-    public static function conceptAccounts(mysqli $con, string $concepto): array
+    public static function conceptAccounts(mysqli $con, string $concept): array
     {
         $stmt = $con->prepare(
             "SELECT cuenta, cc, debito FROM conceptoscontables_det
@@ -152,52 +181,61 @@ final class SettlementVoucherAccounting
              AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det
                                  WHERE estado = 'S' AND modulo = '4' AND tipo = 'PR' AND tipocuenta = 'N' AND codigo = ?)"
         );
-        $stmt->bind_param('ss', $concepto, $concepto);
+        $stmt->bind_param('ss', $concept, $concept);
         $stmt->execute();
 
-        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        return array_map(function (array $row): array {
+            return [
+                'account' => (string) $row['cuenta'],
+                'cost_center' => (string) ($row['cc'] ?: CashReceiptAccounting::COST_CENTER),
+                'is_debit' => $row['debito'] === 'S',
+            ];
+        }, $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
     }
 
     /**
      * Builds the voucher lines; nothing is written. A concept with an amount
      * but no configured account is refused rather than silently left out.
      *
-     * @param array<int, array<string, int|float|bool>> $vigencias from CashReceiptAccounting::summarizeAssessments()
+     * @param array<int, array<string, int|float|bool>> $years year amounts
      *
-     * @return array<int, array{cuenta: string, cc: string, detalle: string, debito: float, credito: float}>
+     * @return array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}>
      */
-    public static function lines(mysqli $con, int $tipoComp, array $vigencias, string $etiqueta, string $codigoCatastro): array
+    public static function lines(mysqli $con, int $voucherType, array $years, string $label, string $cadastralCode): array
     {
-        $conceptos = self::concepts($tipoComp);
-        $lineas = [];
+        $concepts = self::concepts($voucherType);
+        $lines = [];
 
-        foreach ($vigencias as $vigencia) {
-            foreach ($conceptos as $campo => $concepto) {
-                $valor = round((float) $vigencia[$campo], 2);
+        foreach ($years as $year) {
+            foreach ($concepts as $amountName => $concept) {
+                $amount = round((float) $year[$amountName], 2);
 
-                if ($valor == 0.0) {
+                if ($amount == 0.0) {
                     continue;
                 }
 
-                $cuentas = self::conceptAccounts($con, $concepto);
+                $accounts = self::conceptAccounts($con, $concept);
 
-                if ($cuentas === []) {
-                    throw new RuntimeException("No hay cuentas contables configuradas para el concepto {$concepto} (tipo PR).");
+                if ($accounts === []) {
+                    throw new RuntimeException("No accounts are configured for accounting concept {$concept} (tipo PR).");
                 }
 
-                foreach ($cuentas as $cuenta) {
-                    $lineas[] = [
-                        'cuenta' => (string) $cuenta['cuenta'],
-                        'cc' => (string) ($cuenta['cc'] ?: '01'),
-                        'detalle' => strtoupper("{$etiqueta} {$campo}") . " COD CAT {$codigoCatastro} - {$vigencia['vigencia']}",
-                        'debito' => $cuenta['debito'] === 'S' ? $valor : 0.0,
-                        'credito' => $cuenta['debito'] === 'S' ? 0.0 : $valor,
+                $description = strtoupper($label) . ' ' . self::DESCRIPTION_BY_AMOUNT[$amountName]
+                    . " COD CAT {$cadastralCode} - {$year['fiscal_year']}";
+
+                foreach ($accounts as $account) {
+                    $lines[] = [
+                        'account' => $account['account'],
+                        'cost_center' => $account['cost_center'],
+                        'description' => $description,
+                        'debit' => $account['is_debit'] ? $amount : 0.0,
+                        'credit' => $account['is_debit'] ? 0.0 : $amount,
                     ];
                 }
             }
         }
 
-        return $lineas;
+        return $lines;
     }
 
     /**
@@ -205,53 +243,55 @@ final class SettlementVoucherAccounting
      * Every NOT NULL column is given a value, as AMS v0.1 did, so the inserts
      * do not depend on the server running without strict SQL mode.
      *
-     * @param array<int, array{cuenta: string, cc: string, detalle: string, debito: float, credito: float}> $lineas
+     * @param array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}> $lines
+     *
+     * @return int the voucher number (`numerotipo`)
      */
     public static function record(
         mysqli $con,
-        int $tipoComp,
+        int $voucherType,
         int $amsConsecutive,
-        array $lineas,
-        string $concepto,
-        string $fecha,
-        string $tercero,
-        string $codigoCatastro
+        array $lines,
+        string $concept,
+        string $date,
+        string $thirdParty,
+        string $cadastralCode
     ): int {
-        $result = $con->query("SELECT MAX(numerotipo) AS ultimo FROM comprobante_cab WHERE tipo_comp = {$tipoComp} FOR UPDATE");
-        $numerotipo = ((int) ($result->fetch_assoc()['ultimo'] ?? 0)) + 1;
+        $result = $con->query("SELECT MAX(numerotipo) AS latest FROM comprobante_cab WHERE tipo_comp = {$voucherType} FOR UPDATE");
+        $voucherNumber = ((int) ($result->fetch_assoc()['latest'] ?? 0)) + 1;
 
-        $totalDebito = array_sum(array_column($lineas, 'debito'));
-        $totalCredito = array_sum(array_column($lineas, 'credito'));
+        $totalDebit = array_sum(array_column($lines, 'debit'));
+        $totalCredit = array_sum(array_column($lines, 'credit'));
 
         $stmt = $con->prepare(
             'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
              VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)'
         );
-        $stmt->bind_param('iissddd', $numerotipo, $tipoComp, $fecha, $concepto, $totalDebito, $totalDebito, $totalCredito);
+        $stmt->bind_param('iissddd', $voucherNumber, $voucherType, $date, $concept, $totalDebit, $totalDebit, $totalCredit);
         $stmt->execute();
 
-        $idComp = "{$tipoComp} {$numerotipo}";
-        $vigencia = substr($fecha, 0, 4);
+        $voucherId = "{$voucherType} {$voucherNumber}";
+        $year = substr($date, 0, 4);
         $stmt = $con->prepare(
             "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
                 vigencia, tipo_comp, numerotipo, numacti, cantarticulo, cedula_catastral)
              VALUES (?, ?, ?, ?, ?, '', ?, ?, 1, ?, ?, ?, 0, 0, ?)"
         );
 
-        foreach ($lineas as $linea) {
+        foreach ($lines as $line) {
             $stmt->bind_param(
                 'sssssddsiis',
-                $idComp,
-                $linea['cuenta'],
-                $tercero,
-                $linea['cc'],
-                $linea['detalle'],
-                $linea['debito'],
-                $linea['credito'],
-                $vigencia,
-                $tipoComp,
-                $numerotipo,
-                $codigoCatastro
+                $voucherId,
+                $line['account'],
+                $thirdParty,
+                $line['cost_center'],
+                $line['description'],
+                $line['debit'],
+                $line['credit'],
+                $year,
+                $voucherType,
+                $voucherNumber,
+                $cadastralCode
             );
             $stmt->execute();
         }
@@ -259,15 +299,16 @@ final class SettlementVoucherAccounting
         $stmt = $con->prepare(
             'INSERT INTO ams_settlement_vouchers (tipo_comp, ams_consecutive, numerotipo, created_at) VALUES (?, ?, ?, NOW())'
         );
-        $stmt->bind_param('iii', $tipoComp, $amsConsecutive, $numerotipo);
+        $stmt->bind_param('iii', $voucherType, $amsConsecutive, $voucherNumber);
         $stmt->execute();
 
-        return $numerotipo;
+        return $voucherNumber;
     }
 
     /**
      * Books a settlement voucher once per AMS document. Returns the response
-     * body; a replay answers the voucher already booked.
+     * body (its `numerotipo` key is the one AMS reads); a replay answers the
+     * voucher already booked.
      *
      * @param array<string, mixed> $input
      *
@@ -275,47 +316,50 @@ final class SettlementVoucherAccounting
      *
      * @throws InvalidPayloadException
      */
-    public static function book(mysqli $con, array $input, string $consecutiveField, int $tipoComp, string $etiqueta): array
+    public static function book(mysqli $con, array $input, string $consecutiveField, int $voucherType, string $label): array
     {
-        $vigencias = self::validate($input, $consecutiveField);
+        $years = self::validate($input, $consecutiveField);
         $amsConsecutive = (int) $input[$consecutiveField];
-        $codigoCatastro = (string) $input['codigo_catastro'];
-        $fecha = (string) $input['date'];
+        $cadastralCode = self::cadastralCode($input);
+        $date = (string) $input['date'];
 
         self::ensureRegistry($con);
 
-        $existing = self::registryEntry($con, $tipoComp, $amsConsecutive);
+        $existing = self::registryEntry($con, $voucherType, $amsConsecutive);
 
         if ($existing) {
-            return ['ok' => true, 'already_processed' => true, 'numerotipo' => (int) $existing['numerotipo']];
+            return ['ok' => true, 'already_processed' => true, 'numerotipo' => $existing['voucher_number']];
         }
 
-        $tercero = (string) ($input['owner_identification'] ?? '');
+        $thirdParty = (string) ($input['owner_identification'] ?? '');
 
-        if ($tercero === '') {
-            $tercero = (string) ($con->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc()['nit'] ?? '');
+        if ($thirdParty === '') {
+            $result = $con->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1");
+            $thirdParty = (string) ($result->fetch_assoc()['nit'] ?? '');
         }
 
-        $lineas = self::lines($con, $tipoComp, $vigencias, $etiqueta, $codigoCatastro);
+        $lines = self::lines($con, $voucherType, $years, $label, $cadastralCode);
 
-        if ($lineas === []) {
-            throw new InvalidPayloadException('The assessments carry no predial, bomberil or ambiental principal to book.');
+        if ($lines === []) {
+            throw new InvalidPayloadException(
+                'The assessments carry no property, fire department or environmental principal to book.'
+            );
         }
 
-        CashReceiptAccounting::assertBalanced($lineas);
+        CashReceiptAccounting::assertBalanced($lines);
 
         $con->begin_transaction();
 
         try {
-            $numerotipo = self::record(
+            $voucherNumber = self::record(
                 $con,
-                $tipoComp,
+                $voucherType,
                 $amsConsecutive,
-                $lineas,
-                strtoupper($etiqueta) . " No. {$amsConsecutive} COD CAT {$codigoCatastro}",
-                $fecha,
-                $tercero,
-                $codigoCatastro
+                $lines,
+                strtoupper($label) . " No. {$amsConsecutive} COD CAT {$cadastralCode}",
+                $date,
+                $thirdParty,
+                $cadastralCode
             );
             $con->commit();
         } catch (Throwable $e) {
@@ -324,7 +368,7 @@ final class SettlementVoucherAccounting
             throw $e;
         }
 
-        return ['ok' => true, 'already_processed' => false, 'numerotipo' => $numerotipo];
+        return ['ok' => true, 'already_processed' => false, 'numerotipo' => $voucherNumber];
     }
 
     /**
@@ -335,38 +379,40 @@ final class SettlementVoucherAccounting
      *
      * @return array<string, mixed>
      */
-    public static function reverse(mysqli $con, int $tipoComp, int $amsConsecutive): array
+    public static function reverse(mysqli $con, int $voucherType, int $amsConsecutive): array
     {
         if ($con->query("SHOW TABLES LIKE 'ams_settlement_vouchers'")->num_rows === 0) {
             return ['ok' => true, 'nothing_to_reverse' => true];
         }
 
-        $registro = self::registryEntry($con, $tipoComp, $amsConsecutive);
+        $entry = self::registryEntry($con, $voucherType, $amsConsecutive);
 
-        if (! $registro) {
+        if (! $entry) {
             return ['ok' => true, 'nothing_to_reverse' => true];
         }
 
-        if ($registro['reversed_at'] !== null) {
+        if ($entry['reversed_at'] !== null) {
             return ['ok' => true, 'already_reversed' => true];
         }
 
-        $numerotipo = (int) $registro['numerotipo'];
-        $idComp = "{$tipoComp} {$numerotipo}";
+        $voucherNumber = $entry['voucher_number'];
+        $voucherId = "{$voucherType} {$voucherNumber}";
 
         $con->begin_transaction();
 
         try {
             $stmt = $con->prepare('UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp = ? AND numerotipo = ?');
-            $stmt->bind_param('ii', $tipoComp, $numerotipo);
+            $stmt->bind_param('ii', $voucherType, $voucherNumber);
             $stmt->execute();
 
             $stmt = $con->prepare("UPDATE comprobante_det SET estado = '0' WHERE id_comp = ?");
-            $stmt->bind_param('s', $idComp);
+            $stmt->bind_param('s', $voucherId);
             $stmt->execute();
 
-            $stmt = $con->prepare('UPDATE ams_settlement_vouchers SET reversed_at = NOW() WHERE tipo_comp = ? AND ams_consecutive = ?');
-            $stmt->bind_param('ii', $tipoComp, $amsConsecutive);
+            $stmt = $con->prepare(
+                'UPDATE ams_settlement_vouchers SET reversed_at = NOW() WHERE tipo_comp = ? AND ams_consecutive = ?'
+            );
+            $stmt->bind_param('ii', $voucherType, $amsConsecutive);
             $stmt->execute();
 
             $con->commit();
@@ -376,6 +422,6 @@ final class SettlementVoucherAccounting
             throw $e;
         }
 
-        return ['ok' => true, 'already_reversed' => false, 'numerotipo' => $numerotipo];
+        return ['ok' => true, 'already_reversed' => false, 'numerotipo' => $voucherNumber];
     }
 }

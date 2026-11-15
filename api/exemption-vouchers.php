@@ -15,23 +15,24 @@ header('Content-Type: application/json;charset=utf8');
 ams_require_inbound_token();
 
 /**
- * Books an AMS exoneración (comprobante type 32) or exento (type 33), the types
+ * Books an AMS exoneration (comprobante type 32) or exemption (type 33), the types
  * the legacy teso-exoneracionpredios.php screen used: one line per fiscal year
  * and concept, from the assessments AMS sends (see SettlementVoucherAccounting).
  * Idempotent on `kind` + `exemption_consecutive`.
  */
-$tiposComp = [
+// The labels start each voucher line description, accounting data kept in Spanish.
+$voucherTypes = [
     'exoneration' => [SettlementVoucherAccounting::EXONERATION, 'Exoneracion'],
     'exemption' => [SettlementVoucherAccounting::EXEMPTION, 'Exento'],
 ];
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (! is_array($input) || ! isset($tiposComp[$input['kind'] ?? null])) {
+if (! is_array($input) || ! isset($voucherTypes[$input['kind'] ?? null])) {
     JsonResponse::send(422, ['error' => 'kind must be exoneration or exemption.']);
 }
 
-[$tipoComp, $etiqueta] = $tiposComp[$input['kind']];
+[$voucherType, $label] = $voucherTypes[$input['kind']];
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -39,7 +40,7 @@ try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    JsonResponse::send(200, SettlementVoucherAccounting::book($con, $input, 'exemption_consecutive', $tipoComp, $etiqueta));
+    JsonResponse::send(200, SettlementVoucherAccounting::book($con, $input, 'exemption_consecutive', $voucherType, $label));
 } catch (InvalidPayloadException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {

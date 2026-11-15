@@ -205,7 +205,7 @@ class PropertyTax
     /**
      * Effective environmental ("ambiental") rate for a fiscal year: `rate`/
      * `divisor` and a `basis` of `property_charge` (percentage of the
-     * already-computed predial charge) or `appraisal_value` (per-mille of
+     * already-computed property tax charge) or `appraisal_value` (per-mille of
      * the property's appraisal value) — replaces the legacy `estatutos`
      * lookup by `vigencia_hasta`.
      */

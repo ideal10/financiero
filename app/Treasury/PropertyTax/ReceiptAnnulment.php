@@ -7,7 +7,7 @@ use AMS\PropertyTax;
 use mysqli;
 
 /**
- * Annulment of predial cash receipts (tesoreciboscaja tipo '1'), shared by
+ * Annulment of property tax cash receipts (tesoreciboscaja tipo '1'), shared by
  * every screen that annuls one (teso-anularecibocaja.php,
  * teso-buscarecibocaja.php, cont-buscarecibocaja-reflejar.php).
  *
@@ -34,14 +34,14 @@ class ReceiptAnnulment
 
     /**
      * The gen-1 agreement (tesoacuerdopredial.idacuerdo) a receipt paid an
-     * installment of, or null when the receipt paid a liquidation. For
-     * agreement receipts id_recaudo is not an invoice consecutive.
+     * installment of, or null when the receipt paid an invoice. For agreement
+     * receipts id_recaudo is not an invoice consecutive.
      */
-    public function agreementOf(int $idRecibo): ?int
+    public function agreementOf(int $receiptId): ?int
     {
         $result = mysqli_query(
             $this->con,
-            "SELECT idacuerdo FROM tesoacuerdopredial WHERE FIND_IN_SET('$idRecibo', recibo) > 0 LIMIT 1"
+            "SELECT idacuerdo FROM tesoacuerdopredial WHERE FIND_IN_SET('$receiptId', recibo) > 0 LIMIT 1"
         );
         $row = $result ? mysqli_fetch_row($result) : null;
 
@@ -49,10 +49,11 @@ class ReceiptAnnulment
     }
 
     /**
-     * Reverses the AMS payment receipt of the invoice a predial receipt paid.
+     * Reverses the AMS payment receipt of the invoice a property tax receipt paid.
      * Returns null when the annulment may continue, or the message to show
-     * when AMS refused it. Agreement receipts and non-predial receipts are not
-     * AMS invoice payments and pass through.
+     * when AMS refused it. Agreement receipts and non-property-tax receipts are not
+     * AMS invoice payments and pass through. The returned message is shown to
+     * financiero staff, so it is in Spanish.
      *
      * @param array<int, mixed> $receipt
      */
@@ -72,10 +73,11 @@ class ReceiptAnnulment
     }
 
     /**
-     * Reopens what an annulled predial receipt had paid in financiero's local
-     * copy: an agreement installment, or the liquidation (estado 'S') and its
-     * years (tesoprediosavaluos.pago 'N'), matching what AMS's
-     * liquidation-state sync writes for a reopened invoice.
+     * Reopens what an annulled property tax receipt had paid in financiero's
+     * local mirror: a gen-1 agreement installment, or the mirrored invoice
+     * (tesoliquidapredial.estado 'S') and its fiscal years
+     * (tesoprediosavaluos.pago 'N'), matching what AMS's liquidation-state sync
+     * writes for a reopened invoice. Goes away with the mirror at the cutover.
      *
      * @param array<int, mixed> $receipt
      */
@@ -85,34 +87,34 @@ class ReceiptAnnulment
             return;
         }
 
-        $idAcuerdo = $this->agreementOf((int) $receipt[0]);
+        $agreementId = $this->agreementOf((int) $receipt[0]);
 
-        if ($idAcuerdo !== null) {
+        if ($agreementId !== null) {
             mysqli_query(
                 $this->con,
                 "UPDATE tesoacuerdopredial SET cuota_pagada = cuota_pagada - 1, abono = abono - (valor_pago / cuotas)
-                 WHERE idacuerdo = '$idAcuerdo'"
+                 WHERE idacuerdo = '$agreementId'"
             );
 
             return;
         }
 
-        $idPredial = (int) $receipt[4];
-        mysqli_query($this->con, "UPDATE tesoliquidapredial SET estado = 'S' WHERE idpredial = $idPredial");
+        $invoiceConsecutive = (int) $receipt[4];
+        mysqli_query($this->con, "UPDATE tesoliquidapredial SET estado = 'S' WHERE idpredial = $invoiceConsecutive");
 
-        $result = mysqli_query($this->con, "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = $idPredial");
-        $liquidacion = $result ? mysqli_fetch_row($result) : null;
+        $result = mysqli_query($this->con, "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = $invoiceConsecutive");
+        $liquidation = $result ? mysqli_fetch_row($result) : null;
 
-        if (! $liquidacion) {
+        if (! $liquidation) {
             return;
         }
 
-        $vigencias = mysqli_query($this->con, "SELECT vigliquidada FROM tesoliquidapredial_det WHERE idpredial = $idPredial");
+        $fiscalYears = mysqli_query($this->con, "SELECT vigliquidada FROM tesoliquidapredial_det WHERE idpredial = $invoiceConsecutive");
 
-        while ($vigencia = mysqli_fetch_row($vigencias)) {
+        while ($fiscalYear = mysqli_fetch_row($fiscalYears)) {
             mysqli_query(
                 $this->con,
-                "UPDATE tesoprediosavaluos SET pago = 'N' WHERE codigocatastral = '$liquidacion[0]' AND vigencia = '$vigencia[0]'"
+                "UPDATE tesoprediosavaluos SET pago = 'N' WHERE codigocatastral = '$liquidation[0]' AND vigencia = '$fiscalYear[0]'"
             );
         }
     }

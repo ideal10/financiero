@@ -17,7 +17,7 @@
     //AMS\ y App\ vienen del autoloader raíz
     require_once __DIR__ . '/../../../vendor/autoload.php';
 
-    use App\Treasury\PropertyTax\Agreements\AbonoService;
+    use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
 
 
     class Plantilla{
@@ -43,10 +43,9 @@
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
-                            $strEstado = "S";
                             $strMensajeError = null;
                             try {
-                                $request = (new AbonoService($this->linkbd))->record($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
+                                $request = (new AgreementPaymentService($this->linkbd))->record($strUsuario,$this->paymentRequest($arrData),$strFecha);
                             } catch (\AMS\ApiException $e) {
                                 $request = false;
                                 $strMensajeError = "Error de AMS: " . $e->getMessage();
@@ -64,12 +63,11 @@
                         if(empty($arrData) || empty($arrData['descripcion']) || empty($arrData['id'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
-                            $strEstado = "N";
                             $intIdAbono = intval($arrData['id']);
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
                             $strMensajeError = null;
                             try {
-                                $request = (new AbonoService($this->linkbd))->reverse($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
+                                $request = (new AgreementPaymentService($this->linkbd))->reverse($intIdAbono,$strUsuario,$strDescripcion,$strFechaRev);
                             } catch (\AMS\ApiException $e) {
                                 $request = false;
                                 $strMensajeError = "Error de AMS: " . $e->getMessage();
@@ -91,6 +89,59 @@
             }
             die();
 
+        }
+        /**
+         * Translates what this screen posts (gen-1 agreement rows, Spanish
+         * keys) into the AgreementPaymentService payment request (AMS nomenclature).
+         * The settled years are the ones marked paid on screen that were not
+         * already paid before.
+         *
+         * @param array<string, mixed> $posted
+         * @return array<string, mixed>
+         */
+        private function paymentRequest(array $posted): array
+        {
+            $agreement = $posted['acuerdo'];
+            $rows = is_array($agreement['detalle'] ?? null) ? $agreement['detalle'] : [];
+            $settledRows = array_filter($rows, function ($row) {
+                return $row['estado'] == 'P' && $row['is_pago'] != 1;
+            });
+
+            return [
+                'amount' => (float) $posted['abono'],
+                'collected_via' => $posted['recaudado'] === 'banco' ? 'bank' : 'cash',
+                'bank_account' => (string) ($posted['cuenta']['cuenta'] ?? ''),
+                'agreement' => [
+                    'consecutive' => (int) $agreement['id'],
+                    'cadastral_code' => (string) $agreement['codigo'],
+                    'payer_identification' => (string) $agreement['documento'],
+                    'fiscal_year' => (string) $agreement['vigencia'],
+                    'concept' => (string) $agreement['concepto'],
+                    'paid_amount' => (float) ($agreement['abono'] ?? 0),
+                    'installments' => array_map(function ($installment) {
+                        return ['number' => (int) $installment['cuota'], 'amount' => (float) $installment['valor']];
+                    }, $agreement['cuotas'] ?? []),
+                ],
+                'settled_years' => array_values(array_map(function ($row) {
+                    $environmental = (float) ($row['ambiental'] ?? 0);
+
+                    return [
+                        'fiscal_year' => (int) $row['vigencia'],
+                        'property' => (float) ($row['predial'] ?? 0),
+                        'property_incentive_discount' => (float) ($row['predial_descuento'] ?? 0),
+                        'property_interest' => (float) ($row['predial_intereses'] ?? 0),
+                        'environmental' => $environmental,
+                        'environmental_interest' => (float) ($row['ambiental_intereses'] ?? 0),
+                        // The agreement stores amounts, not the statute: a year charged the surcharge if it carries one.
+                        'environmental_charged' => $environmental > 0,
+                        'fire_department' => (float) ($row['bomberil'] ?? 0),
+                        'fire_department_interest' => (float) ($row['bomberil_intereses'] ?? 0),
+                        'street_lighting' => (float) ($row['alumbrado'] ?? 0),
+                        'administrative_charge' => 0.0,
+                        'total' => (float) $row['total_liquidacion'],
+                    ];
+                }, $settledRows)),
+            ];
         }
         public function getData(){
             if(!empty($_SESSION)){

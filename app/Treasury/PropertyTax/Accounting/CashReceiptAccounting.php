@@ -7,32 +7,40 @@ use mysqli;
 use RuntimeException;
 
 /**
- * Accounting entries for a predial cash receipt ("recibo de caja", comprobante
- * type 5): electronic payments (api/electronic-payment-voucher.php), agreement
- * payments booked from AMS (api/agreement-payment-voucher.php) and the abono
- * screen (Agreements\AbonoService).
+ * Accounting entries for a property tax cash receipt (`tesoreciboscaja`,
+ * comprobante type 5): electronic payments (api/electronic-payment-voucher.php),
+ * agreement payments booked from AMS (api/agreement-payment-voucher.php) and
+ * the cash-desk abono screen (Agreements\AgreementPaymentService).
  *
  * The concept-by-concept rules are AMS v0.1's
  * (`App\Helpers\Tesoreria\PredialTransactionContabilidad`), which are also the
  * cash desk's (teso-recibocaja.php): which accounts a concept hits comes from
  * `conceptoscontables_det`, and which income code / budget source it reports
  * under comes from `tesoingresos_predial_det`. Every amount collected ends up
- * debited on the cash account the caller passes in.
+ * debited on the account the caller passes in.
  *
  * Deliberate differences from v0.1:
- *   - amounts arrive from the caller (AMS already computed the liquidation)
- *     instead of being read from the local `tesoliquidapredial*` tables;
+ *   - amounts arrive from AMS (it already computed the assessments) instead of
+ *     being read from the local `tesoliquidapredial*` tables;
  *   - the entries are built first and checked for balance and coverage before
  *     anything is written, and every statement is prepared;
  *   - an income code's concepts are read at that code's own latest year, one
  *     row per concept;
- *   - the receipt fee (administrative charge) is booked on concept 35 when the
- *     tenant configures it, as the cash desk does; v0.1 left it out.
+ *   - the receipt fee (AMS administrative charge) is booked on concept 35 when
+ *     the tenant configures it, as the cash desk does; v0.1 left it out.
  *
- * Fiscal-year rows ("vigencias") keep the Spanish keys of the tables they
- * mirror: vigencia, predial, predial_descuento, predial_intereses, ambiental,
- * ambiental_intereses, ambiental_cobrado, bomberil, bomberil_intereses,
- * alumbrado, cargo_administrativo, total_liquidacion.
+ * Amounts use AMS's nomenclature. A fiscal year ("year amounts") is:
+ *   fiscal_year, property, property_incentive_discount, property_interest,
+ *   environmental, environmental_interest, environmental_charged,
+ *   fire_department, fire_department_interest, street_lighting,
+ *   administrative_charge, total
+ * where each amount is the net value of the AMS assessment detail of that type,
+ * and each interest is net of its interest discount.
+ *
+ * Built entries are:
+ *   lines: account, description, debit, credit (comprobante_det)
+ *   budget: account, amount, fiscal_year, income_code, source (pptorecibocajappto)
+ *   receipt_details: income_code, amount (tesoreciboscaja_det)
  */
 final class CashReceiptAccounting
 {
@@ -42,23 +50,25 @@ final class CashReceiptAccounting
 
     public const MOVEMENT_TYPE = '101';
 
-    /** Which amount of a fiscal year each income concept accounts for. */
-    public const FIELD_BY_CONCEPT = [
-        '20' => 'predial',
-        '21' => 'predial',
-        '22' => 'predial',
-        '23' => 'predial',
-        '24' => 'ambiental',
-        '25' => 'ambiental',
-        '26' => 'bomberil',
-        '27' => 'bomberil',
-        '28' => 'predial_intereses',
-        '29' => 'ambiental_intereses',
-        '30' => 'bomberil_intereses',
-        '34' => 'alumbrado',
+    /** Which amount of a fiscal year each income concept (`tesoingresos_predial_det.concepto`) books. */
+    public const AMOUNT_BY_CONCEPT = [
+        '20' => 'property',
+        '21' => 'property',
+        '22' => 'property',
+        '23' => 'property',
+        '24' => 'environmental',
+        '25' => 'environmental',
+        '26' => 'fire_department',
+        '27' => 'fire_department',
+        '28' => 'property_interest',
+        '29' => 'environmental_interest',
+        '30' => 'fire_department_interest',
+        '34' => 'street_lighting',
     ];
 
     private const DETAIL_FIELDS = ['type', 'net_value', 'incentive_discount', 'interest', 'interest_discount', 'total'];
+
+    private const DETAIL_TYPES = ['property', 'environmental', 'fire_department', 'street_lighting'];
 
     /**
      * Checks the assessment list AMS sends: each one needs a fiscal year and a
@@ -92,12 +102,33 @@ final class CashReceiptAccounting
     }
 
     /**
-     * Collapses an AMS assessment detail list into the per-fiscal-year amounts
-     * the concept rules work with. `incentive_discount` is the prompt-payment
-     * discount on the predial; `*_interest` is net of any interest discount.
-     * `ambiental_cobrado` tells whether AMS charged an environmental detail
-     * that year, which is what v0.1's statute flag (`estatutos.ambiental`)
-     * meant.
+     * A fiscal year with every amount at zero.
+     *
+     * @return array<string, int|float|bool>
+     */
+    public static function emptyYear(int $fiscalYear): array
+    {
+        return [
+            'fiscal_year' => $fiscalYear,
+            'property' => 0.0,
+            'property_incentive_discount' => 0.0,
+            'property_interest' => 0.0,
+            'environmental' => 0.0,
+            'environmental_interest' => 0.0,
+            'environmental_charged' => false,
+            'fire_department' => 0.0,
+            'fire_department_interest' => 0.0,
+            'street_lighting' => 0.0,
+            'administrative_charge' => 0.0,
+            'total' => 0.0,
+        ];
+    }
+
+    /**
+     * Collapses AMS assessments (one per fiscal year, with their details) into
+     * year amounts. `environmental_charged` tells whether AMS charged an
+     * environmental detail that year, which is what v0.1's statute flag
+     * (`estatutos.ambiental`) meant.
      *
      * @param array<int, array<string, mixed>> $assessments
      *
@@ -105,127 +136,112 @@ final class CashReceiptAccounting
      */
     public static function summarizeAssessments(array $assessments): array
     {
-        $typeToField = [
-            'property' => 'predial',
-            'environmental' => 'ambiental',
-            'fire_department' => 'bomberil',
-            'street_lighting' => 'alumbrado',
-        ];
-
-        $vigencias = [];
+        $years = [];
 
         foreach ($assessments as $assessment) {
-            $row = [
-                'vigencia' => (int) $assessment['fiscal_year'],
-                'predial' => 0.0,
-                'predial_descuento' => 0.0,
-                'predial_intereses' => 0.0,
-                'ambiental' => 0.0,
-                'ambiental_intereses' => 0.0,
-                'ambiental_cobrado' => false,
-                'bomberil' => 0.0,
-                'bomberil_intereses' => 0.0,
-                'alumbrado' => 0.0,
-                'cargo_administrativo' => 0.0,
-                'total_liquidacion' => 0.0,
-            ];
+            $year = self::emptyYear((int) $assessment['fiscal_year']);
 
             foreach ($assessment['details'] as $detail) {
-                $field = $typeToField[$detail['type']] ?? null;
+                $type = $detail['type'];
 
-                if ($field === null) {
-                    throw new InvalidArgumentException("Unknown assessment detail type [{$detail['type']}].");
+                if (! in_array($type, self::DETAIL_TYPES, true)) {
+                    throw new InvalidArgumentException("Unknown assessment detail type [{$type}].");
                 }
 
                 $interest = (float) $detail['interest'] - (float) $detail['interest_discount'];
 
-                $row[$field] += (float) $detail['net_value'];
-                $row['total_liquidacion'] += (float) $detail['total'];
+                $year[$type] += (float) $detail['net_value'];
+                $year['total'] += (float) $detail['total'];
 
-                if ($field === 'predial') {
-                    $row['predial_descuento'] += (float) $detail['incentive_discount'];
-                    $row['predial_intereses'] += $interest;
-                } elseif ($field === 'ambiental') {
-                    $row['ambiental_cobrado'] = true;
-                    $row['ambiental_intereses'] += $interest;
-                } elseif ($field === 'bomberil') {
-                    $row['bomberil_intereses'] += $interest;
-                } elseif ($interest != 0.0) {
-                    // Alumbrado has no interest concept in the chart; refuse rather than drop money.
-                    throw new InvalidArgumentException('Street lighting interest has no accounting concept.');
+                if ($type === 'street_lighting') {
+                    if ($interest != 0.0) {
+                        // Street lighting has no interest concept in the chart; refuse rather than drop money.
+                        throw new InvalidArgumentException('Street lighting interest has no accounting concept.');
+                    }
+
+                    continue;
+                }
+
+                $year[$type . '_interest'] += $interest;
+
+                if ($type === 'property') {
+                    $year['property_incentive_discount'] += (float) $detail['incentive_discount'];
+                } elseif ($type === 'environmental') {
+                    $year['environmental_charged'] = true;
                 }
             }
 
-            $vigencias[] = $row;
+            $years[] = $year;
         }
 
-        return $vigencias;
+        return $years;
     }
 
     /**
-     * Puts the receipt fee on the latest fiscal year, inside that year's total,
-     * the way AMS mirrors it into `tesoliquidapredial_desc.cobro_papeleria`.
+     * Puts the receipt fee on the latest fiscal year, inside that year's
+     * total, where AMS also puts it on the invoice.
      *
-     * @param array<int, array<string, int|float|bool>> $vigencias from summarizeAssessments()
+     * @param array<int, array<string, int|float|bool>> $years year amounts
      *
      * @return array<int, array<string, int|float|bool>>
      */
-    public static function assignAdministrativeCharge(array $vigencias, float $cargo): array
+    public static function assignAdministrativeCharge(array $years, float $charge): array
     {
-        if ($cargo <= 0 || $vigencias === []) {
-            return $vigencias;
+        if ($charge <= 0 || $years === []) {
+            return $years;
         }
 
-        $ultima = 0;
+        $latest = 0;
 
-        foreach ($vigencias as $indice => $vigencia) {
-            if ($vigencia['vigencia'] > $vigencias[$ultima]['vigencia']) {
-                $ultima = $indice;
+        foreach ($years as $index => $year) {
+            if ($year['fiscal_year'] > $years[$latest]['fiscal_year']) {
+                $latest = $index;
             }
         }
 
-        $vigencias[$ultima]['cargo_administrativo'] = ($vigencias[$ultima]['cargo_administrativo'] ?? 0.0) + $cargo;
-        $vigencias[$ultima]['total_liquidacion'] += $cargo;
+        $years[$latest]['administrative_charge'] = ($years[$latest]['administrative_charge'] ?? 0.0) + $charge;
+        $years[$latest]['total'] += $charge;
 
-        return $vigencias;
+        return $years;
     }
 
     /**
-     * Income code of a fiscal year: urban or rural (cadastral codes starting
-     * with 00 are rural), current year or a prior one.
+     * Income code (`tesoingresos_predial.codigo`) of a fiscal year: urban or
+     * rural (cadastral codes starting with 00 are rural), current year or a
+     * prior one.
      */
-    public static function incomeCode(string $cedulaCatastral, bool $vigenciaActual): string
+    public static function incomeCode(string $cadastralCode, bool $isCurrentYear): string
     {
-        $esRural = substr($cedulaCatastral, 0, 2) === '00';
+        $isRural = substr($cadastralCode, 0, 2) === '00';
 
-        if ($vigenciaActual) {
-            return $esRural ? '03' : '01';
+        if ($isCurrentYear) {
+            return $isRural ? '03' : '01';
         }
 
-        return $esRural ? '04' : '02';
+        return $isRural ? '04' : '02';
     }
 
     /**
      * Concepts of an income code, read at that code's latest year.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{concept: string, budget_account: string, source: string}>
      */
-    public static function incomeConcepts(mysqli $con, string $codigo): array
+    public static function incomeConcepts(mysqli $con, string $incomeCode): array
     {
         $stmt = $con->prepare('SELECT codigo FROM tesoingresos_predial WHERE codigo = ?');
-        $stmt->bind_param('s', $codigo);
+        $stmt->bind_param('s', $incomeCode);
         $stmt->execute();
 
         if (! $stmt->get_result()->fetch_assoc()) {
-            throw new RuntimeException("No existe el ingreso predial con codigo {$codigo} (tesoingresos_predial).");
+            throw new RuntimeException("Property tax income code {$incomeCode} does not exist (tesoingresos_predial).");
         }
 
         $stmt = $con->prepare(
-            'SELECT * FROM tesoingresos_predial_det WHERE codigo = ?
-             AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = ?)
+            'SELECT concepto AS concept, cuentapres AS budget_account, fuente AS source FROM tesoingresos_predial_det
+             WHERE codigo = ? AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = ?)
              GROUP BY concepto ORDER BY concepto ASC'
         );
-        $stmt->bind_param('ss', $codigo, $codigo);
+        $stmt->bind_param('ss', $incomeCode, $incomeCode);
         $stmt->execute();
 
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -234,363 +250,380 @@ final class CashReceiptAccounting
     /**
      * Accounts of a concept, at that concept's own latest parametrization date.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{account: string, is_debit: bool, is_credit: bool}>
      */
-    public static function conceptAccounts(mysqli $con, string $concepto): array
+    public static function conceptAccounts(mysqli $con, string $concept): array
     {
         $stmt = $con->prepare(
-            "SELECT * FROM conceptoscontables_det WHERE estado = 'S' AND modulo = '4' AND codigo = ? AND tipo = 'PR'
+            "SELECT cuenta, debito, credito FROM conceptoscontables_det
+             WHERE estado = 'S' AND modulo = '4' AND codigo = ? AND tipo = 'PR'
              AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det
                                  WHERE estado = 'S' AND modulo = '4' AND codigo = ? AND tipo = 'PR')"
         );
-        $stmt->bind_param('ss', $concepto, $concepto);
+        $stmt->bind_param('ss', $concept, $concept);
         $stmt->execute();
 
-        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        return array_map(function (array $row): array {
+            return [
+                'account' => (string) $row['cuenta'],
+                'is_debit' => $row['debito'] === 'S',
+                'is_credit' => $row['credito'] === 'S',
+            ];
+        }, $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
     }
 
     /**
-     * Budget amount of the predial itself for a fiscal year: the net predial,
-     * less the environmental charge in the years AMS charged one, as v0.1 did.
+     * Budget amount of the property tax itself for a fiscal year: the net
+     * property tax, less the environmental surcharge in the years AMS charged
+     * one, as v0.1 did.
      *
-     * @param array<string, int|float|bool> $d one row of summarizeAssessments()
+     * @param array<string, int|float|bool> $year year amounts
      */
-    public static function predialBudget(array $d): float
+    public static function propertyTaxBudget(array $year): float
     {
-        $predial = (float) $d['predial'];
-        $ambiental = (float) $d['ambiental'];
-        $cobradoPorAms = array_key_exists('ambiental_cobrado', $d) ? (bool) $d['ambiental_cobrado'] : $ambiental > 0;
+        $property = (float) $year['property'];
+        $environmental = (float) $year['environmental'];
+        $chargedByAms = array_key_exists('environmental_charged', $year)
+            ? (bool) $year['environmental_charged']
+            : $environmental > 0;
 
-        return round($cobradoPorAms ? $predial - $ambiental : $predial, 2);
+        return round($chargedByAms ? $property - $environmental : $property, 2);
     }
 
     /**
      * Accounting and budget lines of one fiscal year. Pure: the chart arrives
-     * through `$ingresos` and `$cuentasDe`, nothing is read or written here.
+     * through `$incomeConcepts` and `$accountsOf`, nothing is read or written.
      *
-     * @param array<string, int|float|bool> $d one row of summarizeAssessments()
-     * @param array<int, array<string, mixed>> $ingresos rows of tesoingresos_predial_det for `$codigoIngreso`
-     * @param callable(string): array<int, array<string, mixed>> $cuentasDe rows of conceptoscontables_det for a concept
+     * The line descriptions are accounting data shown to financiero's
+     * accountants, so they stay in Spanish, as the cash desk writes them.
+     *
+     * @param array<string, int|float|bool> $year year amounts
+     * @param array<int, array{concept: string, budget_account: string, source: string}> $incomeConcepts
+     * @param callable(string): array<int, array{account: string, is_debit: bool, is_credit: bool}> $accountsOf
      *
      * @return array{
-     *     lineas: array<int, array{cuenta: string, detalle: string, debito: float, credito: float}>,
-     *     presupuesto: array<int, array<string, mixed>>,
-     *     contabilizado: array<string, bool>
+     *     lines: array<int, array{account: string, description: string, debit: float, credit: float}>,
+     *     budget: array<int, array{account: string, amount: float, fiscal_year: int, income_code: string, source: string}>,
+     *     booked: array<string, bool>
      * }
      */
     public static function fiscalYearEntries(
-        array $d,
-        string $codigoIngreso,
-        array $ingresos,
-        callable $cuentasDe,
-        string $cuentaDebito,
-        int $vigenciaActual
+        array $year,
+        string $incomeCode,
+        array $incomeConcepts,
+        callable $accountsOf,
+        string $debitAccount,
+        int $currentYear
     ): array {
-        $lineas = [];
-        $presupuesto = [];
-        $contabilizado = [];
-        $vigencia = $d['vigencia'];
+        $lines = [];
+        $budget = [];
+        $booked = [];
+        $fiscalYear = $year['fiscal_year'];
 
-        $debito = function (string $cuenta, string $detalle, float $valor) use (&$lineas): void {
-            if ($valor != 0.0) {
-                $lineas[] = ['cuenta' => $cuenta, 'detalle' => $detalle, 'debito' => $valor, 'credito' => 0.0];
+        $debit = function (string $account, string $description, float $amount) use (&$lines): void {
+            if ($amount != 0.0) {
+                $lines[] = ['account' => $account, 'description' => $description, 'debit' => $amount, 'credit' => 0.0];
             }
         };
-        $credito = function (string $cuenta, string $detalle, float $valor) use (&$lineas): void {
-            if ($valor != 0.0) {
-                $lineas[] = ['cuenta' => $cuenta, 'detalle' => $detalle, 'debito' => 0.0, 'credito' => $valor];
+        $credit = function (string $account, string $description, float $amount) use (&$lines): void {
+            if ($amount != 0.0) {
+                $lines[] = ['account' => $account, 'description' => $description, 'debit' => 0.0, 'credit' => $amount];
             }
         };
 
-        // Reconocimiento + ingreso: the income is recognized on the concept's accounts and collected on the cash account.
-        $reconocimiento = function (
-            array $cuentas,
-            string $detalle,
-            string $detalleRec,
-            float $valor
+        // Recognition + income: recognized on the concept's accounts, collected on the debit account.
+        $recognize = function (
+            array $accounts,
+            string $description,
+            string $recognitionDescription,
+            float $amount
         ) use (
-            $debito,
-            $credito,
-            $cuentaDebito
+            $debit,
+            $credit,
+            $debitAccount
         ): void {
-            foreach ($cuentas as $cuenta) {
-                if ($cuenta['credito'] === 'S') {
-                    $credito((string) $cuenta['cuenta'], $detalleRec, $valor);
+            foreach ($accounts as $account) {
+                if ($account['is_credit']) {
+                    $credit($account['account'], $recognitionDescription, $amount);
 
                     continue;
                 }
 
-                $debito((string) $cuenta['cuenta'], $detalleRec, $valor);
-                $credito((string) $cuenta['cuenta'], $detalle, $valor);
-                $debito($cuentaDebito, $detalle, $valor);
+                $debit($account['account'], $recognitionDescription, $amount);
+                $credit($account['account'], $description, $amount);
+                $debit($debitAccount, $description, $amount);
             }
         };
 
-        // Ambiental: liability accounts (class 2) settle straight against the cash account.
-        $ambiental = function (
-            array $cuentas,
-            string $detalle,
-            string $detalleRec,
-            float $valor
+        // Environmental surcharge: liability accounts (class 2) settle straight against the debit account.
+        $settleEnvironmental = function (
+            array $accounts,
+            string $description,
+            string $recognitionDescription,
+            float $amount
         ) use (
-            $debito,
-            $credito,
-            $cuentaDebito,
-            $reconocimiento
+            $debit,
+            $credit,
+            $debitAccount,
+            $recognize
         ): void {
-            foreach ($cuentas as $cuenta) {
-                if (substr((string) $cuenta['cuenta'], 0, 1) !== '2') {
-                    $reconocimiento([$cuenta], $detalle, $detalleRec, $valor);
-                } elseif ($cuenta['credito'] === 'S') {
-                    $credito((string) $cuenta['cuenta'], $detalle, $valor);
-                    $debito($cuentaDebito, $detalle, $valor);
+            foreach ($accounts as $account) {
+                if (substr($account['account'], 0, 1) !== '2') {
+                    $recognize([$account], $description, $recognitionDescription, $amount);
+                } elseif ($account['is_credit']) {
+                    $credit($account['account'], $description, $amount);
+                    $debit($debitAccount, $description, $amount);
                 }
             }
         };
 
-        foreach ($ingresos as $ingreso) {
-            $concepto = (string) $ingreso['concepto'];
-            $valorPresupuesto = 0.0;
-            $lineasAntes = count($lineas);
+        foreach ($incomeConcepts as $incomeConcept) {
+            $concept = (string) $incomeConcept['concept'];
+            $budgetAmount = 0.0;
+            $linesBefore = count($lines);
 
-            switch ($concepto) {
-                // Impuesto predial
+            switch ($concept) {
+                // Property tax
                 case '20':
                 case '21':
                 case '22':
                 case '23':
-                    $valorCredito = $d['predial'] + $d['predial_descuento'];
-                    $detalle = (in_array($concepto, ['20', '21'], true)
+                    $creditAmount = $year['property'] + $year['property_incentive_discount'];
+                    $description = (in_array($concept, ['20', '21'], true)
                         ? 'Ingreso Impuesto Predial Vigente '
-                        : 'Ingreso Impuesto Predial Otras Vigencias ') . $vigencia;
+                        : 'Ingreso Impuesto Predial Otras Vigencias ') . $fiscalYear;
 
-                    if ($valorCredito > 0) {
-                        foreach ($cuentasDe($concepto) as $cuenta) {
-                            if ($cuenta['debito'] === 'S') {
-                                $credito((string) $cuenta['cuenta'], $detalle, $valorCredito);
-                                $debito($cuentaDebito, $detalle, $d['predial']);
+                    if ($creditAmount > 0) {
+                        foreach ($accountsOf($concept) as $account) {
+                            if ($account['is_debit']) {
+                                $credit($account['account'], $description, $creditAmount);
+                                $debit($debitAccount, $description, $year['property']);
                             }
                         }
                     }
 
-                    $valorPresupuesto = self::predialBudget($d);
+                    $budgetAmount = self::propertyTaxBudget($year);
                     break;
 
-                    // Sobretasa ambiental
+                    // Environmental surcharge
                 case '24':
                 case '25':
-                    $valorPresupuesto = $d['ambiental'];
+                    $budgetAmount = $year['environmental'];
 
-                    if ($d['ambiental'] > 0) {
-                        $ambiental(
-                            $cuentasDe($concepto),
-                            'Ingreso sobretasa ambiental ' . $vigencia,
-                            'Reconocimiento de Ingreso Sobretasa Ambiental ' . $vigencia,
-                            $d['ambiental']
+                    if ($year['environmental'] > 0) {
+                        $settleEnvironmental(
+                            $accountsOf($concept),
+                            'Ingreso sobretasa ambiental ' . $fiscalYear,
+                            'Reconocimiento de Ingreso Sobretasa Ambiental ' . $fiscalYear,
+                            $year['environmental']
                         );
                     }
                     break;
 
-                    // Sobretasa bomberil
+                    // Fire department surcharge
                 case '26':
                 case '27':
-                    $valorPresupuesto = $d['bomberil'];
+                    $budgetAmount = $year['fire_department'];
 
-                    if ($d['bomberil'] > 0) {
-                        $reconocimiento(
-                            $cuentasDe($concepto),
-                            'Ingreso sobretasa Bomberil ' . $vigencia,
-                            'Reconocimiento de Ingreso Sobretasa Bomberil ' . $vigencia,
-                            $d['bomberil']
+                    if ($year['fire_department'] > 0) {
+                        $recognize(
+                            $accountsOf($concept),
+                            'Ingreso sobretasa Bomberil ' . $fiscalYear,
+                            'Reconocimiento de Ingreso Sobretasa Bomberil ' . $fiscalYear,
+                            $year['fire_department']
                         );
                     }
                     break;
 
-                    // Descuento por pronto pago
+                    // Prompt-payment (incentive) discount
                 case '31':
-                    if ($d['predial_descuento'] > 0) {
-                        foreach ($cuentasDe($concepto) as $cuenta) {
-                            if ($cuenta['credito'] === 'S') {
-                                $debito((string) $cuenta['cuenta'], 'Descuento Pronto Pago Predial ' . $vigencia, $d['predial_descuento']);
+                    if ($year['property_incentive_discount'] > 0) {
+                        foreach ($accountsOf($concept) as $account) {
+                            if ($account['is_credit']) {
+                                $debit(
+                                    $account['account'],
+                                    'Descuento Pronto Pago Predial ' . $fiscalYear,
+                                    $year['property_incentive_discount']
+                                );
                             }
                         }
                     }
                     break;
 
-                    // Intereses predial
+                    // Property tax interest
                 case '28':
-                    $valorPresupuesto = $d['predial_intereses'];
+                    $budgetAmount = $year['property_interest'];
 
-                    if ($d['predial_intereses'] > 0) {
-                        $reconocimiento(
-                            $cuentasDe($concepto),
-                            'Intereses Predial ' . $vigencia,
-                            'Reconocimiento Intereses Predial ' . $vigencia,
-                            $d['predial_intereses']
+                    if ($year['property_interest'] > 0) {
+                        $recognize(
+                            $accountsOf($concept),
+                            'Intereses Predial ' . $fiscalYear,
+                            'Reconocimiento Intereses Predial ' . $fiscalYear,
+                            $year['property_interest']
                         );
                     }
                     break;
 
-                    // Intereses sobretasa bomberil
+                    // Fire department surcharge interest
                 case '30':
-                    $valorPresupuesto = $d['bomberil_intereses'];
+                    $budgetAmount = $year['fire_department_interest'];
 
-                    if ($d['bomberil_intereses'] > 0) {
-                        $reconocimiento(
-                            $cuentasDe($concepto),
-                            'Intereses sobretasa bomberil ' . $vigencia,
-                            'Reconocimiento Intereses sobretasa bomberil ' . $vigencia,
-                            $d['bomberil_intereses']
+                    if ($year['fire_department_interest'] > 0) {
+                        $recognize(
+                            $accountsOf($concept),
+                            'Intereses sobretasa bomberil ' . $fiscalYear,
+                            'Reconocimiento Intereses sobretasa bomberil ' . $fiscalYear,
+                            $year['fire_department_interest']
                         );
                     }
                     break;
 
-                    // Intereses sobretasa ambiental
+                    // Environmental surcharge interest
                 case '29':
-                    $valorPresupuesto = $d['ambiental_intereses'];
+                    $budgetAmount = $year['environmental_interest'];
 
-                    if ($d['ambiental_intereses'] > 0) {
-                        $ambiental(
-                            $cuentasDe($concepto),
-                            'Intereses sobretasa ambiental ' . $vigencia,
-                            'Reconocimiento Intereses sobretasa ambiental ' . $vigencia,
-                            $d['ambiental_intereses']
+                    if ($year['environmental_interest'] > 0) {
+                        $settleEnvironmental(
+                            $accountsOf($concept),
+                            'Intereses sobretasa ambiental ' . $fiscalYear,
+                            'Reconocimiento Intereses sobretasa ambiental ' . $fiscalYear,
+                            $year['environmental_interest']
                         );
                     }
                     break;
 
-                    // Alumbrado publico
+                    // Street lighting
                 case '34':
-                    $valorPresupuesto = $d['alumbrado'];
+                    $budgetAmount = $year['street_lighting'];
 
-                    if ($d['alumbrado'] > 0) {
-                        $reconocimiento(
-                            $cuentasDe($concepto),
-                            'Ingreso Impuesto sobre el Servicio de Alumbrado Publico ' . $vigencia,
-                            'Reconocimiento Ingreso Impuesto sobre el Servicio de Alumbrado Publico ' . $vigencia,
-                            $d['alumbrado']
+                    if ($year['street_lighting'] > 0) {
+                        $recognize(
+                            $accountsOf($concept),
+                            'Ingreso Impuesto sobre el Servicio de Alumbrado Publico ' . $fiscalYear,
+                            'Reconocimiento Ingreso Impuesto sobre el Servicio de Alumbrado Publico ' . $fiscalYear,
+                            $year['street_lighting']
                         );
                     }
                     break;
 
-                    // Cobro de papeleria (receipt fee): only tenants that configure the concept book it.
+                    // Receipt fee (AMS administrative charge): only tenants that configure the concept book it.
                 case '35':
-                    $cargo = (float) ($d['cargo_administrativo'] ?? 0.0);
-                    $cuentas = $cargo > 0 ? $cuentasDe($concepto) : [];
+                    $charge = (float) ($year['administrative_charge'] ?? 0.0);
+                    $accounts = $charge > 0 ? $accountsOf($concept) : [];
 
-                    if ($cuentas !== []) {
-                        $valorPresupuesto = $cargo;
-                        $reconocimiento(
-                            $cuentas,
-                            'Ingreso Impuesto sobre el Servicio de impresion de documentos ' . $vigencia,
-                            'Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos ' . $vigencia,
-                            $cargo
+                    if ($accounts !== []) {
+                        $budgetAmount = $charge;
+                        $recognize(
+                            $accounts,
+                            'Ingreso Impuesto sobre el Servicio de impresion de documentos ' . $fiscalYear,
+                            'Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos ' . $fiscalYear,
+                            $charge
                         );
                     }
                     break;
             }
 
-            if (count($lineas) > $lineasAntes && isset(self::FIELD_BY_CONCEPT[$concepto])) {
-                $contabilizado[self::FIELD_BY_CONCEPT[$concepto]] = true;
+            if (count($lines) > $linesBefore && isset(self::AMOUNT_BY_CONCEPT[$concept])) {
+                $booked[self::AMOUNT_BY_CONCEPT[$concept]] = true;
             }
 
-            if ($valorPresupuesto > 0 && (string) ($ingreso['cuentapres'] ?? '') !== '') {
-                $presupuesto[] = [
-                    'cuenta' => $ingreso['cuentapres'],
-                    'valor' => $valorPresupuesto,
-                    'vigencia' => $vigenciaActual,
-                    'ingreso' => $codigoIngreso,
-                    'fuente' => $ingreso['fuente'],
+            if ($budgetAmount > 0 && (string) ($incomeConcept['budget_account'] ?? '') !== '') {
+                $budget[] = [
+                    'account' => (string) $incomeConcept['budget_account'],
+                    'amount' => (float) $budgetAmount,
+                    'fiscal_year' => $currentYear,
+                    'income_code' => $incomeCode,
+                    'source' => (string) $incomeConcept['source'],
                 ];
             }
         }
 
-        return ['lineas' => $lineas, 'presupuesto' => $presupuesto, 'contabilizado' => $contabilizado];
+        return ['lines' => $lines, 'budget' => $budget, 'booked' => $booked];
     }
 
     /**
-     * Builds the receipt's accounting lines, budget lines and receipt detail
-     * lines from the per-fiscal-year amounts, reading the chart through the two
-     * callables. Nothing is written.
+     * Builds the receipt's accounting lines, budget lines and receipt details
+     * from year amounts, reading the chart through the two callables. Nothing
+     * is written.
      *
-     * @param callable(string): array<int, array<string, mixed>> $ingresosDe concepts of an income code
-     * @param callable(string): array<int, array<string, mixed>> $cuentasDe accounts of a concept
-     * @param array<int, array<string, int|float|bool>> $vigencias from summarizeAssessments()
+     * @param callable(string): array<int, array{concept: string, budget_account: string, source: string}> $incomeConceptsOf
+     * @param callable(string): array<int, array{account: string, is_debit: bool, is_credit: bool}> $accountsOf
+     * @param array<int, array<string, int|float|bool>> $years year amounts
      *
      * @return array{
-     *     lineas: array<int, array{cuenta: string, detalle: string, debito: float, credito: float}>,
-     *     presupuesto: array<int, array<string, mixed>>,
-     *     recibo_det: array<int, array<string, mixed>>
+     *     lines: array<int, array{account: string, description: string, debit: float, credit: float}>,
+     *     budget: array<int, array{account: string, amount: float, fiscal_year: int, income_code: string, source: string}>,
+     *     receipt_details: array<int, array{income_code: string, amount: float}>
      * }
      */
     public static function buildEntriesWith(
-        callable $ingresosDe,
-        callable $cuentasDe,
-        string $cedulaCatastral,
-        array $vigencias,
-        string $cuentaDebito,
-        int $vigenciaActual
+        callable $incomeConceptsOf,
+        callable $accountsOf,
+        string $cadastralCode,
+        array $years,
+        string $debitAccount,
+        int $currentYear
     ): array {
-        $lineas = [];
-        $presupuesto = [];
-        $reciboDet = [];
+        $lines = [];
+        $budget = [];
+        $receiptDetails = [];
 
-        foreach ($vigencias as $d) {
-            $codigo = self::incomeCode($cedulaCatastral, (int) $d['vigencia'] === $vigenciaActual);
-            $asientos = self::fiscalYearEntries(
-                $d,
-                $codigo,
-                $ingresosDe($codigo),
-                $cuentasDe,
-                $cuentaDebito,
-                $vigenciaActual
+        foreach ($years as $year) {
+            $incomeCode = self::incomeCode($cadastralCode, (int) $year['fiscal_year'] === $currentYear);
+            $entries = self::fiscalYearEntries(
+                $year,
+                $incomeCode,
+                $incomeConceptsOf($incomeCode),
+                $accountsOf,
+                $debitAccount,
+                $currentYear
             );
 
-            self::assertCovered($d, $asientos['contabilizado'], $codigo);
+            self::assertCovered($year, $entries['booked'], $incomeCode);
 
-            $lineas = array_merge($lineas, $asientos['lineas']);
-            $presupuesto = array_merge($presupuesto, $asientos['presupuesto']);
-            $reciboDet[] = ['codigo' => $codigo, 'valor' => $d['total_liquidacion']];
+            $lines = array_merge($lines, $entries['lines']);
+            $budget = array_merge($budget, $entries['budget']);
+            $receiptDetails[] = ['income_code' => $incomeCode, 'amount' => (float) $year['total']];
         }
 
-        return ['lineas' => $lineas, 'presupuesto' => $presupuesto, 'recibo_det' => $reciboDet];
+        return ['lines' => $lines, 'budget' => $budget, 'receipt_details' => $receiptDetails];
     }
 
     /**
      * buildEntriesWith() over the tenant's chart.
      *
-     * @param array<int, array<string, int|float|bool>> $vigencias from summarizeAssessments()
+     * @param array<int, array<string, int|float|bool>> $years year amounts
      *
      * @return array{
-     *     lineas: array<int, array{cuenta: string, detalle: string, debito: float, credito: float}>,
-     *     presupuesto: array<int, array<string, mixed>>,
-     *     recibo_det: array<int, array<string, mixed>>
+     *     lines: array<int, array{account: string, description: string, debit: float, credit: float}>,
+     *     budget: array<int, array{account: string, amount: float, fiscal_year: int, income_code: string, source: string}>,
+     *     receipt_details: array<int, array{income_code: string, amount: float}>
      * }
      */
     public static function buildEntries(
         mysqli $con,
-        string $cedulaCatastral,
-        array $vigencias,
-        string $cuentaDebito,
-        int $vigenciaActual
+        string $cadastralCode,
+        array $years,
+        string $debitAccount,
+        int $currentYear
     ): array {
-        $ingresos = [];
-        $cuentas = [];
+        $incomeConcepts = [];
+        $accounts = [];
 
-        $ingresosDe = function (string $codigo) use ($con, &$ingresos): array {
-            return $ingresos[$codigo] = $ingresos[$codigo] ?? self::incomeConcepts($con, $codigo);
+        $incomeConceptsOf = function (string $incomeCode) use ($con, &$incomeConcepts): array {
+            return $incomeConcepts[$incomeCode] = $incomeConcepts[$incomeCode] ?? self::incomeConcepts($con, $incomeCode);
         };
-        $cuentasDe = function (string $concepto) use ($con, &$cuentas): array {
-            return $cuentas[$concepto] = $cuentas[$concepto] ?? self::conceptAccounts($con, $concepto);
+        $accountsOf = function (string $concept) use ($con, &$accounts): array {
+            return $accounts[$concept] = $accounts[$concept] ?? self::conceptAccounts($con, $concept);
         };
 
         return self::buildEntriesWith(
-            $ingresosDe,
-            $cuentasDe,
-            $cedulaCatastral,
-            $vigencias,
-            $cuentaDebito,
-            $vigenciaActual
+            $incomeConceptsOf,
+            $accountsOf,
+            $cadastralCode,
+            $years,
+            $debitAccount,
+            $currentYear
         );
     }
 
@@ -600,16 +633,16 @@ final class CashReceiptAccounting
      * produced lines. The receipt fee is the exception: a tenant without
      * concept 35 never booked it.
      *
-     * @param array<string, int|float|bool> $d
-     * @param array<string, bool> $contabilizado
+     * @param array<string, int|float|bool> $year year amounts
+     * @param array<string, bool> $booked
      */
-    public static function assertCovered(array $d, array $contabilizado, string $codigoIngreso): void
+    public static function assertCovered(array $year, array $booked, string $incomeCode): void
     {
-        foreach (array_unique(array_values(self::FIELD_BY_CONCEPT)) as $campo) {
-            if ($d[$campo] > 0 && empty($contabilizado[$campo])) {
+        foreach (array_unique(array_values(self::AMOUNT_BY_CONCEPT)) as $amount) {
+            if ($year[$amount] > 0 && empty($booked[$amount])) {
                 throw new RuntimeException(
-                    "Vigencia {$d['vigencia']}: {$campo} ({$d[$campo]}) no genero ningun asiento; "
-                    . "falta el concepto contable o su cuenta para el ingreso predial {$codigoIngreso}."
+                    "Fiscal year {$year['fiscal_year']}: {$amount} ({$year[$amount]}) produced no entry; "
+                    . "the accounting concept or its account is missing for property tax income code {$incomeCode}."
                 );
             }
         }
@@ -618,21 +651,21 @@ final class CashReceiptAccounting
     /**
      * Entries must balance to the cent before anything is stored.
      *
-     * @param array<int, array{debito: float, credito: float}> $lineas
+     * @param array<int, array{debit: float, credit: float}> $lines
      */
-    public static function assertBalanced(array $lineas): void
+    public static function assertBalanced(array $lines): void
     {
-        if ($lineas === []) {
+        if ($lines === []) {
             throw new RuntimeException(
-                'Los conceptos contables no generaron ningun asiento; revise tesoingresos_predial_det y conceptoscontables_det.'
+                'The accounting concepts produced no entry; check tesoingresos_predial_det and conceptoscontables_det.'
             );
         }
 
-        $debitos = round(array_sum(array_column($lineas, 'debito')), 2);
-        $creditos = round(array_sum(array_column($lineas, 'credito')), 2);
+        $debits = round(array_sum(array_column($lines, 'debit')), 2);
+        $credits = round(array_sum(array_column($lines, 'credit')), 2);
 
-        if ($debitos !== $creditos) {
-            throw new RuntimeException("El asiento no cuadra: debitos {$debitos} vs creditos {$creditos}.");
+        if ($debits !== $credits) {
+            throw new RuntimeException("The entry does not balance: debits {$debits} vs credits {$credits}.");
         }
     }
 
@@ -640,66 +673,68 @@ final class CashReceiptAccounting
      * Writes the receipt header, its accounting and budget lines. The caller
      * owns the transaction. Returns the new receipt id (`id_recibos`).
      *
-     * Every NOT NULL column is given a value, so the inserts do not depend on
-     * the server running without strict SQL mode.
+     * `$sourceConsecutive` is what the receipt collected (`id_recaudo`): the
+     * AMS invoice or payment consecutive. Every NOT NULL column is given a
+     * value, so the inserts do not depend on the server running without strict
+     * SQL mode.
      *
      * @param array{
-     *     lineas: array<int, array<string, mixed>>,
-     *     presupuesto: array<int, array<string, mixed>>,
-     *     recibo_det: array<int, array<string, mixed>>
-     * } $asientos
+     *     lines: array<int, array{account: string, description: string, debit: float, credit: float}>,
+     *     budget: array<int, array{account: string, amount: float, fiscal_year: int, income_code: string, source: string}>,
+     *     receipt_details: array<int, array{income_code: string, amount: float}>
+     * } $entries
      */
     public static function recordReceipt(
         mysqli $con,
-        array $asientos,
-        string $concepto,
+        array $entries,
+        string $concept,
         float $total,
-        string $tercero,
-        string $cuentaBanco,
-        int $idRecaudo,
-        int $vigenciaActual
+        string $payerIdentification,
+        string $bankAccount,
+        int $sourceConsecutive,
+        int $currentYear
     ): int {
-        $tipoMovimiento = self::MOVEMENT_TYPE;
-        $descripcion = mb_substr($concepto, 0, 100);
+        $movementType = self::MOVEMENT_TYPE;
+        $description = mb_substr($concept, 0, 100);
         $stmt = $con->prepare(
             "INSERT INTO tesoreciboscaja (id_comp, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor,
                 estado, tipo, descripcion, usuario, tipo_mov)
              VALUES (0, NOW(), ?, ?, 'banco', '', ?, ?, 'S', 1, ?, 'AMS', ?)"
         );
-        $stmt->bind_param('iisdss', $vigenciaActual, $idRecaudo, $cuentaBanco, $total, $descripcion, $tipoMovimiento);
+        $stmt->bind_param('iisdss', $currentYear, $sourceConsecutive, $bankAccount, $total, $description, $movementType);
         $stmt->execute();
-        $idRecibo = (int) $con->insert_id;
+        $receiptId = (int) $con->insert_id;
 
-        $tipoComp = self::VOUCHER_TYPE;
+        $voucherType = self::VOUCHER_TYPE;
         $stmt = $con->prepare(
             'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
              VALUES (?, ?, NOW(), ?, ?, ?, ?, 0, 1)'
         );
-        $stmt->bind_param('iisddd', $idRecibo, $tipoComp, $concepto, $total, $total, $total);
+        $stmt->bind_param('iisddd', $receiptId, $voucherType, $concept, $total, $total, $total);
         $stmt->execute();
 
-        $idComp = "{$tipoComp} {$idRecibo}";
-        $centroCosto = self::COST_CENTER;
-        $vigencia = (string) $vigenciaActual;
+        $voucherId = "{$voucherType} {$receiptId}";
+        $costCenter = self::COST_CENTER;
+        $year = (string) $currentYear;
         $stmt = $con->prepare(
             "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
                 vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion, cedula_catastral)
              VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?, ?, ?, 0, 0, ' ', ' ')"
         );
 
-        foreach ($asientos['lineas'] as $linea) {
+        foreach ($entries['lines'] as $line) {
             $stmt->bind_param(
                 'sssssddsii',
-                $idComp,
-                $linea['cuenta'],
-                $tercero,
-                $centroCosto,
-                $linea['detalle'],
-                $linea['debito'],
-                $linea['credito'],
-                $vigencia,
-                $tipoComp,
-                $idRecibo
+                $voucherId,
+                $line['account'],
+                $payerIdentification,
+                $costCenter,
+                $line['description'],
+                $line['debit'],
+                $line['credit'],
+                $year,
+                $voucherType,
+                $receiptId
             );
             $stmt->execute();
         }
@@ -710,27 +745,27 @@ final class CashReceiptAccounting
              VALUES (?, ?, ?, ?, 'N', ?, ?, '', '16', 'CSF', '1')"
         );
 
-        foreach ($asientos['presupuesto'] as $linea) {
-            $vigenciaPresupuesto = (string) $linea['vigencia'];
+        foreach ($entries['budget'] as $line) {
+            $budgetYear = (string) $line['fiscal_year'];
             $stmt->bind_param(
                 'sidsss',
-                $linea['cuenta'],
-                $idRecibo,
-                $linea['valor'],
-                $vigenciaPresupuesto,
-                $linea['ingreso'],
-                $linea['fuente']
+                $line['account'],
+                $receiptId,
+                $line['amount'],
+                $budgetYear,
+                $line['income_code'],
+                $line['source']
             );
             $stmt->execute();
         }
 
         $stmt = $con->prepare("INSERT INTO tesoreciboscaja_det (id_recibos, ingreso, valor, estado) VALUES (?, ?, ?, 'S')");
 
-        foreach ($asientos['recibo_det'] as $linea) {
-            $stmt->bind_param('isd', $idRecibo, $linea['codigo'], $linea['valor']);
+        foreach ($entries['receipt_details'] as $detail) {
+            $stmt->bind_param('isd', $receiptId, $detail['income_code'], $detail['amount']);
             $stmt->execute();
         }
 
-        return $idRecibo;
+        return $receiptId;
     }
 }
