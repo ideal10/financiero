@@ -147,8 +147,8 @@ All require the inbound bearer token (`ams_require_inbound_token()`).
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void | same |
 | `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Mirror**: writes the invoice into `tesoliquidapredial` / `_det` / `_desc` (deleted at the cutover) | gen-1 mirror |
 | `property-tax-liquidation-state.php` | `SyncPropertyTaxLiquidation` | Sets the mirror's state (S open, P paid, N annulled) and `tesoprediosavaluos.pago` | gen-1 mirror |
-| `treasury-parameters.php` | clearance, persuasive invoices, legal notifications | Statute article texts, treasurer, clearance signer | — |
-| `barcode-configuration.php` | `PropertyTaxBarcodeService` | Barcode prefix and code (`codigosbarras` tipo 01) | — |
+| `treasury-parameters.php` | none (retired) | Statute article texts, treasurer, clearance signer; AMS now keeps them in its document settings | — |
+| `barcode-configuration.php` | none (retired) | Barcode prefix and code (`codigosbarras` tipo 01); AMS now keeps them in its document settings | — |
 | `cash-receipt.php` | `ClearanceCertificateController` | Reads a cash receipt | — |
 | `treasury-bank-accounts.php` | `AgreementPaymentController` | Active bank accounts | — |
 | `health.php` | AMS admin bridge check | Liveness | — |
@@ -290,10 +290,21 @@ Exogenous report 1476 (`teso-exogena1476*.php`) already reads AMS.
 
 ### Settings in `tesoparametros`
 
-The property tax columns (`interespredial`, `age_prespred`, `cobro_bomberil`,
-`cobro_ambiental`) move to AMS; the rest of the table (cash, bridge, transfer
-and petty cash accounts, payment settings, treasurer, ICA settings) stays,
-because almost every financiero module reads it.
+The table stays: almost every financiero module reads it (cash, bridge,
+transfer and petty cash accounts, payment settings, treasurer, ICA settings).
+Its property tax columns need no AMS copy: `interespredial` (interest mode),
+`age_prespred` (prescription years) and `cobro_bomberil` (fire surcharge rate)
+are owned in AMS by the statutes, their concept rates and the art. 817 rule,
+and only the gen-1 screens read them. `cobro_ambiental` is still read by the
+legacy cash desk (`teso-recibocaja.php`); the bridge and agreement payment
+receipts budget the property tax by AMS's own rule instead (the environmental
+surcharge is excluded in the years AMS charged it).
+
+AMS keeps its own copy of the settings its documents print, in its property
+tax document settings: the treasurer (`nombreteso`), the statute articles
+(`configbasica.art_predial` / `art_notificacion`), the clearance signer
+(`firmaspdf_det` idfirmas 8) and the barcode prefix and code (`codigosbarras`
+tipo 01). `treasury:import-document-settings` copies them once.
 
 ## Retired and guarded screens
 
@@ -340,7 +351,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 |---|---|---|---|
 | `api/agreement-payment-voucher-reversal.php` | endpoint | `ams_agreement_payment_vouchers` | `ams_agreement_payment_vouchers`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `api/agreement-payment-voucher.php` | endpoint | `ams_agreement_payment_vouchers` | `ams_agreement_payment_vouchers`, `comprobante_cab`, `comprobante_det` |
-| `api/barcode-configuration.php` | endpoint | — | — |
+| `api/barcode-configuration.php` | retired | — | — |
 | `api/cash-receipt.php` | endpoint | — | — |
 | `api/electronic-payment-voucher.php` | endpoint | `ams_electronic_payment_vouchers` | `ams_electronic_payment_vouchers` |
 | `api/exemption-voucher-reversal.php` | endpoint | — | — |
@@ -351,7 +362,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `api/property-tax-liquidation-state.php` | endpoint | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det`, `tesoprediosavaluos` |
 | `api/property-tax-liquidations.php` | endpoint | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` |
 | `api/treasury-bank-accounts.php` | endpoint | — | — |
-| `api/treasury-parameters.php` | endpoint | — | — |
+| `api/treasury-parameters.php` | retired | — | — |
 
 ### AMS client
 
