@@ -15,5 +15,12 @@
         "files": [
             "ams/Helpers.php"
         ]
+    },
+    "require-dev": {
+        "laravel/pint": "^1.29"
+    },
+    "scripts": {
+        "lint": "pint app api ams tests",
+        "lint:check": "pint --test app api ams tests"
     }
 }

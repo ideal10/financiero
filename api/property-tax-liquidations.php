@@ -152,10 +152,26 @@ try {
     );
     $stmt->bind_param(
         'issssdddddddddddd' . 'sss',
-        $idPredial, $cadastralCode, $issuedAt, $issuedYear, $payer, $moratoriumRate, $incentiveRate, $taxRate,
-        $totalInvoice, $totalPredial, $totalBomberil, $totalAmbiental, $totalInterest,
-        $totalPredialInterest, $totalBomberilInterest, $totalAmbientalInterest,
-        $totalDiscounts, $concept, $ord, $tot
+        $idPredial,
+        $cadastralCode,
+        $issuedAt,
+        $issuedYear,
+        $payer,
+        $moratoriumRate,
+        $incentiveRate,
+        $taxRate,
+        $totalInvoice,
+        $totalPredial,
+        $totalBomberil,
+        $totalAmbiental,
+        $totalInterest,
+        $totalPredialInterest,
+        $totalBomberilInterest,
+        $totalAmbientalInterest,
+        $totalDiscounts,
+        $concept,
+        $ord,
+        $tot
     );
     $stmt->execute();
 
@@ -175,17 +191,32 @@ try {
     foreach ($years as $y) {
         $insertDetail->bind_param(
             'isdddddddddd',
-            $idPredial, $y['fiscal_year'], $y['appraisal'], $y['rate_per_mille'], $y['predial'], $y['predial_interest'],
-            $y['bomberil'], $y['bomberil_interest'], $y['ambiental'], $y['ambiental_interest'],
-            $y['incentive_discount'], $y['total']
+            $idPredial,
+            $y['fiscal_year'],
+            $y['appraisal'],
+            $y['rate_per_mille'],
+            $y['predial'],
+            $y['predial_interest'],
+            $y['bomberil'],
+            $y['bomberil_interest'],
+            $y['ambiental'],
+            $y['ambiental_interest'],
+            $y['incentive_discount'],
+            $y['total']
         );
         $insertDetail->execute();
 
         $insertDiscount->bind_param(
             'issddddds',
-            $idPredial, $cadastralCode, $y['fiscal_year'], $y['predial_interest_discount'],
-            $y['bomberil_interest_discount'], $y['ambiental_interest_discount'], $y['street_lighting'],
-            $y['administrative_charge'], $user
+            $idPredial,
+            $cadastralCode,
+            $y['fiscal_year'],
+            $y['predial_interest_discount'],
+            $y['bomberil_interest_discount'],
+            $y['ambiental_interest_discount'],
+            $y['street_lighting'],
+            $y['administrative_charge'],
+            $user
         );
         $insertDiscount->execute();
     }
