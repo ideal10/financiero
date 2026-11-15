@@ -4,7 +4,7 @@
 	
 	require "comun.inc";
 	require "funciones.inc";
-	require_once __DIR__ . '/Modelos/Tesoreria/Predial/AnulacionReciboPredial.php';
+	require_once __DIR__ . '/vendor/autoload.php';
 	
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
@@ -86,7 +86,8 @@
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = mysqli_fetch_row($resp);
 				// AMS is told first; nothing local changes unless it agrees.
-				$errorAms = anular_recibo_predial_en_ams($linkbd, $row);
+				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
+				$errorAms = $anulacion->reverseInAms($row);
 				if ($errorAms !== null) {
 					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
 				} else {
@@ -101,7 +102,7 @@
 					switch ($row[10]) {
 						case '1':
 							//********PREDIAL: reabre la cuota del acuerdo o la liquidacion
-							revertir_liquidacion_recibo_predial($linkbd, $row);
+							$anulacion->reopenLocally($row);
 							break;
 						case '2':
 							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";

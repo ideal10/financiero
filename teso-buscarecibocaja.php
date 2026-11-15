@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-require_once __DIR__ . '/Modelos/Tesoreria/Predial/AnulacionReciboPredial.php';
+require_once __DIR__ . '/vendor/autoload.php';
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -195,7 +195,8 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = mysqli_fetch_row($resp);
 				// AMS is told first; nothing local changes unless it agrees.
-				$errorAms = anular_recibo_predial_en_ams($linkbd, $row);
+				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
+				$errorAms = $anulacion->reverseInAms($row);
 				if ($errorAms !== null) {
 					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
 				} else {
@@ -207,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "UPDATE pptocomprobante_cab SET estado='0' WHERE tipo_comp='16' AND numerotipo=$row[0]";
 					mysqli_query($linkbd, $sqlr);
 					//********PREDIAL: reabre la cuota del acuerdo o la liquidacion
-					revertir_liquidacion_recibo_predial($linkbd, $row);
+					$anulacion->reopenLocally($row);
 					if ($row[10] == '2') {
 						$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
 						mysqli_query($linkbd, $sqlr);

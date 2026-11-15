@@ -6,7 +6,6 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-require_once __DIR__ . '/Modelos/Tesoreria/Predial/AnulacionReciboPredial.php';
 if (!checkPermisoLegacy("r", "teso-anularecibocaja.php")) {
 	header("location: index2");
 	die();
@@ -310,7 +309,8 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 
 					// AMS is told first; nothing local changes unless it agrees.
-					$errorAms = anular_recibo_predial_en_ams($linkbd, $row);
+					$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
+					$errorAms = $anulacion->reverseInAms($row);
 
 					if ($errorAms !== null) {
 						echo "<script>despliegamodalm('visible','2','$errorAms');</script>";
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 
 						//********PREDIAL: reabre la cuota del acuerdo o la liquidacion
-						revertir_liquidacion_recibo_predial($linkbd, $row);
+						$anulacion->reopenLocally($row);
 
 						if ($row[10] == '2') {
 							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
