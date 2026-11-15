@@ -1,4 +1,11 @@
-<?php //V 1000 12/12/16 
+<?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
+ * Reason: old liquidation editor, not linked from any menu or page.
+ * Superseded by AMS Predial > Facturas (teso-ams-facturapredials.php).
+ * Do not extend, reuse or link to this file.
+ */
+//V 1000 12/12/16 
 ?>
 <?php
 require "comun.inc";
