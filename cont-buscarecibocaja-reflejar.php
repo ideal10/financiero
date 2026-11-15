@@ -4,6 +4,7 @@
 	
 	require "comun.inc";
 	require "funciones.inc";
+	require_once __DIR__ . '/Modelos/Tesoreria/Predial/AnulacionReciboPredial.php';
 	
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
@@ -84,48 +85,45 @@
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = mysqli_fetch_row($resp);
-				//********Comprobante contable en 000000000000
-				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
-				mysqli_query($linkbd, $sqlr);
-				//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-				switch ($row[10]) {
-					case '1':
-						$sqlr = "update tesoliquidapredial set estado='N' where id_predial=$row[4]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "select *from tesoliquidapredial where id_predial=$row[4] ";
-						$respr = mysqli_query($linkbd, $sqlr);
-						$rowr = mysqli_fetch_row($respr);
-						$sqlr = "select *from tesoliquidapredial_det where id_predial=$row[4] ";
-						$resprd = mysqli_query($linkbd, $sqlr);
-						while ($rowrd = mysqli_fetch_row($resprd)) {
-							$sqlr = "update tesoprediosavaluos set estado='S' where codigocatastral='$rowr[1]' and ord='$rowr[19]' and tot='$rowr[20]' and vigencia=$rowrd[1] ";
-							mysqli_query($linkbd, $sqlr);
-						}
-						break;
-					case '2':
-						$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
-						mysqli_query($linkbd, $sqlr);
-						break;
-					case '3':
-						$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-						mysqli_query($linkbd, $sqlr);
-						break;
-				}
-				//******** RECIBO DE CAJA ANULAR 'N'	 
-				$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
-				$resp = mysqli_query($linkbd, $sqlr);
-				while ($r = mysqli_fetch_row($resp)) {
-					$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
+				// AMS is told first; nothing local changes unless it agrees.
+				$errorAms = anular_recibo_predial_en_ams($linkbd, $row);
+				if ($errorAms !== null) {
+					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
+				} else {
+					//********Comprobante contable en 000000000000
+					$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
 					mysqli_query($linkbd, $sqlr);
+					$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
+					mysqli_query($linkbd, $sqlr);
+					$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
+					mysqli_query($linkbd, $sqlr);
+					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
+					switch ($row[10]) {
+						case '1':
+							//********PREDIAL: reabre la cuota del acuerdo o la liquidacion
+							revertir_liquidacion_recibo_predial($linkbd, $row);
+							break;
+						case '2':
+							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
+							mysqli_query($linkbd, $sqlr);
+							break;
+						case '3':
+							$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
+							mysqli_query($linkbd, $sqlr);
+							break;
+					}
+					//******** RECIBO DE CAJA ANULAR 'N'	 
+					$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
+					mysqli_query($linkbd, $sqlr);
+					$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
+					$resp = mysqli_query($linkbd, $sqlr);
+					while ($r = mysqli_fetch_row($resp)) {
+						$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
+						mysqli_query($linkbd, $sqlr);
+					}
+					$sqlr = "delete from pptorecibocajappto where idrecibo=$row[0]";
+					$resp = mysqli_query($linkbd, $sqlr);
 				}
-				$sqlr = "delete from pptorecibocajappto where idrecibo=$row[0]";
-				$resp = mysqli_query($linkbd, $sqlr);
 			}
 			//if($_POST[oculto])
 			{
