@@ -3,7 +3,7 @@
  * RETIRED - predial retirement (gen-1 -> AMS).
  * Superseded by AMS Predial > Prescripcion (teso-ams-prescripcion.php).
  * Kept in place because menu options are not moved; writes are blocked by
- * ams/predial-retirement.php. Do not extend or reuse.
+ * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
  */
 ini_set('max_execution_time', 3600);
 header("Cache-control: no-cache, no-store, must-revalidate");
@@ -141,8 +141,8 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 					<?php
 					if ($_POST['oculto'] == 2) {
-						require_once __DIR__ . '/ams/predial-retirement.php';
-						predial_retired_write_guard('AMS Predial > Prescripcion (teso-ams-prescripcion.php)');
+						require_once __DIR__ . '/vendor/autoload.php';
+						\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Prescripcion (teso-ams-prescripcion.php)');
 						$sqlr = "UPDATE tesoprescripciones SET estado='N' WHERE id=$_POST[var1]";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "UPDATE tesoprescripciones_det SET estado='N' WHERE id=$_POST[var1]";

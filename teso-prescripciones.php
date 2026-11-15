@@ -3,7 +3,7 @@
  * RETIRED - predial retirement (gen-1 -> AMS).
  * Superseded by AMS Predial > Prescripcion (teso-ams-prescripcion.php).
  * Kept in place because menu options are not moved; writes are blocked by
- * ams/predial-retirement.php. Do not extend or reuse.
+ * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
  */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
@@ -168,8 +168,8 @@ date_default_timezone_set("America/Bogota");
 			<form name="form2" method="post" action="">
 				<?php
 				if ($_POST['oculto'] == '2') {
-					require_once __DIR__ . '/ams/predial-retirement.php';
-					predial_retired_write_guard('AMS Predial > Prescripcion (teso-ams-prescripcion.php)');
+					require_once __DIR__ . '/vendor/autoload.php';
+					\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Prescripcion (teso-ams-prescripcion.php)');
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "insert into tesoprescripciones (fecha, resolucion, cedulacatastral, estado) values ('$fechaf','$_POST[nresol]','$_POST[catastral]','S')";
