@@ -114,6 +114,27 @@ class PropertyTax
         return $this->client->delete("/property-tax/invoices/{$invoiceConsecutive}/payment-receipt");
     }
 
+    /**
+     * Like reverseInvoicePayment(), but a 404 (AMS has no such invoice, or no
+     * active receipt on it, e.g. a gen-1 liquidation paid before AMS recorded
+     * receipts) means there is nothing to reverse in AMS: returns false
+     * instead of throwing. Any other failure still throws ApiException.
+     */
+    public function reverseInvoicePaymentIfRecorded(int $invoiceConsecutive): bool
+    {
+        try {
+            $this->reverseInvoicePayment($invoiceConsecutive);
+        } catch (ApiException $e) {
+            if ($e->statusCode === 404) {
+                return false;
+            }
+
+            throw $e;
+        }
+
+        return true;
+    }
+
     public function createAuthorizedInvoice(int $accountStatementConsecutive, ?array $assessmentIds = null): array
     {
         return $this->client->post('/property-tax/authorized-invoices', array_filter([
