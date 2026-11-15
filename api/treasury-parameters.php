@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * No AMS caller since AMS keeps these values in its own property tax document
+ * settings (DocumentSetting, imported once with treasury:import-document-settings).
+ * Kept until the retirement cutover, when it is deleted with the other bridge plumbing.
+ */
+
 // JSON endpoint: PHP notices from the legacy bootstrap (comun.inc) must not corrupt the body.
 ini_set('display_errors', '0');
 
