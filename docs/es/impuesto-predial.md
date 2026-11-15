@@ -178,11 +178,16 @@ las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
 | `bulkAssessments` | `GET properties/bulk-assessments` | `teso-causacionpredial.php`, `teso-reconocimientoPredial.php` |
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | pantalla de creación de acuerdos (bloqueada) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (bloqueada) |
-| `recordPaymentReceipt` | `POST payment-receipts` | `teso-recibocaja.php` |
+| `recordPaymentReceipt` (opcionalmente con el número de recibo local y la distribución por vigencia y concepto) | `POST payment-receipts` | `teso-recibocaja.php` |
 | `reverseInvoicePaymentIfRecorded` (envuelve `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReceiptAnnulment` |
 | `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AgreementPaymentService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
+| `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | nadie aún; la caja, las páginas de reflejar y los reportes pasan a usarlos (fase 5) |
+| `lookupAgreementPayments`, `listAgreementPayments` | `POST agreement-payments/lookup`, `GET agreement-payments` | nadie aún; ver recibo, reflejar abonos, cierre diario |
+| `getPropertyDebt`, `listPropertyDebts` | `GET property-debt`, `GET property-debts` | nadie aún; estado de cuenta, cartera, reportes de cobro |
+| `searchPropertyDirectory`, `lookupProperties`, `getPropertyHistory` | `GET property-directory`, `POST property-directory/lookup`, `GET property-directory/history` | nadie aún; selectores, listados de predios, citaciones, histórico |
+| `listSettlements` | `GET settlements` | nadie aún; reporte de prescripciones |
 
 `getAssessment`, `getAccountStatement`, `reversePaymentReceipt`,
 `createAgreement`, `getAgreement`, `annulAgreement` y `createAuthorizedInvoice`

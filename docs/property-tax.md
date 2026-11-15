@@ -168,11 +168,16 @@ The mirror payload names each year's amounts after the AMS detail types
 | `bulkAssessments` | `GET properties/bulk-assessments` | `teso-causacionpredial.php`, `teso-reconocimientoPredial.php` |
 | `getUnconvertedAccountStatements` | `GET account-statements?unconverted` | agreement create screen (guarded) |
 | `softDeleteInvoice` | `DELETE invoices/{c}` | `teso-buscapredial.php` (guarded) |
-| `recordPaymentReceipt` | `POST payment-receipts` | `teso-recibocaja.php` |
+| `recordPaymentReceipt` (optionally with the local receipt number and an allocation per year and concept) | `POST payment-receipts` | `teso-recibocaja.php` |
 | `reverseInvoicePaymentIfRecorded` (wraps `reverseInvoicePayment`) | `DELETE invoices/{c}/payment-receipt` | `ReceiptAnnulment` |
 | `recordAgreementPayment`, `reverseAgreementPayment` | `POST` / `DELETE agreement-payments` | `AgreementPaymentService` |
 | `generateExogenaReport` | `GET exogena-1476` | `teso-exogena1476.php`, `teso-exogena1476excel.php` |
 | `getEnvironmentalRate` | `GET concepts/environmental` | `teso-reconocimientoPredial.php` |
+| `getDocument`, `lookupDocuments`, `listDocuments` | `GET documents/{c}`, `POST documents/lookup`, `GET documents` | none yet; the cash desk, re-post pages and reports move to them (phase 5) |
+| `lookupAgreementPayments`, `listAgreementPayments` | `POST agreement-payments/lookup`, `GET agreement-payments` | none yet; receipt views, abono re-post, daily close |
+| `getPropertyDebt`, `listPropertyDebts` | `GET property-debt`, `GET property-debts` | none yet; account statement, arrears, portfolio and collection reports |
+| `searchPropertyDirectory`, `lookupProperties`, `getPropertyHistory` | `GET property-directory`, `POST property-directory/lookup`, `GET property-directory/history` | none yet; pickers, property listings, collection letters, history |
+| `listSettlements` | `GET settlements` | none yet; write-off report |
 
 `getAssessment`, `getAccountStatement`, `reversePaymentReceipt`,
 `createAgreement`, `getAgreement`, `annulAgreement` and
