@@ -9,7 +9,8 @@
     },
     "autoload": {
         "psr-4": {
-            "AMS\\": "ams/"
+            "AMS\\": "ams/",
+            "App\\": "app/"
         },
         "files": [
             "ams/Helpers.php"
