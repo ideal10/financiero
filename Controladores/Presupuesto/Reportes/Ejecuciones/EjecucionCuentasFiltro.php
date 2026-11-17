@@ -23,13 +23,13 @@
             if($this->tipo != "gastos"){
                 $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
             }else if(!empty($arrTipos)){
-                if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
+                if(count(is_countable($arrTipos) ? $arrTipos : (array) $arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
                     $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
                 }
                 if(!in_array("'2.3'",$arrTipos)){
                     $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
                 }
-                if((count($arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
+                if((count(is_countable($arrTipos) ? $arrTipos : (array) $arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
                     $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
                     $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
                 }
@@ -50,14 +50,14 @@
             $arrCuentasFinal = [];
             $arrCuentas = ($this->tipo == "gastos" ? $this->arbolGastos : $this->arbolIngresos) ?? [];
 
-            $total = count($arrCuentas);
+            $total = count(is_countable($arrCuentas) ? $arrCuentas : (array) $arrCuentas);
             //Se crea el arbol con las cuentas usadas
             for ($i=0; $i < $total; $i++) { 
                 $cuenta = $arrCuentas[$i];
                 if($cuenta['tipo'] == "A"){
                     $totalCodigo = count(str_split($cuenta['codigo']));
                     $cuenta['longitud'] = $totalCodigo;
-                    $capturas = array_filter($arrCuentasUsadas,fn($e) => $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo));
+                    $capturas = is_array($arrCuentasUsadas) ? array_filter($arrCuentasUsadas,fn($e) => $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo)) : [];
                     if(!empty($capturas)){
                         $cuenta['rubro'] = $cuenta['codigo'];
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
@@ -65,7 +65,7 @@
                     }
                 }
                 if($cuenta['tipo'] == "C" && in_array($cuenta['codigo'],$arrTempCuentasUsadas)){
-                    $cuentas = array_filter($arrCuentasUsadas,fn($e) => $e['cuenta'] == $cuenta['codigo']);
+                    $cuentas = is_array($arrCuentasUsadas) ? array_filter($arrCuentasUsadas,fn($e) => $e['cuenta'] == $cuenta['codigo']) : [];
                     foreach ($cuentas as $usada) {
                         $flag = empty(array_filter($arrCuentasFinal,fn($e) => $e['cuenta']== $usada['cuenta'] 
                         && $e['fuente']== $usada['fuente'] 
@@ -143,13 +143,13 @@
                     
                     $totalCodigo = count(str_split($cuenta['codigo']));
                     $cuenta['longitud'] = $totalCodigo;
-                    $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
+                    $capturas = is_array($arrCuentasUsadas) ? array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
                         if($cuenta['tipo_inversion']=="subprograma"){
                             return substr($cuenta['codigo'],0,$totalCodigo-4) == substr($e['indicador'],0,$totalCodigo-4);
                         }else{
                             return $cuenta['codigo'] == substr($e['indicador'],0,$totalCodigo);
                         }
-                    });
+                    }) : [];
                     if(!empty($capturas)){
                         $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
                         $cuenta['rubro'] = $cuenta['cuenta'];
@@ -157,7 +157,7 @@
                     }
                 }
                 if($cuenta['tipo_inversion'] == "programatico" && in_array($cuenta['codigo'],$arrTempCuentasUsadas)){
-                    $cuentas = array_filter($arrCuentasUsadas,fn($e) => $e['indicador'] == $cuenta['codigo']);
+                    $cuentas = is_array($arrCuentasUsadas) ? array_filter($arrCuentasUsadas,fn($e) => $e['indicador'] == $cuenta['codigo']) : [];
                     foreach ($cuentas as $usada) {
                         $flag = empty(array_filter($arrCuentasFinal,fn($e) => $e['bpim']== $usada['bpim']
                         && $e['indicador']== $usada['indicador']

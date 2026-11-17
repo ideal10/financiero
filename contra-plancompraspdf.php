@@ -1,7 +1,9 @@
 <?php //V 1000 12/12/16 ?>
 <?php
 	require_once('tcpdf/tcpdf_include.php');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******

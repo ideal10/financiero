@@ -7,8 +7,10 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-/* require_once "teso-funciones.php"; */
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    /* require_once "teso-funciones.php"; */
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');

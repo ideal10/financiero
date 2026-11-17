@@ -179,7 +179,7 @@
 		$acumulador = 0;
 		$baseTotalRete = 0;
 		$cont = 0;
-		$totalData = count($arrDet);
+		$totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
 		foreach ($arrDet as $data) {
 			if($retencion != $data['nombre_descuentos']){
 				$pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);

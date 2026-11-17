@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -47,7 +49,7 @@
         }
         public function selectData(){
             $sql = "SELECT * FROM contexogenaformatos ORDER BY id DESC";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($arrData);
             $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$total];
             return $arrResponse;

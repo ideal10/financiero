@@ -2,7 +2,9 @@
 require_once '../../../comun.inc';
 require '../../../funciones.inc';
 require '../../../funcionesSP.inc.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if ($_POST) {
     $obj = new Articulo();
     if ($_POST['action'] == "get") {
@@ -39,7 +41,7 @@ class Articulo
                     INNER JOIN almarticulos_det d
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
                     WHERE CONCAT(a.grupoinven,a.codigo) = '$search'";
-                $request = mysqli_query($this->linkbd, $sql)->fetch_assoc();
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 $arrResponse = ["status" => true, "data" => $request];
             } else {
                 $sql = "SELECT a.nombre, CONCAT(a.grupoinven,a.codigo) as codigo_articulo
@@ -48,13 +50,13 @@ class Articulo
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
                     WHERE a.nombre like '$search%' OR CONCAT(a.grupoinven,a.codigo) like '$search%'
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT $startRows, $perPage";
-                $request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
-                $totalRows = intval(mysqli_query(
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
+                $totalRows = intval((($legacyQueryResult = mysqli_query(
                     $this->linkbd,
                     "SELECT count(*) as total
                         FROM almarticulos
                         WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' "
-                )->fetch_assoc()['total']);
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total']);
 
                 $totalPages = $totalRows > 0 ? ceil($totalRows / $perPage) : 1;
                 $arrResponse = ["status" => true, "data" => $request, "total" => $totalRows, "total_pages" => $totalPages];
@@ -96,8 +98,8 @@ class Articulo
             $arrFechaInicio = explode("/", $fechaInicial);
             $arrFechaFinal = explode("/", $fechaFinal);
 
-            $dateInicio = date_format(date_create($arrFechaInicio[2] . "-" . $arrFechaInicio[1] . "-" . $arrFechaInicio[0]), "Y-m-d");
-            $dateFinal = date_format(date_create($arrFechaFinal[2] . "-" . $arrFechaFinal[1] . "-" . $arrFechaFinal[0]), "Y-m-d");
+            $dateInicio = ($legacyDate = date_create($arrFechaInicio[2] . "-" . $arrFechaInicio[1] . "-" . $arrFechaInicio[0])) instanceof \DateTimeInterface ? date_format($legacyDate, "Y-m-d") : false;
+            $dateFinal = ($legacyDate = date_create($arrFechaFinal[2] . "-" . $arrFechaFinal[1] . "-" . $arrFechaFinal[0])) instanceof \DateTimeInterface ? date_format($legacyDate, "Y-m-d") : false;
             $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
         }
         $arrData = [];
@@ -105,7 +107,7 @@ class Articulo
             $this->linkbd,
             "SELECT CONCAT(grupoinven,codigo) as codigo,
                 nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"
-        )) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        )) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
         if (count($articulos) > 0) {
             $total = count($articulos);
             for ($i = 0; $i < $total; $i++) {
@@ -136,7 +138,7 @@ class Articulo
                 )) instanceof \mysqli_result ? mysqli_fetch_all(
                     $legacyQueryResult,
                     MYSQLI_ASSOC
-                ) : null;
+                ) : [];
                 $totalMov = count($movimientos);
                 if ($totalMov > 0) {
                     $arrComprobantes = [
@@ -184,7 +186,7 @@ class Articulo
     {
         $sql = "SELECT cantarticulo FROM comprobante_det
             WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
-        $request = mysqli_query($this->linkbd, $sql)->fetch_assoc()['cantarticulo'];
+        $request = (($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['cantarticulo'];
         $result = 0;
         if ($request > 0) {
             $result = $request == $cantidad ? 1 : 2;
@@ -196,17 +198,17 @@ class Articulo
     public function selectBodegas()
     {
         $sql = "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
-        $request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
         return $request;
     }
     public function selectArticulos()
     {
         $perPage = 200;
-        $totalRows = intval(mysqli_query(
+        $totalRows = intval((($legacyQueryResult = mysqli_query(
             $this->linkbd,
             "SELECT count(*) as total
                 FROM almarticulos"
-        )->fetch_assoc()['total']);
+        )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total']);
         $totalPages = $totalRows > 0 ? ceil($totalRows / $perPage) : 1;
 
         $sql = "SELECT a.nombre,
@@ -218,7 +220,7 @@ class Articulo
                     ON CONCAT(a.grupoinven,a.codigo) = d.articulo
                     WHERE a.nombre !=''
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT 0, $perPage";
-        $articulos = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        $articulos = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
         $arrData = ["articulos" => $articulos, "resultados" => $totalRows, "paginas" => $totalPages];
         return $arrData;
     }

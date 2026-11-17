@@ -3,11 +3,13 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    //require __DIR__ . '/vendor/autoload.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        //require __DIR__ . '/vendor/autoload.php';
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
 
     if($_POST){
         $obj = new Plantilla();
@@ -57,7 +59,7 @@
         public function insertData(string $codigo){
             $usuario = $_SESSION['cedulausu'];
             $sql = "SELECT codigo_catastral FROM tesopredios_certificados WHERE codigo_catastral = '$codigo'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(empty($request)){
                 $ip = getRealIP();
                 $sql = "INSERT INTO tesopredios_certificados (codigo_catastral,usuario,ip) VALUES('$codigo','$usuario','$ip')";
@@ -85,22 +87,22 @@
             WHERE tp.ord ='001' AND (p.codigo_catastro like '$search%' OR tp.documento like '$search%'
             OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')
             ORDER BY p.id DESC LIMIT $startRows, $perPage";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(!empty($arrData)){
                 $total = count($arrData);
                 for ($i=0; $i < $total; $i++) {
                     $codigo = $arrData[$i]['codigo_catastro'];
                     $sql = "SELECT codigo_catastral FROM tesopredios_certificados WHERE codigo_catastral = '$codigo'";
-                    $req = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $req = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $certificado = !empty($req) ? true : false;
                     $arrData[$i]['certificado'] = $certificado;
                 }
             }
-            $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM predios p
+            $totalRows = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT count(*) as total FROM predios p
             INNER JOIN tesopredios tp
             ON p.codigo_catastro = tp.cedulacatastral
             WHERE tp.ord ='001' AND (p.codigo_catastro like '$search%' OR tp.documento like '$search%'
-            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')")->fetch_assoc()['total'];
+            OR tp.nombrepropietario like '$search%' OR tp.direccion like '$search%')")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;

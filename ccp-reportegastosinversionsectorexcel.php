@@ -77,7 +77,7 @@
 			->setCellValue('H2', 'VALOR TOTAL CSF')
 			->setCellValue('I2', 'VALOR TOTAL CFF');
 	$posi=3;
-	for($ii=0;$ii<count ($listantr);$ii++)
+	for($ii=0;$ii<count (is_countable($listantr) ? $listantr : (array) $listantr);$ii++)
 	{
 		$fposi=$posi +$listantr[$ii] -1;
 		$objPHPExcel->getActiveSheet()->mergeCells("A$posi:A$fposi");
@@ -101,7 +101,7 @@
 		$posi=$listantr[$ii]+$posi;
 	}
 	$i=3;
-	for($ii=0;$ii<count ($listaproyecto);$ii++)
+	for($ii=0;$ii<count (is_countable($listaproyecto) ? $listaproyecto : (array) $listaproyecto);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaproyecto[$ii]), DataType :: TYPE_STRING)

@@ -4,7 +4,9 @@
 	require('comun.inc');
 	require ('funciones.inc');
 	ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$this->SetFillColor(246, 253, 255);

@@ -1,7 +1,9 @@
 <?php
 	require_once('tcpdf/tcpdf_include.php');
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$nomuser = $_SESSION['usuario'];
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********

@@ -114,7 +114,7 @@
             }
 
             array_push($arrData,[
-                "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/3/'.$e['id_acuerdo'],
+
                 "tipo"=>"T",
                 "comprobante"=>$tipo == "C" ? "Total creditos" :"Total contra creditos",
                 "valor"=>$total,
@@ -166,7 +166,7 @@
                         "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/2/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
-                        "consecutivo"=>$e['id_adicion']."-".$tipoActo.":".$e['consecutivo'],
+                        "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$e['consecutivo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
@@ -287,7 +287,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>""
                     ]);
                     $total+=$e['valor'];
@@ -337,7 +337,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['conceptorden']
                     ]);
                     $total+=$e['valor'];
@@ -414,7 +414,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$valor,
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['detalle']
                     ]);
                     $total+=$valor;
@@ -561,7 +561,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
                     $total+=$e['valor'];
@@ -610,7 +610,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>"Activo",
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
                     $total+=$e['valor'];

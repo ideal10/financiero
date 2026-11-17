@@ -1,7 +1,9 @@
 <?php //V 1000 12/12/16 ?> 
 <!doctype html>
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require __DIR__.'/vendor/autoload.php';
 ?>
 <html>

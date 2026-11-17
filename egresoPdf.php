@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     $logo1 = App\Storage\Branding::logoPath();
     $GLOBALS['logo1'] = $logo1;
 	class MYPDF extends TCPDF {
@@ -104,7 +106,7 @@
             if ($this->last_page_flag) {
                 $firmas = [];
                 $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '11' AND vigencia = '$_POST[vigencia]'";
-                $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+                $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
                 foreach ($row_firmas as $firma) {
                     if ($firma["id_cargo"] == 0) {
@@ -342,7 +344,7 @@
     }
 
     $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo' GROUP BY cuenta ORDER BY cuenta ASC";
-    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
@@ -351,14 +353,14 @@
     }
 
     $sql_multicuentas = "SELECT tercero, cuentabanco, banco, valor FROM tesoegresos_multicuentas WHERE id_egreso = '$consecutivo'";
-    $row_multicuentas = ($legacyQueryResult = mysqli_query($linkbd, $sql_multicuentas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_multicuentas = ($legacyQueryResult = mysqli_query($linkbd, $sql_multicuentas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
     $sql_version = "SELECT MAX(version) AS version FROM cuentasccpet";
     $row_version = ($legacyQueryResult = mysqli_query($linkbd, $sql_version)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
     $version = $row_version["version"];
 
     $sql_det = "SELECT cuentap AS cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor, seccion_presupuestal, codigo_vigenciag, medio_pago FROM tesoordenpago_det WHERE id_orden = $codObligacion";
-    $row_det = ($legacyQueryResult = mysqli_query($linkbd, $sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_det = ($legacyQueryResult = mysqli_query($linkbd, $sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     $data = $row_det;
     $nombres = [];
 
@@ -574,7 +576,7 @@
         $pdf->MultiCell(40,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        for ($i=0; $i < count($arrNombreDescuentos); $i++) {
+        for ($i=0; $i < count(is_countable($arrNombreDescuentos) ? $arrNombreDescuentos : (array) $arrNombreDescuentos); $i++) {
             $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
             $pdf->SetFont('helvetica','',8);
             $pdf->SetFillColor(255,255,255);

@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -37,7 +39,7 @@
             $sql = "SELECT DISTINCT cuenta,tipo FROM cuentasnicsp WHERE estado ='S'  AND length(cuenta)=2 GROUP BY cuenta,tipo ORDER BY cuenta ";
             $request = $this->select_all($sql);
             $arrCuentas = [1,2,3,8,9,4,5,6];
-            $request = array_filter($request,fn($e) => in_array(substr($e['cuenta'],0,1),$arrCuentas));
+            $request = is_array($request) ? array_filter($request,fn($e) => in_array(substr($e['cuenta'],0,1),$arrCuentas)) : [];
             return $request;
         }
 

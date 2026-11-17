@@ -361,7 +361,7 @@ class PagoTercerosModel extends Mysql
                     $destino = "Otros";
                 }
                 
-                $detRetenciones = array_filter($detalle,fn($e) => $e["tipo"]."-".$e["movimiento"] == $key);
+                $detRetenciones = is_array($detalle) ? array_filter($detalle,fn($e) => $e["tipo"]."-".$e["movimiento"] == $key) : [];
 
                 $total = 0;
                 foreach($detRetenciones as &$ret){
@@ -425,7 +425,7 @@ class PagoTercerosModel extends Mysql
             WHERE cab.estado = 'S' GROUP BY cab.codigo ORDER BY cab.codigo";
 
         $request = $this->select_all($sql);
-        $total = count($request);
+        $total = count(is_countable($request) ? $request : (array) $request);
         if ($total > 0) {
             for ($i = 0; $i < $total; $i++) {
                 $request[$i]['opcion_nombre'] = "Retención";
@@ -440,7 +440,7 @@ class PagoTercerosModel extends Mysql
     {
         $sql = "SELECT codigo,nombre,tipo,terceros as destino FROM tesoingresos WHERE estado = 'S' ORDER BY codigo";
         $request = $this->select_all($sql);
-        $total = count($request);
+        $total = count(is_countable($request) ? $request : (array) $request);
         if ($total > 0) {
             for ($i = 0; $i < $total; $i++) {
                 $request[$i]['opcion_nombre'] = "Ingreso";

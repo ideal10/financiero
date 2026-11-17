@@ -522,7 +522,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['docres']);
+							$tam = count(is_countable($legacyCountable = @$_POST['docres']) ? $legacyCountable : (array) $legacyCountable);
 							for ($x = 0; $x < $tam; $x++) {
 								if (@$_POST['lecesc'][$x] == "LN") {
 									$imglecesc = "src='imagenes/lectura.jpg' title='Solo Lectura'";
@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['nomarchivo']);
+							$tam = count(is_countable($legacyCountable = @$_POST['nomarchivo']) ? $legacyCountable : (array) $legacyCountable);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -645,8 +645,8 @@ date_default_timezone_set("America/Bogota");
 		//guarda la informacion de la Radicaci�n*********************************
 		if (@$_POST['oculto'] == "1") {
 			$vallecesc = "LN";
-			$xconta = count(@$_POST['docres']);
-			$yconta = count(@$_POST['nomarchivo']);
+			$xconta = count(is_countable($legacyCountable = @$_POST['docres']) ? $legacyCountable : (array) $legacyCountable);
+			$yconta = count(is_countable($legacyCountable = @$_POST['nomarchivo']) ? $legacyCountable : (array) $legacyCountable);
 			if ($yconta > 0) {
 				$nomarchivoad = $_POST['codbarras'] . ".zip";
 			} else {

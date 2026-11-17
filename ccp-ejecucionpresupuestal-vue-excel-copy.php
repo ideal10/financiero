@@ -13,7 +13,9 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$linkbd=conectar_v7();
     $linkbd -> set_charset("utf8");
 

@@ -2014,7 +2014,7 @@ ini_set('max_execution_time', 720);
 			}
 			echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
 			$c = 0;
-			$totalcli = count($numerocuenta);
+			$totalcli = count(is_countable($numerocuenta) ? $numerocuenta : (array) $numerocuenta);
 			for ($xx = 0; $xx < $totalcli; $xx++) {
 				$c++;
 				$idtemporal++;
@@ -2166,13 +2166,13 @@ ini_set('max_execution_time', 720);
 					</div>
 					<script>document.getElementById('progreso').style.display='none';</script>";
 			unset($auxprogramatico2, $auxvigenciagasto, $auxcpc2, $auxvarfuentes2, $auxvarbpin); {
-				for ($zz = 0; $zz < count($programatico2); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($programatico2) ? $programatico2 : (array) $programatico2); $zz++) {
 					$ch = esta_en_array($auxprogramatico2, $programatico2[$zz]);
 					if ($ch < 1) {
 						$auxprogramatico2[] = $programatico2[$zz];
 					}
 				}
-				for ($zz = 0; $zz < count($auxprogramatico2); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($auxprogramatico2) ? $auxprogramatico2 : (array) $auxprogramatico2); $zz++) {
 					if ($_POST['selprogramatico'] == 'NO APLICA') {
 						$comparador = '';
 					} else {
@@ -2200,13 +2200,13 @@ ini_set('max_execution_time', 720);
 				}
 			} //Filtro Programarico
 			{
-				for ($zz = 0; $zz < count($vigenciagasto); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($vigenciagasto) ? $vigenciagasto : (array) $vigenciagasto); $zz++) {
 					$ch = esta_en_array($auxvigenciagasto, $vigenciagasto[$zz]);
 					if ($ch < 1) {
 						$auxvigenciagasto[] = $vigenciagasto[$zz];
 					}
 				}
-				for ($zz = 0; $zz < count($auxvigenciagasto); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($auxvigenciagasto) ? $auxvigenciagasto : (array) $auxvigenciagasto); $zz++) {
 					if ($_POST['selvigegasto'] == 'NO APLICA') {
 						$comparador = '';
 					} else {
@@ -2234,13 +2234,13 @@ ini_set('max_execution_time', 720);
 				}
 			} //Filtro Vigencia del Gasto
 			{
-				for ($zz = 0; $zz < count($varcpc2); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($varcpc2) ? $varcpc2 : (array) $varcpc2); $zz++) {
 					$ch = esta_en_array($auxcpc2, $varcpc2[$zz]);
 					if ($ch < 1) {
 						$auxcpc2[] = $varcpc2[$zz];
 					}
 				}
-				for ($zz = 0; $zz < count($auxcpc2); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($auxcpc2) ? $auxcpc2 : (array) $auxcpc2); $zz++) {
 					if ($_POST['selcpc'] == 'NO APLICA') {
 						$comparador = '';
 					} else {
@@ -2270,13 +2270,13 @@ ini_set('max_execution_time', 720);
 				}
 			} //Filtro CPC
 			{
-				for ($zz = 0; $zz < count($varfuentes2); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($varfuentes2) ? $varfuentes2 : (array) $varfuentes2); $zz++) {
 					$ch = esta_en_array($auxvarfuentes2, $varfuentes2[$zz]);
 					if ($ch < 1) {
 						$auxvarfuentes2[] = $varfuentes2[$zz];
 					}
 				}
-				for ($zz = 0; $zz < count($auxvarfuentes2); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($auxvarfuentes2) ? $auxvarfuentes2 : (array) $auxvarfuentes2); $zz++) {
 					if ($_POST['selfuentes'] == 'NO APLICA') {
 						$comparador = '';
 					} else {
@@ -2304,13 +2304,13 @@ ini_set('max_execution_time', 720);
 				}
 			} //Filtro Fuentes
 			{
-				for ($zz = 0; $zz < count($varbpin); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($varbpin) ? $varbpin : (array) $varbpin); $zz++) {
 					$ch = esta_en_array($auxvarbpin, $varbpin[$zz]);
 					if ($ch < 1) {
 						$auxvarbpin[] = $varbpin[$zz];
 					}
 				}
-				for ($zz = 0; $zz < count($auxvarbpin); $zz++) {
+				for ($zz = 0; $zz < count(is_countable($auxvarbpin) ? $auxvarbpin : (array) $auxvarbpin); $zz++) {
 					if ($_POST['selbpin'] == 'NO APLICA') {
 						$comparador = '';
 					} else {

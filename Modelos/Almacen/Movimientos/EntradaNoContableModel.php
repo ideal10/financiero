@@ -142,7 +142,7 @@ class EntradaNoContableModel extends Mysql
             }
         }
 
-        if ($inserciones_exitosas === count($formulario)) {
+        if ($inserciones_exitosas === count(is_countable($formulario) ? $formulario : (array) $formulario)) {
             return true;
         } else {
             $sql_cab = "DELETE FROM alm_registro_no_contable WHERE id = $id";

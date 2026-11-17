@@ -260,7 +260,7 @@
                 $idFuncionario = $data['codfun'];
                 $tipoContrato = 1;
                 $idCargo = $this->selectTempCampoFuncionario("IDCARGO",$idFuncionario);
-                $arrCargo = array_values(array_filter($arrCargos,fn($e) => $idCargo == $e['codigo']));
+                $arrCargo = array_values(is_array($arrCargos) ? array_filter($arrCargos,fn($e) => $idCargo == $e['codigo']) : []);
                 $cargo = 0;
                 $cargoRequisitos = [];
                 if(!empty($arrCargo)){
@@ -276,7 +276,7 @@
                 $cesantias = strval($this->selectTempCampoFuncionario("NUMFDC",$idFuncionario));
                 $centro = strval($this->selectTempCampoFuncionario("NUMCC",$idFuncionario));
                 $idPeriodo = $this->selectTempCampoFuncionario("PERLIQ",$idFuncionario);
-                $arrPeriodo = array_values(array_filter($arrPeriodos,fn($e) => $idPeriodo == $e['dias']));
+                $arrPeriodo = array_values(is_array($arrPeriodos) ? array_filter($arrPeriodos,fn($e) => $idPeriodo == $e['dias']) : []);
                 if(!empty($arrPeriodo)){
                     $periodo = $arrPeriodo[0]['codigo'];
                 }

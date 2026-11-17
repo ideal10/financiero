@@ -5,7 +5,9 @@
     require '../../funcionesSP.inc.php';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -50,11 +52,11 @@
 
         $sqlEstratos = "SELECT id, descripcion FROM srvestratos ORDER BY id";
         $resEstratos = mysqli_query($linkbd, $sqlEstratos);
-        $estratos = $resEstratos instanceof \mysqli_result ? mysqli_fetch_all($resEstratos, MYSQLI_ASSOC) : null;
+        $estratos = $resEstratos instanceof \mysqli_result ? mysqli_fetch_all($resEstratos, MYSQLI_ASSOC) : [];
         
         $sqlFacturas = "SELECT numero_facturacion AS numFactura, id_cliente AS clienteId FROM srvcortes_detalle WHERE id_corte = $corteLiquidado ORDER BY numero_facturacion ASC";
         $resFacturas = mysqli_query($linkbd, $sqlFacturas);
-        $facturas = $resFacturas instanceof \mysqli_result ? mysqli_fetch_all($resFacturas, MYSQLI_ASSOC) : null;
+        $facturas = $resFacturas instanceof \mysqli_result ? mysqli_fetch_all($resFacturas, MYSQLI_ASSOC) : [];
 
         foreach ($facturas as $key => $factura) {
             

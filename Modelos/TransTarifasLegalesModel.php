@@ -101,7 +101,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total =count($request);
+            $total =count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $this->intConsecutivo = $request[$i]['id'];
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;

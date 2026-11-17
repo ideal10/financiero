@@ -2,7 +2,9 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require "../../funcionesSP.inc.php";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -146,7 +148,7 @@
                         $valor = $credito;
                         $cuentas = concepto_cuentasn2($codigo,'SS',10,$cc,$fechaCorte);
     
-                        for ($i=0; $i < count($cuentas); $i++) { 
+                        for ($i=0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) { 
     
                             //debito
                             if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -186,7 +188,7 @@
                         $valor = $credito;
                         $cuentas = concepto_cuentasn2($codigo,'CL',10,$cc,$fechaCorte);
     
-                        for ($i=0; $i < count($cuentas); $i++) { 
+                        for ($i=0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) { 
     
                             //debito
                             if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -225,7 +227,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2($codigo,'SB',10,$cc,$fechaCorte);
                     
-                    for ($i=0; $i < count($cuentas); $i++) { 
+                    for ($i=0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) { 
 
                         //debito
                         if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -257,7 +259,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2($codigo,'SB',10,$cc,$fechaCorte);
 
-                    for ($i=0; $i < count($cuentas); $i++) { 
+                    for ($i=0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) { 
 
                         //debito
                         if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -289,7 +291,7 @@
                 $valor = $credito;
                 $cuentas = concepto_cuentasn2($codigo,'SC',10,$cc,$fechaCorte);
 
-                for ($i=0; $i < count($cuentas); $i++) { 
+                for ($i=0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) { 
 
                     //debito
                     if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {

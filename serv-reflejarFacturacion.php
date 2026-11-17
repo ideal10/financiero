@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 ini_set('max_execution_time', 99999999);
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -236,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowDatosFactura[0]);
 
-								for ($z = 0; $z < count($concepto); $z++) {
+								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
 										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
@@ -258,7 +260,7 @@ date_default_timezone_set("America/Bogota");
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $rowDatosFactura[0]);
 
-								for ($z = 0; $z < count($concepto); $z++) {
+								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
 										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
@@ -280,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SB', 10, $rowServicio[1], $rowDatosFactura[0]);
 
-								for ($z = 0; $z < count($concepto); $z++) {
+								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
 										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]', '', $rowFacturaUsuario[3], 0,'1', '$rowDatosFactura[1]')";
@@ -302,7 +304,7 @@ date_default_timezone_set("America/Bogota");
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SB', 10, $rowServicio[1], $rowDatosFactura[0]);
 
-								for ($z = 0; $z < count($concepto); $z++) {
+								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
 										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]', '', $rowFacturaUsuario[3], 0,'1', '$rowDatosFactura[1]')";
@@ -324,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $rowDatosFactura[0]);
 
-								for ($z = 0; $z < count($concepto); $z++) {
+								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
 										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
@@ -346,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 
 								$concepto = concepto_cuentasn2($rowServicio[0], 'SM', 10, $rowServicio[1], $rowDatosFactura[0]);
 
-								for ($z = 0; $z < count($concepto); $z++) {
+								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
 										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";

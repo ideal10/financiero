@@ -2,7 +2,9 @@
 //V 1000 12/12/16 
 require_once('tcpdf/tcpdf_include.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $nomuser=$_SESSION['usuario'];
 date_default_timezone_set("America/Bogota");
 $linkbd=conectar_v7();

@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/EstadoResultadosModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class EstadoResultadosController extends EstadoResultadosModel{
         public function generate(){
             if(!empty($_SESSION)){
@@ -19,10 +21,10 @@
                 $arrDataActual = $this->orderData($this->setNiveles($arrDataActual,$arrNiveles,2));
                 $arrDataAnterior = $this->orderData($this->setNiveles($arrDataAnterior,$arrNiveles,2));
                 if(!empty($arrDataActual['data'])){
-                    $totalActual = count($arrDataActual['data']);
+                    $totalActual = count(is_countable($arrDataActual['data']) ? $arrDataActual['data'] : (array) $arrDataActual['data']);
                     for ($i=0; $i < $totalActual; $i++) {
                         $data = $arrDataActual['data'][$i];
-                        $anterior = array_values(array_filter($arrDataAnterior['data'],fn($e) => $data['comprobante'] == $e['comprobante']));
+                        $anterior = array_values(is_array($arrDataAnterior['data']) ? array_filter($arrDataAnterior['data'],fn($e) => $data['comprobante'] == $e['comprobante']) : []);
                         $arrDataActual['data'][$i]['anterior']= [] ;
                         if(!empty($anterior)){
                             $arrDataActual['data'][$i]['anterior']= $anterior[0] ;
@@ -73,7 +75,7 @@
             die();
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
-            $totalData = count($arrData);
+            $totalData = count(is_countable($arrData) ? $arrData : (array) $arrData);
             $arrNewData = [];
             for ($i=0; $i < $intNivel ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
@@ -115,7 +117,7 @@
             usort($arrComp, strcmp(...));
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
-            $totalData = count($data);
+            $totalData = count(is_countable($data) ? $data : (array) $data);
             $totalCredito = 0;
             $totalDebito = 0;
             $totalSaldo = 0;
@@ -125,7 +127,7 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = array_first(array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']));
+                        $arrNombre = array_first(is_array($arrNombresCuentas) ? array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']) : []);
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
                         break;

@@ -4,7 +4,9 @@
 require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -111,7 +113,7 @@ date_default_timezone_set("America/Bogota");
         <tr><?php menu_desplegable("meci"); ?></tr>
         <tr>
             <script>
-                var pagini = '<?php echo $_GET['pagini']; ?>';
+                var pagini = '<?php echo $_GET['pagini'] ?? ''; ?>';
             </script>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="window.location.href='plan-agenda.php'"
@@ -158,21 +160,24 @@ date_default_timezone_set("America/Bogota");
         </button></div>
     <form name="form2" method="post">
         <?php
-        if ($_POST['oculnicio'] == "") {
-            $fechamen = $_GET['fechamen'];
-        }
-        if ($fechamen != "") {
+        $oculnicio = $_POST['oculnicio'] ?? '';
+        $fechamen = $_GET['fechamen'] ?? '';
+        if ($oculnicio == "" && $fechamen != "") {
             $_POST['fecha'] = $fechamen;
-            $fecha = $fechamen;
         }
-        if ($_POST['fecha'] == "") {
+        if (empty($_POST['fecha'])) {
             $_POST['fecha'] = date("Y-m-d");
         }
-        preg_match("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST['fecha'], $fecha);
-        $age = $fecha[1];
-        $mes = $fecha[2];
-        $dia = $fecha[3];
-        $lastday = mktime(0, 0, 0, $mes, $dia, $age);
+        if (preg_match('/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/', $_POST['fecha'], $fecha)) {
+            $age = $fecha[1];
+            $mes = $fecha[2];
+            $dia = $fecha[3];
+        } else {
+            $age = date("Y");
+            $mes = date("m");
+            $dia = date("d");
+        }
+        $lastday = mktime(0, 0, 0, (int)$mes, (int)$dia, (int)$age);
         ?>
         <table class="inicio">
             <tbody>

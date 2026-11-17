@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class Articulo{
         private $linkbd;
@@ -18,14 +20,14 @@
                 $arrFechaInicio = explode("/",$fechaInicial);
                 $arrFechaFinal = explode("/",$fechaFinal);
 
-                $dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-                $dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                $dateInicio = ($legacyDate = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
+                $dateFinal = ($legacyDate = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
                 $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
             }
             $arrData = [];
             $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT CONCAT(grupoinven,codigo) as codigo,
-                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(count($articulos)>0){
                 $total = count($articulos);
                 for ($i=0; $i < $total ; $i++) {
@@ -53,7 +55,7 @@
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
                         WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
-                    ) : null;
+                    ) : [];
                     $totalMov = count($movimientos);
                     if($totalMov > 0){
                         $arrComprobantes = [
@@ -85,7 +87,7 @@
                         $data['nombre'] = $articulos[$i]['codigo']." - ".$articulos[$i]['nombre'];
                         $data['valor_total'] = $valorTotal;
                         $data['cantidad_total'] = $cantidad;
-                        $data['bodega'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc = '$bodega'")->fetch_assoc()['nombre'];
+                        $data['bodega'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc = '$bodega'")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
                         array_push($arrData,$data);
                     }
                 }
@@ -95,7 +97,7 @@
         public function validContabilidad($codigo,$comprobante,$cantidad,$documento){
             $sql="SELECT cantarticulo FROM comprobante_det
             WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cantarticulo'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['cantarticulo'];
             $result = 0;
             if($request > 0){
                 $result = $request == $cantidad ? 1 : 2;
@@ -161,7 +163,7 @@
             // Header
             $w = [80, 70, 67.5,59.8];
             $wh = [20,17.5,16.8,15];
-            $totalData = count($data);
+            $totalData = count(is_countable($data) ? $data : (array) $data);
             for ($i=0; $i < $totalData; $i++) {
                 $this->SetFillColor(222, 222, 222);
                 $this->SetTextColor(000);
@@ -195,7 +197,7 @@
                 $this->Cell($wh[3], 7, "Total", 'LRTB', 0, 'C', 1);
                 $this->Ln();
                 $arrMov = $data[$i]['movimientos'];
-                $totalArt = count($arrMov);
+                $totalArt = count(is_countable($arrMov) ? $arrMov : (array) $arrMov);
                 $this->SetFont('helvetica','',6);
                 // Color and font restoration
                 $this->SetFillColor(245,245,245);

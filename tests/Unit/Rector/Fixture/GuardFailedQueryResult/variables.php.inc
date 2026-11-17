@@ -24,7 +24,7 @@ $total = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 if (($res instanceof \mysqli_result ? mysqli_num_rows($res) : null) > 0) {
 }
 $nombre = ($res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)[0];
-$filas = $this->resultado instanceof \mysqli_result ? mysqli_fetch_all($this->resultado, MYSQLI_ASSOC) : null;
+$filas = $this->resultado instanceof \mysqli_result ? mysqli_fetch_all($this->resultado, MYSQLI_ASSOC) : [];
 $fila = $resultados[$i] instanceof \mysqli_result ? mysqli_fetch_array($resultados[$i]) : null;
 $res instanceof \mysqli_result ? mysqli_free_result($res) : null;
 

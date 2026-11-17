@@ -10,7 +10,9 @@
 
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$objPHPExcel = new Spreadsheet();
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")

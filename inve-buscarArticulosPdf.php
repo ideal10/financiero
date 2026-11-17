@@ -3,7 +3,9 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class MYPDF extends TCPDF {
 
@@ -193,22 +195,22 @@
             FROM almarticulos 
             WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
             ORDER BY length(codigo),codigo ASC";
-	$request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+	$request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
     $total = count($request);   
     for ($i=0; $i < $total ; $i++) { 
         $strCodigoGrupo = $request[$i]['grupoinven'];
 		$strCodigoArticulo = $strCodigoGrupo.$request[$i]['codigo'];
 		$strCodigoBien = $request[$i]['codunspsc'];
 		$sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$strCodigoArticulo'";
-		$request[$i]['unidad'] = mysqli_query($linkbd,$sql)->fetch_assoc()['unidad'];
-		$request[$i]['grupoinven'] = $strCodigoGrupo." - ".mysqli_query(
+		$request[$i]['unidad'] = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['unidad'];
+		$request[$i]['grupoinven'] = $strCodigoGrupo." - ".(($legacyQueryResult = mysqli_query(
 			$linkbd,"SELECT nombre FROM almgrupoinv WHERE codigo ='$strCodigoGrupo'"
-		)->fetch_assoc()['nombre'];
-		$request[$i]['codunspsc'] = $strCodigoBien." - ".mysqli_query(
+		)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
+		$request[$i]['codunspsc'] = $strCodigoBien." - ".(($legacyQueryResult = mysqli_query(
 			$linkbd,
 			"SELECT titulo FROM ccpetbienestransportables 
 			WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo ='$strCodigoBien'"
-		)->fetch_assoc()['titulo'];
+		)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['titulo'];
     }
     // print colored table
     $pdf->ColoredTable($request);
