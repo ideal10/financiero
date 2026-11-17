@@ -25,14 +25,14 @@
             GROUP BY td.ingreso";
 
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
                 $request_ingreso = $this->select_all($sql_ingreso);
-                $totalRecaudo = count($request_ingreso);
+                $totalRecaudo = count(is_countable($request_ingreso) ? $request_ingreso : (array) $request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
@@ -96,14 +96,14 @@
             }
 
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
                 $request_ingreso = $this->select_all($sql_ingreso);
-                $totalRecaudo = count($request_ingreso);
+                $totalRecaudo = count(is_countable($request_ingreso) ? $request_ingreso : (array) $request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
@@ -172,14 +172,14 @@
             }
 
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
                 $request_ingreso =  $this->select_all($sql_ingreso);
-                $totalRecaudo = count($request_ingreso);
+                $totalRecaudo = count(is_countable($request_ingreso) ? $request_ingreso : (array) $request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
@@ -246,13 +246,13 @@
             $request = $this->select_all($sql);
             $destino = $strDestino != "T" ? "AND destino='$strDestino'" : "";
             $condicion = $data['tipo'] == "C" ? " $destino AND conceptoingreso!= '-1'" : "";
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
                 $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$arrOrden[id_retencion]' $condicion ORDER BY porcentaje DESC";
                 $request_ret = $this->select_all($sql_ret);
-                $totalRet = count($request_ret);
+                $totalRet = count(is_countable($request_ret) ? $request_ret : (array) $request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
                     if($arrRet['tipo'] == 'C' && $arrRet['destino'] != $strDestino && $strDestino != "T"){
@@ -371,7 +371,7 @@
             }
 
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
@@ -390,7 +390,7 @@
 
                 
                 $request_ret = $this->select_all($sql_ret);
-                $totalRet = count($request_ret);
+                $totalRet = count(is_countable($request_ret) ? $request_ret : (array) $request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
                     
@@ -638,7 +638,7 @@
             INNER JOIN tesoretenciones_det det ON cab.codigo = det.codigo
             WHERE cab.estado = 'S' GROUP BY cab.codigo ORDER BY cab.codigo";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['opcion_nombre'] = "Retención";
@@ -652,7 +652,7 @@
         public function selectIngresos(){
             $sql = "SELECT codigo,nombre,tipo,terceros as destino FROM tesoingresos WHERE estado = 'S' ORDER BY codigo";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['opcion_nombre'] = "Ingreso";

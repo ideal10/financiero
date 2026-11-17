@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -26,7 +28,7 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $concepto = $this->selectConcepto($_POST['codigo']);
-                $max = mysqli_query($this->linkbd,"SELECT MAX(id) as max FROM contexogenaconce_cab")->fetch_assoc()['max'];
+                $max = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT MAX(id) as max FROM contexogenaconce_cab")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['max'];
                 if(!empty($concepto)){
                     $request['conceptos'] = $this->selectConceptos();
                     $request['formatos'] = $this->selectFormatos();
@@ -67,7 +69,7 @@
         }
         public function updateConcepto($data){
             $sql = "SELECT * FROM contexogenaconce_cab WHERE codigo = '$data[codigo]' AND formato = '$data[formato]' AND id!=$data[id]";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(empty($request)){
                 $sql ="UPDATE contexogenaconce_cab SET codigo ='$data[codigo]',formato='$data[formato]'
                 WHERE id = $data[id]";
@@ -89,23 +91,23 @@
         public function selectConcepto($codigo){
             $sqlCab = "SELECT * FROM contexogenaconce_cab WHERE id = $codigo";
             $sqlDet = "SELECT *,tipo as tipo_id FROM contexogenaconce_det WHERE codigo = $codigo ORDER BY id";
-            $request['cabecera'] = mysqli_query($this->linkbd,$sqlCab)->fetch_assoc();
-            $request['detalle'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request['cabecera'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlCab)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
+            $request['detalle'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos WHERE estado ='S' ORDER BY formato";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectConceptos(){
             $sql = "SELECT * FROM contexogenaconceptos WHERE estado ='S' ORDER BY codigo";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectCuentas(){
             $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) < 9 AND estado = 'S'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return ["data"=>$request,"total"=>count($request)];
         }
     }

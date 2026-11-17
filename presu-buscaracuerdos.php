@@ -1,7 +1,9 @@
 <?php //IDEAL10 13/12/19 DD
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Cache-control: private");
 header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");

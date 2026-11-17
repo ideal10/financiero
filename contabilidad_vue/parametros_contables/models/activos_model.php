@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -108,7 +110,7 @@
             $sql = "SELECT id as codigo, nombre,estado FROM acti_activos_cab";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total; $i++) {
                     $id = $request[$i]['codigo'];
                     $sql = "SELECT tipo FROM acti_activos_det WHERE id_cab=$id GROUP BY tipo";

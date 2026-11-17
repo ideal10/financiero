@@ -15,7 +15,9 @@
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
     require '../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 
     class Plantilla{
@@ -43,7 +45,7 @@
 			    $strFechaFinal=$strVigencia."-".$strMes2."-".intval(date("t",$strMes2));
                 $arrReciprocas = $this->selectReciprocas();
                 $arrNiveles = $this->selectNiveles();
-                $intNivel = $arrNiveles[count($arrNiveles)-2]['posiciones'];
+                $intNivel = $arrNiveles[count(is_countable($arrNiveles) ? $arrNiveles : (array) $arrNiveles)-2]['posiciones'];
                 $arrData = $this->selectMovimientosPeriodos(
                     $intNivel,
                     $strFechaInicial,
@@ -67,7 +69,7 @@
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
             $arrNewData = [];
-            $totalData = count($arrData);
+            $totalData = count(is_countable($arrData) ? $arrData : (array) $arrData);
             for ($i=0; $i < $intNivel ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
                     $data = $arrData[$j];
@@ -120,7 +122,7 @@
             $totalSaldo = 0;
             for ($i=0; $i < $totalComp ; $i++) {
                 $comprobante = $arrComp[$i];
-                $arrMovimientoInfo = array_filter($data,fn($e) => $e['comprobante'] == $comprobante);
+                $arrMovimientoInfo = is_array($data) ? array_filter($data,fn($e) => $e['comprobante'] == $comprobante) : [];
                 foreach ($arrMovimientoInfo as $arrInfo) {
                     $saldo = round($arrInfo['saldo'],2);
                     $saldoAbs = abs($saldo);
@@ -137,7 +139,7 @@
                     }
                     $arrInfo['saldo'] = $saldoAbs;
                     $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$comprobante'";
-                    $arrNombre = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrNombre = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                     if(strlen($comprobante)  < $nivel){
                         $arrInfoComp = array_filter($arrData,fn($e) => $e['comprobante'] == $comprobante);
@@ -216,21 +218,21 @@
                 GROUP BY SUBSTR(comprobante_det.cuenta,1,$intNivel), comprobante_det.tercero
                 ORDER BY comprobante_det.cuenta";
                 foreach($arrConexiones as $linkmulti){
-                    $movimiento = mysqli_query($linkmulti,$sqlSaldo)->fetch_assoc();
+                    $movimiento = ($legacyQueryResult = mysqli_query($linkmulti,$sqlSaldo)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     if(!empty($movimiento)){
                         $movimiento['tercero'] = $reciproca['tercero'];
                         $movimiento['nit'] = $reciproca['nit'];
                         array_push($arrTempData,$movimiento);
                     }
                     if($strFechaFinal>='2018-01-01'){
-                        $movimiento = mysqli_query($linkmulti,$sqlPeriodo)->fetch_assoc();
+                        $movimiento = ($legacyQueryResult = mysqli_query($linkmulti,$sqlPeriodo)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
                             $movimiento['nit'] = $reciproca['nit'];
                             array_push($arrTempData,$movimiento);
                         }
                     }else{
-                        $movimiento = mysqli_query($linkmulti,$sql)->fetch_assoc();
+                        $movimiento = ($legacyQueryResult = mysqli_query($linkmulti,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         if(!empty($movimiento)){
                             $movimiento['tercero'] = $reciproca['tercero'];
                             $movimiento['nit'] = $reciproca['nit'];
@@ -263,7 +265,7 @@
         }
         public function selectPeriodos(){
             $sql = "SELECT * FROM chip_periodos WHERE estado='S' ORDER BY id";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectBases(){
@@ -271,7 +273,7 @@
         }
         public function selectNiveles(){
             $sql = "SELECT * FROM nivelesctas  WHERE estado='S' ORDER BY id_nivel";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectReciprocas(){
@@ -283,7 +285,7 @@
                         ON
                         tercero = cc.codigo
                     WHERE estado ='S' GROUP BY cuenta, tercero ORDER BY cuenta";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $arrData['sin_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 0; return $e['valor']==0;}));
             $arrData['con_valor'] = array_values(array_filter($request,function($e){$e['reciproca'] = 1; return  $e['valor']!=0;}));
             for ($i=0; $i < count($arrData['sin_valor']); $i++) { $arrData['sin_valor'][$i]['reciproca'] = 0;}
@@ -294,7 +296,7 @@
             $arrCriterio = [];
             $strCriterio ="";
             $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             foreach ($request as $r) {
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);
@@ -303,7 +305,7 @@
         }
         public function selectCodigoEntidad(){
             $sql="SELECT *FROM configbasica WHERE estado='S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codcontaduria'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['codcontaduria'];
             return $request;
         }
     }
@@ -404,7 +406,7 @@
         $objPHPExcel->getActiveSheet()->getStyle("F3")->getFont()->setBold(true);
 
         $row = 4;
-        $totalData = count($arrDet);
+        $totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
         foreach ($arrDet as $data) {
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$row", $data['comprobante'], DataType :: TYPE_STRING)

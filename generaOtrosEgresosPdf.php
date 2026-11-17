@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
         public $estado = "";
         public $consecutivo = "";
@@ -160,7 +162,7 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
     $data = json_decode($_POST["data"], true);
-	$cantidadDocumentos = count($data);
+	$cantidadDocumentos = count((array) $data);
     $currentIndex = 0;
 
     foreach ($data as $d) {

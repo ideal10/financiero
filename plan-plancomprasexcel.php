@@ -10,7 +10,9 @@
     require "comun.inc";
     require "funciones.inc";
 	require "funcionesSP.inc.php";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$linkbd = conectar_v7();
     $objPHPExcel = new Spreadsheet();
 	$objPHPExcel->getActiveSheet()->getStyle('A:I')->applyFromArray(
@@ -96,7 +98,7 @@
 
 	$sql="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id ASC";
 	$request = mysqli_query($linkbd,$sql);
-	$row = $request instanceof \mysqli_result ? mysqli_fetch_all(($request), MYSQLI_ASSOC) : null;
+	$row = $request instanceof \mysqli_result ? mysqli_fetch_all(($request), MYSQLI_ASSOC) : [];
 	$cont = 0;
 	$rowExcel = 4;
 

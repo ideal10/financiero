@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -82,16 +84,16 @@
             $arrFechaRegistro = explode("/",$cabecera['fecha_registro']);
             $arrFechaMatricula = explode("/",$cabecera['fecha_registro']);
             $arrFechaInicio = explode("/",$cabecera['fecha_registro']);
-            $cabecera['fecha_registro'] = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
-            $cabecera['fecha_matricula'] = date_format(date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0]),"Y-m-d");
-            $cabecera['fecha_inicio'] = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+            $cabecera['fecha_registro'] = ($legacyDate = date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
+            $cabecera['fecha_matricula'] = ($legacyDate = date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
+            $cabecera['fecha_inicio'] = ($legacyDate = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
             $revisor = $cabecera['revisor'];
             $representantes = $this->arrData['representantes'];
             $actividades = $this->arrData['actividades'];
             $establecimientos = $this->arrData['establecimientos'];
             $rutas = $this->arrData['rutas'];
             $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = '$cabecera[representante]' AND estado = 'S'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
             if(empty($request)){
                 $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
@@ -153,7 +155,7 @@
         public function insertActividad($id,$data){
             foreach ($data as $d) {
                 $arrDate = explode("/",$d['fecha']);
-                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $fecha = ($legacyDate = date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
                 $sql = "INSERT INTO tesoestablecimientociiu(idrepresentantelegal,ciiu,tipo,fecha,estado,matricula)
                 VALUES($id,'$d[codigo]','$d[tipo]','$fecha','S',0)";
                 mysqli_query($this->linkbd,$sql);
@@ -162,7 +164,7 @@
         public function insertEstablecimiento($id,$data){
             foreach ($data as $d) {
                 $arrDate = explode("/",$d['fecha_apertura']);
-                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $fecha = ($legacyDate = date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
                 $sql = "INSERT INTO tesoestablecimiento(representante_id,razonsocial,direccion,fechainicio,telefono,correo,valoractivos,empleados,estado)
                 VALUES($id,'$d[nombre]','$d[direccion]','$fecha','$d[telefono]','$d[correo]',$d[activos],$d[empleados],'S')";
                 mysqli_query($this->linkbd,$sql);
@@ -170,7 +172,7 @@
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(id) as id FROM tesorepresentantelegal";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id']+1;
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['id']+1;
             return $request;
         }
         public function selectTerceros($search=""){
@@ -184,8 +186,8 @@
             CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM terceros $s")->fetch_assoc()['total'];
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT count(*) as total FROM terceros $s")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
         }
         public function selectCodigos($search=""){
@@ -194,8 +196,8 @@
                 $s="AND (nombre LIKE '$search%' OR codigo LIKE '$search%')";
             }
             $sql="SELECT * FROM codigosciiu WHERE porcentaje<>'' $s ORDER BY id";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM codigosciiu WHERE porcentaje<>'' $s")->fetch_assoc()['total'];
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT count(*) as total FROM codigosciiu WHERE porcentaje<>'' $s")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
         }
     }

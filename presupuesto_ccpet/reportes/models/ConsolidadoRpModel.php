@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -84,7 +86,7 @@
             det.codigo_vigenciag,det.medio_pago,det.productoservicio,cab.consvigencia,det.detalle_sectorial
             ORDER BY cab.consvigencia DESC";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             if($total > 0){
                 $intVersionFuente = getVersionFuentesCcpet();
                 for ($i=0; $i < $total ; $i++) {

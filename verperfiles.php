@@ -2,7 +2,9 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $_SESSION["usuario"];
 $_SESSION["perfil"];
 $_SESSION["linkset"];

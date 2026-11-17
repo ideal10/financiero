@@ -1,7 +1,9 @@
 <?php
 	require_once '../../../comun.inc';
 	require '../../../funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST){
 		$obj = new Plantilla();
 		switch ($_POST['action']){
@@ -25,7 +27,7 @@
 		}
 		public function selectData(){
 			$sql = "SELECT indices, fecha_inicio, titulos, texnombre FROM infor_interes ORDER BY indices DESC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$archivo = "informacion/archivos/".basename((string) $request[$i]['texnombre']); // @storage-path

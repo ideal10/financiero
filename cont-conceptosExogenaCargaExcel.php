@@ -10,11 +10,12 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
 
     class Plantilla{
         private $linkbd;
@@ -25,19 +26,19 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos ORDER BY id";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $arrData;
         }
         public function selectData(){
             $sql = "SELECT codigo,nombre,formato
             FROM contexogenaconceptos
             ORDER BY id";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $arrData;
         }
         public function selectColumns(){
             $sql = "SELECT * FROM contexogenacolumnas ORDER BY id";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $arrData;
         }
     }
@@ -262,7 +263,7 @@
 
     //Formatos
     if(!empty($requestForm)){
-        $total = count($requestForm);
+        $total = count(is_countable($requestForm) ? $requestForm : (array) $requestForm);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(0)
@@ -273,7 +274,7 @@
     }
     //Conceptos
     if(!empty($request)){
-        $total = count($request);
+        $total = count(is_countable($request) ? $request : (array) $request);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -285,7 +286,7 @@
     }
     //Columnas
     if(!empty($requestCol)){
-        $total = count($requestCol);
+        $total = count(is_countable($requestCol) ? $requestCol : (array) $requestCol);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)

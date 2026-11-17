@@ -1,7 +1,9 @@
 <?php
     class Solicitud extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -108,19 +110,19 @@
                     $arrParametros = HelperNomina::getParametrosNomina();
                     $codViatico = 17;
 
-                    $arrSueldo = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sueldo']));
-                    $arrSueldoAprendiz = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aprendiz_sena']));
-                    $arrTransporte = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aux_transporte']));
-                    $arrAlimento = array_first(array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sub_alimentacion']));
+                    $arrSueldo = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sueldo']) : []);
+                    $arrSueldoAprendiz = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aprendiz_sena']) : []);
+                    $arrTransporte = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['aux_transporte']) : []);
+                    $arrAlimento = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago,fn($e) => $e['codigo'] == $arrParametros['sub_alimentacion']) : []);
                     
-                    $arrPension = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"));
-                    $arrSalud = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']));
-                    $arrCcf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']));
-                    $arrArl = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']));
-                    $arrIcbf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']));
-                    $arrSena = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']));
-                    $arrEsap = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']));
-                    $arrInst = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']));
+                    $arrPension = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado") : []);
+                    $arrSalud = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']) : []);
+                    $arrCcf = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']) : []);
+                    $arrArl = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']) : []);
+                    $arrIcbf = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']) : []);
+                    $arrSena = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']) : []);
+                    $arrEsap = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']) : []);
+                    $arrInst = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']) : []);
                     
                     $arrCuentasCcpet = $this->model->selectCcpetNomina();
                     $detalle = $arrLiquidacion['detalle'];

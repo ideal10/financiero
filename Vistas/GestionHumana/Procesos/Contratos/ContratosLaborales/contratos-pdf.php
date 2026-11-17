@@ -36,7 +36,7 @@
                 $this->SetFont('helvetica','B',7);
                 $this->SetY(10);
                 $this->SetX(167);
-                $this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),"d/m/Y"),"L",0,'L');
+                $this->Cell(30,7," FECHA: ". (($legacyDate = date_create(FECHA)) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : false),"L",0,'L');
                 $this->SetY(17);
                 $this->SetX(167);
                 $this->Cell(35,6,"","L",0,'L');
@@ -117,8 +117,8 @@
         array_push($arrShowClausulas,$clausula1);
 
 
-        $arrObligacionesEmpleador = array_filter($arrData['obligaciones'],fn($e) => $e['type']==1);
-        $arrObligacionesEmpleado = array_filter($arrData['obligaciones'],fn($e) => $e['type']==2);
+        $arrObligacionesEmpleador = is_array($arrData['obligaciones']) ? array_filter($arrData['obligaciones'],fn($e) => $e['type']==1) : [];
+        $arrObligacionesEmpleado = is_array($arrData['obligaciones']) ? array_filter($arrData['obligaciones'],fn($e) => $e['type']==2) : [];
 
         $clausula2 = 'Obligaciones de las partes. <br><br>1. Del empleador <ol style="list-style-type:lower-alpha">';
         foreach ($arrObligacionesEmpleador as $data) {

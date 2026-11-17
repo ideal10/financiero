@@ -11,7 +11,9 @@
     require "funciones.inc";
     require 'funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class Plantilla{
         private $linkbd;
@@ -21,20 +23,20 @@
         }
         public function fuentes() {
             $sql = "SELECT id, nombre FROM plan_fuentes_ppi ORDER BY id";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
         public function ejesEstrategicos($pdtId) {
             $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE pdt_id = $pdtId AND estado = 'S' ORDER BY id";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
         public function vigencias($pdtId) {
             $vigencias = [];
             $sql_pdt = "SELECT PG.vigencia_inicial, PG.vigencia_final FROM plan_pdt AS PDT INNER JOIN para_periodos_gobierno AS PG ON PDT.periodo_gobierno_id = PG.id WHERE PDT.id = $pdtId";
-            $pdt = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_pdt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $pdt = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_pdt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $i = $pdt[0]["vigencia_inicial"];
             for ($i; $i <= $pdt[0]["vigencia_final"] ; $i++) { 
                 $vigencias[] = $i;
@@ -343,7 +345,7 @@
 
     //Formatos
     if(!empty($ejesEstrategicos)){
-        $total = count($ejesEstrategicos);
+        $total = count(is_countable($ejesEstrategicos) ? $ejesEstrategicos : (array) $ejesEstrategicos);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -354,7 +356,7 @@
     }
 
     if(!empty($fuentes)){
-        $total = count($fuentes);
+        $total = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)

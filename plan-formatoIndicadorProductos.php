@@ -10,11 +10,12 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
 
     class Plantilla{
         private $linkbd;
@@ -24,19 +25,19 @@
         }
         public function indicadoresProducto() {
             $sql = "SELECT codigo_indicador, indicador_producto AS nombre_indicador FROM ccpetproductos ORDER BY codigo_indicador";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
         public function indicadoresResultado() {
             $sql = "SELECT PIR.id, PCIR.nombre_indicador FROM plan_indicador_resultado AS PIR INNER JOIN plan_catalogo_indicadores_resultado AS PCIR ON PIR.codigo_resultado_id = PCIR.id ORDER BY PIR.id";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
         public function ejesEstrategicos() {
             $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE estado = 'S' ORDER BY id";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
@@ -51,7 +52,7 @@
             INNER JOIN terceros AS T
             ON PT.cedulanit = T.cedulanit
             WHERE PT.estado = 'S'";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             foreach ($data as $key => $d) {
                 $data[$key]["nombre"] = preg_replace("/\s+/", " ", trim($d["nombre"]));
             }
@@ -414,7 +415,7 @@
 
     //data indicadores producto
     if(!empty($indicadoresProducto)){
-        $total = count($indicadoresProducto);
+        $total = count(is_countable($indicadoresProducto) ? $indicadoresProducto : (array) $indicadoresProducto);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -426,7 +427,7 @@
     
     //Lineas estrategicas
     if(!empty($ejesEstrategicos)){
-        $total = count($ejesEstrategicos);
+        $total = count(is_countable($ejesEstrategicos) ? $ejesEstrategicos : (array) $ejesEstrategicos);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)
@@ -438,7 +439,7 @@
 
     //Indicadores resultado
     if(!empty($indicadoresResultado)){
-        $total = count($indicadoresResultado);
+        $total = count(is_countable($indicadoresResultado) ? $indicadoresResultado : (array) $indicadoresResultado);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(3)
@@ -449,7 +450,7 @@
     }
 
     if(!empty($funcionarios)){
-        $total = count($funcionarios);
+        $total = count(is_countable($funcionarios) ? $funcionarios : (array) $funcionarios);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(4)

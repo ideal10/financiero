@@ -1,7 +1,9 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_V7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -119,7 +121,7 @@ if (!checkPermisoLegacy("w", "inve-buscabodegas.php")) {
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(CONVERT(id_cc, SIGNED INTEGER)) FROM almbodegas";
 			$res = mysqlI_query($linkbd, $sqlr);
-			$row = mysqlI_fetch_row($res);
+			$row = $res instanceof \mysqli_result ? mysqlI_fetch_row($res) : null;
 			$codigo = '0' . ($row[0] + 1);
 			$ta = strlen($codigo);
 			$codigob = substr($codigo, $ta - 2, $ta);

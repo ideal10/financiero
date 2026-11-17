@@ -121,7 +121,7 @@
         require_once(__DIR__.'/lang/spa.php');
         $pdf->setLanguageArray($l);
     }
-    $cantidadObligaciones = count($arrData);
+    $cantidadObligaciones = count((array) $arrData);
     $currentIndex = 0;
     $i = 1;
     $intSaltoPagina = 220;
