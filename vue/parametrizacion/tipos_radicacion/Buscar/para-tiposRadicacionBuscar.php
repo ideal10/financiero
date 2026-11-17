@@ -2,7 +2,9 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST){
 		$base = isset($_POST['base']) ?  base64_decode($_POST['base']) : null;
 		$usuario = isset($_POST['usuario']) ? base64_decode($_POST['usuario']) : null;
@@ -31,7 +33,7 @@
 		}
 		public function selectData() {
 			$sql = "SELECT codigo, nombre, descripcion, dias, tdias, adjunto, clasificacion, estado FROM plantiporadicacion ORDER BY codigo ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 			$total = count($request);
 			$tiposPQR = [ 
 				"N" => "N - Ninguno",

@@ -5,7 +5,9 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'Librerias/core/Helpers.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (!checkPermisoLegacy("r", "plan-creaSolicitudCdp")) {
     header("location: index2");

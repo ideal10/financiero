@@ -87,7 +87,7 @@
 					$sector = substr($det['indicador_producto'],0,2);
 					$contrato = getContratoLaboral($det['documento']);
 					if($det['valor_descuento'] != 0 || $det['valor_retencion'] != 0){
-						$descuentos = array_values(array_filter($arrDescuentos,fn($e) => $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago']));
+						$descuentos = array_values(is_array($arrDescuentos) ? array_filter($arrDescuentos,fn($e) => $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago']) : []);
 					} else {
 						$descuentos = [];
 					}
@@ -162,8 +162,8 @@
 			$id = $this->selectLastNomina();
 			foreach ($terceros as $tercero) {
 				$nombreTercero = getNombreTercero($tercero);
-				$det = array_filter($detalle,fn($e) => $tercero == $e['tercero']);
-				$rp = array_first(array_filter($arrRps,fn($e) => $tercero == $e['tercero']))['rp'];
+				$det = is_array($detalle) ? array_filter($detalle,fn($e) => $tercero == $e['tercero']) : [];
+				$rp = array_first(is_array($arrRps) ? array_filter($arrRps,fn($e) => $tercero == $e['tercero']) : [])['rp'];
 				$sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
 				VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 				$values = [
@@ -234,17 +234,17 @@
 			foreach ($arrData as $det) {
 				//Cuenta sector
 				if($det['sector'] !=""){
-					$det['sector'] = array_first(array_filter($arrCuentasSectores,fn($e) => $det['sector'] == $e['id_sector']))['id_cuenta'];
+					$det['sector'] = array_first(is_array($arrCuentasSectores) ? array_filter($arrCuentasSectores,fn($e) => $det['sector'] == $e['id_sector']) : [])['id_cuenta'];
 				}
 				//Parafiscales
 				if(isset($det['cod_para'])){
-					$arrDetCredito = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $det['cod_para']));
+					$arrDetCredito = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $det['cod_para']) : []);
 					$codCredito = ($det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F") ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
 					if(isset($det['tipo_para'])){
 						$arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
-						$arrConcepto[1] = array_first(array_filter(
-							getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'])
-						,fn($e) => $e['credito'] == "S"));
+						$arrConcepto[1] = array_first(is_array($legacyCountable = getConceptoDet($codCredito,2,$det['tipo'],$det['centro_costo'])) ? array_filter(
+							$legacyCountable
+						,fn($e) => $e['credito'] == "S") : []);
 						$arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
 					}else{
 						if($det['tipo'] == 'F'){
@@ -281,9 +281,9 @@
 					}else{
 						$arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])[0];
 						$arrConcepto[0]['cuenta'] = $arrConcepto[0]['asociado_a'];
-						$arrConcepto[1] = array_first(array_filter(
-							getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])
-						,fn($e) => $e['credito'] == "S"));
+						$arrConcepto[1] = array_first(is_array($legacyCountable = getConceptoDet($det['tipo_retencion'],4,"RI",$det['centro_costo'])) ? array_filter(
+							$legacyCountable
+						,fn($e) => $e['credito'] == "S") : []);
 					}
 				}
 

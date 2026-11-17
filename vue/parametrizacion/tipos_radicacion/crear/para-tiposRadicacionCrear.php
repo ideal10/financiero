@@ -2,7 +2,9 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST){
 		$base = isset($_POST['base']) ?  base64_decode($_POST['base']) : null;
 		$usuario = isset($_POST['usuario']) ? base64_decode($_POST['usuario']) : null;
@@ -38,7 +40,7 @@
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codigo) AS max FROM plantiporadicacion";
-			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max']+1;
+			$request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['max']+1;
 			return $request;
 		}
 		public function save(){
@@ -65,7 +67,7 @@
 		}
 		public function insertData(array $data){
 			$this->arrData = $data;
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM plantiporadicacion WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM plantiporadicacion WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			if(empty($request)){
 				$sql = "INSERT INTO plantiporadicacion(codigo, nombre, descripcion, dias, tdias, slectura, adjunto, estado, radotar,  clasificacion) VALUES (
 					'{$this->arrData['codigo']}',

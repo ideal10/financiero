@@ -3,7 +3,9 @@
     require './funciones.inc';
     require './funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class MYPDF extends TCPDF {
 
         // Load table data from file

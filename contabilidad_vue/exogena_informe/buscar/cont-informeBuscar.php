@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -53,16 +55,16 @@
         }
 
         public function selectFilas($formato,$fecha,$columnas){
-            $arrColumnas = array_values(array_filter($columnas,fn($e) => $e['tipo'] == 2));
+            $arrColumnas = array_values(is_array($columnas) ? array_filter($columnas,fn($e) => $e['tipo'] == 2) : []);
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
-            $totalFilas = count($arrFilas);
+            $totalFilas = count(is_countable($arrFilas) ? $arrFilas : (array) $arrFilas);
             //Itero filas a mostrar
             for ($i=0; $i < $totalFilas; $i++) {
                 $arrNewColumnas = $arrColumnas;
                 $columnasInfo = $arrFilas[$i]['columnas_info'];
-                $totalColumnasInfo = count($columnasInfo);
+                $totalColumnasInfo = count(is_countable($columnasInfo) ? $columnasInfo : (array) $columnasInfo);
                 
                 //Ahora, itero las columnas que tiene cada fila.
                 for ($k=0; $k < $totalColumnasInfo; $k++) {
@@ -119,7 +121,7 @@
             $arrFilas = [];
             //Filtro los movimientos por tercero y los agrego a un nuevo array
             $comprobantesProcesados = [];
-            for ($i=0; $i < count($arrMovimientosCuenta); $i++) {
+            for ($i=0; $i < count(is_countable($arrMovimientosCuenta) ? $arrMovimientosCuenta : (array) $arrMovimientosCuenta); $i++) {
                 $totalFilas = count($arrFilas);
 
                 if($totalFilas>0){
@@ -222,7 +224,7 @@
             INNER JOIN contexogenaparametros_cab cab
             ON cab.columna = det.columna_id
             WHERE cab.formato = '$formato'";
-            $arrConceptos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlConceptos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrConceptos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlConceptos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $arrMovimientosCuenta = [];
             $arrMovPrincipal = [];
             $arrMovSecundarios = [];
@@ -339,7 +341,7 @@
             ORDER BY comprobante_det.cuenta, comprobante_cab.fecha,
             comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $movimientos = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $movimientos = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($movimientos);
             for ($i=0; $i < $total ; $i++) {
                 /*
@@ -378,7 +380,7 @@
             AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '{$fecha}-12-31' AND comprobante_det.cuenta LIKE '$cuenta%'
             ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
+            $periodoAnterior = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlPeriodoAnterior)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             $saldoAnterior = $periodoAnterior['saldo'];
 
             $sqlSaldoInicial="SELECT DISTINCT 
@@ -393,7 +395,7 @@
             AND comprobante_det.cuenta LIKE '$cuenta%'  $strCriterioCostos
             ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlSaldoInicial)->fetch_assoc();
+            $saldoComprobanteInicial = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlSaldoInicial)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             $saldoComprobanteInicial = $saldoComprobanteInicial['saldo'];
             $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
             return $saldoAnterior;
@@ -401,7 +403,7 @@
 
         public function selectTerceros(){
             $sql="SELECT * FROM terceros";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $arrTerceros = [];
 
             foreach ($request as $req) {
@@ -417,7 +419,7 @@
             INNER JOIN contexogenacolumnas col
             ON cab.columna = col.id
             WHERE cab.formato = '$formato'";
-            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $totalCol = count($columnas);
             for ($i=0; $i < $totalCol ; $i++) {
                 $columnas[$i]['check'] = boolval($columnas[$i]['visible']);
@@ -432,7 +434,7 @@
             INNER JOIN contexogenaformatos f
             ON f.formato = cab.formato
             GROUP BY cab.formato ORDER BY cab.formato";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
 
@@ -440,7 +442,7 @@
             $arrCriterio = [];
             $strCriterio ="";
             $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             foreach ($request as $r) {
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);

@@ -5,7 +5,9 @@
     require 'comun.inc';
     require 'funciones.inc';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     date_default_timezone_set("America/Bogota");
 
     if (!checkPermisoLegacy("r", "ccp-gestioncdp.php")) {

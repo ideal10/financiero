@@ -1,7 +1,9 @@
 <?php
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header('Cache-control: private'); // Arregla IE 6
 header("Cache-control: no-cache, no-store, must-revalidate");

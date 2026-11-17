@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/ConsolidadoCdpModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class ConsolidadoCdpController extends ConsolidadoCdpModel{
         public function getData(){
@@ -25,7 +27,7 @@
                 $strTipo = strClean($_POST['tipo']);
                 $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo,$strVigencia);
                 $arrDatos = $request;
-                $total = count($arrDatos);
+                $total = count(is_countable($arrDatos) ? $arrDatos : (array) $arrDatos);
                 $totalCdp = 0;
                 $totalRp = 0;
                 $totalObligacion = 0;

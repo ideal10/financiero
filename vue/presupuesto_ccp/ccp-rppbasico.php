@@ -6,7 +6,9 @@
     require '../../Librerias/core/Helpers.php';
     require_once '../../app/Presupuesto/ReversionCdpRpService.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");

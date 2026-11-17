@@ -8,7 +8,9 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("r", "cont-buscacentrocosto")) {
     header("location: index2");
@@ -131,7 +133,7 @@ if (!checkPermisoLegacy("r", "cont-buscacentrocosto")) {
     <div class="bg-white group-btn p-1">
         <button type="button" onclick="location.href='cont-centrocostos.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
+            <span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
@@ -148,7 +150,7 @@ if (!checkPermisoLegacy("r", "cont-buscacentrocosto")) {
         </button>
         <button type="button" onclick="window.open('para-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
+            <span><?= (!empty($data['botones']['ventana']['nombre']) ? $data['botones']['ventana']['nombre'] : "Nueva ventana") ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -158,7 +160,7 @@ if (!checkPermisoLegacy("r", "cont-buscacentrocosto")) {
         </button>
         <button type="button" onclick="mypop=window.open('/financiero/cont-buscacentrocosto.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
+            <span><?= (!empty($data['botones']['duplicar_ventana']['nombre']) ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana") ?></span>
 
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path

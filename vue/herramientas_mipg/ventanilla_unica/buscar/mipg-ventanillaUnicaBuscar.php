@@ -2,7 +2,9 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST){
 		$base = isset($_POST['base']) ?  base64_decode($_POST['base']) : null;
 		$usuario = isset($_POST['usuario']) ? base64_decode($_POST['usuario']) : null;
@@ -39,11 +41,11 @@
 			$fechaI = date('Y-m-d', strtotime(str_replace('/', '-', $_POST['FechaI'])));
 			$fechaF = date('Y-m-d', strtotime(str_replace('/', '-', $_POST['FechaF'])));
 			$sql = "SELECT numeror, fechar, fechalimite, idtercero, descripcionr, estado, estado2 FROM planacradicacion WHERE tipot = 'RA' AND fechar BETWEEN '$fechaI' AND '$fechaF' ORDER BY numeror DESC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 			$total = count($request);
 			for ($i = 0; $i < $total; $i++) {
 				$sql2 = "SELECT fechares, estado, dependencia FROM planacresponsables WHERE estadores = '1' AND codradicacion = '".$request[$i]['numeror']."'";
-				$infoResp = ($legacyQueryResult = mysqli_query($this->linkbd,$sql2)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+				$infoResp = ($legacyQueryResult = mysqli_query($this->linkbd,$sql2)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 				if($request[$i]['fechalimite'] != '0000-00-00'){
 					$request[$i]['fLimite'] = date('d/m/Y', strtotime($request[$i]['fechalimite']));
 					$timestamp_fechalimite = strtotime($request[$i]['fechalimite']);
@@ -74,11 +76,11 @@
 				}
 				if($request[$i]['idtercero'] != ''){
 					$sqlt = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) AS nombre FROM terceros WHERE cedulanit = '".$request[$i]['idtercero']."'";
-					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 					$request[$i]['nomtercero'] = $infoTerc[0]['nombre'];
 				} else {
 					$sqlt = "SELECT nombre FROM planradicacionsindoc WHERE numeror = '".$request[$i]['numeror']."'";
-					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+					$infoTerc = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 					$request[$i]['nomtercero'] = $infoTerc[0]['nombre'];
 				}
 				$request[$i]['dependencia'] = $infoResp[0]['dependencia'];
@@ -99,7 +101,7 @@
 		}
 		public function selectDependencias(){
 			$sql = "SELECT codarea AS codigo, nombrearea AS nombre FROM planacareas WHERE estado = 'S' ORDER BY nombrearea ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			return $request;
 		}
 		public function anulaRadicado(){

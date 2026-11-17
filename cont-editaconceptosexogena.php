@@ -3,7 +3,9 @@ require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>

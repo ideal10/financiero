@@ -8,9 +8,9 @@
         public function setCuentaGeneralDatos($arrDetalle,$tipo){
             $cuenta = [];
             if($tipo=="funcionamiento"){
-                $arrGeneral = array_filter($arrDetalle,fn($e) => $e['longitud'] == 1 && !isset($e['tipo_inversion']));
+                $arrGeneral = is_array($arrDetalle) ? array_filter($arrDetalle,fn($e) => $e['longitud'] == 1 && !isset($e['tipo_inversion'])) : [];
             }else if($tipo=="inversion"){
-                $arrGeneral = array_filter($arrDetalle,fn($e) => $e['longitud'] == 2 && isset($e['tipo_inversion']));
+                $arrGeneral = is_array($arrDetalle) ? array_filter($arrDetalle,fn($e) => $e['longitud'] == 2 && isset($e['tipo_inversion'])) : [];
             }else if($tipo=="general"){
                 $arrGeneral = $arrDetalle;
             }

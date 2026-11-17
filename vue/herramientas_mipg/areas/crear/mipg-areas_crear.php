@@ -2,10 +2,12 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	/*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
 	if($_POST){
 		$obj = new Plantilla();
 		if($_POST['action']=="get"){
@@ -52,7 +54,7 @@
 		}
 		public function insertData(array $data){
 			$this->arrData = $data;
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM admareas WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM admareas WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			if(empty($request)){
 				$sql = "INSERT INTO admareas(id_cc,nombre,estado) VALUES(
 					'{$this->arrData['codigo']}',
@@ -68,7 +70,7 @@
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(CAST(id_cc AS UNSIGNED)) AS max FROM admareas WHERE id_cc REGEXP '^-?[0-9]+$'";
 			//dep($sql);exit;
-			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max']+1;
+			$request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['max']+1;
 			$numeroDeDigitos = strlen(strval($request));
 			if($numeroDeDigitos < 2){
 				$request = "0$request";

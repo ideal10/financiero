@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/Servicios_transitoModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class RecaudosController extends RecaudosModel{
         public function getData(){
@@ -119,7 +121,7 @@
                     if($arrIngreso['tipo']=="C"){
 
                         $arrDetalles = $this->selectDet($codigo,true);
-                        $rows = count($arrDetalles);
+                        $rows = count(is_countable($arrDetalles) ? $arrDetalles : (array) $arrDetalles);
                         for ($i=0; $i < $rows ; $i++) {
                             $det = $arrDetalles[$i];
                             if($arrIngreso['terceros'] == ""){
@@ -131,8 +133,8 @@
                                     $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                 }
                             }
-                            $seccion = array_first(array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']));
-                            $fuente = array_first(array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']));
+                            $seccion = array_first(is_array($arrSecciones) ? array_filter($arrSecciones,fn($e) => $det['seccion'] ==$e['codigo']) : []);
+                            $fuente = array_first(is_array($fuenteData) ? array_filter($fuenteData,fn($e) => $det['fuente'] ==$e['codigo']) : []);
                             $concepto = explode("-",$arrDetalles[$i]['concepto']);
                             $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                             $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
@@ -164,7 +166,7 @@
                 }else{
                     $data = getConsecutivos("trans_servicios","codigo");
                     $request['status']=false;
-                    $request['consecutivo'] = $data[count($data)-1]['id'];
+                    $request['consecutivo'] = $data[count(is_countable($data) ? $data : (array) $data)-1]['id'];
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

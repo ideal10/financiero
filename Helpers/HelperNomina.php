@@ -13,13 +13,13 @@
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $con->select_all($sql);
             return [
-                "salud_empresa"=>array_first(array_filter($request,fn($e) => $e['codigo']==26)),
-                "pension_empresa"=>array_first(array_filter($request,fn($e) => $e['codigo']==25)),
-                "aporte_ccf"=>array_first(array_filter($request,fn($e) => $e['codigo']==28)),
-                "aporte_sena"=>array_first(array_filter($request,fn($e) => $e['codigo']==31)),
-                "aporte_icbf"=>array_first(array_filter($request,fn($e) => $e['codigo']==30)),
-                "aporte_inst"=>array_first(array_filter($request,fn($e) => $e['codigo']==33)),
-                "aporte_esap"=>array_first(array_filter($request,fn($e) => $e['codigo']==32)),
+                "salud_empresa"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==26) : []),
+                "pension_empresa"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==25) : []),
+                "aporte_ccf"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==28) : []),
+                "aporte_sena"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==31) : []),
+                "aporte_icbf"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==30) : []),
+                "aporte_inst"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==33) : []),
+                "aporte_esap"=>array_first(is_array($request) ? array_filter($request,fn($e) => $e['codigo']==32) : []),
             ];
         }
 
@@ -225,26 +225,26 @@
                 $arrFunciones = $con->select_all($sql);
                 $arrData = [];
                 if(!empty($arrFunciones)){
-                    $total = count($arrFunciones);
+                    $total = count(is_countable($arrFunciones) ? $arrFunciones : (array) $arrFunciones);
                     for ($i=0; $i < $total ; $i++) {
                         $e = $arrFunciones[$i];
                         $idFuncion = $e['id'];
                         $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
                         $arrTipos = $con->select_all($sqlTipos);
                         if(!empty($arrTipos)){
-                            $totalTipos = count($arrTipos);
+                            $totalTipos = count(is_countable($arrTipos) ? $arrTipos : (array) $arrTipos);
                             for ($j=0; $j < $totalTipos ; $j++) {
                                 $idTipo = $arrTipos[$j]['id'];
                                 $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
                                 $arrRequisitos = $con->select_all($sqlRequisitos);
-                                $totalRequisitos = count($arrRequisitos);
+                                $totalRequisitos = count(is_countable($arrRequisitos) ? $arrRequisitos : (array) $arrRequisitos);
                                 for ($k=0; $k < $totalRequisitos ; $k++) {
                                     $arrRequisitos[$k]['is_checked'] = 0;
                                 }
                                 $arrTipos[$j]['requisitos'] = $arrRequisitos;
                                 $arrTipos[$j]['is_checked'] = 1;
                             }
-                            $arrTipos = array_values(array_filter($arrTipos,fn($e) => !empty($e['requisitos'])));
+                            $arrTipos = array_values(is_array($arrTipos) ? array_filter($arrTipos,fn($e) => !empty($e['requisitos'])) : []);
                             $arrFunciones[$i]['tipos'] = $arrTipos;
                             $arrFunciones[$i]['is_checked'] = 0;
                             array_push($arrData,$arrFunciones[$i]);
@@ -267,22 +267,22 @@
                     for ($j=0; $j < count($dataRequisitos) ; $j++) {
                         $areas = $dataRequisitos[$j];
                         $tipos = $areas['tipos'];
-                        for ($k=0; $k < count($tipos) ; $k++) {
+                        for ($k=0; $k < count(is_countable($tipos) ? $tipos : (array) $tipos) ; $k++) {
                             $tipo = $tipos[$k];
                             $requisitos = $tipo['requisitos'];
-                            for ($l=0; $l < count($requisitos)  ; $l++) {
+                            for ($l=0; $l < count(is_countable($requisitos) ? $requisitos : (array) $requisitos)  ; $l++) {
                                 $requisito = $requisitos[$l];
-                                $cargoReq = array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                && $areas['id'] == $e['funciones_id']);
+                                $cargoReq = is_array($arrCargoRequisitos) ? array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                && $areas['id'] == $e['funciones_id']) : [];
                                 $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                 $requisito['checked'] =1;
                                 $requisitos[$l] = $requisito;
                             }
                             $tipos[$k]['requisitos'] = $requisitos;
-                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                            $tipos[$k]['is_checked'] = !empty(is_array($requisitos) ? array_filter($requisitos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                         }
                         $dataRequisitos[$j]['tipos'] = $tipos;
-                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                        $dataRequisitos[$j]['is_checked'] = !empty(is_array($tipos) ? array_filter($tipos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                     }
                 }
                 

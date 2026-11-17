@@ -9,7 +9,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../tcpdf/tcpdf_include.php';
     require_once '../../../tcpdf/tcpdf.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -117,16 +119,16 @@
                     $totalPasivoAnteriorCorriente = 0;
                     $totalPasivoAnteriorNoCorriente = 0;
 
-                    $arrActivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0);
-                    $arrActivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1);
+                    $arrActivosCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0) : [];
+                    $arrActivosNoCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1) : [];
 
-                    $arrPasivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0);
-                    $arrPasivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1);
-                    $arrMayoresTotales = array_values(array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 1));
+                    $arrPasivosCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0) : [];
+                    $arrPasivosNoCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                        substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1) : [];
+                    $arrMayoresTotales = array_values(is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 1) : []);
 
                     foreach ($arrDet as $e) {
                         if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0){
@@ -421,16 +423,16 @@
                 $totalPasivoAnteriorCorriente = 0;
                 $totalPasivoAnteriorNoCorriente = 0;
 
-                $arrActivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0);
-                $arrActivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1);
+                $arrActivosCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0) : [];
+                $arrActivosNoCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 1) : [];
 
-                $arrPasivosCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0);
-                $arrPasivosNoCorrientes = array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
-                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1);
-                $arrMayoresTotales = array_values(array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 1));
+                $arrPasivosCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 0) : [];
+                $arrPasivosNoCorrientes = is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 2 &&
+                    substr($e['comprobante'],0,1) == 2 && $e['tipo'] == 1) : [];
+                $arrMayoresTotales = array_values(is_array($arrDet) ? array_filter($arrDet,fn($e) => strlen($e['comprobante']) == 1) : []);
 
                 foreach ($arrDet as $e) {
                     if(strlen($e['comprobante']) == 2 && substr($e['comprobante'],0,1) == 1 && $e['tipo'] == 0){

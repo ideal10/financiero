@@ -5,7 +5,9 @@
         public function __construct(){
             $this->data = json_decode(file_get_contents("php://input"),true);
             
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -139,7 +141,7 @@
 
             $parametros = getTesoParametros()["conta_pago"];
             $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
-            $totalData= count($arrData);
+            $totalData= count((array) $arrData);
             for ($i=0; $i < $totalData ; $i++) {
                 $data = $arrData[$i];
                 if($data['sigla']=="R"){
@@ -225,7 +227,7 @@
 
         private function filterByBanks($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             for ($i=0; $i < $total ; $i++) {
                 $totalData = count($arrData);
                 if($totalData > 0){
@@ -256,7 +258,7 @@
 
             foreach($bancos as $b){
                 $arrDetalle = [];
-                $detalle = array_values(array_filter($data,fn($e) => $e["cuenta_banco"] == $b));
+                $detalle = array_values(is_array($data) ? array_filter($data,fn($e) => $e["cuenta_banco"] == $b) : []);
                 $total = 0;
 
                 foreach($retenciones as $ret){
@@ -290,7 +292,7 @@
         }
 
         private function getHtml($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;
@@ -363,7 +365,7 @@
         }
 
         private function getHtmlDetail($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;

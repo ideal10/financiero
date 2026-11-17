@@ -5,7 +5,9 @@
     require '../../../funcionesSP.inc.php';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -25,7 +27,7 @@
         //bancos
         $bancos = [];
         $sqlBancos = "SELECT B.cuenta AS cuentaContable, B.ncuentaban AS cuentaBancaria, B.tipo AS tipo, T.razonsocial AS nombre FROM tesobancosctas B JOIN terceros T ON B.tercero = T.cedulanit";
-        $bancos = ($legacyQueryResult = mysqli_query($linkbd, $sqlBancos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        $bancos = ($legacyQueryResult = mysqli_query($linkbd, $sqlBancos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
         //Porcentaje minimo de abono
         $sqlParametro = "SELECT porcentaje_acuerdo_pago AS porcentaje FROM srvparametros WHERE id = 1";
@@ -164,7 +166,7 @@
 
             $sql = "SELECT count(*) as valor FROM dominios dom  
             WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$fechaAcuerdo'  AND dom.valor_inicial =  '$cedula'";
-            $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
+            $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['valor'];
 
             if($request >= 1) {
                 //validacion de numero de factura no tenga acuerdo activo
@@ -228,7 +230,7 @@
                     
                         $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fechaAcuerdo);
                     
-                        for ($x=0; $x < count($concepto); $x++) { 
+                        for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) { 
                             if($concepto[$x][2] == 'S') { $cuentaAcuerdo = $concepto[$x][0];}
                         }
     
@@ -333,7 +335,7 @@
                     
                         $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fechaAcuerdo);
                     
-                        for ($x=0; $x < count($concepto); $x++) { 
+                        for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) { 
                             if($concepto[$x][2] == 'S') { $cuentaAcuerdo = $concepto[$x][0];}
                         }
     
@@ -345,7 +347,7 @@
                         
                             $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fechaAcuerdo);
                         
-                            for ($x=0; $x < count($concepto); $x++) { 
+                            for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) { 
                                 if($concepto[$x][2] == 'S') { $cuentaCredito = $concepto[$x][0];}
                             }
                     
@@ -366,7 +368,7 @@
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fechaAcuerdo);
             
-                            for ($x=0; $x < count($concepto); $x++) { 
+                            for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) { 
                                 if($concepto[$x][2] == 'S') { $cuentaCredito = $concepto[$x][0]; }
                             }
             
@@ -387,7 +389,7 @@
             
                             $concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fechaAcuerdo);
             
-                            for ($x=0; $x < count($concepto); $x++) { 
+                            for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) { 
                                 if($concepto[$x][2] == 'S') { $cuentaCredito = $concepto[$x][0]; }
                             }
             
@@ -421,7 +423,7 @@
                 
                                 $concepto = concepto_cuentasn2($rowServicio[0],'SM',10,$rowServicio[1],$fechaAcuerdo);
                 
-                                for ($x=0; $x < count($concepto); $x++) 
+                                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                                 { 
                                     if($concepto[$x][3] == 'S' and $concepto[$x][2] == 'N') {
                                         $cuentaCuatro = $concepto[$x][0];
@@ -459,7 +461,7 @@
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fechaAcuerdo);
             
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -484,7 +486,7 @@
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fechaAcuerdo);
             
-                            for ($x=0; $x < count($concepto); $x++) { 
+                            for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) { 
                                 if($concepto[$x][2] == 'S') { $cuentaCredito = $concepto[$x][0]; }
                             }
             
@@ -580,7 +582,7 @@
 
             $sql = "SELECT count(*) as valor FROM dominios dom  
             WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$fecha' AND dom.valor_inicial = '$cedula'";
-            $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
+            $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['valor'];
 
             if($request >= 1) {
                 $updateAcuerdo = "UPDATE srv_acuerdo_cab SET estado_acuerdo = 'Reversado' WHERE codigo_acuerdo = $codAcuerdo";
@@ -680,7 +682,7 @@
                 if ($rowFactura["estado_pago"] == 'S') {
                    
                     $sqlAcuerdoDet = "SELECT id_servicio AS servicioId, valor_cuota_servicio AS valorCuota FROM srv_acuerdo_det WHERE codigo_acuerdo = $codAcuerdo";
-                    $cuotasServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+                    $cuotasServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdoDet)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
                     
                     foreach ($cuotasServicios as $i => $cuotaServicio) {
                         $valueCuotaServicio = round(($cuotaServicio["valorCuota"] * $cuotasPendientes), 2);

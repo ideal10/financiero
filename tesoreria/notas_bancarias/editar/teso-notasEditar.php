@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="search"){
@@ -107,7 +109,7 @@
             $nombre = strtoupper($cabecera['nombre']);
             $detalle= $this->arrData['detalle'];
             $sql = "SELECT * FROM tesogastosbancarios  WHERE codigo != '$cabecera[codigo]' AND nombre = '$cabecera[nombre]'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(empty($request)){
                 //Cabecera
                 $sql = "UPDATE tesogastosbancarios SET nombre='$nombre',tipo='$cabecera[tipo]',estado='$cabecera[estado]' WHERE codigo = '$cabecera[codigo]'";
@@ -124,23 +126,23 @@
         }
         public function selectNota($codigo){
             $sql = "SELECT * FROM tesogastosbancarios WHERE codigo = CAST('$codigo' as int)";
-            $request= mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request= ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             if(!empty($request)){
-                $detalle= mysqli_query(
+                $detalle= ($legacyQueryResult = mysqli_query(
                     $this->linkbd,
                     "SELECT * FROM tesogastosbancarios_det WHERE codigo = CAST('$codigo' as int) ORDER BY vigencia DESC"
-                )->fetch_assoc();
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 if($request['tipo'] =="I"){
-                    $detalle['cuenta'] = mysqli_query(
+                    $detalle['cuenta'] = ($legacyQueryResult = mysqli_query(
                         $this->linkbd,
                         "SELECT codigo, nombre FROM cuentasingresosccpetseleccionadas WHERE codigo = '$detalle[cuentapres]'"
-                    )->fetch_assoc();
-                    $detalle['fuente'] = mysqli_query(
+                    )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
+                    $detalle['fuente'] = ($legacyQueryResult = mysqli_query(
                         $this->linkbd,
                         "SELECT codigo_fuente as codigo, nombre
                         FROM ccpet_fuentes_cuipo
                         WHERE version = '1' AND codigo_fuente = '$detalle[fuente]'"
-                    )->fetch_assoc();
+                    )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $clasificador = $this->selectClasificador($detalle['cuentapres'],false);
                     if($clasificador != null){
                         $detalle['clasificador'] = $clasificador;
@@ -155,12 +157,12 @@
         }
         public function selectConsecutivo(){
             $sql = "SELECT  MAX(RIGHT(codigo,2)) as id from tesogastosbancarios";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id']+1;
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['id']+1;
             return "0".$request;
         }
         public function selectConceptos(){
             $sql = "SELECT codigo,nombre,tipo FROM conceptoscontables WHERE modulo='4' AND tipo='GB' ORDER BY codigo";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectCuentas($search="",$flag = false){
@@ -171,12 +173,12 @@
             $sql = "SELECT codigo, nombre, tipo, nivel
             FROM cuentasingresosccpetseleccionadas
             WHERE nombre $tipoBusqueda OR codigo $tipoBusqueda";
-            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query(
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM cuentasingresosccpetseleccionadas
-                WHERE nombre $tipoBusqueda OR codigo $tipoBusqueda")->fetch_assoc()['total'];
+                WHERE nombre $tipoBusqueda OR codigo $tipoBusqueda")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
         }
         public function selectFuentes($search="",$flag=false){
@@ -189,19 +191,19 @@
             WHERE version = '1' AND
             (codigo_fuente $tipoBusqueda OR nombre $tipoBusqueda)
             ORDER BY codigo_fuente ASC";
-            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query(
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpet_fuentes_cuipo
                 WHERE version = '1' AND
                 (codigo_fuente $tipoBusqueda OR nombre $tipoBusqueda)"
-                )->fetch_assoc()['total'];
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
         }
         public function selectClasificador($cuenta,$flag=true){
             $sql = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '$cuenta'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['clasificadores'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['clasificadores'];
             if(!$flag){
                 return $request;
             }else{
@@ -220,14 +222,14 @@
                     AND LENGTH(grupo) = 5 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)
                     ORDER BY grupo ASC"
             ;
-            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query(
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpetservicios
                 WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)
                 AND LENGTH(grupo) = 5 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)"
-                )->fetch_assoc()['total'];
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
 
         }
@@ -242,14 +244,14 @@
                     AND LENGTH(grupo) = 7 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)
                     ORDER BY grupo ASC"
             ;
-            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query(
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpetbienestransportables
                 WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)
                 AND LENGTH(grupo) = 7 AND (grupo $tipoBusqueda OR titulo $tipoBusqueda)"
-                )->fetch_assoc()['total'];
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
 
         }
@@ -262,13 +264,13 @@
             FROM ccpet_catalogocomp_ingresos
             WHERE codigo $tipoBusqueda OR nombre $tipoBusqueda
             ORDER BY codigo ASC";
-            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query(
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM ccpet_catalogocomp_ingresos
                 WHERE codigo $tipoBusqueda OR nombre $tipoBusqueda"
-                )->fetch_assoc()['total'];
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
         }
         public function selectNombreClasificador($clasificador,$codigo){
@@ -283,12 +285,12 @@
             else if($clasificador == 4){
                 $sql="SELECT nombre FROM ccpet_catalogocomp_ingresos WHERE codigo = '$codigo'";
             }
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
             return $request;
         }
         public function selectMax(){
             $sql = "SELECT MAX(CAST(codigo as int)) as id FROM tesogastosbancarios";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['id'];
             return $request;
         }
     }

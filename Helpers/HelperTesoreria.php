@@ -18,7 +18,7 @@
                 codigo";
             $request = $con->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total ; $i++) {
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];
@@ -76,7 +76,7 @@
             $sql = "SELECT * FROM tesoingresos WHERE estado='S' AND codigo = '$ingreso'";
             $request = $con->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total ; $i++) {
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];

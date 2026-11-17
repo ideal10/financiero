@@ -1,7 +1,9 @@
 <?php
 	require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -76,7 +78,7 @@
         AND (cab.estado = 'S' OR cab.estado = 'R')
         GROUP BY det.codart
         HAVING SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) >= 1;";
-        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     
         foreach ($rowArticulos as $key => $articulo) {
             $datos = [];

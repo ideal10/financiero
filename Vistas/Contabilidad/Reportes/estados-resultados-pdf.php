@@ -281,7 +281,7 @@
     $pdf->ln();
     $pdf->ln();
 
-    $totalFirmas = count($nombreFirma);
+    $totalFirmas = count(is_countable($nombreFirma) ? $nombreFirma : (array) $nombreFirma);
 
     $anchoFirma = 80;
     $altoFirma  = 20;

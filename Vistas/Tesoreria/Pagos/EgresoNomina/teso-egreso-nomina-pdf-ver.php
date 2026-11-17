@@ -295,9 +295,9 @@
 				['x' => 115, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
 			];
 
-			$coincidencias = array_filter($arrFirmas, function($item) {
+			$coincidencias = is_array($arrFirmas) ? array_filter($arrFirmas, function($item) {
 				return isset($item['documento']) && strpos((string)$item['documento'], '1124191526') !== false;
-			});
+			}) : [];
 
 			if($intTipoEgreso == 1){
 				if(empty($coincidencias)){

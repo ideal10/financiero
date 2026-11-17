@@ -5,7 +5,9 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require_once 'Librerias/core/Helpers.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if (!checkPermisoLegacy("r", "ccp-registroContratoCrear")) {
     header("location: index2");
     die();

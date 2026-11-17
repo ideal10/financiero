@@ -208,7 +208,7 @@ class  TesoController{
 
 						$actualizacion = ['valor_inicial' => @$value];
 
-						if(count(Dominios::dominio($condiciones))>0){
+						if(count(is_countable($legacyCountable = Dominios::dominio($condiciones)) ? $legacyCountable : (array) $legacyCountable)>0){
 
 							Dominios::updateDominio($condiciones, $actualizacion);
 
@@ -244,7 +244,7 @@ class  TesoController{
 
 						$actualizacion = ['valor_inicial' => @$value[0], 'descripcion_valor' => @$value[1]];
 
-						if(count(Dominios::dominio($condiciones))>0){
+						if(count(is_countable($legacyCountable = Dominios::dominio($condiciones)) ? $legacyCountable : (array) $legacyCountable)>0){
 
 							Dominios::updateDominio2($condiciones, $actualizacion);
 
@@ -290,7 +290,7 @@ class  TesoController{
 
 						$actualizacion = ['valor_inicial' => @$value[0], 'valor_final' => @$value[1], 'tipo' => @$value[2]];
 
-						if(count(Dominios::dominio($condiciones))>0){
+						if(count(is_countable($legacyCountable = Dominios::dominio($condiciones)) ? $legacyCountable : (array) $legacyCountable)>0){
 
 							Dominios::updateDominio3($condiciones, $actualizacion);
 

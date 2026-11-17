@@ -1,7 +1,9 @@
 <?php
     class Incapacidades extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -188,7 +190,7 @@
                     $arrLicencias = $this->model->selectLicencias();
                     $arrContratos = $this->model->selectContratos();
                     $arrMeses = $this->model->selectMeses();
-                    $contrato = array_first(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']));
+                    $contrato = array_first(is_array($arrContratos) ? array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']) : []);
                     $contrato['salario'] = $request['salario'];
                     $request['contrato'] = $contrato;
                     $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;

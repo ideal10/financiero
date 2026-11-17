@@ -5,7 +5,9 @@
  */
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Cache-control: private");
 date_default_timezone_set("America/Bogota");
 ini_set('memory_limit', '-1');
