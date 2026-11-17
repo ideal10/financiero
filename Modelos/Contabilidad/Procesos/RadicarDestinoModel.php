@@ -645,14 +645,14 @@ class RadicarDestinoModel extends Mysql
         $sqlRet = "SELECT 
                     r.id,
                     r.iddestino,
-                    r.idretencion AS codigo,
                     r.idretencion,
+                    COALESCE(tr.id, r.idretencion) AS id_retencion,
+                    COALESCE(tr.codigo, '') AS codigo,
                     r.porcentaje,
                     r.valor,
-                    COALESCE(tr.nombre, '') AS nombre,
-                    COALESCE(tr.id, 0) AS id_catalogo
+                    COALESCE(tr.nombre, '') AS nombre
                    FROM ccpetdc_retenciones AS r
-                   LEFT JOIN tesoretenciones AS tr ON r.idretencion = tr.codigo
+                   LEFT JOIN tesoretenciones AS tr ON r.idretencion = tr.id
                    WHERE r.iddestino = ? AND r.estado = 'S'
                    ORDER BY r.id ASC";
         $retenciones = $this->select_all($sqlRet, [$id]);
@@ -716,7 +716,7 @@ class RadicarDestinoModel extends Mysql
 
             if (!$noAplicaRetenciones && !empty($retenciones)) {
                 $sqlInsRet = "INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado)
-                              VALUES (?, ?, ?, ?, ?, 'S')";
+                              VALUES (?, ?, ?, ?, ?, ?)";
                 foreach ($retenciones as $ret) {
                     $idRetRow = $this->getConsecutivoTabla("ccpetdc_retenciones");
                     $arrValuesRet = [
@@ -724,7 +724,8 @@ class RadicarDestinoModel extends Mysql
                         $id,
                         $ret["idretencion"],
                         $ret["porcentaje"],
-                        $ret["valor"]
+                        $ret["valor"],
+                        "S"
                     ];
                     $this->insert($sqlInsRet, $arrValuesRet);
                 }
