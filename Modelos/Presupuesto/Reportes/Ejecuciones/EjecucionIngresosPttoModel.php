@@ -511,10 +511,12 @@
             $strDependenciaOtro=" AND det.dependencia = $arrFiltros[dependencia]";
             
             if(!empty($arrTipos)){
-                $arrTipos = array_filter($arrTipos,fn($e) => $e!="'2.3'");
-                $datos = implode(",",$arrTipos);
-                $strTipo = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
-                $strTipoOtro = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
+                $arrTipos = is_array($arrTipos) ? array_filter($arrTipos,fn($e) => $e!="'2.3'") : [];
+                if(!empty($arrTipos)){
+                    $datos = implode(",",$arrTipos);
+                    $strTipo = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
+                    $strTipoOtro = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
+                }
             }
             if(!empty($arrVigencias)){
                 $datos = implode(",",$arrVigencias);

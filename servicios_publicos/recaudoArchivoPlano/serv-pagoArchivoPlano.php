@@ -5,7 +5,9 @@
     require '../../funcionesSP.inc.php';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -135,7 +137,7 @@
             
                 $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
             
-                for ($x=0; $x < count($concepto); $x++) 
+                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                 { 
                     if($concepto[$x][2] == 'S')
                     {
@@ -160,7 +162,7 @@
 
                 $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
 
-                for ($x=0; $x < count($concepto); $x++) 
+                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                 { 
                     if($concepto[$x][2] == 'S')
                     {
@@ -185,7 +187,7 @@
 
                 $concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fecha);
 
-                for ($x=0; $x < count($concepto); $x++) 
+                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                 { 
                     if($concepto[$x][2] == 'S')
                     {
@@ -206,7 +208,7 @@
 
                 $concepto = concepto_cuentasn2('01','AP',10,'01',$fecha);
 						
-                for ($x=0; $x < count($concepto); $x++) 
+                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                 { 
                     if($concepto[$x][2] == 'S')
                     {
@@ -231,7 +233,7 @@
 
                 $concepto = concepto_cuentasn2($rowServicio[0],'SM',10,$rowServicio[1],$fecha);
 
-                for ($x=0; $x < count($concepto); $x++) 
+                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                 { 
                     if($concepto[$x][3] == 'S' and $concepto[$x][2] == 'N') {
                         $cuentaCuatro = $concepto[$x][0];
@@ -268,7 +270,7 @@
 
                 $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
 
-                for ($x=0; $x < count($concepto); $x++) 
+                for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
                 { 
                     if($concepto[$x][2] == 'S')
                     {
@@ -309,7 +311,7 @@
         
             $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
         
-            for ($x=0; $x < count($concepto); $x++) 
+            for ($x=0; $x < count(is_countable($concepto) ? $concepto : (array) $concepto); $x++) 
             { 
                 if($concepto[$x][2] == 'S')
                 {

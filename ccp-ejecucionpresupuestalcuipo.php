@@ -2072,7 +2072,7 @@ ini_set('max_execution_time', 1800);
 			}
 			echo "<script>document.getElementById('titulogento').innerHTML='.: EJECUCI&Oacute;N PRESUPUESTAL';</script>";
 			$c = 0;
-			$totalcli = count($numerocuenta);
+			$totalcli = count(is_countable($numerocuenta) ? $numerocuenta : (array) $numerocuenta);
 			for ($xx = 0; $xx < $totalcli; $xx++) {
 				$c++;
 				$idtemporal++;

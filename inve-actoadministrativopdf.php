@@ -3,7 +3,9 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/New_York");

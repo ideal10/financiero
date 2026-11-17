@@ -3,7 +3,9 @@
     header("Content-Type: text/html;charset=utf8");
 	require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -71,7 +73,7 @@
 
         $sqlPlacas = "SELECT placa FROM acticrearact_det_responsable WHERE tercero = '$documento' AND estado = 'S' ORDER BY placa ASC";
         $resPlacas = mysqli_query($linkbd, $sqlPlacas);
-        $placas = $resPlacas instanceof \mysqli_result ? mysqli_fetch_all($resPlacas) : null;
+        $placas = $resPlacas instanceof \mysqli_result ? mysqli_fetch_all($resPlacas) : [];
         
         foreach ($placas as $key => $placa) {
             

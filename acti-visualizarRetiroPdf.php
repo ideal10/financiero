@@ -7,7 +7,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 

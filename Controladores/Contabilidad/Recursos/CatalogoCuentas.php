@@ -3,7 +3,9 @@ class CatalogoCuentas extends Controllers
 {
     public function __construct()
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
         parent::__construct();
         if (empty($_SESSION)) {
             header("location: " . URL);
@@ -105,7 +107,7 @@ class CatalogoCuentas extends Controllers
             $nivelesCuenta = $this->model->getNivelesCuentas();
             if ($this->model->existeCuenta($cuenta) == 0) {
                 $totalDigitos = strlen($cuenta);
-                $nivel = array_filter($nivelesCuenta, fn($nivel) => $nivel['posiciones'] == $totalDigitos);
+                $nivel = is_array($nivelesCuenta) ? array_filter($nivelesCuenta, fn($nivel) => $nivel['posiciones'] == $totalDigitos) : [];
 
                 if (!empty($nivel)) {
                     $nivel = array_values($nivel); // Reinicia los índices

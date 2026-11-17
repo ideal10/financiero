@@ -119,7 +119,7 @@
                 $nuevaFecha = date_create($fecha . " " . $horaActual, $zona);
             }
 
-            $formatoFecha = date_format($nuevaFecha, $formato);
+            $formatoFecha = $nuevaFecha instanceof \DateTimeInterface ? date_format($nuevaFecha, $formato) : false;
             return $formatoFecha;
         }
 

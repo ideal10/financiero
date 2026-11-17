@@ -1,7 +1,9 @@
 <?php
     class Inicio extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -37,7 +39,7 @@
                 $arrModulo = $this->model->selectModulo($params);
                 if(!empty($arrModulo)){
                     $id = $arrModulo['id_modulo'];
-                    $arrModulo = array_first(array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id'])) ;
+                    $arrModulo = array_first(is_array($_SESSION['navegacion']) ? array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id']) : []) ;
 
                     $_SESSION['permisos']['modulo'] = $id;
                     $_SESSION['modulo'] = $arrModulo;
@@ -65,7 +67,7 @@
                         
                         $strComando = strtoupper(strClean($_POST['shortcut']));
                         $arrOpciones = $_SESSION['opciones'];
-                        $arrOpcion = array_first(array_filter($arrOpciones,fn($e) => $strComando == $e['comando']));
+                        $arrOpcion = array_first(is_array($arrOpciones) ? array_filter($arrOpciones,fn($e) => $strComando == $e['comando']) : []);
 
                         if(!empty($arrOpcion) && $arrOpcion['r']){
                             $arrResponse = ["login"=>$_SESSION['login'],"status"=>true,"route"=>$arrOpcion['url']];

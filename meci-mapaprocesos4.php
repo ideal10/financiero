@@ -3,7 +3,9 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -68,8 +70,8 @@ date_default_timezone_set("America/Bogota");
 								<div class="small-box1 bg-aqua small-box-entrada-salida borde-redondo2" style="border: 1px solid #666;">
 									<div class="inner">
 										<?php
-										$cv = count($procesos);
-										$ct = count($tprocesos);
+										$cv = count(is_countable($procesos) ? $procesos : (array) $procesos);
+										$ct = count(is_countable($tprocesos) ? $tprocesos : (array) $tprocesos);
 										//   echo "sss".$ct;
 										for ($t = 1; $t < $ct; $t++) // For 2
 										{
@@ -103,8 +105,8 @@ date_default_timezone_set("America/Bogota");
 					<div class="col-lg-8">
 						<!- Inicio Procesos ->
 							<?php
-							$cv = count($procesos);
-							$ct = count($tprocesos);
+							$cv = count(is_countable($procesos) ? $procesos : (array) $procesos);
+							$ct = count(is_countable($tprocesos) ? $tprocesos : (array) $tprocesos);
 							// echo "sss".$ct;
 							$colorProcesos[1] = 'small-box bg-aqua';
 							$colorProcesos[0] = 'small-box bg-yellow';
@@ -220,8 +222,8 @@ date_default_timezone_set("America/Bogota");
 										<div class="small-box1 bg-aqua small-box-entrada-salida borde-redondo2" style='border: 1px solid #666;'>
 											<div class="inner">
 												<?php
-												$cv = count($procesos);
-												$ct = count($tprocesos);
+												$cv = count(is_countable($procesos) ? $procesos : (array) $procesos);
+												$ct = count(is_countable($tprocesos) ? $tprocesos : (array) $tprocesos);
 												//   echo "sss".$ct;
 												for ($t = 1; $t < $ct; $t++) // Inicio For 3
 												{

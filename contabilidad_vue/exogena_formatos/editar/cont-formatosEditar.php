@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -60,17 +62,17 @@
         }
         public function selectFormato($id){
             $sql = "SELECT * FROM contexogenaformatos WHERE id = $id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             return $request;
         }
         public function selectMax(){
             $sql = "SELECT MAX(id) as max FROM contexogenaformatos";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['max'];
             return $request;
         }
         public function insertData($id,$formato,$nombre){
             $sql = "SELECT * FROM contexogenaformatos WHERE formato = '$formato' AND id!=$id";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(empty($request)){
                 $sql ="UPDATE contexogenaformatos SET formato='$formato',nombre='$nombre'
                 WHERE id = $id";

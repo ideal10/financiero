@@ -4,7 +4,9 @@
 require_once "tcpdf/tcpdf.php";
 require('comun.inc');
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 class MYPDF extends TCPDF{
@@ -214,7 +216,7 @@ $pdf->cell(20,8,$_POST['fecha'],"LRB",0,'R');
 $pdf->cell(19,8,'$'.$_POST['totalcf'],"LRB",0,'R');
 
 $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='04'";
-$res = mysqli_query($linkbd, $sqlr)->fetch_assoc();
+$res = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 $fecdi = explode('-', $_POST['fecha']);
 $codini = $res['codini'];
 $cod01 = $res['codigo'];//codigo GS1 Asignado

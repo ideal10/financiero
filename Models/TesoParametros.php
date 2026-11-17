@@ -74,7 +74,7 @@
 
 			$linkbd -> set_charset("utf8");
 
-			$tam = count($datosSave);
+			$tam = count(is_countable($datosSave) ? $datosSave : (array) $datosSave);
 
 			$cont = 0;
 

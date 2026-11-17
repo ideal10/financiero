@@ -79,9 +79,9 @@
 
                 $totalSector = strlen($sector['codigo']);
 
-                $programas = array_filter($arrProgramas, function($e) use($sector, $totalSector){
+                $programas = is_array($arrProgramas) ? array_filter($arrProgramas, function($e) use($sector, $totalSector){
                     return $sector['codigo'] == substr($e['codigo'], 0, $totalSector);
-                });
+                }) : [];
 
                 foreach($programas as $programa){
 
@@ -110,9 +110,9 @@
 
                     $totalPrograma = strlen($programa['codigo']);
 
-                    $productos = array_filter($arrProductos, function($e) use($programa, $totalPrograma){
+                    $productos = is_array($arrProductos) ? array_filter($arrProductos, function($e) use($programa, $totalPrograma){
                         return $programa['codigo'] == substr($e['codigo'], 0, $totalPrograma);
-                    });
+                    }) : [];
 
                     foreach($productos as $producto){
 
@@ -131,9 +131,9 @@
 
                         $totalProducto = strlen($producto['codigo']);
 
-                        $programaticos = array_filter($arrProgramatico, function($e) use($producto, $totalProducto){
+                        $programaticos = is_array($arrProgramatico) ? array_filter($arrProgramatico, function($e) use($producto, $totalProducto){
                             return $producto['codigo'] == substr($e['codigo'], 0, $totalProducto);
-                        });
+                        }) : [];
 
                         foreach($programaticos as $programatico){
 

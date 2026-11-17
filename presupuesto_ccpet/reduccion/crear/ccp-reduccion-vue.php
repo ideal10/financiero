@@ -4,7 +4,9 @@
     require '../../../funciones.inc';
     //require '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
     require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -19,21 +21,21 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql="SELECT orden FROM ccpet_parametros";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['orden'];
         return $request;
     }
     function selectProgramas(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT codigo, nombre FROM ccpetprogramas";
-        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         return $request;
     }
     function selectSectores(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT codigo, nombre FROM ccpetsectores";
-        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         return $request;
     }
 

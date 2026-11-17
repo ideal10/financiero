@@ -29,11 +29,11 @@
             FROM almarticulos 
             WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
             ORDER BY length(codigo),codigo LIMIT $startRows, $perPage";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $totalRows = intval(mysqli_query($this->linkbd,
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $totalRows = intval((($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT count(*) as total 
                 FROM almarticulos 
-                WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' ")->fetch_assoc()['total']);
+                WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' ")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total']);
             if(!empty($request)){
                 $total = count($request);   
                 for ($i=0; $i < $total ; $i++) { 
@@ -41,15 +41,15 @@
                     $this->strCodigoArticulo = $this->strCodigoGrupo.$request[$i]['codigo'];
                     $this->strCodigoBien = $request[$i]['codunspsc'];
                     $sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'";
-                    $request[$i]['unidad'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['unidad'];
-                    $request[$i]['grupoinven'] = $this->strCodigoGrupo." - ".mysqli_query(
+                    $request[$i]['unidad'] = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['unidad'];
+                    $request[$i]['grupoinven'] = $this->strCodigoGrupo." - ".(($legacyQueryResult = mysqli_query(
                         $this->linkbd,"SELECT nombre FROM almgrupoinv WHERE codigo ='$this->strCodigoGrupo'"
-                    )->fetch_assoc()['nombre'];
-                    $request[$i]['codunspsc'] = $this->strCodigoBien." - ".mysqli_query(
+                    )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
+                    $request[$i]['codunspsc'] = $this->strCodigoBien." - ".(($legacyQueryResult = mysqli_query(
                         $this->linkbd,
                         "SELECT titulo FROM ccpetbienestransportables 
                         WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND grupo ='$this->strCodigoBien'"
-                    )->fetch_assoc()['titulo'];
+                    )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['titulo'];
                 }
             }
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;

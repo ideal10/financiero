@@ -6,7 +6,9 @@
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=utf8");
     date_default_timezone_set('America/Bogota');
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -47,7 +49,7 @@
         }
 
         $sqlDependencias = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S' ORDER BY codarea ASC";
-        $rowDependencias = ($legacyQueryResult = mysqli_query($linkbd, $sqlDependencias)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        $rowDependencias = ($legacyQueryResult = mysqli_query($linkbd, $sqlDependencias)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     
         $out['bodegas'] = $bodegas;
         $out['centroCostos'] = $centroCostos;
@@ -99,7 +101,7 @@
         AND (cab.estado = 'S' OR cab.estado = 'R')
         GROUP BY det.codart
         HAVING SUM(det.cantidad_entrada) - SUM(det.cantidad_salida) >= 1;";
-        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+        $rowArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sqlArticulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     
         foreach ($rowArticulos as $key => $articulo) {
             $datos = [];

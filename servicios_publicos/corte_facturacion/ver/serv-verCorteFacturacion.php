@@ -3,7 +3,9 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     $obj = new CorteFacturacion();
     $obj->show();
@@ -27,7 +29,7 @@
             version_tarifa as tarifa
             FROM srvcortes ORDER BY numero_corte DESC";
 
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(!empty($request)){
                 $arrResponse = ["status"=>true,"data"=>$request];
             }else{

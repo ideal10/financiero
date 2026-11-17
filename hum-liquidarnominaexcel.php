@@ -11,7 +11,9 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$listatipopago = unserialize($_POST['lista_tipopago']);
 	$listatcodigofuncionario = unserialize($_POST['lista_codigofuncionario']);
 	$listaempleados = unserialize($_POST['lista_empleados']);
@@ -126,7 +128,7 @@
 			->setCellValue('AC2', 'INS. TECNICOS')
 			->setCellValue('AD2', 'ESAP');
 	$i=3;
-	for($ii=0;$ii<count ($listaempleados);$ii++)
+	for($ii=0;$ii<count (is_countable($listaempleados) ? $listaempleados : (array) $listaempleados);$ii++)
 	{	
 		$nomfuncionario = $listaempleados[$ii];
 		if($listatipopago[$ii] == 'NN'){$tipopa = 'NETO TOTAL';}
@@ -277,7 +279,7 @@
 		if (!in_array($listatcodigofuncionario[$x], $vecmarca))
 		{
 			$vecmarca[]=$listatcodigofuncionario[$x];
-			for ($xy=0;$xy<count($listatcodigofuncionario);$xy++)
+			for ($xy=0;$xy<count(is_countable($listatcodigofuncionario) ? $listatcodigofuncionario : (array) $listatcodigofuncionario);$xy++)
 			{	
 				if($listatcodigofuncionario[$x]==$listatcodigofuncionario[$xy]) 
 				{

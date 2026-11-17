@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -18,7 +20,7 @@
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
             $arrData = [];
-            $total = count($arrFuentes);
+            $total = count(is_countable($arrFuentes) ? $arrFuentes : (array) $arrFuentes);
             for ($i=0; $i < $total ; $i++) {
                 $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                 $fuente = $partsFuente[0];
@@ -44,9 +46,9 @@
                 $arrGastos2 = $this->select_all($sqlGastos2);
                 $arrIngresos = $this->select_all($sqlIngresos);
 
-                $totalGastos = count($arrGastos);
-                $totalGastos2 = count($arrGastos2);
-                $totalIngresos = count($arrIngresos);
+                $totalGastos = count(is_countable($arrGastos) ? $arrGastos : (array) $arrGastos);
+                $totalGastos2 = count(is_countable($arrGastos2) ? $arrGastos2 : (array) $arrGastos2);
+                $totalIngresos = count(is_countable($arrIngresos) ? $arrIngresos : (array) $arrIngresos);
 
                 if($totalGastos > 0){
                     foreach ($arrGastos as $data) {
@@ -94,7 +96,7 @@
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
+            $total = count(is_countable($arrFuentes) ? $arrFuentes : (array) $arrFuentes);
             for ($i=0; $i < $total ; $i++) {
                 $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                 $fuente = $partsFuente[0];
@@ -112,8 +114,8 @@
                 $arrIngresos = $this->select_all($sqlIngresos);
                 $arrGastos = $this->select_all($sqlGastos);
 
-                $totalGastos = count($arrGastos);
-                $totalIngresos = count($arrIngresos);
+                $totalGastos = count(is_countable($arrGastos) ? $arrGastos : (array) $arrGastos);
+                $totalIngresos = count(is_countable($arrIngresos) ? $arrIngresos : (array) $arrIngresos);
 
                 if($totalGastos > 0){
                     foreach ($arrGastos as $data) {
@@ -148,7 +150,7 @@
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
+            $total = count(is_countable($arrFuentes) ? $arrFuentes : (array) $arrFuentes);
             for ($i=0; $i < $total ; $i++) {
                 $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                 $fuente = $partsFuente[0];
@@ -166,8 +168,8 @@
                 $arrIngresos = $this->select_all($sqlIngresos);
                 $arrGastos = $this->select_all($sqlGastos);
 
-                $totalGastos = count($arrGastos);
-                $totalIngresos = count($arrIngresos);
+                $totalGastos = count(is_countable($arrGastos) ? $arrGastos : (array) $arrGastos);
+                $totalIngresos = count(is_countable($arrIngresos) ? $arrIngresos : (array) $arrIngresos);
 
                 if($totalGastos > 0){
                     foreach ($arrGastos as $data) {
@@ -202,7 +204,7 @@
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
+            $total = count(is_countable($arrFuentes) ? $arrFuentes : (array) $arrFuentes);
             for ($i=0; $i < $total ; $i++) {
                 $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                 $fuente = $partsFuente[0];
@@ -220,8 +222,8 @@
                 $arrCredito = $this->select_all($sqlCredito);
                 $arrContracredito = $this->select_all($sqlContracredito);
 
-                $totalCredito = count($arrCredito);
-                $totalContracredito = count($arrContracredito);
+                $totalCredito = count(is_countable($arrCredito) ? $arrCredito : (array) $arrCredito);
+                $totalContracredito = count(is_countable($arrContracredito) ? $arrContracredito : (array) $arrContracredito);
 
                 if($totalCredito > 0){
                     foreach ($arrCredito as $data) {
@@ -256,7 +258,7 @@
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
+            $total = count(is_countable($arrFuentes) ? $arrFuentes : (array) $arrFuentes);
             for ($i=0; $i < $total ; $i++) {
                 $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                 $fuente = $partsFuente[0];
@@ -478,17 +480,17 @@
                 $arrRecaudoFacturaAcuerdo = $this->select_all($sqlRecaudoFacturaAcuerdo);
                 $arrReservas = $this->select_all($sqlReservas);
 
-                $totalRecibo = count($arrRecibo);
-                $totalSinRecibo = count($arrSinRecibo);
-                $totalNotas = count($arrNotasBancarias);
-                $totalTransferencia = count($arrRecaudoTransferencia);
-                $totalRetencion = count($arrRetencionEgresos);
-                $totalSuperavit = count($arrSuperavit);
-                $totalRetencionOtros = count($arrRetencionOtrosEgresos);
-                $totalRetencionPago = count($arrRetencionPago);
-                $totalFactura = count($arrRecaudoFactura);
-                $totalFacturaAcuerdo = count($arrRecaudoFacturaAcuerdo);
-                $totalReservas = count($arrReservas);
+                $totalRecibo = count(is_countable($arrRecibo) ? $arrRecibo : (array) $arrRecibo);
+                $totalSinRecibo = count(is_countable($arrSinRecibo) ? $arrSinRecibo : (array) $arrSinRecibo);
+                $totalNotas = count(is_countable($arrNotasBancarias) ? $arrNotasBancarias : (array) $arrNotasBancarias);
+                $totalTransferencia = count(is_countable($arrRecaudoTransferencia) ? $arrRecaudoTransferencia : (array) $arrRecaudoTransferencia);
+                $totalRetencion = count(is_countable($arrRetencionEgresos) ? $arrRetencionEgresos : (array) $arrRetencionEgresos);
+                $totalSuperavit = count(is_countable($arrSuperavit) ? $arrSuperavit : (array) $arrSuperavit);
+                $totalRetencionOtros = count(is_countable($arrRetencionOtrosEgresos) ? $arrRetencionOtrosEgresos : (array) $arrRetencionOtrosEgresos);
+                $totalRetencionPago = count(is_countable($arrRetencionPago) ? $arrRetencionPago : (array) $arrRetencionPago);
+                $totalFactura = count(is_countable($arrRecaudoFactura) ? $arrRecaudoFactura : (array) $arrRecaudoFactura);
+                $totalFacturaAcuerdo = count(is_countable($arrRecaudoFacturaAcuerdo) ? $arrRecaudoFacturaAcuerdo : (array) $arrRecaudoFacturaAcuerdo);
+                $totalReservas = count(is_countable($arrReservas) ? $arrReservas : (array) $arrReservas);
 
                 
                 if($totalRecibo > 0){
@@ -653,7 +655,7 @@
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
+            $total = count(is_countable($arrFuentes) ? $arrFuentes : (array) $arrFuentes);
             for ($i=0; $i < $total ; $i++) {
                 $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
                 $fuente = $partsFuente[0];
@@ -741,8 +743,8 @@
                 $arrEgresos2 = $this->select_all($sqlEgresos2);
                 $arrEgresosNomina2 = $this->select_all($sqlEgresoNomina2);
 
-                $totalEgresos = count($arrEgresos);
-                $totalEgresosNomina = count($arrEgresosNomina);
+                $totalEgresos = count(is_countable($arrEgresos) ? $arrEgresos : (array) $arrEgresos);
+                $totalEgresosNomina = count(is_countable($arrEgresosNomina) ? $arrEgresosNomina : (array) $arrEgresosNomina);
 
                 if($totalEgresos > 0){
                     foreach ($arrEgresos as $data) {
@@ -809,7 +811,7 @@
             WHERE version = '1' AND codigo_fuente NOT LIKE '%_%' ORDER BY codigo_fuente ASC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['is_checked'] = 1;
                 }
@@ -823,7 +825,7 @@
             WHERE version = '1' ORDER BY codigo_fuente ASC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['is_checked'] = 1;
                 }

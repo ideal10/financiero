@@ -34,7 +34,7 @@
             $arrColumns = array_filter($chars,fn($e) => $e=="?");
             $totalChars = count($chars);
             $totalColumns = count($arrColumns);
-            $totalValues = count($this->arrValues);
+            $totalValues = count(is_countable($this->arrValues) ? $this->arrValues : (array) $this->arrValues);
             $totalDifference = abs($totalColumns-$totalValues);
             $cont = 0;
             for ($i=0; $i < $totalChars ; $i++) {
