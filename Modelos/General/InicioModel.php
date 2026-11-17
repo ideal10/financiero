@@ -19,6 +19,22 @@
             return $request;
         }
 
+        /**
+         * Pending agenda events of the logged-in user from today on, with the
+         * event type name and the priority color.
+         *
+         * @return list<array{fechaevento: string, fecha: string, horainicial: string, descripcion: string, tipo: ?string, color: ?string}>
+         */
+        public function selectEventosAgenda(): array{
+            $sql = "SELECT ag.fechaevento, DATE_FORMAT(ag.fechaevento,'%d/%m/%Y') AS fecha, ag.horainicial, ag.descripcion,
+            (SELECT descripcion_valor FROM dominios WHERE nombre_dominio = 'TIPO_EVENTO_AG' AND valor_inicial = ag.evento LIMIT 1) AS tipo,
+            (SELECT valor_final FROM dominios WHERE nombre_dominio = 'PRIORIDAD_EVENTOS_AG' AND valor_inicial = ag.prioridad LIMIT 1) AS color
+            FROM agenda ag
+            WHERE ag.usrecibe = ? AND ag.estado = 'A' AND ag.fechaevento >= ?
+            ORDER BY ag.fechaevento, ag.horainicial";
+            return $this->select_all($sql, [$_SESSION['cedulausu'] ?? '', date('Y-m-d')]);
+        }
+
         public function selectPublicaciones(){
             $sql = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
             $request = $this->select_all($sql);
