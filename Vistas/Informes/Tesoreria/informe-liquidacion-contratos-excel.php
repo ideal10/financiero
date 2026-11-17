@@ -51,10 +51,6 @@
         -> setSize ( 10 )
         -> getColor ()
         -> setRGB ($arrColores['white']['hex']);
-    $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A1:A2')
-        -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $borders = array(
         'borders' => array(
             'allborders' => array(
