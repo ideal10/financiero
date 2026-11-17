@@ -47,19 +47,34 @@ class RadicarDestinoModel extends Mysql
         }
 
         if ($txt_search !== "") {
-            $search = "AND CONCAT_WS(' ', rp.consvigencia, rp.detalle) LIKE '%$txt_search%'";
+            $search = "AND (
+                CONCAT_WS(' ', rp.consvigencia, rp.detalle) LIKE '%$txt_search%'
+                OR rp.tercero LIKE '%$txt_search%'
+                OR t.cedulanit LIKE '%$txt_search%'
+                OR t.razonsocial LIKE '%$txt_search%'
+                OR CONCAT_WS(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2) LIKE '%$txt_search%'
+            )";
         }
 
         $sql_rps = "SELECT 
                 rp.consvigencia,
                 rp.detalle,
                 rp.vigencia,
-                rp.fecha
+                rp.fecha,
+                rp.valor,
+                rp.tercero,
+                CASE 
+                    WHEN t.razonsocial IS NULL OR TRIM(t.razonsocial) = '' 
+                    THEN TRIM(CONCAT_WS(' ', NULLIF(TRIM(t.nombre1), ''), NULLIF(TRIM(t.nombre2), ''), NULLIF(TRIM(t.apellido1), ''), NULLIF(TRIM(t.apellido2), '')))
+                    ELSE TRIM(t.razonsocial) 
+                END AS nombre_tercero
             FROM ccpetrp AS rp
             LEFT JOIN ccpetdc AS dc
                 ON rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia AND dc.estado <> 'N'
             LEFT JOIN hum_nom_cdp_rp AS hnr
                 ON rp.consvigencia = hnr.rp AND rp.vigencia = hnr.vigencia
+            LEFT JOIN terceros AS t
+                ON rp.tercero = t.cedulanit
             WHERE rp.vigenciacdp = '$vigencia'
                 AND rp.estado = 'S'
                 AND rp.tipo_mov = '201'
@@ -78,6 +93,8 @@ class RadicarDestinoModel extends Mysql
                 ON rp.consvigencia = dc.consvigencia AND rp.vigenciacdp = dc.vigencia AND dc.estado <> 'N'
             LEFT JOIN hum_nom_cdp_rp AS hnr
                 ON rp.consvigencia = hnr.rp AND rp.vigencia = hnr.vigencia
+            LEFT JOIN terceros AS t
+                ON rp.tercero = t.cedulanit
             WHERE rp.vigenciacdp = '$vigencia'
                 AND rp.estado = 'S'
                 AND rp.tipo_mov = '201'

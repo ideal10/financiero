@@ -317,7 +317,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <label class="form-label m-0" for=""></label>
-                        <input type="search" v-model="txtSearchRp" placeholder="Buscar por número de RP o detalle" @keyup.enter="getDataRps()">
+                        <input type="search" v-model="txtSearchRp" placeholder="Buscar por número de RP, detalle o tercero" @keyup.enter="getDataRps()">
                     </div>
 
                     <div class="form-control w-25">
@@ -343,26 +343,30 @@
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
-                                <th>RP</th>
-                                <th>Detalle</th>
                                 <th>Vigencia</th>
+                                <th>RP</th>
                                 <th>Fecha</th>
+                                <th>Tercero</th>
+                                <th>Detalle</th>
+                                <th>Valor</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-show="arrRps.length == 0">
-                                <td colspan="4">
+                                <td colspan="6">
                                     <div style="text-align: center; font-size:large" class="h4 text-center">
                                         Registros presupuestales no encontrados
                                     </div>
                                 </td>
                             </tr>
 
-                            <tr v-for="(data, index) in arrRps" :key="index" @click="selectRp(data.consvigencia)">
-                                <td class="text-center w-15">{{ data.consvigencia }}</td>
+                            <tr v-for="(data, index) in arrRps" :key="index" @click="selectRp(data.consvigencia)" style="cursor: pointer;">
+                                <td class="text-center w-10">{{ data.vigencia }}</td>
+                                <td class="text-center w-10">{{ data.consvigencia }}</td>
+                                <td class="text-center w-10">{{ formatFecha(data.fecha) }}</td>
+                                <td class="w-20">{{ data.tercero ? data.tercero + (data.nombre_tercero ? ' - ' + data.nombre_tercero : '') : '' }}</td>
                                 <td>{{ data.detalle }}</td>
-                                <td class="text-center w-15">{{ data.vigencia }}</td>
-                                <td class="text-center w-15">{{ formatFecha(data.fecha) }}</td>
+                                <td class="text-right w-15">{{ formatNumber(data.valor) }}</td>
                             </tr>
                         </tbody>
                     </table>
