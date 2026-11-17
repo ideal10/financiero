@@ -5,7 +5,9 @@
 	require ('funciones.inc');
 	require ('funcionesSP.inc.php');
 	ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
 		public function Header() {}
 		public function Footer() {}
@@ -201,7 +203,7 @@
 			$contari = 16;
 
 			$sqlservicio1 = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$numfac' AND id_servicio = '1' GROUP BY id_tipo_cobro";
-			$rowservicio1 = ($legacyQueryResult = mysqli_query($linkbd, $sqlservicio1)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+			$rowservicio1 = ($legacyQueryResult = mysqli_query($linkbd, $sqlservicio1)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 			
 			$cargoFijo = reset(array_filter($rowservicio1, fn($item) => $item['id_tipo_cobro'] == 1));
 

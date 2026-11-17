@@ -2,7 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../tcpdf/tcpdf.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     // ini_set('display_errors', '1');
     // ini_set('display_startup_errors', '1');
     // error_reporting(E_ALL);
@@ -589,7 +591,7 @@
 			$this->ln(12);
 
 			//**********************************************************
-            if(ESTADO=="N"){
+            if((defined('ESTADO') ? constant('ESTADO') : '')=="N"){
                 $img_file = "../../../assets/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);

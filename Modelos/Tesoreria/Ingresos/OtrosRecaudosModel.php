@@ -144,8 +144,8 @@ class OtrosRecaudosModel extends Mysql{
                     }
                     
                     $cuentasContables = getConceptoDet($ingreso['concepto'], $ingreso['modulo'], $ingreso['tipoconce'], $centroCosto, $cabecera['fecha']);
-                    $cuentaDebito = current(array_filter($cuentasContables, fn($c) => $c['debito'] === 'S'))['cuenta'];
-                    $cuentaCredito = current(array_filter($cuentasContables, fn($c) => $c['debito'] === 'N'))['cuenta'];
+                    $cuentaDebito = current(is_array($cuentasContables) ? array_filter($cuentasContables, fn($c) => $c['debito'] === 'S') : [])['cuenta'];
+                    $cuentaCredito = current(is_array($cuentasContables) ? array_filter($cuentasContables, fn($c) => $c['debito'] === 'N') : [])['cuenta'];
                     $porcentaje = $ingreso['porcentaje'] / 100;
                     $valorPorcentuado = round(($item['valor'] * $porcentaje), 2);
 

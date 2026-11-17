@@ -3,7 +3,9 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -840,7 +842,7 @@ date_default_timezone_set("America/Bogota");
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -876,7 +878,7 @@ date_default_timezone_set("America/Bogota");
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'CB', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 if ($_POST['modoRecaudo'] == 'caja') {
                                     $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', '$consumoBasico', 0, '1', $fecha[3])";
@@ -910,7 +912,7 @@ date_default_timezone_set("America/Bogota");
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 if ($_POST['modoRecaudo'] == 'caja') {
                                     $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
@@ -952,7 +954,7 @@ date_default_timezone_set("America/Bogota");
 
                         $concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -993,7 +995,7 @@ date_default_timezone_set("America/Bogota");
                         $concepto = concepto_cuentasn2($rowSubsidio[0], 'SB', 10, $rowServicio[0], $fechaPago);
                         $cuentaTrece = $concepto[1][0];
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //aquí la banco o caja
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -1033,7 +1035,7 @@ date_default_timezone_set("America/Bogota");
 
                         $concepto = concepto_cuentasn2($rowContribuciones[0], 'SC', 10, $rowServicio[0], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -1071,7 +1073,7 @@ date_default_timezone_set("America/Bogota");
 
                             $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaPago);
 
-                            for ($z = 0; $z < count($concepto); $z++) {
+                            for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                                 if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                     //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                     if ($_POST['modoRecaudo'] == 'caja') {
@@ -1140,7 +1142,7 @@ date_default_timezone_set("America/Bogota");
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -1218,7 +1220,7 @@ date_default_timezone_set("America/Bogota");
 
                     $concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaPago);
 
-                    for ($z = 0; $z < count($concepto); $z++) {
+                    for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                         if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                             //credito la cuenta credito va contra la caja o banco depende que elija la persona
                             if ($_POST['modoRecaudo'] == 'caja') {

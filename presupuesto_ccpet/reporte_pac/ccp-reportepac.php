@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once 'ccp-reportepac_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class ReporteController extends ReporteModel{
         public function initialData(){
@@ -46,7 +48,7 @@
             $arrTempData = [];
             foreach ($arrTempFuentes as $data) {
                 array_push($arrTempData,
-                    array_values(array_filter($arrData,fn($e) => $data==$e['llave']))
+                    array_values(is_array($arrData) ? array_filter($arrData,fn($e) => $data==$e['llave']) : [])
                 );
             }
             $arrData = $arrTempData;

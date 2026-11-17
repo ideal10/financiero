@@ -479,53 +479,58 @@
             $arrFiltros['area']= isset($arrFiltros['area']) ? " AND det.area = $arrFiltros[area]" :"";
             
             if(!empty($arrFiltros['tipos'])){
-                $arrTipos = array_filter($arrFiltros['tipos'],fn($e) => $e!="'2.3'");
-                $datos = implode(",",$arrTipos);
-                $arrFiltros['tipos'] = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
-                $arrFiltros['tipos_otro'] = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
-            }else{$arrFiltros['tipos']="";}
+                $arrTipos = is_array($arrFiltros['tipos']) ? array_filter($arrFiltros['tipos'],fn($e) => $e!="'2.3'") : [];
+                if(!empty($arrTipos)){
+                    $datos = implode(",",$arrTipos);
+                    $arrFiltros['tipos'] = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
+                    $arrFiltros['tipos_otro'] = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
+                }else{
+                    $arrFiltros['tipos'] = "";
+                    $arrFiltros['tipos_otro'] = "";
+                }
+            }else{$arrFiltros['tipos']="";$arrFiltros['tipos_otro']="";}
 
             if(!empty($arrFiltros['vigencias'])){
                 $datos = implode(",",$arrFiltros['vigencias']);
                 $arrFiltros['vigencias'] = " AND det.vigencia_gasto IN ($datos)";
                 $arrFiltros['vigencias_otro'] = " AND det.codigo_vigenciag IN ($datos)";
-            }else{$arrFiltros['vigencias']="";}
+            }else{$arrFiltros['vigencias']="";$arrFiltros['vigencias_otro']="";}
 
             if(!empty($arrFiltros['fuentes'])){
                 $datos = implode(",",$arrFiltros['fuentes']);
                 $arrFiltros['fuentes'] = " AND det.fuente IN ($datos)";
                 $arrFiltros['fuentes_otro'] = " AND det.id_fuente IN ($datos)";
-            }else{$arrFiltros['fuentes']="";}
+            }else{$arrFiltros['fuentes']="";$arrFiltros['fuentes_otro']="";}
 
             if(!empty($arrFiltros['sectores'])){
                 $datos = implode(",",$arrFiltros['sectores']);
                 $arrFiltros['sectores'] = " AND SUBSTRING(det.programatico, 1, 2) IN ($datos)";
                 $arrFiltros['sectores_otro'] = " AND SUBSTRING(det.indicador_producto, 1, 2) IN ($datos)";
-            }else{$arrFiltros['sectores']="";}
+            }else{$arrFiltros['sectores']="";$arrFiltros['sectores_otro']="";}
 
             if(!empty($arrFiltros['programas'])){
                 $datos = implode(",",$arrFiltros['programas']);
                 $arrFiltros['programas'] = " AND SUBSTRING(det.programatico, 1, 4) IN ($datos)";
                 $arrFiltros['programas_otro'] = " AND SUBSTRING(det.indicador_producto, 1, 4) IN ($datos)";
-            }else{$arrFiltros['programas']="";}
+            }else{$arrFiltros['programas']="";$arrFiltros['programas_otro']="";}
 
             if(!empty($arrFiltros['productos'])){
                 $datos = implode(",",$arrFiltros['productos']);
                 $arrFiltros['productos'] = " AND SUBSTRING(det.programatico, 1, 7) IN ($datos)";
                 $arrFiltros['productos_otro'] = " AND SUBSTRING(det.indicador_producto, 1, 7) IN ($datos)";
-            }else{$arrFiltros['productos']="";}
+            }else{$arrFiltros['productos']="";$arrFiltros['productos_otro']="";}
 
             if(!empty($arrFiltros['indicadores'])){
                 $datos = implode(",",$arrFiltros['indicadores']);
                 $arrFiltros['indicadores'] = " AND det.programatico IN ($datos)";
                 $arrFiltros['indicadores_otro'] = " AND det.indicador_producto IN ($datos)";
-            }else{$arrFiltros['indicadores']="";}
+            }else{$arrFiltros['indicadores']="";$arrFiltros['indicadores_otro']="";}
 
             if(!empty($arrFiltros['metas'])){
                 $datos = implode(",",$arrFiltros['metas']);
                 $arrFiltros['metas'] = " AND det.meta IN ($datos)";
                 $arrFiltros['metas_otro'] = " AND det.metas IN ($datos)";
-            }else{$arrFiltros['metas']="";}
+            }else{$arrFiltros['metas']="";$arrFiltros['metas_otro']="";}
 
 
             if($modo =="inversion"){

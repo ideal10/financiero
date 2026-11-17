@@ -221,7 +221,7 @@
                     $programa="";
                     $producto="";
                     if($det['tipo']=="C"){
-                        $fuente = array_first(array_filter($arrFuentes,fn($e) => $det['fuente'] ==$e['codigo']));
+                        $fuente = array_first(is_array($arrFuentes) ? array_filter($arrFuentes,fn($e) => $det['fuente'] ==$e['codigo']) : []);
                         $fuente = $fuente['codigo']." - ".$fuente['nombre'];
                     }
                     $resaltar = $data['objeto']->validarPresupuesto($det['definitivo']);

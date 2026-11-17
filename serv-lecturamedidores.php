@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 $linkbd = conectar_v7();
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -227,7 +229,7 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	if ($_POST['oculto'] == '2') {
 		if ($_POST['fecha'] != "" && $_POST['cliente'] != "" && $_POST['lectura'] != "" &&  $_POST['servicio'] != "") {
-			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'] ?? '', $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			$nr = "1";

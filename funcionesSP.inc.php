@@ -856,7 +856,7 @@
         $sql = "SELECT cuenta
                 FROM conceptoscontables_det
                 WHERE tipo = '$tipo_concepto' AND codigo = '$concepto' AND $cuenta AND estado = 'S' AND modulo='$modulo'";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['cuenta'];
+        $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['cuenta'];
         return $request;
     }
 
@@ -967,9 +967,9 @@
     function insertFuncionesAuditoria($tabla,$funciones){
         $linkbd = conectar_v7();
         $sql = "SELECT nombre FROM $tabla";
-        $arrFunciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrFunciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         $total = count($arrFunciones);
-        $totalNew = count($funciones);
+        $totalNew = count(is_countable($funciones) ? $funciones : (array) $funciones);
         if($totalNew > 0){
             if($total > 0){
                 $arrFunciones = array_column($arrFunciones,"nombre");

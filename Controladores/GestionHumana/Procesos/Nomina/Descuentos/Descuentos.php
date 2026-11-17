@@ -3,7 +3,9 @@
 
     class Descuentos extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -258,7 +260,7 @@
                     }else{
                         $arrCuotas = [];
                         $strFecha = $objFecha->format("Y-m-d");
-                        $strTercero = array_first(array_filter($arrContratos,fn($e) => $intContrato == $e['codigo']))['tercero'];
+                        $strTercero = array_first(is_array($arrContratos) ? array_filter($arrContratos,fn($e) => $intContrato == $e['codigo']) : [])['tercero'];
                         $intValorCuota = round($intValorDeuda/$intCuotas);
                         for ($j=0; $j < $intCuotas ; $j++) { 
                             $mes = clone $objFecha;

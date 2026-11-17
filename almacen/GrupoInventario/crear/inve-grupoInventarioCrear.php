@@ -56,12 +56,12 @@
         }
         public function selectConsecutivo(){
             $sql="SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) as codigo FROM almgrupoinv";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codigo']+1;
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['codigo']+1;
             return $request;
         }
         public function selectConceptos(){
             $sql ="SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
 

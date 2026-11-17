@@ -1,7 +1,9 @@
 <?php
     class ContratosNovedades extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -69,29 +71,29 @@
                 $arrContratos = $this->model->selectContratos();
                 if(!empty($arrContratos)){
                     $arrRequisitos = $this->model->selectRequisitos();
-                    $total = count($arrContratos);
+                    $total = count(is_countable($arrContratos) ? $arrContratos : (array) $arrContratos);
                     for ($p=0; $p < $total; $p++) {
                         $arrCargoRequisitos = $arrContratos[$p]['requisitos'];
                         if(!empty($arrCargoRequisitos)){
-                            for ($i=0; $i < count($arrRequisitos) ; $i++) {
+                            for ($i=0; $i < count(is_countable($arrRequisitos) ? $arrRequisitos : (array) $arrRequisitos) ; $i++) {
                                 $areas = $arrRequisitos[$i];
                                 $tipos = $areas['tipos'];
-                                for ($j=0; $j < count($tipos) ; $j++) {
+                                for ($j=0; $j < count(is_countable($tipos) ? $tipos : (array) $tipos) ; $j++) {
                                     $tipo = $tipos[$j];
                                     $requisitos = $tipo['requisitos'];
-                                    for ($k=0; $k < count($requisitos)  ; $k++) {
+                                    for ($k=0; $k < count(is_countable($requisitos) ? $requisitos : (array) $requisitos)  ; $k++) {
                                         $requisito = $requisitos[$k];
-                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                        && $areas['id'] == $e['funciones_id']));
+                                        $cargoReq = array_values(is_array($arrCargoRequisitos) ? array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id']) : []);
                                         $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                         $requisito['checked'] = intval($cargoReq[0]['estado']);
                                         $requisitos[$k] = $requisito;
                                     }
                                     $tipos[$j]['requisitos'] = $requisitos;
-                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                                    $tipos[$j]['is_checked'] = !empty(is_array($requisitos) ? array_filter($requisitos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                                 }
                                 $arrRequisitos[$i]['tipos'] = $tipos;
-                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                                $arrRequisitos[$i]['is_checked'] = !empty(is_array($tipos) ? array_filter($tipos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                             }
                             $arrContratos[$p]['requisitos'] = $arrRequisitos;
                         }
@@ -167,25 +169,25 @@
                         $arrCargoRequisitos = $request['detalle']['requisitos'];
                         $arrRequisitos = $this->model->selectRequisitos();
                         if(!empty($arrCargoRequisitos)){
-                            for ($i=0; $i < count($arrRequisitos) ; $i++) {
+                            for ($i=0; $i < count(is_countable($arrRequisitos) ? $arrRequisitos : (array) $arrRequisitos) ; $i++) {
                                 $areas = $arrRequisitos[$i];
                                 $tipos = $areas['tipos'];
-                                for ($j=0; $j < count($tipos) ; $j++) {
+                                for ($j=0; $j < count(is_countable($tipos) ? $tipos : (array) $tipos) ; $j++) {
                                     $tipo = $tipos[$j];
                                     $requisitos = $tipo['requisitos'];
-                                    for ($k=0; $k < count($requisitos)  ; $k++) {
+                                    for ($k=0; $k < count(is_countable($requisitos) ? $requisitos : (array) $requisitos)  ; $k++) {
                                         $requisito = $requisitos[$k];
-                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                        && $areas['id'] == $e['funciones_id']));
+                                        $cargoReq = array_values(is_array($arrCargoRequisitos) ? array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id']) : []);
                                         $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                         $requisito['checked'] = intval($cargoReq[0]['estado']);
                                         $requisitos[$k] = $requisito;
                                     }
                                     $tipos[$j]['requisitos'] = $requisitos;
-                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                                    $tipos[$j]['is_checked'] = !empty(is_array($requisitos) ? array_filter($requisitos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                                 }
                                 $arrRequisitos[$i]['tipos'] = $tipos;
-                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                                $arrRequisitos[$i]['is_checked'] = !empty(is_array($tipos) ? array_filter($tipos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                             }
                             $request['detalle']['requisitos'] = $arrRequisitos;
                         }

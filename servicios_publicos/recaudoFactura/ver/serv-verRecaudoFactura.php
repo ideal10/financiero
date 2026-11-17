@@ -3,7 +3,9 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     if($_POST){
         $obj = new RecaudoFactura();
@@ -23,7 +25,7 @@
         public function getData(int $id){
             $this->intId = $id;
             if($this->intId > 0){
-                $request = mysqli_query($this->linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $this->intId")->fetch_assoc();
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $this->intId")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 if(!empty($request)){
                     $request['valor_factura'] = ceil (consultaValorFactura($request['numero_factura']) / 100) * 100;
                     $arrResponse = ["status"=>true,"data"=>$request];

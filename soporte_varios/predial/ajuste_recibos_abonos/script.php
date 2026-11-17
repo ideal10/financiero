@@ -6,7 +6,9 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="upload"){
@@ -34,13 +36,13 @@
         }
         public function selectData(){
             $sql = "SELECT * FROM tesoabono WHERE cierre > 0 AND recibo = 0";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $idLiquidacion = $request[$i]['cierre'];
                 $idAbono = $request[$i]['id_abono'];
                 $sql_recibo = "SELECT id_recibos FROM tesoreciboscaja WHERE id_recaudo=$idLiquidacion";
-                $idRecibo = mysqli_query($this->linkbd,$sql_recibo)->fetch_assoc()['id_recibos'];
+                $idRecibo = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_recibo)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['id_recibos'];
                 $sql_update = "UPDATE tesoabono SET recibo = $idRecibo WHERE id_abono = $idAbono";
                 mysqli_query($this->linkbd,$sql_update);
             }

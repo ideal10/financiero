@@ -1,7 +1,9 @@
 <?php
 	require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {}
 	$pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);// create new PDF document
 	$pdf->SetDocInfoUnicode (true); 

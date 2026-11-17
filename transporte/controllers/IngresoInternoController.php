@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/IngresoInternoModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class IngresoInternoController extends IngresoInternoModel{
         public function initialData(){
@@ -169,9 +171,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_first(array_filter($request,fn($e) => $e['tipo_mov'] == 101));
-                        if(count($request) > 1){
-                            $arrData['reversado'] = array_first(array_filter($request,fn($e) => $e['tipo_mov'] == 301));
+                        $arrData['recibo'] = array_first(is_array($request) ? array_filter($request,fn($e) => $e['tipo_mov'] == 101) : []);
+                        if(count(is_countable($request) ? $request : (array) $request) > 1){
+                            $arrData['reversado'] = array_first(is_array($request) ? array_filter($request,fn($e) => $e['tipo_mov'] == 301) : []);
                         }
                         $arrResponse = ["status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos(" trans_sin_recibos_cab","id_recibos"),"cuentas"=>getCuentasBancos(),"mediosDePago" => getMediosDePago()];
                     }else{

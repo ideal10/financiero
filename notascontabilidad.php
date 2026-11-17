@@ -5,7 +5,9 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 

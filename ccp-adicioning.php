@@ -2,7 +2,9 @@
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -795,7 +797,7 @@ date_default_timezone_set("America/Bogota");
 			$cont = 0;
 			global $linkbd, $vigusu;
 
-			for ($i = 0; $i < count($arreglo); $i++) {
+			for ($i = 0; $i < count(is_countable($arreglo) ? $arreglo : (array) $arreglo); $i++) {
 				$saldo = generaSaldo($arreglo[$i], $vigusu, $vigusu);
 				if ($tipo == 2) {
 					if ($ingresos[$i] == 0) {   //GASTOS
@@ -1055,7 +1057,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['acuerdo'] != '') {
 			$nr = '1';
 
-			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
+			preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'] ?? '', $fecha);
 
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 

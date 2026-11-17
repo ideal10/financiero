@@ -1,7 +1,9 @@
 <?php
     require_once '../../../../Librerias/core/Helpers.php';
     require_once '../models/RegistroModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class RegistroController extends RegistroModel{
         public function getData(){

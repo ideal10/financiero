@@ -1,7 +1,9 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private");
@@ -244,8 +246,8 @@ date_default_timezone_set("America/Bogota");
 
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			$fech1 = preg_split("#\\/#m", $_POST['fecha']);
-			$fech2 = preg_split("#\\/#m", $_POST['fecha2']);
+			$fech1 = preg_split("#\\/#m", $_POST['fecha'] ?? '');
+			$fech2 = preg_split("#\\/#m", $_POST['fecha2'] ?? '');
 			$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 			$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 

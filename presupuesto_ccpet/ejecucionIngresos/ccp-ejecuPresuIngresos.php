@@ -21,7 +21,7 @@
         $action = $_GET['action'];
     }
     function validarTotales($detalles){
-        $arrCPC = array_values(array_filter($detalles,fn($e) => $e[7]!=""));
+        $arrCPC = array_values(is_array($detalles) ? array_filter($detalles,fn($e) => $e[7]!="") : []);
         $arrDet = [];
         for ($i=0; $i < count($arrCPC); $i++) {
             $cpc = $arrCPC[$i];
@@ -43,7 +43,7 @@
                 array_push($arrDet,["id"=>$cpc[2],"cuenta"=>$cpc[3],"total"=>$cpc[14]]);
             }
         }
-        $total = count($detalles);
+        $total = count(is_countable($detalles) ? $detalles : (array) $detalles);
         $totalArrDet = count($arrDet);
         for ($i=0; $i < $total; $i++) {
             $cpc = substr($detalles[$i][7],0,1);
@@ -93,7 +93,7 @@
     }
     function validaArray($arrayNuevo, $arrayBase)
     {
-        for ($i=0; $i < count($arrayBase); $i++) {
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) {
 
             if (
                 $arrayNuevo[0] == $arrayBase[$i][3] &&
@@ -112,7 +112,7 @@
 
     function validaArraySuperavit($arrayNuevo, $arrayBase) {
 
-        for ($i=0; $i < count($arrayBase); $i++) {
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) {
 
             if (
                 $arrayNuevo[0] == $arrayBase[$i][3] &&
@@ -129,7 +129,7 @@
 
     function validaArrayConsultaRecaudos($arrayNuevo, $arrayBase) {
 
-        for ($i=0; $i < count($arrayBase); $i++) {
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) {
             if (
                 $arrayNuevo[0] == $arrayBase[$i][3] &&
                 $arrayNuevo[1] == $arrayBase[$i][5] &&
@@ -148,7 +148,7 @@
 
     function llenaBase($arrayBase, $index) {
 
-        for ($i=0; $i < count($arrayBase); $i++) {
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) {
 
             $arrayBase[$i][$index] = "0";
         }
@@ -424,7 +424,7 @@
                     }
 
                     //Definitivo
-                    for ($i=0; $i < count($datosBase); $i++) {
+                    for ($i=0; $i < count(is_countable($datosBase) ? $datosBase : (array) $datosBase); $i++) {
 
                         $datosBase[$i][11] = $datosBase[$i][8] + $datosBase[$i][9] - $datosBase[$i][10];
                     }
@@ -1291,7 +1291,7 @@
                     $datosBase = llenaBase($datosBase, 17);
                     $datosBase = llenaBase($datosBase, 18);
 
-                    for ($i=0; $i < count($datosBase); $i++){
+                    for ($i=0; $i < count(is_countable($datosBase) ? $datosBase : (array) $datosBase); $i++){
                         if($datosBase[$i][0] == 'C' && $datosBase[$i][12] == '0' && $datosBase[$i][13] == '0'){
 
                             $seccionPresupuestal = $datosBase[$i][2];
@@ -1396,7 +1396,7 @@
                     }
 
                     ////Salida
-                    for ($i=0; $i < count($datosBase); $i++){
+                    for ($i=0; $i < count(is_countable($datosBase) ? $datosBase : (array) $datosBase); $i++){
                         $datosBase[$i][14] = $datosBase[$i][12] + $datosBase[$i][13];
                         $datosBase[$i][15] = $datosBase[$i][11] - $datosBase[$i][14];
 

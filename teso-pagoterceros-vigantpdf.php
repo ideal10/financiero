@@ -3,7 +3,9 @@
 	require('comun.inc');
 	require('funciones.inc');
 	require('conversor.php');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
 	$linkbd = conectar_v7();

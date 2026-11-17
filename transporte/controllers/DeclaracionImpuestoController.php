@@ -2,7 +2,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/DeclaracionImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class DeclaracionImpuestoController extends DeclaracionImpuestoModel{
         public function getData(){
             if(!empty($_SESSION)){
@@ -70,7 +72,7 @@
                 if(!empty($request)){
                     $intVigenciaActual = date_format(date_create("now"),"Y");
                     $arrDetalle = $request['detalle'];
-                    $total = count($arrDetalle);
+                    $total = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                     for ($i=0; $i < $total; $i++) {
                         $data = $arrDetalle[$i];
                         $intInteresMora = $data['interes_mora'];
@@ -141,8 +143,8 @@
             if(!empty($_SESSION)){
                 $arrBaseVigencias = $this->selectVigencias();
                 $arrSalarioVigencias = $this->selectSalarioVigencias();
-                $intVigenciaSalarioMinima = $arrSalarioVigencias[count($arrSalarioVigencias)-1]['vigencia'];
-                $intVigenciaMinima = $arrBaseVigencias[count($arrBaseVigencias)-1]['nombre'];
+                $intVigenciaSalarioMinima = $arrSalarioVigencias[count(is_countable($arrSalarioVigencias) ? $arrSalarioVigencias : (array) $arrSalarioVigencias)-1]['vigencia'];
+                $intVigenciaMinima = $arrBaseVigencias[count(is_countable($arrBaseVigencias) ? $arrBaseVigencias : (array) $arrBaseVigencias)-1]['nombre'];
                 $objFechaActual = new DateTime("now");
                 $intVigenciaActual = date_format($objFechaActual,"Y");
                 $intMesActual = date_format($objFechaActual,"n");
@@ -251,7 +253,7 @@
                         $intConsecutivo = $data['id'];
                         $intVigenciaActual = date_format(date_create("now"),"Y");
                         $arrDetalle = $data['detalle'];
-                        $total = count($arrDetalle);
+                        $total = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                         for ($i=0; $i < $total; $i++) {
                             $det = $arrDetalle[$i];
                             $intInteresMora = $det['interes_mora'];

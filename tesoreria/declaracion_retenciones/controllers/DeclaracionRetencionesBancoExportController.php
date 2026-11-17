@@ -9,7 +9,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../tcpdf/tcpdf_include.php';
     require_once '../../../tcpdf/tcpdf.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -143,7 +145,7 @@
                     $baseTotalRete = 0;
                     $cont = 0;
                     $row = 7;
-                    $totalData = count($arrDet);
+                    $totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
                     foreach ($arrDet as $data) {
                         if($retencion != $data['nombre_descuentos']){
                             $objPHPExcel->setActiveSheetIndex(0)
@@ -346,7 +348,7 @@
                     $baseTotalRete = 0;
                     $cont = 0;
                     $row = 7;
-                    $totalData = count($arrDet);
+                    $totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
                     foreach ($arrDet as $data) {
                         if($retencion != $data['tercero_banco']){
                             $objPHPExcel->setActiveSheetIndex(0)
@@ -425,7 +427,7 @@
                 $arrData = json_decode($_POST['data'],true);
                 if(!empty($arrData)){
                     $arrDet = $type == 1 ? $arrData['banco'] : $arrData['banco_det'];
-                    $strFecha = "Desde ".date_format(date_create($_POST['fecha_inicial']),"d/m/Y")." Hasta ".date_format(date_create($_POST['fecha_final']),"d/m/Y");
+                    $strFecha = "Desde ".(($legacyDate = date_create($_POST['fecha_inicial'])) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : false)." Hasta ".(($legacyDate = date_create($_POST['fecha_final'])) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : false);
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
                     $pdf->SetDocInfoUnicode (true);
                     // set document information
@@ -495,7 +497,7 @@
                             $acumulador = 0;
                             $baseTotalRete = 0;
                             $cont = 0;
-                            $totalData = count($arrDet);
+                            $totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
                             foreach ($arrDet as $data) {
                                 if($retencion != $data['nombre_descuentos']){
                                     $pdf->SetFont('helvetica','B',7);
@@ -564,7 +566,7 @@
                             $acumulador = 0;
                             $baseTotalRete = 0;
                             $cont = 0;
-                            $totalData = count($arrDet);
+                            $totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
                             foreach ($arrDet as $data) {
                                 if($retencion != $data['tercero_banco']){
                                     $pdf->SetFont('helvetica','B',7);

@@ -3,7 +3,9 @@
     require './funciones.inc';
     require './funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class MYPDF extends TCPDF {
 
         // Load table data from file
@@ -189,7 +191,7 @@
             version_tarifa as tarifa
             FROM srvcortes ORDER BY numero_corte DESC";
 
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
     }

@@ -9,7 +9,9 @@
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
 
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 	// $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechafin'] : date("d/m/Y");
 	// $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
@@ -346,7 +348,7 @@
 
 					$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowsp['fecha_recaudo']);
 
-					for ($i = 0; $i < count($concepto); $i++) {
+					for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 						if ($concepto[$i][2] == 'S') {
 							$cuentaDebito = $concepto[$i][0];
 						}
@@ -433,7 +435,7 @@
 
 							$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $rowRecaudoFactura['fecha_recaudo']);
 
-							for ($i = 0; $i < count($concepto); $i++) {
+							for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 								if ($concepto[$i][2] == 'S') {
 									$cuentaDebito = $concepto[$i][0];
 								}
@@ -452,7 +454,7 @@
 
 							$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $rowRecaudoFactura['fecha_recaudo']);
 
-							for ($i = 0; $i < count($concepto); $i++) {
+							for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 								if ($concepto[$i][2] == 'S') {
 									$cuentaDebito = $concepto[$i][0];
 								}
@@ -477,7 +479,7 @@
 
 								$concepto = concepto_cuentasn2('01', 'SS', 10, '01', $rowRecaudoFactura['fecha_recaudo']);
 
-								for ($i = 0; $i < count($concepto); $i++) {
+								for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 									if ($concepto[$i][2] == 'S') {
 										$cuentaDebito = $concepto[$i][0];
 									}
@@ -496,7 +498,7 @@
 
 								$concepto = concepto_cuentasn2('01', 'SS', 10, '01', $rowRecaudoFactura['fecha_recaudo']);
 
-								for ($i = 0; $i < count($concepto); $i++) {
+								for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 									if ($concepto[$i][2] == 'S') {
 										$cuentaDebito = $concepto[$i][0];
 									}

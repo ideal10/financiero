@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=uf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -372,7 +374,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 				$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowsp['fecha_recaudo']);
 
-				for ($i = 0; $i < count($concepto); $i++) {
+				for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 					if ($concepto[$i][2] == 'S') {
 						$cuentaDebito = $concepto[$i][0];
 					}
@@ -451,7 +453,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 					$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowsp['fecha_recaudo']);
 
-					for ($i = 0; $i < count($concepto); $i++) {
+					for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 						if ($concepto[$i][2] == 'S') {
 							$cuentaDebito = $concepto[$i][0];
 						}

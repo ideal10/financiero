@@ -2,7 +2,9 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$desplaza = 0;
 	date_default_timezone_set("America/New_York");
 	class MYPDF extends TCPDF 
