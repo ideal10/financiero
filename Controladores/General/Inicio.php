@@ -23,6 +23,7 @@
                 ];
                 $data['publicaciones'] = $this->model->selectPublicaciones();
                 $data['tareas'] = $this->model->selectTareas();
+                $data['eventos'] = $this->model->selectEventosAgenda();
                 $data['js'] = "inicio.js";
                 $data['menu']= false;
                 $this->view->getView($this,"inicio",$data);

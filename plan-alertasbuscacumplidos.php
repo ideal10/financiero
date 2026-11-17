@@ -24,7 +24,7 @@ session_start();
 
 		function mirar_men(idalerta) {
 			var winat = "alertan";
-			var pagaux = 'calendario1/malertas-mirar.php?idalerta=' + idalerta;
+			var pagaux = 'plan-agendarecordatorio.php?modo=ver&id=' + idalerta;
 			parent.document.getElementById('todastablas1').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			parent.despliegamodal2('visible');
 		}
@@ -68,18 +68,18 @@ session_start();
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
 			if ($_POST['ocumod'] == '1') {
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "UPDATE alertasdiarias SET estado='A' WHERE codigo='$_POST[iddmod]' ";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 			?><script>
 					alert("Se Marco como Activo Nuevamente el Recordatorio");
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
 						if ($_POST['ocumod'] == '2') {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$sqlr = "DELETE FROM alertasdiarias WHERE codigo='$_POST[iddmod]' ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 							?><script>
 					alert("Se Elimino el Recordatorio");
 					document.form2.ocumod.value = "0";
@@ -87,17 +87,17 @@ session_start();
 						}
 						$oculto = $_POST['oculto'];
 						if ($_POST['oculto']) {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$crit1 = " ";
 							$hoy = date('Y-m-d');
 							if ($_POST['cdescripcio'] != "") {
 								$crit1 = " AND descripcion LIKE '%$_POST[cdescripcio]%' ";
 							}
 							$sqlr = "SELECT * FROM alertasdiarias WHERE usuario='" . $_SESSION['cedulausu'] . "' AND estado='C' " . $crit1 . " ORDER BY fechaevento ASC";
-							$res = mysql_query($sqlr, $linkbd);
+							$res = mysqli_query($linkbd, $sqlr);
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							$ntr = mysql_num_rows($res);
+							$ntr = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 							$con = 1;
 							echo '
 				<table class="inicio">        
@@ -123,7 +123,7 @@ session_start();
 						<td class="titulos2">Horas</td>
 						<td class="titulos2">Minutos</td>
 					</tr>';
-							while ($row = mysql_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$desde = explode(" ", $row[3]);
 								$frecuencia = explode(":", $row[4]);
 								echo '

@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['ocupcl'] == "") //version de lapolitica de calidad
 		{
 			$sqlm = "SELECT version FROM meciestructuraorg WHERE clase='PCL' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='PCL')";
-			$rowm = ($legacyQueryResult = mysqli_query($linkb, $sqlmd)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
+			$rowm = ($legacyQueryResult = mysqli_query($linkbd, $sqlm)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			if ($rowm[0] == "") {
 				$conmia = 1;
 				$conmib = 0;

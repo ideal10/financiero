@@ -59,7 +59,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		function actulizar(idfecha, idlinea) {
 			despliegamodal2("hidden");
 			var winat = "actualizar";
-			var pagaux = 'calendario1/mensajes-actualizar.php?fecha=' + idfecha + '&' + 'horaini=' + idlinea;
+			var pagaux = 'plan-agendaevento.php?modo=editar&fecha=' + idfecha + '&' + 'horaini=' + idlinea;
 			document.getElementById('ContenidoMirar').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			despliegamodal2('visible');
 		}
