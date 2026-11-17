@@ -264,8 +264,23 @@ class RadicarDestino extends Controllers
                 $itemsRetenciones = [];
                 if (!$noAplicaRetenciones && !empty($retencionesReq) && is_array($retencionesReq)) {
                     foreach ($retencionesReq as $ret) {
+                        $idRet = intval($ret["idretencion"] ?? $ret["id"] ?? 0);
+                        if ($idRet <= 0 && !empty($ret["codigo"])) {
+                            $recRet = $this->model->select("SELECT id FROM tesoretenciones WHERE codigo = ? LIMIT 1", [$ret["codigo"]]);
+                            if (!empty($recRet["id"])) {
+                                $idRet = intval($recRet["id"]);
+                            }
+                        }
+                        if ($idRet <= 0) {
+                            echo json_encode([
+                                "status" => false,
+                                "msg" => "No se pudo identificar el ID de una de las retenciones seleccionadas."
+                            ], JSON_UNESCAPED_UNICODE);
+                            die();
+                        }
                         $itemsRetenciones[] = [
-                            "idretencion" => strClean($ret["id"] ?? $ret["codigo"] ?? ""),
+                            "idretencion" => $idRet,
+                            "codigo" => strClean($ret["codigo"] ?? ""),
                             "nombre" => strClean($ret["nombre"] ?? ""),
                             "porcentaje" => round(floatval($ret["porcentaje"] ?? 0), 2),
                             "valor" => round(floatval($ret["valor"] ?? 0), 2)
@@ -330,7 +345,8 @@ class RadicarDestino extends Controllers
                         if (!$noAplicaRetenciones && !empty($itemsRetenciones)) {
                             foreach ($itemsRetenciones as $idx => $ret) {
                                 $nombreRet = !empty($ret["nombre"]) ? " (" . str_replace("|", "-", $ret["nombre"]) . ")" : "";
-                                $cabeceraAuditoria[] = "Retención " . ($idx + 1) . "|" . $ret["idretencion"] . $nombreRet . " - " . $ret["porcentaje"] . "%: " . formatNum($ret["valor"], 2);
+                                $codRet = !empty($ret["codigo"]) ? "Cód: " . $ret["codigo"] . " " : "";
+                                $cabeceraAuditoria[] = "Retención " . ($idx + 1) . "|" . $codRet . $nombreRet . " [ID: " . $ret["idretencion"] . "] - " . $ret["porcentaje"] . "%: " . formatNum($ret["valor"], 2);
                             }
                         }
 
@@ -494,8 +510,23 @@ class RadicarDestino extends Controllers
                     }
 
                     foreach ($retencionesReq as $ret) {
+                        $idRet = intval($ret["idretencion"] ?? $ret["id"] ?? 0);
+                        if ($idRet <= 0 && !empty($ret["codigo"])) {
+                            $recRet = $this->model->select("SELECT id FROM tesoretenciones WHERE codigo = ? LIMIT 1", [$ret["codigo"]]);
+                            if (!empty($recRet["id"])) {
+                                $idRet = intval($recRet["id"]);
+                            }
+                        }
+                        if ($idRet <= 0) {
+                            echo json_encode([
+                                "status" => false,
+                                "msg" => "No se pudo identificar el ID de una de las retenciones seleccionadas."
+                            ], JSON_UNESCAPED_UNICODE);
+                            die();
+                        }
                         $itemsRetenciones[] = [
-                            "idretencion" => strClean($ret["idretencion"] ?? $ret["codigo"] ?? $ret["id"] ?? ""),
+                            "idretencion" => $idRet,
+                            "codigo" => strClean($ret["codigo"] ?? ""),
                             "nombre" => strClean($ret["nombre"] ?? ""),
                             "porcentaje" => round(floatval($ret["porcentaje"] ?? 0), 2),
                             "valor" => round(floatval($ret["valor"] ?? 0), 2)
@@ -569,7 +600,8 @@ class RadicarDestino extends Controllers
                         if (!$noAplicaRetenciones && !empty($itemsRetenciones)) {
                             foreach ($itemsRetenciones as $idx => $ret) {
                                 $nombreRet = !empty($ret["nombre"]) ? " (" . str_replace("|", "-", $ret["nombre"]) . ")" : "";
-                                $cabeceraAuditoria[] = "Retención " . ($idx + 1) . "|" . $ret["idretencion"] . $nombreRet . " - " . $ret["porcentaje"] . "%: " . formatNum($ret["valor"], 2);
+                                $codRet = !empty($ret["codigo"]) ? "Cód: " . $ret["codigo"] . " " : "";
+                                $cabeceraAuditoria[] = "Retención " . ($idx + 1) . "|" . $codRet . $nombreRet . " [ID: " . $ret["idretencion"] . "] - " . $ret["porcentaje"] . "%: " . formatNum($ret["valor"], 2);
                             }
                         }
 
