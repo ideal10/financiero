@@ -378,7 +378,7 @@ class RecaudosModel extends Mysql {
         $totalRecords = $this->select($sqlTotal)['total'];
 
         if(!empty($request)){
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $id = $request[$i]['codigo'];
                 $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
@@ -478,7 +478,7 @@ class RecaudosModel extends Mysql {
         $totalRecords = $this->select($sqlTotal)['total'];
 
         if(!empty($request)){
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['nombre'] = $request[$i]['tercero'] !="" ? getNombreTercero($request[$i]['tercero']) : "";
                 $request[$i]['total_format'] = formatNum($request[$i]['valor']);

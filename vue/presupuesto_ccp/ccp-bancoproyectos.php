@@ -45,7 +45,7 @@
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infproyectos'];
 				$valorpro=$_POST['valproductos'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{ 
 					$productos = explode(",", $codigo[$x]);
 					$idproducto=selconsecutivo('ccpproyectospresupuesto_productos','id');
@@ -58,7 +58,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentascuin'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
 					if($cuentas[6]=='CSF')
@@ -81,7 +81,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentassinclasificador'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
 					if($cuentas[3]=='CSF')
@@ -104,7 +104,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentasb'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
 					if($cuentas[9]=='CSF')
@@ -138,7 +138,7 @@
 				//guardar productos
 				$codigo2=$_POST['infproyectos'];
 				$valorpro=$_POST['valproductos'];
-				for($x=0;$x < count($codigo2);$x++)
+				for($x=0;$x < count(is_countable($codigo2) ? $codigo2 : (array) $codigo2);$x++)
 				{ 
 					$productos = explode(",", $codigo2[$x]);
 					$idproducto=selconsecutivo('ccpproyectospresupuesto_productos','id');
@@ -148,7 +148,7 @@
 				}
 				//guardar cuentas cuin
 				$codigo3=$_POST['infcuentascuin'];
-				for($x=0;$x < count($codigo3);$x++)
+				for($x=0;$x < count(is_countable($codigo3) ? $codigo3 : (array) $codigo3);$x++)
 				{
 					$cuentas = explode(",", $codigo3[$x]);
 					if($cuentas[6]=='CSF')
@@ -168,7 +168,7 @@
 				}
 				//guardar cuentas sin clasificador
 				$codigo4=$_POST['infcuentassinclasificador'];
-				for($x=0;$x < count($codigo4);$x++)
+				for($x=0;$x < count(is_countable($codigo4) ? $codigo4 : (array) $codigo4);$x++)
 				{
 					$cuentas = explode(",", $codigo4[$x]);
 					if($cuentas[3]=='CSF')
@@ -188,7 +188,7 @@
 				}
 				//guardar cuentas b
 				$codigo5=$_POST['infcuentasb'];
-				for($x=0;$x < count($codigo5);$x++)
+				for($x=0;$x < count(is_countable($codigo5) ? $codigo5 : (array) $codigo5);$x++)
 				{
 					$cuentas = explode(",", $codigo5[$x]);
 					if($cuentas[9]=='CSF')

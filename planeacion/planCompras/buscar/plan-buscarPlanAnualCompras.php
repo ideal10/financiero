@@ -2,7 +2,9 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     header('Content-Type: application/json');
 
     class buscaPaa {
@@ -33,7 +35,7 @@
                 ON PAA.fuente = F.codigo
                 WHERE PAA.vigencia = '$vigActual' AND PAA.estado = 'S'
                 ORDER BY PAA.id ASC";
-                $data = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+                $data = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
                 $arrResponse = [
                     "data" => $data,
@@ -47,7 +49,7 @@
 
         private function filtraCargos($vigencia) {
             $sql = "SELECT DISTINCT contacto_respon FROM contraplancompras WHERE vigencia = '$vigencia' AND estado = 'S'";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd, $sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
             return $data;
         }
 

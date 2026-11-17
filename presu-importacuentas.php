@@ -8,7 +8,9 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  */
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Cache-control: private");
 date_default_timezone_set("America/Bogota");
 
@@ -230,7 +232,7 @@ if (@$_POST['import'] == 1) {
                         }
                         $iter = "saludo1";
                         $iter2 = "saludo2";
-                        for ($x = 0; $x < count(@$_POST['cuenta']); $x++) {
+                        for ($x = 0; $x < count(is_countable($legacyCountable = @$_POST['cuenta']) ? $legacyCountable : (array) $legacyCountable); $x++) {
                             echo "
 									<input type='hidden' name='cuenta[]' value='" . $_POST['cuenta'][$x] . "'>
 									<input type='hidden' name='nombre[]' value='" . $_POST['nombre'][$x] . "'>

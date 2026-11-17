@@ -4,7 +4,9 @@
 	require('funciones.inc');
 	require('conversor.php');
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	
 	class MYPDF extends TCPDF 
 	{

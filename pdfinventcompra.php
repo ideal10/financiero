@@ -2,7 +2,9 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$nomuser = $_SESSION['usuario'];
 	$linkbd_v7 = conectar_v7();
 	$linkbd_v7 -> set_charset("utf8");

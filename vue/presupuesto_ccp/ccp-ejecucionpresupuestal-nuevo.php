@@ -3,7 +3,9 @@
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
     require 'funcionesccp.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -542,24 +544,24 @@
         }
 
         $sqlr = "SELECT * FROM cuentasccpet WHERE version = $maxVersion";
-        $arrCuentas = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrCuentas = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
         $sqlrSectores = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
-        $arrSectores = ($legacyQueryResult = mysqli_query($linkbd, $sqlrSectores)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrSectores = ($legacyQueryResult = mysqli_query($linkbd, $sqlrSectores)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
 
         $sqlrProgramas = "SELECT codigo, nombre,codigo_subprograma,nombre_subprograma FROM ccpetprogramas WHERE version = (SELECT MAX(version) FROM ccpetprogramas)";
-        $arrProgramas = ($legacyQueryResult = mysqli_query($linkbd, $sqlrProgramas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrProgramas = ($legacyQueryResult = mysqli_query($linkbd, $sqlrProgramas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
 
         $sqlrProductos = "SELECT cod_producto, producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY cod_producto";
-        $arrProductos = ($legacyQueryResult = mysqli_query($linkbd, $sqlrProductos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrProductos = ($legacyQueryResult = mysqli_query($linkbd, $sqlrProductos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
         $sqlrProgramatico = "SELECT cod_producto,codigo_indicador, indicador_producto FROM ccpetproductos WHERE version = (SELECT MAX(version) FROM ccpetproductos) GROUP BY codigo_indicador";
-        $arrProgramatico = ($legacyQueryResult = mysqli_query($linkbd, $sqlrProgramatico)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrProgramatico = ($legacyQueryResult = mysqli_query($linkbd, $sqlrProgramatico)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version = (SELECT MAX(version) FROM ccpet_fuentes_cuipo)";
-        $arrFuentes = ($legacyQueryResult = mysqli_query($linkbd, $sqlrFuentes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $arrFuentes = ($legacyQueryResult = mysqli_query($linkbd, $sqlrFuentes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
         $arrUnidades = \App\TenantNetwork::members(['in_cuipo_report' => true]);
 
@@ -653,7 +655,7 @@
                             $arrCuentasDet = [];
                             foreach ($arbolDet as $data) {
                                 $arbolDetData = $data['data'];
-                                $totalArbolDet = count($arbolDetData);
+                                $totalArbolDet = count(is_countable($arbolDetData) ? $arbolDetData : (array) $arbolDetData);
                                 for ($i=0; $i < $totalArbolDet; $i++) {
                                     if(!empty($arrCuentasDet)){
                                         $totalCuentasDet = count($arrCuentasDet);
@@ -1173,12 +1175,12 @@
         for ($i=0; $i < $totalArbol; $i++) {
             $arbol = $arrArbol[$i];
             $arbolInfo = $arbol['info'];
-            $totalArbolInfo = count($arbolInfo);
+            $totalArbolInfo = count((array) $arbolInfo);
             for ($j=0; $j < $totalArbolInfo ; $j++) {
                 $info = $arbolInfo[$j];
-                $arrNiveles = array_values(array_filter(
+                $arrNiveles = array_values(is_array($arbolInfo) ? array_filter(
                     $arbolInfo,fn($e) => str_starts_with($e['codigo'], (string) $info['codigo'])
-                ));
+                ) : []);
                 if(!empty($arrNiveles)){
                     $totalInicial = 0;
                     $totalAdicion = 0;
@@ -1233,7 +1235,7 @@
             $arbolInfo[0]['total_obligacion'] = $arbol['funcionamiento']['total_obligacion'];
             $arbolInfo[0]['total_saldo'] =  $arbol['funcionamiento']['total_saldo'];
             $arbolInfo[0]['total_egreso'] = $arbol['funcionamiento']['total_egreso'];
-            $arbol['info'] = array_values(array_filter($arbolInfo,fn($e) => $e['total']!=0));
+            $arbol['info'] = array_values(is_array($arbolInfo) ? array_filter($arbolInfo,fn($e) => $e['total']!=0) : []);
             $arrArbol[$i] = $arbol;
         }
         $arrArbol = array_values(array_filter($arrArbol,fn($e) => !empty($e['info'])));

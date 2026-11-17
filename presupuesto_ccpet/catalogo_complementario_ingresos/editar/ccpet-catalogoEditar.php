@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -61,7 +63,7 @@
             $this->strCodigo = $codigo;
             $this->strNombre = $nombre;
             $sql = "SELECT * FROM ccpet_catalogocomp_ingresos  WHERE nombre = '$this->strNombre' AND codigo!='$this->strCodigo'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(empty($request)){
                 $sql = "UPDATE ccpet_catalogocomp_ingresos SET nombre='$this->strNombre' WHERE codigo='$this->strCodigo'";
                 $request = intval(mysqli_query($this->linkbd,$sql));
@@ -74,7 +76,7 @@
         public function selectData(string $codigo){
             $this->strCodigo = $codigo;
             $sql = "SELECT codigo,nombre FROM ccpet_catalogocomp_ingresos  WHERE codigo ='$this->strCodigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             return $request;
         }
     }

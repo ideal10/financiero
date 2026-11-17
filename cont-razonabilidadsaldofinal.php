@@ -10,7 +10,9 @@ require "validaciones.inc";
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
@@ -350,7 +352,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				}
 
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_countable($pctasb) ? $pctasb : (array) $pctasb);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
 						if (strlen($pctasb[$k][0]) >= $niveles[$y]) {

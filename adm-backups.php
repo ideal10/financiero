@@ -5,8 +5,10 @@ define('basesdedatos', "C:/xampp/mysql/data");
 include(basesdedatos . 'adm-backups.php');
 define('googledriver', "C:/Users/USER/Google Drive");
 include(googledriver . 'adm-backups.php');
-//require"PHPMailer-master/PHPMailerAutoload.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    //require"PHPMailer-master/PHPMailerAutoload.php";
+    session_start();
+}
 $linkbd = conectar_v7();
 $datin = datosiniciales();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');

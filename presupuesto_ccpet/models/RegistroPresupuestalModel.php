@@ -1,7 +1,9 @@
 <?php
 require_once '../../Librerias/core/Helpers.php';
 require_once '../../Librerias/core/Mysql.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -139,7 +141,7 @@ class RegistroPresupuestalModel extends Mysql{
        $requestFullData = $this->select_all($sqlFullData);
 
         if(!empty($request)){
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['valor'] = formatNum($request[$i]['valor']);
                 $request[$i]['saldo'] = formatNum($request[$i]['saldo']);

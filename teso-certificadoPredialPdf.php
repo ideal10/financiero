@@ -4,10 +4,12 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-	session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
 
     class Plantilla{
         private $linkbd;
@@ -45,7 +47,7 @@
         public function insertData(string $codigo){
             $usuario = $_SESSION['cedulausu'];
             $sql = "SELECT codigo_catastral FROM tesopredios_certificados WHERE codigo_catastral = '$codigo'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(empty($request)){
                 $ip = getRealIP();
                 $sql = "INSERT INTO tesopredios_certificados (codigo_catastral,usuario,ip) VALUES('$codigo','$usuario','$ip')";
@@ -66,7 +68,7 @@
             INNER JOIN tesopredios_certificados c
             ON tp.cedulacatastral = c.codigo_catastral
             WHERE tp.cedulacatastral = '$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             return $request;
         }
     }
@@ -144,7 +146,7 @@
 
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
-            $request=mysqli_query($linkbd, $sqlrcc)->fetch_assoc();
+            $request=($legacyQueryResult = mysqli_query($linkbd, $sqlrcc)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$request['nom_usu'], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -161,7 +163,7 @@
         $linkbd -> set_charset("utf8");
         $sqlr="select *from configbasica where estado='S' ";
         //echo $sqlr;
-        $res=mysqli_query($linkbd, $sqlr)->fetch_assoc();
+        $res=($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
         define("MUNICIPIO",$res);
         $obj = new Plantilla();
         $request = $obj->selectData($_GET['codigo']);
@@ -188,7 +190,7 @@
         $expide ="Se expide, el día ".$arrFechaExp[0]." del mes de ".$arrMeses[$arrFechaExp[1]]." del año ".$arrFechaExp[2].",";
 
         $sql="SELECT funcionario, nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='8' AND estado ='S' AND fecha < '".date("Y-m-d")."'";
-        $arrFuncionario = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $arrFuncionario = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);

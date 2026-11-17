@@ -2,7 +2,9 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
 	$logo1 = App\Storage\Branding::logoPath();
@@ -261,7 +263,7 @@
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	$firmas = buscarfirmaspdf('2',$fechaf,$_POST['ntercero'],$_POST['tercero']);
     $pdf->ln(14);
-	for($x=0;$x<count($firmas[0]);$x++)
+	for($x=0;$x<count(is_countable($firmas[0]) ? $firmas[0] : (array) $firmas[0]);$x++)
 	{
         $pdf->setFont('helvetica','B',7);
         $v = $pdf->gety();
@@ -282,7 +284,7 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,3,''.$firmas[0][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,3,''.$firmas[1][$x+1],0,1,'C',false,0,0,false,'T','C');
-				if(count($firmas[0]) > 2)
+				if(count(is_countable($firmas[0]) ? $firmas[0] : (array) $firmas[0]) > 2)
 				{
 					$pdf->ln(10);
 				}

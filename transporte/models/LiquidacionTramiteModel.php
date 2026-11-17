@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -68,7 +70,7 @@
 
 
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
@@ -114,7 +116,7 @@
             $sql = "SELECT * FROM trans_sin_recaudos_cab WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_countable($request) ? $request : (array) $request);
                 for ($i=0; $i < $total; $i++) {
                     $sqlDet = "SELECT
                     det.ingreso as codigo_ingreso,
@@ -281,7 +283,7 @@
                         insertAuditoria("trans_auditoria","trans_funciones_id",40,"Reversar",$this->intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
                         if($data['auto']['placa'] !=""){$this->InsertEditRegistroAutomotor($data['auto']);}
                         $arrDetComp = $data['comprobante']['det'];
-                        if(count($arrDetComp) > 0){
+                        if(count(is_countable($arrDetComp) ? $arrDetComp : (array) $arrDetComp) > 0){
                             foreach ($arrDetComp as $det) {
                                 $debito = $det['valcredito'];
                                 $credito = $det['valdebito'];

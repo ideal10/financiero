@@ -1,7 +1,9 @@
 <?php
     class ReporteEntidad extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -201,7 +203,7 @@
             if($tipo == "salario"){
                 foreach ($arrTipoPagos as $tipo_pago) {
                     $total = 0;
-                    $arrDet = array_values(array_filter($arrData,fn($e) => $e["tipo_pago"] == $tipo_pago));
+                    $arrDet = array_values(is_array($arrData) ? array_filter($arrData,fn($e) => $e["tipo_pago"] == $tipo_pago) : []);
                     if(!empty($arrDet)){
                         array_push($arrNewData,["tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$arrDet[0]['nombre_variable']]);
                     }
@@ -224,7 +226,7 @@
             }else{
                 foreach ($arrTercero as $tercero) {
                     $total = 0;
-                    $arrDet = array_values(array_filter($arrData,fn($e) => $e[$columna] == $tercero && $e["tipo"] == $tipo));
+                    $arrDet = array_values(is_array($arrData) ? array_filter($arrData,fn($e) => $e[$columna] == $tercero && $e["tipo"] == $tipo) : []);
                     if(!empty($arrDet)){
                         array_push($arrNewData,["tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo]);
                     }

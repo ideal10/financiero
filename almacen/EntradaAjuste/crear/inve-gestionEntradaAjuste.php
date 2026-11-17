@@ -2,7 +2,9 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
@@ -63,7 +65,7 @@
                     }else{
                         /**********CABECERA***********/
                         $arrDate = explode("/",$arrCabecera['fecha']);
-                        $strFecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                        $strFecha = ($legacyDate = date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
                         $strVigencia = $arrDate[2];
                         $strDescripcion = $arrCabecera['descripcion'];
                         $intConsecutivo = $arrCabecera['consecutivo'];
@@ -77,7 +79,7 @@
                         $intTipoComprobante = $intMov == 1 ? 53:2053;
                         $intEstado = 1;
                         $strTercero = $this->selectTercero();
-                        $totalArticulos = count($arrDetalle);
+                        $totalArticulos = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                         $intConsecEntrada = 0;
                         $intSaldo = $arrRegistro['saldo'] - $arrRegistro['total'];
                         if(isset($arrRegistro['entrada_consec'])){
@@ -185,21 +187,21 @@
         }
         public function validBloqueo($strFecha,$strUsuario){
             $sql = "SELECT count(*) as valor FROM dominios dom  WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$strFecha'  AND dom.valor_inicial =  '$strUsuario'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['valor'];
             return $request;
         }
         public function selectConceptos(){
             $request = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT * FROM conceptoscontables WHERE tipo='EA' and modulo='5' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
-            ) : null;
+            ) : [];
             return $request;
         }
         public function selectRegistros(){
             $request = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 AND tipo_mov='104' ORDER BY id DESC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC
-            ) : null;
+            ) : [];
             if(count($request)>0){
                 $totalRows = count($request);
                 for ($i=0; $i < $totalRows; $i++) {
@@ -209,7 +211,7 @@
                         "SELECT codigo,descripcion,unumedida as unidad,cantidad,valor,saldo,bodega,cc,descripcion as nombre
                         FROM almactoajusteentarticu
                         WHERE idacto= $id AND tipo_mov=104 AND estado='S' ")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult
-                    ,MYSQLI_ASSOC) : null;
+                    ,MYSQLI_ASSOC) : [];
                     $totalArt = count($articulos);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
@@ -231,7 +233,7 @@
         }
         public function getConcepto($id){
             $sql = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '5' AND codigo = '$id' AND tipo = 'EA'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cuenta'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['cuenta'];
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -244,30 +246,30 @@
             ON t1.concepent = t2.codigo
             WHERE t1.codigo ='$this->strCodigoGrupo' AND t2.cc = '$this->strCodigoCentro'
             AND t2.debito = 'S' AND t2.modulo = '5' AND t2.tipo='AE'";
-            $request = mysqli_query(
+            $request = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 $sql
-            )->fetch_assoc()['cuenta'];
+            )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['cuenta'];
             return $request;
         }
         public function getBodegaNombre($codigo){
             $sql="SELECT nombre FROM almbodegas WHERE id_cc ='$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
             return $request;
         }
         public function getCentroNombre($codigo){
             $sql="SELECT nombre FROM centrocosto WHERE id_cc ='$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
             return $request;
         }
         public function getUnspsc($codigo){
             $sql = "SELECT codunspsc FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codunspsc'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['codunspsc'];
             return $request;
         }
         public function selectDocumentos(){
             $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='04' AND estado='S' ORDER BY consec DESC";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(count($request)){
                 $totalDocs = count($request);
                 for ($i=0; $i < $totalDocs ; $i++) {
@@ -277,15 +279,15 @@
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='04' AND codigo = $idCodigo ORDER BY id_det DESC";
-                    $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlAr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                    $articulos = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlAr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                     $totalArt = count($articulos);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
                         $idCentro = $articulos[$j]['centro'];
                         $idArticulo = $articulos[$j]['codart'];
-                        $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['bodega_nombre'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
+                        $articulos[$j]['cc_nombre'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
+                        $articulos[$j]['nombre'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
                         $articulos[$j]['isSelected'] = true;
                     }
                     $request[$i]['articulos'] = $articulos;
@@ -295,13 +297,13 @@
         }
         public function selectTercero(){
             $sql = "SELECT nit FROM configbasica WHERE estado = 'S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nit'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nit'];
             return $request;
         }
         public function selectRevConsecutivo(){
             $sql = "SELECT consec FROM almginventario WHERE tipomov='3' AND tiporeg='04'
             ORDER BY consec DESC";
-            $request = mysqli_query($this->linkbd,$sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['consec']+1;
             return $request;
         }
         public function selectConsecutivo(){
@@ -309,8 +311,8 @@
             WHERE tipomov='1'
             AND tiporeg='04'
             ORDER BY consec DESC";
-            $request = mysqli_query($this->linkbd,
-                $sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,
+                $sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['consec']+1;
             return $request;
         }
         public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,

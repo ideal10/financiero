@@ -117,7 +117,7 @@
                 $det['total_programado'] = $totalProgramado;
             }
 
-            $totalRecords = count($con->select_all($sqlTotal));
+            $totalRecords = count(is_countable($legacyCountable = $con->select_all($sqlTotal)) ? $legacyCountable : (array) $legacyCountable);
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -413,7 +413,7 @@
                 if(!empty($requestTerceros)){
                     $terceros = array_unique(array_column($requestTerceros,'documento'));
                     foreach ($terceros as $tercero) {
-                        $detalleTercero = array_values(array_filter($requestTerceros,fn($e) => $tercero == $e['documento']));
+                        $detalleTercero = array_values(is_array($requestTerceros) ? array_filter($requestTerceros,fn($e) => $tercero == $e['documento']) : []);
                         $total = 0;
                         foreach ($detalleTercero as $val) {
                             $total+=$val['valor'];
@@ -743,7 +743,7 @@
                 ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')";
                 
             $request = $con->select_all($sql);
-            $totalRecords = count($con->select_all($sqlTotal));
+            $totalRecords = count(is_countable($legacyCountable = $con->select_all($sqlTotal)) ? $legacyCountable : (array) $legacyCountable);
 
             foreach ($request as &$pro) {
                 $pro['nombre_fuente'] = getPaginacionFuentes(1,1,$pro['fuente'])['data'][0]['nombre'];

@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/activos_deterioro_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class ActivosDeterioroController extends ActivosDeterioroModel{
 
@@ -30,7 +32,7 @@
                         $strTipoDet = $strClase.$strGrupo.$strTipo;
                         $arrData = json_decode($_POST['data'],true);
 
-                        if(count($arrData) > 0){
+                        if(count((array) $arrData) > 0){
                             if($intId == ""){
                                 $option = 1;
                                 $request = $this->insertData($strNombre);
@@ -71,12 +73,12 @@
                 $arrActivos = $this->selectActivos();
                 $request = $this->selectSearch();
                 if(!empty($request)){
-                    $total = count($request);
+                    $total = count(is_countable($request) ? $request : (array) $request);
                     for ($i=0; $i < $total ; $i++) {
                         $element = $request[$i];
-                        $nombreClase = strtolower(array_first(array_filter($arrActivos,fn($e) => $e['codigo']==$element['clase'] && $e['niveluno'] == 0))['nombre']);
-                        $nombreGrupo = array_first(array_filter($arrActivos,fn($e) => $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase']))['nombre'];
-                        $nombreTipo = array_first(array_filter($arrActivos,fn($e) => $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase']))['nombre'];
+                        $nombreClase = strtolower(array_first(is_array($arrActivos) ? array_filter($arrActivos,fn($e) => $e['codigo']==$element['clase'] && $e['niveluno'] == 0) : [])['nombre']);
+                        $nombreGrupo = array_first(is_array($arrActivos) ? array_filter($arrActivos,fn($e) => $e['codigo']==$element['grupo'] && $e['niveluno'] == $element['clase']) : [])['nombre'];
+                        $nombreTipo = array_first(is_array($arrActivos) ? array_filter($arrActivos,fn($e) => $e['codigo']==$element['tipo'] && $e['niveluno'] == $element['grupo'] && $e['niveldos'] == $element['clase']) : [])['nombre'];
                         $request[$i]['clase_nombre'] = ucfirst(strtolower($nombreClase));
                         $request[$i]['grupo_nombre'] = ucfirst(strtolower($nombreGrupo));
                         $request[$i]['tipo_nombre'] = ucfirst(strtolower($nombreTipo));

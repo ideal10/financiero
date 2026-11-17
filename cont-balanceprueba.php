@@ -9,7 +9,9 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
@@ -356,7 +358,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					$pctasb["$row[0]"][1] += $row[1];
 				}
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_countable($pctasb) ? $pctasb : (array) $pctasb);
 					//foreach($pctasb as $k => $valores )
 					$k = 0;
 					// echo "lonc:".$lonc;

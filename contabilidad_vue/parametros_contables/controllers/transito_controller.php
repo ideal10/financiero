@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/transito_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class TransitoController extends TransitoModel{
 
@@ -26,7 +28,7 @@
                         $strNombre = strtoupper(strClean(replaceChar($_POST['nombre'])));
                         $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                         $arrData = json_decode($_POST['data'],true);
-                        if(count($arrData) > 0){
+                        if(count((array) $arrData) > 0){
                             if($intId == ""){
                                 $option = 1;
                                 $request = $this->insertData($strNombre,$strTipo,$intModulo);

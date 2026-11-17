@@ -5,7 +5,9 @@
 	require ('funciones.inc');
 	require ('funcionesSP.inc.php');
 	ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$this->SetFillColor(246, 253, 255);
@@ -65,60 +67,60 @@
 	$lista_facturas = implode(',', $facturas_limpias);
 
 	$sqlDatosUsuario = "SELECT DISTINCT num_factura, nombre_suscriptor, cod_usuario, id_ruta, cliente, estado FROM srvfacturas WHERE num_factura IN ($lista_facturas)";
-	$rowDatosUsuario = ($legacyQueryResult = mysqli_query($linkbd, $sqlDatosUsuario)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowDatosUsuario = ($legacyQueryResult = mysqli_query($linkbd, $sqlDatosUsuario)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosUsuarios = array_column($rowDatosUsuario, null, 'num_factura');
 
 	$todosLosClientes = array_column($rowDatosUsuario, 'cliente');
 	$lista_clientes = implode(',', $todosLosClientes);
 	
 	$sqlclientes = "SELECT id, id_estrato, id_tercero, id_barrio, cod_catastral, estado FROM srvclientes WHERE id IN ($lista_clientes)";
-	$rowClientes = ($legacyQueryResult = mysqli_query($linkbd, $sqlclientes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowClientes = ($legacyQueryResult = mysqli_query($linkbd, $sqlclientes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosClientes = array_column($rowClientes, null, 'id');
 
 	$sqlBarrios = "SELECT id, nombre FROM srvbarrios ORDER BY id";
-	$rowBarrios = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrios)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowBarrios = ($legacyQueryResult = mysqli_query($linkbd, $sqlBarrios)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosBarrios = array_column($rowBarrios, null, 'id');
 
 	$sqlDirecciones = "SELECT id_cliente, direccion FROM srvdireccion_cliente WHERE id_cliente IN ($lista_clientes)";
-	$rowDirecciones = ($legacyQueryResult = mysqli_query($linkbd, $sqlDirecciones)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowDirecciones = ($legacyQueryResult = mysqli_query($linkbd, $sqlDirecciones)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosDirecciones = array_column($rowDirecciones, null, 'id_cliente');
 
 	$sqlEstratos = "SELECT id, descripcion, tipo, sub_contri FROM srvestratos ORDER BY id ASC";
-	$rowEstratos = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstratos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowEstratos = ($legacyQueryResult = mysqli_query($linkbd, $sqlEstratos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosEstratos = array_column($rowEstratos, null, 'id');
 
 	$sqlUsosDeSuelos = "SELECT id, nombre FROM srvtipo_uso ORDER BY id ASC";
-	$rowUsosDeSuelos = ($legacyQueryResult = mysqli_query($linkbd, $sqlUsosDeSuelos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowUsosDeSuelos = ($legacyQueryResult = mysqli_query($linkbd, $sqlUsosDeSuelos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosUsosDeSuelos = array_column($rowUsosDeSuelos, null, 'id');
 
 	$sqlAsignaServicios = "SELECT id_clientes, id_medidor, id_estrato FROM srvasignacion_servicio WHERE id_clientes IN ($lista_clientes) AND id_servicio = '1'";
-	$rowAsignaServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignaServicios)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowAsignaServicios = ($legacyQueryResult = mysqli_query($linkbd, $sqlAsignaServicios)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosAsignaServicios = array_column($rowAsignaServicios, null, 'id_clientes');
 
 	$sqlAcuerdosPago = "SELECT num_factura, SUM(acuerdo_pago) AS valor_acuerdo FROM srvfacturas WHERE num_factura IN ($lista_facturas) GROUP BY num_factura";
-	$rowAcuerdosPago = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdosPago)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowAcuerdosPago = ($legacyQueryResult = mysqli_query($linkbd, $sqlAcuerdosPago)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosAcuerdosPago = array_column($rowAcuerdosPago, null, 'num_factura');
 
 	$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago), descuento FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
 
 	$sqlOtrosCobrosAc = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 1";
-	$rowOtrosCobrosAc = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowOtrosCobrosAc = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosOtrosCobrosAc = array_column($rowOtrosCobrosAc, null, 'num_factura');
 
 	$sqlOtrosCobrosAlc = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 2";
-	$rowOtrosCobrosAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowOtrosCobrosAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosOtrosCobrosAlc = array_column($rowOtrosCobrosAlc, null, 'num_factura');
 
 	$sqlOtrosCobrosAseo = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 3";
-	$rowOtrosCobrosAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAseo)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowOtrosCobrosAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlOtrosCobrosAseo)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosOtrosCobrosAseo = array_column($rowOtrosCobrosAseo, null, 'num_factura');
 	
 	$sqlLecturasAntAcu = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente IN ($lista_clientes) AND id_servicio = 1";
-	$rowLecturasAntAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasAntAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowLecturasAntAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasAntAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosLecturasAntAcu = array_column($rowLecturasAntAcu, null, 'id_cliente');
 
 	$sqlLecturasActAcu = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $numcorte AND id_cliente IN ($lista_clientes) AND id_servicio = 1";
-	$rowLecturasActAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasActAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowLecturasActAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasActAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosLecturasActAcu = array_column($rowLecturasActAcu, null, 'id_cliente');
 
 	/* $sqlLecturasAntAlc = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente IN ($lista_clientes) AND id_servicio = 2";
@@ -126,11 +128,11 @@
 	$datosLecturasAntAlc = array_column($rowLecturasAntAlc, null, 'id_cliente'); */
 
 	$sqlLecturasActAlc = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $numcorte AND id_cliente IN ($lista_clientes) AND id_servicio = 2";
-	$rowLecturasActAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasActAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowLecturasActAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlLecturasActAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosLecturasActAlc = array_column($rowLecturasActAlc, null, 'id_cliente');
 
 	$sqlTarifasAcu = "SELECT id_estrato, rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = 1 AND version = $rowcorte[4] AND estado = 'S' ORDER BY id_estrato, rango_final ASC";
-	$rowTarifasAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifasAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowTarifasAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifasAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$tarifasPorEstratoAcu = [];
 	foreach ($rowTarifasAcu as $tarifa) {
 		$estrato = $tarifa['id_estrato'];
@@ -138,7 +140,7 @@
 	}
 
 	$sqlTarifasAlc = "SELECT id_estrato, rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = 2 AND version = $rowcorte[4] AND estado = 'S' ORDER BY id_estrato, rango_final ASC";
-	$rowTarifasAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifasAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowTarifasAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlTarifasAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$tarifasPorEstratoAlc = [];
 	foreach ($rowTarifasAlc as $tarifa) {
 		$estrato = $tarifa['id_estrato'];
@@ -146,15 +148,15 @@
 	}
 
 	$sqlFacturasAcu = "SELECT num_factura, cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 1";
-	$rowFacturasAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowFacturasAcu = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAcu)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosFacturasAcu = array_column($rowFacturasAcu, null, 'num_factura');
 
 	$sqlFacturasAlc = "SELECT num_factura, cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 2";
-	$rowFacturasAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowFacturasAlc = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAlc)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosFacturasAlc = array_column($rowFacturasAlc, null, 'num_factura');
 
 	$sqlFacturasAseo = "SELECT num_factura, cargo_f, subsidio_cf, contribucion_cf, consumo_b, subsidio_cb, contribucion_cb, consumo_c, subsidio_cc, contribucion_cc, consumo_s, subsidio_cs, contribucion_cs FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 3";
-	$rowFacturasAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAseo)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$rowFacturasAseo = ($legacyQueryResult = mysqli_query($linkbd, $sqlFacturasAseo)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 	$datosFacturasAseo = array_column($rowFacturasAseo, null, 'num_factura');
 
 	foreach($facturas as $numfac) {
