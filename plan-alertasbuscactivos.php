@@ -23,7 +23,7 @@ session_start();
 
 		function mirar_men(idalerta) {
 			var winat = "alertan";
-			var pagaux = 'calendario1/malertas-mirar.php?idalerta=' + idalerta;
+			var pagaux = 'plan-agendarecordatorio.php?modo=ver&id=' + idalerta;
 			parent.document.getElementById('todastablas1').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			parent.despliegamodal2('visible');
 		}
