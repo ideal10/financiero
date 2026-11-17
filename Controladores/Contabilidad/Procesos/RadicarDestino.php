@@ -265,7 +265,7 @@ class RadicarDestino extends Controllers
                 if (!$noAplicaRetenciones && !empty($retencionesReq) && is_array($retencionesReq)) {
                     foreach ($retencionesReq as $ret) {
                         $itemsRetenciones[] = [
-                            "idretencion" => strClean($ret["codigo"] ?? $ret["id"] ?? ""),
+                            "idretencion" => strClean($ret["id"] ?? $ret["codigo"] ?? ""),
                             "nombre" => strClean($ret["nombre"] ?? ""),
                             "porcentaje" => round(floatval($ret["porcentaje"] ?? 0), 2),
                             "valor" => round(floatval($ret["valor"] ?? 0), 2)
@@ -495,7 +495,7 @@ class RadicarDestino extends Controllers
 
                     foreach ($retencionesReq as $ret) {
                         $itemsRetenciones[] = [
-                            "idretencion" => strClean($ret["codigo"] ?? $ret["idretencion"] ?? $ret["id"] ?? ""),
+                            "idretencion" => strClean($ret["idretencion"] ?? $ret["codigo"] ?? $ret["id"] ?? ""),
                             "nombre" => strClean($ret["nombre"] ?? ""),
                             "porcentaje" => round(floatval($ret["porcentaje"] ?? 0), 2),
                             "valor" => round(floatval($ret["valor"] ?? 0), 2)
