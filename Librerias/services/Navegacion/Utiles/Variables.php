@@ -416,7 +416,7 @@
 						"comando"=>"CPB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"ccp-destinodecompra",
+						"ruta"=>"contabilidad/procesos/radicar-destino/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.44",

@@ -12,7 +12,7 @@ class RadicarDestino extends Controllers
 
     public function crear()
     {
-        if (checkPermiso("w")) {
+        if (checkPermiso("w", "contabilidad/procesos/radicar-destino/buscar")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true, "funcion" => "save()"],
                 "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
@@ -33,11 +33,11 @@ class RadicarDestino extends Controllers
 
     public function buscar()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"]
+                "excel" => ["mostrar" => false, "funcion" => "exportData('excel')"]
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';
             $data['nombre_tipo_pagina'] = 'Buscar';
@@ -54,7 +54,7 @@ class RadicarDestino extends Controllers
 
     public function ver(string $params)
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
                 "guardar" => ["mostrar" => true, "funcion" => "update()"],
@@ -79,7 +79,7 @@ class RadicarDestino extends Controllers
 
     public function getDataCreate()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $arrResponse = array(
                 "destinos_compra" => $this->model->getAllDestinosCompra(),
                 "retenciones" => $this->model->getAllRetenciones()
@@ -91,7 +91,7 @@ class RadicarDestino extends Controllers
 
     public function getDataView()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $id = intval($this->request["id"] ?? 0);
             if ($id <= 0) {
                 echo json_encode(["status" => false, "msg" => "Identificador no válido."], JSON_UNESCAPED_UNICODE);
@@ -123,7 +123,7 @@ class RadicarDestino extends Controllers
 
     public function getDataRps()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $vigencia = strClean($this->request["vigencia"] ?? "");
             $txt_search = strClean($this->request["txt_search"] ?? "");
             $limite_pagina = $this->request["limite_pagina"] ?? 25;
@@ -151,7 +151,7 @@ class RadicarDestino extends Controllers
 
     public function getDataRp()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $rp = intval($this->request["rp"] ?? 0);
             $vigencia = strClean($this->request["vigencia"] ?? "");
 
@@ -170,7 +170,7 @@ class RadicarDestino extends Controllers
 
     public function getDataCuentasDebito()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $cuenta = strClean($this->request["cuenta"] ?? "");
             $sector = strClean($this->request["sector"] ?? "");
             $destino = strClean($this->request["destino"] ?? "");
@@ -188,7 +188,7 @@ class RadicarDestino extends Controllers
 
     public function save()
     {
-        if (checkPermiso("w")) {
+        if (checkPermiso("w", "contabilidad/procesos/radicar-destino/buscar")) {
             try {
                 if (empty($_SESSION['info']['id']) && !empty($_SESSION['id'])) {
                     $_SESSION['info']['id'] = $_SESSION['id'];
@@ -386,7 +386,7 @@ class RadicarDestino extends Controllers
 
     public function update()
     {
-        if (checkPermiso("u", "ccp-destinodecompra")) {
+        if (checkPermiso("u", "contabilidad/procesos/radicar-destino/buscar")) {
             try {
                 if (empty($_SESSION['info']['id']) && !empty($_SESSION['id'])) {
                     $_SESSION['info']['id'] = $_SESSION['id'];
@@ -625,7 +625,7 @@ class RadicarDestino extends Controllers
 
     public function getDataSearch()
     {
-        if (checkPermiso("r", "ccp-destinodecompra")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $filtros = [
                 "codigo" => strClean($this->request["codigo"] ?? ""),
                 "rp" => strClean($this->request["rp"] ?? ""),
@@ -662,7 +662,7 @@ class RadicarDestino extends Controllers
 
     public function anular()
     {
-        if (checkPermiso("u", "ccp-destinodecompra")) {
+        if (checkPermiso("u", "contabilidad/procesos/radicar-destino/buscar")) {
             $id = intval($this->request["id"] ?? 0);
             if ($id <= 0) {
                 echo json_encode(["status" => false, "msg" => "Identificador no válido."], JSON_UNESCAPED_UNICODE);
@@ -737,7 +737,7 @@ class RadicarDestino extends Controllers
 
     public function excelBuscar()
     {
-        if (checkPermiso("r", "ccp-destinodecompra") || checkPermiso("r")) {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
             $filtrosRaw = $_POST['filtros'] ?? '';
             $filtros = !empty($filtrosRaw) ? json_decode($filtrosRaw, true) : [
                 "codigo" => strClean($_POST["codigo"] ?? ""),
