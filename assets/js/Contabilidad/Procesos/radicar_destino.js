@@ -164,9 +164,10 @@ const app = ({
                     if (retRadicadas.length > 0) {
                         this.noAplicaRetenciones = false;
                         this.arrRetencionesAgregadas = retRadicadas.map(ret => ({
-                            id: ret.id_catalogo || ret.id,
-                            codigo: ret.codigo || ret.idretencion,
-                            nombre: ret.nombre,
+                            id: ret.id_retencion || ret.idretencion || ret.id,
+                            idretencion: ret.id_retencion || ret.idretencion || ret.id,
+                            codigo: ret.codigo || '',
+                            nombre: ret.nombre || '',
                             porcentaje: parseFloat(ret.porcentaje) || 0,
                             valor: parseFloat(ret.valor) || 0
                         }));
@@ -462,6 +463,7 @@ const app = ({
 
             this.arrRetencionesAgregadas.push({
                 id: this.retencionSeleccionada.id,
+                idretencion: this.retencionSeleccionada.id,
                 codigo: this.retencionSeleccionada.codigo,
                 nombre: this.retencionSeleccionada.nombre,
                 porcentaje: this.retencionForm.porcentaje,
@@ -477,8 +479,9 @@ const app = ({
         },
 
         editarRetencion(item) {
-            if (item && item.id) {
-                window.open(base_url + "/teso-retencionesPagoEditar.php?id=" + item.id, "_blank");
+            const idTeso = item ? (item.idretencion || item.id) : null;
+            if (idTeso) {
+                window.open(base_url + "/teso-retencionesPagoEditar.php?id=" + idTeso, "_blank");
             }
         },
 
