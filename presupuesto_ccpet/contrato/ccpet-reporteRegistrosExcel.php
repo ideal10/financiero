@@ -10,7 +10,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../tcpdf/tcpdf_include.php';
     require_once '../../tcpdf/tcpdf.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -113,7 +115,7 @@
 	                $linkbd -> set_charset("utf8");
 
                     $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '26' AND numerotipo = '".ID."' GROUP BY cuenta ORDER BY cuenta ASC";
-                    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+                    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
                     foreach ($row_comprobantes as $key => $comprobante) {
                         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
@@ -487,7 +489,7 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(ESTADO=="R"){
+            if((defined('ESTADO') ? constant('ESTADO') : '')=="R"){
                 $img_file = "../../../assets/img/reversado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
@@ -566,7 +568,7 @@
                 $this->SetFont('times','B',10);
                 $this->ln(12);
                 //**********************************************************
-                if(ESTADO=="R"){
+                if((defined('ESTADO') ? constant('ESTADO') : '')=="R"){
                     $img_file = "../../../assets/img/reversado.png";
                     $this->SetAlpha(0.35);
                     $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);

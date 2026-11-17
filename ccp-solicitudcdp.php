@@ -6,7 +6,9 @@ require 'comun.inc';
 require 'funciones.inc';
 
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (!checkPermisoLegacy("r", "ccp-gestioncdp")) {
     header("location: index2");

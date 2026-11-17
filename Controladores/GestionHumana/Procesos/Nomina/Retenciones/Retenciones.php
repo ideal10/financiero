@@ -5,7 +5,9 @@
         private $novedad;
         private $calculo;
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -146,10 +148,10 @@
                 if(!empty($request)){
                     $arrData = $this->getSelectNov($request['novedad_id'],$request['detalle']);
                     $dataNovedad = $arrData;
-                    $total = count($dataNovedad);
+                    $total = count(is_countable($dataNovedad) ? $dataNovedad : (array) $dataNovedad);
                     for ($i=0; $i < $total ; $i++) {
                         $e=$dataNovedad[$i];
-                        $arrRet = array_values(array_filter($request['detalle'],fn($r) => $r['cod_funcionario'] == $e['id']));
+                        $arrRet = array_values(is_array($request['detalle']) ? array_filter($request['detalle'],fn($r) => $r['cod_funcionario'] == $e['id']) : []);
                         $e['retencion'] = $arrRet[0]['retencion'];
                         $e['tipo_pago'] = $arrRet[0]['tipo_pago'];
                         $dataNovedad[$i] = $e;
@@ -226,14 +228,14 @@
             $arrData = [];
             $arrTerceros = array_unique(array_column($arrNovedades,"documento"));
             foreach ($arrTerceros as $tercero) {
-                $data = array_first(array_filter($arrNovedades,fn($e) => $e['documento'] == $tercero));
+                $data = array_first(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => $e['documento'] == $tercero) : []);
                 if(!empty($data)){
                     array_push($arrData,["documento"=>$data['documento'],"fecha_ingreso"=>$data['fecha_ingreso']]);
                 }
             }
             $arrData = $this->model->selectHistorico($strFecha,$arrData);
             foreach ($arrData as &$data) {
-                $dependiente = array_first(array_filter($arrRetenciones,fn($e) => $e['documento'] == $data['documento']))['dependiente'];
+                $dependiente = array_first(is_array($arrRetenciones) ? array_filter($arrRetenciones,fn($e) => $e['documento'] == $data['documento']) : [])['dependiente'];
                 $constitutivos = $data['total'];
                 $noConstitutivos = $data['valor_salud_empleado']+$data['valor_pension_empleado']+$data['valor_fondo'];
                 $deducciones = $data['valor_descuento'];

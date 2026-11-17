@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -81,9 +83,9 @@
                                 $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
                                 //Cuenta impuesto vigencia actual
                                 $idConcepto = $arrIngresoImpuesto['concepto'];
-                                $arrConceptoVigencia = array_first(array_filter(
-                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
-                                ));
+                                $arrConceptoVigencia = array_first(is_array($legacyCountable = getConceptoDet($idConcepto,14,"TI",$strCentroCosto)) ? array_filter(
+                                    $legacyCountable,fn($concepto) => $concepto['debito'] == "S"
+                                ) : []);
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
                                 array_push($arrConceptos,$arrConceptoVigencia);
@@ -162,9 +164,9 @@
                                 $arrConceptos = getConceptoDet($idConcepto,14,"TI",$strCentroCosto);
                                 //Cuenta impuesto vigencia actual
                                 $idConcepto = $arrIngresoImpuesto['concepto'];
-                                $arrConceptoVigencia = array_first(array_filter(
-                                    getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
-                                ));
+                                $arrConceptoVigencia = array_first(is_array($legacyCountable = getConceptoDet($idConcepto,14,"TI",$strCentroCosto)) ? array_filter(
+                                    $legacyCountable,fn($concepto) => $concepto['debito'] == "S"
+                                ) : []);
                                 $arrConceptoVigencia['debito'] = "N";
                                 $arrConceptoVigencia['credito'] = "S";
                                 //Se agrega
@@ -460,7 +462,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total ; $i++) {
                 $data = $request[$i];
                 $fecha = substr($data['fecha'],0,4);
@@ -514,7 +516,7 @@
                 ORDER BY cab.id DESC
             ";
             $requestTotal = $this->select_all($sqlTotal);
-            $totalRecords = count($requestTotal);
+            $totalRecords = count(is_countable($requestTotal) ? $requestTotal : (array) $requestTotal);
             if($totalRecords > 0){
                 for ($i=0; $i < $totalRecords ; $i++) {
                     $this->intConsecutivo = $requestTotal[$i]['id'];

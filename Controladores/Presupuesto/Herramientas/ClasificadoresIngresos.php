@@ -3,7 +3,9 @@
         protected $rubro;
         public function __construct()
         {
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if (empty($_SESSION)) {
                 header("location: " . URL);
@@ -105,9 +107,9 @@
                     $arrBases = getBases();
                     $strSeccion = "01";
 
-                    $base = array_values(array_filter($arrBases, function ($e) use ($strSeccion) {
+                    $base = array_values(is_array($arrBases) ? array_filter($arrBases, function ($e) use ($strSeccion) {
                         return $e['codigo'] == $strSeccion;
-                    }))[0];
+                    }) : [])[0];
 
 
                     $con = connectBase($base['base'], $base['usuario']);

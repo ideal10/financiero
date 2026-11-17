@@ -3,7 +3,9 @@
     require_once '../../tcpdf/tcpdf.php';
     require_once '../../Librerias/core/Helpers.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class MYPDF extends TCPDF {
 
 		public function Header()

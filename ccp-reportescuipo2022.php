@@ -663,7 +663,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										}
 									}
 
-									for ($xx = 0; $xx < count($consecpre); $xx++) {
+									for ($xx = 0; $xx < count(is_countable($consecpre) ? $consecpre : (array) $consecpre); $xx++) {
 										$numid++;
 										$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$consecpre[$xx]'";
 										$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
@@ -713,7 +713,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										}
 									}
 
-									for ($xx = 0; $xx < count($consecpre); $xx++) {
+									for ($xx = 0; $xx < count(is_countable($consecpre) ? $consecpre : (array) $consecpre); $xx++) {
 										$numid++;
 										$sqltabla = "INSERT INTO " . $_SESSION['tablatemporal'] . " (id, codigocuenta, nombrecuenta, vinicialing, vadicion, vreduccion, aesgpriet) VALUES ('$numid', '$rowcta[0]', '$rowcta[1]', '" . $valinicialing[$consecpre[$xx]] . "', '" . $valadiciones[$consecpre[$xx]] . "', '" . $valreduccion[$consecpre[$xx]] . "','" . $consecpre[$xx] . "')";
 										mysqli_query($linkbd, $sqltabla);
@@ -2903,7 +2903,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						$iter = "zebra1";
 						$iter2 = "zebra2";
 						$c = 0;
-						$totalcli = count($numerocuenta);
+						$totalcli = count(is_countable($numerocuenta) ? $numerocuenta : (array) $numerocuenta);
 						for ($xx = 0; $xx < $totalcli; $xx++) {
 							
 							$c++;
@@ -2925,7 +2925,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
                             
 
 
-							$parametrosIngresos = mysqli_query($linkbd, $sqlParametrosIngresos)->fetch_assoc();
+							$parametrosIngresos = ($legacyQueryResult = mysqli_query($linkbd, $sqlParametrosIngresos)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 							if(!empty($parametrosIngresos)){
                                 $formaFecha = explode("-", $parametrosIngresos['norma_fecha']);
                                 $fechaNormaCuipo = $formaFecha[2]."/".$formaFecha[1]."/".$formaFecha[0];
@@ -4149,7 +4149,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						$iter = "zebra1";
 						$iter2 = "zebra2";
 						$c = 0;
-						$totalcli = count($numerocuenta);
+						$totalcli = count(is_countable($numerocuenta) ? $numerocuenta : (array) $numerocuenta);
 						for ($xx = 0; $xx < $totalcli; $xx++) {
 							$c++;
 							$idtemporal++;

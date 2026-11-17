@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require "funcionesSP.inc.php";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class MYPDF extends TCPDF {
 
@@ -220,7 +222,7 @@
     }
 
 	$countSmall = count($datos);
-	$countLarge = count($datos[0][1]);
+	$countLarge = count(is_countable($datos[0][1]) ? $datos[0][1] : (array) $datos[0][1]);
 	for ($i=0; $i < $countSmall; $i++) { 
 
 		for ($j=0; $j < $countLarge; $j++) { 

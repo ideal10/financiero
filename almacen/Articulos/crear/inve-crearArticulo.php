@@ -64,20 +64,20 @@
             die();
         }
         public function getData (){
-            $request['grupos'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' AND nombre NOT LIKE 'SALDO INICIAL%' AND nombre NOT LIKE 'INVENTARIO ANTERIOR%' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['unidades'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request['grupos'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' AND nombre NOT LIKE 'SALDO INICIAL%' AND nombre NOT LIKE 'INVENTARIO ANTERIOR%' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['unidades'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $request['bienes'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
             die();
         }
         public function getCodigo(string $strCodigo){
             $this->strGrupoCodigo = $strCodigo;
-            $request = mysqli_query(
+            $request = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
-                "SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almarticulos WHERE grupoinven='$this->strGrupoCodigo'")->fetch_all()[0];
+                "SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almarticulos WHERE grupoinven='$this->strGrupoCodigo'")) instanceof \mysqli_result ? $legacyQueryResult->fetch_all() : [])[0];
             $codigo='0000'.($request[0]+1);
             $longitud=strlen($codigo);
             $this->strCodigoArticulo = substr($codigo,$longitud-5,$longitud);
@@ -91,13 +91,13 @@
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) >= 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
-                    ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                    ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 }else if($option=="cod_bien"){
-                    $request = mysqli_query($this->linkbd,
+                    $request = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) >= 5 AND grupo='$search'"
-                    )->fetch_assoc();
+                    )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 }
                 if(!empty($request)){
                     $arrResponse = ["status"=>true,"msg"=>"Datos encontrados","data"=>$request];

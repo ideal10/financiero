@@ -5,7 +5,9 @@
     require "funcionesSP.inc.php";
 
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	class MYPDF extends TCPDF{
 		public function Header(){
@@ -184,7 +186,7 @@
 	$cont=0;
 	$pdf->ln(6);
     $arrDetalle = $_POST['detalle'];
-    $rows = count($arrDetalle);
+    $rows = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
     $total = '$'.number_format((float) ($_POST['totalcf'] ?? 0));
     $totalLetras = $_POST['letras'];
 	for($i=0;$i<$rows;$i++){

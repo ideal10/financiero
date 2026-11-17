@@ -3,7 +3,9 @@
     require './funciones.inc';
     require './funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class MYPDF extends TCPDF {
 
         // Load table data from file
@@ -180,7 +182,7 @@
         $intId = intval($_GET['id']);
 
         if($intId > 0){
-            $request = mysqli_query($linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $intId")->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $intId")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             if(!empty($request)){ 
                 $request['valor_factura'] = ceil (consultaValorFactura($request['numero_factura']) / 100) * 100;
                 $pdf = new MYPDF('P','mm','Letter', true, 'UTF-8', false);

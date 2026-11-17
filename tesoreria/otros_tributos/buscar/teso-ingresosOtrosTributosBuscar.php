@@ -49,7 +49,7 @@
                     AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
                 ORDER BY CAST(i.codigo AS INT) ASC LIMIT $startRows, $perPage";
 
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $totalCount = count($request);
             $opcionTercero = [
                 '' => 'OTROS',
@@ -68,7 +68,7 @@
                     $request[$i]['concepto'] = "-";
                 }
             }
-            $totalRows = intval(mysqli_query($this->linkbd,
+            $totalRows = intval((($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT count(*) as total
                 FROM tesoingresos i
                 INNER JOIN tesoingresos_det d
@@ -76,7 +76,7 @@
                 WHERE i.estado<> '' AND d.modulo = '4'
                 AND d.vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = i.codigo)
                 AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
-                GROUP BY i.codigo ORDER BY CAST(i.codigo AS INT) ASC")->fetch_assoc()['total']);
+                GROUP BY i.codigo ORDER BY CAST(i.codigo AS INT) ASC")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total']);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -85,12 +85,12 @@
         public function selectConcepto($codigo){
             $string = $codigo."-";
             $sql = "SELECT nombre FROM conceptoscontables WHERE modulo='4' AND tipo='C' AND codigo='$codigo'";
-            $string .= mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $string .= (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
             return $string;
         }
         public function validCuenta($cuenta){
             $sql = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '$cuenta'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $estado = 1;
             if(empty($request)) $estado = 2;
             return $estado;

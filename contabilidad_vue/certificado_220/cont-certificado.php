@@ -2,10 +2,12 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -31,12 +33,12 @@
         }
         public function selectRetenedor(){
             $sql="SELECT * FROM configbasica WHERE estado='S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             return $request;
         }
         public function selectExogenas(){
             $sql = "SELECT id_exo as id, vigencia,descripcion FROM exogena_cab_2276 WHERE estado='S' ORDER BY id_exo DESC";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $sql_det = "SELECT
@@ -56,7 +58,7 @@
                 ON t.cedulanit = det.tercero
                 WHERE det.id_exo = '{$request[$i]['id']}'
                 GROUP BY det.tercero,det.concepto";
-                $terceros =($legacyQueryResult = mysqli_query($this->linkbd,$sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $terceros =($legacyQueryResult = mysqli_query($this->linkbd,$sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $request[$i]['terceros'] = $this->configTerceros($terceros,$request[$i]['vigencia']);
             }
             return $request;
@@ -64,9 +66,9 @@
         public function configTerceros($terceros,$vigencia){
             $arrNewTerceros = [];
             $arrNeedles = ["aporte","aportes","valor","tipo","identificacion","apoyo","apoyos","salud","obligatorios","fondos","pensiones"];
-            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $columnas = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $totalColumnas = count($columnas);
-            $totalTerceros = count($terceros);
+            $totalTerceros = count(is_countable($terceros) ? $terceros : (array) $terceros);
             //Aquí se asigna las columnas que pertenece a cada tercero
             for ($i=0; $i < $totalTerceros ; $i++) {
                 $terceros[$i]['columnas'] = [];
@@ -124,7 +126,7 @@
                             break;
                         }
                     }
-                    for ($k=0; $k < count($columnasTercero); $k++) {
+                    for ($k=0; $k < count(is_countable($columnasTercero) ? $columnasTercero : (array) $columnasTercero); $k++) {
                         $is_salud = strstr($hayStack,"salud") != "" ? true : false;
                         $is_pension = strstr($hayStack,"pensiones") && strstr($hayStack,"obligatorios") != "" ? true : false;
                         if($columnas[$l]['codigo'] == $columnasTercero[$k]['concepto']){
@@ -161,13 +163,13 @@
             INNER JOIN humnomina cab
             ON cab.id_nom = det.id_nom AND cab.vigencia = '$vigencia'
             WHERE det.cedulanit = '$tercero'";
-            return mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            return ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
         }
         public function filtrarColumnas($columnas){
 
             $totalIngresos = 0;
-            $arrIngresos = array_values(array_filter($columnas,fn($e) => $e['tipo']==1));
-            $arrAportes = array_values(array_filter($columnas,fn($e) => $e['tipo']==2));
+            $arrIngresos = array_values(is_array($columnas) ? array_filter($columnas,fn($e) => $e['tipo']==1) : []);
+            $arrAportes = array_values(is_array($columnas) ? array_filter($columnas,fn($e) => $e['tipo']==2) : []);
             usort($arrAportes,fn($a, $b) => strcmp($a['nombre'],$b['nombre']));
             $renglonIngreso =  $arrIngresos[count($arrIngresos)-1]['renglon']+1;
             foreach ($arrIngresos as $col) {

@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -96,7 +98,7 @@
             if ($this->last_page_flag) {
                 $firmas = [];
                 $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '24' AND vigencia = '$_POST[vigencia]'";
-                $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+                $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
                 if($tipoEntidad == 'Mnpal'){
                     $data = [];
@@ -346,7 +348,7 @@
         $pdf->MultiCell(60,10,"Valor retención","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
     
-        for ($i=0; $i < count($arrNombreDescuentos); $i++) { 
+        for ($i=0; $i < count(is_countable($arrNombreDescuentos) ? $arrNombreDescuentos : (array) $arrNombreDescuentos); $i++) { 
             $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
             $pdf->SetFont('helvetica','',8);
             $pdf->SetFillColor(255,255,255);
@@ -366,7 +368,7 @@
     $linkbd -> set_charset("utf8");
 
     $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '15' AND numerotipo = '".$consecutivo."' GROUP BY cuenta ORDER BY cuenta ASC";
-    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";

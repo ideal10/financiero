@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF
 	{
 		public function Header()
@@ -112,7 +114,7 @@
         $linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
         $sql = "SELECT cedulanit,estado,matricula,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesorepresentantelegal WHERE id = $id";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 
         $cedula = $request['cedulanit'];
         $estado = $request['estado'];
@@ -123,11 +125,11 @@
         CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = $cedula";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
         $nombre = $request['nombre'];
 
         $sql="SELECT funcionario, nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='5' AND estado ='S' AND fecha < '".date("Y-m-d")."'";
-        $arrFuncionario = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $arrFuncionario = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 
         $arrTipoDoc = [
             12=>"Tarjeta de Identidad",

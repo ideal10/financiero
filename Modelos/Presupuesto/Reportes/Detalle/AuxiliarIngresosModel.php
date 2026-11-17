@@ -83,7 +83,7 @@
                         "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/2/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
-                        "consecutivo"=>$e['id_adicion']."-".$tipoActo.":".$e['consecutivo'],
+                        "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$e['consecutivo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
@@ -288,7 +288,7 @@
                         "fecha"=>$e['fecha_recaudo'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['conceptorden']
                     ]);
                     $total+=$e['valor'];
@@ -338,7 +338,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['conceptorden']
                     ]);
                     $total+=$e['valor'];
@@ -383,7 +383,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
                     $total+=$e['valor'];
@@ -428,7 +428,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ));
                     $total+=$e['valor'];
@@ -476,7 +476,7 @@
                             "fecha"=>$e['fecha'],
                             "estado"=>$estado,
                             "valor"=>$e['valor'],
-                            "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                            "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                             "objeto"=>$e['concepto']
                         ));
                         $total+=$e['valor'];
@@ -527,7 +527,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
                     $total+=$e['valor'];
@@ -574,7 +574,7 @@
                             "fecha"=>$e['fecha'],
                             "estado"=>$estado,
                             "valor"=>$e['valor'],
-                            "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                            "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                             "objeto"=>""
                         ]);
                         $total+=$e['valor'];
@@ -624,7 +624,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
                     $total+=$e['valor'];
@@ -708,7 +708,7 @@
                 foreach ($request as $e) {
                     $sqlObj = "SELECT concepto,tercero FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
                     $requestObj = $this->select($sqlObj);
-                    $arrTercero = $requestObj['tercero'] != "" ? getTercero($requestObj['tercero']) : "";
+                    $arrTercero = !empty($requestObj['tercero']) ? getTercero($requestObj['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = URL."/ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
@@ -722,8 +722,8 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
-                        "objeto"=>$requestObj['concepto']
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
+                        "objeto"=>$requestObj['concepto'] ?? ""
                     ]);
 
                     $total+=$e['valor'];
@@ -737,10 +737,7 @@
             $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
             $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
 
-            $vigGasto = " AND psrc.vigencia_gasto = '$vigGasto'";
-            $secPresupuestal = " AND psrc.seccion_presupuestal = '$secPresupuestal'";
-            $medioPago = " AND psrc.medio_pago = '$medioPago'";
-            $fuente = " AND psrc.fuente = '$fuente'";
+
 
             $sql="SELECT psrc.idrecibo, 
             tsrc.fecha, 
@@ -777,7 +774,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
                     $total+=$e['valor'];
@@ -831,10 +828,7 @@
             $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
             $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
 
-            $vigGasto = " AND prc.vigencia_gasto = '$vigGasto'";
-            $secPresupuestal = " AND prc.seccion_presupuestal = '$secPresupuestal'";
-            $medioPago = " AND prc.medio_pago = '$medioPago'";
-            $fuente = " AND prc.fuente = '$fuente'";
+
 
             $sql = "SELECT prc.idrecibo, 
             trc.fecha, 
@@ -882,7 +876,7 @@
                             "fecha"=>$e['fecha'],
                             "estado"=>$estado,
                             "valor"=>$e['valor'],
-                            "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                            "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                             "objeto"=>$e['descripcion']
                         ]);
                         $total+=$e['valor'];
@@ -922,6 +916,7 @@
                     $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/tesoreria/ica/retenciones/ver/".$e['idrecibo'];
+                    $reflejar = "#";
 
                     array_push($arrData,[
                         "reflejar"=>$reflejar,
@@ -932,7 +927,7 @@
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "tercero"=>is_array($arrTercero) ? ($arrTercero['cedulanit'] ?? '')."-".($arrTercero['nombre'] ?? '') : "",
                         "objeto"=>$e['concepto']
                     ]);
 
@@ -945,7 +940,7 @@
         public function selectReservas($filtros){
             $arrData = [];
 
-            $sql = "SELECT tsa.id, tsa.fecha, tsa.valor
+            $sql = "SELECT tsa.id, tsa.fecha, tsa.valor, tsa.estado
             FROM tesoreservas AS tsa
             INNER JOIN tesoreservas_det AS tsad ON tsa.id = tsad.id_reserva
             WHERE tsa.estado = 'S' AND tsa.fecha

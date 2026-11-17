@@ -4,7 +4,9 @@
 	require 'comun.inc';
 	require "funciones.inc";
 	require 'funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -12,7 +14,7 @@
 	$fec = date("d/m/Y");
 	software();
 	$sqlr="select *from configbasica where estado='S' ";
-	$razonsocial=strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
+	$razonsocial=strtoupper(replaceChar(((($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['razonsocial'])));
 	$vigencia = date("Y");
 
 	$sqlTareas="SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr as tarea,
@@ -23,8 +25,8 @@
 	AND tb2.usuarior = '$_SESSION[cedulausu]'
 	ORDER BY tb1.codigo ASC;";
 	$sqlPublicacion = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
-	$arrPublicacion = ($legacyQueryResult = mysqli_query($linkbd,$sqlPublicacion)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-	$arrTareas = ($legacyQueryResult = mysqli_query($linkbd,$sqlTareas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+	$arrPublicacion = ($legacyQueryResult = mysqli_query($linkbd,$sqlPublicacion)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+	$arrTareas = ($legacyQueryResult = mysqli_query($linkbd,$sqlTareas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 	$totalTareas = count($arrTareas);
 	$totalPublicacion = count($arrPublicacion);
 	if (!isset($_SESSION['usuario'])){
@@ -235,7 +237,7 @@
 									foreach ($arrPublicacion as $publicacion) {
 										$titulo = ucfirst(strtolower($publicacion['titulos']));
 										$fecha = $publicacion['fecha_inicio'];
-										$fecha = date_format(date_create($fecha),"d/m/Y");
+										$fecha = ($legacyDate = date_create($fecha)) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : false;
 										$html = '
 											<div class="d-flex gap-2 w-100 cursor-pointer"  @click="loadContentIntoModal('.$publicacion['indices'].')">
 												<img height= "200" class="img-cover"src="'.htmlspecialchars(App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']))).'">
