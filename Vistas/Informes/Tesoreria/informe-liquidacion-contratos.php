@@ -36,8 +36,8 @@
 				<td>{{ item.vigencia}}</td>
 				<td class="text-right">{{ $formatNumber(item.valorpagar) }}</td>
 				<td>{{ item.tipo_pago }}</td>
-				<td>{{ item.fecha }}</td>
-				<td>{{ item.id_orden }}</td>
+				<td>{{ item.fechaVer }}</td>
+				<td>{{ item.idCodigo }}</td>
 			</tr>
 		</tbody>
 	</table>

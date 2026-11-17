@@ -77,8 +77,8 @@
         ->setCellValue("B$row", $item['vigencia'])
         ->setCellValue("C$row", $valorEntero)
         ->setCellValue("D$row", $item['tipo_pago'])
-        ->setCellValue("E$row", $item['fecha'])
-        ->setCellValue("F$row", $item['id_orden']);
+        ->setCellValue("E$row", $item['fechaVer'])
+        ->setCellValue("F$row", $item['idCodigo']);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
         $row++;
