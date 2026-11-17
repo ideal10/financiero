@@ -27,14 +27,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		function actualizar(idact) {
 			despliegamodal2("hidden");
 			var winat = "actualizar";
-			var pagaux = 'calendario1/malertas-actualizar.php?idact=' + idact;
+			var pagaux = 'plan-agendarecordatorio.php?modo=editar&id=' + idact;
 			document.getElementById('todastablas1').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			despliegamodal2('visible');
 		}
 
 		function mirar_men(idalerta) {
 			var winat = "alertan";
-			var pagaux = 'calendario1/malertas-mirar.php?idalerta=' + idalerta;
+			var pagaux = 'plan-agendarecordatorio.php?modo=ver&id=' + idalerta;
 			parent.document.getElementById('todastablas1').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			parent.despliegamodal2('visible');
 		}
@@ -86,18 +86,18 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<div class="subpantallac5" style="height:76%; overflow-x:hidden;">
 			<?php
 			if ($_POST['ocumod'] == '1') {
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "UPDATE alertasdiarias SET estado='C' WHERE codigo='$_POST[iddmod]' ";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 			?><script>
 					alert("El Recordatorio se Marco como Cumplido ");
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
 						if ($_POST['ocumod'] == '2') {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$sqlr = "DELETE FROM alertasdiarias WHERE codigo='$_POST[iddmod]' ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 							?><script>
 					alert("Se Elimino el El Recordatorio");
 					document.form2.ocumod.value = "0";
@@ -105,7 +105,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						}
 						//if($_POST[oculto])
 						{
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$hoy = date('Y-m-d');
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
@@ -137,8 +137,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$conid = 0;
 							while ($idrecordatorios[$conid] != "") {
 								$sqlr = "SELECT * FROM alertasdiarias WHERE codigo='$idrecordatorios[$conid]' AND estado='A' ";
-								$res = mysql_query($sqlr, $linkbd);
-								$row = mysql_fetch_row($res);
+								$res = mysqli_query($linkbd, $sqlr);
+								$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 								if ($row[0] != "") {
 									$desde = explode(" ", $row[3]);
 									$frecuencia = explode(":", $row[4]);
