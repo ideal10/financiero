@@ -379,12 +379,12 @@ class RadicarDestinoModel extends Mysql
 
         if (!empty($filtros['codigo'])) {
             $codigo = $filtros['codigo'];
-            $where .= " AND dc.id LIKE '%$codigo%'";
+            $where .= " AND dc.id LIKE '$codigo'";
         }
 
         if (!empty($filtros['rp'])) {
             $rp = $filtros['rp'];
-            $where .= " AND dc.consvigencia LIKE '%$rp%'";
+            $where .= " AND dc.consvigencia LIKE '$rp'";
         }
 
         if (!empty($filtros['objeto'])) {
