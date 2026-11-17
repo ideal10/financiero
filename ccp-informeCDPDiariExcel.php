@@ -56,7 +56,7 @@
             WHERE (SUBSTRING(det.cuenta, 1, 3) = '2.1' OR SUBSTRING(det.cuenta, 1, 3) = '2.2' OR SUBSTRING(det.cuenta, 1, 3) = '2.3')
             AND cab.estado = 'S' AND det.estado = 'S' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY det.id_cdpdetalle ORDER BY DATE(cab.fecha) DESC;";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $arrData;
         }
     }
@@ -73,7 +73,7 @@
         fputcsv($filePointer,$headers,$delimiter, escape: '\\');
 
         //lleno las demas filas
-        $totalRows = count($request);
+        $totalRows = count(is_countable($request) ? $request : (array) $request);
         for ($i=0; $i < $totalRows; $i++) {
             $row = [
                 $request[$i]['id'],

@@ -1,7 +1,9 @@
 <?php 
     class ConsolidadoCdp extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);
@@ -87,7 +89,7 @@
                 ]);
 
                 $arrDatos = $request;
-                $total = count($arrDatos);
+                $total = count(is_countable($arrDatos) ? $arrDatos : (array) $arrDatos);
                 $totalSaldo = 0;
                 $totalRp = 0;
                 $totalCdp = 0;

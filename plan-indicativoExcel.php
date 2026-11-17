@@ -10,11 +10,12 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    // ini_set('display_errors', '1');
-    // ini_set('display_startup_errors', '1');
-    // error_reporting(E_ALL);
-
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        // ini_set('display_errors', '1');
+        // ini_set('display_startup_errors', '1');
+        // error_reporting(E_ALL);
+        session_start();
+    }
 
     class Plantilla{
         private $linkbd;
@@ -26,7 +27,7 @@
         public function vigencias() {
             $vigencias = [];
             $sql_pdt = "SELECT PG.vigencia_inicial, PG.vigencia_final FROM plan_pdt AS PDT INNER JOIN para_periodos_gobierno AS PG ON PDT.periodo_gobierno_id = PG.id LIMIT 1";
-            $pdt = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_pdt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $pdt = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_pdt)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $i = $pdt[0]["vigencia_inicial"];
             for ($i; $i <= $pdt[0]["vigencia_final"] ; $i++) { 
                 $vigencias[] = $i;
@@ -56,7 +57,7 @@
             ON PIP.codigo_producto_id = P.id
             WHERE PI.estado = 'S'
             ORDER BY PI.id";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
@@ -73,13 +74,13 @@
             INNER JOIN plan_fuentes_ppi AS PFP
             ON PID.fuente_id = PFP.id
             ORDER BY PID.plan_indicativo_id, PID.fuente_id";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
         public function ejes($id) {
             $sql = "SELECT GROUP_CONCAT(eje_estrategico_id ORDER BY eje_estrategico_id ASC) AS ejes_concatenados FROM plan_indicador_producto_det WHERE indicador_producto_id = $id GROUP BY indicador_producto_id";      
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
     }
@@ -259,7 +260,7 @@
     }
 
     if(!empty($data)){
-        $total = count($data);
+        $total = count(is_countable($data) ? $data : (array) $data);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $fuente_01 = $fuente_02 = $fuente_03  = $fuente_04  = $fuente_05 = $fuente_06  = $fuente_07  = $fuente_08  = $fuente_09  = $fuente_10  = $fuente_11  = $fuente_12  = $fuente_13  = $fuente_14  = $fuente_15 = [];

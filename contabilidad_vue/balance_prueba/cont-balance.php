@@ -8,7 +8,9 @@
     require '../../funcionesSP.inc.php';
     require '../../conversor.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -39,7 +41,7 @@
                 $strFechaFinal = $_POST['fecha_final'];
                 $strDestino = $_POST['destino'];
                 $parametros = $this->selectParametros();
-                $totalData= count($arrData);
+                $totalData= count((array) $arrData);
                 for ($i=0; $i < $totalData ; $i++) {
                     $data = $arrData[$i];
                     if($data['sigla']=="R"){
@@ -80,7 +82,7 @@
         }
         public function filterByBanks($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             for ($i=0; $i < $total ; $i++) {
                 $totalData = count($arrData);
                 if($totalData > 0){
@@ -105,7 +107,7 @@
         }
         public function filterByBanksDet($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             for ($i=0; $i < $total ; $i++) {
                 $totalData = count($arrData);
                 if($totalData > 0){
@@ -149,7 +151,7 @@
             ];
         }
         public function getHtmlBancos($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['tercero_banco'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;
@@ -190,7 +192,7 @@
             return $html;
         }
         public function getHtmlDetail($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;
@@ -249,20 +251,20 @@
             LEFT JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
             WHERE tr.estado='S' AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND td.ingreso='$data[codigo]' GROUP BY td.ingreso";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
-                $request_ingreso = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ingreso)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request_ingreso = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ingreso)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $totalRecaudo = count($request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' ORDER BY fechainicial DESC";
-                    $arrConcepto = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_concepto)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null)[0];
+                    $arrConcepto = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_concepto)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [])[0];
                     if(str_starts_with($arrConcepto['cuenta'], '2')){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
@@ -298,20 +300,20 @@
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
             WHERE trc.estado='S' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND td.ingreso='$data[codigo]' GROUP BY trc.id_recibos";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
-                $request_ingreso = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ingreso)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request_ingreso = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ingreso)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $totalRecaudo = count($request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' ORDER BY fechainicial DESC";
-                    $arrConcepto = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_concepto)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null)[0];
+                    $arrConcepto = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_concepto)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [])[0];
                     if(str_starts_with($arrConcepto['cuenta'], '2') || str_starts_with($arrConcepto['cuenta'], '4') ||
                     substr($arrConcepto['cuenta'],0,1) == 3 || substr($arrConcepto['cuenta'],0,1) == 1){
                         $porcentaje = $arrIngreso['porcentaje'];
@@ -350,20 +352,20 @@
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
             WHERE tr.estado='P' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND trd.ingreso='$data[codigo]' AND trc.tipo=3";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $element = [];
                 $arrRecaudo = $request[$i];
                 $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$arrRecaudo[ingreso]'
                 AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$arrRecaudo[ingreso]')";
-                $request_ingreso = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ingreso)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request_ingreso = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ingreso)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $totalRecaudo = count($request_ingreso);
                 for ($j=0; $j < $totalRecaudo ; $j++) {
                     $arrIngreso = $request_ingreso[$j];
                     $sql_concepto = "SELECT * FROM conceptoscontables_det WHERE codigo='$arrIngreso[concepto]'
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' ORDER BY fechainicial DESC";
-                    $arrConcepto = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_concepto)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null)[0];
+                    $arrConcepto = (($legacyQueryResult = mysqli_query($this->linkbd,$sql_concepto)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [])[0];
                     if(str_starts_with($arrConcepto['cuenta'], '2')){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data['nombre'];
@@ -398,14 +400,14 @@
             LEFT JOIN tesobancosctas as tc ON tp.cuenta = tp.banco
             WHERE  tp.estado='S' AND tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tr.id_retencion='$data[id]' ORDER BY tp.id_pago";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
                 $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$arrOrden[id_retencion]' $condicion ORDER BY porcentaje DESC";
-                $request_ret = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ret)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request_ret = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ret)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $totalRet = count($request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
@@ -470,7 +472,7 @@
                 AND tr.id_retencion='$data[id]' AND te.estado='S' AND te.tipo_mov='201' AND tp.tipo_mov='201' ORDER BY te.id_egreso";
             }
             //dep($sql);exit;
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
@@ -484,7 +486,7 @@
                     AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
                 }
 
-                $request_ret = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ret)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request_ret = ($legacyQueryResult = mysqli_query($this->linkbd,$sql_ret)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $totalRet = count($request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
@@ -522,7 +524,7 @@
             $sql="SELECT COALESCE(SUM(valorretencion),0) as total
             FROM hum_retencionesfun
             WHERE tiporetencion='34' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             $arrData['nombre'] = $data['nombre'];
             $arrData['valor'] = $request;
             $arrData['cuentas'] = 0;
@@ -538,7 +540,7 @@
         }
         public function selectParametros(){
             $sql="SELECT conta_pago FROM tesoparametros";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['conta_pago'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['conta_pago'];
             return $request;
         }
         public function selectData(){
@@ -549,7 +551,7 @@
         }
         public function selectRetenciones(){
             $sql = "SELECT id,codigo,nombre,tipo,destino FROM tesoretenciones WHERE estado = 'S' ORDER BY codigo";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
@@ -562,7 +564,7 @@
         }
         public function selectIngresos(){
             $sql = "SELECT codigo,nombre,tipo,terceros as destino FROM tesoingresos WHERE estado = 'S' ORDER BY codigo";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($request);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
@@ -578,7 +580,7 @@
             CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$tercero'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             $nombre ="";
             if(!empty($request)){
                 $nombre = $request['nombre'];

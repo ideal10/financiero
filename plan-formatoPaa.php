@@ -10,11 +10,12 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
 
     class Plantilla{
         private $linkbd;
@@ -24,13 +25,13 @@
         }
         public function modalidades() {
             $sql = "SELECT codigo, nombre FROM plan_modalidad_seleccion ORDER BY codigo";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
 
         public function fuentes() {
             $sql = "SELECT codigo, nombre FROM plan_fuentes_paa ORDER BY codigo";
-            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $data = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $data;
         }
     }
@@ -272,7 +273,7 @@
 
     //Formatos
     if(!empty($modalidades)){
-        $total = count($modalidades);
+        $total = count(is_countable($modalidades) ? $modalidades : (array) $modalidades);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -283,7 +284,7 @@
     }
 
     if(!empty($fuentes)){
-        $total = count($fuentes);
+        $total = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)

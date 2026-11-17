@@ -3,7 +3,9 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -204,7 +206,7 @@ date_default_timezone_set("America/Bogota");
 						if ($valortarcf > 0) {
 							$concepto = buscaconcepto_spvi($row3[0], 'TR');
 							$cuentascon = concepto_cuentasn2($concepto, 'SP', '10', $centrocosto, $fechag);
-							$tm = count($cuentascon);
+							$tm = count(is_countable($cuentascon) ? $cuentascon : (array) $cuentascon);
 							for ($x = 0; $x < $tm; $x++) {
 								$debito = $credito = 0;
 								if ($cuentascon[$x][1] == 'N' && $cuentascon[$x][2] == 'S') {
@@ -223,7 +225,7 @@ date_default_timezone_set("America/Bogota");
 						if ($row3[4] > 0) {
 							$concepto = buscaconcepto_spvi($row3[0], 'SB');
 							$cuentascon = concepto_cuentasn2($concepto, 'SP', '10', $centrocosto, $fechag);
-							$tm = count($cuentascon);
+							$tm = count(is_countable($cuentascon) ? $cuentascon : (array) $cuentascon);
 							for ($x = 0; $x < $tm; $x++) {
 								$debito = $credito = 0;
 								if ($cuentascon[$x][1] == 'N' && $cuentascon[$x][2] == 'S') {

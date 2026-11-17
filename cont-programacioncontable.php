@@ -10,7 +10,9 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -70,7 +72,7 @@ date_default_timezone_set("America/Bogota");
 
     $sqlr = "SELECT ruta, nombre_ruta FROM opcion_menu WHERE id_opcion='890'";
     $resp = view($sqlr);
-    $filas = count($resp);
+    $filas = count(is_countable($resp) ? $resp : (array) $resp);
     ?>
     <form name="form2" method="post" action="">
         <table class="inicio">

@@ -2,10 +2,12 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	/*ini_set('display_errors', '1');
-	ini_set('display_startup_errors', '1');
-	error_reporting(E_ALL);*/
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+        	ini_set('display_startup_errors', '1');
+        	error_reporting(E_ALL);*/
+        session_start();
+    }
 	//dep($_POST);exit;
 	if($_POST){
 		$obj = new Plantilla();
@@ -54,7 +56,7 @@
 		}
 		public function insertData(array $data){
 			$this->arrData = $data;
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM humnivelsalarial WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM humnivelsalarial WHERE nombre = '{$this->arrData['nombre']}'")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			if(empty($request)){
 				$sql = "INSERT INTO humnivelsalarial(id_nivel,nombre,valor,estado) VALUES(
 					{$this->arrData['codigo']},
@@ -70,7 +72,7 @@
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(id_nivel) as max FROM humnivelsalarial";
-			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max']+1;
+			$request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['max']+1;
 			return $request;
 		}
 

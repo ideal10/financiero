@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require "conversor.php";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='" . $_POST['vigencia'] . "' ORDER BY id_cargo DESC";

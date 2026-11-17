@@ -3,7 +3,9 @@
 	require('comun.inc');
 	require"funciones.inc";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$linkbd = conectar_v7();

@@ -2,7 +2,9 @@
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -537,7 +539,7 @@ date_default_timezone_set("America/Bogota");
 
 
 			echo "</table></div>";
-			for ($i = 0; $i < sizeof($arregloFinal); $i++) {
+			for ($i = 0; $i < sizeof(is_countable($arregloFinal) ? $arregloFinal : (array) $arregloFinal); $i++) {
 				echo "<input type='hidden' name='tipocomp[]' id='tipocomp[]' value='" . $arregloFinal[$i]["tipocompro"] . "' />";
 				echo "<input type='hidden' name='numcomp[]' id='numcomp[]' value='" . $arregloFinal[$i]["numcompro"] . "' />";
 				echo "<input type='hidden' name='fecha1[]' id='fecha1[]' value='" . $arregloFinal[$i]["fecha"] . "' />";

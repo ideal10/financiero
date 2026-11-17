@@ -5,7 +5,9 @@
     //require '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
     require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -20,28 +22,28 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT * FROM ccpet_catalogo_superavit";
-        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         return $request;
     }
     function selectClasificadoresProgramados(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT * FROM ccpetprogramarclasificadores WHERE clasificadores = 5";
-        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         return $request;
     }
     function selectOrden(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql="SELECT orden FROM ccpet_parametros";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['orden'];
         return $request;
     }
     function selectProgramas(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT codigo, nombre FROM ccpetprogramas";
-        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         return $request;
     }
 
@@ -49,14 +51,14 @@
         $linkbd = conectar_v7();
         $linkbd -> set_charset("utf8");
         $sql = "SELECT orden FROM configbasica WHERE estado = 'S'";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['orden'];
+        $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['orden'];
         return $request;
     }
     function selectSectores(){
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql = "SELECT codigo, nombre FROM ccpetsectores";
-        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
         return $request;
     }
 
@@ -195,7 +197,7 @@
                 array_push($detallesAgregar, $usuarioBase);
                 if($row[10]!= ""){
                     $sql = "SELECT nombre FROM ccpet_catalogo_superavit  WHERE codigo = '$row[10]'";
-                    $request = mysqli_query($linkbd,$sql)->fetch_assoc()['nombre'];
+                    $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
                     array_push($detallesAgregar, $row[10]);
                     array_push($detallesAgregar, $request);
                 }else{

@@ -18,7 +18,7 @@
             $arrLiquidacion = [];
             $arrDescuentos = [];
             $arrRetenciones = [];
-            $total = count($arrNovedades);
+            $total = count(is_countable($arrNovedades) ? $arrNovedades : (array) $arrNovedades);
             for ($i=0; $i < $total; $i++) {
                 $arrNovDet = $arrNovedades[$i]['novedades'];
                 $arrTempDescuentos = $arrNovedades[$i]['descuentos'];
@@ -134,7 +134,7 @@
         public function getCalcRetencionesT(array $arrNovedades,array $arrPorcentajes,array $arrRetencionesGen,int $uvt){
             $arrNovedades = $arrNovedades['novedades'];
             $arrRetenciones = [];
-            $total = count($arrNovedades);
+            $total = count(is_countable($arrNovedades) ? $arrNovedades : (array) $arrNovedades);
             foreach ($arrNovedades as $nov){
                 $constitutivos = 0;
                 $totalFactor = 0;
@@ -298,7 +298,7 @@
             if($det['ppe'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']));
+                $arrPorcentajeFondo = array_values(is_array($arrFondoSolidario) ? array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']) : []);
                 if(!empty($arrPorcentajeFondo)){
                     $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                 }
@@ -341,7 +341,7 @@
                     $intPensionEmpresa = $intTotalPension;
 
                     //Fondo Solidario
-                    $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']));
+                    $arrPorcentajeFondo = array_values(is_array($arrFondoSolidario) ? array_filter($arrFondoSolidario,fn($e) => $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal']) : []);
                     if(!empty($arrPorcentajeFondo)){
                         $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                     }
@@ -441,7 +441,7 @@
                 $totalAporteInst = 0;
                 $totalAporteEsap = 0;
                 $arrNovDet = $arrNovedades[$i]['novedades'];
-                $totalDet = count($arrNovDet);
+                $totalDet = count(is_countable($arrNovDet) ? $arrNovDet : (array) $arrNovDet);
                 for ($j=0; $j < $totalDet; $j++) {
                     $det = $arrNovDet[$j];
                     $intDescuento = $det['descuento'];

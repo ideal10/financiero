@@ -10,7 +10,9 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -759,7 +761,7 @@ date_default_timezone_set("America/Bogota");
 									$concepto2 = $row[1];
 									//echo " $concepto - $_POST[cc] - $fechaf <br>";
 									$cuentas = concepto_cuentas($concepto, 'P', 3, $_POST['cc'], $fechaf);
-									$tam = count($cuentas);
+									$tam = count(is_countable($cuentas) ? $cuentas : (array) $cuentas);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacon = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -800,7 +802,7 @@ date_default_timezone_set("America/Bogota");
 										$rowa = $respa instanceof \mysqli_result ? mysqli_fetch_row($respa) : null;
 										//echo $rowa[0];
 										$cuentas = concepto_cuentas($rowa[0], 'AT', 5, $_POST['cc'], $fechaf);
-										$tam = count($cuentas);
+										$tam = count(is_countable($cuentas) ? $cuentas : (array) $cuentas);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -819,7 +821,7 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 										$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST['cc'], $fechaf);
-										$tam = count($cuentas);
+										$tam = count(is_countable($cuentas) ? $cuentas : (array) $cuentas);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -854,7 +856,7 @@ date_default_timezone_set("America/Bogota");
 										$respa = mysqli_query($linkbd, $sqlr);
 										$rowa = $respa instanceof \mysqli_result ? mysqli_fetch_row($respa) : null;
 										$cuentas = concepto_cuentas($rowa[0], 'CT', 5, $_POST['cc'], $fechaf);
-										$tam = count($cuentas);
+										$tam = count(is_countable($cuentas) ? $cuentas : (array) $cuentas);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -873,7 +875,7 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 										$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST['cc'], $fechaf);
-										$tam = count($cuentas);
+										$tam = count(is_countable($cuentas) ? $cuentas : (array) $cuentas);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
@@ -893,7 +895,7 @@ date_default_timezone_set("America/Bogota");
 										}
 									} else {
 										$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST['cc'], $fechaf);
-										$tam = count($cuentas);
+										$tam = count(is_countable($cuentas) ? $cuentas : (array) $cuentas);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
