@@ -71,18 +71,18 @@ session_start();
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
 			if ($_POST['ocumod'] == '1') {
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "UPDATE agenda SET estado='C' WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 			?><script>
 					alert("El Evento se Marco como Cumplido ");
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
 						if ($_POST['ocumod'] == '2') {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$sqlr = "DELETE FROM agenda WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 							?><script>
 					alert("Se Elimino el El Evento");
 					document.form2.ocumod.value = "0";
@@ -90,7 +90,7 @@ session_start();
 						}
 						$oculto = $_POST['oculto'];
 						if ($_POST['oculto']) {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$crit1 = " ";
 							$crit2 = " ";
 							$crit3 = " ";
@@ -105,10 +105,10 @@ session_start();
 								$crit3 = "AND prioridad= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND descripcion_valor LIKE '%" . $_POST['cprioridad'] . "%')";
 							}
 							$sqlr = "SELECT fechaevento,horainicial,horafinal,evento,descripcion,prioridad,tiempoalerta,frecuencia FROM agenda WHERE usrecibe='" . $_SESSION['cedulausu'] . "' AND estado='C' " . $crit1 . $crit2 . $crit3 . " ORDER BY fechaevento ASC";
-							$res = mysql_query($sqlr, $linkbd);
+							$res = mysqli_query($linkbd, $sqlr);
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							$ntr = mysql_num_rows($res);
+							$ntr = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 							$con = 1;
 							echo '
 				<table class="inicio">        
@@ -139,15 +139,15 @@ session_start();
 						<td class="titulos2">Horas</td>
 						<td class="titulos2">Minutos</td>
 					</tr>';
-							while ($row = mysql_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$desde = explode(":", $row[6]);
 								$frecuencia = explode(":", $row[7]);
 								$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='" . $row[3] . "'";
-								$res2 = mysql_query($sqlr2, $linkbd);
-								$row2 = mysql_fetch_row($res2);
+								$res2 = mysqli_query($linkbd, $sqlr2);
+								$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 								$sqlr3 = "SELECT descripcion_valor,valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='" . $row[5] . "'";
-								$res3 = mysql_query($sqlr3, $linkbd);
-								$row3 = mysql_fetch_row($res3);
+								$res3 = mysqli_query($linkbd, $sqlr3);
+								$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 								echo '
 				<tr class="' . $iter . '" >
 					<td >' . $con . '</td>
