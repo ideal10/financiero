@@ -86,18 +86,18 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<div class="subpantallac5" style="height:76%; overflow-x:hidden;">
 			<?php
 			if ($_POST['ocumod'] == '1') {
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "UPDATE agenda SET estado='C' WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 			?><script>
 					alert("El Evento se Marco como Cumplido ");
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
 						if ($_POST['ocumod'] == '2') {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$sqlr = "DELETE FROM agenda WHERE fechaevento='$_POST[fechaid]' AND horainicial='$_POST[horaid]' AND usrecibe= '$_SESSION[cedulausu]' ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 							?><script>
 					alert("Se Elimino el El Evento");
 					document.form2.ocumod.value = "0";
@@ -105,14 +105,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						}
 						//if($_POST[oculto])
 						{
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 
 
 							if ($_POST['documento'] != "")
 								$crit2 = " AND cgd.codigospid LIKE '%$_POST[documento]%' ";
 							$sqlrx = "SELECT fechaevento,horainicial FROM alertaseventos WHERE usuario='$_SESSION[cedulausu]' ";
-							$resx = mysql_query($sqlrx, $linkbd);
-							$ntr = mysql_num_rows($resx);
+							$resx = mysqli_query($linkbd, $sqlrx);
+							$ntr = $resx instanceof \mysqli_result ? mysqli_num_rows($resx) : null;
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
 							$nresul = buscaresponsable($_SESSION['cedulausu']);
@@ -146,18 +146,18 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<td class="titulos2">Horas</td>
 						<td class="titulos2">Minutos</td>
 					</tr>';
-							while ($rowx = mysql_fetch_row($resx)) {
+							while ($rowx = $resx instanceof \mysqli_result ? mysqli_fetch_row($resx) : null) {
 								$sqlry = "SELECT fechaevento,horainicial,horafinal,evento,descripcion,prioridad,tiempoalerta,frecuencia FROM agenda WHERE usrecibe='$_SESSION[cedulausu]' AND fechaevento='$rowx[0]' AND horainicial='$rowx[1]'";
-								$resy = mysql_query($sqlry, $linkbd);
-								$rowy = mysql_fetch_row($resy);
+								$resy = mysqli_query($linkbd, $sqlry);
+								$rowy = $resy instanceof \mysqli_result ? mysqli_fetch_row($resy) : null;
 								$desde = explode(":", $rowy[6]);
 								$frecuencia = explode(":", $rowy[7]);
 								$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='" . $rowy[3] . "'";
-								$res2 = mysql_query($sqlr2, $linkbd);
-								$row2 = mysql_fetch_row($res2);
+								$res2 = mysqli_query($linkbd, $sqlr2);
+								$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 								$sqlr3 = "SELECT descripcion_valor,valor_final FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND valor_inicial='" . $rowy[5] . "'";
-								$res3 = mysql_query($sqlr3, $linkbd);
-								$row3 = mysql_fetch_row($res3);
+								$res3 = mysqli_query($linkbd, $sqlr3);
+								$row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null;
 								echo '
 				<tr class="' . $iter . '" >
 					<td >' . $con . '</td>

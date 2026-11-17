@@ -67,18 +67,18 @@ session_start();
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
 			if ($_POST['ocumod'] == '1') {
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "UPDATE alertasdiarias SET estado='C' WHERE codigo='$_POST[iddmod]' ";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 			?><script>
 					alert("El Recordatorio se Marco como Cumplido ");
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
 						if ($_POST['ocumod'] == '2') {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$sqlr = "DELETE FROM alertasdiarias WHERE codigo='$_POST[iddmod]' ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 							?><script>
 					alert("Se Elimino el El Recordatorio");
 					document.form2.ocumod.value = "0";
@@ -86,17 +86,17 @@ session_start();
 						}
 						$oculto = $_POST['oculto'];
 						if ($_POST['oculto']) {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$crit1 = " ";
 							$hoy = date('Y-m-d');
 							if ($_POST['cdescripcio'] != "") {
 								$crit1 = " AND descripcion LIKE '%$_POST[cdescripcio]%' ";
 							}
 							$sqlr = "SELECT * FROM alertasdiarias WHERE usuario='" . $_SESSION['cedulausu'] . "' AND estado='A' AND fechaevento>='" . $hoy . "' " . $crit1 . " ORDER BY fechaevento ASC";
-							$res = mysql_query($sqlr, $linkbd);
+							$res = mysqli_query($linkbd, $sqlr);
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							$ntr = mysql_num_rows($res);
+							$ntr = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
 							$con = 1;
 							echo '
 				<table class="inicio">        
@@ -122,7 +122,7 @@ session_start();
 						<td class="titulos2">Horas</td>
 						<td class="titulos2">Minutos</td>
 					</tr>';
-							while ($row = mysql_fetch_row($res)) {
+							while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 								$desde = explode(" ", $row[3]);
 								$frecuencia = explode(":", $row[4]);
 								echo '

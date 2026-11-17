@@ -86,18 +86,18 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		<div class="subpantallac5" style="height:76%; overflow-x:hidden;">
 			<?php
 			if ($_POST['ocumod'] == '1') {
-				$linkbd = conectar_bd();
+				$linkbd = conectar_v7();
 				$sqlr = "UPDATE alertasdiarias SET estado='C' WHERE codigo='$_POST[iddmod]' ";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 			?><script>
 					alert("El Recordatorio se Marco como Cumplido ");
 					document.form2.ocumod.value = "0";
 				</script><?php
 						}
 						if ($_POST['ocumod'] == '2') {
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$sqlr = "DELETE FROM alertasdiarias WHERE codigo='$_POST[iddmod]' ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 							?><script>
 					alert("Se Elimino el El Recordatorio");
 					document.form2.ocumod.value = "0";
@@ -105,7 +105,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						}
 						//if($_POST[oculto])
 						{
-							$linkbd = conectar_bd();
+							$linkbd = conectar_v7();
 							$hoy = date('Y-m-d');
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
@@ -137,8 +137,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$conid = 0;
 							while ($idrecordatorios[$conid] != "") {
 								$sqlr = "SELECT * FROM alertasdiarias WHERE codigo='$idrecordatorios[$conid]' AND estado='A' ";
-								$res = mysql_query($sqlr, $linkbd);
-								$row = mysql_fetch_row($res);
+								$res = mysqli_query($linkbd, $sqlr);
+								$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 								if ($row[0] != "") {
 									$desde = explode(" ", $row[3]);
 									$frecuencia = explode(":", $row[4]);
