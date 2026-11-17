@@ -53,7 +53,7 @@ use AMS\Payroll;
 		}
 		public function selectDepartamento(){
 			$sql = "SELECT danedpto, nombredpto FROM danedpto ORDER BY nombredpto ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			return $request;
 		}
 		public function iniMunicipio(){
@@ -65,7 +65,7 @@ use AMS\Payroll;
 		public function selectMunicipio(){
 			$dpto = $_POST['selectDpto'];
 			$sql = "SELECT danemnpio, nom_mnpio FROM danemnpio WHERE danedpto = '$dpto' ORDER BY nom_mnpio ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			return $request;
 		}
 		public function infoInicial(){
@@ -85,12 +85,12 @@ use AMS\Payroll;
 			FROM modulos m
 			LEFT JOIN configbasica_modulos conf ON conf.modulo_id = m.id_modulo
 			WHERE m.estado = 1 ORDER BY m.nombre"; 
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			return $request;
 		}
 		public function selectInicial(){
 			$sql = "SELECT * FROM configbasica";
-			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 			return $request;
 		}
 		public function iniTerceros(){
@@ -105,7 +105,7 @@ use AMS\Payroll;
 		public function selectTerceros(){
 			$sql = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre, cedulanit as documento
 			FROM terceros WHERE estado = 'S'";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			return $request;
 		}
 		public function infoSave(){

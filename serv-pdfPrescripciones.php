@@ -3,7 +3,9 @@
 	require('comun.inc');
 	require('funciones.inc');
     require 'funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
 
@@ -20,10 +22,10 @@
             if($id > 0){
                 $this->intId = $id;
                 $sql = "SELECT *, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM srv_prescripciones WHERE id = $this->intId";
-                $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 $intCodigo = $request['cod_usuario'];
                 $intFactura = $request['num_factura'];
-                $arrCliente = mysqli_query($this->linkbd,"SELECT id, id_tercero,id_barrio, cod_catastral, id_estrato FROM srvclientes WHERE cod_usuario =$intCodigo")->fetch_assoc();
+                $arrCliente = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT id, id_tercero,id_barrio, cod_catastral, id_estrato FROM srvclientes WHERE cod_usuario =$intCodigo")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 $request['barrio'] = buscaNombreBarrio($arrCliente['id_barrio']);
                 $request['direccion'] = encuentraDireccionConIdCliente($arrCliente['id']);
                 $request['estrato'] = buscarNombreEstrato($arrCliente['id_estrato']);
@@ -31,7 +33,7 @@
                 $request['documento'] = buscaDocumentoTerceroConId($arrCliente['id_tercero']);
                 $request['catastro'] = $arrCliente['cod_catastral'];
                 $servicios = ($legacyQueryResult = mysqli_query($this->linkbd,
-                "SELECT f.num_factura,f.id_servicio,s.nombre FROM srvfacturas f INNER JOIN srvservicios s ON f.id_servicio = s.id WHERE f.num_factura = $intFactura;")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                "SELECT f.num_factura,f.id_servicio,s.nombre FROM srvfacturas f INNER JOIN srvservicios s ON f.id_servicio = s.id WHERE f.num_factura = $intFactura;")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $totalServicios = count($servicios);
                 for ($i=0; $i < $totalServicios; $i++) {
                     $idServicio = $servicios[$i]['id_servicio'];
@@ -39,7 +41,7 @@
                     contribucion_cf+contribucion_cb+contribucion_cc+contribucion_cs
                     +deuda_anterior+abonos+acuerdo_pago+venta_medidor+interes_mora+alumbrado-subsidio_cf-subsidio_cb-subsidio_cc-subsidio_cs) as total
                     FROM srvfacturas WHERE num_factura = '$intFactura' AND id_servicio = $idServicio";
-                    $servicios[$i]['total'] = floor(mysqli_query($this->linkbd,$sql)->fetch_assoc()['total']);
+                    $servicios[$i]['total'] = floor((($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total']);
                 }
                 $request['servicios'] = $servicios;
             }

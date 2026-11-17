@@ -3,7 +3,9 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -272,7 +274,7 @@ date_default_timezone_set("America/Bogota");
 		if ($nresul != '') {
 			$_POST['ncuenta'] = $nresul;
 			$_POST['fuente'] = buscafuenteppto($rubro, $vigencia);
-			$_POST['cfuente'] = substr($_POST['fuente'], 0, count(strpos($_POST['fuente'], '_')) - 1);
+			$_POST['cfuente'] = substr($_POST['fuente'], 0, count((array) strpos($_POST['fuente'], '_')) - 1);
 		} else {
 			$_POST['ncuenta'] = "";
 		}

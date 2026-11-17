@@ -1,7 +1,9 @@
 <?php
     class Opcion extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login']) && $_SESSION['id'] != 1){
 				header('Location: '.URL);
@@ -170,7 +172,7 @@
                         ];
                     }else{
                         $arrConsecutivos = $this->model->selectConsecutivos();
-                        $arrResponse = ["status"=>false,"consecutivo"=>$arrConsecutivos[count($arrConsecutivos)-1]];
+                        $arrResponse = ["status"=>false,"consecutivo"=>$arrConsecutivos[count(is_countable($arrConsecutivos) ? $arrConsecutivos : (array) $arrConsecutivos)-1]];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

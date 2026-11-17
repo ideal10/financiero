@@ -39,13 +39,13 @@
                 $this->strNombre = $nombre;
                 $this->strCodigoBien = $codunspsc;
                 $this->strUnidadMedida = $medida;
-                $request = mysqli_query($this->linkbd,"SELECT * FROM almarticulos WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo")->fetch_assoc();
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM almarticulos WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 if(!empty($request)){
                     $sql="UPDATE almarticulos SET nombre='$this->strNombre',codunspsc='$this->strCodigoBien' 
                     WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo";
                     $request = mysqli_query($this->linkbd,$sql);
                     if($request > 0){
-                        $request = mysqli_query($this->linkbd,"SELECT articulo FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'")->fetch_assoc();
+                        $request = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT articulo FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         if(!empty($request)){
                             $request = mysqli_query($this->linkbd,"UPDATE almarticulos_det SET unidad='$this->strUnidadMedida' 
                             WHERE articulo = '$this->strCodigoArticulo'");
@@ -69,28 +69,28 @@
         }
         public function getData ($strCodigoArticulo){
             $this->strCodigoArticulo = $strCodigoArticulo;
-            $request['articulo'] = mysqli_query(
+            $request['articulo'] = ($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT codigo,nombre,codunspsc,grupoinven,estado FROM almarticulos WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo"
-            )->fetch_assoc();
+            )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             if(!empty($request['articulo'])){
                 $this->strCodigoBien = $request['articulo']['codunspsc'];
 
-                $request['articulo']['unidad'] = mysqli_query(
+                $request['articulo']['unidad'] = (($legacyQueryResult = mysqli_query(
                     $this->linkbd,
                     "SELECT unidad FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'"
-                )->fetch_assoc()['unidad'];
-                $request['articulo']['nombre_cpc'] = mysqli_query(
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['unidad'];
+                $request['articulo']['nombre_cpc'] = (($legacyQueryResult = mysqli_query(
                     $this->linkbd,
                     "SELECT titulo FROM ccpetbienestransportables 
                     WHERE grupo ='$this->strCodigoBien'"
-                )->fetch_assoc()['titulo'];
-                $request['grupos'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-                $request['unidades'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['titulo'];
+                $request['grupos'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+                $request['unidades'] = ($legacyQueryResult = mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $request['bienes'] = ($legacyQueryResult = mysqli_query($this->linkbd,
                         "SELECT grupo, titulo 
                         FROM ccpetbienestransportables 
-                        WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                        WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 $arrResponse = ["status"=>true,"data"=>$request];
             }else{
                 $arrResponse = ["status"=>false];
@@ -105,13 +105,13 @@
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
-                    ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                    ORDER BY grupo ASC")) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
                 }else if($option=="cod_bien"){
-                    $request = mysqli_query($this->linkbd,
+                    $request = ($legacyQueryResult = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo='$search'"
-                    )->fetch_assoc();
+                    )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 }
                 if(!empty($request)){
                     $arrResponse = ["status"=>true,"msg"=>"Datos encontrados","data"=>$request];

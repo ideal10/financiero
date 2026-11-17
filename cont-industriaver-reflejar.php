@@ -9,7 +9,9 @@
 	require 'Librerias/core/Helpers.php';
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -1008,7 +1010,7 @@
 															if ($_POST['industria'] > 0) {
 																$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 {$_POST['idcomp']}', '$cuenta_saldoica','{$_POST['tercero']}','$row2[5]','Cruce  ICA con el saldo del contribuyente','', '$valordeb','$valorcred','1','{$_POST['vigencia']}')";
 																mysqli_query($linkbd, $sqlr);
-																	
+
 																$sqlry = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) VALUES ('3 $_POST[idcomp]','$row2[4]','$_POST[tercero]','$row2[5]','Cruce  ICA con el saldo del contribuyente', '','$totalica','0','1', '$_POST[vigencia]')";
 																mysqli_query($linkbd, $sqlry);
 															}

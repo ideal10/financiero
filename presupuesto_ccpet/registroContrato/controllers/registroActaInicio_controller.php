@@ -3,8 +3,10 @@
 require_once '../../../Librerias/core/Helpers.php';
 require_once '../../../Librerias/core/Mysql.php';
 require_once '../../../conversor.php';
-/* require_once '../../../comun.inc'; */
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    /* require_once '../../../comun.inc'; */
+    session_start();
+}
 
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);

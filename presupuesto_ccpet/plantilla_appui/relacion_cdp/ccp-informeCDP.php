@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -71,15 +73,15 @@
             AND ((cab.tipo_mov = '201' AND det.tipo_mov = '201') OR (cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%')) AND cab.fecha
             BETWEEN '$fechaInicial' AND '$fechaFinal'
             ORDER BY DATE(cab.fecha) DESC;";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $dataMov2 = array_values(array_filter($request,fn($e) => $e['tipo_mov'] == "201"));
             $dataMov4 = array_values(array_filter($request,fn($e) => $e['tipo_mov'] != "201"));
             $arrData = $this->filtrarDatos($dataMov2,$dataMov4);
             return $arrData;
         }
         public function filtrarDatos($dataMov2,$dataMov4){
-            $totalMov2 = count($dataMov2);
-            $totalMov4 = count($dataMov4);
+            $totalMov2 = count(is_countable($dataMov2) ? $dataMov2 : (array) $dataMov2);
+            $totalMov4 = count(is_countable($dataMov4) ? $dataMov4 : (array) $dataMov4);
             $arrData = [];
             for ($i=0; $i < $totalMov2; $i++) {
                 $mov2 = $dataMov2[$i];

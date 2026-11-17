@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="search"){
@@ -93,7 +95,7 @@
         public function selectDatos($codigo){
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesorecaudotransferencia
             WHERE id_recaudo = '$codigo'";
-            $request= mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request= ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             if(!empty($request)){
                 $request['estado'] = $request['estado'] =="S" ? "Activo" : "Inactivo";
                 $id = $request['id_recaudo'];
@@ -114,8 +116,8 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')";
-            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-            $request['results'] = mysqli_query(
+            $request['data'] = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+            $request['results'] = (($legacyQueryResult = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM tesobancosctas TB1
@@ -123,7 +125,7 @@
                 ON TB1.tercero = TB2.cedulanit
                 INNER JOIN cuentasnicsp TB3
                 ON TB1.cuenta=TB3.cuenta
-                WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')")->fetch_assoc()['total'];
+                WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             return $request;
         }
         public function selectCuenta($search){
@@ -134,7 +136,7 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND TB1.ncuentaban = '$search'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             return $request;
         }
         public function selectDatosDetalle(int $id){
@@ -146,7 +148,7 @@
                 INNER JOIN tesoingresos tp
                 ON td.ingreso = tp.codigo
                 WHERE td.id_recaudo = '$id'";
-                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
             if(!empty($request)){
                 $total = count($request);
@@ -158,14 +160,14 @@
         }
         public function selectMax(){
             $sql = "SELECT MAX(id_recaudo) as id FROM tesorecaudotransferencia";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['id'];
             return $request;
         }
         public function selectTercero($documento){
             $sql="SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$documento'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
             return $request;
         }
     }

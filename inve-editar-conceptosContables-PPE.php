@@ -5,7 +5,9 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -453,7 +455,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					{
 						$pos = strpos($_POST['fecha'][$x], "-");
 						if ($pos === false) {
-							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'][$x], $fecha);
+							preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'][$x] ?? '', $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechaf = $_POST['fecha'][$x];

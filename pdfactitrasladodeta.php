@@ -5,7 +5,9 @@
 	require_once 'tcpdf/tcpdf_include.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	date_default_timezone_set("America/Bogota");
 
 	class PDF extends TCPDF{
@@ -153,7 +155,7 @@ EOD;
 
 	$headerNames = ['Centro de Costo:', 'Disposición:', 'Ubicación', 'Área', 'Portotipo'];
 	$hearderCount = 0;
-	for($i = 8; $i < count(@$rowTraslado); $i=$i+2){
+	for($i = 8; $i < count((array) @$rowTraslado); $i=$i+2){
 		$pdf->ln();
 		$pdf->SetFont('Times','',12);
 		$pdf->Cell(40, 7, @$headerNames[$hearderCount], 1, 0, 'L', 0);

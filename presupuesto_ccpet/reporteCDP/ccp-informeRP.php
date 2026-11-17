@@ -4,7 +4,9 @@
     require '../../conversor.php';
     require '../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -24,7 +26,7 @@
         AND det.bpim = '$bpim' AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago'
         AND det.codigo_vigenciag = '$codigo_vigenciag' AND det.productoservicio = '$productoservicio'
         AND det.seccion_presupuestal = '$seccion_presupuestal'";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
+        $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['valor'];
 
         $sqlReversado = "SELECT COALESCE(SUM(det.valor),0) as valor
         FROM ccpetrp cab
@@ -34,7 +36,7 @@
         AND det.indicador_producto = '$indicador_producto' AND det.medio_pago = '$medio_pago'
         AND det.codigo_vigenciag = '$codigo_vigenciag' AND det.productoservicio = '$productoservicio'
         AND det.seccion_presupuestal = '$seccion_presupuestal'";
-        $requestRev= mysqli_query($linkbd, $sqlReversado)->fetch_assoc()['valor'];
+        $requestRev= (($legacyQueryResult = mysqli_query($linkbd, $sqlReversado)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['valor'];
 
         $saldoRp = round($request - $requestRev, 2);
         return $saldoRp;
@@ -45,7 +47,7 @@
         $sql="SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$cedula'";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc()['nombre'];
+        $request = (($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
         return $request;
     }
     if(isset($_POST['action'])){

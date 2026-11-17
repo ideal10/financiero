@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require "funciones.inc";
 require 'funcionesSP.inc.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
@@ -12,7 +14,7 @@ date_default_timezone_set("America/Bogota");
 $fec = date("d/m/Y");
 software();
 $sqlr = "select *from configbasica where estado='S' ";
-$razonsocial = strtoupper(replaceChar((mysqli_query($linkbd, $sqlr)->fetch_assoc()['razonsocial'])));
+$razonsocial = strtoupper(replaceChar(((($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['razonsocial'])));
 $vigencia = date("Y");
 $arrAgenda = [];
 $arrPublicacion = [];
@@ -26,7 +28,7 @@ $sqlr = "SELECT DATE_FORMAT(tb1.fechasig,'%d/%m/%Y') as fecha,tb2.descripcionr a
     WHERE tb1.estado='AN' AND tb1.usuariocon = '$_SESSION[cedulausu]' AND YEAR(tb1.fechasig) = '$vigencia'
     AND tb2.usuarior = '$_SESSION[cedulausu]'
     ORDER BY tb1.codigo ASC;";
-$arrTareas = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+$arrTareas = ($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 $totalTareas = count($arrTareas);
 if (!isset($_SESSION['usuario'])) {
     $sqlr = "SELECT * FROM parametros WHERE estado='S'";

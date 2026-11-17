@@ -3,8 +3,10 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-//require "encrip.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    //require "encrip.inc";
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');

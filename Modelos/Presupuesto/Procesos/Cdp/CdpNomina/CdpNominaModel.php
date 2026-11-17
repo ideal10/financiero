@@ -131,7 +131,7 @@ class CdpNominaModel extends Mysql
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					$vmeta = '';
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -238,7 +238,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -329,7 +329,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -420,7 +420,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -511,7 +511,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -602,7 +602,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -693,7 +693,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -784,7 +784,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {
@@ -875,7 +875,7 @@ class CdpNominaModel extends Mysql
 				if ($tipoCuenta != 'IN' && $tipoCuenta != 'IT') {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
 					if (!empty($fuentes)) {
-						$totalFuentes = count($fuentes);
+						$totalFuentes = count(is_countable($fuentes) ? $fuentes : (array) $fuentes);
 						if ($totalFuentes == 1) {
 							$vfuente = $fuentes[0]['codigo_fuente'];
 						} else {

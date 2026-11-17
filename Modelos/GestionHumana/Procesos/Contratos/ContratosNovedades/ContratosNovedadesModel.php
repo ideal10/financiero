@@ -99,13 +99,13 @@
                     WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
                     $arrCargoRequisitos = $this->select_all($sql);
                     if(!empty($arrCargoRequisitos)){
-                        for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                        for ($j=0; $j < count(is_countable($dataRequisitos) ? $dataRequisitos : (array) $dataRequisitos) ; $j++) {
                             $areas = $dataRequisitos[$j];
                             $tipos = $areas['tipos'];
-                            for ($k=0; $k < count($tipos) ; $k++) {
+                            for ($k=0; $k < count(is_countable($tipos) ? $tipos : (array) $tipos) ; $k++) {
                                 $tipo = $tipos[$k];
                                 $requisitos = $tipo['requisitos'];
-                                for ($l=0; $l < count($requisitos)  ; $l++) {
+                                for ($l=0; $l < count(is_countable($requisitos) ? $requisitos : (array) $requisitos)  ; $l++) {
                                     $requisito = $requisitos[$l];
                                     $cargoReq = array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
                                     && $areas['id'] == $e['funciones_id']);
@@ -114,10 +114,10 @@
                                     $requisitos[$l] = $requisito;
                                 }
                                 $tipos[$k]['requisitos'] = $requisitos;
-                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                                $tipos[$k]['is_checked'] = !empty(is_array($requisitos) ? array_filter($requisitos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                             }
                             $dataRequisitos[$j]['tipos'] = $tipos;
-                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
+                            $dataRequisitos[$j]['is_checked'] = !empty(is_array($tipos) ? array_filter($tipos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
                         }
                     }
                     $request[$i]['requisitos'] = $dataRequisitos;

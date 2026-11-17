@@ -143,7 +143,7 @@
         if(!empty($arrData)){
             //Salarios
             $arrSalarios = $arrData['salarios'];
-            $arrSalarioNeto = $arrSalarios[count($arrSalarios)-1];
+            $arrSalarioNeto = $arrSalarios[count(is_countable($arrSalarios) ? $arrSalarios : (array) $arrSalarios)-1];
             if(!empty($arrSalarios)){
                 $arrConfig = configBasica();
                 $pdf->SetFillColor(51, 153, 204);
@@ -252,7 +252,7 @@
 
             //Seguridad social
             $arrSeguridad = $arrData['seguridad'];
-            $arrSeguridadNeto = $arrSeguridad[count($arrSeguridad)-1];
+            $arrSeguridadNeto = $arrSeguridad[count(is_countable($arrSeguridad) ? $arrSeguridad : (array) $arrSeguridad)-1];
             if(!empty($arrSeguridad)){
                 $pdf->SetFillColor(51, 153, 204);
                 $pdf->SetTextColor(255,255,255);
@@ -312,7 +312,7 @@
 
             //Parafiscales
             $arrParafiscales = $arrData['parafiscales'];
-            $arrParafiscalesNeto = $arrParafiscales[count($arrParafiscales)-1];
+            $arrParafiscalesNeto = $arrParafiscales[count(is_countable($arrParafiscales) ? $arrParafiscales : (array) $arrParafiscales)-1];
             if(!empty($arrParafiscales)){
                 $pdf->SetFillColor(51, 153, 204);
                 $pdf->SetTextColor(255,255,255);
@@ -372,7 +372,7 @@
 
             //Descuentos
             $arrDescuentos = $arrData['descuentos'];
-            $arrDescuentosNeto = $arrDescuentos[count($arrDescuentos)-1];
+            $arrDescuentosNeto = $arrDescuentos[count(is_countable($arrDescuentos) ? $arrDescuentos : (array) $arrDescuentos)-1];
             if(!empty($arrDescuentos)){
                 $pdf->SetFillColor(51, 153, 204);
                 $pdf->SetTextColor(255,255,255);
@@ -432,7 +432,7 @@
 
             //Retenciones
             $arrRetenciones = $arrData['retenciones'];
-            $arrRetencionesNeto = $arrRetenciones[count($arrRetenciones)-1];
+            $arrRetencionesNeto = $arrRetenciones[count(is_countable($arrRetenciones) ? $arrRetenciones : (array) $arrRetenciones)-1];
             if(!empty($arrRetenciones)){
                 $pdf->SetFillColor(51, 153, 204);
                 $pdf->SetTextColor(255,255,255);

@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -65,7 +67,7 @@
             WHERE recaudo.id <> 0 $search
             ORDER BY recaudo.id DESC";
             $requestTotal = $this->select_all($sql_total);
-            $total_registros = count($requestTotal);
+            $total_registros = count(is_countable($requestTotal) ? $requestTotal : (array) $requestTotal);
             if($total_registros > 0){
                 for ($i=0; $i < $total_registros; $i++) {
                     $data=$requestTotal[$i];
@@ -135,11 +137,11 @@
             $totalContabilidad = 0;
             $totalPtto = 0;
             $arrDetalle = $arrLiquidacion['detalle'];
-            $intTotalDetalle = count($arrDetalle)-1;
+            $intTotalDetalle = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle)-1;
             $intContador = 0;
             foreach ($arrDetalle as $data) {
                 $arrIngresos = $data['ingresos'];
-                $totalIngresos = count(array_filter($arrIngresos,fn($e) => $e!=0))-1;
+                $totalIngresos = count(is_array($arrIngresos) ? array_filter($arrIngresos,fn($e) => $e!=0) : [])-1;
                 $intContadorIngreso = 0;
                 foreach ($arrIngresos as $ingreso) {
                     $intValor = 0;
@@ -197,9 +199,9 @@
                                         }
                                     }
                                     //Se busca la cuenta débito la cual se comportará como crédito
-                                    $arrConceptoVigencia = array_first(array_filter(
-                                        getConceptoDet($idConcepto,14,"TI",$strCentroCosto),fn($concepto) => $concepto['debito'] == "S"
-                                    ));
+                                    $arrConceptoVigencia = array_first(is_array($legacyCountable = getConceptoDet($idConcepto,14,"TI",$strCentroCosto)) ? array_filter(
+                                        $legacyCountable,fn($concepto) => $concepto['debito'] == "S"
+                                    ) : []);
                                     $arrConceptoVigencia['debito'] = "N";
                                     $arrConceptoVigencia['credito'] = "S";
                                     //Se agregan los conceptos y se agrega la cuenta contable del banco que se comporta como débito

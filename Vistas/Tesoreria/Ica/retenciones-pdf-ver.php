@@ -290,7 +290,7 @@
                 "fecha" => $arrData['fecha']
             ]);
             
-            $totalFirmas = !empty($firmas) ? count($firmas) : 0;
+            $totalFirmas = !empty($firmas) ? count(is_countable($firmas) ? $firmas : (array) $firmas) : 0;
             
             // Si no hay firmas, mostrar campo vacío
             if($totalFirmas == 0) {

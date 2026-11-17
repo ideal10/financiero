@@ -2,7 +2,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/PazSalvoImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class PazSalvoImpuestoController extends PazSalvoImpuestoModel{
         public function save(){
             if(!empty($_SESSION)){

@@ -2,7 +2,9 @@
     class ReversionRubros extends Controllers{
         public function __construct()
         {
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if (empty($_SESSION)) {
                 header("location: " . URL);
@@ -89,7 +91,7 @@
                     $arrBases = getBases();
                     $strSeccion = "01";
 
-                    $base = array_first(array_filter($arrBases, fn($e) => $e['codigo'] == $strSeccion));
+                    $base = array_first(is_array($arrBases) ? array_filter($arrBases, fn($e) => $e['codigo'] == $strSeccion) : []);
 
                     $con = connectBase($base['base'], $base['usuario']);
                     $filtros['con'] = $con;

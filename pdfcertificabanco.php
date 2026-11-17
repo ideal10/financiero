@@ -3,7 +3,9 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$_POST['datoaux'][0]=0;
 	$_POST['datoaux2'][0]=0;

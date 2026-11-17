@@ -25,7 +25,7 @@
                     "S"
                 ];
                 $request = $this->insert($sql,$data);
-                $totalVariables = count($arrVariables);
+                $totalVariables = count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables);
                 for ($i=0; $i < $totalVariables ; $i++) {
                     $sql_max = "SELECT MAX(id_det) as id FROM humparafiscalesccpet_det";
                     $id_det = $this->select($sql_max)['id']+1;
@@ -68,7 +68,7 @@
                 WHERE codigo = '$intConsecutivo'";
                 $request = $this->update($sql,$arrData);
                 $this->delete("DELETE FROM humparafiscalesccpet_det WHERE codigo = '$intConsecutivo'");
-                $totalVariables = count($arrVariables);
+                $totalVariables = count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables);
                 for ($i=0; $i < $totalVariables ; $i++) {
                     $sql_max = "SELECT MAX(id_det) as id FROM humparafiscalesccpet_det";
                     $id_det = $this->select($sql_max)['id']+1;

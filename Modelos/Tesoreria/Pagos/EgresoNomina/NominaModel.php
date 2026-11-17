@@ -31,11 +31,11 @@
 
             if(!empty($request)){
                 $arrDetalle = $this->selectLiquidacion();
-                $total = count($arrDetalle);
+                $total = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                 $arrCdpDet = $this->selectNominaCdpDet();
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
-                    $cdpDet = array_values(array_filter($arrCdpDet,fn($e) => $det['id'] == $e['codFuncionario']));
+                    $cdpDet = array_values(is_array($arrCdpDet) ? array_filter($arrCdpDet,fn($e) => $det['id'] == $e['codFuncionario']) : []);
 
                     if(!empty($arrCdpDet)){
                         $det['presupuesto'] = $cdpDet;

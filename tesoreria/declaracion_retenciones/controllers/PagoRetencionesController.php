@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/PagoRetencionesModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class PagoRetencionesController extends PagoRetencionesModel{
         public function getData(){
@@ -19,7 +21,7 @@
                 $strFechaFinal = $_POST['fecha_final'];
                 $strDestino = $_POST['destino'];
                 /* $parametros = $this->selectParametros(); */
-                $totalData= count($arrData);
+                $totalData= count((array) $arrData);
                 for ($i=0; $i < $totalData ; $i++) {
                     $data = $arrData[$i];
                         
@@ -58,7 +60,7 @@
             ];
         }
         public function getHtml($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;

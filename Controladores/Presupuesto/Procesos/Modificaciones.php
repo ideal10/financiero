@@ -7,7 +7,9 @@
         ];
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);
@@ -247,14 +249,14 @@
                         }
 
                         foreach ($planDetalle as $plan) {
-                            $det = array_values(array_filter($detalle,fn($e) => $e['dependencia'] == $plan['dependencia'] &&
+                            $det = array_values(is_array($detalle) ? array_filter($detalle,fn($e) => $e['dependencia'] == $plan['dependencia'] &&
                             $e['vigencia'] == $plan['vigencia'] && 
                             $e['medio_pago'] == $plan['medio_pago'] &&
                             $e['fuente']['codigo'] == $plan['fuente']['codigo'] &&
                             $e['bpin'] == $plan['bpin'] &&
                             $e['indicador'] == $plan['indicador'] && 
                             $e['meta'] == $plan['meta']  &&
-                            $e['cuenta']['codigo'] == $plan['cuenta']['codigo']));
+                            $e['cuenta']['codigo'] == $plan['cuenta']['codigo']) : []);
 
                             if(empty($det)){
                                 $plan['tipo_gasto'] = $plan['tipo_gasto'] == 3 ? "Inversion" : $plan['tipo_gasto'];
@@ -290,7 +292,7 @@
                 $tipoModificacion = intval($_POST['tipo_modificacion']);
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_first(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion));
+                $base = array_first(is_array($arrBases) ? array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion) : []);
 
                 $con = connectBase($base['base'],$base['usuario']);
                 $filtros['con'] = $con;
@@ -348,7 +350,7 @@
             checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_first(array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion));
+                $base = array_first(is_array($arrBases) ? array_filter($arrBases,fn($e) => $e['codigo'] == $strSeccion) : []);
                 $con = connectBase($base['base'],$base['usuario']);
                 $dependencias = getSeccionesPresupuestales("","",$con);
                 echo json_encode($dependencias,JSON_UNESCAPED_UNICODE);

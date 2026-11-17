@@ -2,7 +2,9 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST){
 		$obj = new Plantilla();
 		if($_POST['action']=="get"){
@@ -45,7 +47,7 @@
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sql = "SELECT codarea, nombrearea, codpadrearea, estado FROM planacareas ORDER BY codarea ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;

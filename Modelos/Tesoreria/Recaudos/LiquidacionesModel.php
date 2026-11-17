@@ -259,7 +259,7 @@ class LiquidacionesModel extends Mysql {
         $totalRecords = $this->select($sqlTotal)['total'];
 
         if(!empty($request)){
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $idComp = $request[$i]['id_recaudo'];
                 $request[$i]['medio_pago'] = $request[$i]['medio_pago'] == 1 ? "CSF" : "SSF";

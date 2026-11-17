@@ -2,7 +2,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/ActoImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class ActoImpuestoController extends ActoImpuestoModel{
         public function save(){
             if(!empty($_SESSION)){

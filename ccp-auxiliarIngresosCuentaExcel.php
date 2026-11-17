@@ -11,7 +11,9 @@
     require 'funcionesSP.inc.php';
     require 'conversor.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class Plantilla{
         private $linkbd;
         public function __construct() {
@@ -123,7 +125,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado_acuerdo='Reversado') AND trc.fecha_acuerdo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente $cpc";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -158,7 +160,7 @@
             WHERE servreciboscaja.estado =  'S' AND servreciboscaja.id_recibos = servreciboscaja_det.id_recibos AND servreciboscaja_det.cuentapres = '$cuenta'
             AND servreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
 
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -197,7 +199,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin')
             AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente $cpc";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -205,7 +207,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $url = "serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
                     array_push($arrData,[
@@ -240,7 +242,7 @@
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal
             $medioPago $vigGasto $fuente AND prc.tipo='orden'
             AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401')";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -248,7 +250,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $url = "teso-egresoverccpet.php?idop=".$e['idrecibo'];
                     array_push($arrData,[
@@ -282,7 +284,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = '$vigenciaIni' OR prc.vigencia = '$vigenciaFin') AND trc.id_pago=prc.idrecibo
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto AND prc.tipo='egreso' $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -290,7 +292,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $url = "teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
                     array_push($arrData,[
@@ -325,7 +327,7 @@
             AND NOT(trc.estado='N') AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' AND trc.tipo_mov='201' $secPresupuestal $medioPago
             $vigGasto AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401')
             $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -333,7 +335,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $url = "teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
                     array_push($arrData,[
@@ -368,7 +370,7 @@
             WHERE TB1.id_recibos=TB2.idrecibo AND TB1.estado='S' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
             AND TB1.vigencia=TB2.vigencia AND TB2.cuenta = '$cuenta' AND TB1.fecha between '$strFechaInicial' AND '$strFechaFinal'
             $secPresupuestal $medioPago $vigGasto $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -376,7 +378,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     array_push($arrData,[
                         "tipo"=>"D",
@@ -408,7 +410,7 @@
             WHERE pitp.cuenta = '$cuenta' AND (pitp.vigencia = '$vigenciaIni' OR pitp.vigencia = '$vigenciaFin') AND pitp.idrecibo=titp.id_recaudo
             AND NOT(titp.estado='N' OR titp.estado='R') AND titp.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -416,7 +418,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $url = "teso-editarecaudotransferencia.php?idrecaudo=".$e['idrecibo'];
                     $reflejar = "ccp-recaudotransferencia-reflejar.php?idrecaudo=".$e['idrecibo'];
@@ -453,7 +455,7 @@
             AND tnp.id_comp=pnb.idrecibo AND NOT(tnp.estado='R' OR tnp.estado='N')  AND (tnp.vigencia = '$vigenciaIni' OR tnp.vigencia = '$vigenciaFin')
             AND tnp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal
             $medioPago $vigGasto $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -491,7 +493,7 @@
             WHERE psrc.cuenta = '$cuenta' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin') AND tsrc.id_recibos=psrc.idrecibo
             AND NOT(tsrc.estado='N' OR tsrc.estado='R') AND tsrc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $medioPago
             $secPresupuestal $vigGasto $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -499,10 +501,10 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $sqlObj = "SELECT concepto FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
-                    $requestObj = mysqli_query($this->linkbd,$sqlObj)->fetch_assoc();
+                    $requestObj = ($legacyQueryResult = mysqli_query($this->linkbd,$sqlObj)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $url = "teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = "ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
                     array_push($arrData,[
@@ -534,7 +536,7 @@
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro = '$cuenta' $vigGasto
             $fuente $secPresupuestal $medioPago";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -572,7 +574,7 @@
             WHERE prc.cuenta = '$cuenta' AND (prc.vigencia = $vigenciaIni OR prc.vigencia = $vigenciaFin)
             AND trc.id_recibos=prc.idrecibo AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(prc.tipo='R')
             AND trc.fecha between '$strFechaInicial' AND '$strFechaFinal' $secPresupuestal $medioPago $vigGasto $fuente";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -580,7 +582,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $estado = "";
                     $url = "teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
                     $reflejar = "ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
@@ -613,7 +615,7 @@
             WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.fecha
             BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tsad.rubro = '$cuenta' $fuente $secPresupuestal $medioPago $vigGasto
             GROUP BY tsad.fuente, tsad.vigencia_gasto";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -644,7 +646,7 @@
             $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
             WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
             AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -680,7 +682,7 @@
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
             WHERE cuenta = '$cuenta' AND tipo_cuenta = 'I' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
             AND estado = 'S' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
@@ -720,7 +722,7 @@
             FROM ccpetinicialing
             WHERE cuenta = '$cuenta' $secPresupuestal $vigGasto $medioPago AND fuente = '$fuente'
             AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             $total = $request['valor'];
             array_push($arrData,[
                 "tipo"=>"D",
@@ -741,8 +743,8 @@
         $strNombreCuenta = $_GET['nombre_cuenta'];
         $strFuente = $_GET['fuente'];
         $strNombreFuente = $_GET['nombre_fuente'];
-        $strFechaInicial = date_format(date_create($_GET['fecha_inicial']),"d/m/Y");
-        $strFechaFinal = date_format(date_create($_GET['fecha_final']),"d/m/Y");
+        $strFechaInicial = ($legacyDate = date_create($_GET['fecha_inicial'])) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : false;
+        $strFechaFinal = ($legacyDate = date_create($_GET['fecha_final'])) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : false;
         $intVigencia = $_GET['vigencia'];
         $strSeccion = $_GET['seccion'];
         $strPago = $_GET['pago'];
@@ -915,7 +917,7 @@
         $row = 11;
         foreach ($arrData as $data) {
             $strFecha = date_create($data['fecha']);
-            $strFechaFormat = date_format($strFecha,"d/m/Y");
+            $strFechaFormat = $strFecha instanceof \DateTimeInterface ? date_format($strFecha,"d/m/Y") : false;
             if($data['tipo'] == "T"){
                 $objPHPExcel-> getActiveSheet ()
                 -> getStyle ("A$row:F$row")

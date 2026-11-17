@@ -2,10 +2,12 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	/*ini_set('display_errors', '1');
-	ini_set('display_startup_errors', '1');
-	error_reporting(E_ALL);*/
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+        	ini_set('display_startup_errors', '1');
+        	error_reporting(E_ALL);*/
+        session_start();
+    }
 	//dep($_POST);exit;
 	if($_POST){
 		$obj = new Plantilla();
@@ -69,7 +71,7 @@
 		public function updateData(array $data){
 			$this->arrData = $data;
 			$sql = "SELECT * FROM planacareas WHERE nombrearea = '{$this->arrData['nombre']}' AND codarea!={$this->arrData['codigo']}";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			if(empty($request)){
 				$sql = "UPDATE planacareas SET nombrearea = '{$this->arrData['nombre']}', codpadrearea = '{$this->arrData['codpadrearea']}' WHERE codarea = {$this->arrData['codigo']}";
 				$request = intval(mysqli_query($this->linkbd,$sql));
@@ -81,18 +83,18 @@
 		public function selectData($id){
 			$this->intId = $id;
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			$data = array_first(array_filter($request,fn($e) => $e['codarea'] == $this->intId));
 			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codarea) as max FROM planacareas";
-			$request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max']+1;
+			$request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['max']+1;
 			return $request;		
 		}
 		public function selectDependencias(){
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			$arrData = array_values(array_filter($request,fn($e) => $e['estado'] == "S"));
 			return $arrData;
         }

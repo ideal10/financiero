@@ -42,7 +42,7 @@
 	$pdf->SetFont('helvetica', '', 11);
 
 	// add a page
-	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'],$fecha);
+	preg_match( "#([0-9]{2,4})\\-([0-9]{1,2})\\-([0-9]{1,2})#m", $_POST['fecha'] ?? '',$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	 $fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	 $_POST['fecha']=$fechaimp;
@@ -308,7 +308,7 @@
 		$pdf->Cell(16.2+$mxcor);
 		$pdf->Cell(32,0,$_POST[comceptoecf][$con],0,0,'L',FALSE);
 		$pdf->Cell(1);
-		$pdf->Cell(29,0,'$'.number_format($_POST[valorecf][$con],0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(29,0,'$'.number_format((float)($_POST[valorecf][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$saltoy=$saltoy+2.5;
 		$con=$con+1;
 	}*/
@@ -320,17 +320,17 @@
 	$subtotalsubs=0;
 	$subtotalsobr=0;
 	//***cuando es por medidor
-	/*while ($con<count($_POST[consumolsa]))
+	/*while ($con<count($_POST['consumolsa']))
 	{	
 		$pdf->SetY($y+84+$mycor+$saltoy);
 		$pdf->Cell(80+$mxcor);
-		$pdf->Cell(15,0,number_format($_POST[consumolsa][$con],0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(15,0,number_format((float)($_POST[consumolsa][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$pdf->Cell(1);
-		$pdf->Cell(18,0,number_format($_POST[acueductolsa][$con],0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(18,0,number_format((float)($_POST[acueductolsa][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$pdf->Cell(1);
-		$pdf->Cell(19.5,0,number_format($_POST[subsidiolsa][$con],0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(19.5,0,number_format((float)($_POST[subsidiolsa][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$pdf->Cell(1);
-		$pdf->Cell(19,0,number_format($_POST[sobrecostolsa][$con],0,".",","),0,0,'R',FALSE);
+		$pdf->Cell(19,0,number_format((float)($_POST[sobrecostolsa][$con] ?? 0),0,".",","),0,0,'R',FALSE);
 		$saltoy=$saltoy+3.5;
 		$subtotalacue=$subtotalacue+$_POST[acueductolsa][$con];
 		$subtotalsubs=$subtotalsubs+$_POST[subsidiolsa][$con];
@@ -340,19 +340,19 @@
 	//Ingresar Subtotales                           
 	/*$pdf->SetY($y+94.5+$mycor);
 	$pdf->Cell(96+$mxcor);
-	$pdf->Cell(18,0,number_format($subtotalacue,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(18,0,number_format((float)($subtotalacue ?? 0),0,".",","),0,0,'R',FALSE);
 	$pdf->Cell(1);
-	$pdf->Cell(19.5,0,number_format($subtotalsubs,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(19.5,0,number_format((float)($subtotalsubs ?? 0),0,".",","),0,0,'R',FALSE);
 	$pdf->Cell(1);
-	$pdf->Cell(19,0,"".number_format($sumaintereses,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(19,0,"".number_format((float)($sumaintereses ?? 0),0,".",","),0,0,'R',FALSE);
 	//Ingresar Cargos Fijos
 	$pdf->SetY($y+98+$mycor);
 	$pdf->Cell(96+$mxcor);
-	$pdf->Cell(18,0,number_format($cfacueducto,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(18,0,number_format((float)($cfacueducto ?? 0),0,".",","),0,0,'R',FALSE);
 	$pdf->Cell(1);
-	$pdf->Cell(19,0,number_format($cfsubsidio,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(19,0,number_format((float)($cfsubsidio ?? 0),0,".",","),0,0,'R',FALSE);
 	$pdf->Cell(1);
-	$pdf->Cell(19,0,number_format($cfsobrecosto,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(19,0,number_format((float)($cfsobrecosto ?? 0),0,".",","),0,0,'R',FALSE);
 	//Ingresar Total Liquidacion
 	$pdf->SetY($y+102+$mycor);
 	$pdf->Cell(96+$mxcor);

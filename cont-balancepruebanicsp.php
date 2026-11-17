@@ -9,11 +9,20 @@ require 'funciones.inc';
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
 $_POST['nivel'] = isset($_POST['nivel']) && $_POST['nivel'] != "" ? (int)$_POST['nivel'] : 1;
+$_POST['consolidado'] = $_POST['consolidado'] ?? '';
+$_POST['cierre'] = $_POST['cierre'] ?? '';
+$_POST['externo'] = $_POST['externo'] ?? '';
+$_POST['sinReversion'] = $_POST['sinReversion'] ?? '';
+$_POST['oculto'] = $_POST['oculto'] ?? '';
+$_POST['tipocc1'] = $_POST['tipocc1'] ?? '';
+$_SESSION['cedulausu'] = $_SESSION['cedulausu'] ?? '';
 if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
     header("location: index2");
     die();
@@ -574,14 +583,14 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
     <div class="bg-white group-btn p-1"><button type="button"
             onclick="window.location.href='cont-balancepruebanicsp.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
+            <span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
         </button>
         <button type="button" onclick="document.form2.submit()"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
+            <span><?= (!empty($data['botones']['buscar']['nombre']) ? $data['botones']['buscar']['nombre'] : "Buscar") ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -601,7 +610,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
         </button>
         <button type="button" onclick="mypop=window.open('cont-principal.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
+            <span><?= (!empty($data['botones']['ventana']['nombre']) ? $data['botones']['ventana']['nombre'] : "Nueva ventana") ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -611,7 +620,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
         </button>
         <button type="button" onclick="pdf()"
             class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['pdf']['nombre'] != "" ? $data['botones']['pdf']['nombre'] : "Exportar PDF" ?></span>
+            <span><?= (!empty($data['botones']['pdf']['nombre']) ? $data['botones']['pdf']['nombre'] : "Exportar PDF") ?></span>
             <svg xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
                 <path
@@ -621,7 +630,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
         </button>
         <button type="button" onclick="excell()"
             class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-            <span><?= $data['botones']['excel']['nombre'] != "" ? $data['botones']['excel']['nombre'] : "Exportar Excel" ?></span>
+            <span><?= (!empty($data['botones']['excel']['nombre']) ? $data['botones']['excel']['nombre'] : "Exportar Excel") ?></span>
             <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
                 <path
@@ -972,7 +981,9 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                     $pctasb["$row[0]"][3] = 0;
                 }
                 $rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
-                $tam = $niveles[$_POST['nivel'] - 1];
+                
+                $nivelIdx = (int)($_POST['nivel'] ?? 1) - 1;
+                $tam = $niveles[$nivelIdx] ?? 1;
                 //echo "tc:".count($pctas);
                 //******MOVIMIENTOS PERIODO
                 $sqlr3 = "SELECT DISTINCT
@@ -1481,7 +1492,9 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 }
                 if ($Descriptor1) {
                     App\Storage::uploads()->writeStream($namearch, $Descriptor1);
-                    fclose($Descriptor1);
+                    if ($Descriptor1) {
+                        fclose($Descriptor1);
+                    }
                 }
                 echo "<tr class='$co'><td colspan='2'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tdebito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tdebito' value= '$_POST[tdebito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tcredito'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tcredito' value= '$_POST[tcredito]'></td><td class='$co' align='right'>" . number_format((float) ($_POST['tsaldofinal'] ?? 0), 2, ".", ",") . "<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'></td></tr>";
                 $horafin = date('h:i:s');

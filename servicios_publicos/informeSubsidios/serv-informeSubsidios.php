@@ -7,7 +7,9 @@ use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
     require '../../funcionesSP.inc.php';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -44,7 +46,7 @@ use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
         
         $sqlServ = "SELECT id, nombre, tarifa_medidor FROM srvservicios WHERE estado = 'S'";
         $resServ = mysqli_query($linkbd, $sqlServ);
-        $servicios = $resServ instanceof \mysqli_result ? mysqli_fetch_all($resServ) : null;
+        $servicios = $resServ instanceof \mysqli_result ? mysqli_fetch_all($resServ) : [];
         
         $principal = [];
         

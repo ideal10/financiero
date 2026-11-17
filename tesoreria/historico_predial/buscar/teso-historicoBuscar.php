@@ -6,10 +6,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -103,7 +105,7 @@
             INNER JOIN tesoliquidapredial_det td
             ON t.idpredial = td.idpredial
             WHERE t.codigocatastral = '$cedula'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             if(!empty($request)){
                 $total = count($request);
                 for ($i=0; $i < $total ; $i++) {
@@ -111,7 +113,7 @@
                     $request[$i]['recibo'] ="";
                     if($estado == "P"){
                         $idPredial = $request[$i]['idpredial'];
-                        $request_recibo = mysqli_query(
+                        $request_recibo = ($legacyQueryResult = mysqli_query(
                             $this->linkbd,
                             "SELECT r.id_recibos, DATE_FORMAT(r.fecha,'%d/%m/%Y') as fecha,
                             b.ncuentaban as cuenta
@@ -119,7 +121,7 @@
                             INNER JOIN tesobancosctas b
                             ON b.cuenta = r.cuentabanco
                             WHERE r.id_recaudo = $idPredial"
-                        )->fetch_assoc();
+                        )) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         $request[$i]['recibo'] = $request_recibo;
                     }
                 }

@@ -3,7 +3,9 @@
     require_once '../models/respuestaPqr_model.php';
     header('Content-Type: application/json');
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class respuestaController extends respuestaModel {
         public function get_data_create() {
@@ -32,7 +34,7 @@
 
                         $respStatus = $this->updateEstadoRadicado(intval($data["radicadoId"]));
                         if ($respStatus > 0) {
-                            if (count($imagenes) > 0) {
+                            if (count(is_countable($imagenes) ? $imagenes : (array) $imagenes) > 0) {
                                 foreach ($imagenes["tmp_name"] as $key => $img) {
                                     $type = explode("/", $imagenes["type"][$key]);
                                     $this->insertImages($img, $type[1], $consecutivo);

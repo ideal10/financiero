@@ -1,7 +1,9 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");    
 	require('comun.inc');
-	session_start();	
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }	
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF {
 		public function Header(){
@@ -190,7 +192,7 @@
 	$linkbd->set_charset("utf8");
 
 	$sql_comp = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '10' AND numerotipo = '".$_POST['idcomp']."' GROUP BY cuenta ORDER BY cuenta ASC"; 
-	$row_comp = ($legacyQueryResult = mysqli_query($linkbd, $sql_comp)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$row_comp = ($legacyQueryResult = mysqli_query($linkbd, $sql_comp)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
 	foreach ($row_comp as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";

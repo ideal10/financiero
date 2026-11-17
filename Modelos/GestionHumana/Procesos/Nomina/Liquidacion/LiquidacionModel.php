@@ -537,7 +537,7 @@
             $netoTotalResultado = 0;
 
             foreach ($arrTerceros as $tercero) {
-                $detalle = array_values(array_filter($arrDet,fn($e) => $tercero == $e['documento']));
+                $detalle = array_values(is_array($arrDet) ? array_filter($arrDet,fn($e) => $tercero == $e['documento']) : []);
                 $totalValor = 0;
                 $totalBaseIBC = 0;
                 $totalBasePara = 0;

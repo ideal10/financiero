@@ -10,7 +10,9 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 require "comun.inc";
 require "funciones.inc";
 ini_set('max_execution_time',99999999);
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $objPHPExcel = new Spreadsheet();
 $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";

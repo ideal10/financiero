@@ -130,8 +130,8 @@
                     "retroactivo"=>$intRetroactivo
                 ]);
 
-                $isNovedadSalario = empty(array_filter($arrNovedades,fn($e) => !isset($e['novedad']) && $e['tipo'] == "01"));
-                $totalNovedades = count($arrNovedades);
+                $isNovedadSalario = empty(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => !isset($e['novedad']) && $e['tipo'] == "01") : []);
+                $totalNovedades = count(is_countable($arrNovedades) ? $arrNovedades : (array) $arrNovedades);
 
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $novedad = $arrNovedades[$j];
@@ -207,8 +207,8 @@
 
                 }
 
-                $arrNovedades = array_values(array_filter($arrNovedades,fn($e) => $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
-                || $this->validarPagosActivados($e))));
+                $arrNovedades = array_values(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
+                || $this->validarPagosActivados($e))) : []);
                 
                 sort($arrNovedades);
                 array_push($arrData,[
@@ -235,7 +235,7 @@
             $novedad['descuento'] = 0;
             $novedad['retencion'] = 0;
 
-            $arrNovedadDescuento = array_values(array_filter($arrDescuentos,fn($e) => $novedad['tipo'] == $e['tipo']));
+            $arrNovedadDescuento = array_values(is_array($arrDescuentos) ? array_filter($arrDescuentos,fn($e) => $novedad['tipo'] == $e['tipo']) : []);
 
             foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
 
@@ -288,7 +288,7 @@
             $tercero = $contrato['tercero'];
             $idFuncionario = $contrato['codigo'];
 
-            if(!empty(array_filter($arrNovedades,fn($e) => $e['tipo'] == "01"))){
+            if(!empty(is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => $e['tipo'] == "01") : [])){
                 $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
                 COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
                 FROM hum_vacaciones_det det
@@ -314,7 +314,7 @@
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['dias'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    $tipoVacaciones = array_filter($arrNovedades,fn($e) => $e['tipo'] == 40);
+                    $tipoVacaciones = is_array($arrNovedades) ? array_filter($arrNovedades,fn($e) => $e['tipo'] == 40) : [];
                     if(empty($tipoVacaciones)){
                         if($intRetroactivo){
                             $salarioNuevo = $contrato['salario'];

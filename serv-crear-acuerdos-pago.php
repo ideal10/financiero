@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -629,7 +631,7 @@ titlepag();
 
 			$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '01', $fecha);
 
-			for ($i = 0; $i < count($acuerdoPago); $i++) {
+			for ($i = 0; $i < count(is_countable($acuerdoPago) ? $acuerdoPago : (array) $acuerdoPago); $i++) {
 				if ($acuerdoPago[$i][2] == 'S') {
 					$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 				}

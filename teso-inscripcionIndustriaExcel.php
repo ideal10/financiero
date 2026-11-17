@@ -38,7 +38,7 @@
             $sql = "SELECT id,cedulanit, estado,  DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
             FROM tesorepresentantelegal $s
             ORDER BY id DESC";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $total; $i++) {
                 $cedula = $arrData[$i]['cedulanit'];

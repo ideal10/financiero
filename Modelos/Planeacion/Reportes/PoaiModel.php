@@ -79,7 +79,7 @@ class PoaiModel extends Mysql {
             foreach ($rowMetas as $key => $meta) {
                 $arrCuatrenio = json_decode($meta['cuatrenio'], true);
                 
-                $arrMetaVigencia = array_first(array_filter($arrCuatrenio, fn($item) => $item['periodo'] == $this->vigencia)) ?? null;
+                $arrMetaVigencia = array_first(is_array($arrCuatrenio) ? array_filter($arrCuatrenio, fn($item) => $item['periodo'] == $this->vigencia) : []) ?? null;
 
                 $programacionMetaVigencia = $arrMetaVigencia['cantidad'];
 

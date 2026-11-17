@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/CuentasBancariasModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class CuentasBancariasController extends CuentasBancariasModel{
         public function getData(){
@@ -30,8 +32,8 @@
                         $opcion = 2;
                         $arrCuentas = $this->selectEdit($strConsecutivo);
                         $arrColumCuentas = array_column($arrCuentas,"cuenta");
-                        $totalCuentas = count($arrCuentas);
-                        $totalNuevasCuentas = count($arrData);
+                        $totalCuentas = count(is_countable($arrCuentas) ? $arrCuentas : (array) $arrCuentas);
+                        $totalNuevasCuentas = count((array) $arrData);
                         for ($i=0; $i < $totalCuentas; $i++) {
                             for ($j=0; $j < $totalNuevasCuentas ; $j++) {
                                 if($arrData[$j]['cuenta']['codigo'] == $arrCuentas[$i]['cuenta']){
@@ -74,14 +76,14 @@
                         array_push($arrData,[
                             "tipo"=>$e['tipo'],
                             "cuenta_bancaria"=>$e['ncuentaban'],
-                            "cuenta"=>array_first(array_filter($arrCuentas,fn($f) => $f['codigo']==$e['cuenta']))
+                            "cuenta"=>array_first(is_array($arrCuentas) ? array_filter($arrCuentas,fn($f) => $f['codigo']==$e['cuenta']) : [])
                         ]);
                     }
                     $arrResponse = ["status"=>true,"data"=>$arrData,"consecutivos"=>getConsecutivos("tesobancosctas","tercero"),"terceros"=>getTerceros(),
                     "cuentas"=>$this->selectCuentas()];
                 }else{
                     $consecutivos = getConsecutivos("tesobancosctas","tercero");
-                    $arrResponse = ["status"=>false,"consecutivo"=>$consecutivos[count($consecutivos)-1]['id']];
+                    $arrResponse = ["status"=>false,"consecutivo"=>$consecutivos[count(is_countable($consecutivos) ? $consecutivos : (array) $consecutivos)-1]['id']];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

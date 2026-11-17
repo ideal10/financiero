@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/paa_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     header('Content-Type: application/json');
 
     class paaController extends paaModel {

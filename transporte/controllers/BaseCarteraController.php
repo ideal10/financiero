@@ -8,7 +8,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/BaseCarteraModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class BaseCarteraController extends BaseCarteraModel{
         public function upload(){
             if(!empty($_SESSION)){

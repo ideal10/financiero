@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/BalanceModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class BalanceController extends BalanceModel{
         public function getData(){
@@ -50,7 +52,7 @@
             die();
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
-            $totalData = count($arrData);
+            $totalData = count(is_countable($arrData) ? $arrData : (array) $arrData);
             $arrNewData = [];
             for ($i=0; $i < $intNivel ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
@@ -92,7 +94,7 @@
             usort($arrComp, strcmp(...));
             $arrComp = array_values(array_unique($arrComp));
             $totalComp = count($arrComp);
-            $totalData = count($data);
+            $totalData = count(is_countable($data) ? $data : (array) $data);
             $totalCredito = 0;
             $totalDebito = 0;
             $totalSaldo = 0;
@@ -102,7 +104,7 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = array_first(array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']));
+                        $arrNombre = array_first(is_array($arrNombresCuentas) ? array_filter($arrNombresCuentas,fn($e) => $comprobante==$e['cuenta']) : []);
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
                         break;

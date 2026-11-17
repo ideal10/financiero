@@ -10,7 +10,9 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$linkbd=conectar_v7();
 
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -145,7 +147,7 @@
 		$sqlr="select *from acticrearact_det where estado='S' $criterio $criterio2 $criterio3 $criterio4 $criterio5 order by placa";
 		$row = view($sqlr);
 		$resp = mysqli_query($linkbd,$sqlr);
-		$tama=count($row);
+		$tama=count(is_countable($row) ? $row : (array) $row);
 		$i = 4;
 		$con=1;
 		$co="zebra1";

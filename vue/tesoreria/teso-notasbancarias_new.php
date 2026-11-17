@@ -163,14 +163,14 @@
 				$sql = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($idnota, 9, '$fechaf', '$concepto', 0, 0, 0, 0, '1')";
 				mysqli_query($linkbd, $sql);
 
-				for($x=0;$x < count($listanotas);$x++){
+				for($x=0;$x < count(is_countable($listanotas) ? $listanotas : (array) $listanotas);$x++){
 					$notaindividual = explode(",", $listanotas[$x]);
                     //Añadir nota bancaria a ptto
                     $notaBanco = str_replace(' ', '', $notaindividual[7]);
                     $arrNota = explode("-",$notaBanco);
                     $codigoNota = $arrNota[1];
                     $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota' ORDER BY vigencia DESC";
-                    $arrDataNota = mysqli_query($linkbd, $sql)->fetch_assoc();
+                    $arrDataNota = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 
                     if($arrDataNota['cuentapres'] !="" && $arrDataNota['fuente'] ){
                         $sql = "INSERT INTO pptonotasbanppto (cuenta,idrecibo,valor,vigencia,fuente,condigo,seccion_presupuestal,medio_pago,vigencia_gasto,cuenta_clasificadora) VALUES('$arrDataNota[cuentapres]','$idnota','$notaindividual[8]','$vigencia','$arrDataNota[fuente]','$codigoNota',

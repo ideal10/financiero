@@ -12,11 +12,11 @@
     $strTitulo = $data['titulo_pagina'];
     $arrData = $data['data'];
     $arrVigencias = $data['vigencias'];
-    $arrPeriodos = count($arrData) > 0 ? $arrData[0]['meta']['periodos'] : [];
+    $arrPeriodos = count(is_countable($arrData) ? $arrData : (array) $arrData) > 0 ? $arrData[0]['meta']['periodos'] : [];
     $arrVigenciasSeleccionadas = [];
 
     foreach ($arrPeriodos as $p) {
-        $periodo = array_first(array_filter($arrVigencias,fn($e) => $e['periodo'] == $p));
+        $periodo = array_first(is_array($arrVigencias) ? array_filter($arrVigencias,fn($e) => $e['periodo'] == $p) : []);
         $arrVigenciasSeleccionadas[] = $periodo;
     }
 
@@ -105,7 +105,7 @@
         $inicio = $col;
 
         // Título principal
-        $totalSubCols = count($vigencia['fisico']); // o financiero
+        $totalSubCols = count(is_countable($vigencia['fisico']) ? $vigencia['fisico'] : (array) $vigencia['fisico']); // o financiero
         $sheet->setCellValue([$inicio + 1, $fila1], "Ejecución ".$vigencia['periodo']);
         $sheet->mergeCells([$inicio + 1, $fila1, $inicio + $totalSubCols, $fila1]);
 
@@ -241,7 +241,7 @@
         $inicio = $col;
 
         // Título principal
-        $totalSubCols = count($vigencia['financiero']); // o financiero
+        $totalSubCols = count(is_countable($vigencia['financiero']) ? $vigencia['financiero'] : (array) $vigencia['financiero']); // o financiero
         $sheet2->setCellValue([$inicio + 1, $fila1], "Ejecución ".$vigencia['periodo']);
         $sheet2->mergeCells([$inicio + 1, $fila1, $inicio + $totalSubCols, $fila1]);
 

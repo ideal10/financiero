@@ -485,7 +485,7 @@
             }
             
             if(!empty($arrFiltros['tipos'])){
-                $arrTipos = array_filter($arrFiltros['tipos'],function($e){return $e!="'2.3'";});
+                $arrTipos = is_array($arrFiltros['tipos']) ? array_filter($arrFiltros['tipos'],fn($e) => $e!="'2.3'") : [];
                 if (!empty($arrTipos)) {
                     $datos = implode(",",$arrTipos);
                     $arrFiltros['tipos'] = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";

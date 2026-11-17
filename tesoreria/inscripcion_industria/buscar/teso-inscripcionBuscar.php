@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -49,14 +51,14 @@
             $sql = "SELECT id,cedulanit, estado,  DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
             FROM tesorepresentantelegal $s
             ORDER BY id DESC LIMIT $startRows, $perPage";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $total = count($arrData);
             for ($i=0; $i < $total; $i++) {
                 $cedula = $arrData[$i]['cedulanit'];
-                $arrData[$i]['nombre'] = mysqli_query($this->linkbd,"SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
-                FROM terceros WHERE cedulanit = $cedula")->fetch_assoc()['nombre'];
+                $arrData[$i]['nombre'] = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
+                FROM terceros WHERE cedulanit = $cedula")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['nombre'];
             }
-            $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorepresentantelegal $s")->fetch_assoc()['total'];
+            $totalRows = (($legacyQueryResult = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorepresentantelegal $s")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total'];
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = ["status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages];
             return $arrResponse;

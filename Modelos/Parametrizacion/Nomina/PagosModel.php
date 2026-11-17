@@ -30,8 +30,8 @@
                     $arrData['cod_servicios']
                 ];
                 $request = $this->insert($sql,$arrData);
-                if(count($arrVariables)>0){
-                    $totalVariables = count($arrVariables);
+                if(count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables)>0){
+                    $totalVariables = count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $sql_var = "INSERT INTO ccpethumvariables_pro (codigo1, codigo2, estado)
                         VALUES(?,?,?)";
@@ -67,9 +67,9 @@
                     $arrData['cod_servicios']
                 ];
                 $request = $this->update($sql,$arrData);
-                if(count($arrVariables)>0){
+                if(count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables)>0){
                     $this->delete("DELETE FROM ccpethumvariables_pro WHERE codigo1 = '$intConsecutivo'");
-                    $totalVariables = count($arrVariables);
+                    $totalVariables = count(is_countable($arrVariables) ? $arrVariables : (array) $arrVariables);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $sql = "INSERT INTO ccpethumvariables_pro (codigo1, codigo2, estado)
                         VALUES(?,?,?)";

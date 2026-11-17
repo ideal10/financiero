@@ -1,7 +1,9 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private"); // Arregla IE 6
@@ -233,7 +235,7 @@ if (!checkPermisoLegacy("w", "inve-buscatipomov.php")) {
 	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
 		$linkbd = conectar_v7();
-		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'], $fecha);
+		preg_match("#([0-9]{1,2})\\/([0-9]{1,2})\\/([0-9]{2,4})#m", $_POST['fecha'] ?? '', $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "insert into almtipomov (codigo,tipom,nombre,estado) values ('$_POST[numero]','$_POST[tipom]','$_POST[nombre]','S')";
 		if (!mysqli_query($linkbd, $sqlr)) {

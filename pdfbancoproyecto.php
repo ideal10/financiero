@@ -5,7 +5,9 @@
 	require "funciones.inc";
 	require "conversor.php";
 	header('Content-Type: text/html; charset=utf-8');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******

@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=uf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -217,7 +219,7 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 							FROM srvrecibo_caja caja 
 							INNER JOIN srvclientes cliente ON caja.id_cliente = cliente.id
 							WHERE caja.estado = 'S' AND caja.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchCaja ORDER BY caja.consecutivo ASC";
-					$row_recaudos = ($legacyQueryResult = mysqli_query($linkbd, $sql_recaudos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+					$row_recaudos = ($legacyQueryResult = mysqli_query($linkbd, $sql_recaudos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
 					$sql_acuerdos = "SELECT acuerdo.id, acuerdo.fecha, acuerdo.medio_pago, acuerdo.valor_abono, cliente.cod_usuario, acuerdo.numero_factura
 							FROM srvacuerdos_pago acuerdo
@@ -225,13 +227,13 @@ if (!checkPermisoLegacy("r", "serv-informe-recaudos-doce.php")) {
 							WHERE (acuerdo.estado = 'S' OR acuerdo.estado = 'F') AND acuerdo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAcuerdo 
 							ORDER BY acuerdo.id ASC";
 
-					$row_acuerdos = ($legacyQueryResult = mysqli_query($linkbd, $sql_acuerdos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+					$row_acuerdos = ($legacyQueryResult = mysqli_query($linkbd, $sql_acuerdos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
 					$sql_anticipos = "SELECT anticipo.id, anticipo.fecha, anticipo.recaudo_en, anticipo.valor_total, cliente.cod_usuario
 							FROM srvrecaudo_anticipo anticipo
 							INNER JOIN srvclientes cliente ON anticipo.id_cliente = cliente.id 
 							WHERE (anticipo.estado = 'S' OR anticipo.estado = 'F') AND anticipo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAnticipo ORDER BY anticipo.id ASC";
-					$row_anticipos = ($legacyQueryResult = mysqli_query($linkbd, $sql_anticipos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+					$row_anticipos = ($legacyQueryResult = mysqli_query($linkbd, $sql_anticipos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 				}
 
 				foreach ($row_recaudos as $recaudo) {

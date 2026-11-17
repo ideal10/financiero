@@ -4,7 +4,9 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     $logo1 = App\Storage\Branding::logoPath();
     $GLOBALS['logo1'] = $logo1;
 
@@ -100,7 +102,7 @@
             if ($this->last_page_flag)  {
                 $firmas = [];
                 $sql_firmas = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '8' AND vigencia = '$_POST[vigencia]'";
-                $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+                $row_firmas = ($legacyQueryResult = mysqli_query($linkbd, $sql_firmas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
                 foreach ($row_firmas as $firma) {
                     if ($firma["id_cargo"] == 0) {
@@ -315,15 +317,15 @@
     $modalidad = strtoupper($row_plan_compras["nombre_modalidad"]);
 
     $sql_cuentas_fun = "SELECT cuentap AS cuenta, productoservicio AS cpc, fuente, valor FROM tesoordenpago_det WHERE id_orden = $consecutivo AND bpim = ''";
-    $row_cuentas_fun = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuentas_fun)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_cuentas_fun = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuentas_fun)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     $cuentasFun = $row_cuentas_fun;
 
     $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuentap AS cuenta, valor, meta FROM tesoordenpago_det WHERE id_orden = $consecutivo AND bpim != ''";
-    $row_cuentas_inv = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuentas_inv)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_cuentas_inv = ($legacyQueryResult = mysqli_query($linkbd, $sql_cuentas_inv)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     $cuentasInv = $row_cuentas_inv;
 
     $sql_det = "SELECT cuentap AS cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor FROM tesoordenpago_det WHERE id_orden = $consecutivo";
-    $row_det = ($legacyQueryResult = mysqli_query($linkbd, $sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_det = ($legacyQueryResult = mysqli_query($linkbd, $sql_det)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
     $data = $row_det;
     $nombres = [];
 
@@ -373,7 +375,7 @@
     GROUP BY cuenta, detalle
     ORDER BY id_det ASC";
 
-    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+    $row_comprobantes = ($legacyQueryResult = mysqli_query($linkbd, $sql_comprobantes)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
@@ -507,7 +509,7 @@
         $pdf->ln();
         $pdf->SetFont('helvetica','',8);
         $pdf->SetFillColor(255,255,255);
-        for ($i=0; $i < count($arrNombreDescuentos); $i++) {
+        for ($i=0; $i < count(is_countable($arrNombreDescuentos) ? $arrNombreDescuentos : (array) $arrNombreDescuentos); $i++) {
             $height = $pdf->getNumLines($arrNombreDescuentos[$i])*5;
             $pdf->MultiCell(80,$height,"$arrCantidadDescuentos[$i] - $arrNombreDescuentos[$i]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,"$".number_format((float) ($arrBaseDescuentos[$i] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);

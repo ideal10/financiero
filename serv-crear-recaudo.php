@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -569,7 +571,7 @@ date_default_timezone_set("America/Bogota");
 
 									$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-									for ($i = 0; $i < count($concepto); $i++) {
+									for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 										if ($concepto[$i][2] == 'S') {
 											$cuentaDebito = $concepto[$i][0];
 										}
@@ -592,7 +594,7 @@ date_default_timezone_set("America/Bogota");
 
 									$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $fecha);
 
-									for ($i = 0; $i < count($concepto); $i++) {
+									for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 										if ($concepto[$i][2] == 'S') {
 											$cuentaDebito = $concepto[$i][0];
 										}
@@ -613,7 +615,7 @@ date_default_timezone_set("America/Bogota");
 
 									$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $fecha);
 
-									for ($i = 0; $i < count($concepto); $i++) {
+									for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 										if ($concepto[$i][2] == 'S') {
 											$cuentaDebito = $concepto[$i][0];
 										}
@@ -630,7 +632,7 @@ date_default_timezone_set("America/Bogota");
 
 									$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '02', $fecha);
 
-									for ($i = 0; $i < count($acuerdoPago); $i++) {
+									for ($i = 0; $i < count(is_countable($acuerdoPago) ? $acuerdoPago : (array) $acuerdoPago); $i++) {
 										if ($acuerdoPago[$i][2] == 'S') {
 											$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 										}
@@ -744,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -767,7 +769,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -788,7 +790,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -805,7 +807,7 @@ date_default_timezone_set("America/Bogota");
 
 										$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '01', $fecha);
 
-										for ($i = 0; $i < count($acuerdoPago); $i++) {
+										for ($i = 0; $i < count(is_countable($acuerdoPago) ? $acuerdoPago : (array) $acuerdoPago); $i++) {
 											if ($acuerdoPago[$i][2] == 'S') {
 												$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 											}
@@ -825,7 +827,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $rowRecaudoFactura['fecha_recaudo']);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -933,7 +935,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -956,7 +958,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -977,7 +979,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -994,7 +996,7 @@ date_default_timezone_set("America/Bogota");
 
 										$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '01', $fecha);
 
-										for ($i = 0; $i < count($acuerdoPago); $i++) {
+										for ($i = 0; $i < count(is_countable($acuerdoPago) ? $acuerdoPago : (array) $acuerdoPago); $i++) {
 											if ($acuerdoPago[$i][2] == 'S') {
 												$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 											}
@@ -1015,7 +1017,7 @@ date_default_timezone_set("America/Bogota");
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_countable($concepto) ? $concepto : (array) $concepto); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}

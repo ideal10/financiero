@@ -10,7 +10,9 @@
 	require_once 'comun.inc';
     require_once 'funciones.inc';
     require_once 'funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 

@@ -77,7 +77,7 @@
             $intValor = $this->arrData['total'];
             $strObjeto = $this->arrData['objeto'];
             $strFecha = $this->arrData['fecha_certificado'];
-            $intVigencia = date_format(date_create($strFecha),"Y");
+            $intVigencia = ($legacyDate = date_create($strFecha)) instanceof \DateTimeInterface ? date_format($legacyDate,"Y") : false;
 
             $sql = "SELECT * FROM contrasolicitudproyecto WHERE consecutivo != $id AND estado = 'CE' AND vigencia = $intVigencia";
             $request = $this->select($sql);

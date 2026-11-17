@@ -2,10 +2,12 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -54,7 +56,7 @@
         public function insertColumna($data){
             $nombre = ucwords($data['nombre']);
             $sql = "SELECT * FROM contcodigosinternos WHERE codigo= '{$data['codigo']}' OR nombre= '$nombre'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             if(empty($request)){
                 $consecutivo = selconsecutivo('contcodigosinternos','idnum');
                 $sql = "INSERT INTO contcodigosinternos(idnum,codigo,nombre,estado) VALUES(
@@ -89,7 +91,7 @@
         }
         public function selectData(){
             $sql = "SELECT codigo,nombre, codigo as concepto FROM ccpethumvariables ORDER BY codigo" ;
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             array_push($request,["codigo"=>"SR","nombre"=>"SALUD EMPLEADOR","concepto"=>"07"]);
             array_push($request,["codigo"=>"SE","nombre"=>"SALUD EMPLEADO","concepto"=>"08"]);
             array_push($request,["codigo"=>"PR","nombre"=>"PENSION EMPLEADOR","concepto"=>"09"]);

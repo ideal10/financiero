@@ -1,10 +1,12 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    /*ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        /*ini_set('display_errors', '1');
+          ini_set('display_startup_errors', '1');
+          error_reporting(E_ALL);*/
+        session_start();
+    }
     class HumanaTercerosModel extends Mysql{
         private $strNombre;
         private $strTercero;
@@ -86,7 +88,7 @@
             FROM humvariablesretenciones h
             INNER JOIN terceros t ON h.beneficiario = t.cedulanit";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_countable($request) ? $request : (array) $request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }

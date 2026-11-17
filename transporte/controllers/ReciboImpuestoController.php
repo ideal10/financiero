@@ -2,7 +2,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/ReciboImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class ReciboImpuestoController extends ReciboImpuestoModel{
 
         public function getInitialDataCreate(){
@@ -47,7 +49,7 @@
                 $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
                 $intVigenciaActual = date_format(date_create("now"),"Y");
                 $arrDetalle = $arrLiquidacion['detalle'];
-                $total = count($arrDetalle);
+                $total = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                 for ($i=0; $i < $total; $i++) {
                     $data = $arrDetalle[$i];
                     $intInteresMora = $data['interes_mora'];
@@ -122,7 +124,7 @@
                         $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
                         $intVigenciaActual = date_format(date_create("now"),"Y");
                         $arrDetalle = $arrLiquidacion['detalle'];
-                        $total = count($arrDetalle);
+                        $total = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                         for ($i=0; $i < $total; $i++) {
                             $data = $arrDetalle[$i];
                             $intInteresMora = $data['interes_mora'];

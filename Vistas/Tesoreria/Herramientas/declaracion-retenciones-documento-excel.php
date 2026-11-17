@@ -153,7 +153,7 @@
 	$baseTotalRete = 0;
 	$cont = 0;
 	$row = 8;
-	$totalData = count($arrDet);
+	$totalData = count(is_countable($arrDet) ? $arrDet : (array) $arrDet);
 
 	$formato = "#,##0.00";
 	foreach ($arrDet as $data) {

@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/DeclaracionRetencionesBancoModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class DeclaracionRetencionesBancoController extends DeclaracionRetencionesBancoModel{
         public function getData(){
@@ -19,7 +21,7 @@
                 $strFechaFinal = $_POST['fecha_final'];
                 $strDestino = $_POST['destino'];
                 $parametros = $this->selectParametros();
-                $totalData= count($arrData);
+                $totalData= count((array) $arrData);
                 for ($i=0; $i < $totalData ; $i++) {
                     $data = $arrData[$i];
                     if($data['sigla']=="R"){
@@ -65,7 +67,7 @@
         }
         public function filterByBanks($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             for ($i=0; $i < $total ; $i++) {
                 $totalData = count($arrData);
                 if($totalData > 0){
@@ -90,7 +92,7 @@
         }
         public function filterByBanksDet($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             for ($i=0; $i < $total ; $i++) {
                 $totalData = count($arrData);
                 if($totalData > 0){
@@ -134,7 +136,7 @@
             ];
         }
         public function getHtmlBancos($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['tercero_banco'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;
@@ -175,7 +177,7 @@
             return $html;
         }
         public function getHtmlDetail($data){
-            $total = count($data);
+            $total = count(is_countable($data) ? $data : (array) $data);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;

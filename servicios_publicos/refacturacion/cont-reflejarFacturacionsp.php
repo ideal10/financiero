@@ -1,7 +1,9 @@
 <?php
     require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -152,7 +154,7 @@
                     $valor = $credito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SS', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -174,7 +176,7 @@
                     $valor = $credito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'CL', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -196,7 +198,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SB', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -218,7 +220,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SB', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -240,7 +242,7 @@
                     $valor = $credito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SC', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -273,7 +275,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SD', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";

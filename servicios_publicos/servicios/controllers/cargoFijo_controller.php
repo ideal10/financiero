@@ -2,7 +2,9 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/HelperServiciosPublicos.php';
     require_once '../models/cargoFijo_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class serviciosController extends serviciosModel {
 
@@ -86,7 +88,7 @@
                 $data = json_decode($_POST['data'],true);
                 $error = true;
 
-                if ($codigoVersion > 0 && $servicioId > 0 && count($data) > 0) {
+                if ($codigoVersion > 0 && $servicioId > 0 && count((array) $data) > 0) {
                     foreach ($data as $d) {
                         if ($d["subsidio"] > 0 && $d["contribucion"] > 0) {
                             $error = false;

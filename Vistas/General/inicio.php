@@ -106,7 +106,7 @@
                         foreach ($arrPublicacion as $publicacion) {
                             $titulo = ucfirst(strtolower($publicacion['titulos']));
                             $fecha = $publicacion['fecha_inicio'];
-                            $fecha = date_format(date_create($fecha),"d/m/Y");
+                            $fecha = !empty($fecha) && ($legacyDate = date_create($fecha)) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : "";
                             $imgTag = $publicacion['imgnombre']
                                 ? '<img height="50" class="img-cover" src="'.htmlspecialchars(App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']))).'">'
                                 : '';

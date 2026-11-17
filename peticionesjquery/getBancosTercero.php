@@ -2,7 +2,9 @@
 header('Content-Type: text/html; charset=utf-8');
 require __DIR__ . '/../comun.inc';
 require __DIR__ . '/../funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 $tercero_id = isset($_POST['tercero_id']) ? intval($_POST['tercero_id']) : 0;
@@ -19,7 +21,7 @@ if (!$res) {
     echo '<div>Error en la consulta.</div>';
     exit;
 }
-$rows = $res instanceof \mysqli_result ? mysqli_fetch_all($res, MYSQLI_ASSOC) : null;
+$rows = $res instanceof \mysqli_result ? mysqli_fetch_all($res, MYSQLI_ASSOC) : [];
 if (!$rows) {
     echo '<div>No se encontraron cuentas bancarias para este tercero.</div>';
     exit;

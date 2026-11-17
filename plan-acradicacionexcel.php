@@ -7,7 +7,9 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST['nomdep']!=''){$titulos="$_POST[nomdep]";}
 	else{$titulos="INFORMACION GENERAL";}
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel

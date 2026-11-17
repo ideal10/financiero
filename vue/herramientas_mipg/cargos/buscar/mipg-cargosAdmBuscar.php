@@ -2,7 +2,9 @@
 	require_once '../../../../comun.inc';
 	require '../../../../funciones.inc';
 	require '../../../../funcionesSP.inc.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	if($_POST){
 		$base = isset($_POST['base']) ?  base64_decode($_POST['base']) : null;
 		$usuario = isset($_POST['usuario']) ? base64_decode($_POST['usuario']) : null;
@@ -31,7 +33,7 @@
 		}
 		public function selectData(){
 			$sql = "SELECT codcargo, codpadre, nombrecargo, dependencia, clasificacion, estado FROM planaccargos ORDER BY codcargo ASC";
-			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+			$request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 			$total = count($request);
 			for ($i=0; $i < $total; $i++) {
 				$request[$i]['is_status'] = $request[$i]['estado'] == "S"? 1 : 0;

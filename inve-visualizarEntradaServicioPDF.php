@@ -7,7 +7,9 @@
 	ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -49,7 +51,7 @@
             $this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->SetX(167);
-			$this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),'d/m/Y'),"L",0,'L');
+			$this->Cell(30,7," FECHA: ". (($legacyDate = date_create(FECHA)) instanceof \DateTimeInterface ? date_format($legacyDate,'d/m/Y') : false),"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
             $this->Cell(35,6,"","L",0,'L');
@@ -265,7 +267,7 @@
 	$titulo03 = strtoupper($titulo03);
 
 	$sql_articulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo ORDER BY CAST(cod_articulo AS UNSIGNED) ASC";
-	$arrArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sql_articulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : null;
+	$arrArticulos = ($legacyQueryResult = mysqli_query($linkbd, $sql_articulos)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult, MYSQLI_ASSOC) : [];
 
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);

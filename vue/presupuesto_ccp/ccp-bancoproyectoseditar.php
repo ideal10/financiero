@@ -49,7 +49,7 @@
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infproyectos'];
 				
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{ 
 					$productos = explode(",", $codigo[$x]);
 					$idproducto=selconsecutivo('ccpproyectospresupuesto_productos','id');
@@ -62,7 +62,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentascuin'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
 					if($cuentas[6]=='CSF')
@@ -86,7 +86,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentassinclasificador'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
 					if($cuentas[3]=='CSF')
@@ -109,7 +109,7 @@
 			{
 				$numid=$_POST['idnum'];
 				$codigo=$_POST['infcuentasb'];
-				for($x=0;$x < count($codigo);$x++)
+				for($x=0;$x < count(is_countable($codigo) ? $codigo : (array) $codigo);$x++)
 				{
 					$cuentas = explode(",", $codigo[$x]);
 					if($cuentas[9]=='CSF')

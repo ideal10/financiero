@@ -31,7 +31,7 @@
             if(!empty($_SESSION)){
                 $request = $this->selectData();
                 if(!empty($request)){
-                    $total = count($request);
+                    $total = count(is_countable($request) ? $request : (array) $request);
                     for ($i=0; $i < $total ; $i++) {
                         $editar = '<button type="button" onclick="editItem(this,'.$request[$i]['id'].')">Editar</button>';
                         $eliminar = '<button type="button" onclick="deleteItem(this,'.$request[$i]['id'].')">Borrar</button>';
@@ -104,7 +104,7 @@
         public function insert(string $strName){
             $this->strName = $strName;
             $sql = "SELECT * FROM teso_funciones WHERE nombre = '$this->strName'";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $return ="";
             if(empty($request)){
                 $sql = "INSERT INTO teso_funciones(nombre) VALUES('$this->strName')";
@@ -118,7 +118,7 @@
             $this->strName = $strName;
             $this->intId = $intId;
             $sql = "SELECT * FROM teso_funciones WHERE nombre = '$this->strName' AND id != $this->intId ";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $return ="";
             if(empty($request)){
                 $sql = "UPDATE teso_funciones SET nombre = '$this->strName' WHERE id = $this->intId";
@@ -131,7 +131,7 @@
         public function delete(int $intId){
             $this->intId = $intId;
             $sql = "SELECT * FROM teso_auditoria WHERE teso_funciones_id = $this->intId ";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             $return ="";
             if(empty($request)){
                 $sql = "DELETE FROM teso_funciones WHERE id = $this->intId";
@@ -143,13 +143,13 @@
         }
         public function selectData(){
             $sql = "SELECT * FROM teso_funciones";
-            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $request;
         }
         public function selectInfo(int $intId){
             $this->intId = $intId;
             $sql = "SELECT * FROM teso_funciones WHERE id = $this->intId";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
             return $request;
         }
 

@@ -7,7 +7,9 @@ $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 header("Cache-control: private");
 date_default_timezone_set("America/Bogota");
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 	header("location: index2");
 	die();

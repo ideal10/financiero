@@ -2,7 +2,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/DevolucionComisionModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     header('Content-Type: application/json');
     class DevolucionComisionController extends DevolucionComisionModel {
         public function getInitialDataCreate() {

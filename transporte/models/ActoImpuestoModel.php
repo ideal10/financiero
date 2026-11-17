@@ -1,7 +1,9 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -135,7 +137,7 @@
                 valor_pago as total
                 FROM trans_cartera WHERE acto_id = $this->intConsecutivo ORDER BY periodo DESC";
                 $arrDetalle = $this->select_all($sqlDet);
-                $total = count($arrDetalle);
+                $total = count(is_countable($arrDetalle) ? $arrDetalle : (array) $arrDetalle);
                 for ($i=0; $i < $total; $i++) { $arrDetalle[$i]['selected'] = 1;$arrDetalle[$i]['tarifa'] *= 100;}
                 $request['detalle'] = $arrDetalle;
 

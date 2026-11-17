@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -238,7 +240,7 @@ if (!checkPermisoLegacy("w", "serv-crearCliente.php")) {
 		if (@$_POST['buscaTercero'] == '1') {
 			$datosTercero = buscaNombreTercero($_POST['terceros']);
 
-			for ($i = 0; $i < count($datosTercero); $i++) {
+			for ($i = 0; $i < count(is_countable($datosTercero) ? $datosTercero : (array) $datosTercero); $i++) {
 				$_POST['ntercero'] = $datosTercero[0];
 				$_POST['id_tercero'] = $datosTercero[1];
 			}

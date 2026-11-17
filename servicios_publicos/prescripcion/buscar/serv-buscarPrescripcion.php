@@ -3,7 +3,9 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     if($_POST){
 
@@ -43,8 +45,8 @@
                     $arrFechaInicio = explode("/",$fechaInicio);
                     $arrFechaFinal = explode("/",$fechaFinal);
 
-                    $this->dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-                    $this->dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                    $this->dateInicio = ($legacyDate = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
+                    $this->dateFinal = ($legacyDate = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) instanceof \DateTimeInterface ? date_format($legacyDate,"Y-m-d") : false;
 
                     $dateRange = " AND fecha >= '$this->dateInicio' AND fecha <= '$this->dateFinal'";
                 }
@@ -67,14 +69,14 @@
                         OR valor_pagar LIKE '$search%') $dateRange
                         ORDER BY fechaorden DESC LIMIT $startRows, $perPage
                 ";
-                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
-                $totalRows = intval(mysqli_query($this->linkbd,
+                $request = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
+                $totalRows = intval((($legacyQueryResult = mysqli_query($this->linkbd,
                 "SELECT count(*) as total
                 FROM srv_prescripciones
                 WHERE (cod_usuario LIKE '$search%' OR consecutivo LIKE '$search%'
                 OR num_factura LIKE '$search%' OR descuento LIKE '$search%'
                 OR resolucion LIKE '$search%' OR valor_deuda LIKE '$search%'
-                OR valor_pagar LIKE '$search%') $dateRange")->fetch_assoc()['total']);
+                OR valor_pagar LIKE '$search%') $dateRange")) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['total']);
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
                 $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             }

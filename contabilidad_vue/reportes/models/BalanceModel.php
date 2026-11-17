@@ -1,7 +1,9 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -43,7 +45,7 @@
         }
         public function genCentros($arrCentros){
             $result = "";
-            if(count($arrCentros) > 0){
+            if(count(is_countable($arrCentros) ? $arrCentros : (array) $arrCentros) > 0){
                 $searchCentro = "";
                 foreach ($arrCentros as $centro) {
                     $searchCentro.= "comprobante_det.centrocosto like '$centro'";
@@ -75,7 +77,7 @@
             if($intAgregado != 1 && $intExterno != 1){
                 $arrBases = [$arrBases[0]];
             }else if($intExterno == 1){
-                $arrBases = array_filter($arrBases,fn($e) => $e['codigo'] == $strCentro);
+                $arrBases = is_array($arrBases) ? array_filter($arrBases,fn($e) => $e['codigo'] == $strCentro) : [];
             }
             foreach($arrBases as $base){
                 $con = connectBase($base['base'], $base['usuario']);

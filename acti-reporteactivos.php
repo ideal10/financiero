@@ -4,7 +4,9 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
@@ -371,7 +373,7 @@ if (!isset($_POST['clasificacion'])) {
 					$sqlr = "SELECT * FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S'  $criterio $criterio3 $criterio2 $criterio4 $criterio5	ORDER BY placa";
 					$row = view($sqlr);
 					$resp = mysqli_query($linkbd, $sqlr);
-					$tama = count($row);
+					$tama = count(is_countable($row) ? $row : (array) $row);
 					$con = 1;
 					$co = "zebra1";
 					$co2 = 'zebra2';

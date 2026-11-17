@@ -230,7 +230,7 @@ EOD;
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	$firmas = buscarfirmaspdf('2',$fechaf,$_POST['ntercero'],$_POST['tercero']);
-	for($x=0;$x<count($firmas[0]);$x++)
+	for($x=0;$x<count(is_countable($firmas[0]) ? $firmas[0] : (array) $firmas[0]);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

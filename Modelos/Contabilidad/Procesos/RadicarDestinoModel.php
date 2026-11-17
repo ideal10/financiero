@@ -365,7 +365,7 @@ class RadicarDestinoModel extends Mysql
                 ];
                 $this->insert($sqlDetalle, $arrValuesDet);
 
-                $totalCuentas = count($item["cuentas_contables"]);
+                $totalCuentas = count(is_countable($item["cuentas_contables"]) ? $item["cuentas_contables"] : (array) $item["cuentas_contables"]);
                 if ($totalCuentas > 1) {
                     for ($i = 1; $i < $totalCuentas; $i++) {
                         $arrValuesAdd = [
@@ -714,7 +714,7 @@ class RadicarDestinoModel extends Mysql
                 ];
                 $this->update($sqlUpdDetalle, $arrValuesDet);
 
-                $totalCuentas = count($item["cuentas_contables"]);
+                $totalCuentas = count(is_countable($item["cuentas_contables"]) ? $item["cuentas_contables"] : (array) $item["cuentas_contables"]);
                 if ($totalCuentas > 1) {
                     for ($i = 1; $i < $totalCuentas; $i++) {
                         $arrValuesAdd = [

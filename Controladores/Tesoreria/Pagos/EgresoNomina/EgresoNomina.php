@@ -5,7 +5,9 @@
         private $nomina;
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             $this->nomina = new NominaModel();
 
             parent::__construct();
@@ -436,20 +438,20 @@
 
                 if($intTipoEgreso == 2){
                     $arrVariablesPara = getVariablesParafiscales();
-                    $arrPensionEmpresa = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado"));
-                    $arrPensionEmpleado = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleado']));
-                    $arrSaludEmpresa = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']));
-                    $arrSaludEmpleado = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleado']));
-                    $arrCcf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']));
-                    $arrArl = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']));
-                    $arrIcbf = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']));
-                    $arrSena = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']));
-                    $arrEsap = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']));
-                    $arrInst = array_first(array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']));
+                    $arrPensionEmpresa = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado") : []);
+                    $arrPensionEmpleado = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['pension_empleado']) : []);
+                    $arrSaludEmpresa = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleador']) : []);
+                    $arrSaludEmpleado = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['salud_empleado']) : []);
+                    $arrCcf = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['cajacompensacion']) : []);
+                    $arrArl = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['arp']) : []);
+                    $arrIcbf = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['icbf']) : []);
+                    $arrSena = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['sena']) : []);
+                    $arrEsap = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['esap']) : []);
+                    $arrInst = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara,fn($e) => $e['codigo'] == $arrParametros['iti']) : []);
                 }
 
                 foreach ($arrTerceros as $tercero) {
-                    $detalle = array_values(array_filter($arrDet,fn($e) => $tercero == $e['documento']));
+                    $detalle = array_values(is_array($arrDet) ? array_filter($arrDet,fn($e) => $tercero == $e['documento']) : []);
                     $arrTemp = [];
     
                     $totalValor = 0;
@@ -487,7 +489,7 @@
                                 $arr = $det;
                                 $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
                                 $arrPtto = $det['presupuesto'];
-                                $arrPtto = array_values(array_filter($arrPtto,fn($e) => $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago']));
+                                $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago']) : []);
                                 
                                 if(count($arrPtto) == 1){
                                     $arrPtto = $arrPtto[0];
@@ -538,7 +540,7 @@
                                     $arr['tipo_pago'] = "SR";
                                     $arr['valor_neto'] = $arr['valor_salud_empresa'];
                                     $arrPtto = $det['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "S".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "S".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -575,7 +577,7 @@
                                     $arr['valor_neto'] = $arr['valor_pension_empresa'];
     
                                     $arrPtto = $det['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "P".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "P".$arr['cod_para'] == $e['tipoPago']) : []);
                                     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -609,7 +611,7 @@
                                     $arr['tipo_pago'] = "F";
                                     $arr['valor_neto'] = $arr['valor_arl'];
                                     $arrPtto = $det['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -630,7 +632,7 @@
                                     $arr['tipo_pago'] = "F";
                                     $arr['valor_neto'] = $arr['valor_aporte_sena'];
                                     $arrPtto = $arr['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -649,7 +651,7 @@
                                     $arr['tipo_pago'] = "F";
                                     $arr['valor_neto'] = $arr['valor_aporte_ccf'];
                                     $arrPtto = $arr['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -669,7 +671,7 @@
                                     $arr['tipo_pago'] = "F";
                                     $arr['valor_neto'] = $arr['valor_aporte_icbf'];
                                     $arrPtto = $arr['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -689,7 +691,7 @@
                                     $arr['tipo_pago'] = "F";
                                     $arr['valor_neto'] = $arr['valor_aporte_inst'];
                                     $arrPtto = $arr['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -709,7 +711,7 @@
                                     $arr['tipo_pago'] = "F";
                                     $arr['valor_neto'] = $arr['valor_aporte_esap'];
                                     $arrPtto = $arr['presupuesto'];
-                                    $arrPtto = array_values(array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']));
+                                    $arrPtto = array_values(is_array($arrPtto) ? array_filter($arrPtto,fn($e) => $pttoPara == $e['tipoGasto'] && "F".$arr['cod_para'] == $e['tipoPago']) : []);
     
                                     if(count($arrPtto) == 1){
                                         $arrPtto = $arrPtto[0];
@@ -772,7 +774,7 @@
             foreach ($arrTerceros as $tercero) {
                 $totalNeto = 0;
                 $totalValor = 0;
-                $detalle = array_values(array_filter($arrData,fn($e) => $tercero == $e['documento_entidad']));
+                $detalle = array_values(is_array($arrData) ? array_filter($arrData,fn($e) => $tercero == $e['documento_entidad']) : []);
                 foreach ($detalle as $det) {
                     $det['obligacion'] = $this->nomina->selectAprobado($det['nomina'],$det['documento']);
                     $totalNeto += $det['valor_neto'];

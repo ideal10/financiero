@@ -357,7 +357,7 @@ ini_set('max_execution_time', 720);
 				document.form2.totalobligaciones.value = '$" . number_format((float) ($auxobligaciones ?? 0), 0, ',', '.') . "';
 				document.form2.totalpagos.value = '$" . number_format((float) ($auxpagos ?? 0), 0, ',', '.') . "';
 				</script>";
-		for ($zz = 0; $zz < count($auxttcdp); $zz++) {
+		for ($zz = 0; $zz < count(is_countable($auxttcdp) ? $auxttcdp : (array) $auxttcdp); $zz++) {
 			if ($_POST['selcdp'] == $auxttcdp[$zz]) {
 				$selactiva = "option.selected = true;";
 			} else {

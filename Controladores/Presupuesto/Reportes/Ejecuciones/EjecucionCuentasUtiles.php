@@ -31,7 +31,7 @@
             $arrSecciones = $arrFiltros['secciones'];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
-                    $base = array_first(array_filter($arrBases,fn($e) => $seccion == "'$e[codigo]'"));
+                    $base = array_first(is_array($arrBases) ? array_filter($arrBases,fn($e) => $seccion == "'$e[codigo]'") : []);
                     $con = connectBase($base['base'], $base['usuario']);
                     $base['conexion'] = $con;
                     array_push($arrBasesTemp,$base);

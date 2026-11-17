@@ -5,7 +5,9 @@
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	if(isset($_GET['accion'])){
 		$accion = $_GET['accion'];

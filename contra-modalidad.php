@@ -3,7 +3,9 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 //cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6

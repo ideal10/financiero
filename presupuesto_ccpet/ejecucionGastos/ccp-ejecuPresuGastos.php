@@ -2,7 +2,9 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -19,7 +21,7 @@
 
     function validaArray($arrayNuevo, $arrayBase)
     {
-        for ($i=0; $i < count($arrayBase); $i++) { 
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) { 
             
             if (
                 $arrayNuevo[0] == $arrayBase[$i][3] &&
@@ -37,7 +39,7 @@
 
     function validaArrayCpc($arrayNuevo, $arrayBase)
     {
-        for ($i=0; $i < count($arrayBase); $i++) {
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) {
             
             if (
                 $arrayNuevo[0] == $arrayBase[$i][3] &&
@@ -56,7 +58,7 @@
 
     function llenaBase($arrayBase, $index) {
 
-        for ($i=0; $i < count($arrayBase); $i++){
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++){
             
             $arrayBase[$i][$index] = "0";
         }
@@ -66,7 +68,7 @@
 
     function llenaBaseVacio($arrayBase, $index) {
 
-        for ($i=0; $i < count($arrayBase); $i++) { 
+        for ($i=0; $i < count(is_countable($arrayBase) ? $arrayBase : (array) $arrayBase); $i++) { 
             
             $arrayBase[$i][$index] = "";
         }
@@ -555,7 +557,7 @@
                     }
 
                     //Definitivo
-                    for ($i=0; $i < count($datosBase); $i++){
+                    for ($i=0; $i < count(is_countable($datosBase) ? $datosBase : (array) $datosBase); $i++){
                         
                         $datosBase[$i][12] = $datosBase[$i][7] + $datosBase[$i][8] - $datosBase[$i][9] + $datosBase[$i][10] - $datosBase[$i][11];
                     }
@@ -917,7 +919,7 @@
                         }
                     }
 
-                    for ($i=0; $i < count($datosBase); $i++) {
+                    for ($i=0; $i < count(is_countable($datosBase) ? $datosBase : (array) $datosBase); $i++) {
 
                         if ($datosBase[$i][0] == 'C' && $datosBase[$i][14] == '0'){
 
@@ -972,7 +974,7 @@
                     array_sort_by($datosBase, 5, $order = SORT_ASC);
 
                     //Salida
-                    for ($i=0; $i < count($datosBase); $i++) {
+                    for ($i=0; $i < count(is_countable($datosBase) ? $datosBase : (array) $datosBase); $i++) {
 
                         //Suma de saldos
                         if ($datosBase[$i][0] != 'D') {

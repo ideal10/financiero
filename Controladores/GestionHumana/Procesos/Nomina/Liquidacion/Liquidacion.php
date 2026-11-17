@@ -7,7 +7,9 @@
         private $calculo;
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             $this->novedad = new NovedadModel();
             $this->calculo = new CalculosNovedadModel();
@@ -266,8 +268,8 @@
                                 $strDescripcion = strClean($arrNovedad['descripcion']);
                             }else if($intTipo == 2){
                                 $fecha = date_create($strFecha);
-                                $intVigencia = date_format($fecha,"Y");
-                                $intMes = date_format($fecha,"m");
+                                $intVigencia = $fecha instanceof \DateTimeInterface ? date_format($fecha,"Y") : false;
+                                $intMes = $fecha instanceof \DateTimeInterface ? date_format($fecha,"m") : false;
                                 $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
                                 $intIdNovedad = 0;
                                 $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
@@ -307,7 +309,7 @@
                     $arrResponse['consecutivos'] = $this->model->selectConsecutivos($intTipo);
                 }else{
                     $consecutivo = $this->model->selectConsecutivos($intTipo);
-                    $consecutivo = $consecutivo[count($consecutivo)-1]['id'];
+                    $consecutivo = $consecutivo[count(is_countable($consecutivo) ? $consecutivo : (array) $consecutivo)-1]['id'];
                     $arrResponse = ["status"=>false,"consecutivo"=>$consecutivo];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

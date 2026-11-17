@@ -9,7 +9,9 @@
 	use PhpOffice\PhpSpreadsheet\Style\Font;
 
 	require_once __DIR__.'/vendor/autoload.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	header("Cache-control: no-cache, no-store, must-revalidate");
     ini_set('max_execution_time',36000);
     $nombreTitulo = iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombreReporte']);

@@ -805,8 +805,8 @@
         -> getStartColor ()
         -> setRGB ('3399cc');
 
-        $objPHPExcel->getSheet(1)->getStyle("A$row:".$arrColumnas[count($arrColumnas)-1]['columna'].$row)->applyFromArray($borders);
-        $objPHPExcel->getSheet(1)->getStyle("A$row:".$arrColumnas[count($arrColumnas)-1]['columna'].$row)->getFont()->setBold(true);
+        $objPHPExcel->getSheet(1)->getStyle("A$row:".$arrColumnas[count(is_countable($arrColumnas) ? $arrColumnas : (array) $arrColumnas)-1]['columna'].$row)->applyFromArray($borders);
+        $objPHPExcel->getSheet(1)->getStyle("A$row:".$arrColumnas[count(is_countable($arrColumnas) ? $arrColumnas : (array) $arrColumnas)-1]['columna'].$row)->getFont()->setBold(true);
         $objPHPExcel->getSheet(1)->getStyle("A$row")->getFont()->getColor()->setRGB("ffffff");
         foreach ($arrColumnas as $det) {
             $objPHPExcel->getSheet(1)
@@ -862,7 +862,7 @@
         $arrData = [];
         for ($i=0; $i < $totalFilas ; $i++) {
             $fila = $arrFilasNomina[$i];
-            $arrFilaEmpleado = array_first(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && !str_contains($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA")));
+            $arrFilaEmpleado = array_first(is_array($data) ? array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && !str_contains($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA")) : []);
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
                 "documento"=>$arrFilaEmpleado['documento'],
@@ -896,8 +896,8 @@
             //Pagos
             for ($j=0; $j < $totalColumnas; $j++) {
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_first(array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $e['valor_neto'] != 0));
-                $arrColumnaValor = array_values(array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $fila == $e['documento'] && $e['valor_neto'] != 0));
+                $arrColumnaEmpleado = array_first(is_array($data) ? array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $e['valor_neto'] != 0) : []);
+                $arrColumnaValor = array_values(is_array($data) ? array_filter($data,fn($e) => $e['tipo_pago'] == $columna && $fila == $e['documento'] && $e['valor_neto'] != 0) : []);
                 foreach($arrColumnaValor as $det){
                     $intTotalSaludEmpresa +=$det['valor_salud_empresa'];
                     $intTotalPensionEmpresa +=$det['valor_pension_empresa'];

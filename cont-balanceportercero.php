@@ -11,7 +11,9 @@ require "validaciones.inc";
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -642,7 +644,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			function generarCentroCosto($conector, $tabla, $arreglo)
 			{
-				$tamArreglo = count($arreglo);
+				$tamArreglo = count(is_countable($arreglo) ? $arreglo : (array) $arreglo);
 				if ($tamArreglo > 0) {
 					$resultado = " and (";
 				} else {
@@ -842,7 +844,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_countable($pctasb) ? $pctasb : (array) $pctasb);
 					//foreach($pctasb as $k => $valores )
 					$k = 0;
 					// echo "lonc:".$lonc;

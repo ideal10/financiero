@@ -38,7 +38,7 @@
             $sql = "SELECT codigo,nombre,tipo,estado
             FROM tesogastosbancarios $s
             ORDER BY codigo DESC";
-            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+            $arrData = ($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
             return $arrData;
         }
     }

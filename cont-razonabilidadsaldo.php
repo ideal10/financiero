@@ -3,7 +3,9 @@ ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 $linkbd_v7 = conectar_v7();
 
@@ -577,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 
 
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_countable($pctasb) ? $pctasb : (array) $pctasb);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
 						if (strlen($pctasb[$k][0]) >= $niveles[$y]) {

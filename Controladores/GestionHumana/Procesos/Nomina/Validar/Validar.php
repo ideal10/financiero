@@ -3,7 +3,9 @@
     class Validar extends Controllers{
         use LiquidacionTrait;
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
+            }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -65,7 +67,7 @@
                     $netoTotalDescuentos = 0;
                     $netoTotalPagado = 0;
                     foreach ($arrTerceros as $tercero) {
-                        $detalle = array_values(array_filter($arrDet,fn($e) => $tercero == $e['documento']));
+                        $detalle = array_values(is_array($arrDet) ? array_filter($arrDet,fn($e) => $tercero == $e['documento']) : []);
                         $totalValor = 0;
                         $totalBaseIBC = 0;
                         $totalBasePara = 0;
@@ -232,7 +234,7 @@
         }
 
         private function validData($intVigencia,$intMes, $arrLiquidacion){
-            $totalLiquidacion = count($arrLiquidacion);
+            $totalLiquidacion = count(is_countable($arrLiquidacion) ? $arrLiquidacion : (array) $arrLiquidacion);
             try {
                 $arrFormato = $this->model->selectFormato($intVigencia,$intMes);
             } catch (\AMS\ApiException $e) {
@@ -240,9 +242,9 @@
             }
             $arrTerceros = array_values(array_unique(array_column($arrFormato,"identification_number")));
             foreach ($arrTerceros as $tercero) {
-                $detLiquidacion = array_filter($arrLiquidacion,fn($e) => $tercero == $e['documento']);
+                $detLiquidacion = is_array($arrLiquidacion) ? array_filter($arrLiquidacion,fn($e) => $tercero == $e['documento']) : [];
                 if(!empty($detLiquidacion)){
-                    $detFormato = array_values(array_filter($arrFormato,fn($e) => $tercero == $e['identification_number']));
+                    $detFormato = array_values(is_array($arrFormato) ? array_filter($arrFormato,fn($e) => $tercero == $e['identification_number']) : []);
                     $vacacionesFormato = array_values(array_filter($detFormato,fn($e) => $e['is_vacation']==1));
                     $incapacidadFormato = array_values(array_filter($detFormato,fn($e) => $e['is_sick_leave']==1));
                     $sueldoFormato = array_first(array_filter($detFormato,fn($e) => $e['is_sick_leave']==0 && $e['is_vacation']==0));

@@ -5,7 +5,9 @@
         require_once $file;
     }
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 
     class RubroController extends RubroModel{
         public function initialData(){
@@ -14,12 +16,12 @@
                 $arrProyectos = $this->selectBpim();
                 $arrFuentes = $this->selectFuentes();
                 $arrVigencias = $this->selectVigencias();
-                $totalProyectos = count($arrProyectos);
+                $totalProyectos = count(is_countable($arrProyectos) ? $arrProyectos : (array) $arrProyectos);
                 if($totalProyectos > 0){
                     for ($i=0; $i < $totalProyectos; $i++) {
                         $element = $arrProyectos[$i];
-                        $arrFuente = array_first(array_filter($arrFuentes,fn($e) => $element['fuente'] == $e['codigo']));
-                        $arrVigencia = array_first(array_filter($arrVigencias,fn($e) => $element['vigencia'] == $e['codigo']));
+                        $arrFuente = array_first(is_array($arrFuentes) ? array_filter($arrFuentes,fn($e) => $element['fuente'] == $e['codigo']) : []);
+                        $arrVigencia = array_first(is_array($arrVigencias) ? array_filter($arrVigencias,fn($e) => $element['vigencia'] == $e['codigo']) : []);
                         $arrProyectos[$i]['nombre_fuente'] = $arrFuente['nombre'];
                         $arrProyectos[$i]['nombre_vigencia'] = $arrVigencia['nombre'];
                         $arrProyectos[$i]['is_saved'] = 1;

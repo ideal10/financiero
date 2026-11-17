@@ -4,7 +4,9 @@
 	require "funciones.inc";
 	require "funcionesSP.inc.php";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF 
 	{
         public $rs;

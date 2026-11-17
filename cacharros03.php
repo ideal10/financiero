@@ -4,7 +4,9 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require 'comun.inc';
 require 'funciones.inc';
 require 'validaciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 date_default_timezone_set("America/Bogota");
@@ -223,7 +225,7 @@ ini_set('display_errors', '1');
 								//******Borrar Presupupuesto RP
 								$sqld = "DELETE FROM pptorp_detalle WHERE consvigencia='$nrp' AND vigencia='$vigencia'";
 								$resd = mysqli_query($linkbd, $sqld);
-								for ($x = 0; $x < count(@$_POST['rubrosp']); $x++) {
+								for ($x = 0; $x < count(is_countable($legacyCountable = @$_POST['rubrosp']) ? $legacyCountable : (array) $legacyCountable); $x++) {
 									//******Crear Presupupuesto nomina
 									$sqli = "INSERT INTO humnom_presupuestal (id_nom,cuenta,valor,estado) VALUES ('" . $_POST['varini'] . "', '" . $_POST['rubrosp'][$x] . "','" . $_POST['vrubrosp'][$x] . "','S')";
 									$resi = mysqli_query($linkbd, $sqli);

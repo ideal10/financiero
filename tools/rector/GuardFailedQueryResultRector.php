@@ -7,12 +7,14 @@ namespace Tools\Rector;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\BinaryOp\BooleanAnd;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Instanceof_;
+use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Ternary;
@@ -42,8 +44,17 @@ use Symplify\RuleDocGenerator\ValueObject\RuleDefinition;
  *        ? mysqli_fetch_assoc($legacyQueryResult) : null
  *
  * null is what PHP 7 returned for every one of these functions, including
- * mysqli_num_rows(), so the result is the PHP 7 one in every case. Calls
- * already guarded by a ternary or && on the same argument are left alone.
+ * mysqli_num_rows(), and is kept for all of them but mysqli_fetch_all(),
+ * which falls back to [] instead: its rows are counted, filtered or looped
+ * over next, and PHP 8 throws there too on null where PHP 7 only warned.
+ * Ternaries that already guard mysqli_fetch_all() with a null fallback are
+ * switched to [] the same way.
+ *
+ * Methods called straight on a query (mysqli_query(...)->fetch_assoc(),
+ * ->num_rows) are guarded too, returning null ([] for fetch_all()): they
+ * were already fatal on PHP 7, and upstream/feature/migracion-php-8.2
+ * guarded them the same way. Calls already guarded by a ternary or && on
+ * the same argument are left alone.
  */
 final class GuardFailedQueryResultRector extends AbstractRector
 {
@@ -61,6 +72,15 @@ final class GuardFailedQueryResultRector extends AbstractRector
         'mysqli_data_seek', 'mysqli_field_seek', 'mysqli_field_tell', 'mysqli_free_result',
     ];
 
+    /**
+     * mysqli_result methods and properties guarded when read straight off a
+     * mysqli_query() call.
+     */
+    private const RESULT_MEMBERS = [
+        'fetch_row', 'fetch_assoc', 'fetch_array', 'fetch_object', 'fetch_all', 'fetch_column',
+        'fetch_field', 'fetch_fields', 'fetch_field_direct', 'num_rows', 'field_count',
+    ];
+
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Guard mysqli result functions against a failed query as PHP 7 behaved', [
@@ -76,20 +96,26 @@ final class GuardFailedQueryResultRector extends AbstractRector
      */
     public function getNodeTypes(): array
     {
-        return [Ternary::class, BooleanAnd::class, FuncCall::class];
+        return [Ternary::class, BooleanAnd::class, FuncCall::class, MethodCall::class, PropertyFetch::class];
     }
 
     /**
-     * @param  Ternary|BooleanAnd|FuncCall  $node
+     * @param  Ternary|BooleanAnd|FuncCall|MethodCall|PropertyFetch  $node
      */
     public function refactor(Node $node): ?Node
     {
         if ($node instanceof Ternary) {
             if ($node->if !== null) {
                 $this->markGuardedBy($node->cond, $node->if);
+
+                return $this->emptyFetchAllFallback($node);
             }
 
             return null;
+        }
+
+        if ($node instanceof MethodCall || $node instanceof PropertyFetch) {
+            return $this->guardQueryMember($node);
         }
 
         if ($node instanceof BooleanAnd) {
@@ -122,7 +148,59 @@ final class GuardFailedQueryResultRector extends AbstractRector
             $condition = new Instanceof_(new Assign(clone $temporary, $result), new FullyQualified('mysqli_result'));
         }
 
-        return new Ternary($condition, $node, new ConstFetch(new Name('null')));
+        return new Ternary($condition, $node, $this->fallback(strtolower($node->name->toString()) === 'mysqli_fetch_all'));
+    }
+
+    /**
+     * mysqli_query(...)->fetch_assoc() and mysqli_query(...)->num_rows, read
+     * through a temporary so the query runs once.
+     */
+    private function guardQueryMember(MethodCall|PropertyFetch $node): ?Ternary
+    {
+        if (! $node->name instanceof Identifier || ! in_array(strtolower($node->name->toString()), self::RESULT_MEMBERS, true)) {
+            return null;
+        }
+        if ($node instanceof MethodCall && $node->isFirstClassCallable()) {
+            return null;
+        }
+        if (! $node->var instanceof FuncCall || ! $this->isName($node->var, 'mysqli_query')) {
+            return null;
+        }
+
+        $temporary = new Variable(self::TEMPORARY_VARIABLE);
+        $condition = new Instanceof_(new Assign(clone $temporary, $node->var), new FullyQualified('mysqli_result'));
+        $node->var = $temporary;
+
+        return new Ternary($condition, $node, $this->fallback(strtolower($node->name->toString()) === 'fetch_all'));
+    }
+
+    /**
+     * Switches `$res instanceof \mysqli_result ? mysqli_fetch_all($res) : null`
+     * (and the hand-written `$res ? ... : null`) to fall back to [].
+     */
+    private function emptyFetchAllFallback(Ternary $node): ?Ternary
+    {
+        $fetch = $node->if;
+        if (! $fetch instanceof FuncCall || ! $this->isName($fetch, 'mysqli_fetch_all') || ! isset($fetch->getArgs()[0])) {
+            return null;
+        }
+        if (! $node->else instanceof ConstFetch || ! $this->isName($node->else, 'null')) {
+            return null;
+        }
+        $checked = [];
+        $this->collectCheckedResults($node->cond, $checked);
+        if (! isset($checked[$this->printExpr($fetch->getArgs()[0]->value)])) {
+            return null;
+        }
+
+        $node->else = new Array_([], ['kind' => Array_::KIND_SHORT]);
+
+        return $node;
+    }
+
+    private function fallback(bool $isFetchAll): Expr
+    {
+        return $isFetchAll ? new Array_([], ['kind' => Array_::KIND_SHORT]) : new ConstFetch(new Name('null'));
     }
 
     /**

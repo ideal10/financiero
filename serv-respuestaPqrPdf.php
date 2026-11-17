@@ -7,7 +7,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$linkbd = conectar_v7();
@@ -52,7 +54,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if(ESTADO == "N"){
+            if((defined('ESTADO') ? constant('ESTADO') : '') == "N"){
                 $img_file = "assets/img/reversado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);

@@ -1,7 +1,9 @@
 <?php //V 1000 12/12/16 ?>
 <?php
 require_once('tcpdf/tcpdf_include.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -84,11 +86,11 @@ $pdf=new PDF('P', 'mm', 'LETTER', false, 'ISO-8859-1', false);
 $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 $pdf->AddPage();
 $pdf->SetFont('Times','',10);
- 
+
     $pdf->SetY(55);
     $pdf->Cell(0.5);
     $pdf->Cell(22,4,''.$_POST['cuenta'],0,1,'L');//descrip
-    
+
 	$pdf->SetY(55);
     $pdf->Cell(22.5);
     $pdf->Cell(50.5,4,''.$_POST['nombrec'],0,1,'L');//descrip
@@ -116,7 +118,7 @@ $pdf->SetFont('Times','',10);
 
 //***********************************************************************************************************************************************
 //************************************************************************************************************************************************
-	
+
 //**********************************************************************************************************
 $pdf->Output(); 
 ?>

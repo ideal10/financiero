@@ -15,7 +15,7 @@
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
 		$sql = "SELECT * FROM teso_notificacion_embargo WHERE cedula = '$strDocumento' ORDER BY id DESC";
-		$request = mysqli_query($linkbd,$sql)->fetch_assoc();
+		$request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
 		return $request;
 	}
     function validarComision($strDocumento){
@@ -31,7 +31,7 @@
         FROM tesoordenpago ord
         INNER JOIN tesoordenpago_comision co ON co.orden_id = ord.id_orden
         WHERE co.comision = 'S' AND ord.tercero = '$strDocumento' AND ord.tipo_mov = '201' AND ord.estado != 'R'";
-        $arrObligaciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
+        $arrObligaciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];;
 
         if(!empty($arrObligaciones)){
 
@@ -51,7 +51,7 @@
             INNER JOIN tesoordenpago AS orden ON l.cod_obligacion = orden.id_orden
             INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE l.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
-            $arrLegalizacion = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
+            $arrLegalizacion = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];;
 
             //Devoluciones
             $sql = "SELECT
@@ -68,7 +68,7 @@
             INNER JOIN tesoordenpago AS orden ON devolucion.cod_obligacion = orden.id_orden
             INNER JOIN tesoordenpago_comision co ON co.orden_id = orden.id_orden
             WHERE devolucion.id != 0  AND devolucion.estado = 'S' AND orden.tercero = '$strDocumento' AND co.comision = 'S'";
-            $arrDevolucion = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
+            $arrDevolucion = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];;
 
             $arrNewData = [];
             foreach ($arrObligaciones as $data) {
@@ -1523,6 +1523,7 @@
 	}
 	/////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 	function bloqueos($usuario,$fechadoc){
+		$valor = 0;
 		$linkbd = conectar_v7();
 		$sqlr = "Select count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechadoc'  AND dom.valor_inicial =  '$usuario' ";
 		$res = mysqli_query($linkbd,$sqlr);
@@ -1532,6 +1533,7 @@
 		return $valor;
 	}
 	function vigencia_usuarios($usuario){
+		$valor = '';
 		$conexion = conectar_v7();
 		$sqlr = "Select dom.tipo From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_inicial =  '$usuario'";
 		$res = mysqli_query($conexion,$sqlr);
@@ -4009,7 +4011,7 @@
 	function validar_li($datos){
 		$cont = count(explode('style',$datos[1]));
 		$res = ($cont<4) ? true : false ;
-		return [$res, count($datos)];
+		return [$res, count(is_countable($datos) ? $datos : (array) $datos)];
 	}
 	function ajustar_menu($menu,$nomb = '',$id = 1){
 		$ancho = $estilo = 0;
@@ -6202,7 +6204,7 @@
             $linkbd->set_charset("utf8");
 
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
-            $arrModulos = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;;
+            $arrModulos = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];;
             $arrSesionOpciones = [];
             $arrOpcionesPermisos = [];
             $arrUrlPermisos=[];
@@ -6212,11 +6214,11 @@
                 $modulo['ruta'] = str_replace(" ","-",strtolower(replaceCaracter($modulo['nombre'])));
                 $modulo['full_ruta'] = $url."/principal/modulo/".$modulo['ruta'];
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
-                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 
                 if(empty($request)){
                     $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
-                    $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                    $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                 }
 
                 if(!empty($request)){
@@ -6227,16 +6229,16 @@
                 }
                 
                 $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
-                $arrNiveles = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                $arrNiveles = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
                 foreach ($arrNiveles as &$nivel) {
                     $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
-                    $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                    $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
 
                     if(empty($request)){
                         $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
-                        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                     }
 
                     if(!empty($request)){
@@ -6255,16 +6257,16 @@
                     FROM opciones 
                     WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
                     
-                    $arrSecciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                    $arrSecciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
                     foreach ($arrSecciones as &$seccion) {
                         $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
-                        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
 
                         if(empty($request)){
                             $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
-                            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                            $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         }
 
                         if(!empty($request)){
@@ -6282,18 +6284,18 @@
                         $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
                         FROM opciones 
                         WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
-                        $arrOpciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                        $arrOpciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
                         foreach ($arrOpciones as &$opcion) {
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
-                            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                            $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                             $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 							$opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
 							$opcion["modulo"] = $modulo["id"];
 
                             if(empty($request)){
                                 $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
-                                $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                                $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                             }
 
                             if(!empty($request)){
@@ -6325,17 +6327,17 @@
                     WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
                     AND orden_sub_menu = 0 AND tipo = 1 
                     ORDER BY orden";
-                    $arrOpciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : null;
+                    $arrOpciones = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 
                     foreach ($arrOpciones as &$opcion) {
                         $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
-                        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                        $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
 						$opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
 						$opcion["modulo"] = $modulo["id"];
                         if(empty($request)){
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
-                            $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+                            $request = ($legacyQueryResult = mysqli_query($linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
                         }
                         
                         if(!empty($request)){

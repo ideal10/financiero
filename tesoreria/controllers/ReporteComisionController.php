@@ -2,7 +2,9 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/ReporteComisionModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     class ReporteComisionController extends ReporteComisionModel{
 
         public function getSearch(){
@@ -75,8 +77,8 @@
         public function orderData($arrLegalizacion,$arrDevolucion,$arrObligaciones){
             $arrNewData = [];
             foreach ($arrObligaciones as $data) {
-                $arrLega = array_values(array_filter($arrLegalizacion,fn($e) => $data['obligacion'] == $e['obligacion']));
-                $arrDevo = array_values(array_filter($arrDevolucion,fn($e) => $data['obligacion'] == $e['obligacion']));
+                $arrLega = array_values(is_array($arrLegalizacion) ? array_filter($arrLegalizacion,fn($e) => $data['obligacion'] == $e['obligacion']) : []);
+                $arrDevo = array_values(is_array($arrDevolucion) ? array_filter($arrDevolucion,fn($e) => $data['obligacion'] == $e['obligacion']) : []);
                 $arrDet = [];
                 $totalValor = 0;
                 $totalPorcentaje = 0;
