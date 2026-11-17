@@ -27,14 +27,14 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		function actualizar(idact) {
 			despliegamodal2("hidden");
 			var winat = "actualizar";
-			var pagaux = 'calendario1/malertas-actualizar.php?idact=' + idact;
+			var pagaux = 'plan-agendarecordatorio.php?modo=editar&id=' + idact;
 			document.getElementById('todastablas1').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			despliegamodal2('visible');
 		}
 
 		function mirar_men(idalerta) {
 			var winat = "alertan";
-			var pagaux = 'calendario1/malertas-mirar.php?idalerta=' + idalerta;
+			var pagaux = 'plan-agendarecordatorio.php?modo=ver&id=' + idalerta;
 			parent.document.getElementById('todastablas1').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
 			parent.despliegamodal2('visible');
 		}
