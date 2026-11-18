@@ -23,7 +23,11 @@
                 ];
                 $data['publicaciones'] = $this->model->selectPublicaciones();
                 $data['tareas'] = $this->model->selectTareas();
-                $data['eventos'] = $this->model->selectEventosAgenda();
+                $agendaConnection = \App\Database::mysqli();
+                $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($agendaConnection);
+                $data['eventos'] = (new \App\Planning\Agenda\EventRepository($agendaConnection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
+                $data['tiposEvento'] = $agendaCatalog->eventTypes();
+                $data['prioridadesEvento'] = $agendaCatalog->priorities();
                 $data['js'] = "inicio.js";
                 $data['menu']= false;
                 $this->view->getView($this,"inicio",$data);
