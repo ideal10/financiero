@@ -78,10 +78,10 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
+                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm,estado FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
                     $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $requestAcuerdo['estado'] == 'S' ? 'Activo' : 'Anulado';
                     if($requestAcuerdo['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($requestAcuerdo['tipo_acto_adm'] == 2) {
@@ -190,10 +190,10 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
+                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm,estado FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
                     $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $requestAcuerdo['estado'] == 'S' ? 'Activo' : 'Anulado';
                     if($requestAcuerdo['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($requestAcuerdo['tipo_acto_adm'] == 2) {
