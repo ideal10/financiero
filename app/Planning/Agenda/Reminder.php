@@ -22,7 +22,8 @@ final readonly class Reminder
         public string $description,
         public ?string $id = null,
         public bool $isActive = true,
-    ) {}
+    ) {
+    }
 
     /**
      * Maps an `alertasdiarias` row to a reminder.

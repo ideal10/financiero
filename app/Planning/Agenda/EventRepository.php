@@ -14,7 +14,9 @@ use mysqli;
  */
 final class EventRepository
 {
-    public function __construct(private readonly mysqli $connection) {}
+    public function __construct(private readonly mysqli $connection)
+    {
+    }
 
     public function find(string $user, string $date, string $startTime): ?Event
     {
