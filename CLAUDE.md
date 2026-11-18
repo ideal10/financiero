@@ -37,9 +37,9 @@ refactors and are never deleted. Dead or duplicated code is flagged with a
 
 ## Code style
 
-- PSR-12, formatted with Pint (`pint.json`). Run it on the autoloaded paths
-  only, never on the whole repo, so legacy screens are not reformatted:
-  `vendor/bin/pint app api ams tests` (add `--test` to only check).
+- PSR-12, formatted with Pint's `psr12` preset (`pint.json`). `composer lint`
+  formats `app api ams tests` and `composer lint:check` only reports. Never
+  run Pint on the whole repo, so legacy screens are not reformatted.
 - `declare(strict_types=1);`, `final` classes, typed properties, parameters,
   return types and constants, constructor promotion, `readonly` value objects.
 - One class per file, named after the class, under the PSR-4 path of its
