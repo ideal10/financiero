@@ -16,7 +16,9 @@ final class AgendaCatalog
 
     private const string PRIORITIES = 'PRIORIDAD_EVENTOS_AG';
 
-    public function __construct(private readonly mysqli $connection) {}
+    public function __construct(private readonly mysqli $connection)
+    {
+    }
 
     /**
      * @return array<string, DomainValue> keyed by type code
