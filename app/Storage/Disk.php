@@ -33,7 +33,8 @@ final class Disk
         public readonly Zone $zone,
         public readonly string $owner,
         private readonly ?string $localRoot,
-    ) {}
+    ) {
+    }
 
     public function get(string $path): string
     {
