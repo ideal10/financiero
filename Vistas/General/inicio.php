@@ -4,7 +4,9 @@
     $arrTareas = $data['tareas'] ?? [];
     $totalTareas = is_array($arrTareas) ? count($arrTareas) : 0;
     $arrEventos = $data['eventos'] ?? [];
-    $totalEventos = is_array($arrEventos) ? count($arrEventos) : 0;
+    $totalEventos = count($arrEventos);
+    $tiposEvento = $data['tiposEvento'] ?? [];
+    $prioridadesEvento = $data['prioridadesEvento'] ?? [];
 	$totalPublicacion = is_array($arrPublicacion) ? count($arrPublicacion) : 0;
     $niveles = 2;
     $cantidadModulos = 7;
@@ -90,12 +92,12 @@
             <div class="border border-radius overflow-hidden relative" style="height:7rem;">
                 <ul class="marquee" >
                     <?php foreach ($arrEventos as $evento) {
-                        $hora = date('g:i a', strtotime('2000-01-01 '.$evento['horainicial']));
-                        $texto = ($evento['tipo'] ?? 'Evento').' - '.$evento['descripcion'];
+                        $texto = date('d/m/Y', strtotime($evento->date)).' '.\App\Planning\Agenda\AgendaFormat::twelveHour($evento->startTime)
+                            .' - '.($tiposEvento[$evento->typeCode]->label ?? 'Evento').' - '.$evento->description;
                     ?>
                     <li class="d-flex align-items-center gap-2">
-                        <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:<?=htmlspecialchars((string) ($evento['color'] ?? ''))?>"></span>
-                        <a href="<?=URL?>/plan-agenda.php?fecha=<?=urlencode($evento['fechaevento'])?>" class="fs-3 fw-normal" target="_blank"><?=htmlspecialchars($evento['fecha'].' '.$hora.' - '.$texto)?></a>
+                        <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:<?=\App\Html::escape($prioridadesEvento[$evento->priorityCode]->color ?? '')?>"></span>
+                        <a href="<?=URL?>/plan-agenda.php?fecha=<?=urlencode($evento->date)?>" class="fs-3 fw-normal" target="_blank"><?=\App\Html::escape($texto)?></a>
                     </li>
                     <?php } ?>
                 </ul>
