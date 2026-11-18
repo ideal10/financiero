@@ -2,133 +2,113 @@
 /**
  * Agenda event modal: create, view, edit and delete one event of the
  * logged-in user. Opened in an iframe by plan-agenda.php and the agenda
- * search pages.
+ * search pages. The logic lives in App\Planning\Agenda; this page only
+ * renders it.
  *
  * GET: fecha (Y-m-d), horaini (H:i[:s]), modo (nuevo|ver|editar).
  */
+
+use App\Database;
+use App\Html;
+use App\Planning\Agenda\AgendaCatalog;
+use App\Planning\Agenda\AgendaFormat;
+use App\Planning\Agenda\AgendaTime;
+use App\Planning\Agenda\DomainValue;
+use App\Planning\Agenda\EventInput;
+use App\Planning\Agenda\EventRepository;
+use App\Planning\Agenda\InvalidAgendaInput;
+use App\Planning\Agenda\ModalResponse;
+
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
 require 'comun.inc';
 require 'funciones.inc';
-require_once 'Helpers/HelperAgenda.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 date_default_timezone_set('America/Bogota');
 
-$linkbd = conectar_v7();
-$usuario = (string) ($_SESSION['cedulausu'] ?? '');
-$tipos = HelperAgenda::dominio($linkbd, 'TIPO_EVENTO_AG');
-$prioridades = HelperAgenda::dominio($linkbd, 'PRIORIDAD_EVENTOS_AG');
-$frecuencias = HelperAgenda::frecuencias();
+$connection = Database::mysqli();
+$events = new EventRepository($connection);
+$catalog = new AgendaCatalog($connection);
+$user = (string) ($_SESSION['cedulausu'] ?? '');
+$eventTypes = $catalog->eventTypes();
+$priorities = $catalog->priorities();
+$frequencies = AgendaTime::reminderFrequencies();
 
-$fechaOriginal = HelperAgenda::fechaValida($_POST['fecha_original'] ?? $_GET['fecha'] ?? '') ?? date('Y-m-d');
-$horaOriginal = HelperAgenda::horaValida($_POST['hora_original'] ?? $_GET['horaini'] ?? '') ?? '08:00:00';
+$originalDate = AgendaTime::date($_POST['original_date'] ?? $_GET['fecha'] ?? '') ?? date('Y-m-d');
+$originalStart = AgendaTime::time($_POST['original_start'] ?? $_GET['horaini'] ?? '') ?? '08:00:00';
+$event = $events->find($user, $originalDate, $originalStart);
 
-$buscarEvento = fn (string $fecha, string $hora): ?array => HelperAgenda::consulta(
-    $linkbd,
-    'SELECT * FROM agenda WHERE usrecibe = ? AND fechaevento = ? AND horainicial = ? LIMIT 1',
-    [$usuario, $fecha, $hora]
-)[0] ?? null;
-
-$evento = $buscarEvento($fechaOriginal, $horaOriginal);
-$modo = $_POST['modo'] ?? $_GET['modo'] ?? ($evento ? 'ver' : 'nuevo');
-if (! in_array($modo, ['nuevo', 'ver', 'editar'], true) || ($modo !== 'nuevo' && ! $evento)) {
-    $modo = 'nuevo';
+$mode = $_POST['mode'] ?? $_GET['modo'] ?? ($event ? 'ver' : 'nuevo');
+if (! in_array($mode, ['nuevo', 'ver', 'editar'], true) || ($mode !== 'nuevo' && ! $event)) {
+    $mode = 'nuevo';
 }
 
 $error = '';
-$cerrar = false;
-$accion = $_POST['accion'] ?? '';
+$operation = $_POST['operation'] ?? '';
 
-if ($accion === 'borrar' && $evento) {
-    HelperAgenda::ejecutar(
-        $linkbd,
-        'DELETE FROM agenda WHERE usrecibe = ? AND fechaevento = ? AND horainicial = ?',
-        [$usuario, $fechaOriginal, $horaOriginal]
-    );
-    $cerrar = true;
-}
-
-if ($accion === 'guardar') {
-    $fecha = HelperAgenda::fechaValida($_POST['fecha'] ?? '');
-    $horaInicial = HelperAgenda::horaValida($_POST['horainicial'] ?? '');
-    $horaFinal = HelperAgenda::horaValida($_POST['horafinal'] ?? '');
-    $tipo = (string) ($_POST['evento'] ?? '');
-    $prioridad = (string) ($_POST['prioridad'] ?? '');
-    $frecuencia = (string) ($_POST['frecuencia'] ?? '');
-    $descripcion = trim((string) ($_POST['descripcion'] ?? ''));
-    $meses = max(0, min(99, (int) ($_POST['recordar_meses'] ?? 0)));
-    $dias = max(0, min(31, (int) ($_POST['recordar_dias'] ?? 0)));
-
-    if (! $fecha || ! $horaInicial || ! $horaFinal || ! isset($tipos[$tipo]) || ! isset($prioridades[$prioridad])
-        || ! in_array($frecuencia, $frecuencias, true) || $descripcion === '') {
-        $error = 'Todos los campos son obligatorios.';
-    } elseif (HelperAgenda::minutos($horaFinal) < HelperAgenda::minutos($horaInicial)) {
-        $error = 'La hora final no puede ser anterior a la hora de inicio.';
-    } elseif (mb_strlen($descripcion) > 200) {
-        $error = 'La descripción admite máximo 200 caracteres.';
-    } else {
-        $esElMismo = $modo === 'editar' && $fecha === $fechaOriginal && $horaInicial === $horaOriginal;
-        if (! $esElMismo && $buscarEvento($fecha, $horaInicial)) {
-            $error = 'Ya tienes un evento que empieza el '.$fecha.' a las '.HelperAgenda::hora12($horaInicial).'.';
-        }
-    }
-
-    if ($error === '') {
-        $tiempoAlerta = $meses.':'.$dias;
-        if ($modo === 'editar') {
-            HelperAgenda::ejecutar(
-                $linkbd,
-                'UPDATE agenda SET fechaevento = ?, horainicial = ?, horafinal = ?, evento = ?, descripcion = ?, prioridad = ?, tiempoalerta = ?, frecuencia = ?
-                 WHERE usrecibe = ? AND fechaevento = ? AND horainicial = ?',
-                [$fecha, $horaInicial, $horaFinal, $tipo, $descripcion, $prioridad, $tiempoAlerta, $frecuencia, $usuario, $fechaOriginal, $horaOriginal]
-            );
-        } else {
-            HelperAgenda::ejecutar(
-                $linkbd,
-                "INSERT INTO agenda (usremitente, usrecibe, fechaevento, horainicial, horafinal, evento, descripcion, prioridad, tiempoalerta, frecuencia, fechaverificacion, estado)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 'A')",
-                [$usuario, $usuario, $fecha, $horaInicial, $horaFinal, $tipo, $descripcion, $prioridad, $tiempoAlerta, $frecuencia]
-            );
-        }
-        $cerrar = true;
-    }
-}
-
-if ($cerrar) {
-    HelperAgenda::cerrarYRecargar();
+if ($operation === 'delete' && $event) {
+    $events->delete($user, $originalDate, $originalStart);
+    echo ModalResponse::closeAndReloadOpener();
     exit;
 }
 
-$alerta = explode(':', (string) ($evento['tiempoalerta'] ?? '0:0'));
-$valores = $accion === 'guardar' ? [
-    'fecha' => $_POST['fecha'] ?? $fechaOriginal,
-    'horainicial' => substr((string) ($_POST['horainicial'] ?? ''), 0, 5),
-    'horafinal' => substr((string) ($_POST['horafinal'] ?? ''), 0, 5),
-    'evento' => (string) ($_POST['evento'] ?? ''),
-    'prioridad' => (string) ($_POST['prioridad'] ?? ''),
-    'frecuencia' => (string) ($_POST['frecuencia'] ?? ''),
-    'descripcion' => (string) ($_POST['descripcion'] ?? ''),
-    'recordar_meses' => (int) ($_POST['recordar_meses'] ?? 0),
-    'recordar_dias' => (int) ($_POST['recordar_dias'] ?? 0),
+if ($operation === 'save') {
+    try {
+        $submitted = EventInput::parse($_POST, $eventTypes, $priorities);
+        $isSameEvent = $mode === 'editar' && $submitted->date === $originalDate && $submitted->startTime === $originalStart;
+        if (! $isSameEvent && $events->find($user, $submitted->date, $submitted->startTime)) {
+            throw new InvalidAgendaInput('Ya tienes un evento que empieza el '.$submitted->date.' a las '.AgendaFormat::twelveHour($submitted->startTime).'.');
+        }
+
+        if ($mode === 'editar') {
+            $events->update($user, $originalDate, $originalStart, $submitted);
+        } else {
+            $events->create($user, $submitted);
+        }
+
+        echo ModalResponse::closeAndReloadOpener();
+        exit;
+    } catch (InvalidAgendaInput $e) {
+        $error = $e->getMessage();
+    }
+}
+
+/** @var array{date: string, start_time: string, end_time: string, type: string, priority: string, frequency: string, description: string, alert_months: int, alert_days: int} $form */
+$form = $operation === 'save' ? [
+    'date' => (string) ($_POST['date'] ?? $originalDate),
+    'start_time' => substr((string) ($_POST['start_time'] ?? ''), 0, 5),
+    'end_time' => substr((string) ($_POST['end_time'] ?? ''), 0, 5),
+    'type' => (string) ($_POST['type'] ?? ''),
+    'priority' => (string) ($_POST['priority'] ?? ''),
+    'frequency' => (string) ($_POST['frequency'] ?? ''),
+    'description' => (string) ($_POST['description'] ?? ''),
+    'alert_months' => (int) ($_POST['alert_months'] ?? 0),
+    'alert_days' => (int) ($_POST['alert_days'] ?? 0),
 ] : [
-    'fecha' => $evento['fechaevento'] ?? $fechaOriginal,
-    'horainicial' => substr((string) ($evento['horainicial'] ?? $horaOriginal), 0, 5),
-    'horafinal' => substr((string) ($evento['horafinal'] ?? date('H:i:s', strtotime('2000-01-01 '.$horaOriginal.' +1 hour'))), 0, 5),
-    'evento' => (string) ($evento['evento'] ?? ''),
-    'prioridad' => (string) ($evento['prioridad'] ?? ''),
-    'frecuencia' => (string) ($evento['frecuencia'] ?? ''),
-    'descripcion' => (string) ($evento['descripcion'] ?? ''),
-    'recordar_meses' => (int) ($alerta[0] ?? 0),
-    'recordar_dias' => (int) ($alerta[1] ?? 0),
+    'date' => $event->date ?? $originalDate,
+    'start_time' => substr($event->startTime ?? $originalStart, 0, 5),
+    'end_time' => substr($event->endTime ?? AgendaTime::oneHourAfter($originalStart), 0, 5),
+    'type' => $event->typeCode ?? '',
+    'priority' => $event->priorityCode ?? '',
+    'frequency' => $event->reminderFrequency ?? '',
+    'description' => $event->description ?? '',
+    'alert_months' => $event->alertMonthsBefore ?? 0,
+    'alert_days' => $event->alertDaysBefore ?? 0,
 ];
 
-$titulos = ['nuevo' => 'Nuevo evento', 'ver' => 'Evento', 'editar' => 'Modificar evento'];
-$opciones = function (array $lista, string $seleccionado): string {
+$titles = ['nuevo' => 'Nuevo evento', 'ver' => 'Evento', 'editar' => 'Modificar evento'];
+$selfUrl = fn (string $targetMode): string => 'plan-agendaevento.php?'.http_build_query(['modo' => $targetMode, 'fecha' => $originalDate, 'horaini' => $originalStart]);
+
+/**
+ * @param  array<string, DomainValue|string>  $choices
+ */
+$options = function (array $choices, string $selected): string {
     $html = '<option value="">Seleccione...</option>';
-    foreach ($lista as $valor => $texto) {
-        $etiqueta = is_array($texto) ? $texto['descripcion'] : $texto;
-        $html .= '<option value="'.HelperAgenda::escapar($valor).'"'.((string) $valor === $seleccionado ? ' selected' : '').'>'
-            .HelperAgenda::escapar($etiqueta).'</option>';
+    foreach ($choices as $value => $choice) {
+        $label = $choice instanceof DomainValue ? $choice->label : $choice;
+        $html .= '<option value="'.Html::escape($value).'"'.((string) $value === $selected ? ' selected' : '').'>'.Html::escape($label).'</option>';
     }
 
     return $html;
@@ -139,7 +119,7 @@ $opciones = function (array $lista, string $seleccionado): string {
 
 <head>
     <meta charset="utf-8">
-    <title>Agenda - <?php echo HelperAgenda::escapar($titulos[$modo]); ?></title>
+    <title>Agenda - <?php echo Html::escape($titles[$mode]); ?></title>
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet">
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet">
     <link href="css/plan-agenda.css?<?php echo filemtime('css/plan-agenda.css'); ?>" rel="stylesheet">
@@ -161,7 +141,7 @@ $opciones = function (array $lista, string $seleccionado): string {
                 confirmButtonColor: '#dc3545',
             }).then(function (respuesta) {
                 if (respuesta.isConfirmed) {
-                    document.formevento.accion.value = 'borrar';
+                    document.formevento.operation.value = 'delete';
                     document.formevento.submit();
                 }
             });
@@ -171,97 +151,97 @@ $opciones = function (array $lista, string $seleccionado): string {
 
 <body class="agenda-modal">
     <form name="formevento" method="post" action="plan-agendaevento.php">
-        <input type="hidden" name="accion" value="guardar">
-        <input type="hidden" name="modo" value="<?php echo HelperAgenda::escapar($modo); ?>">
-        <input type="hidden" name="fecha_original" value="<?php echo HelperAgenda::escapar($fechaOriginal); ?>">
-        <input type="hidden" name="hora_original" value="<?php echo HelperAgenda::escapar($horaOriginal); ?>">
+        <input type="hidden" name="operation" value="save">
+        <input type="hidden" name="mode" value="<?php echo Html::escape($mode); ?>">
+        <input type="hidden" name="original_date" value="<?php echo Html::escape($originalDate); ?>">
+        <input type="hidden" name="original_start" value="<?php echo Html::escape($originalStart); ?>">
 
         <header class="agenda-modal-cabecera">
             <div>
-                <h1><?php echo HelperAgenda::escapar($titulos[$modo]); ?></h1>
-                <p><?php echo HelperAgenda::escapar(HelperAgenda::fechaLarga((string) $valores['fecha'])); ?> · <?php echo HelperAgenda::escapar($_SESSION['usuario'] ?? ''); ?></p>
+                <h1><?php echo Html::escape($titles[$mode]); ?></h1>
+                <p><?php echo Html::escape(AgendaTime::date($form['date']) !== null ? AgendaFormat::longDate($form['date']) : ''); ?> · <?php echo Html::escape($_SESSION['usuario'] ?? ''); ?></p>
             </div>
             <button type="button" class="agenda-modal-cerrar" onclick="cerrarModal()" title="Cerrar">&times;</button>
         </header>
 
         <?php if ($error !== '') { ?>
-            <div class="agenda-modal-error"><?php echo HelperAgenda::escapar($error); ?></div>
+            <div class="agenda-modal-error"><?php echo Html::escape($error); ?></div>
         <?php } ?>
 
-        <?php if ($modo === 'ver') {
-            $prioridad = $prioridades[$valores['prioridad']] ?? ['descripcion' => $valores['prioridad'], 'color' => ''];
+        <?php if ($mode === 'ver') {
+            $priority = $priorities[$form['priority']] ?? new DomainValue($form['priority']);
             ?>
             <dl class="agenda-detalle">
                 <dt>Tipo de evento</dt>
-                <dd><?php echo HelperAgenda::escapar($tipos[$valores['evento']]['descripcion'] ?? $valores['evento']); ?></dd>
+                <dd><?php echo Html::escape($eventTypes[$form['type']]->label ?? $form['type']); ?></dd>
                 <dt>Horario</dt>
-                <dd><?php echo HelperAgenda::escapar(HelperAgenda::hora12($valores['horainicial']).' – '.HelperAgenda::hora12($valores['horafinal'])); ?></dd>
+                <dd><?php echo Html::escape(AgendaFormat::twelveHour($form['start_time']).' – '.AgendaFormat::twelveHour($form['end_time'])); ?></dd>
                 <dt>Prioridad</dt>
-                <dd><span class="agenda-etiqueta"><span class="agenda-punto" style="background:<?php echo HelperAgenda::escapar($prioridad['color']); ?>"></span><?php echo HelperAgenda::escapar($prioridad['descripcion']); ?></span></dd>
+                <dd><span class="agenda-etiqueta"><span class="agenda-punto" style="background:<?php echo Html::escape($priority->color); ?>"></span><?php echo Html::escape($priority->label); ?></span></dd>
                 <dt>Recordar desde</dt>
-                <dd><?php echo HelperAgenda::escapar($valores['recordar_meses'].' meses y '.$valores['recordar_dias'].' días antes'); ?></dd>
+                <dd><?php echo Html::escape($form['alert_months'].' meses y '.$form['alert_days'].' días antes'); ?></dd>
                 <dt>Frecuencia</dt>
-                <dd><?php echo HelperAgenda::escapar($valores['frecuencia'] !== '' ? 'Cada '.$valores['frecuencia'].' (horas:minutos)' : '—'); ?></dd>
+                <dd><?php echo Html::escape($form['frequency'] !== '' ? 'Cada '.$form['frequency'].' (horas:minutos)' : '—'); ?></dd>
                 <dt>Estado</dt>
-                <dd><?php echo HelperAgenda::escapar(($evento['estado'] ?? '') === 'A' ? 'Pendiente' : 'Cumplido'); ?></dd>
+                <dd><?php echo Html::escape($event?->isPending ? 'Pendiente' : 'Cumplido'); ?></dd>
                 <dt>Descripción</dt>
-                <dd class="descripcion"><?php echo HelperAgenda::escapar($valores['descripcion']); ?></dd>
+                <dd class="descripcion"><?php echo Html::escape($form['description']); ?></dd>
             </dl>
             <footer class="agenda-modal-pie">
                 <button type="button" class="btn btn-danger izquierda" onclick="borrarEvento()">Borrar</button>
                 <button type="button" class="btn btn-white" onclick="cerrarModal()">Cerrar</button>
-                <button type="button" class="btn btn-primary" onclick="location.href='plan-agendaevento.php?modo=editar&fecha=<?php echo HelperAgenda::escapar(urlencode($fechaOriginal)); ?>&horaini=<?php echo HelperAgenda::escapar(urlencode($horaOriginal)); ?>'">Modificar</button>
+                <button type="button" class="btn btn-primary" onclick="location.href='<?php echo Html::escape($selfUrl('editar')); ?>'">Modificar</button>
             </footer>
         <?php } else { ?>
             <div class="agenda-modal-cuerpo">
                 <div class="agenda-modal-fila">
                     <div class="form-control">
-                        <label class="form-label" for="fecha">Fecha</label>
-                        <input type="date" id="fecha" name="fecha" value="<?php echo HelperAgenda::escapar($valores['fecha']); ?>" required>
+                        <label class="form-label" for="date">Fecha</label>
+                        <input type="date" id="date" name="date" value="<?php echo Html::escape($form['date']); ?>" required>
                     </div>
                     <div class="form-control">
-                        <label class="form-label" for="horainicial">Hora inicio</label>
-                        <input type="time" id="horainicial" name="horainicial" step="900" value="<?php echo HelperAgenda::escapar($valores['horainicial']); ?>" required
-                            onchange="if (document.formevento.horafinal.value < this.value) { document.formevento.horafinal.value = this.value; }">
+                        <label class="form-label" for="start_time">Hora inicio</label>
+                        <input type="time" id="start_time" name="start_time" step="900" value="<?php echo Html::escape($form['start_time']); ?>" required
+                            onchange="if (document.formevento.end_time.value < this.value) { document.formevento.end_time.value = this.value; }">
                     </div>
                     <div class="form-control">
-                        <label class="form-label" for="horafinal">Hora final</label>
-                        <input type="time" id="horafinal" name="horafinal" step="900" value="<?php echo HelperAgenda::escapar($valores['horafinal']); ?>" required>
+                        <label class="form-label" for="end_time">Hora final</label>
+                        <input type="time" id="end_time" name="end_time" step="900" value="<?php echo Html::escape($form['end_time']); ?>" required>
                     </div>
                 </div>
                 <div class="agenda-modal-fila">
                     <div class="form-control">
-                        <label class="form-label" for="evento">Tipo de evento</label>
-                        <select id="evento" name="evento" required><?php echo $opciones($tipos, $valores['evento']); ?></select>
+                        <label class="form-label" for="type">Tipo de evento</label>
+                        <select id="type" name="type" required><?php echo $options($eventTypes, $form['type']); ?></select>
                     </div>
                     <div class="form-control">
-                        <label class="form-label" for="prioridad">Prioridad</label>
-                        <select id="prioridad" name="prioridad" required><?php echo $opciones($prioridades, $valores['prioridad']); ?></select>
+                        <label class="form-label" for="priority">Prioridad</label>
+                        <select id="priority" name="priority" required><?php echo $options($priorities, $form['priority']); ?></select>
                     </div>
                 </div>
                 <div class="agenda-modal-fila">
                     <div class="form-control">
                         <label class="form-label">Recordar desde <span class="agenda-modal-ayuda">(antes del evento)</span></label>
                         <div class="d-flex" style="gap:6px">
-                            <input type="number" name="recordar_meses" min="0" max="99" value="<?php echo HelperAgenda::escapar($valores['recordar_meses']); ?>" title="Meses">
-                            <input type="number" name="recordar_dias" min="0" max="31" value="<?php echo HelperAgenda::escapar($valores['recordar_dias']); ?>" title="Días">
+                            <input type="number" name="alert_months" min="0" max="<?php echo EventInput::MAX_ALERT_MONTHS; ?>" value="<?php echo Html::escape($form['alert_months']); ?>" title="Meses">
+                            <input type="number" name="alert_days" min="0" max="<?php echo EventInput::MAX_ALERT_DAYS; ?>" value="<?php echo Html::escape($form['alert_days']); ?>" title="Días">
                         </div>
                         <span class="agenda-modal-ayuda">Meses · días</span>
                     </div>
                     <div class="form-control">
-                        <label class="form-label" for="frecuencia">Frecuencia del aviso</label>
-                        <select id="frecuencia" name="frecuencia" required><?php echo $opciones(array_combine($frecuencias, $frecuencias), $valores['frecuencia']); ?></select>
+                        <label class="form-label" for="frequency">Frecuencia del aviso</label>
+                        <select id="frequency" name="frequency" required><?php echo $options(array_combine($frequencies, $frequencies), $form['frequency']); ?></select>
                         <span class="agenda-modal-ayuda">Horas : minutos</span>
                     </div>
                 </div>
                 <div class="form-control">
-                    <label class="form-label" for="descripcion">Descripción</label>
-                    <textarea id="descripcion" name="descripcion" maxlength="200" required><?php echo HelperAgenda::escapar($valores['descripcion']); ?></textarea>
+                    <label class="form-label" for="description">Descripción</label>
+                    <textarea id="description" name="description" maxlength="<?php echo EventInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
                 </div>
             </div>
             <footer class="agenda-modal-pie">
-                <?php if ($modo === 'editar') { ?>
-                    <button type="button" class="btn btn-white izquierda" onclick="location.href='plan-agendaevento.php?modo=ver&fecha=<?php echo HelperAgenda::escapar(urlencode($fechaOriginal)); ?>&horaini=<?php echo HelperAgenda::escapar(urlencode($horaOriginal)); ?>'">Volver</button>
+                <?php if ($mode === 'editar') { ?>
+                    <button type="button" class="btn btn-white izquierda" onclick="location.href='<?php echo Html::escape($selfUrl('ver')); ?>'">Volver</button>
                 <?php } ?>
                 <button type="button" class="btn btn-white" onclick="cerrarModal()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar</button>
