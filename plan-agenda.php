@@ -63,46 +63,46 @@ $now = (int) date('G') * 60 + (int) date('i');
     <link href="css/plan-agenda.css?<?php echo filemtime('css/plan-agenda.css'); ?>" rel="stylesheet">
     <script src="css/programas.js?<?php echo filemtime('css/programas.js'); ?>"></script>
     <script>
-        var fechaAgenda = <?php echo json_encode($date); ?>;
+        var agendaDate = <?php echo json_encode($date); ?>;
 
-        function despliegamodal2(_valor) {
-            document.getElementById('bgventanamodal2').style.visibility = _valor;
-            if (_valor == 'hidden') {
-                document.getElementById('todastablas').innerHTML = '';
+        function despliegamodal2(visibility) {
+            document.getElementById('bgventanamodal2').style.visibility = visibility;
+            if (visibility === 'hidden') {
+                document.getElementById('modal-container').innerHTML = '';
             }
         }
 
-        function abrirModal(url) {
-            document.getElementById('todastablas').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><iframe src="' + url + '" name="buster" frameborder="0" id="ventana2" style="width:900px; height:500px;"></iframe></div></div>';
+        function openModal(url) {
+            document.getElementById('modal-container').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><iframe src="' + url + '" name="buster" frameborder="0" id="ventana2" style="width:900px; height:500px;"></iframe></div></div>';
             despliegamodal2('visible');
         }
 
-        function nuevoEvento(hora) {
-            abrirModal('plan-agendaevento.php?modo=nuevo&fecha=' + fechaAgenda + '&horaini=' + hora);
+        function newEvent(hora) {
+            openModal('plan-agendaevento.php?modo=nuevo&fecha=' + agendaDate + '&horaini=' + hora);
         }
 
-        function verEvento(hora) {
-            abrirModal('plan-agendaevento.php?modo=ver&fecha=' + fechaAgenda + '&horaini=' + hora);
+        function showEvent(hora) {
+            openModal('plan-agendaevento.php?modo=ver&fecha=' + agendaDate + '&horaini=' + hora);
         }
 
-        function nuevoRecordatorio() {
-            abrirModal('plan-agendarecordatorio.php?modo=nuevo&fecha=' + fechaAgenda);
+        function newReminder() {
+            openModal('plan-agendarecordatorio.php?modo=nuevo&fecha=' + agendaDate);
         }
 
-        function verRecordatorio(id) {
-            abrirModal('plan-agendarecordatorio.php?modo=ver&id=' + id);
+        function showReminder(id) {
+            openModal('plan-agendarecordatorio.php?modo=ver&id=' + id);
         }
 
         window.addEventListener('load', function () {
-            var cuerpo = document.getElementById('agenda-dia-cuerpo');
-            var franja = document.querySelector('.agenda-franja');
-            cuerpo.scrollTop = Math.max(0, <?php echo json_encode($layout->slotOffset($layout->firstEventStart()) - 2); ?> * franja.offsetHeight);
+            var dayBody = document.getElementById('agenda-day-body');
+            var slot = document.querySelector('.agenda-slot');
+            dayBody.scrollTop = Math.max(0, <?php echo json_encode($layout->slotOffset($layout->firstEventStart()) - 2); ?> * slot.offsetHeight);
         });
     </script>
 </head>
 
-<body class="agenda-pagina">
-    <span id="todastablas"></span>
+<body class="agenda-page">
+    <span id="modal-container"></span>
     <table>
         <tr>
             <script>
@@ -112,7 +112,7 @@ $now = (int) date('G') * 60 + (int) date('i');
         <tr><?php menu_desplegable('meci'); ?></tr>
     </table>
     <div class="bg-white group-btn p-1">
-        <button type="button" onclick="nuevoEvento('08:00')" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="newEvent('08:00')" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nuevo</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
@@ -143,98 +143,98 @@ $now = (int) date('G') * 60 + (int) date('i');
     </form>
 
     <div class="agenda">
-        <aside class="agenda-lateral">
+        <aside class="agenda-sidebar">
             <section class="agenda-panel">
-                <div class="agenda-mes-cabecera">
+                <div class="agenda-month-header">
                     <a href="plan-agenda.php?fecha=<?php echo $month->sameDayIn(-1); ?>" title="Mes anterior">&#8249;</a>
                     <span><?php echo Html::escape(AgendaFormat::monthTitle($month->firstOfMonth)); ?></span>
                     <a href="plan-agenda.php?fecha=<?php echo $month->sameDayIn(1); ?>" title="Mes siguiente">&#8250;</a>
                 </div>
-                <div class="agenda-mes">
+                <div class="agenda-month">
                     <?php foreach (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as $weekday) { ?>
-                        <span class="agenda-mes-dia-semana"><?php echo $weekday; ?></span>
+                        <span class="agenda-month-weekday"><?php echo $weekday; ?></span>
                     <?php } ?>
                     <?php foreach ($month->days() as $day) {
                         $dayDate = $day->format('Y-m-d');
                         $classes = array_filter([
-                            $month->isInMonth($day) ? '' : 'fuera-de-mes',
-                            $dayDate === $today ? 'hoy' : '',
-                            $dayDate === $date ? 'seleccionado' : '',
-                            in_array($dayDate, $datesWithEvents, true) ? 'con-eventos' : '',
+                            $month->isInMonth($day) ? '' : 'outside-month',
+                            $dayDate === $today ? 'today' : '',
+                            $dayDate === $date ? 'selected' : '',
+                            in_array($dayDate, $datesWithEvents, true) ? 'has-events' : '',
                         ]);
                         ?>
                         <a href="plan-agenda.php?fecha=<?php echo $dayDate; ?>" class="<?php echo implode(' ', $classes); ?>"><?php echo $day->format('j'); ?></a>
                     <?php } ?>
                 </div>
                 <?php if ($date !== $today) { ?>
-                    <a class="agenda-ir-hoy" href="plan-agenda.php?fecha=<?php echo $today; ?>">Ir a hoy</a>
+                    <a class="agenda-go-today" href="plan-agenda.php?fecha=<?php echo $today; ?>">Ir a hoy</a>
                 <?php } ?>
             </section>
 
             <section class="agenda-panel">
-                <h3 class="agenda-titulo-seccion">Mis eventos</h3>
-                <ul class="agenda-contadores">
+                <h3 class="agenda-section-title">Mis eventos</h3>
+                <ul class="agenda-counters">
                     <li><strong><?php echo $counts['pending']; ?></strong><span>Pendientes</span></li>
-                    <li class="vencidos"><strong><?php echo $counts['overdue']; ?></strong><span>Vencidos</span></li>
+                    <li class="overdue"><strong><?php echo $counts['overdue']; ?></strong><span>Vencidos</span></li>
                     <li><strong><?php echo $counts['total']; ?></strong><span>Total</span></li>
                 </ul>
             </section>
 
             <section class="agenda-panel">
-                <h3 class="agenda-titulo-seccion">Prioridades</h3>
-                <ul class="agenda-leyenda">
+                <h3 class="agenda-section-title">Prioridades</h3>
+                <ul class="agenda-legend">
                     <?php foreach ($priorities as $priority) { ?>
-                        <li><span class="agenda-punto" style="background:<?php echo Html::escape($priority->color); ?>"></span><?php echo Html::escape($priority->label); ?></li>
+                        <li><span class="agenda-dot" style="background:<?php echo Html::escape($priority->color); ?>"></span><?php echo Html::escape($priority->label); ?></li>
                     <?php } ?>
                 </ul>
             </section>
 
             <section class="agenda-panel">
-                <h3 class="agenda-titulo-seccion">
+                <h3 class="agenda-section-title">
                     Recordatorios del día
                     <span class="d-flex" style="gap:4px">
-                        <a class="agenda-boton-icono" href="plan-alertasbusca.php" title="Ver todos los recordatorios">&#8942;</a>
-                        <button type="button" class="agenda-boton-icono" onclick="nuevoRecordatorio()" title="Nuevo recordatorio">+</button>
+                        <a class="agenda-icon-button" href="plan-alertasbusca.php" title="Ver todos los recordatorios">&#8942;</a>
+                        <button type="button" class="agenda-icon-button" onclick="newReminder()" title="Nuevo recordatorio">+</button>
                     </span>
                 </h3>
-                <ul class="agenda-recordatorios">
+                <ul class="agenda-reminders">
                     <?php foreach ($reminders as $reminder) { ?>
-                        <li onclick="verRecordatorio(<?php echo Html::escape(json_encode($reminder->id)); ?>)">
+                        <li onclick="showReminder(<?php echo Html::escape(json_encode($reminder->id)); ?>)">
                             <?php echo Html::escape($reminder->description); ?><br>
                             <small>Evento: <?php echo Html::escape($reminder->eventDate); ?> · cada <?php echo Html::escape($reminder->frequency); ?></small>
                         </li>
                     <?php } ?>
                     <?php if ($reminders === []) { ?>
-                        <li class="agenda-vacio">Sin recordatorios activos.</li>
+                        <li class="agenda-empty">Sin recordatorios activos.</li>
                     <?php } ?>
                 </ul>
             </section>
         </aside>
 
-        <section class="agenda-panel agenda-dia">
-            <header class="agenda-dia-cabecera">
+        <section class="agenda-panel agenda-day">
+            <header class="agenda-day-header">
                 <div>
                     <h2><?php echo Html::escape(AgendaFormat::longDate($date)); ?></h2>
                     <p><?php echo count($dayEvents) === 1 ? '1 evento' : count($dayEvents).' eventos'; ?><?php echo $date === $today ? ' · Hoy' : ''; ?></p>
                 </div>
-                <nav class="agenda-dia-navegacion">
+                <nav class="agenda-day-nav">
                     <a href="plan-agenda.php?fecha=<?php echo $selected->modify('-1 day')->format('Y-m-d'); ?>" title="Día anterior">&#8249;</a>
                     <a href="plan-agenda.php?fecha=<?php echo $today; ?>">Hoy</a>
                     <a href="plan-agenda.php?fecha=<?php echo $selected->modify('+1 day')->format('Y-m-d'); ?>" title="Día siguiente">&#8250;</a>
                 </nav>
             </header>
-            <div class="agenda-dia-cuerpo" id="agenda-dia-cuerpo">
-                <div class="agenda-rejilla">
-                    <div class="agenda-horas">
+            <div class="agenda-day-body" id="agenda-day-body">
+                <div class="agenda-grid">
+                    <div class="agenda-hours">
                         <?php for ($hour = $layout->firstHour; $hour < $layout->lastHour; $hour++) { ?>
                             <div><?php echo $hour === $layout->firstHour ? '' : Html::escape(date('g a', mktime($hour, 0))); ?></div>
                         <?php } ?>
                     </div>
-                    <div class="agenda-columna">
+                    <div class="agenda-column">
                         <?php for ($minutes = $layout->firstHour * 60; $minutes < $layout->lastHour * 60; $minutes += DayLayout::SLOT_MINUTES) {
                             $slotTime = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
                             ?>
-                            <button type="button" class="agenda-franja<?php echo $minutes % 60 === 0 ? ' en-punto' : ''; ?>" onclick="nuevoEvento('<?php echo $slotTime; ?>')" title="Nuevo evento a las <?php echo Html::escape(AgendaFormat::twelveHour($slotTime)); ?>"></button>
+                            <button type="button" class="agenda-slot<?php echo $minutes % 60 === 0 ? ' on-the-hour' : ''; ?>" onclick="newEvent('<?php echo $slotTime; ?>')" title="Nuevo evento a las <?php echo Html::escape(AgendaFormat::twelveHour($slotTime)); ?>"></button>
                         <?php } ?>
 
                         <?php foreach ($layout->blocks as $block) {
@@ -242,16 +242,16 @@ $now = (int) date('G') * 60 + (int) date('i');
                             $priority = $priorities[$event->priorityCode] ?? new DomainValue('');
                             $width = 100 / $block->lanes;
                             $style = sprintf(
-                                '--color-evento:%s; top:calc(var(--agenda-alto-franja) * %s + 1px); height:calc(var(--agenda-alto-franja) * %s - 2px); left:calc(%s%% + 4px); width:calc(%s%% - 8px);',
-                                $priority->color !== '' ? $priority->color : 'var(--agenda-acento)',
+                                '--agenda-event-color:%s; top:calc(var(--agenda-slot-height) * %s + 1px); height:calc(var(--agenda-slot-height) * %s - 2px); left:calc(%s%% + 4px); width:calc(%s%% - 8px);',
+                                $priority->color !== '' ? $priority->color : 'var(--agenda-accent)',
                                 $layout->slotOffset($block->start),
                                 ($block->end - $block->start) / DayLayout::SLOT_MINUTES,
                                 $width * $block->lane,
                                 $width
                             );
                             ?>
-                            <div class="agenda-evento<?php echo $event->isPending ? '' : ' cumplido'; ?>" style="<?php echo Html::escape($style); ?>"
-                                onclick="verEvento('<?php echo Html::escape($event->startTime); ?>')"
+                            <div class="agenda-event<?php echo $event->isPending ? '' : ' done'; ?>" style="<?php echo Html::escape($style); ?>"
+                                onclick="showEvent('<?php echo Html::escape($event->startTime); ?>')"
                                 title="<?php echo Html::escape($priority->label.' · '.$event->description); ?>">
                                 <strong><?php echo Html::escape($eventTypes[$event->typeCode]->label ?? 'Evento'); ?></strong>
                                 <span><?php echo Html::escape(AgendaFormat::twelveHour($event->startTime).' – '.AgendaFormat::twelveHour($event->endTime)); ?></span>
@@ -260,7 +260,7 @@ $now = (int) date('G') * 60 + (int) date('i');
                         <?php } ?>
 
                         <?php if ($date === $today && $layout->shows($now)) { ?>
-                            <div class="agenda-ahora" style="top:calc(var(--agenda-alto-franja) * <?php echo $layout->slotOffset($now); ?>)"></div>
+                            <div class="agenda-now" style="top:calc(var(--agenda-slot-height) * <?php echo $layout->slotOffset($now); ?>)"></div>
                         <?php } ?>
                     </div>
                 </div>

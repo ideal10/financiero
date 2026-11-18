@@ -13,5 +13,6 @@ final readonly class DomainValue
     public function __construct(
         public string $label,
         public string $color = '',
-    ) {}
+    ) {
+    }
 }

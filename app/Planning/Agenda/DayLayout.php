@@ -26,7 +26,8 @@ final readonly class DayLayout
         public int $firstHour,
         public int $lastHour,
         public array $blocks,
-    ) {}
+    ) {
+    }
 
     /**
      * @param  list<Event>  $events  ordered by start time

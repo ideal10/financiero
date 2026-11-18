@@ -13,7 +13,9 @@ use mysqli;
  */
 final class ReminderRepository
 {
-    public function __construct(private readonly mysqli $connection) {}
+    public function __construct(private readonly mysqli $connection)
+    {
+    }
 
     public function find(string $user, string $id): ?Reminder
     {

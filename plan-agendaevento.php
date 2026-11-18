@@ -126,11 +126,11 @@ $options = function (array $choices, string $selected): string {
     <link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
     <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <script>
-        function cerrarModal() {
+        function closeModal() {
             parent.despliegamodal2('hidden');
         }
 
-        function borrarEvento() {
+        function confirmDeleteEvent() {
             Swal.fire({
                 title: '¿Borrar este evento?',
                 text: 'Esta acción no se puede deshacer.',
@@ -139,10 +139,10 @@ $options = function (array $choices, string $selected): string {
                 confirmButtonText: 'Sí, borrar',
                 cancelButtonText: 'Cancelar',
                 confirmButtonColor: '#dc3545',
-            }).then(function (respuesta) {
-                if (respuesta.isConfirmed) {
-                    document.formevento.operation.value = 'delete';
-                    document.formevento.submit();
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    document.eventForm.operation.value = 'delete';
+                    document.eventForm.submit();
                 }
             });
         }
@@ -150,18 +150,18 @@ $options = function (array $choices, string $selected): string {
 </head>
 
 <body class="agenda-modal">
-    <form name="formevento" method="post" action="plan-agendaevento.php">
+    <form name="eventForm" method="post" action="plan-agendaevento.php">
         <input type="hidden" name="operation" value="save">
         <input type="hidden" name="mode" value="<?php echo Html::escape($mode); ?>">
         <input type="hidden" name="original_date" value="<?php echo Html::escape($originalDate); ?>">
         <input type="hidden" name="original_start" value="<?php echo Html::escape($originalStart); ?>">
 
-        <header class="agenda-modal-cabecera">
+        <header class="agenda-modal-header">
             <div>
                 <h1><?php echo Html::escape($titles[$mode]); ?></h1>
                 <p><?php echo Html::escape(AgendaTime::date($form['date']) !== null ? AgendaFormat::longDate($form['date']) : ''); ?> · <?php echo Html::escape($_SESSION['usuario'] ?? ''); ?></p>
             </div>
-            <button type="button" class="agenda-modal-cerrar" onclick="cerrarModal()" title="Cerrar">&times;</button>
+            <button type="button" class="agenda-modal-close" onclick="closeModal()" title="Cerrar">&times;</button>
         </header>
 
         <?php if ($error !== '') { ?>
@@ -171,13 +171,13 @@ $options = function (array $choices, string $selected): string {
         <?php if ($mode === 'ver') {
             $priority = $priorities[$form['priority']] ?? new DomainValue($form['priority']);
             ?>
-            <dl class="agenda-detalle">
+            <dl class="agenda-details">
                 <dt>Tipo de evento</dt>
                 <dd><?php echo Html::escape($eventTypes[$form['type']]->label ?? $form['type']); ?></dd>
                 <dt>Horario</dt>
                 <dd><?php echo Html::escape(AgendaFormat::twelveHour($form['start_time']).' – '.AgendaFormat::twelveHour($form['end_time'])); ?></dd>
                 <dt>Prioridad</dt>
-                <dd><span class="agenda-etiqueta"><span class="agenda-punto" style="background:<?php echo Html::escape($priority->color); ?>"></span><?php echo Html::escape($priority->label); ?></span></dd>
+                <dd><span class="agenda-badge"><span class="agenda-dot" style="background:<?php echo Html::escape($priority->color); ?>"></span><?php echo Html::escape($priority->label); ?></span></dd>
                 <dt>Recordar desde</dt>
                 <dd><?php echo Html::escape($form['alert_months'].' meses y '.$form['alert_days'].' días antes'); ?></dd>
                 <dt>Frecuencia</dt>
@@ -185,16 +185,16 @@ $options = function (array $choices, string $selected): string {
                 <dt>Estado</dt>
                 <dd><?php echo Html::escape($event?->isPending ? 'Pendiente' : 'Cumplido'); ?></dd>
                 <dt>Descripción</dt>
-                <dd class="descripcion"><?php echo Html::escape($form['description']); ?></dd>
+                <dd class="description"><?php echo Html::escape($form['description']); ?></dd>
             </dl>
-            <footer class="agenda-modal-pie">
-                <button type="button" class="btn btn-danger izquierda" onclick="borrarEvento()">Borrar</button>
-                <button type="button" class="btn btn-white" onclick="cerrarModal()">Cerrar</button>
+            <footer class="agenda-modal-footer">
+                <button type="button" class="btn btn-danger start" onclick="confirmDeleteEvent()">Borrar</button>
+                <button type="button" class="btn btn-white" onclick="closeModal()">Cerrar</button>
                 <button type="button" class="btn btn-primary" onclick="location.href='<?php echo Html::escape($selfUrl('editar')); ?>'">Modificar</button>
             </footer>
         <?php } else { ?>
-            <div class="agenda-modal-cuerpo">
-                <div class="agenda-modal-fila">
+            <div class="agenda-modal-body">
+                <div class="agenda-modal-row">
                     <div class="form-control">
                         <label class="form-label" for="date">Fecha</label>
                         <input type="date" id="date" name="date" value="<?php echo Html::escape($form['date']); ?>" required>
@@ -202,14 +202,14 @@ $options = function (array $choices, string $selected): string {
                     <div class="form-control">
                         <label class="form-label" for="start_time">Hora inicio</label>
                         <input type="time" id="start_time" name="start_time" step="900" value="<?php echo Html::escape($form['start_time']); ?>" required
-                            onchange="if (document.formevento.end_time.value < this.value) { document.formevento.end_time.value = this.value; }">
+                            onchange="if (document.eventForm.end_time.value < this.value) { document.eventForm.end_time.value = this.value; }">
                     </div>
                     <div class="form-control">
                         <label class="form-label" for="end_time">Hora final</label>
                         <input type="time" id="end_time" name="end_time" step="900" value="<?php echo Html::escape($form['end_time']); ?>" required>
                     </div>
                 </div>
-                <div class="agenda-modal-fila">
+                <div class="agenda-modal-row">
                     <div class="form-control">
                         <label class="form-label" for="type">Tipo de evento</label>
                         <select id="type" name="type" required><?php echo $options($eventTypes, $form['type']); ?></select>
@@ -219,19 +219,19 @@ $options = function (array $choices, string $selected): string {
                         <select id="priority" name="priority" required><?php echo $options($priorities, $form['priority']); ?></select>
                     </div>
                 </div>
-                <div class="agenda-modal-fila">
+                <div class="agenda-modal-row">
                     <div class="form-control">
-                        <label class="form-label">Recordar desde <span class="agenda-modal-ayuda">(antes del evento)</span></label>
+                        <label class="form-label">Recordar desde <span class="agenda-modal-help">(antes del evento)</span></label>
                         <div class="d-flex" style="gap:6px">
                             <input type="number" name="alert_months" min="0" max="<?php echo EventInput::MAX_ALERT_MONTHS; ?>" value="<?php echo Html::escape($form['alert_months']); ?>" title="Meses">
                             <input type="number" name="alert_days" min="0" max="<?php echo EventInput::MAX_ALERT_DAYS; ?>" value="<?php echo Html::escape($form['alert_days']); ?>" title="Días">
                         </div>
-                        <span class="agenda-modal-ayuda">Meses · días</span>
+                        <span class="agenda-modal-help">Meses · días</span>
                     </div>
                     <div class="form-control">
                         <label class="form-label" for="frequency">Frecuencia del aviso</label>
                         <select id="frequency" name="frequency" required><?php echo $options(array_combine($frequencies, $frequencies), $form['frequency']); ?></select>
-                        <span class="agenda-modal-ayuda">Horas : minutos</span>
+                        <span class="agenda-modal-help">Horas : minutos</span>
                     </div>
                 </div>
                 <div class="form-control">
@@ -239,11 +239,11 @@ $options = function (array $choices, string $selected): string {
                     <textarea id="description" name="description" maxlength="<?php echo EventInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
                 </div>
             </div>
-            <footer class="agenda-modal-pie">
+            <footer class="agenda-modal-footer">
                 <?php if ($mode === 'editar') { ?>
-                    <button type="button" class="btn btn-white izquierda" onclick="location.href='<?php echo Html::escape($selfUrl('ver')); ?>'">Volver</button>
+                    <button type="button" class="btn btn-white start" onclick="location.href='<?php echo Html::escape($selfUrl('ver')); ?>'">Volver</button>
                 <?php } ?>
-                <button type="button" class="btn btn-white" onclick="cerrarModal()">Cancelar</button>
+                <button type="button" class="btn btn-white" onclick="closeModal()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar</button>
             </footer>
         <?php } ?>
