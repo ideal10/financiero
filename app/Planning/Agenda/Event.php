@@ -23,7 +23,8 @@ final readonly class Event
         public int $alertDaysBefore,
         public string $reminderFrequency,
         public bool $isPending = true,
-    ) {}
+    ) {
+    }
 
     /**
      * Maps an `agenda` row to an event.
