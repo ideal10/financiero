@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Planning\Agenda;
+
+/**
+ * Where an event sits in the day view: its span in minutes since midnight
+ * and the lane it takes among the $lanes of its group of overlapping events.
+ */
+final readonly class EventBlock
+{
+    public function __construct(
+        public Event $event,
+        public int $start,
+        public int $end,
+        public int $lane,
+        public int $lanes,
+    ) {}
+}
