@@ -88,24 +88,24 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet">
     <link href="css/plan-agenda.css?<?php echo filemtime('css/plan-agenda.css'); ?>" rel="stylesheet">
     <script>
-        function cerrarModal() {
+        function closeModal() {
             parent.despliegamodal2('hidden');
         }
     </script>
 </head>
 
 <body class="agenda-modal">
-    <form name="formrecordatorio" method="post" action="plan-agendarecordatorio.php">
+    <form name="reminderForm" method="post" action="plan-agendarecordatorio.php">
         <input type="hidden" name="operation" value="save">
         <input type="hidden" name="mode" value="<?php echo Html::escape($mode); ?>">
         <input type="hidden" name="id" value="<?php echo Html::escape($id); ?>">
 
-        <header class="agenda-modal-cabecera">
+        <header class="agenda-modal-header">
             <div>
                 <h1><?php echo Html::escape($titles[$mode]); ?></h1>
                 <p>Aviso diario · <?php echo Html::escape($_SESSION['usuario'] ?? ''); ?></p>
             </div>
-            <button type="button" class="agenda-modal-cerrar" onclick="cerrarModal()" title="Cerrar">&times;</button>
+            <button type="button" class="agenda-modal-close" onclick="closeModal()" title="Cerrar">&times;</button>
         </header>
 
         <?php if ($error !== '') { ?>
@@ -113,7 +113,7 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
         <?php } ?>
 
         <?php if ($mode === 'ver') { ?>
-            <dl class="agenda-detalle">
+            <dl class="agenda-details">
                 <dt>Fecha del evento</dt>
                 <dd><?php echo Html::escape(AgendaFormat::longDate($form['event_date'])); ?></dd>
                 <dt>Recordar desde</dt>
@@ -123,19 +123,19 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
                 <dt>Estado</dt>
                 <dd><?php echo Html::escape($reminder?->isActive ? 'Activo' : 'Cumplido'); ?></dd>
                 <dt>Descripción</dt>
-                <dd class="descripcion"><?php echo Html::escape($form['description']); ?></dd>
+                <dd class="description"><?php echo Html::escape($form['description']); ?></dd>
             </dl>
-            <footer class="agenda-modal-pie">
-                <button type="button" class="btn btn-white" onclick="cerrarModal()">Cerrar</button>
+            <footer class="agenda-modal-footer">
+                <button type="button" class="btn btn-white" onclick="closeModal()">Cerrar</button>
                 <button type="button" class="btn btn-primary" onclick="location.href='<?php echo Html::escape($selfUrl('editar')); ?>'">Modificar</button>
             </footer>
         <?php } else { ?>
-            <div class="agenda-modal-cuerpo">
-                <div class="agenda-modal-fila">
+            <div class="agenda-modal-body">
+                <div class="agenda-modal-row">
                     <div class="form-control">
                         <label class="form-label" for="event_date">Fecha del evento</label>
                         <input type="date" id="event_date" name="event_date" value="<?php echo Html::escape($form['event_date']); ?>" required
-                            onchange="document.formrecordatorio.remind_from_date.max = this.value">
+                            onchange="document.reminderForm.remind_from_date.max = this.value">
                     </div>
                     <div class="form-control">
                         <label class="form-label" for="remind_from_date">Recordar desde</label>
@@ -157,7 +157,7 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
                                 <option value="<?php echo Html::escape($frequency); ?>" <?php echo $frequency === $form['frequency'] ? 'selected' : ''; ?>><?php echo Html::escape($frequency); ?></option>
                             <?php } ?>
                         </select>
-                        <span class="agenda-modal-ayuda">Horas : minutos</span>
+                        <span class="agenda-modal-help">Horas : minutos</span>
                     </div>
                 </div>
                 <div class="form-control">
@@ -165,11 +165,11 @@ $hourLabel = fn (int $hour): string => AgendaFormat::twelveHour(sprintf('%02d:00
                     <textarea id="description" name="description" maxlength="<?php echo ReminderInput::MAX_DESCRIPTION_LENGTH; ?>" required><?php echo Html::escape($form['description']); ?></textarea>
                 </div>
             </div>
-            <footer class="agenda-modal-pie">
+            <footer class="agenda-modal-footer">
                 <?php if ($mode === 'editar') { ?>
-                    <button type="button" class="btn btn-white izquierda" onclick="location.href='<?php echo Html::escape($selfUrl('ver')); ?>'">Volver</button>
+                    <button type="button" class="btn btn-white start" onclick="location.href='<?php echo Html::escape($selfUrl('ver')); ?>'">Volver</button>
                 <?php } ?>
-                <button type="button" class="btn btn-white" onclick="cerrarModal()">Cancelar</button>
+                <button type="button" class="btn btn-white" onclick="closeModal()">Cancelar</button>
                 <button type="submit" class="btn btn-primary">Guardar</button>
             </footer>
         <?php } ?>
