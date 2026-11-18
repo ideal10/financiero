@@ -3,125 +3,51 @@
  * Agenda of the logged-in user: month navigator, day view with the events
  * of `agenda` and the reminders of `alertasdiarias` that are active that day.
  * Events and reminders are created and edited in plan-agendaevento.php and
- * plan-agendarecordatorio.php, opened in a modal.
+ * plan-agendarecordatorio.php, opened in a modal. The logic lives in
+ * App\Planning\Agenda; this page only renders it.
  */
+
+use App\Database;
+use App\Html;
+use App\Planning\Agenda\AgendaCatalog;
+use App\Planning\Agenda\AgendaFormat;
+use App\Planning\Agenda\AgendaTime;
+use App\Planning\Agenda\DayLayout;
+use App\Planning\Agenda\DomainValue;
+use App\Planning\Agenda\EventRepository;
+use App\Planning\Agenda\MonthGrid;
+use App\Planning\Agenda\ReminderRepository;
+
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
 require 'comun.inc';
 require 'funciones.inc';
-require_once 'Helpers/HelperAgenda.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION['nivel'] ?? '');
 date_default_timezone_set('America/Bogota');
 
-$linkbd = conectar_v7();
-$usuario = (string) ($_SESSION['cedulausu'] ?? '');
-$hoy = date('Y-m-d');
-$fecha = HelperAgenda::fechaValida($_POST['fecha'] ?? null)
-    ?? HelperAgenda::fechaValida($_GET['fecha'] ?? null)
-    ?? HelperAgenda::fechaValida($_GET['fechamen'] ?? null)
-    ?? $hoy;
+$connection = Database::mysqli();
+$events = new EventRepository($connection);
+$catalog = new AgendaCatalog($connection);
+$user = (string) ($_SESSION['cedulausu'] ?? '');
+$today = date('Y-m-d');
+$date = AgendaTime::date($_POST['fecha'] ?? null)
+    ?? AgendaTime::date($_GET['fecha'] ?? null)
+    ?? AgendaTime::date($_GET['fechamen'] ?? null)
+    ?? $today;
 
-$tipos = HelperAgenda::dominio($linkbd, 'TIPO_EVENTO_AG');
-$prioridades = HelperAgenda::dominio($linkbd, 'PRIORIDAD_EVENTOS_AG');
-
-$contadores = HelperAgenda::consulta(
-    $linkbd,
-    "SELECT COUNT(*) AS total,
-            COALESCE(SUM(estado = 'A' AND fechaevento < ?), 0) AS vencidos,
-            COALESCE(SUM(estado = 'A' AND fechaevento >= ?), 0) AS pendientes
-     FROM agenda WHERE usrecibe = ?",
-    [$hoy, $hoy, $usuario]
-)[0];
-
-$eventos = HelperAgenda::consulta(
-    $linkbd,
-    'SELECT * FROM agenda WHERE usrecibe = ? AND fechaevento = ? ORDER BY horainicial, horafinal',
-    [$usuario, $fecha]
-);
-
-$recordatorios = HelperAgenda::consulta(
-    $linkbd,
-    "SELECT codigo, fechaevento, fechainicio, frecuencia, descripcion FROM alertasdiarias
-     WHERE usuario = ? AND estado = 'A' AND DATE(fechainicio) <= ? AND fechaevento >= ?
-     ORDER BY fechainicio",
-    [$usuario, $fecha, $fecha]
-);
-
-/* Month grid, weeks starting on Monday. */
-$primeroDelMes = new DateTimeImmutable(substr($fecha, 0, 8).'01');
-$inicioRejilla = $primeroDelMes->modify('-'.(((int) $primeroDelMes->format('N')) - 1).' days');
-$ultimoDelMes = $primeroDelMes->modify('last day of this month');
-$finRejilla = $ultimoDelMes->modify('+'.(7 - (int) $ultimoDelMes->format('N')).' days');
-$diasConEventos = array_column(HelperAgenda::consulta(
-    $linkbd,
-    'SELECT DISTINCT fechaevento FROM agenda WHERE usrecibe = ? AND fechaevento BETWEEN ? AND ?',
-    [$usuario, $inicioRejilla->format('Y-m-d'), $finRejilla->format('Y-m-d')]
-), 'fechaevento');
-$meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-$fechaSeleccionada = new DateTimeImmutable($fecha);
-$mismoDiaEnMes = fn (DateTimeImmutable $mes): string => $mes->format('Y-m-').str_pad(
-    (string) min((int) $fechaSeleccionada->format('j'), (int) $mes->format('t')),
-    2,
-    '0',
-    STR_PAD_LEFT
-);
-
-/* Visible hours: the default range, widened to fit every event of the day. */
-$horaInicio = HelperAgenda::HORA_MINIMA;
-$horaFin = HelperAgenda::HORA_MAXIMA;
-foreach ($eventos as $evento) {
-    $horaInicio = min($horaInicio, intdiv(HelperAgenda::minutos((string) $evento['horainicial']), 60));
-    $horaFin = max($horaFin, (int) ceil(HelperAgenda::minutos((string) $evento['horafinal']) / 60));
-}
-$horaFin = min(24, max($horaFin, $horaInicio + 1));
-
-/*
- * Overlapping events share the width of the column: each one gets a lane, and
- * every event of a group of overlapping events knows how many lanes it has.
- */
-$bloques = [];
-$grupo = [];
-$finGrupo = -1;
-$cerrarGrupo = function () use (&$grupo, &$bloques): void {
-    $carriles = 0;
-    foreach ($grupo as $bloque) {
-        $carriles = max($carriles, $bloque['carril'] + 1);
-    }
-    foreach ($grupo as $bloque) {
-        $bloque['carriles'] = $carriles;
-        $bloques[] = $bloque;
-    }
-    $grupo = [];
-};
-foreach ($eventos as $evento) {
-    $inicio = HelperAgenda::minutos((string) $evento['horainicial']);
-    $fin = max($inicio + 15, HelperAgenda::minutos((string) $evento['horafinal']));
-    if ($inicio >= $finGrupo && $grupo !== []) {
-        $cerrarGrupo();
-    }
-    $ocupados = [];
-    foreach ($grupo as $bloque) {
-        if ($bloque['fin'] > $inicio) {
-            $ocupados[] = $bloque['carril'];
-        }
-    }
-    $carril = 0;
-    while (in_array($carril, $ocupados, true)) {
-        $carril++;
-    }
-    $grupo[] = ['evento' => $evento, 'inicio' => $inicio, 'fin' => $fin, 'carril' => $carril];
-    $finGrupo = max($finGrupo, $fin);
-}
-if ($grupo !== []) {
-    $cerrarGrupo();
-}
-
-$franja = fn (int $minutos): float => ($minutos - $horaInicio * 60) / 15;
-$primerEvento = $bloques === [] ? 8 * 60 : min(array_column($bloques, 'inicio'));
-$ahora = (int) date('G') * 60 + (int) date('i');
+$eventTypes = $catalog->eventTypes();
+$priorities = $catalog->priorities();
+$counts = $events->counts($user, $today);
+$dayEvents = $events->on($user, $date);
+$reminders = (new ReminderRepository($connection))->activeOn($user, $date);
+$month = MonthGrid::for($date);
+$datesWithEvents = $events->datesWithEvents($user, $month->start->format('Y-m-d'), $month->end->format('Y-m-d'));
+$layout = DayLayout::for($dayEvents);
+$selected = new DateTimeImmutable($date);
+$now = (int) date('G') * 60 + (int) date('i');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -137,7 +63,7 @@ $ahora = (int) date('G') * 60 + (int) date('i');
     <link href="css/plan-agenda.css?<?php echo filemtime('css/plan-agenda.css'); ?>" rel="stylesheet">
     <script src="css/programas.js?<?php echo filemtime('css/programas.js'); ?>"></script>
     <script>
-        var fechaAgenda = <?php echo json_encode($fecha); ?>;
+        var fechaAgenda = <?php echo json_encode($date); ?>;
 
         function despliegamodal2(_valor) {
             document.getElementById('bgventanamodal2').style.visibility = _valor;
@@ -170,7 +96,7 @@ $ahora = (int) date('G') * 60 + (int) date('i');
         window.addEventListener('load', function () {
             var cuerpo = document.getElementById('agenda-dia-cuerpo');
             var franja = document.querySelector('.agenda-franja');
-            cuerpo.scrollTop = Math.max(0, <?php echo json_encode($franja($primerEvento) - 2); ?> * franja.offsetHeight);
+            cuerpo.scrollTop = Math.max(0, <?php echo json_encode($layout->slotOffset($layout->firstEventStart()) - 2); ?> * franja.offsetHeight);
         });
     </script>
 </head>
@@ -204,7 +130,7 @@ $ahora = (int) date('G') * 60 + (int) date('i');
                 <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
             </svg>
         </button>
-        <button type="button" onclick="mypop=window.open('<?php echo HelperAgenda::escapar($url2.'?fecha='.$fecha); ?>','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <button type="button" onclick="mypop=window.open('<?php echo Html::escape($url2.'?fecha='.$date); ?>','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Duplicar pantalla</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
@@ -213,52 +139,52 @@ $ahora = (int) date('G') * 60 + (int) date('i');
     </div>
 
     <form name="form2" method="post" action="plan-agenda.php">
-        <input type="hidden" name="fecha" value="<?php echo HelperAgenda::escapar($fecha); ?>">
+        <input type="hidden" name="fecha" value="<?php echo Html::escape($date); ?>">
     </form>
 
     <div class="agenda">
         <aside class="agenda-lateral">
             <section class="agenda-panel">
                 <div class="agenda-mes-cabecera">
-                    <a href="plan-agenda.php?fecha=<?php echo $mismoDiaEnMes($primeroDelMes->modify('-1 month')); ?>" title="Mes anterior">&#8249;</a>
-                    <span><?php echo HelperAgenda::escapar($meses[(int) $primeroDelMes->format('n') - 1].' '.$primeroDelMes->format('Y')); ?></span>
-                    <a href="plan-agenda.php?fecha=<?php echo $mismoDiaEnMes($primeroDelMes->modify('+1 month')); ?>" title="Mes siguiente">&#8250;</a>
+                    <a href="plan-agenda.php?fecha=<?php echo $month->sameDayIn(-1); ?>" title="Mes anterior">&#8249;</a>
+                    <span><?php echo Html::escape(AgendaFormat::monthTitle($month->firstOfMonth)); ?></span>
+                    <a href="plan-agenda.php?fecha=<?php echo $month->sameDayIn(1); ?>" title="Mes siguiente">&#8250;</a>
                 </div>
                 <div class="agenda-mes">
-                    <?php foreach (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as $diaSemana) { ?>
-                        <span class="agenda-mes-dia-semana"><?php echo $diaSemana; ?></span>
+                    <?php foreach (['L', 'M', 'X', 'J', 'V', 'S', 'D'] as $weekday) { ?>
+                        <span class="agenda-mes-dia-semana"><?php echo $weekday; ?></span>
                     <?php } ?>
-                    <?php for ($dia = $inicioRejilla; $dia <= $finRejilla; $dia = $dia->modify('+1 day')) {
-                        $valor = $dia->format('Y-m-d');
-                        $clases = array_filter([
-                            $dia->format('m') !== $primeroDelMes->format('m') ? 'fuera-de-mes' : '',
-                            $valor === $hoy ? 'hoy' : '',
-                            $valor === $fecha ? 'seleccionado' : '',
-                            in_array($valor, $diasConEventos, true) ? 'con-eventos' : '',
+                    <?php foreach ($month->days() as $day) {
+                        $dayDate = $day->format('Y-m-d');
+                        $classes = array_filter([
+                            $month->isInMonth($day) ? '' : 'fuera-de-mes',
+                            $dayDate === $today ? 'hoy' : '',
+                            $dayDate === $date ? 'seleccionado' : '',
+                            in_array($dayDate, $datesWithEvents, true) ? 'con-eventos' : '',
                         ]);
                         ?>
-                        <a href="plan-agenda.php?fecha=<?php echo $valor; ?>" class="<?php echo implode(' ', $clases); ?>"><?php echo $dia->format('j'); ?></a>
+                        <a href="plan-agenda.php?fecha=<?php echo $dayDate; ?>" class="<?php echo implode(' ', $classes); ?>"><?php echo $day->format('j'); ?></a>
                     <?php } ?>
                 </div>
-                <?php if ($fecha !== $hoy) { ?>
-                    <a class="agenda-ir-hoy" href="plan-agenda.php?fecha=<?php echo $hoy; ?>">Ir a hoy</a>
+                <?php if ($date !== $today) { ?>
+                    <a class="agenda-ir-hoy" href="plan-agenda.php?fecha=<?php echo $today; ?>">Ir a hoy</a>
                 <?php } ?>
             </section>
 
             <section class="agenda-panel">
                 <h3 class="agenda-titulo-seccion">Mis eventos</h3>
                 <ul class="agenda-contadores">
-                    <li><strong><?php echo (int) $contadores['pendientes']; ?></strong><span>Pendientes</span></li>
-                    <li class="vencidos"><strong><?php echo (int) $contadores['vencidos']; ?></strong><span>Vencidos</span></li>
-                    <li><strong><?php echo (int) $contadores['total']; ?></strong><span>Total</span></li>
+                    <li><strong><?php echo $counts['pending']; ?></strong><span>Pendientes</span></li>
+                    <li class="vencidos"><strong><?php echo $counts['overdue']; ?></strong><span>Vencidos</span></li>
+                    <li><strong><?php echo $counts['total']; ?></strong><span>Total</span></li>
                 </ul>
             </section>
 
             <section class="agenda-panel">
                 <h3 class="agenda-titulo-seccion">Prioridades</h3>
                 <ul class="agenda-leyenda">
-                    <?php foreach ($prioridades as $prioridad) { ?>
-                        <li><span class="agenda-punto" style="background:<?php echo HelperAgenda::escapar($prioridad['color']); ?>"></span><?php echo HelperAgenda::escapar($prioridad['descripcion']); ?></li>
+                    <?php foreach ($priorities as $priority) { ?>
+                        <li><span class="agenda-punto" style="background:<?php echo Html::escape($priority->color); ?>"></span><?php echo Html::escape($priority->label); ?></li>
                     <?php } ?>
                 </ul>
             </section>
@@ -272,13 +198,13 @@ $ahora = (int) date('G') * 60 + (int) date('i');
                     </span>
                 </h3>
                 <ul class="agenda-recordatorios">
-                    <?php foreach ($recordatorios as $recordatorio) { ?>
-                        <li onclick="verRecordatorio(<?php echo HelperAgenda::escapar(json_encode((string) $recordatorio['codigo'])); ?>)">
-                            <?php echo HelperAgenda::escapar($recordatorio['descripcion']); ?><br>
-                            <small>Evento: <?php echo HelperAgenda::escapar($recordatorio['fechaevento']); ?> · cada <?php echo HelperAgenda::escapar($recordatorio['frecuencia']); ?></small>
+                    <?php foreach ($reminders as $reminder) { ?>
+                        <li onclick="verRecordatorio(<?php echo Html::escape(json_encode($reminder->id)); ?>)">
+                            <?php echo Html::escape($reminder->description); ?><br>
+                            <small>Evento: <?php echo Html::escape($reminder->eventDate); ?> · cada <?php echo Html::escape($reminder->frequency); ?></small>
                         </li>
                     <?php } ?>
-                    <?php if ($recordatorios === []) { ?>
+                    <?php if ($reminders === []) { ?>
                         <li class="agenda-vacio">Sin recordatorios activos.</li>
                     <?php } ?>
                 </ul>
@@ -288,53 +214,53 @@ $ahora = (int) date('G') * 60 + (int) date('i');
         <section class="agenda-panel agenda-dia">
             <header class="agenda-dia-cabecera">
                 <div>
-                    <h2><?php echo HelperAgenda::escapar(HelperAgenda::fechaLarga($fecha)); ?></h2>
-                    <p><?php echo count($eventos) === 1 ? '1 evento' : count($eventos).' eventos'; ?><?php echo $fecha === $hoy ? ' · Hoy' : ''; ?></p>
+                    <h2><?php echo Html::escape(AgendaFormat::longDate($date)); ?></h2>
+                    <p><?php echo count($dayEvents) === 1 ? '1 evento' : count($dayEvents).' eventos'; ?><?php echo $date === $today ? ' · Hoy' : ''; ?></p>
                 </div>
                 <nav class="agenda-dia-navegacion">
-                    <a href="plan-agenda.php?fecha=<?php echo $fechaSeleccionada->modify('-1 day')->format('Y-m-d'); ?>" title="Día anterior">&#8249;</a>
-                    <a href="plan-agenda.php?fecha=<?php echo $hoy; ?>">Hoy</a>
-                    <a href="plan-agenda.php?fecha=<?php echo $fechaSeleccionada->modify('+1 day')->format('Y-m-d'); ?>" title="Día siguiente">&#8250;</a>
+                    <a href="plan-agenda.php?fecha=<?php echo $selected->modify('-1 day')->format('Y-m-d'); ?>" title="Día anterior">&#8249;</a>
+                    <a href="plan-agenda.php?fecha=<?php echo $today; ?>">Hoy</a>
+                    <a href="plan-agenda.php?fecha=<?php echo $selected->modify('+1 day')->format('Y-m-d'); ?>" title="Día siguiente">&#8250;</a>
                 </nav>
             </header>
             <div class="agenda-dia-cuerpo" id="agenda-dia-cuerpo">
                 <div class="agenda-rejilla">
                     <div class="agenda-horas">
-                        <?php for ($hora = $horaInicio; $hora < $horaFin; $hora++) { ?>
-                            <div><?php echo $hora === $horaInicio ? '' : HelperAgenda::escapar(date('g a', mktime($hora, 0))); ?></div>
+                        <?php for ($hour = $layout->firstHour; $hour < $layout->lastHour; $hour++) { ?>
+                            <div><?php echo $hour === $layout->firstHour ? '' : Html::escape(date('g a', mktime($hour, 0))); ?></div>
                         <?php } ?>
                     </div>
                     <div class="agenda-columna">
-                        <?php for ($minutos = $horaInicio * 60; $minutos < $horaFin * 60; $minutos += 15) {
-                            $hora = sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60);
+                        <?php for ($minutes = $layout->firstHour * 60; $minutes < $layout->lastHour * 60; $minutes += DayLayout::SLOT_MINUTES) {
+                            $slotTime = sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
                             ?>
-                            <button type="button" class="agenda-franja<?php echo $minutos % 60 === 0 ? ' en-punto' : ''; ?>" onclick="nuevoEvento('<?php echo $hora; ?>')" title="Nuevo evento a las <?php echo HelperAgenda::escapar(HelperAgenda::hora12($hora)); ?>"></button>
+                            <button type="button" class="agenda-franja<?php echo $minutes % 60 === 0 ? ' en-punto' : ''; ?>" onclick="nuevoEvento('<?php echo $slotTime; ?>')" title="Nuevo evento a las <?php echo Html::escape(AgendaFormat::twelveHour($slotTime)); ?>"></button>
                         <?php } ?>
 
-                        <?php foreach ($bloques as $bloque) {
-                            $evento = $bloque['evento'];
-                            $prioridad = $prioridades[(string) $evento['prioridad']] ?? ['descripcion' => '', 'color' => ''];
-                            $ancho = 100 / $bloque['carriles'];
-                            $estilo = sprintf(
+                        <?php foreach ($layout->blocks as $block) {
+                            $event = $block->event;
+                            $priority = $priorities[$event->priorityCode] ?? new DomainValue('');
+                            $width = 100 / $block->lanes;
+                            $style = sprintf(
                                 '--color-evento:%s; top:calc(var(--agenda-alto-franja) * %s + 1px); height:calc(var(--agenda-alto-franja) * %s - 2px); left:calc(%s%% + 4px); width:calc(%s%% - 8px);',
-                                $prioridad['color'] !== '' ? $prioridad['color'] : 'var(--agenda-acento)',
-                                $franja($bloque['inicio']),
-                                ($bloque['fin'] - $bloque['inicio']) / 15,
-                                $ancho * $bloque['carril'],
-                                $ancho
+                                $priority->color !== '' ? $priority->color : 'var(--agenda-acento)',
+                                $layout->slotOffset($block->start),
+                                ($block->end - $block->start) / DayLayout::SLOT_MINUTES,
+                                $width * $block->lane,
+                                $width
                             );
                             ?>
-                            <div class="agenda-evento<?php echo $evento['estado'] === 'A' ? '' : ' cumplido'; ?>" style="<?php echo HelperAgenda::escapar($estilo); ?>"
-                                onclick="verEvento('<?php echo HelperAgenda::escapar(substr((string) $evento['horainicial'], 0, 8)); ?>')"
-                                title="<?php echo HelperAgenda::escapar($prioridad['descripcion'].' · '.$evento['descripcion']); ?>">
-                                <strong><?php echo HelperAgenda::escapar($tipos[(string) $evento['evento']]['descripcion'] ?? 'Evento'); ?></strong>
-                                <span><?php echo HelperAgenda::escapar(HelperAgenda::hora12((string) $evento['horainicial']).' – '.HelperAgenda::hora12((string) $evento['horafinal'])); ?></span>
-                                <div><?php echo HelperAgenda::escapar($evento['descripcion']); ?></div>
+                            <div class="agenda-evento<?php echo $event->isPending ? '' : ' cumplido'; ?>" style="<?php echo Html::escape($style); ?>"
+                                onclick="verEvento('<?php echo Html::escape($event->startTime); ?>')"
+                                title="<?php echo Html::escape($priority->label.' · '.$event->description); ?>">
+                                <strong><?php echo Html::escape($eventTypes[$event->typeCode]->label ?? 'Evento'); ?></strong>
+                                <span><?php echo Html::escape(AgendaFormat::twelveHour($event->startTime).' – '.AgendaFormat::twelveHour($event->endTime)); ?></span>
+                                <div><?php echo Html::escape($event->description); ?></div>
                             </div>
                         <?php } ?>
 
-                        <?php if ($fecha === $hoy && $ahora >= $horaInicio * 60 && $ahora < $horaFin * 60) { ?>
-                            <div class="agenda-ahora" style="top:calc(var(--agenda-alto-franja) * <?php echo $franja($ahora); ?>)"></div>
+                        <?php if ($date === $today && $layout->shows($now)) { ?>
+                            <div class="agenda-ahora" style="top:calc(var(--agenda-alto-franja) * <?php echo $layout->slotOffset($now); ?>)"></div>
                         <?php } ?>
                     </div>
                 </div>
