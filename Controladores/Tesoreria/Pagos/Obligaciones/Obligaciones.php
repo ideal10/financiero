@@ -50,73 +50,84 @@
             die();
         }
 
+        public function getBuscar(){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                if($_POST){
+                    $intPaginas = intval($_POST['paginas']);
+                    $intPaginaNow = intval($_POST['pagina']);
+                    $strFechaInicial = strClean($_POST['fecha_inicial']);
+                    $strFechaFinal = strClean($_POST['fecha_final']);
+                    $strCodigo = intval($_POST['codigo']);
+                    $strCodigoCdp = intval($_POST['codigo_cdp']);
+                    $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
+                    $strBuscar = replaceChar(strClean($_POST['buscar']));
+                    $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+
+                    if($strTipo == "buscar"){
+                        $request = $this->model->selectDatos(
+                            [
+                                "paginas"=>$intPaginas,
+                                "pagina"=>$intPaginaNow,
+                                "fecha_inicial"=>$strFechaInicial,
+                                "fecha_final"=>$strFechaFinal,
+                                "codigo"=>$strCodigo,
+                                "tercero"=>$strTercero,
+                                "buscar"=>$strBuscar
+                            ]
+                        );
+                    }else if($strTipo == "rps"){
+                        $filtros["consvigencia"] = $strCodigo;
+                        $filtros["cdp"] = $strCodigoCdp;
+                        $request = $this->model->selectRps($intPaginas,$intPaginaNow,$strBuscar,$filtros);
+                    }else if($strTipo == "terceros"){
+                        $request = HelperPaginacion::terceros($intPaginas,$intPaginaNow, $strBuscar);
+                    }
+
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
         /**
          * Carga el RP (o la entrada de servicio) con su detalle, retenciones automáticas, pagos anteriores y autorizados.
          */
         public function getRp(){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
-                $data = json_decode(file_get_contents("php://input"),true);
-                $rp = intval($data["rp"]);
-                $vigencia = intval($data["vigencia"]);
+                $rp = intval($_POST["rp"]);
                 $selectipo = $data["selectipo"] ?? "rp";
                 $servicio = $data["servicio"] ?? "";
                 $iva = floatval($data["iva"] ?? 0);
 
-                if($rp <= 0 || $vigencia <= 0){
-                    echo json_encode(["status"=>false,"msg"=>"Registro presupuestal incorrecto."],JSON_UNESCAPED_UNICODE);
-                    die();
-                }
+                $request = $this->model->selectRp($rp);
 
-                $info = $this->model->selectRp($rp,$vigencia);
-                if(!is_array($info)){
-                    echo json_encode(["status"=>false,"msg"=>$info],JSON_UNESCAPED_UNICODE);
-                    die();
-                }
+                $totalValor = array_sum(array_column($detalle,"saldo"));
+                $base = $totalValor - $iva;
 
-                //Pagos autorizados (solo para entrada de servicio): por defecto se seleccionan todos los no pagados
-                $pagosAutorizados = [];
-                $sumarauto = 0;
-                if($selectipo == "servicio" && $servicio != ""){
-                    $pagosAutorizados = $this->model->selectPagosAutorizados($servicio,$vigencia);
-                    foreach ($pagosAutorizados as $p) {
-                        if($p["agrega"]){
-                            $sumarauto += floatval($p["valauto"]);
-                        }
-                    }
-                }
 
-                $detalle = $this->model->selectRpDetalle($rp,$vigencia,$info["idDestinoCompra"],$sumarauto);
-                $totalc = array_sum(array_column($detalle,"dvalores"));
-                $base = $totalc - $iva;
-                $descuentos = $this->model->selectRetencionesDestino($info["idDestinoCompra"],$base,$iva,$this->model->selectRedondeoMiles());
-                $totaldes = array_sum(array_column($descuentos,"ddesvalores"));
+                $descuentos = $this->model->selectRetencionesDestino($request["destino_compra"],$base,$iva);
+                $totalDescuentos = array_sum(array_column($descuentos,"valor"));
 
-                $embargo = $this->model->selectNotificacionEmbargo($info["tercero"]["cedulanit"]);
+                $embargo = $this->model->selectNotificacionEmbargo($request["tercero"]["cedulanit"]);
                 $alertas = [];
+
                 if(!empty($embargo)){
                     $alertas[] = "Observaciones asociadas al tercero: ".$embargo["concepto"];
                 }
-                if(!empty($this->model->selectComisionesTercero($info["tercero"]["cedulanit"]))){
+                if(!empty($this->model->selectComisionesTercero($request["tercero"]["cedulanit"]))){
                     $alertas[] = "El tercero tiene cuentas por legalizar.";
                 }
 
-                $info["valor"] = $totalc;
-                $info["totalc"] = $totalc;
-                $info["letras"] = getValorLetras($totalc,"PESOS M/CTE");
-                $info["base"] = $base;
-                $info["detalle"] = $detalle;
-                $info["descuentos"] = $descuentos;
-                $info["totaldes"] = $totaldes;
-                $info["valoregreso"] = $totalc;
-                $info["valorretencion"] = $totaldes;
-                $info["valorcheque"] = $totalc - $totaldes;
-                $info["pagosAnteriores"] = $this->model->selectPagosAnteriores($rp,$vigencia);
-                $info["sumarbase"] = 0;
-                $info["pagosAutorizados"] = $pagosAutorizados;
-                $info["sumarauto"] = $sumarauto;
-                $info["saldoauto"] = 0;
+                $request["valor"] = $totalValor;
+                $request["letras"] = getValorLetras($totalValor,"PESOS M/CTE");
+                $request["base"] = $base;
+                $request["descuentos"] = $descuentos;
+                $request["total_descuentos"] = $totalDescuentos;
+                $request["total_cheque"] = $totalValor - $totalDescuentos;
+                $request["sumar_base"] = 0;
+                $request["saldo_auto"] = 0;
 
-                echo json_encode(["status"=>true,"data"=>$info,"alertas"=>$alertas],JSON_UNESCAPED_UNICODE);
+                echo json_encode(["status"=>true,"data"=>$request,"alertas"=>$alertas],JSON_UNESCAPED_UNICODE);
             }
             die();
         }

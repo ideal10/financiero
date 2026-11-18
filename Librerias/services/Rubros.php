@@ -10,6 +10,7 @@
         private $dependencias;
         private $subprogramas;
         private $indicadores;
+        private $productoServicios;
         private $parametros;
         private $estadoRubro;
         private $flagMeta;
@@ -121,6 +122,10 @@
                 $llaveMeta = $data["indicador"].$idBpin.$data["bpim"].$data["meta"];
                 $arrMeta = $this->metas[$llaveMeta];
 
+                if($data["cuenta"] != ""){
+                    $nombre = $this->rubrosGastos[$data["cuenta"]];
+                }
+
                 if($this->flagMeta){
                     if($data["meta"] == ""){
                         $llaveMeta = $data["indicador"].$data["bpim"].$data["fuente"].$data["dependencia"].$data["medio_pago"];
@@ -165,6 +170,10 @@
                     "codigo"=>$data["cuenta"],
                     "nombre"=>$nombre
                 ],
+                "producto_servicio"=>[
+                    "codigo"=>$data["productoservicio"],
+                    "nombre"=>$this->productoServicios[$data["productoservicio"]]
+                ]
             ];
             
         }
@@ -176,7 +185,6 @@
             if($parametros['tipo']=="inversion"){
                 $arrIndicador = $data['indicador'];
                 $arrSubprograma = $data['subprograma'];
-                
 
                 $rubroSinFormato[]=implode("",$arrIndicador);
                 $rubroSinFormato[]=$data["bpim"];
@@ -188,7 +196,6 @@
                     }
                     $rubro[] = $indicador;
                 }
-
                 
 
                 if($parametros['bpin']){$rubro[] = $data['bpim'];}
@@ -275,6 +282,20 @@
                     plan_banco_proyectos"
             );
 
+            $bienesTransportables = $this->select_all("SELECT 
+                    titulo as nombre,
+                    grupo as codigo
+                FROM 
+                    ccpetbienestransportables"
+            );
+
+            $servicios = $this->select_all("SELECT 
+                    titulo as nombre,
+                    grupo as codigo
+                FROM 
+                    ccpetservicios"
+            );
+
             $fuentes = $this->select_all("SELECT nombre,codigo_fuente FROM ccpet_fuentes_cuipo");
             $vigenciasGasto = $this->select_all("SELECT * FROM ccpet_vigenciadelgasto");
             $dependencias = getSeccionesPresupuestales();
@@ -333,7 +354,10 @@
             $arrSubprogramas = [];
             $arrIndicadores = [];
             $arrDependencias = [];
+            $arrProductoServicios = [];
             
+            foreach($bienesTransportables as &$d){ $arrProductoServicios[$d["codigo"]] = $d["nombre"]; }
+            foreach($servicios as &$d){ $arrProductoServicios[$d["codigo"]] = $d["nombre"]; }
             foreach($rubrosInversion as &$d){ $arrInversion[$d["bpim"]] = $d["nombre"]; }
             foreach($bancoProyectos as &$d){ $arrBancos[$d["bpin"]] = $d["id"]; $arrInversion[$d["bpin"]] = $d["nombre"];}
             
@@ -396,6 +420,7 @@
             $this->vigenciasGasto = $arrVigencias;
             $this->dependencias = $arrDependencias;
             $this->indicadores = $arrIndicadores;
+            $this->productoServicios = $arrProductoServicios;
         }
 
         private function getParametroRubro(){

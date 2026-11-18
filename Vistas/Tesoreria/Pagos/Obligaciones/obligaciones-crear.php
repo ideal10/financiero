@@ -1,6 +1,7 @@
 <?php 
     headerAdmin($data); 
     getModal("modalTerceros",$data);
+    getModal("Presupuesto/modalRp",$data);
 ?>
 <div>
     <div class="d-flex">
@@ -12,12 +13,12 @@
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="objForm.medioDePago">
-                    <option value="-1">Seleccione...</option>
+                <select v-model="objForm.medio_pago">
+                    <option value="">Seleccione...</option>
                     <option value="1">Con SF</option>
                     <option value="2">Sin SF</option>
                 </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medioDePago" :key="index">{{data}}</li></ul>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medio_pago" :key="index">{{data}}</li></ul>
             </div>
         </div>
         <div class="d-flex w-50">
@@ -39,26 +40,14 @@
                     </label>
                 </div>
             </div>
-            <div class="form-control">
-                <label class="form-label" for="">Tipo de entrada <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="objForm.selectipo" @change="refrescar()">
-                    <option value="rp">Registro Presupuestal</option>
-                    <option value="servicio">Entrada de Servicio</option>
-                </select>
-            </div>
         </div>
     </div>
     <div class="d-flex">
         <div class="d-flex w-50">
-            <div class="form-control" v-if="objForm.selectipo == 'rp'">
-                <label class="form-label" for="">Registro <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="bg-warning cursor-pointer" v-model="objForm.rp" @change="buscarp()">
+            <div class="form-control">
+                <label class="form-label" for="">RP <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" class="bg-warning cursor-pointer" v-model="objForm.rp" @dblclick="isModalRps=true;getSearch(1,'rps')">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
-            </div>
-            <div class="form-control" v-else>
-                <label class="form-label" for="">Servicio <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="bg-warning cursor-pointer" v-model="objForm.servicio" @change="buscarp()" disabled>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.servicio" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
                 <label class="form-label" for="">CDP:</label>
@@ -67,7 +56,7 @@
         </div>
         <div class="form-control w-50">
             <label class="form-label" for="">Detalle RP:</label>
-            <input type="text" v-model="objForm.detallecdp" disabled>
+            <input type="text" v-model="objForm.detalle_cdp" disabled>
         </div>
     </div>
     <div class="form-control">
@@ -80,22 +69,22 @@
     </div>
     <div class="form-control">
         <label class="form-label " for="">Detalle orden <span class="text-danger fw-bolder">*</span>:</label>
-        <input type="text" v-model="objForm.detallegreso">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detallegreso" :key="index">{{data}}</li></ul>
+        <input type="text" v-model="objForm.detalle_egreso">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalle_egreso" :key="index">{{data}}</li></ul>
     </div>
     <div class="d-flex">
         <div class="d-flex w-50">
             <div class="form-control">
                 <label class="form-label " for="">Valor RP:</label>
-                <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.valorrp))" disabled>
+                <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.valor_rp))" disabled>
             </div>
             <div class="form-control">
                 <label class="form-label " for="">Saldo:</label>
-                <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.saldorp))" disabled>
+                <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.saldo_rp))" disabled>
             </div>
             <div class="form-control">
-                <label class="form-label " for="">Pagos vig. anterior:</label>
-                <input type="text" class="text-right" v-model="objForm.pvigant" @blur="sumapagosant()">
+                <label class="form-label " for="">Pagos anteriores:</label>
+                <input type="text" class="text-right" v-model="objForm.pagos_anteriores" @blur="sumapagosant()">
             </div>
             <div class="form-control">
                 <label class="form-label " for="">Valor a pagar:</label>
@@ -113,14 +102,14 @@
             </div>
             <div class="form-control" v-if="objForm.iva > 0">
                 <label class="form-label" for="">Iva descontable:</label>
-                <select v-model="objForm.ivaDescontable">
+                <select v-model="objForm.iva_descontable">
                     <option value="1">No aplica</option>
                     <option value="2">Si aplica</option>
                 </select>
             </div>
             <div class="form-control" v-if="objForm.iva > 0">
                 <label class="form-label " for="">Cuenta iva descontable:</label>
-                <input type="number" class="bg-warning cursor-pointer" v-model="objForm.cuentaIvaDescontable" @dblclick="isModalCuentaIva=true" readonly>
+                <input type="number" class="bg-warning cursor-pointer" v-model="objForm.iva_cuenta_descontable" @dblclick="isModalCuentaIva=true" readonly>
             </div>
         </div>
     </div>
@@ -130,9 +119,8 @@
     <div class="nav-item active" @click="showTab(1)">Orden de pago</div>
     <div class="nav-item" @click="showTab(2)">Retenciones</div>
     <div class="nav-item" @click="showTab(3)">Cuenta por pagar</div>
-    <div class="nav-item" v-show="objForm.selectipo == 'servicio'" @click="showTab(4)">Pagos autorizados</div>
-    <div class="nav-item" @click="showTab(5)">Pagos anteriores</div>
-    <div class="nav-item" @click="showTab(6)">Contabilidad</div>
+    <div class="nav-item" @click="showTab(4)">Pagos anteriores</div>
+    <div class="nav-item" @click="showTab(5)">Contabilidad</div>
 </div>
 
 <div ref="rTabsContent" class="nav-tabs-content">

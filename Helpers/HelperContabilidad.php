@@ -154,5 +154,72 @@
             $cuenta = $request['valor_inicial'] ?? '';
             return $cuenta ?? '';
         }
+
+        public static function getCuentasDestino($data){
+            $vigencia = $data["vigencia"];
+            $idDestino = $data["destino"];
+            $arrCuentas = [];
+            $arrAdd = [];
+
+            $con = getConexion();
+
+            $sql = "SELECT 
+                cuenta,
+                productoservicio,
+                fuente,
+                indicador_producto,
+                cod_vigenciag,
+                cuenta_debito, 
+                cuenta_credito, 
+                contabiliza, 
+                medio_pago,
+                seccion_presupuestal,
+                bpim,
+                detalle_sectorial,
+                id 
+            FROM 
+                ccpetdc_detalle
+            WHERE 
+                vigencia = ? AND 
+                consvigencia = ?
+            ";
+            
+
+            $request = $con->select_all($sql,[$vigencia, $idDestino]);
+            $add = $con->select_all("SELECT 
+                COUNT(*) AS total,
+                id_detalle 
+            FROM 
+                ccpetdc_cuentasadd 
+            WHERE 
+                id_detalle = ?
+            GROUP BY id_detalle",[$idDestino]);
+
+            foreach($add as $d){ $arrAdd[$d["id_detalle"]] = $d["total"];}
+
+            foreach($request as $req){
+                $req["detalle_sectorial"] = $req["detalle_sectorial"] == "" ? 0 :$req["detalle_sectorial"];
+                
+                $llave = $req["cuenta"].
+                $req["fuente"].
+                $req["productoservicio"].
+                $req["indicador_producto"].
+                $req["cod_vigenciag"].
+                $req["medio_pago"].
+                $req["seccion_presupuestal"].
+                $req["bpim"].
+                $req["detalle_sectorial"];
+
+                $arrCuentas[$llave] = [
+                    "cuenta_debito"=>$req["cuenta_debito"],
+                    "cuenta_credito"=>$req["cuenta_credito"],
+                    "contabiliza"=>$req["contabiliza"] == "S",
+                    "tiene_add"=>$arrAdd[$req["id"]] > 0,
+                    "id"=>$req["id"],
+                ];
+            }
+
+            return $arrCuentas;
+        }
     }
 ?>

@@ -28,6 +28,7 @@ const app = {
 
             isLoading: false,
             isModalTercero: false,
+            isModalRps:false,
             isModalCuentasBancarias: false,
             isModalCuentaIva: false,
             isModalCuentaContable: false,
@@ -49,6 +50,7 @@ const app = {
             strFechaFinal: new Date().toISOString().split("T")[0],
             strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strCodigo: "",
+            strCodigoCdp:"",
             strTercero: "",
 
             //Variables
@@ -77,28 +79,28 @@ const app = {
                 total_pago:0,
                 total_diferencia:0,
 
-                //Egreso CCPET - cabecera
-                tipomovimiento: "",
-                idcomp: "",
-                medioDePago: "-1",
+                //Obligaciones - cabecera
+                tipo_movimiento: "",
+                id_comprobante: "",
+                medio_pago: "-1",
                 anticipo: false,
                 comision: false,
                 selectipo: "rp",
                 rp: "",
                 servicio: "",
                 cdp: "",
-                detallecdp: "",
-                detallegreso: "",
-                valorrp: 0,
-                saldorp: 0,
-                pvigant: 0,
+                detalle_cdp: "",
+                detalle_egreso: "",
+                valor_rp: 0,
+                saldo_rp: 0,
+                pagos_anteriores: 0,
                 valor: 0,
                 base: 0,
                 iva: 0,
-                ivaDescontable: "1",
-                cuentaIvaDescontable: "",
+                iva_descontable: "1",
+                iva_cuenta_descontable: "",
 
-                //Egreso CCPET - detalle y pestañas
+                //Obligaciones - detalle y pestañas
                 detalle: [],
                 totalc: 0,
                 letras: "",
@@ -209,13 +211,22 @@ const app = {
             }
         },
 
-        selectItem: function (data, type = "") {
+        selectItem: async function (data, type = "") {
             if (type == "tercero") {
                 this.objForm.tercero = data;
                 this.isModalTercero = false;
-            } else if (type == "bancos") {
-                this.objForm.banco = data;
-                this.isModalCuentasBancarias = false;
+            } else if (type == "rps") {
+                const formData = new FormData();
+                formData.append("rp",data.rp);
+
+                this.isLoading = true;
+                const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getRp", { method: "POST", body: formData });
+                const objData = await response.json();
+                this.isLoading = false;
+
+                console.log(objData);
+                /* this.objForm.rp = data; */
+                this.isModalRps = false;
             }
         },
 
@@ -229,12 +240,13 @@ const app = {
             formData.append("fecha_inicial", this.strFechaInicial);
             formData.append("fecha_final", this.strFechaFinal);
             formData.append("codigo", this.strCodigo);
+            formData.append("codigo_cdp", this.strCodigoCdp);
             formData.append("tercero", this.strTercero);
             formData.append("tipo", tipoBusqueda);
             formData.append("buscar", strBuscar);
 
             this.isLoading = true;
-            const response = await fetch(base_url + "/Tesoreria/Pagos/PagoTerceros/PagoTerceros/getBuscar", { method: "POST", body: formData });
+            const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getBuscar", { method: "POST", body: formData });
             const objData = await response.json();
             this.isLoading = false;
 
