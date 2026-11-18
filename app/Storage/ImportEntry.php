@@ -30,5 +30,6 @@ final readonly class ImportEntry
         public int $bytes,
         public ?string $reason = null,
         public ?string $sha256 = null,
-    ) {}
+    ) {
+    }
 }

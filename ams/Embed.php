@@ -34,7 +34,7 @@ class Embed
         if (empty($_SESSION['login'])) {
             return false;
         }
-        return array_all(['nickusu', 'usuario'], fn($key) => !(! is_string($_SESSION[$key] ?? null) || $_SESSION[$key] === ''));
+        return array_all(['nickusu', 'usuario'], fn ($key) => !(! is_string($_SESSION[$key] ?? null) || $_SESSION[$key] === ''));
     }
 
     /**
