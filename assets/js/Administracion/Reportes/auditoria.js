@@ -12,10 +12,12 @@ const app = ({
             strFechaFinal:new Date().toISOString().split("T")[0],
             modulo:'',
             accion:'',
+            funcion:'',
             usuario:'',
             arrModulos:[],
             arrUsuarios:[],
             arrAcciones:[],
+            arrFunciones:[],
             arrExportData:[],
             arrDetalle:{
                 "auditoria":{
@@ -31,7 +33,7 @@ const app = ({
                 moduloActivo:null
             },
 
-           
+
 
             //Paginación
             intPagina:1,
@@ -52,12 +54,13 @@ const app = ({
             this.getSearch();
         }
         this.getModulos();
-        this.getAcciones();
+        //this.getAcciones();
+        this.getFunciones();
         
     },
     methods: {
         iterar: function () {
-           
+
         },
 
         async getSearch(intPagina=1,tipoBusqueda="buscar"){
@@ -70,7 +73,8 @@ const app = ({
             formData.append("fecha_inicial",this.strFechaInicial);
             formData.append("fecha_final",this.strFechaFinal);
             formData.append("modulo", this.modulo);
-            formData.append("accion", this.accion);
+            //formData.append("accion", this.accion);
+            formData.append("funcion", this.funcion);
             formData.append("usuario",this.usuario);
             
 
@@ -96,7 +100,7 @@ const app = ({
             //this.getIndicadores();
         },
 
-         
+        
         async getModulos(){
             const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getModulos");
             const objData = await response.json();
@@ -119,6 +123,20 @@ const app = ({
 
             if(objData.status){
                 this.arrAcciones = objData.data; 
+            }else{
+                console.log(objData.msg);
+            }
+
+        },
+
+        async getFunciones(){
+            
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getFunciones");
+            const objData = await response.json();
+            
+            
+            if(objData.status){
+                this.arrFunciones = objData.data; 
             }else{
                 console.log(objData.msg);
             }
