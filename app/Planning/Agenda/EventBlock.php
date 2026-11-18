@@ -16,5 +16,6 @@ final readonly class EventBlock
         public int $end,
         public int $lane,
         public int $lanes,
-    ) {}
+    ) {
+    }
 }
