@@ -64,13 +64,15 @@
                 $modulo=$_POST['modulo'];
                 $strFechaInicial =$_POST['fecha_inicial'];
                 $strFechaFinal=$_POST['fecha_final'];
-                $accion=$_POST['accion'];
+                //$accion=$_POST['accion'];
+                $funcion=$_POST['funcion'];
                 $usuario=$_POST['usuario'];
                 $Filtros= [
                     "fecha_inicial" => $strFechaInicial,
                     "fecha_final" => $strFechaFinal,
                     "modulo" => $modulo,
-                    "accion" => $accion,
+                    //"accion" => $accion,
+                    "funcion" => $funcion,
                     "usuario" => $usuario
                 ];
 
@@ -90,7 +92,7 @@
                 }   
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-              
+            
             }
             die();
 
@@ -108,7 +110,7 @@
 
         public function getModulos(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
-               
+            
                 $request = $this->model->getModulos(); 
                 
                 $arrResponse = array (
@@ -124,8 +126,21 @@
 
         public function getAcciones(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
-               
+            
                 $request = $this->model->getAcciones(); 
+                
+                echo json_encode([
+                    'status'=>true, 
+                    'data'=>$request
+                ]);
+            }
+            die();
+        }
+
+        public function getFunciones(){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
+            
+                $request = $this->model->getFunciones(); 
                 
                 echo json_encode([
                     'status'=>true, 

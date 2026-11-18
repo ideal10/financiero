@@ -88,13 +88,13 @@
                     <option v-for="item in arrModulos" :value="item.id_modulo" >{{item.nombre}}</option>
                 </select>
             </div>
-          
+
             
             <div class="form-control">
-                <label class="form-label">Accion:</label>
-                <select v-model="accion">
+                <label class="form-label">Funcion:</label>
+                <select v-model="funcion">
                     <option value="">Todo</option>
-                     <option v-for="item in arrAcciones" :value="item" >{{item}}</option>
+                    <option v-for="item in arrFunciones" :value="item" >{{item}}</option>
                 </select>
             </div>
             <div class="form-control">

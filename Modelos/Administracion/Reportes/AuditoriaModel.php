@@ -9,12 +9,13 @@
             $strFechaFinal = $Filtros['fecha_final'];
             $modulo = $Filtros['modulo'];
             $usuario = $Filtros['usuario'];
-            $accion = $Filtros['accion'];
-          
+            //$accion = $Filtros['accion'];
+            $funcion = $Filtros['funcion'];
+        
 
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
-           
+        
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             } 
@@ -29,14 +30,18 @@
 
             if($usuario !=""){
                 $where .= " AND(
-                 usuarios.nom_usu LIKE '%$usuario%'
-                 OR usuarios.cc_usu LIKE '%$usuario%'
-                 OR roles.nom_rol LIKE '%$usuario%'
+                    usuarios.nom_usu LIKE '%$usuario%'
+                    OR usuarios.cc_usu LIKE '%$usuario%'
+                    OR roles.nom_rol LIKE '%$usuario%'
                 )";
             }
 
-            if($accion !=""){
+           /*  if($accion !=""){
                 $where .= " AND auditoria.accion='$accion'";
+            } */
+
+            if($funcion !=""){
+                $where .= " AND auditoria.nombre_funcion='$funcion'";
             }
             
 
@@ -96,7 +101,7 @@
             //calcular las paginas
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-             
+            
             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
             if ($startPage + CANT_BTNS - 1 > $totalPages) {
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
@@ -184,6 +189,18 @@
             $acciones=explode(",",str_replace("'","",$matches[1]));
 
             return $acciones;
+        }
+
+        public function getFunciones(){
+            $sql = "SELECT DISTINCT nombre_funcion
+                    FROM auditoria
+                    WHERE nombre_funcion IS NOT NULL
+                    AND nombre_funcion <> ''
+                    ORDER BY nombre_funcion";
+
+            $rows = $this->select_all($sql);
+
+            return array_column($rows, 'nombre_funcion');
         }
 
         public function get($intPaginas,$intPaginaNow,$strBuscar, array $Filtros){
