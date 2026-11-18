@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Planning\Agenda;
+
+use App\Query;
+use mysqli;
+
+/**
+ * Reads and writes the daily reminders of the legacy `alertasdiarias`
+ * table, always scoped to one user (`usuario`).
+ */
+final class ReminderRepository
+{
+    public function __construct(private readonly mysqli $connection) {}
+
+    public function find(string $user, string $id): ?Reminder
+    {
+        $row = Query::select(
+            $this->connection,
+            'SELECT * FROM alertasdiarias WHERE codigo = ? AND usuario = ? LIMIT 1',
+            [$id, $user],
+        )[0] ?? null;
+
+        return $row === null ? null : Reminder::fromRow($row);
+    }
+
+    /**
+     * The active reminders that show up on $date: already started and whose
+     * event is still ahead.
+     *
+     * @return list<Reminder>
+     */
+    public function activeOn(string $user, string $date): array
+    {
+        $rows = Query::select(
+            $this->connection,
+            "SELECT * FROM alertasdiarias
+             WHERE usuario = ? AND estado = 'A' AND DATE(fechainicio) <= ? AND fechaevento >= ?
+             ORDER BY fechainicio",
+            [$user, $date, $date],
+        );
+
+        return array_map(Reminder::fromRow(...), $rows);
+    }
+
+    /**
+     * Inserts the reminder with the next `codigo` and returns that id.
+     */
+    public function create(string $user, Reminder $reminder): string
+    {
+        $id = (string) ((int) (Query::select($this->connection, 'SELECT MAX(codigo) AS codigo FROM alertasdiarias')[0]['codigo'] ?? 0) + 1);
+
+        Query::execute(
+            $this->connection,
+            "INSERT INTO alertasdiarias (codigo, usuario, fechaevento, fechainicio, frecuencia, descripcion, fechaverificacion, estado)
+             VALUES (?, ?, ?, ?, ?, ?, '', 'A')",
+            [$id, $user, $reminder->eventDate, $reminder->remindFrom(), $reminder->frequency, $reminder->description],
+        );
+
+        return $id;
+    }
+
+    public function update(string $user, string $id, Reminder $reminder): void
+    {
+        Query::execute(
+            $this->connection,
+            'UPDATE alertasdiarias SET fechaevento = ?, fechainicio = ?, frecuencia = ?, descripcion = ? WHERE codigo = ? AND usuario = ?',
+            [$reminder->eventDate, $reminder->remindFrom(), $reminder->frequency, $reminder->description, $id, $user],
+        );
+    }
+}
