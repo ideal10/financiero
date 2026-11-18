@@ -2,16 +2,214 @@
 class ObligacionesModel extends Mysql
 {
     private $data;
+    private $rubro;
     private $id;
 
     /** Último valor de "fechainicial" hallado al buscar conceptos contables (el legado lo arrastra entre consultas). */
     private $fechaCausa = "";
+    private $vigencia = "";
 
     /** Caché de centros de costo por sección presupuestal. */
     private $arrCentros = [];
 
     function __construct(){
+        $this->vigencia = date_format(date_create("now"),"Y");
+        $this->rubro = new Rubros();
         parent::__construct();
+    }
+
+    public function selectRps($intPaginas,$intPaginaNow,$strBuscar,$filtros=[]){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+
+        $filtros["consvigencia"] = $filtros["consvigencia"] != "" ? "AND DC.consvigencia = {$filtros['consvigencia']}" : "";
+        $filtros["cdp"] = $filtros["cdp"] != "" ? "AND RP.idcdp = {$filtros['cdp']}" : "";
+
+        $sql = "SELECT 
+            DC.vigencia, 
+            DC.consvigencia as rp, 
+            DC.tercero, 
+            RP.detalle, 
+            RP.idcdp as cdp, 
+            RP.valor, 
+            CONCAT(
+                tr.nombre1, ' ',
+                tr.nombre2, ' ',
+                tr.apellido1, ' ',
+                tr.apellido2,
+                tr.razonsocial
+            ) as nombre,
+            tr.cedulanit,
+            co.cesion_contrato  
+        FROM  
+            ccpetdc AS DC
+        INNER JOIN 
+            ccpetrp AS RP ON DC.vigencia = RP.vigencia AND DC.consvigencia = RP.consvigencia
+        LEFT JOIN ccp_registro_contrato co 
+            ON co.contrato = RP.contrato
+        INNER JOIN terceros tr 
+            ON RP.tercero = tr.cedulanit 
+        WHERE 
+            DC.vigencia = '$this->vigencia' 
+            AND RP.tipo_mov = '201'
+            AND RP.valor > 0
+            AND (CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial,cedulanit) LIKE '%$strBuscar%'
+            OR RP.detalle LIKE '%$strBuscar%')
+            {$filtros["consvigencia"]} {$filtros["cdp"]}
+        GROUP BY 
+            DC.vigencia, DC.consvigencia
+        ORDER BY 
+            DC.consvigencia DESC $limit";
+
+        $sqlTotal = "SELECT 
+            count(*) as total
+        FROM  
+            ccpetdc AS DC
+        INNER JOIN 
+            ccpetrp AS RP ON DC.vigencia = RP.vigencia AND DC.consvigencia = RP.consvigencia
+        LEFT JOIN ccp_registro_contrato co 
+            ON co.contrato = RP.contrato
+        INNER JOIN terceros tr 
+            ON RP.tercero = tr.cedulanit 
+        WHERE 
+            DC.vigencia = '$this->vigencia' 
+            AND RP.tipo_mov = '201'
+            AND RP.valor > 0
+            AND (CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial,cedulanit) LIKE '%$strBuscar%'
+            OR RP.detalle LIKE '%$strBuscar%')
+            {$filtros["consvigencia"]} {$filtros["cdp"]}
+        GROUP BY 
+            DC.vigencia, DC.consvigencia";
+
+        $request = $this->select_all($sql);
+        $totalRecords = count($this->select_all($sqlTotal));
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
+
+    public function selectRp($rp){
+        $sql = "SELECT
+            rp.consvigencia as rp,
+            rp.detalle as objeto,
+            cdp.consvigencia AS cdp,
+            rp.valor,
+            rp.tercero,
+            co.cesion_contrato
+        FROM ccpetrp rp
+        LEFT JOIN ccpetcdp cdp ON rp.idcdp = cdp.consvigencia AND rp.vigencia = cdp.vigencia
+        LEFT JOIN ccp_registro_contrato co ON co.contrato = rp.contrato
+        WHERE rp.consvigencia = ?
+        AND rp.vigencia = ?
+        AND rp.tipo_mov = '201'
+        AND cdp.tipo_mov = '201'
+        ORDER BY rp.vigencia, rp.consvigencia, cdp.objeto, rp.estado";
+        $this->data = $this->select($sql,[$rp,$this->vigencia]);
+
+        $tercero = $this->data["cesion_contrato"] != "" ? $this->data["cesion_contrato"] : $this->data["tercero"];
+        $this->data["destino_compra"] = $this->selectDestinoCompra();
+        
+        $arrTercero = getTercero($tercero);
+
+        $datos = [
+            "cdp"=>$this->data["cdp"],
+            "objeto"=>$this->data["objeto"],
+            "detalle"=>$this->selectRpDetalle(),
+            "pagos_anteriores"=>$this->selectPagosAnteriores(),
+            "valor_rp"=>$this->data["valor"],
+            "saldo_rp"=>$this->data["saldo"],
+            "destino_compra"=>$this->data["destino_compra"],
+            "tercero"=>[
+                "cedulanit"=>$tercero,
+                "nombre"=>$arrTercero["nombre"],
+                "regimen"=>$arrTercero["regimen"]
+            ],
+        ];
+        return $datos;
+    }
+
+    private function selectDestinoCompra(){
+        
+        $sql = "SELECT 
+            id 
+        FROM 
+            ccpetdc 
+        WHERE vigencia = ? AND 
+        consvigencia = ? AND 
+        estado = 'S'";
+        
+        $data = [$this->vigencia,$this->data["rp"]];
+        $destino = $this->select($sql,$data)["id"];
+        return $destino;
+    }
+
+    private function selectRpDetalle(){
+        $cuentasDestino = HelperContabilidad::getCuentasDestino([
+            "vigencia"=>$this->vigencia,
+            "destino"=>$this->data["destino_compra"]
+        ]);
+
+        $sql = "SELECT * 
+        FROM 
+            ccpetrp_detalle
+        WHERE consvigencia = ?
+            AND vigencia = ? 
+            AND tipo_mov = '201' 
+            AND valor > 0";
+
+        $request = $this->select_all($sql,[$this->data["rp"],$this->vigencia]);
+        $arrData = [];
+
+        foreach ($request as $r) {
+            $llaveDestino = $r["cuenta"].
+            $r["fuente"].
+            $r["productoservicio"].
+            $r["indicador_producto"].
+            $r["codigo_vigenciag"].
+            $r["medio_pago"].
+            $r["seccion_presupuestal"].
+            $r["bpim"].
+            $r["detalle_sectorial"];
+
+            $r["codigo_vigencia"] = $r["codigo_vigenciag"];
+            $r["vigencia_gasto"] = $r["codigo_vigenciag"];
+            $r["dependencia"] = $r["seccion_presupuestal"];
+            $r["indicador"] = $r["indicador_producto"];
+            $rubro = $this->rubro->getRubro($r);
+
+            $saldo = HelperPresupuesto::getSaldoRp([
+                "rp"=>$this->data["rp"],
+                "vigencia"=>$r["vigencia"],
+                "cuenta"=>$r["cuenta"],
+                "fuente"=>$r["fuente"],
+                "indicador"=>$r["indicador"],
+                "bpim"=>$r["bpim"],
+                "vigencia_gasto"=>$r["codigo_vigenciag"],
+                "dependencia"=>$r["seccion_presupuestal"],
+                "tipo_gasto"=>$r["tipo_gasto"],
+                "detalle_sectorial"=>$r["detalle_sectorial"],
+                "meta"=>$r["meta"],
+                "medio_pago"=>$r["medio_pago"],
+                "producto_servicio"=>$r["productoservicio"]
+            ]);
+
+            $rubro["cuenta_destino"] = $cuentasDestino[$llaveDestino];
+            $rubro["saldo"] = $saldo;
+
+            $arrData[] = $rubro;
+        }
+        return $arrData;
     }
 
     /*************************************************************
@@ -81,11 +279,6 @@ class ObligacionesModel extends Mysql
         return [];
     }
 
-    public function selectRedondeoMiles(){
-        $request = $this->select("SELECT redondeo_miles FROM configbasica");
-        return !empty($request) && $request["redondeo_miles"] == "S";
-    }
-
     public function selectCuentaPagar(){
         $request = $this->select_all("SELECT * FROM cuentapagar WHERE estado = 'S'");
         $cuenta = "";
@@ -125,186 +318,11 @@ class ObligacionesModel extends Mysql
         return $this->select_all($sql,[$tercero]);
     }
 
-    public function selectFuncionAuditoria(){
-        $request = $this->select("SELECT id FROM teso_funciones WHERE nombre = 'Obligacion'");
-        return $request["id"] ?? 0;
-    }
-
-    /*************************************************************
-     * REGISTRO PRESUPUESTAL
-     *************************************************************/
-
-    public function selectNombreTercero(string $tercero){
-        $sql = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ?";
-        $request = $this->select($sql,[$tercero]);
-        if(empty($request)){
-            return "";
-        }
-        return implode(" ",array_filter([
-            $request["nombre1"],
-            $request["nombre2"],
-            $request["apellido1"],
-            $request["apellido2"],
-            $request["razonsocial"]
-        ]));
-    }
-
-    /**
-     * Valida el RP y retorna su cabecera. Retorna un string con el error cuando no es posible usarlo.
-     */
-    public function selectRp($rp, $vigencia){
-        $saldo = $this->selectSaldoRp($rp,$vigencia);
-        if($saldo == 0){
-            return "Este registro presupuestal no tiene saldo.";
-        }
-
-        $sql = "SELECT id FROM ccpetdc WHERE vigencia = ? AND consvigencia = ? AND estado = 'S'";
-        $destino = $this->select($sql,[$vigencia,$rp]);
-        if(empty($destino)){
-            return "Este registro presupuestal no tiene radicado de destino de compra, consulte con el contador de la entidad.";
-        }
-
-        $sql = "SELECT idcdp, vigenciacdp FROM ccpetrp WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'";
-        $request = $this->select($sql,[$rp,$vigencia]);
-        if(empty($request)){
-            return "Registro presupuestal incorrecto.";
-        }
-
-        $sql = "SELECT
-            rp.detalle,
-            cdp.consvigencia AS cdp,
-            rp.valor,
-            rp.tercero,
-            co.cesion_contrato
-        FROM ccpetrp rp
-        LEFT JOIN ccpetcdp cdp ON rp.idcdp = cdp.consvigencia AND rp.vigencia = cdp.vigencia
-        LEFT JOIN ccp_registro_contrato co ON co.contrato = rp.contrato
-        WHERE cdp.consvigencia = ?
-        AND rp.consvigencia = ?
-        AND rp.vigencia = ?
-        AND cdp.vigencia = ?
-        AND rp.tipo_mov = '201'
-        AND cdp.tipo_mov = '201'
-        ORDER BY rp.vigencia, rp.consvigencia, cdp.objeto, rp.estado";
-        $info = $this->select($sql,[$request["idcdp"],$rp,$vigencia,$request["vigenciacdp"]]);
-        if(empty($info)){
-            return "Registro presupuestal incorrecto.";
-        }
-
-        $tercero = $info["cesion_contrato"] != "" ? $info["cesion_contrato"] : $info["tercero"];
-        return [
-            "cdp"=>$info["cdp"],
-            "detallecdp"=>$info["detalle"],
-            "detallegreso"=>str_replace('"',"",$info["detalle"]),
-            "valorrp"=>$info["valor"],
-            "saldorp"=>$saldo,
-            "idDestinoCompra"=>$destino["id"],
-            "tercero"=>["cedulanit"=>$tercero,"nombre"=>$this->selectNombreTercero($tercero)],
-            "regimen"=>$this->selectRegimen($tercero)
-        ];
-    }
-
-    public function selectRegimen(string $tercero){
-        $request = $this->select("SELECT * FROM terceros WHERE cedulanit = ? AND estado = 'S'",[$tercero]);
-        return !empty($request) ? array_values($request)[17] : "";
-    }
-
-    /**
-     * Detalle (rubros) del RP con su saldo disponible y las cuentas contables parametrizadas en el destino de compra.
-     * Los índices de columna son los mismos que usa teso-egreso-ccpet.php sobre ccpetrp_detalle.
-     */
-    public function selectRpDetalle($rp, $vigencia, $idDestinoCompra, $sumarauto = 0){
-        $sql = "SELECT * FROM ccpetrp_detalle
-        WHERE consvigencia = (
-            SELECT consvigencia FROM ccpetrp
-            WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'
-        )
-        AND vigencia = ? AND tipo_mov = '201' AND valor > 0";
-        $request = $this->select_all($sql,[$rp,$vigencia,$vigencia]);
-        $maxVersion = $this->selectVersionGastos();
-        $arrData = [];
-        $restante = floatval($sumarauto);
-
-        foreach ($request as $r) {
-            $r = array_values($r);
-            $saldo = $this->selectSaldoRpCuenta(
-                $r[2],$r[3],$vigencia,$r[5],$r[4],$r[11],$r[16],$r[14],$r[17],$r[18],$r[22],$r[23]
-            );
-
-            if($sumarauto > 0){
-                $valor = $restante > 0 ? min($saldo,$restante) : 0;
-                $restante -= $valor;
-            }else{
-                $valor = $saldo;
-            }
-
-            $nombreFuente = $this->selectNombreFuente($r[5]);
-            $nombreProducto = "";
-            if($r[4] != ""){
-                $nombreProducto = strlen($r[4]) == 5 ? $this->selectNombreServicio($r[4]) : $this->selectNombreProducto($r[4]);
-            }
-            $sector = substr($r[11],0,2);
-            $cuentaCont = $this->selectCuentaContableDestino($vigencia,$idDestinoCompra,$r[3],$r[4],$r[5],$r[11],$r[14],$r[12],$r[17],$r[16]);
-
-            $arrData[] = [
-                "dcuentas"=>$r[3],
-                "dncuentas"=>$this->selectNombreCuenta($r[3],$maxVersion),
-                "dvigenciaGasto"=>$r[14],
-                "dseccion_presupuestal"=>$r[17],
-                "dnombreseccion_presupuestal"=>$this->selectNombreSeccion($r[17]),
-                "dtipo_gasto"=>$r[18],
-                "ddivipola"=>$r[19],
-                "dchip"=>$r[20],
-                "darea"=>$r[21],
-                "ddetallesectorial"=>$r[22],
-                "dmeta"=>$r[23],
-                "drecursos"=>$r[5],
-                "dnrecursos"=>$nombreFuente,
-                "productoServicio"=>$r[4],
-                "nombreProductoServicio"=>$nombreProducto,
-                "indicador_producto"=>$r[11],
-                "bpim"=>$r[16],
-                "medio_pago"=>$r[12],
-                "sector"=>$sector,
-                "nombreSector"=>$this->selectNombreSector($sector),
-                "dvalores"=>$valor,
-                "dvaloresoc"=>$saldo,
-                "cuentaDebito"=>$cuentaCont["cuenta_debito"],
-                "cuentaCredito"=>$cuentaCont["cuenta_credito"],
-                "contabiliza"=>$cuentaCont["contabiliza"],
-                "tieneCuentasAdd"=>$cuentaCont["tiene_add"],
-                "idDetalleDestino"=>$cuentaCont["id"]
-            ];
-        }
-        return $arrData;
-    }
-
-    /**
-     * Cuentas contables parametrizadas para el rubro en el destino de compra (pestaña Contabilidad).
-     */
-    public function selectCuentaContableDestino($vigencia,$idDestino,$cuenta,$producto,$fuente,$indicador,$vigGasto,$medioPago,$seccion,$bpim){
-        $sql = "SELECT cuenta_debito, cuenta_credito, contabiliza, id FROM ccpetdc_detalle
-        WHERE vigencia = ? AND consvigencia = ? AND cuenta = ? AND productoservicio = ?
-        AND fuente = ? AND indicador_producto = ? AND cod_vigenciag = ? AND medio_pago = ?
-        AND seccion_presupuestal = ? AND bpim = ?";
-        $request = $this->select($sql,[$vigencia,$idDestino,$cuenta,$producto,$fuente,$indicador,$vigGasto,$medioPago,$seccion,$bpim]);
-
-        $info = ["cuenta_debito"=>"","cuenta_credito"=>"","contabiliza"=>false,"tiene_add"=>false,"id"=>""];
-        if(!empty($request)){
-            $info["cuenta_debito"] = $request["cuenta_debito"];
-            $info["cuenta_credito"] = $request["cuenta_credito"];
-            $info["contabiliza"] = $request["contabiliza"] == "S";
-            $info["id"] = $request["id"];
-            $add = $this->select("SELECT COUNT(*) AS total FROM ccpetdc_cuentasadd WHERE id_detalle = ?",[$request["id"]]);
-            $info["tiene_add"] = $add["total"] > 0;
-        }
-        return $info;
-    }
-
     /**
      * Retenciones asociadas al destino de compra (cálculo automático inicial de la pestaña Retenciones).
      */
-    public function selectRetencionesDestino($idDestino, $base, $iva, $redondeoMiles){
+    public function selectRetencionesDestino($idDestino, $base, $iva){
+        $redondeoMiles = configBasica()["redondeo_miles"];
         $sql = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = ?";
         $request = $this->select_all($sql,[$idDestino]);
         $arrData = [];
@@ -319,12 +337,12 @@ class ObligacionesModel extends Mysql
             $valor = $redondeoMiles ? round($valor,-3) : round($valor,0);
 
             $arrData[] = [
-                "ddescuentos"=>$r["idretencion"],
-                "dndescuentos"=>$ret["codigo"]." - ".$ret["nombre"],
-                "dporcentajes"=>$r["porcentaje"],
-                "ddesvalores"=>$valor,
-                "dbases"=>$baseCalculo,
-                "dmanual"=>$baseCalculo
+                "retencion_id"=>$r["idretencion"],
+                "retencion_nombre"=>$ret["codigo"]." - ".$ret["nombre"],
+                "retencion_porcentaje"=>$r["porcentaje"],
+                "valor"=>$valor,
+                "base"=>$baseCalculo,
+                "manual"=>$baseCalculo
             ];
         }
         return $arrData;
@@ -333,137 +351,32 @@ class ObligacionesModel extends Mysql
     /**
      * Pagos anteriores del RP que pueden sumarse a la base de retención.
      */
-    public function selectPagosAnteriores($rp, $vigencia){
+    private function selectPagosAnteriores(){
+        $rp = $this->data["rp"];
+        $vigencia = $this->vigencia;
+
         $sql = "SELECT id_orden, fecha, id_rp, tercero, base FROM tesoordenpago
         WHERE estado <> 'N' AND estado <> 'R' AND vigencia = ? AND id_rp = ? AND tipo_mov = '201'";
         $request = $this->select_all($sql,[$vigencia,$rp]);
         $arrData = [];
 
         foreach ($request as $r) {
+            $arrTercero = getTercero($r["tercero"]);
+
             $bases = $this->select("SELECT SUM(valor) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ?",[$r["id_orden"]]);
             $pagos = $this->select("SELECT SUM(valor) AS total FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = '201'",[$r["id_orden"]]);
+            
             $arrData[] = [
-                "pcxp"=>$r["id_orden"],
-                "pfecha"=>$r["fecha"],
-                "prp"=>$r["id_rp"],
-                "pter"=>$r["tercero"],
-                "nter"=>$this->selectNombreTercero($r["tercero"]),
-                "pvalores"=>floatval($pagos["total"]) - floatval($bases["total"]),
+                "orden_id"=>$r["id_orden"],
+                "orden_fecha"=>$r["fecha"],
+                "orden_rp"=>$r["id_rp"],
+                "orden_tercero"=>$r["tercero"],
+                "orden_tercero_nombre"=>$arrTercero["nombre"],
+                "orden_valores"=>floatval($pagos["total"]) - floatval($bases["total"]),
                 "pagos"=>false
             ];
         }
         return $arrData;
-    }
-
-    /**
-     * Pagos autorizados de una entrada de servicio.
-     */
-    public function selectPagosAutorizados($servicio, $vigencia){
-        $sql = "SELECT d.codcompro, d.valor, d.numpago, d.estado
-        FROM inv_servicio s
-        INNER JOIN inv_servicio_det d ON s.codcompro = d.codcompro
-        WHERE !(s.estado = 'R' OR s.estado = 'P')
-        AND s.vigencia = ? AND s.codcompro = ? AND d.liberado = '1'
-        ORDER BY d.numpago ASC";
-        $request = $this->select_all($sql,[$vigencia,$servicio]);
-        $arrData = [];
-        foreach ($request as $r) {
-            $bloqueado = $r["estado"] == "P";
-            $arrData[] = [
-                "codcompro"=>$r["codcompro"],
-                "posicion"=>$r["numpago"],
-                "valauto"=>$r["valor"],
-                "salauto"=>0,
-                "bloqueos"=>$bloqueado ? 1 : 0,
-                "agrega"=>!$bloqueado
-            ];
-        }
-        return $arrData;
-    }
-
-    /*************************************************************
-     * SALDOS DEL RP (equivalen a generaSaldoRPccpet y generaSaldoRPxcuentaccpet)
-     *************************************************************/
-
-    private function sumar(string $sql, array $params){
-        $request = $this->select($sql,$params);
-        return floatval($request["total"] ?? 0);
-    }
-
-    public function selectSaldoRp($rp, $vigencia){
-        $fechaInicial = $vigencia."-01-01";
-        $fechaFinal = $vigencia."-12-31";
-
-        $entrada = $this->sumar("SELECT SUM(RD.valor) AS total FROM ccpetrp R
-        INNER JOIN ccpetrp_detalle RD ON RD.consvigencia = R.consvigencia AND RD.vigencia = R.vigencia AND RD.tipo_mov = R.tipo_mov
-        WHERE R.consvigencia = ? AND R.vigencia = ? AND R.tipo_mov = '201' AND NOT(R.estado = 'N') AND RD.valor > 0
-        AND R.fecha BETWEEN ? AND ?",[$rp,$vigencia,$fechaInicial,$fechaFinal]);
-
-        $ordenes = $this->sumar("SELECT SUM(TD.valor) AS total FROM tesoordenpago T
-        INNER JOIN tesoordenpago_det TD ON T.id_orden = TD.id_orden AND TD.tipo_mov = T.tipo_mov
-        WHERE T.id_rp = ? AND T.vigencia = ? AND T.estado != 'R' AND T.estado != 'N' AND T.tipo_mov = '201'
-        AND T.fecha BETWEEN ? AND ?",[$rp,$vigencia,$fechaInicial,$fechaFinal]);
-
-        $nominas = $this->sumar("SELECT SUM(HNP.valor) AS total FROM humnom_presupuestal HNP
-        INNER JOIN hum_nom_cdp_rp HNR ON HNR.nomina = HNP.id_nom
-        WHERE HNR.rp = ? AND HNR.vigencia = ? AND NOT(HNR.estado = 'N' OR HNR.estado = 'R')",[$rp,$vigencia]);
-
-        $reversadoOrdenes = $this->sumar("SELECT SUM(TD.valor) AS total FROM tesoordenpago T
-        INNER JOIN tesoordenpago_det TD ON TD.id_orden = T.id_orden AND TD.tipo_mov = T.tipo_mov
-        WHERE T.id_rp = ? AND T.vigencia = ? AND (T.tipo_mov = '401' OR T.tipo_mov = '402')
-        AND T.fecha BETWEEN ? AND ?",[$rp,$vigencia,$fechaInicial,$fechaFinal]);
-
-        $reversadoRp = $this->sumar("SELECT SUM(RD.valor) AS total FROM ccpetrp R
-        INNER JOIN ccpetrp_detalle RD ON RD.consvigencia = R.consvigencia AND RD.vigencia = R.vigencia AND RD.tipo_mov = R.tipo_mov
-        WHERE R.consvigencia = ? AND R.vigencia = ? AND (R.tipo_mov = '401' OR R.tipo_mov = '402')
-        AND NOT(R.estado = 'N') AND RD.valor > 0 AND R.fecha BETWEEN ? AND ?",[$rp,$vigencia,$fechaInicial,$fechaFinal]);
-
-        return round($entrada - ($ordenes + $nominas) + $reversadoOrdenes - $reversadoRp,2);
-    }
-
-    public function selectSaldoRpCuenta($rp,$cuenta,$vigencia,$fuente,$producto,$indicador,$bpim,$vigGasto,$seccion,$tipoGasto,$detSectorial,$meta){
-        $fechaInicial = $vigencia."-01-01";
-        $fechaFinal = $vigencia."-12-31";
-
-        $entrada = $this->sumar("SELECT SUM(RD.valor) AS total FROM ccpetrp R, ccpetrp_detalle RD
-        WHERE R.consvigencia = ? AND RD.fuente = ? AND RD.productoservicio = ? AND RD.indicador_producto = ?
-        AND RD.bpim = ? AND RD.codigo_vigenciag = ? AND RD.seccion_presupuestal = ? AND RD.tipo_gasto = ?
-        AND R.vigencia = ? AND R.tipo_mov = '201' AND RD.consvigencia = R.consvigencia AND NOT(R.estado = 'N')
-        AND RD.cuenta = ? AND RD.tipo_mov = '201' AND RD.vigencia = ?
-        AND (RD.detalle_sectorial = ? OR RD.detalle_sectorial = 0) AND (RD.meta = ? OR RD.meta = 0)
-        AND RD.valor > 0 AND R.fecha BETWEEN ? AND ?",
-        [$rp,$fuente,$producto,$indicador,$bpim,$vigGasto,$seccion,$tipoGasto,$vigencia,$cuenta,$vigencia,$detSectorial,$meta,$fechaInicial,$fechaFinal]);
-
-        $ordenes = $this->sumar("SELECT SUM(TD.valor) AS total FROM tesoordenpago T, tesoordenpago_det TD
-        WHERE T.id_rp = ? AND T.vigencia = ? AND TD.fuente = ? AND TD.productoservicio = ? AND TD.indicador_producto = ?
-        AND TD.bpim = ? AND TD.codigo_vigenciag = ? AND TD.seccion_presupuestal = ? AND TD.tipo_gasto = ?
-        AND NOT(T.estado = 'N') AND T.tipo_mov = '201' AND T.id_orden = TD.id_orden AND TD.cuentap = ?
-        AND (TD.detalle_sectorial = ? OR TD.detalle_sectorial = 0) AND (TD.meta = ? OR TD.meta = 0)
-        AND T.fecha BETWEEN ? AND ?",
-        [$rp,$vigencia,$fuente,$producto,$indicador,$bpim,$vigGasto,$seccion,$tipoGasto,$cuenta,$detSectorial,$meta,$fechaInicial,$fechaFinal]);
-
-        $nominas = $this->sumar("SELECT SUM(HNP.valor) AS total FROM hum_nom_cdp_rp HNR, humnom_presupuestal HNP
-        WHERE HNR.rp = ? AND HNR.nomina = HNP.id_nom AND HNR.vigencia = ? AND NOT(HNR.estado = 'N' OR HNR.estado = 'R')",
-        [$rp,$vigencia]);
-
-        $reversadoOrdenes = $this->sumar("SELECT SUM(TD.valor) AS total FROM tesoordenpago T, tesoordenpago_det TD
-        WHERE T.id_rp = ? AND T.vigencia = ? AND (T.tipo_mov = '401' OR T.tipo_mov = '402') AND TD.fuente = ?
-        AND TD.productoservicio = ? AND TD.indicador_producto = ? AND TD.bpim = ? AND TD.codigo_vigenciag = ?
-        AND TD.seccion_presupuestal = ? AND TD.tipo_gasto = ? AND (TD.detalle_sectorial = ? OR TD.detalle_sectorial = 0)
-        AND (TD.meta = ? OR TD.meta = 0) AND T.id_orden = TD.id_orden AND TD.cuentap = ?
-        AND T.fecha BETWEEN ? AND ?",
-        [$rp,$vigencia,$fuente,$producto,$indicador,$bpim,$vigGasto,$seccion,$tipoGasto,$detSectorial,$meta,$cuenta,$fechaInicial,$fechaFinal]);
-
-        $reversadoRp = $this->sumar("SELECT SUM(RD.valor) AS total FROM ccpetrp R, ccpetrp_detalle RD
-        WHERE R.consvigencia = ? AND R.vigencia = ? AND (R.tipo_mov = '401' OR R.tipo_mov = '402')
-        AND RD.consvigencia = R.consvigencia AND (RD.tipo_mov = '401' OR RD.tipo_mov = '402') AND RD.vigencia = ?
-        AND NOT(R.estado = 'N') AND RD.cuenta = ? AND RD.fuente = ? AND RD.productoservicio = ?
-        AND RD.indicador_producto = ? AND RD.bpim = ? AND RD.codigo_vigenciag = ? AND RD.seccion_presupuestal = ?
-        AND RD.tipo_gasto = ? AND (RD.detalle_sectorial = ? OR RD.detalle_sectorial = 0)
-        AND (RD.meta = ? OR RD.meta = 0) AND RD.valor > 0 AND R.fecha BETWEEN ? AND ?",
-        [$rp,$vigencia,$vigencia,$cuenta,$fuente,$producto,$indicador,$bpim,$vigGasto,$seccion,$tipoGasto,$detSectorial,$meta,$fechaInicial,$fechaFinal]);
-
-        return $entrada - ($ordenes + $nominas) + $reversadoOrdenes - $reversadoRp;
     }
 
     /*************************************************************
