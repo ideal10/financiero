@@ -6,6 +6,8 @@
 	require "funciones.inc";
 	require "conversor.php";
 	require "validaciones.inc";
+	require 'Helpers/HelperVarios.php';
+	require 'Librerias/core/Helpers.php';
 
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
@@ -166,8 +168,9 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+		<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+		<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 
 	</head>
@@ -400,7 +403,7 @@
 							<div class="content" style="overflow-x:hidden;">
 								<table class="inicio" align="center">
 									<tr>
-										<td colspan="8" class="titulos">Otros Egresos</td>
+										<td colspan="8" class="titulos">Egreso no presupuestal</td>
 										<td class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
 									</tr>
 									<tr>
@@ -565,11 +568,13 @@
 												while ($row = mysqli_fetch_row($res)) {
 													$i = $row[0];
 													if ($i == $_POST['cc']) {
-														echo "<option value=$row[0] SELECTED >" . $row[0] . " - " . $row[1] . "</option>";
+														echo "<option value=$row[0] SELECTED >$row[0]  - $row[1] </option>";
+														$_POST['cc_nombre'] = $row[1];
 													}
 												}
 												?>
 											</select>
+											<input type="hidden" name="cc_nombre" value="<?php echo $_POST['cc_nombre'] ?>">
 										</td>
 									</tr>
 									<tr>
@@ -686,7 +691,7 @@
 									while ($ro = mysqli_fetch_assoc($re)) {
 										$_POST['fechacausa'] = $ro["fechainicial"];
 									}
-									$sqlr = "SELECT * FROM conceptoscontables_det WHERE codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'"; 
+									$sqlr = "SELECT * FROM conceptoscontables_det WHERE codigo='$row2[4]' and modulo='$row2[5]' and tipo='$rest' and fechainicial='{$_POST['fechacausa']}'"; 
 									$rst = mysqli_query($linkbd, $sqlr);
 									$row1 = mysqli_fetch_assoc($rst);
 									$vcont = $row1['cuenta'];
@@ -711,13 +716,13 @@
 							//**********
 							echo "<tr>
 									<td class='saludo2'>
-										<input name='dtdescuentos[]' value='" . $_POST['dtdescuentos'][$x] . "' type='hidden'>
-										<input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly>
-										<input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='hidden'>
-										<input name='dcon[]' value='" . $vcont . "' type='hidden' size='20' readonly>
+										<input name='dtdescuentos[]' value='{$_POST['dtdescuentos'][$x]}' type='hidden'>
+										<input name='dndescuentos[]' value='{$_POST['dndescuentos'][$x]}' type='text' size='100' readonly>
+										<input name='ddescuentos[]' value='{$_POST['ddescuentos'][$x]}' type='hidden'>
+										<input name='dcon[]' value='$vcont' type='hidden' size='20' readonly>
 									</td>
-									<td class='saludo2'><input name='dfvalores[]' value='" . $_POST['dfvalores'][$x] . "' type='text' size='20' readonly>
-										<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>
+									<td class='saludo2'><input name='dfvalores[]' value='{$_POST['dfvalores'][$x]}' type='text' size='20' readonly>
+										<input name='dvalores[]' value='{$_POST['dvalores'][$x]}' type='hidden'>
 									</td>
 								</tr>";
 							$totalpagar += $_POST['dvalores'][$x];
@@ -734,7 +739,7 @@
 							</tr>";
 						echo "<tr>
 								<td colspan='3'>
-									<input name='letras' type='text' value='$_POST[letras]' size='150' >
+									<input name='letras' type='text' value='{$_POST['letras']}' size='150' >
 								</td>
 								</tr>";
 
@@ -792,15 +797,13 @@
 
 								$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('15 $n_comprovante','" . $_POST['dcon'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "','$_POST[ncheque]$_POST[ntransfe]',$valorEgreso,0,'1','$vigusu')";
-								//echo "$sqlr <br>";
+								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('15 $n_comprovante','{$_POST['dcon'][$x]}','{$_POST['tercero']}', '{$_POST['cc']}','{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}','{$_POST['ncheque']}{$_POST['ntransfe']}',$valorEgreso,0,'1','$vigusu')";
 								mysqli_query($linkbd, $sqlr);
 
 								//*** Cuenta BANCO **
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $n_comprovante','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "','$_POST[ncheque]$_POST[ntransfe]',0," . $valorEgreso . ",'1','" . $vigusu . "')";
+								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $n_comprovante','{$_POST['banco']}','{$_POST['tercero']}','{$_POST['cc']}', '{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}','{$_POST['ncheque']}{$_POST['ntransfe']}',0," . $valorEgreso . ",'1','" . $vigusu . "')";
 								mysqli_query($linkbd, $sqlr);
-								$cuentaDebRete = $_POST['dcon'][$x];
-								//echo "$sqlr <br>";	
+								$cuentaDebRete = $_POST['dcon'][$x];	
 							}
 
 							//Retenciones
@@ -808,7 +811,7 @@
 							$cantDescuentos = count($_POST['ddescuentosRet']);
 							for ($x = 0; $x < $cantDescuentos; $x++) {
 								$dd = $_POST['ddescuentosRet'][$x];
-								$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
+								$sqlr = "SELECT * FROM tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd' ORDER BY porcentaje DESC";
 
 								$resdes = mysqli_query($linkbd, $sqlr);
 								$valordes = 0;
@@ -863,6 +866,89 @@
 									}
 								}
 							}
+
+							//************** Auditoria ************** 
+
+							$infoDetalle = [];
+
+							foreach ($_POST['dndescuentos'] as $i => $nombreDetalle) {
+								$valoresDetalle = number_format($_POST['dfvalores'][$i], 2, ',', '.');
+
+								$infoDetalle[] = "$nombreDetalle
+									|$valoresDetalle";
+							}
+
+							$numeroPago = $_POST['idcomp'];
+							$vigenciaPago = $_POST['vigencia'];
+
+							$estados = [
+								"S" => "ACTIVO",
+								"N" => "ANULADO",
+								"P" => "PAGO"
+							];
+
+							$estadoPago = $estados[$_POST['estado']] ?? "";
+
+							$formaPago = $_POST['tipop'];
+
+							$cuentaPago =$_POST['cb'];
+							$bancoPago = $_POST['nbanco'];
+
+							$cabecera = [
+								"Numero pago|$numeroPago",
+								"Fecha|$fechaf",
+								"Vigencia|$vigenciaPago",
+								"Estado|$estadoPago",
+								"Forma de pago|$formaPago",
+								"Cuenta|$cuentaPago",
+								"Banco|$bancoPago"
+							];
+							
+							switch ($formaPago) {
+								case "transferencia":
+									$numeroForma = $_POST['ntransfe'];
+									$tipoForma = "Nº transferencia";
+									break;
+								case "cheque":
+									$numeroForma = $_POST['ncheque'];
+									$tipoForma = "Nº cheque";
+									break;
+								default:
+									$numeroForma = "";
+									$tipoForma = "";
+									break;
+							}
+
+							if($numeroForma != ''){
+								$cabecera = array_merge($cabecera, [
+									"$tipoForma|$numeroForma",
+								]);
+							}
+
+							$documentoTercero = $_POST['tercero'];
+							$nombreTercero = $_POST['ntercero'];
+							$centroCosto = "{$_POST['cc']} - {$_POST['cc_nombre']}";
+							$conceptoPago = $_POST['concepto'];
+							$valorGeneral = $_POST['valorpagar'];
+
+
+							$cabecera = array_merge($cabecera, [
+								"Documento|$documentoTercero",
+								"Nombre|$nombreTercero",
+								"Centro de costo|$centroCosto",
+								"Concepto|$conceptoPago",
+								"Valor general|$valorGeneral",
+							]);
+
+
+							$info = [
+								"cabecera" => $cabecera,
+								"detalle" => [
+									"columnas" => ["Retenciones e ingresos","Valor"],
+									"contenido" => $infoDetalle,
+								]
+							];
+							HelperVarios::auditoria($numeroPago, 'reflejar',"Reflejar egreso no resupuestal",$info);
 
 							echo "
 							<script>

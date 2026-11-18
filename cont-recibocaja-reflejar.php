@@ -2525,11 +2525,14 @@ date_default_timezone_set("America/Bogota");
 				$nombreTercero = $_POST['ntercero'];
 
 				$valorRecaudo = $_POST['valorecaudo'];
+
+				$estdoRecibo = $_POST['estado'];
 				
 				$cabecera = [
 					"Recibo|$numeroRecibo",
 					"Fecha|$fechaf",
 					"Vigencia|$vigenciaRecibo",
+					"Estado|$estdoRecibo",
 					"Recaudo|$tipoRecaudo",
 				];
 
