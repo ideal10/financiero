@@ -435,13 +435,14 @@ class registroController extends cdpModel
             $strCodigo = strClean($_POST['codigo']);
             $strCdp = strClean($_POST['cdp']);
             $strContrato = strClean($_POST['contrato']);
+            $codigoSecop = strClean($_POST['codigo_secop']);
             $strTercero = strClean($_POST['tercero']);
             $intArea = intval($_POST['area']);
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
             $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
             if ($strTipoBusqueda == "buscar") {
-                $arrResponse = $this->get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaInicial, $strFechaFinal);
+                $arrResponse = $this->get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaInicial, $strFechaFinal, $codigoSecop);
             } else if ($strTipoBusqueda == "terceros" || $strTipoBusqueda == "supervisor") {
                 $arrResponse = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
             } else if ($strTipoBusqueda == "cdp") {

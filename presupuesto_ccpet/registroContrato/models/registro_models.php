@@ -212,17 +212,20 @@ class cdpModel extends Mysql
         return $acto_adm;
     }
 
-    public function get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaIni, $strFechaFin)
+    public function get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaIni, $strFechaFin, $codigoSecop)
     {
         $filtroStrBuscar = "";
         $filtroFechas = "";
         $filtroCdp = "";
+        $filtroCodigoSecop = "";
 
         if (!empty($strBuscar)) $filtroStrBuscar = " AND cab.objeto LIKE '$strBuscar'";
 
         if ((!empty($strFechaIni)) && !empty($strFechaFin)) $filtroFechas = " AND cab.fecha BETWEEN '$strFechaIni' AND '$strFechaFin'";
 
         if (!empty($strCdp)) $filtroCdp = " AND cab.cdp LIKE $strCdp ";
+
+        if (!empty($codigoSecop)) $filtroCodigoSecop = " AND cab.secop_codigo LIKE '$codigoSecop' ";
 
         $sql = "SELECT vigencia, codigo, fecha, cdp, contrato, tercero, objeto, valor, estado, id
             FROM ccp_registro_contrato
@@ -242,16 +245,18 @@ class cdpModel extends Mysql
                 cab.objeto,
                 cab.valor,
                 cab.estado,
-                cab.id,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+                cab.id,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+                cab.secop_codigo
                 FROM ccp_registro_contrato cab
                 LEFT JOIN terceros t ON t.cedulanit = cab.tercero
                 WHERE 
                     CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' 
-                    AND cab.id LIKE '$strCodigo%' 
+                    AND cab.codigo LIKE '$strCodigo%' 
                     AND cab.contrato LIKE '$strContrato%'
                     $filtroStrBuscar
                     $filtroFechas
                     $filtroCdp
+                    $filtroCodigoSecop
                 ORDER BY 
                     id DESC 
                 $limit";
@@ -270,11 +275,12 @@ class cdpModel extends Mysql
                 LEFT JOIN terceros t ON t.cedulanit = cab.tercero
                 WHERE 
                     CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' 
-                    AND cab.id LIKE '$strCodigo%' 
+                    AND cab.codigo LIKE '$strCodigo%' 
                     AND cab.contrato LIKE '$strContrato%'
                     $filtroStrBuscar
                     $filtroFechas
                     $filtroCdp
+                    $filtroCodigoSecop
                 ORDER BY 
                     id DESC";
 

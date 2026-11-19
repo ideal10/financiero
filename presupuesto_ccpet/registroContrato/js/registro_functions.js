@@ -140,6 +140,7 @@ var app = new Vue({
             txtConsecutivo: '',
             txtCdp: '',
             txtContrato: '',
+            txtCodigoSecop: '',
             txtTercero: '',
             txtObjeto: '',
 
@@ -265,6 +266,7 @@ var app = new Vue({
             formData.append("codigo", this.txtConsecutivo);
             formData.append("cdp", this.txtCdp);
             formData.append("contrato", this.txtContrato);
+            formData.append("codigo_secop", this.txtCodigoSecop);
             formData.append("tercero", this.txtTercero);
             formData.append("buscar", strBuscar);
             formData.append("tipo_busqueda", tipoBusqueda);

@@ -91,27 +91,32 @@ date_default_timezone_set("America/Bogota");
             <div class="d-flex">
                 <div class="form-control w-25">
                     <label class="form-label m-0" for="">Consecutivo</label>
-                    <input type="text" v-model="txtConsecutivo">
+                    <input type="text" v-model="txtConsecutivo" @keyup.enter="getSearch(1,'buscar')">
                 </div>
 
                 <div class="form-control w-25">
                     <label class="form-label m-0" for="">CDP</label>
-                    <input type="text" v-model="txtCdp">
+                    <input type="text" v-model="txtCdp" @keyup.enter="getSearch(1,'buscar')">
                 </div>
 
                 <div class="form-control">
                     <label class="form-label m-0" for="">Contrato o Act. Adm.</label>
-                    <input type="text" v-model="txtContrato">
+                    <input type="text" v-model="txtContrato" @keyup.enter="getSearch(1,'buscar')">
+                </div>
+
+                <div class="form-control">
+                    <label class="form-label m-0" for="">Codigo SECOP</label>
+                    <input type="text" v-model="txtCodigoSecop" @keyup.enter="getSearch(1,'buscar')">
                 </div>
 
                 <div class="form-control">
                     <label class="form-label m-0" for="">Beneficiario</label>
-                    <input type="text" v-model="txtTercero" placeholder="Documento o nombre">
+                    <input type="text" v-model="txtTercero" placeholder="Documento o nombre" @keyup.enter="getSearch(1,'buscar')">
                 </div>
 
                 <div class="form-control">
                     <label class="form-label m-0" for="">Objeto</label>
-                    <input type="text" v-model="txtObjeto">
+                    <input type="text" v-model="txtObjeto" @keyup.enter="getSearch(1,'buscar')">
                 </div>
 
                 <div class="form-control w-15">
@@ -126,7 +131,7 @@ date_default_timezone_set("America/Bogota");
 
                 <div class="form-control w-25">
                     <label class="form-label m-0" for="">Por página:</label>
-                    <select v-model="selectPorPagina">
+                    <select v-model="selectPorPagina" @change="getSearch(1,'buscar')">
                         <option value="25">25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
@@ -152,6 +157,7 @@ date_default_timezone_set("America/Bogota");
                             <th class="text-center">CDP</th>
                             <th class="text-center">Contrato</th>
                             <th class="text-center">Act. Adm.</th>
+                            <th class="text-center">Codigo SECOP</th>
                             <th>Documento</th>
                             <th>Beneficiario</th>
                             <th>Objeto</th>
@@ -168,6 +174,7 @@ date_default_timezone_set("America/Bogota");
                             <td class="text-center">{{data.cdp}}</td>
                             <td class="text-center">{{data.contrato}}</td>
                             <td class="text-center">{{data.acto_adm}}</td>
+                            <td class="text-center">{{data.secop_codigo}}</td>
                             <td>{{data.tercero}}</td>
                             <td>{{data.beneficiario}}</td>
                             <td style="width: 35%;">{{data.objeto}}</td>
