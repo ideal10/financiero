@@ -135,7 +135,7 @@ date_default_timezone_set("America/Bogota");
 				?>
 				<table class="inicio" align="center">
 					<tr>
-						<td class="titulos" colspan="7">:. Buscar Liquidacion Predial</td>
+						<td class="titulos" colspan="9">:. Buscar Liquidacion Predial</td>
 						<td width="70" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
 					</tr>
 					<tr>
@@ -145,6 +145,8 @@ date_default_timezone_set("America/Bogota");
 						<td><input id="fc_1198971546" title="DD/MM/YYYY" name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" size="10" onchange="" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)">
 							<a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px" align="absmiddle" border="0"></a>
 						</td>
+						<td class="saludo1">Código Catastral:</td>
+						<td><input type="text" id="codcatastral" name="codcatastral" value="<?php echo $_POST['codcatastral'] ?>" style="width:98%">
 						<td class="saludo1" style="width:20%">Generar reporte con recibos anulados</td>
 
 						<td>
@@ -220,7 +222,11 @@ date_default_timezone_set("America/Bogota");
 			if ($rowBase[0] == 'u657666394_alcaldiarosa') {
 				$crit3 = " and tesoliquidapredial.idpredial != 568 and tesoliquidapredial.idpredial != 2737 and tesoliquidapredial.idpredial != 2620";
 			}
-			$sqlr = "select *from tesoliquidapredial,tesoliquidapredial_det, tesoreciboscaja where tesoliquidapredial.estado<>'' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=1 and tesoreciboscaja.estado!='N' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
+			$consulta = '';
+			if($_POST['codcatastral'] != ''){
+				$consulta = "AND tesoliquidapredial.codigocatastral = '{$_POST['codcatastral']}'";
+			}
+			$sqlr = "SELECT * from tesoliquidapredial, tesoliquidapredial_det, tesoreciboscaja where tesoliquidapredial.estado<>'' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=1 and tesoreciboscaja.estado!='N' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $consulta $crit3 order by tesoliquidapredial.idpredial ASC";
 			// echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = mysqli_num_rows($resp);
