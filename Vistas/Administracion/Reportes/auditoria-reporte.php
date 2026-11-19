@@ -88,8 +88,6 @@
                     <option v-for="item in arrModulos" :value="item.id_modulo" >{{item.nombre}}</option>
                 </select>
             </div>
-
-            
             <div class="form-control">
                 <label class="form-label">Funcion:</label>
                 <select v-model="funcion">
@@ -108,7 +106,11 @@
             </div>
             <div class="form-control">
                 <label class="form-label">Buscar:</label>
-                <input v-model="usuario">
+                <input v-model="usuario" placeholder="Usuario, documento o rol">
+            </div>
+            <div class="form-control">
+                <label class="form-label">Consecutivo:</label>
+                <input v-model="consecutivo">
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Por página:</label>

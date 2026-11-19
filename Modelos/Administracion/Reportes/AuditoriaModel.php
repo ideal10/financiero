@@ -11,7 +11,7 @@
             $usuario = $Filtros['usuario'];
             //$accion = $Filtros['accion'];
             $funcion = $Filtros['funcion'];
-        
+            $consecutivo = $Filtros['consecutivo'];
 
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -34,6 +34,10 @@
                     OR usuarios.cc_usu LIKE '%$usuario%'
                     OR roles.nom_rol LIKE '%$usuario%'
                 )";
+            }
+
+            if($consecutivo !=""){
+                $where .= " AND auditoria.consecutivo LIKE '$consecutivo'";
             }
 
             /*  if($accion !=""){

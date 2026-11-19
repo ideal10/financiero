@@ -57,23 +57,25 @@
 
         public function getReporteAuditoria(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
-                $intPaginas=$_POST['paginas'];
-                $intPaginaNow=$_POST['pagina'];
-                $strBuscar=$_POST['buscar'];
-                $strTipo=$_POST['tipo'];
-                $modulo=$_POST['modulo'];
-                $strFechaInicial =$_POST['fecha_inicial'];
-                $strFechaFinal=$_POST['fecha_final'];
-                //$accion=$_POST['accion'];
-                $funcion=$_POST['funcion'];
-                $usuario=$_POST['usuario'];
+                $intPaginas = $_POST['paginas'];
+                $intPaginaNow = $_POST['pagina'];
+                $strBuscar = $_POST['buscar'];
+                $strTipo = $_POST['tipo'];
+                $modulo = $_POST['modulo'];
+                $strFechaInicial = $_POST['fecha_inicial'];
+                $strFechaFinal = $_POST['fecha_final'];
+                //$accion = $_POST['accion'];
+                $funcion = $_POST['funcion'];
+                $usuario = $_POST['usuario'];
+                $consecutivo = $_POST['consecutivo'];
                 $Filtros= [
                     "fecha_inicial" => $strFechaInicial,
                     "fecha_final" => $strFechaFinal,
                     "modulo" => $modulo,
                     //"accion" => $accion,
                     "funcion" => $funcion,
-                    "usuario" => $usuario
+                    "usuario" => $usuario,
+                    "consecutivo" => $consecutivo
                 ];
 
                 $request = $this->model->reporteAuditoria($intPaginas,$intPaginaNow,$strBuscar, $Filtros); 

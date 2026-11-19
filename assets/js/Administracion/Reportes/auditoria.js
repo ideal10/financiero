@@ -18,6 +18,7 @@ const app = ({
             accion:'',
             funcion:'',
             usuario:'',
+            consecutivo:'',
             arrModulos:[],
             arrUsuarios:[],
             arrAcciones:[],
@@ -36,7 +37,6 @@ const app = ({
                 totalAcciones:0,
                 moduloActivo:null
             },
-
 
 
             //Paginación
@@ -80,6 +80,7 @@ const app = ({
             //formData.append("accion", this.accion);
             formData.append("funcion", this.funcion);
             formData.append("usuario",this.usuario);
+            formData.append("consecutivo",this.consecutivo);
             
 
             this.isLoading = true;
