@@ -71,7 +71,9 @@
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
+                INNER JOIN ccpetacuerdos ac ON ac.id_acuerdo = det.id_acuerdo 
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
+                AND ac.estado != 'N'
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos]
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
@@ -87,8 +89,10 @@
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
+                INNER JOIN ccpetacuerdos ac ON ac.id_acuerdo = det.id_acuerdo 
                 LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia and cp.idunidadej = det.seccion_presupuestal
                 WHERE  det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
+                AND ac.estado != 'N'
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
                 GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.programatico, det.codigo_vigenciag, det.area,det.meta";
@@ -109,7 +113,9 @@
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor 
                 FROM ccpet_reducciones det
-                WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
+                INNER JOIN ccpetacuerdos ac ON ac.id_acuerdo = det.id_acuerdo 
+                WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' 
+                AND ac.estado != 'N'
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
@@ -126,8 +132,10 @@
                 cp.nombre,
                 sum(det.valor) as valor   
                 FROM ccpet_reducciones det
+                INNER JOIN ccpetacuerdos ac ON ac.id_acuerdo = det.id_acuerdo 
                 LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia and cp.idunidadej = det.seccion_presupuestal
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
+                AND ac.estado != 'N'
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
                 GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.programatico, det.codigo_vigenciag, det.area,det.meta";
@@ -148,7 +156,9 @@
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_traslados det
+                INNER JOIN ccpetacuerdos ac ON ac.id_acuerdo = det.id_acuerdo 
                 WHERE det.tipo = '$tipo' AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
+                AND ac.estado != 'N'
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos]
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
@@ -165,8 +175,10 @@
                 cp.nombre,
                 sum(det.valor) as valor    
                 FROM ccpet_traslados det
+                INNER JOIN ccpetacuerdos ac ON ac.id_acuerdo = det.id_acuerdo 
                 LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia
                 WHERE det.tipo = '$tipo' AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
+                AND ac.estado != 'N'
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
                 GROUP BY det.seccion_presupuestal, det.bpim, det.fuente, det.medio_pago, det.programatico, det.codigo_vigenciag, det.area,det.meta";
