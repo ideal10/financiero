@@ -139,8 +139,8 @@
 
         public function getFunciones(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
-            
-                $request = $this->model->getFunciones(); 
+                $modulo = $_POST['modulo'];
+                $request = $this->model->getFunciones($modulo); 
                 
                 echo json_encode([
                     'status'=>true, 

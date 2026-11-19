@@ -1,7 +1,11 @@
 import Button from "../../Components/button.js";
+
+const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
+
 const app = ({
     components:{
         "app-button":Button,
+        "multiselect": Multiselect,
     },
     data() {
         return {
@@ -55,7 +59,7 @@ const app = ({
         }
         this.getModulos();
         //this.getAcciones();
-        this.getFunciones();
+        //this.getFunciones();
         
     },
     methods: {
@@ -130,8 +134,9 @@ const app = ({
         },
 
         async getFunciones(){
-            
-            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getFunciones");
+            const formData = new FormData();
+            formData.append("modulo", this.modulo);
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getFunciones",{method:"POST",body:formData});
             const objData = await response.json();
             
             
@@ -141,6 +146,10 @@ const app = ({
                 console.log(objData.msg);
             }
 
+        },
+
+        cambiarModulo(){
+            this.getFunciones();
         },
 
         async view(id){

@@ -83,7 +83,7 @@
             </div>
             <div class="form-control">
                 <label class="form-label">Modulo:</label>
-                <select v-model="modulo">
+                <select v-model="modulo" @change="cambiarModulo">
                     <option value="">Todo</option>
                     <option v-for="item in arrModulos" :value="item.id_modulo" >{{item.nombre}}</option>
                 </select>
@@ -96,6 +96,15 @@
                     <option value="">Todo</option>
                     <option v-for="item in arrFunciones" :value="item" >{{item}}</option>
                 </select>
+                <!-- <multiselect
+                    v-model="funcion"
+                    @update:model-value="seleccionarFuncion"
+                    placeholder="Seleccione una función"
+                    :options="arrFunciones"
+                    :searchable="true"
+                    :allow-empty="true"
+                    :show-labels="false">
+                </multiselect> -->
             </div>
             <div class="form-control">
                 <label class="form-label">Buscar:</label>

@@ -36,7 +36,7 @@
                 )";
             }
 
-           /*  if($accion !=""){
+            /*  if($accion !=""){
                 $where .= " AND auditoria.accion='$accion'";
             } */
 
@@ -44,7 +44,6 @@
                 $where .= " AND auditoria.nombre_funcion='$funcion'";
             }
             
-
             $sql= " SELECT auditoria.id,
             modulos.nombre,
             opciones.nom_opcion,
@@ -191,11 +190,15 @@
             return $acciones;
         }
 
-        public function getFunciones(){
+        public function getFunciones($idModulo = null): array{
+            $consulta = '';
+            if($idModulo != null){
+                $consulta = "AND modulo_id = $idModulo";
+            }
             $sql = "SELECT DISTINCT nombre_funcion
                     FROM auditoria
                     WHERE nombre_funcion IS NOT NULL
-                    AND nombre_funcion <> ''
+                    AND nombre_funcion <> '' $consulta
                     ORDER BY nombre_funcion";
 
             $rows = $this->select_all($sql);
