@@ -16,7 +16,8 @@ class RadicarDestino extends Controllers
             $data['botones'] = [
                 "guardar" => ["mostrar" => true, "funcion" => "save()"],
                 "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear']
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
+                "anular" => ["mostrar" => false]
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';
             $data['nombre_tipo_pagina'] = 'Crear';
@@ -55,11 +56,15 @@ class RadicarDestino extends Controllers
     public function ver(string $params)
     {
         if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
+            $arrParams = explode(",",$params);
+            $intId = intval($arrParams[0]);
+
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
                 "guardar" => ["mostrar" => true, "funcion" => "update()"],
                 "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/ver/' . $params]
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/ver/' . $params],
+                "anular" => ["mostrar"=>true,"funcion"=>"anularRadicado($intId)"],
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';
             $data['nombre_tipo_pagina'] = 'Ver';

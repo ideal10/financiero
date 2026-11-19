@@ -722,11 +722,23 @@ const app = ({
         },
 
         async anularRadicado(item) {
-            if (!item || !item.id) return;
+            const idRadicado = (typeof item === 'object' && item !== null) 
+                ? item.id 
+                : (item || this.informacionRp.id || this.consecutivo);
+
+            if (!idRadicado) return;
+
+            if (this.informacionRp && this.informacionRp.estado === 'N') {
+                Swal.fire("Atención", "Este radicado ya se encuentra anulado", "warning");
+                return;
+            }
+
+            const rp = (item && item.rp) ? item.rp : (this.informacionRp?.rp || '');
+            const textoRp = rp ? ` (RP ${rp})` : '';
 
             const result = await Swal.fire({
                 title: "¿Está seguro?",
-                text: `¿Desea anular el radicado con código ${item.id} (RP ${item.rp})?`,
+                text: `¿Desea anular el radicado con código ${idRadicado}${textoRp}?`,
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#d33",
@@ -739,12 +751,16 @@ const app = ({
                 try {
                     this.isLoading = true;
                     const response = await axios.post(base_url + "/Contabilidad/Procesos/RadicarDestino/anular", {
-                        id: item.id
+                        id: idRadicado
                     });
                     const objData = await response.data;
                     if (objData.status) {
                         Swal.fire("Éxito", objData.msg, "success");
-                        this.getDataBuscar(this.paginaActual);
+                        if (typeof this.getDataView === 'function' && (this.informacionRp.id || this.consecutivo)) {
+                            this.getDataView(idRadicado);
+                        } else if (typeof this.getDataBuscar === 'function') {
+                            this.getDataBuscar(this.paginaActual);
+                        }
                     } else {
                         Swal.fire("Atención", objData.msg, "warning");
                     }

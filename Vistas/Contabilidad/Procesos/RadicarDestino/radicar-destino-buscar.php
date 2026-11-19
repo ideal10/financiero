@@ -103,7 +103,6 @@
                     <td class="text-center">
                         <div class="d-flex justify-center gap-2">
                             <app-button btn="editar" @click.stop="editarRadicado(item.id)" title="Editar"></app-button>
-                            <app-button v-if="item.estado === 'S'" btn="anular" @click.stop="anularRadicado(item)" title="Anular"></app-button>
                         </div>
                     </td>
                 </tr>
