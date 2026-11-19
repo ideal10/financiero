@@ -189,7 +189,11 @@ class RadicarDestinoModel extends Mysql
                 ON det.fuente = f.id_fuente
             LEFT JOIN ccpet_fuentes_cuipo AS fc
                 ON det.fuente = fc.codigo_fuente
-            LEFT JOIN ccpetproductos AS ind
+            LEFT JOIN (
+                SELECT codigo_indicador, MAX(indicador_producto) AS indicador_producto
+                FROM ccpetproductos
+                GROUP BY codigo_indicador
+            ) AS ind
                 ON det.indicador_producto = ind.codigo_indicador AND det.indicador_producto != ''
             LEFT JOIN ccpetservicios AS srv
                 ON det.productoservicio = srv.grupo AND det.productoservicio != ''
@@ -200,7 +204,8 @@ class RadicarDestinoModel extends Mysql
             WHERE det.consvigencia = '$rp'
                 AND det.vigencia = '$vigencia'
                 AND det.tipo_mov = '201'
-                AND det.valor > 0";
+                AND det.valor > 0
+            GROUP BY det.id_cdpdetalle";
 
         return $this->select_all($sql);
     }
@@ -610,7 +615,11 @@ class RadicarDestinoModel extends Mysql
                     ON det.fuente = f.id_fuente
                 LEFT JOIN ccpet_fuentes_cuipo AS fc
                     ON det.fuente = fc.codigo_fuente
-                LEFT JOIN ccpetproductos AS ind
+                LEFT JOIN (
+                    SELECT codigo_indicador, MAX(indicador_producto) AS indicador_producto
+                    FROM ccpetproductos
+                    GROUP BY codigo_indicador
+                ) AS ind
                     ON det.indicador_producto = ind.codigo_indicador AND det.indicador_producto != ''
                 LEFT JOIN ccpetservicios AS srv
                     ON det.productoservicio = srv.grupo AND det.productoservicio != ''
@@ -619,6 +628,7 @@ class RadicarDestinoModel extends Mysql
                 LEFT JOIN ccpetsectores AS sec
                     ON COALESCE(NULLIF(det.sector, ''), SUBSTR(det.indicador_producto, 1, 2)) = sec.codigo
                 WHERE det.consvigencia = ?
+                GROUP BY det.id
                 ORDER BY det.id ASC";
         $detalleRows = $this->select_all($sqlDet, [$id]);
 
