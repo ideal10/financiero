@@ -131,6 +131,7 @@ class RadicarDestinoModel extends Mysql
                 END AS nombre_tercero,
                 COALESCE(NULLIF(TRIM(cdp.objeto), ''), rp.detalle) AS objeto,
                 rp.valor,
+                rp.saldo,
                 rp.estado,
                 rp.tipo_mov,
                 COALESCE(rc.id, '') AS id_registro_contrato,
@@ -142,11 +143,11 @@ class RadicarDestinoModel extends Mysql
                 ON rp.idcdp = cdp.consvigencia AND rp.vigenciacdp = cdp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccp_registro_contrato AS rc
                 ON rp.idcdp = rc.cdp AND rp.vigenciacdp = rc.vigencia AND rc.estado <> 'N'
-            WHERE rp.consvigencia = '$rp' 
-                AND rp.vigencia = '$vigencia'
+            WHERE rp.consvigencia = ? 
+                AND rp.vigencia = ?
                 AND rp.tipo_mov = '201'";
 
-        return $this->select($sql);
+        return $this->select($sql, [$rp, $vigencia]);
     }
 
     public function getDetalleRp($rp, $vigencia)
@@ -282,8 +283,15 @@ class RadicarDestinoModel extends Mysql
 
     public function existeRadicadoRp($rp, $vigencia)
     {
-        $sql = "SELECT COUNT(*) AS total FROM ccpetdc WHERE consvigencia = '$rp' AND vigencia = '$vigencia' AND estado <> 'N'";
-        $row = $this->select($sql);
+        $sql = "SELECT COUNT(*) AS total FROM ccpetdc WHERE consvigencia = ? AND vigencia = ? AND estado <> 'N'";
+        $row = $this->select($sql, [$rp, $vigencia]);
+        return intval($row["total"] ?? 0) > 0;
+    }
+
+    public function isNominaRp($rp, $vigencia)
+    {
+        $sql = "SELECT COUNT(*) AS total FROM hum_nom_cdp_rp WHERE rp = ? AND vigencia = ?";
+        $row = $this->select($sql, [$rp, $vigencia]);
         return intval($row["total"] ?? 0) > 0;
     }
 

@@ -26,6 +26,9 @@ const app = ({
             arrDestinosCompra: [],
             arrRetenciones: [],
             selectDestinoCompraGlobal: '',
+            rpCargado: '',
+            isConsultingRp: false,
+            ultimoRpConsultado: '',
             informacionRp: {
                 id: '',
                 estado: '',
@@ -147,6 +150,7 @@ const app = ({
                     this.informacionRp.idRegistroContrato = cab.id_registro_contrato || '';
                     this.informacionRp.secopUrl = cab.secop_url || '';
                     this.informacionRp.estado = cab.estado || 'S';
+                    this.rpCargado = cab.rp || '';
 
                     this.arrDestinosCompra = objData.destinos_compra || [];
                     this.arrRetenciones = objData.retenciones || [];
@@ -213,6 +217,35 @@ const app = ({
             }
         },
 
+        aplicarDatosRp(objData) {
+            this.informacionRp.rp = objData.rp.consvigencia;
+            this.informacionRp.fecha = objData.rp.fecha;
+            this.informacionRp.numeroContrato = objData.rp.contrato;
+            this.informacionRp.numeroCdp = objData.rp.idcdp;
+            this.informacionRp.documentoTercero = objData.rp.tercero;
+            this.informacionRp.nombreTercero = objData.rp.nombre_tercero;
+            this.informacionRp.objeto = objData.rp.objeto;
+            this.informacionRp.valorSinFormato = parseFloat(objData.rp.valor) || 0;
+            this.informacionRp.valor = viewFormatNumber(objData.rp.valor);
+            this.informacionRp.idRegistroContrato = objData.rp.id_registro_contrato || '';
+            this.informacionRp.secopUrl = objData.rp.secop_url || '';
+            this.selectDestinoCompraGlobal = '';
+            this.arrDetalleRp = (objData.detalle || []).map(item => ({
+                ...item,
+                destino_compra: '',
+                contabiliza: 'S',
+                cuentas_contables: [
+                    { cuenta_debito: '', cuenta_credito: '' }
+                ]
+            }));
+            this.seleccionarRetencion();
+            this.arrRetencionesAgregadas.forEach(ret => {
+                ret.valor = Math.round(this.informacionRp.valorSinFormato * ((parseFloat(ret.porcentaje) || 0) / 100));
+            });
+            this.rpCargado = objData.rp.consvigencia;
+            this.ultimoRpConsultado = String(objData.rp.consvigencia);
+        },
+
         async selectRp(rp) {
             try {
                 this.isLoading = true;
@@ -222,39 +255,101 @@ const app = ({
                 });
                 const objData = await response.data;
                 if (objData.status && objData.rp) {
-                    this.informacionRp.rp = objData.rp.consvigencia;
-                    this.informacionRp.fecha = objData.rp.fecha;
-                    this.informacionRp.numeroContrato = objData.rp.contrato;
-                    this.informacionRp.numeroCdp = objData.rp.idcdp;
-                    this.informacionRp.documentoTercero = objData.rp.tercero;
-                    this.informacionRp.nombreTercero = objData.rp.nombre_tercero;
-                    this.informacionRp.objeto = objData.rp.objeto;
-                    this.informacionRp.valorSinFormato = parseFloat(objData.rp.valor) || 0;
-                    this.informacionRp.valor = viewFormatNumber(objData.rp.valor);
-                    this.informacionRp.idRegistroContrato = objData.rp.id_registro_contrato || '';
-                    this.informacionRp.secopUrl = objData.rp.secop_url || '';
-                    this.selectDestinoCompraGlobal = '';
-                    this.arrDetalleRp = (objData.detalle || []).map(item => ({
-                        ...item,
-                        destino_compra: '',
-                        contabiliza: 'S',
-                        cuentas_contables: [
-                            { cuenta_debito: '', cuenta_credito: '' }
-                        ]
-                    }));
-                    this.seleccionarRetencion();
-                    this.arrRetencionesAgregadas.forEach(ret => {
-                        ret.valor = Math.round(this.informacionRp.valorSinFormato * ((parseFloat(ret.porcentaje) || 0) / 100));
-                    });
+                    this.aplicarDatosRp(objData);
                     this.modalRps = false;
                 } else {
-                    Swal.fire("Atención", "No se encontró la información del RP seleccionado", "warning");
+                    Swal.fire("Atención", objData.msg || "No se encontró la información del RP seleccionado", "warning");
                 }
             } catch (error) {
                 console.error("Error cargando información del RP:", error);
                 Swal.fire("info", "Error al cargar la información del RP", "info");
             } finally {
                 this.isLoading = false;
+            }
+        },
+
+        async consultarRpManual() {
+            const rpIngresado = (this.informacionRp.rp || '').toString().trim();
+            if (!rpIngresado) {
+                this.limpiarInformacionRp(true);
+                return;
+            }
+
+            if (this.isConsultingRp) {
+                return;
+            }
+
+            if (this.ultimoRpConsultado && String(this.ultimoRpConsultado) === String(rpIngresado)) {
+                return;
+            }
+
+            if (!this.informacionRp.vigencia) {
+                Swal.fire("Atención", "Debe seleccionar una vigencia antes de consultar el RP", "warning");
+                this.informacionRp.rp = '';
+                return;
+            }
+
+            this.isConsultingRp = true;
+            this.ultimoRpConsultado = rpIngresado;
+
+            try {
+                this.isLoading = true;
+                const response = await axios.post(base_url + "/Contabilidad/Procesos/RadicarDestino/getDataRp", {
+                    rp: rpIngresado,
+                    vigencia: this.informacionRp.vigencia
+                });
+                const objData = await response.data;
+                if (objData.status && objData.rp) {
+                    this.aplicarDatosRp(objData);
+                } else {
+                    const msg = objData.msg || "No se encontró la información del RP ingresado";
+                    Swal.fire("Atención", msg, "warning");
+                    this.limpiarInformacionRp(false);
+                }
+            } catch (error) {
+                console.error("Error consultando RP manual:", error);
+                Swal.fire("info", "Error al consultar la información del RP", "info");
+                this.limpiarInformacionRp(false);
+            } finally {
+                this.isLoading = false;
+                this.isConsultingRp = false;
+            }
+        },
+
+        limpiarInformacionRp(limpiarUltimo = true) {
+            this.informacionRp.rp = '';
+            this.informacionRp.fecha = '';
+            this.informacionRp.numeroContrato = '';
+            this.informacionRp.numeroCdp = '';
+            this.informacionRp.documentoTercero = '';
+            this.informacionRp.nombreTercero = '';
+            this.informacionRp.objeto = '';
+            this.informacionRp.valor = '';
+            this.informacionRp.valorSinFormato = 0;
+            this.informacionRp.idRegistroContrato = '';
+            this.informacionRp.secopUrl = '';
+
+            this.selectDestinoCompraGlobal = '';
+            this.arrDetalleRp = [];
+
+            this.noAplicaRetenciones = false;
+            this.retencionSeleccionada = null;
+            this.retencionForm = {
+                porcentaje: '',
+                porcentajeFormat: '',
+                valor: 0,
+                valorFormat: ''
+            };
+            this.arrRetencionesAgregadas = [];
+
+            this.txtSearchRp = '';
+            this.arrRps = [];
+            this.arrCuentasDebito = [];
+            this.indexFilaDetalle = null;
+            this.indexInputCuenta = null;
+            this.rpCargado = '';
+            if (limpiarUltimo) {
+                this.ultimoRpConsultado = '';
             }
         },
 
@@ -288,37 +383,8 @@ const app = ({
         },
 
         cambiarVigencia() {
-            if (this.informacionRp.rp !== '') {
-                this.informacionRp.rp = '';
-                this.informacionRp.fecha = '';
-                this.informacionRp.numeroContrato = '';
-                this.informacionRp.numeroCdp = '';
-                this.informacionRp.documentoTercero = '';
-                this.informacionRp.nombreTercero = '';
-                this.informacionRp.objeto = '';
-                this.informacionRp.valor = '';
-                this.informacionRp.valorSinFormato = 0;
-                this.informacionRp.idRegistroContrato = '';
-                this.informacionRp.secopUrl = '';
-
-                this.selectDestinoCompraGlobal = '';
-                this.arrDetalleRp = [];
-
-                this.noAplicaRetenciones = false;
-                this.retencionSeleccionada = null;
-                this.retencionForm = {
-                    porcentaje: '',
-                    porcentajeFormat: '',
-                    valor: 0,
-                    valorFormat: ''
-                };
-                this.arrRetencionesAgregadas = [];
-
-                this.txtSearchRp = '';
-                this.arrRps = [];
-                this.arrCuentasDebito = [];
-                this.indexFilaDetalle = null;
-                this.indexInputCuenta = null;
+            if (this.informacionRp.rp !== '' || this.arrDetalleRp.length > 0) {
+                this.limpiarInformacionRp();
             }
         },
 

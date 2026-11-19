@@ -14,7 +14,14 @@
 
         <div class="form-control">
             <label class="form-label m-0" for="">RP <span class="text-danger fw-bolder">*</span></label>
-            <input type="text" class="colordobleclik text-center" v-model="informacionRp.rp" @dblclick="getDataRps()" readonly>
+            <input type="text" 
+                   class="colordobleclik text-center" 
+                   v-model="informacionRp.rp" 
+                   @change="consultarRpManual()" 
+                   @keyup.enter="$event.target.blur()" 
+                   @dblclick="getDataRps()" 
+                   placeholder="Doble clic o digite el RP"
+                   title="Haga doble clic para buscar o digite el número de RP y presione Enter o Tab">
         </div>
 
         <div class="form-control">

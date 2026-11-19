@@ -155,11 +155,82 @@ class RadicarDestino extends Controllers
             $rp = intval($this->request["rp"] ?? 0);
             $vigencia = strClean($this->request["vigencia"] ?? "");
 
+            if ($rp <= 0) {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "Debe ingresar un número de registro presupuestal válido."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            if (empty($vigencia)) {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "Debe seleccionar una vigencia antes de consultar el registro presupuestal."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            // Validar si el RP ya fue radicado (y no está anulado)
+            if ($this->model->existeRadicadoRp($rp, $vigencia)) {
+                echo json_encode([
+                    "status" => false,
+                    "ya_radicado" => true,
+                    "msg" => "El registro presupuestal {$rp} ya se encuentra radicado."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            // Validar si existe el RP en la vigencia
             $arrRp = $this->model->getRpByConsecutivo($rp, $vigencia);
+            if (empty($arrRp)) {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "El registro presupuestal {$rp} no fue encontrado para la vigencia {$vigencia}."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            // Validar si el RP está activo en presupuesto
+            if (isset($arrRp["estado"]) && $arrRp["estado"] !== 'S') {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "El registro presupuestal {$rp} se encuentra anulado en presupuesto."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            // Validar saldo del RP
+            $saldoRp = round(floatval($arrRp["saldo"] ?? $arrRp["valor"] ?? 0), 2);
+            if ($saldoRp <= 0) {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "El registro presupuestal N° {$rp} no cuenta con saldo disponible."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            // Validar si pertenece a nómina
+            if ($this->model->isNominaRp($rp, $vigencia)) {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "El registro presupuestal N° {$rp} corresponde a nómina y no puede ser radicado en este módulo."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            // Obtener detalle del RP
             $arrDetalle = $this->model->getDetalleRp($rp, $vigencia);
+            if (empty($arrDetalle)) {
+                echo json_encode([
+                    "status" => false,
+                    "msg" => "El registro presupuestal N° {$rp} no contiene detalle o rubros presupuestales disponibles."
+                ], JSON_UNESCAPED_UNICODE);
+                die();
+            }
 
             $arrResponse = array(
-                "status" => !empty($arrRp),
+                "status" => true,
                 "rp" => $arrRp,
                 "detalle" => $arrDetalle
             );
