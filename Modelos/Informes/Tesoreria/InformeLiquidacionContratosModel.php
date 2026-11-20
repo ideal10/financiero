@@ -33,6 +33,7 @@
 				$selectFecha  = "eg.fecha AS fechaVer";
 				$selectCodigo = "eg.id_egreso AS idCodigo";
 				$orderBy      = "ORDER BY eg.fecha DESC, ord.id_orden DESC";
+				$whereFecha   = "";
 			} else {
 				$cteEgresos = "";
 				$joinEgreso = "";
@@ -40,6 +41,7 @@
 				$selectFecha  = "ord.fecha AS fechaVer";
 				$selectCodigo = "ord.id_orden AS idCodigo";
 				$orderBy      = "ORDER BY ord.fecha DESC, ord.id_orden DESC";
+				$whereFecha   = " AND ord.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
 			}
 
 			$sql = "WITH contratos AS (
@@ -67,6 +69,7 @@
 							ON c.vigencia = rp.vigencia AND c.cdp = rp.idcdp
 					$joinEgreso
 					WHERE ord.estado = 'P' AND c.estado <> 'N' AND rp.tipo_mov = '201'
+					$whereFecha
 					$orderBy;";
 
 			$request = $this->select_all($sql);
