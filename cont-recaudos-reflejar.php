@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 											"columnas" => ["Código","Ingreso","Valor"],
 											"contenido" => $infoDetalle,
 										]
-									];echo "SI";
+									];
 								HelperVarios::auditoria($numeroRecibo, 'reflejar',"Reflejar liquidación otros tributos",$info);
 								echo "
 									<table class='inicio'>
