@@ -333,6 +333,7 @@ const app = {
         },
 
         del: function (id) {
+            if (!id || this.objForm.estado !== 'S') return;
             const vueObj = this;
             Swal.fire({
                 title: "¿Esta seguro de anular?",
@@ -352,8 +353,13 @@ const app = {
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if (objData.status) {
+                        vueObj.objForm.estado = 'N';
                         Swal.fire("Guardado", objData.msg, "success");
-                        vueObj.getSearch(vueObj.intPagina, "buscar");
+                        setTimeout(function () {
+                            vueObj.view(id);
+                        }, 1500);
+                    } else {
+                        Swal.fire("Error", objData.msg, "error");
                     }
                 }
             });
