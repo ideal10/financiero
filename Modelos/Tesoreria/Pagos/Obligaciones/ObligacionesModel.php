@@ -3,6 +3,7 @@ class ObligacionesModel extends Mysql
 {
     private $data;
     private $rubro;
+    private $pagosAnteriores;
     private $id;
 
     /** Último valor de "fechainicial" hallado al buscar conceptos contables (el legado lo arrastra entre consultas). */
@@ -55,7 +56,7 @@ class ObligacionesModel extends Mysql
         WHERE 
             DC.vigencia = '$this->vigencia' 
             AND RP.tipo_mov = '201'
-            AND RP.valor > 0
+            AND RP.saldo > 0
             AND (CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial,cedulanit) LIKE '%$strBuscar%'
             OR RP.detalle LIKE '%$strBuscar%')
             {$filtros["consvigencia"]} {$filtros["cdp"]}
@@ -77,7 +78,7 @@ class ObligacionesModel extends Mysql
         WHERE 
             DC.vigencia = '$this->vigencia' 
             AND RP.tipo_mov = '201'
-            AND RP.valor > 0
+            AND RP.saldo > 0
             AND (CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial,cedulanit) LIKE '%$strBuscar%'
             OR RP.detalle LIKE '%$strBuscar%')
             {$filtros["consvigencia"]} {$filtros["cdp"]}
@@ -106,6 +107,7 @@ class ObligacionesModel extends Mysql
             cdp.consvigencia AS cdp,
             rp.valor,
             rp.tercero,
+            rp.saldo,
             co.cesion_contrato
         FROM ccpetrp rp
         LEFT JOIN ccpetcdp cdp ON rp.idcdp = cdp.consvigencia AND rp.vigencia = cdp.vigencia
@@ -123,12 +125,18 @@ class ObligacionesModel extends Mysql
         $arrTercero = getTercero($tercero);
 
         $datos = [
+            "fecha"=>HelperVarios::setFecha(["formato"=>"Y-m-d"]),
+            "rp"=>$this->data["rp"],
             "cdp"=>$this->data["cdp"],
             "objeto"=>$this->data["objeto"],
             "detalle"=>$this->selectRpDetalle(),
             "pagos_anteriores"=>$this->selectPagosAnteriores(),
             "valor_rp"=>$this->data["valor"],
             "saldo_rp"=>$this->data["saldo"],
+            "iva"=>0,
+            "pagos_vigencia"=>0,
+            "iva_formato"=>"$0",
+            "pagos_vigencia_formato"=>"$0",
             "destino_compra"=>$this->data["destino_compra"],
             "tercero"=>[
                 "cedulanit"=>$tercero,
@@ -155,6 +163,8 @@ class ObligacionesModel extends Mysql
     }
 
     private function selectRpDetalle(){
+        $this->selectPagosAnteriores();
+
         $cuentasDestino = HelperContabilidad::getCuentasDestino([
             "vigencia"=>$this->vigencia,
             "destino"=>$this->data["destino_compra"]
@@ -203,9 +213,13 @@ class ObligacionesModel extends Mysql
                 "medio_pago"=>$r["medio_pago"],
                 "producto_servicio"=>$r["productoservicio"]
             ]);
+            
+            $pagoAnterior = $this->pagosAnteriores[$llaveDestino];
+            $saldo = $saldo-$pagoAnterior;
 
             $rubro["cuenta_destino"] = $cuentasDestino[$llaveDestino];
             $rubro["saldo"] = $saldo;
+            $rubro["saldo_formato"] = formatNum($saldo,2);
 
             $arrData[] = $rubro;
         }
@@ -257,7 +271,8 @@ class ObligacionesModel extends Mysql
                 "codigo"=>$r["codigo"],
                 "nombre"=>$r["nombre"],
                 "porcentaje"=>$v[5],
-                "iva"=>$v[7]
+                "iva"=>$v[7],
+                "auto"=>true,
             ];
         }
         return $arrData;
@@ -337,12 +352,15 @@ class ObligacionesModel extends Mysql
             $valor = $redondeoMiles ? round($valor,-3) : round($valor,0);
 
             $arrData[] = [
-                "retencion_id"=>$r["idretencion"],
-                "retencion_nombre"=>$ret["codigo"]." - ".$ret["nombre"],
-                "retencion_porcentaje"=>$r["porcentaje"],
+                "id"=>$r["idretencion"],
+                "nombre"=>$ret["codigo"]." - ".$ret["nombre"],
+                "porcentaje"=>floatval($r["porcentaje"]),
                 "valor"=>$valor,
+                "valor_formato"=>formatNum($valor,2),
                 "base"=>$baseCalculo,
-                "manual"=>$baseCalculo
+                "base_formato"=>formatNum($baseCalculo,2),
+                "manual"=>$baseCalculo,
+                "auto"=>true,
             ];
         }
         return $arrData;
@@ -355,24 +373,80 @@ class ObligacionesModel extends Mysql
         $rp = $this->data["rp"];
         $vigencia = $this->vigencia;
 
-        $sql = "SELECT id_orden, fecha, id_rp, tercero, base FROM tesoordenpago
-        WHERE estado <> 'N' AND estado <> 'R' AND vigencia = ? AND id_rp = ? AND tipo_mov = '201'";
+        $sql = "SELECT 
+            id_orden, 
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha, 
+            id_rp, 
+            tercero, 
+            base 
+        FROM 
+            tesoordenpago
+        WHERE 
+            estado <> 'N' AND 
+            estado <> 'R' AND 
+            vigencia = ? AND 
+            id_rp = ? AND 
+            tipo_mov = '201'";
+
         $request = $this->select_all($sql,[$vigencia,$rp]);
         $arrData = [];
 
         foreach ($request as $r) {
             $arrTercero = getTercero($r["tercero"]);
 
-            $bases = $this->select("SELECT SUM(valor) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ?",[$r["id_orden"]]);
-            $pagos = $this->select("SELECT SUM(valor) AS total FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = '201'",[$r["id_orden"]]);
-            
+            $sqlBase = "SELECT COALESCE(SUM(valor),0) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ?";
+            $bases = $this->select($sqlBase,[$r["id_orden"]])["total"];
+
+            $sqlPagos = "SELECT 
+                cuentap as cuenta,
+                seccion_presupuestal,
+                fuente,
+                productoservicio,
+                indicador_producto,
+                medio_pago,
+                codigo_vigenciag,
+                bpim,
+                meta,
+                valor
+            FROM 
+                tesoordenpago_det 
+            WHERE 
+                id_orden = ? AND 
+                tipo_mov = '201'";
+            $pagos = $this->select_all($sqlPagos,[$r["id_orden"]]);
+            $totalPagos = 0;
+
+            foreach($pagos as $p){
+                $p["detalle_sectorial"] = $p["detalle_sectorial"] == "" ? 0 : $p["detalle_sectorial"];
+
+                $llave = $p["cuenta"].
+                $p["fuente"].
+                $p["productoservicio"].
+                $p["indicador_producto"].
+                $p["codigo_vigenciag"].
+                $p["medio_pago"].
+                $p["seccion_presupuestal"].
+                $p["bpim"].
+                $p["detalle_sectorial"];
+
+                if(isset($this->pagosAnteriores[$llave])){
+                    $this->pagosAnteriores[$llave]+=$p["valor"];
+                }else{
+                    $this->pagosAnteriores[$llave] = $p["valor"];
+                }
+
+                $totalPagos+=$p["valor"];
+            }
+
+            $valor = floatval($totalPagos) - floatval($bases);
             $arrData[] = [
-                "orden_id"=>$r["id_orden"],
-                "orden_fecha"=>$r["fecha"],
-                "orden_rp"=>$r["id_rp"],
-                "orden_tercero"=>$r["tercero"],
-                "orden_tercero_nombre"=>$arrTercero["nombre"],
-                "orden_valores"=>floatval($pagos["total"]) - floatval($bases["total"]),
+                "id"=>$r["id_orden"],
+                "fecha"=>$r["fecha"],
+                "rp"=>$r["id_rp"],
+                "tercero"=>$r["tercero"],
+                "tercero_nombre"=>$arrTercero["nombre"],
+                "valor"=>$valor,
+                "valor_formato"=>formatNum($valor,2),
                 "pagos"=>false
             ];
         }

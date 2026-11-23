@@ -732,8 +732,9 @@
                 $fechaFinal,
                 $medioPago
             ])["total"];
-
-            return $entrada - ($ordenes + $nominas) + $reversadoOrdenes - $reversadoRp;
+            
+            $resultado = $entrada - ($ordenes + $nominas) + $reversadoOrdenes - $reversadoRp;
+            return $resultado;
         }
     }
 ?>
