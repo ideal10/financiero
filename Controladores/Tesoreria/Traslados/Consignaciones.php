@@ -52,9 +52,11 @@
                 $arrParams = explode(",",$params);
                 $id = intval ($arrParams[0]);
                 $data['consignacion'] = $this->model->selectDato($id);
+                $estado = !empty($data['consignacion']) && $data['consignacion']['estado'] == 'S';
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=> checkPermiso("w","tesoreria/traslados/consignaciones/buscar"),"url"=>URL."/tesoreria/traslados/consignaciones/crear"],
                     "guardar" => ["mostrar" => checkPermiso("u","tesoreria/traslados/consignaciones/buscar"), "funcion" => "updateCabecera()"],
+                    "anular" => ["mostrar" => $estado && checkPermiso("d","tesoreria/traslados/consignaciones/buscar"), "funcion" => "anular($id)"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/ver/$id/"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
