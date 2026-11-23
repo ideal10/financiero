@@ -61,7 +61,6 @@
                 <th>Valor total</th>
                 <th>Estado</th>
                 <th>Recibo de caja</th>
-                <th>Opciones</th>
             </tr>
         </thead>
         <tbody>
@@ -74,15 +73,10 @@
                 <td class="text-right">{{ formatNumber(item.valortotal) }}</td>
                 <td>
                     <span :class="item.estado == 'P' ? 'badge-success' : (item.estado == 'S' ? 'badge-warning' : 'badge-danger')" class="badge">
-                        {{ item.estado == 'S' ? 'Pendiente de pago' : (item.estado == 'P') ? 'Pago realizado' : (item.estado == 'R' ? 'Reversado' : 'Anulado') }}
+                        {{ item.estado == 'S' ? 'Pendiente de pago' : (item.estado == 'P') ? 'Pago realizado' : (item.estado == 'R' ? 'Liquidacion reversada' : 'Liquidacion anulada') }}
                     </span>
                 </td>
                 <td>{{item.id_recibos}}</td>
-                <td>
-                    <div v-if="item.estado == 'S' && item.fecha > fechaBloqueo" class="d-flex justify-center">
-                        <app-button btn="anular" @click="anularRecaudo(item.id_recaudo, index)"></app-button>
-                    </div>
-                </td>
             </tr>
         </tbody>
     </table>

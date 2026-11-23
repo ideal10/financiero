@@ -27,7 +27,7 @@
     <div class="form-control w-15"> 
         <label class="form-label m-0" for="">Estado</label>
         <span :class="cabecera.estado == 'P' ? 'badge-success' : (cabecera.estado == 'S' ? 'badge-warning' : 'badge-danger')" class="badge">
-            {{ cabecera.estado == 'S' ? 'Pendiente de pago' : (cabecera.estado == 'P') ? 'Pago realizado' : (cabecera.estado = 'R') ? 'Reversado' : 'Pago anulado' }}
+            {{ cabecera.estado == 'S' ? 'Pendiente de pago' : (cabecera.estado == 'P') ? 'Pago realizado' : (cabecera.estado == 'R') ? 'Liquidacion reversada' : 'Liquidacion anulada' }}
         </span>
     </div>
 </div>
