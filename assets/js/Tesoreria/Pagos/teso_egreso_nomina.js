@@ -47,6 +47,7 @@ var app = new Vue({
                 concepto:"",
                 valortotal:"",
                 medio_pago:"",
+                estado:"",
                 detalle:[],
             },
             objRutas:{
@@ -288,6 +289,8 @@ var app = new Vue({
         },
 
         anular:function(item){
+            const idEgreso = (typeof item === "object" && item !== null) ? item.id_egreso : (item || app.objEgreso.id_egreso || app.intConsecutivo);
+            if(!idEgreso || app.objEgreso.estado !== "S") return;
             Swal.fire({
                 title:"¿Estás segur@ de anular?",
                 text:"",
@@ -300,17 +303,20 @@ var app = new Vue({
             }).then(async function(result){
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("id",item.id_egreso);
+                    formData.append("id",idEgreso);
+                    app.isLoading = true;
                     const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/setAnular",{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
                     if(objData.status){
-                        app.getSearch(app.intPagina,"buscar");
+                        app.objEgreso.estado = "N";
                         Swal.fire("",objData.msg,"success");
+                        setTimeout(function(){
+                            window.location.href = app.objRutas[app.intTipoEgreso] + idEgreso;
+                        },1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
-                }else{
-                    app.getSearch(app.intPagina,"buscar");
                 }
             });
 
