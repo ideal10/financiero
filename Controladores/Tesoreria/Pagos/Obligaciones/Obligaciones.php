@@ -116,7 +116,6 @@
                 }
 
                 $request["valor"] = $totalValor;
-                $request["letras"] = getValorLetras($totalValor,"PESOS M/CTE");
                 $request["base"] = $base;
                 $request["descuentos"] = $descuentos;
                 $request["total_descuentos"] = $totalDescuentos;

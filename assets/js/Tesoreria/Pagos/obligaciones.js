@@ -56,6 +56,7 @@ const app = {
             arrTiposMovimiento: [],
             redondeoMiles: false,
             arrConsecutivos: [],
+            alertas:[],
             currentController:null,
 
             objRetencion:{
@@ -200,7 +201,7 @@ const app = {
                 const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getRp", { method: "POST", body: formData });
                 const objData = await response.json();
                 this.isLoading = false;
-
+                this.alertas = objData.alertas;
                 this.objForm = objData.data;
                 this.isModalRps = false;
             }
