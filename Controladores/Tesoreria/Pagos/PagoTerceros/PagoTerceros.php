@@ -45,7 +45,7 @@
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/terceros/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/terceros/ver/$intId"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
-                    "anular" => ["mostrar"=>true,"funcion"=>"del($intId)"],
+                    "anular" => ["mostrar"=>$request["estado"] == "S" && checkPermiso("d","tesoreria/pagos/terceros/buscar"),"funcion"=>"del($intId)"],
                 ];
                 $data['titulo_pagina'] = "Pago recaudo a terceros";
                 $data['nombre_tipo_pagina'] = "Ver";

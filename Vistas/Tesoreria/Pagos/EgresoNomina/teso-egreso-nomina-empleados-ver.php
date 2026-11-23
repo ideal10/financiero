@@ -54,6 +54,12 @@
         <label class="form-label">Total:</label>
         <input type="text" :value="formatMoney(objEgreso.valorpago)" class="text-right" disabled>
     </div>
+    <div class="form-control w-15">
+        <label class="form-label">Estado:</label>
+        <div>
+            <span class="badge" :class="objEgreso.estado == 'S' ? 'badge-success' : 'badge-danger'">{{ objEgreso.estado == 'S' ? 'Activo' : 'Anulado' }}</span>
+        </div>
+    </div>
 </div>
 <div class="table-responsive overflow-auto" style="height:50vh">
     <table class="table fw-normal">

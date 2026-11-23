@@ -70,7 +70,6 @@
                         <div class="d-flex justify-center gap-2">
                             <app-button btn="pdf" @click="pdf(data.id)"></app-button>
                             <app-button btn="editar" @click="view(data.id)"></app-button>
-                            <?php if(checkPermiso("d")){?> <app-button v-if="data.estado == 'S'" btn="eliminar" @click="del(data.id)"></app-button> <?php }?>
                         </div> 
                     </td>
                 </tr>

@@ -23,6 +23,7 @@ const app = ({
                 id_consignacion:"",
                 fecha:"",
                 concepto:"",
+                estado:"",
                 detalle:[]
             },
             selectCentroCosto:'',
@@ -212,6 +213,9 @@ const app = ({
         },
 
         async anular(data){ 
+            const idConsignacion = (typeof data === "object" && data !== null) ? data.id_consignacion : (data || this.objConsignacion.id_consignacion || this.intConsecutivo);
+            if (!idConsignacion || this.objConsignacion.estado !== 'S') return;
+
             Swal.fire({
                 title:"¿Estás segur@ de anular?",
                 text:"",
@@ -224,18 +228,19 @@ const app = ({
             }).then(async (result)=>{
                 if(result.isConfirmed){
                     const formData = new FormData();
-                    formData.append("id_consignacion", data.id_consignacion);
-
+                    formData.append("id_consignacion", idConsignacion);
 
                     this.isLoading = true;
                     const response = await fetch(base_url+"/Tesoreria/Traslados/Consignaciones/anular",{method:"POST",body:formData});
                     const objData = await response.json();
                     this.isLoading = false;
 
-                    
                     if(objData.status){
-                        this.getSearch();
+                        this.objConsignacion.estado = 'N';
                         Swal.fire("Anulado", objData.msg, "success");
+                        setTimeout(() => {
+                            this.viewEdit(idConsignacion);
+                        }, 1500);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
