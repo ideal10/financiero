@@ -1193,6 +1193,14 @@
 						"ruta"=>"teso-ingresoInternoCrear",
 					],
 					[
+						"llave"=>"opciones.tesoRecaudo.001",
+						"nombre"=>"Comprobante de Ingresos",
+						"comando"=>"TIG",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"teso-ingresoInternoCrear",
+					],
+					[
 						"llave"=>"opciones.legacy.123",
 						"nombre"=>"Reconocimiento Recaudo Transferencia",
 						"comando"=>"TBF",
