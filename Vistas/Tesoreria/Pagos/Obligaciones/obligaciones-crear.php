@@ -15,8 +15,8 @@
                 <label class="form-label" for="">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="objForm.medio_pago">
                     <option value="">Seleccione</option>
-                    <option value="1">Con SF</option>
-                    <option value="2">Sin SF</option>
+                    <option value="1">CSF</option>
+                    <option value="2">SSF</option>
                 </select>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medio_pago" :key="index">{{data}}</li></ul>
             </div>
