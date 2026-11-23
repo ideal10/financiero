@@ -40,7 +40,6 @@
                     "status"=>true,
                     "tiposMovimiento"=>$this->model->selectTiposMovimiento($_SESSION['cedulausu']),
                     "retenciones"=>$this->model->selectRetenciones(),
-                    "redondeoMiles"=>$this->model->selectRedondeoMiles(),
                     "cuentapagar"=>$this->model->selectCuentaPagar(),
                     "idcomp"=>$this->model->selectConsecutivoOrden(),
                     "vigencia"=>date("Y"),
@@ -95,13 +94,11 @@
         public function getRp(){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
                 $rp = intval($_POST["rp"]);
-                $selectipo = $data["selectipo"] ?? "rp";
-                $servicio = $data["servicio"] ?? "";
                 $iva = floatval($data["iva"] ?? 0);
 
                 $request = $this->model->selectRp($rp);
 
-                $totalValor = array_sum(array_column($detalle,"saldo"));
+                $totalValor = array_sum(array_column($request["detalle"],"saldo"));
                 $base = $totalValor - $iva;
 
 

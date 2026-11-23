@@ -152,7 +152,7 @@
                 ],
                 "indicador"=>[
                     "codigo"=>$data["indicador"],
-                    "nombre"=>$this->indicadores[$data["indicador"]]
+                    "nombre"=>isset($this->indicadores[$data["indicador"]]) ? $this->indicadores[$data["indicador"]] : ""
                 ],
                 "fuente"=>[
                     "codigo"=>$data["fuente"],
@@ -164,15 +164,16 @@
                 ],
                 "bpim"=>[
                     "codigo"=>$data["bpim"],
-                    "nombre"=>$this->rubrosInversion[$data["bpim"]]
+                    "nombre"=>isset($this->rubrosInversion[$data["bpim"]]) ? $this->rubrosInversion[$data["bpim"]] : ""
                 ],
+                "medio_pago"=>$data["medio_pago"],
                 "cuenta"=>[
                     "codigo"=>$data["cuenta"],
                     "nombre"=>$nombre
                 ],
                 "producto_servicio"=>[
                     "codigo"=>$data["productoservicio"],
-                    "nombre"=>$this->productoServicios[$data["productoservicio"]]
+                    "nombre"=>isset($this->productoServicios[$data["productoservicio"]]) ? $this->productoServicios[$data["productoservicio"]] :""
                 ]
             ];
             

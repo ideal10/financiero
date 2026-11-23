@@ -106,7 +106,7 @@
             }
         }
 
-        public static function setFecha($data){
+        public static function setFecha($data=[]){
             $formato = $data['formato'];
             $fecha   = $data['fecha'] != "" ? $data['fecha'] : "now";
             $zona    = new DateTimeZone("America/Bogota");
