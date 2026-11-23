@@ -23,7 +23,7 @@
                     </div>
                     <div class="form-control justify-between">
                         <label class="form-label" for="">BPIN:</label>
-                        <input type="search" v-model="strBuscar" @keyup="getSearch(1,'banco_proyectos')" >
+                        <input type="search" v-model="strBuscar" @keyup.enter="getSearch(1,'banco_proyectos')" >
                     </div>
                     <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>
@@ -36,6 +36,10 @@
                             <option value="1000">1000</option>
                             <option value="">Todo</option>
                         </select>
+                    </div>
+                    <div class="form-control justify-between w-25">
+                        <label class="form-label"></label>
+                        <button type="button" class="btn btn-primary" @click="getSearch(1,'banco_proyectos')">Buscar</button>
                     </div>
                 </div>
                 <div class="overflow-auto max-vh-50" >
