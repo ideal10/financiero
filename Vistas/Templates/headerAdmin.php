@@ -2,7 +2,7 @@
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
-$entidad = configBasica();
+$entidad = getConexion()->select("SELECT razonsocial,nit FROM configbasica");
 $ttentidad = $entidad['razonsocial'] ?? '';
 $nit = $entidad['nit'] ?? '';
 

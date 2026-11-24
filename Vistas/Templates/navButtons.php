@@ -44,7 +44,7 @@
     $anular = $anularEvento."=".'"'.$anularFuncion.'"';
     $estado = $estadoEvento."=".'"'.$estadoFuncion.'"';
 
-    $opciones = $_SESSION["opciones"];
+    $opciones = $_SESSION["opciones"] ?? [];
 ?>
 <div style="height:1px;width:100%;" class="bg-white"></div>
 <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow " id="newNavStyle">
@@ -162,7 +162,7 @@
     <div class="form-control w-25 d-flex flex-column menu-search">
         <input type="search" placeholder="Buscar" oninput="searchUserOption()" id="searchInputOption" class="h-100">
         <ul class="menu-search-container w-100 p-1 mt-0 border border-radius d-none">
-            <?php foreach($opciones as $opcion){ if($opcion["r"]){?>
+            <?php foreach($opciones as $opcion){ if(!empty($opcion["r"])){?>
             <li class="p-1 border-radius"><a  class="d-block" href="<?= $opcion["url"] ?>"><?= $opcion["nom_opcion"] ?></a></li>
             <?php } }?>
         </ul>

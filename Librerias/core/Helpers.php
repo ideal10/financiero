@@ -1007,6 +1007,8 @@
 	}
     function infoPerfil(){
 		$hora=time();
+        $htmlSuperAdmin = '';
+        $infoUser = '';
 
         if($_SESSION["id"]==1){
             $htmlSuperAdmin.='

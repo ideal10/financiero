@@ -1126,9 +1126,6 @@ function getUrl(){
 	const host = window.location.host;         // e.g., "example.com:8080"
 	const path = window.location.pathname;     // e.g., "/folder/script.js"
 	const dir = path.substring(0, path.lastIndexOf('/'));
-	console.log(protocol);
-	console.log(host);
-	console.log()
 	let url = `${protocol}//${host}${dir}`;
 	//if(typeof base_url !== "undefined"){ url = base_url; }
 	return url;
@@ -1153,9 +1150,11 @@ document.addEventListener("click",function(event){
 window.addEventListener("load", function(){
     getNavInfo();
 
-	document.querySelector(".menu-search-container").addEventListener("mouseleave", function() {
-		const container = document.querySelector(".menu-search-container");
-		container.classList.add("d-none");
-	});
+	const menuSearchContainer = document.querySelector(".menu-search-container");
+	if(menuSearchContainer){
+		menuSearchContainer.addEventListener("mouseleave", function() {
+			menuSearchContainer.classList.add("d-none");
+		});
+	}
 });
 

@@ -90,7 +90,7 @@
         public function opciones(){
             if(isset($_SESSION['login'])){
                 $opciones = [];
-                foreach($_SESSION["opciones"] as $opcion){
+                foreach($_SESSION["opciones"] ?? [] as $opcion){
                     $opciones[] = [
                         "nombre"=>$opcion["nom_opcion"],
                         "ruta"=>$opcion["url"]
