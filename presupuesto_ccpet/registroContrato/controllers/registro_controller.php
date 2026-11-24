@@ -249,7 +249,51 @@ class registroController extends cdpModel
         if (checkPermiso("w", "ccp-registroContratoCrear")) {
             $intCodigo = intval($_POST['consecutivo']);
             $intId = intval($_POST['id']);
+            $numContrato = trim($_POST["numContrato"]);
+            $secopCodigo = trim($_POST["secop_codigo"]);
+            $tipoDocumento = $_POST["tipo_documento"];
+            $esAdicionContrato = (isset($_POST['es_adicion_contrato']) && ($_POST['es_adicion_contrato'] === "true" || $_POST['es_adicion_contrato'] === "1")) ? 1 : 0;
+            $contratoPrincipal = isset($_POST['contrato_principal']) ? trim($_POST['contrato_principal']) : "";
+            $registroIdPrincipal = isset($_POST['registro_id_principal']) ? intval($_POST['registro_id_principal']) : 0;
+            $vigencia = !empty($_POST["fecha"]) ? date("Y", strtotime($_POST["fecha"])) : "";
+
+            if ($esAdicionContrato == 1 && $contratoPrincipal === "") {
+                echo json_encode(array("status" => false, "msg" => "Debe seleccionar el contrato principal."), JSON_UNESCAPED_UNICODE);
+                die();
+            }
+
+            if ($tipoDocumento != 2) {
+                if ($numContrato === "") {
+                    echo json_encode(array("status" => false, "msg" => "El número de contrato no puede quedar vacío."), JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                if ($secopCodigo === "") {
+                    echo json_encode(array("status" => false, "msg" => "El código SECOP no puede quedar vacío."), JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                if ($esAdicionContrato == 0) {
+                    if ($this->valida_exist_contrato($numContrato, $vigencia, $intCodigo) > 0) {
+                        echo json_encode(array("status" => false, "msg" => "El número de contrato ya se encuentra registrado en la vigencia actual."), JSON_UNESCAPED_UNICODE);
+                        die();
+                    }
+
+                    if ($this->valida_exist_secop($secopCodigo, $vigencia, $intCodigo) > 0) {
+                        echo json_encode(array("status" => false, "msg" => "El código SECOP ya se encuentra registrado en la vigencia actual."), JSON_UNESCAPED_UNICODE);
+                        die();
+                    }
+                }
+            }
+
+            $objeto = trim($_POST["objeto"]);
+            if ($esAdicionContrato == 1) {
+                $objetoLimpio = preg_replace('/^Adici(o|ó)n\s*-\s*/iu', '', $objeto);
+                $objeto = "Adicion - " . trim($objetoLimpio);
+            }
+
             $cab = [
+                "id" => $intId,
                 "consecutivo" => $intCodigo,
                 "tipo_contrato_gobernacion" => intval($_POST["tipo_contrato_gobernacion"]),
                 "tipo_secop" => intval($_POST["tipo_contrato_secop"]),
@@ -257,23 +301,26 @@ class registroController extends cdpModel
                 "fecha_terminacion" => $_POST["fecha_terminacion"],
                 "fecha" => $_POST["fecha"],
                 "cdp" => $_POST["codCdp"],
-                "contrato" => $_POST["numContrato"],
+                "contrato" => $numContrato,
                 "tercero" => $_POST["tercero"],
-                "objeto" => $_POST["objeto"],
+                "objeto" => $objeto,
                 "plazo" => $_POST["plazo"],
                 "plazo_dias" => $_POST["plazo_dias"],
                 "garantias" => $_POST["garantias"],
                 "valor" => $_POST["valor"],
                 "formaPago" => $_POST["formaPago"],
                 "cuentaBanco" => $_POST["cuentaBanco"],
-                "tipo_documento" => $_POST['tipo_documento'],
+                "tipo_documento" => $tipoDocumento,
                 "tipo_contrato" => $_POST['tipo_contrato'],
                 "id_solicitud" => $_POST['id_solicitud'],
                 "numero_acto" => $_POST['numero_acto'],
                 "fecha_acto" => $_POST['fecha_acto'],
                 "secop_url" => $_POST['secop_url'],
-                "secop_codigo" => $_POST['secop_codigo'],
-                "es_adicion" => $_POST['es_adicion'] == "false" ? 0 : 1,
+                "secop_codigo" => $secopCodigo,
+                "es_adicion" => $esAdicionContrato,
+                "es_adicion_contrato" => $esAdicionContrato,
+                "contrato_principal" => $contratoPrincipal,
+                "registro_id_principal" => $registroIdPrincipal,
                 "supervisor" => $_POST['supervisor'],
                 "ingresa_almacen" => $_POST['ingresa_almacen'],
                 "cesion_contrato" => $_POST["cesion_contrato"]
@@ -440,13 +487,16 @@ class registroController extends cdpModel
             $intArea = intval($_POST['area']);
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
+            $strEsAdicion = isset($_POST['es_adicion']) ? strClean($_POST['es_adicion']) : "";
             $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
             if ($strTipoBusqueda == "buscar") {
-                $arrResponse = $this->get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaInicial, $strFechaFinal, $codigoSecop);
+                $arrResponse = $this->get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaInicial, $strFechaFinal, $codigoSecop, $strEsAdicion);
             } else if ($strTipoBusqueda == "terceros" || $strTipoBusqueda == "supervisor") {
                 $arrResponse = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
             } else if ($strTipoBusqueda == "cdp") {
                 $arrResponse = getPaginacionCdpContratos($intPaginas, $intPaginaNow, $strFechaInicial, $strFechaFinal, $intArea, $strBuscar, $strCdp);
+            } else if ($strTipoBusqueda == "contratos") {
+                $arrResponse = $this->get_contratos_vigencia($intPaginas, $intPaginaNow, $strBuscar);
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -483,7 +533,7 @@ class registroController extends cdpModel
             $dataCab = $this->get_data_edit($id);
             $dataDet = $this->get_data_edit_items($dataCab["consecutivo"]);
             $dataArticulos = $this->get_data_edit_articulos($dataCab["consecutivo"]);
-            $dataAdiciones = $this->selectDetAdiciones($dataCab['consecutivo']);
+            $dataAdiciones = $this->selectDetAdiciones($id);
             $dataDocumentos = [
                 "precontractual" => [
                     "certificado_plan_compras" => $this->selectDocumento($id, "precontractual", "certificado_plan_compras"),
