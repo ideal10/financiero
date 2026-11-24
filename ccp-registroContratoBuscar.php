@@ -130,7 +130,7 @@ date_default_timezone_set("America/Bogota");
                 </div>
 
                 <div class="form-control w-35">
-                    <label class="form-label m-0" for="">¿Es adición?</label>
+                    <label class="form-label m-0" for="">¿Es adicion?</label>
                     <select v-model="selectEsAdicion" @change="getSearch(1,'buscar')">
                         <option value="">Todos</option>
                         <option value="1">Sí</option>
