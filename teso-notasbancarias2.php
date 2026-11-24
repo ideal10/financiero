@@ -15,9 +15,10 @@ require_once('/controllers/TesoRetencionesController.php');
     <meta charset="Utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: SPID - Notas Bancarias</title>
+    <title>IDEAL 10 SAS - Tesoreria</title>
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
     <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
@@ -69,16 +70,13 @@ require_once('/controllers/TesoRetencionesController.php');
 </script>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
     <div class="container-fluid">
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("teso");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-            <tr><?php menu_desplegable("teso"); ?></tr>
-        </table>
-            <div class="bg-white group-btn p-1">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" onclick="location.href='teso-notasbancarias2.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                     <span>Nuevo</span>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -109,6 +107,8 @@ require_once('/controllers/TesoRetencionesController.php');
                         <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         <div id="bgventanamodalm" class="bgventanamodalm">
             <div id="ventanamodalm" class="ventanamodalm">
@@ -343,6 +343,8 @@ require_once('/controllers/TesoRetencionesController.php');
         </form>
     </div>
     <script src="/static/js/bootstrap.js"></script>
+    </div>
+    </div>
 </body>
 
 </html>

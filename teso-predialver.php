@@ -25,10 +25,11 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+	<title>IDEAL 10 SAS - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
@@ -132,6 +133,10 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -139,15 +144,8 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 	$limreg = $_GET['limreg'];
 	$scrtop = 22 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("teso");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("teso"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='teso-predial.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -190,6 +188,8 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<form name="form2" method="post" action="">
 		<?php
@@ -793,6 +793,8 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			</tr>
 		</table>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

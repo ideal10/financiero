@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Tesorería</title>
+    <title>IDEAL 10 SAS - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -36,15 +36,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("teso");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
     <form name="form2" method="post" action="">
         <section id="myapp" v-cloak>
@@ -52,10 +47,8 @@ date_default_timezone_set("America/Bogota");
                 <span>Cargando...</span>
             </div>
             <nav>
-                <table>
-                    <tr><?php menu_desplegable("teso"); ?></tr>
-                </table>
-                <div class="bg-white group-btn p-1">
+                <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+                	<div class="d-flex">
                     <button type="button" @click="window.location.reload()"
                         class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Nuevo</span>
@@ -101,6 +94,8 @@ date_default_timezone_set("America/Bogota");
                             </path>
                         </svg>
                     </button>
+                </div>
+                	<?php getTemplateLegacy('legacyMenuSearch'); ?>
                 </div>
             </nav>
             <article>
@@ -623,6 +618,8 @@ date_default_timezone_set("America/Bogota");
     <script type="module"
         src="tesoreria/inscripcion_industria/crear/teso-inscripcionCrear.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

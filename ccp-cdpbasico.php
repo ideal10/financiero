@@ -24,7 +24,7 @@
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -51,6 +51,10 @@
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
     <span id="todastablas2"></span>
     <div>
@@ -59,15 +63,8 @@
                 <span>Cargando...</span>
             </div>
             <div>
-                <table>
-                    <tr>
-                        <script>
-                            barra_imagenes("ccpet");
-                        </script><?php cuadro_titulos(); ?>
-                    </tr>
-                    <tr><?php menu_desplegable("ccpet"); ?></tr>
-                </table>
-                <div class="bg-white group-btn p-1" id="newNavStyle">
+                <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+                	<div class="d-flex">
                     <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.href='ccp-cdpbasico.php'">
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -104,6 +101,8 @@
                             <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z" />
                         </svg>
                     </button>
+                </div>
+                	<?php getTemplateLegacy('legacyMenuSearch'); ?>
                 </div>
             </div>
             <h2 class="titulos m-0">Certificado de Disponibilidad Presupuestal</h2>
@@ -1217,6 +1216,8 @@
     <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 
+    </div>
+    </div>
 </body>
 
 </html>

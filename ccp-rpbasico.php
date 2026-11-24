@@ -23,7 +23,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -293,6 +293,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
     <!-- <div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden;"> -->
 
     <span id="todastablas2"></span>
@@ -303,14 +307,6 @@ date_default_timezone_set("America/Bogota");
                 <span>Cargando...</span>
             </div>
             <div>
-                <table>
-                    <tr>
-                        <script>
-                            barra_imagenes("ccpet");
-                        </script><?php cuadro_titulos(); ?>
-                    </tr>
-                    <tr><?php menu_desplegable("ccpet"); ?></tr>
-                </table>
                 <?php
                 $data['botones'] = [
                     "guardar" => ["mostrar" => true, "evento" => "@click", "funcion" => "guardarRp()"],
@@ -999,6 +995,8 @@ date_default_timezone_set("America/Bogota");
             </div>
         </div>
 
+    </div>
+    </div>
 </body>
 
 </html>

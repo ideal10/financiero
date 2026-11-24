@@ -84,10 +84,11 @@ if (!isset($_SESSION["usuario"])) {
 <head>
   <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
   <meta http-equiv="X-UA-Compatible" content="IE=9" />
-  <title>:: IDEAL 10 - Presupuesto</title>
+  <title>IDEAL 10 SAS - Presupuesto</title>
   <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
   <link href="css/css2.css" rel="stylesheet" type="text/css" />
   <link href="css/css3.css" rel="stylesheet" type="text/css" />
+  <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
   <script>
     //************* ver reporte ************
     //***************************************
@@ -106,16 +107,14 @@ if (!isset($_SESSION["usuario"])) {
 </head>
 
 <body>
+  <div class="d-flex" style="height:100vh">
+  <?php getTemplateLegacy('legacySidebar', ['modulo' => 'presu']); ?>
+  <div class="w-100 content-display">
+  <?php getTemplateLegacy('legacyHeader', ['modulo' => 'presu']); ?>
 
   <span id="todastablas2"></span>
-  <table>
-    <tr>
-      <script>
-        barra_imagenes("presu");
-      </script><?php cuadro_titulos(); ?>
-    </tr>
-    <tr><?php menu_desplegable("presu"); ?></tr>
-  </table>
+  </div>
+  </div>
 </body>
 
 </html>

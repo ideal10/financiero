@@ -20,7 +20,7 @@ titlepag();
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
@@ -77,21 +77,14 @@ titlepag();
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("ccpet");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
     <section id="myapp" v-cloak>
         <nav>
-            <table>
-                <tr><?php menu_desplegable("ccpet"); ?></tr>
-            </table>
-            <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='ccp-traslados-vue.php'"
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex"><button type="button" onclick="location.href='ccp-traslados-vue.php'"
                     class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                     <span>Nuevo</span>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -116,6 +109,8 @@ titlepag();
                         </path>
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         </nav>
 
@@ -205,6 +200,8 @@ titlepag();
     <script type="module" src="./presupuesto_ccpet/traslado/buscar/ccp-buscarTraslados-vue.js"></script>
     <script src="node_modules/axios/dist/axios.min.js"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>
