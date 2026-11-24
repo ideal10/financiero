@@ -25,11 +25,7 @@ const app = {
             isLoading: false,
             isModalTercero: false,
             isModalRps:false,
-            isModalCuentasBancarias: false,
-            isModalCuentaIva: false,
-            isModalCuentaContable: false,
-            indexCuenta: null,
-            tipoCuenta: "",
+            isModalCuentasContables: false,
 
             //Paginación
             intPagina: 1,
@@ -192,6 +188,17 @@ const app = {
         selectItem: async function (data, type = "") {
             if (type == "tercero") {
                 this.objForm.tercero = data;
+
+                const formData = new FormData();
+                formData.append("tercero",this.objForm.tercero.cedulanit);
+
+                this.isLoading = true;
+                const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getAlertas", { method: "POST", body: formData });
+                const objData = await response.json();
+                this.isLoading = false;
+
+                this.alertas = objData;
+
                 this.isModalTercero = false;
             } else if (type == "rps") {
                 const formData = new FormData();
