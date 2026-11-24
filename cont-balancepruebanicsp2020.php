@@ -17,9 +17,10 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -77,18 +78,15 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 	<div id="cargando" style=" position:absolute;left: 46%; bottom: 45%">
 		<img src="imagenes/loading.gif" style=" width: 80px; height: 80px" />
 	</div>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='cont-balancepruebanicsp2020.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -131,6 +129,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<form name="form2" method="post" action="cont-balancepruebanicsp2020.php">
 		<?php
@@ -477,6 +477,8 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

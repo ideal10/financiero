@@ -24,6 +24,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 	<script>
 		function validar() {
@@ -79,6 +80,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
 	<span id="todastablas2"></span>
 
@@ -88,20 +93,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$scrtop = 26 * $totreg;
 	?>
 
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("teso");
-			</script>
-			<?php cuadro_titulos(); ?>
-		</tr>
-
-		<tr>
-			<?php menu_desplegable("teso"); ?>
-		</tr>
-
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='teso-sinrecibocaja.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -144,6 +137,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 
 	<?php
@@ -300,7 +295,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<tr>
 							<td class="saludo1">Concepto:</td>
 							<td colspan="7">
-								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto'] ?></textarea>
+								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E8F8EF;" class="estilos-scroll" disabled><?php echo $_POST['concepto'] ?></textarea>
 								<input type="hidden" id="concepto" name="concepto" value="<?php echo $_POST['concepto'] ?>">
 							</td>
 						</tr>
@@ -431,7 +426,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\"  ondblclick=\"dirigetipoingreso('" . $_POST['dcoding'][$x] . "')\" style='cursor:pointer'>
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\"  ondblclick=\"dirigetipoingreso('" . $_POST['dcoding'][$x] . "')\" style='cursor:pointer'>
 								<td>
 									<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
 								</td>
@@ -473,6 +468,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

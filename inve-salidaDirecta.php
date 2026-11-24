@@ -22,7 +22,7 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Almacen</title>
+	<title>IDEAL 10 SAS - Almacen</title>
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -48,22 +48,15 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'inve']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'inve']); ?>
 	<div class="subpantalla" style="height:640px; width:99.6%; overflow:hidden; height: 95%;">
 		<div id="myapp" style="height:inherit;" v-cloak>
 			<div>
-				<table>
-					<tr>
-						<script>
-							barra_imagenes("inve");
-						</script>
-						<?php cuadro_titulos(); ?>
-					</tr>
-
-					<tr>
-						<?php menu_desplegable("inve"); ?>
-					</tr>
-				</table>
-				<div class="bg-white group-btn p-1">
+				<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+					<div class="d-flex">
 					<button type="button" onclick="location.href='inve-salidaDirecta'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 						<span>Nuevo</span>
 						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -118,6 +111,8 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
 							</path>
 						</svg>
 					</button>
+				</div>
+					<?php getTemplateLegacy('legacyMenuSearch'); ?>
 				</div>
 			</div>
 
@@ -697,6 +692,8 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script type="module" src="vue/inve-salidaDirecta.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	</div>
+	</div>
 </body>
 
 </html>

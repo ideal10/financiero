@@ -20,9 +20,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
@@ -103,7 +104,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 		/* hover style just for information */
 		.c9 #t9:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t9 {
@@ -188,7 +189,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 		/* hover style just for information */
 		.c10 #t10:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t10 {
@@ -381,6 +382,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -388,15 +393,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='cont-gastosfuncionamiento.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -433,6 +431,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<?php
 	$linkbd = conectar_bd();
@@ -587,10 +587,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			</tr>
 			<tr>
 				<td class="saludo1">Correlacion:</td>
-				<td colspan="2" style="background-color: #79EEFE !important;">
+				<td colspan="2" style="background-color: #97F0C2 !important;">
 
-					<div style="display:inline-block; background-color: #79EEFE !important;margin-left: 14%">
-						<label style="background-color: #79EEFE !important">Principal</label>
+					<div style="display:inline-block; background-color: #97F0C2 !important;margin-left: 14%">
+						<label style="background-color: #97F0C2 !important">Principal</label>
 					</div>
 					<div class="c9" style="display:inline-block; border-right: 1px solid gray">
 						<input type="checkbox" id="finaliza9" name="finaliza9" <?php if (isset($_POST['finaliza9'])) {
@@ -598,8 +598,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																				} ?> value="<?php echo $_POST['finaliza9'] ?>" onChange="validatipo(this)" /><label for="finaliza9" id="t9"></label>
 					</div>
 
-					<div style="display:inline-block; background-color: #79EEFE !important;margin-right: 1% ">
-						<label style="background-color: #79EEFE !important">Asociado a:</label>
+					<div style="display:inline-block; background-color: #97F0C2 !important;margin-right: 1% ">
+						<label style="background-color: #97F0C2 !important">Asociado a:</label>
 					</div>
 					<div class="c10" style="display:inline-block; ">
 						<input type="checkbox" id="finaliza10" name="finaliza10" <?php if (isset($_POST['finaliza10'])) {
@@ -807,7 +807,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 		<td><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8' readonly class='inpnovisibles'></td>
 		<td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' readonly class='inpnovisibles'></td>
 		<td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' readonly class='inpnovisibles'></td>
@@ -929,6 +929,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
 			</IFRAME>
 		</div>
+	</div>
+	</div>
 	</div>
 </body>
 

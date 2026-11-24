@@ -29,7 +29,7 @@ if (!empty($arrNotificacion)) {
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Tesorer&iacute;a</title>
+    <title>IDEAL 10 SAS - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -239,17 +239,14 @@ if (!empty($arrNotificacion)) {
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
     <span id="todastablas2"></span>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("teso");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("teso"); ?></tr>
-    </table>
-    <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='teso-girarcheques-ccpet.php'"
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex"><button type="button" onclick="location.href='teso-girarcheques-ccpet.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -300,6 +297,8 @@ if (!empty($arrNotificacion)) {
                 </path>
             </svg>
         </button></div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+    </div>
     <div id="bgventanamodalm" class="bgventanamodalm">
         <div id="ventanamodalm" class="ventanamodalm">
             <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0
@@ -832,7 +831,7 @@ if (!empty($arrNotificacion)) {
                                                                   <input type='hidden' name='productoServicio[]' value='$row2[9]'/>
                                                                   <input type='hidden' name='indicador_producto[]' value='$row2[10]'/>
                                                                   <input type='hidden' name='dvalores[]' value='$row2[4]'/>
-                                                                  <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+                                                                  <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                                                                       <td >$row2[2]</td>
                                                                       <td >$nombre</td>
                                                                       <td>$nfuente</td>
@@ -870,7 +869,7 @@ if (!empty($arrNotificacion)) {
 											<input type='hidden' name='nombreSector[]' value='" . $_POST['nombreSector'][$x] . "'/>
 											<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 											<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-											<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+											<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 						onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 
 												<td>" . $_POST['dvigenciaGasto'][$x] . "</td>
@@ -970,7 +969,7 @@ if (!empty($arrNotificacion)) {
 										<input type='hidden' name='ddescuentos[]' value='$rowd[0]'/>
 										<input type='hidden' name='dporcentajes[]' value='$rowd[2]'/>
 										<input type='hidden' name='ddesvalores[]' value='" . round($rowd[3], 0) . "'/>
-										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 											<td>$rowd2[1] - $rowd2[2]</td>
 											<td style='width:10%;'>$rowd[2]</td>
 											<td style='text-align:right;width:15%;'>$ " . number_format(round($rowd[3], 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
@@ -1042,7 +1041,7 @@ if (!empty($arrNotificacion)) {
 
 
                                 echo "
-										<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+										<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td style='width:10%;'>" . $_POST['dvigenciaGasto'][$x] . "</td>
 											<td style='width:10%;'>" . $_POST['dseccion_presupuestal'][$x] . "</td>
@@ -1610,6 +1609,8 @@ if (!empty($arrNotificacion)) {
             </div>
         </div>
     </form>
+    </div>
+    </div>
 </body>
 
 </html>

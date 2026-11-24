@@ -37,7 +37,7 @@ z-index: 5;
 }
 
 .tabscontra { /* es el rect�ngulo contenedor */
-background-color:#99bbcc;
+background-color:#fff;
 margin-top:7px;
 margin-left:3px;
 min-height: 50%;
@@ -46,7 +46,7 @@ width: 99.8%;
 z-index: 5;
 }
 .tabsic { /* es el rect�ngulo contenedor */
-background-color:#99bbcc;
+background-color:#fff;
 margin-top:7px;
 margin-left:3px;
 min-height: 200px;
@@ -55,7 +55,7 @@ width: 99.8%;
 z-index: 5;
 }
 .tabsctas { /* es el rect�ngulo contenedor */
-background-color:#99bbcc;
+background-color:#fff;
 margin-top:7px;
 margin-left:3px;
 min-height: 300px;
@@ -67,10 +67,10 @@ z-index: 5;
 float: left;
 }
 .tab label { /* la parte superior con el t�tulo de la pesta�a */
-background-color: #6CF;
+background-color: #5ad6ac;
 border-radius: 5px 25px 0 0;
 /*box-shadow: -3px 3px 2px #666 inset;*/
-color: #555;
+color: #222;
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-weight:bold;
 font-size:10px;
@@ -88,7 +88,7 @@ z-index: 3;
 .tab [type=radio] {display: none;}
 /* el contenido de las pesta�as */
 .content {
-background-color:#99bbcc;
+background-color:#fff;
 bottom: 0;
 left: 0;
 overflow: hidden;
@@ -117,9 +117,9 @@ opacity: 0;
 
 /* controlamos la pesta�a activa */
 [type="radio"]:checked ~ label {
-background-color: #39C;
+background-color: #009966;
 /*box-shadow: 0 3px 2px #89A inset;*/
-color: #eee;
+color: #fff;
 font-weight:bold;
 font-size:11px;
 z-index: 5;

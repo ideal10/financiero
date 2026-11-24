@@ -19,9 +19,10 @@ ini_set('display_errors', '1');
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Tesoreria</title>
+	<title>IDEAL 10 SAS - Gestion humana</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<style>
 		.example1 {
 			font-size: 3em;
@@ -90,16 +91,12 @@ ini_set('display_errors', '1');
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'hum']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'hum']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("hum");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("hum"); ?></tr>
-	</table>
 	<form name="form2" method="post" action="">
 		<table class="inicio">
 			<tr>
@@ -497,6 +494,8 @@ ini_set('display_errors', '1');
 		}
 		?>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

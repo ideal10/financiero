@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use ErrorException;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Renders Vistas/Templates/navButtons.php, turning every PHP warning,
+ * notice or deprecation into a failure so the template stays PHP 8.5 clean.
+ */
+final class NavButtonsTemplateTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        $_SESSION = [];
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+            throw new ErrorException($message, 0, $severity, $file, $line);
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        restore_error_handler();
+        $_SESSION = [];
+    }
+
+    #[RunInSeparateProcess]
+    public function test_it_renders_without_menu_options_in_the_session(): void
+    {
+        $html = $this->render();
+
+        $this->assertStringContainsString('id="searchInputOption"', $html);
+        $this->assertStringNotContainsString('<li class="p-1 border-radius">', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_search_lists_only_the_options_the_user_can_read(): void
+    {
+        $_SESSION['opciones'] = [
+            ['url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
+            ['url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 0],
+            ['url' => 'https://demo.test/teso-sin-permiso.php', 'nom_opcion' => 'Sin permiso'],
+        ];
+
+        $html = $this->render();
+
+        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a>', $html);
+        $this->assertStringNotContainsString('Egresos', $html);
+        $this->assertStringNotContainsString('Sin permiso', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
+    {
+        $html = $this->render(['guardar' => ['mostrar' => true, 'nombre' => '', 'url' => '', 'funcion' => 'save()']]);
+
+        $this->assertStringContainsString('@click="save()"', $html);
+        $this->assertStringContainsString('<span>Guardar</span>', $html);
+        $this->assertStringNotContainsString('<span>Nuevo</span>', $html);
+    }
+
+    /**
+     * @param  array<string, array<string, mixed>>  $overrides
+     */
+    private function render(array $overrides = []): string
+    {
+        if (! defined('URL')) {
+            define('URL', 'https://demo.test');
+        }
+
+        $buttons = ['nuevo', 'cargar', 'guardar', 'anular', 'estado', 'reflejar', 'buscar', 'duplicar_ventana', 'pdf', 'excel', 'csv', 'atras'];
+        $data = ['botones' => ['ventana' => ['nombre' => '', 'url' => ''], 'otros_botones' => []]];
+        foreach ($buttons as $button) {
+            $data['botones'][$button] = $overrides[$button] ?? ['mostrar' => false, 'nombre' => '', 'url' => ''];
+        }
+
+        ob_start();
+        try {
+            require dirname(__DIR__, 2).'/Vistas/Templates/navButtons.php';
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+
+        return $html;
+    }
+}
