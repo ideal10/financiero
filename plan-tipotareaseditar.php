@@ -27,10 +27,11 @@ $filtro = $_GET['filtro'];
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Parametrización</title>
+	<title>IDEAL 10 SAS - Parametrización</title>
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 	<script type="text/javascript" src="node_modules/jquery.alphanum/jquery.alphanum.js"></script>
@@ -81,7 +82,7 @@ $filtro = $_GET['filtro'];
 		.swestado-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -216,6 +217,10 @@ $filtro = $_GET['filtro'];
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'para']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'para']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -223,16 +228,8 @@ $filtro = $_GET['filtro'];
 	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("para");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("para"); ?></tr>
-
-	</table>
-	<div class="bg-white group-btn p-1"><button type="button" onclick="location.href='plan-tipotareasas.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+	<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+		<div class="d-flex"><button type="button" onclick="location.href='plan-tipotareasas.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span>Nuevo</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
@@ -258,6 +255,8 @@ $filtro = $_GET['filtro'];
 				<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 			</svg>
 		</button></div>
+		<?php getTemplateLegacy('legacyMenuSearch'); ?>
+	</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
 			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"></IFRAME>
@@ -421,6 +420,8 @@ $filtro = $_GET['filtro'];
 		}
 		?>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

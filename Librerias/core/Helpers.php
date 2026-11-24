@@ -938,9 +938,10 @@
         return $request;
     }
     function menuOpciones($arrModulo=""){
-        $htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
-        <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-
+        $htmlNav =  '
+        <div class="d-flex flex-column gap-3 h-100">
+            <button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
+        
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
             if($nivel['r']){
@@ -948,7 +949,7 @@
                     if($opcion['r']){
                         $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                         $htmlOpciones.='
-                            <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                            <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                         ';
                     }
                 }
@@ -960,20 +961,20 @@
                             if($opcion['r']){
                                 $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                                 $htmlSeccionOpciones.='
-                                    <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                                 ';
                             }
                         }
                         $htmlOpciones .= '
                             <div class="dropdown-container">
-                                <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+                                <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown hover-primary d-flex align-items-center justify-between w-100">
                                     <span>' . htmlspecialchars($seccion['nombre']) . '</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                         <path d="M480-360 280-560h400L480-360Z"/>
                                     </svg>
                                 </button>
                                 <div class="dropdown-content-submenu d-none w-100">
-                                    <ul class="border-none">'.$htmlSeccionOpciones.'</ul>
+                                    <ul class="border-none p-0 ps-2 text-black-light no-column">'.$htmlSeccionOpciones.'</ul>
                                 </div>
                             </div>
                         ';
@@ -982,15 +983,15 @@
                 }
 
                 $htmlNav .= '
-                    <div class="dropdown-container d-flex">
+                    <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
                             <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>
                         </button>
-                        <div class="dropdown-content d-none">
-                            <ul>'.$htmlOpciones.'</ul>
+                        <div class="dropdown-content-submenu d-none top-0">
+                            <ul class="p-0 ps-1 text-black-light no-column">'.$htmlOpciones.'</ul>
                         </div>
                     </div>
                 ';
@@ -998,34 +999,16 @@
 
         }
 
-        $htmlNav.='<button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
+        $htmlNav.='
+            <button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
         </div>
-        <div class="d-flex">
-            <div class="form-control m-0 p-0">
-                <div class="d-flex">
-                    <input type="search" placeholder="Digite atajo" onkeypress="shortcut(event)" id="strShortcut" class="h-100">
-                    <button type="button" class="btn btn-dropdown" onclick="shortcut(event)">
-                        <svg class="m-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="15px"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-        </nav></td>
         ';
         echo $htmlNav;
 	}
     function infoPerfil(){
 		$hora=time();
-		$con = getConexion();
-		$sql="SELECT razonsocial,nit FROM configbasica";
-		$row = $con->select($sql);
-		$ttentidad=$row['razonsocial'];
-        $nit = $row['nit'];
-        $infoUser = '
-        <p class="text-white fw-normal m-0">
-            '.ucwords((strtolower($_SESSION['usuario']))).' |
-            '.ucwords((strtolower($_SESSION["perfil"]))).'
-        </p>';
+        $htmlSuperAdmin = '';
+        $infoUser = '';
 
         if($_SESSION["id"]==1){
             $htmlSuperAdmin.='
@@ -1082,18 +1065,16 @@
         }
 
         $html = '
-            <td class="header-content">
-                <div class="me-3 ms-3">
-                    <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
-                        <div class="d-flex flex-column justify-between text-right me-3">
-                            <h3 class="fs-3 fw-bold text-white m-0 ">'.strtoupper($ttentidad).'</h3>
-                            <p class="text-white m-0 ">NIT '.$nit.'</p>
-                            '.$infoUser.'
-                        </div>
-                        <div class="dropdown-container">'.$htmlBtn.'</div>
+            <div class="me-3 ms-3">
+                <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
+                    <div class="d-flex flex-column justify-between text-right me-3">
+                        <h3 class="fs-3 fw-bold text-black-light m-0 ">'.ucwords((strtolower($_SESSION['usuario']))).'</h3>
+                        <p class="text-black-light m-0 ">Perfil '.ucwords((strtolower($_SESSION["perfil"]))).'</p>
+                        '.$infoUser.'
                     </div>
+                    <div class="dropdown-container">'.$htmlBtn.'</div>
                 </div>
-            </td>
+            </div>
         ';
 		echo $html;
 	}

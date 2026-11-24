@@ -11,7 +11,7 @@ session_start();
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: SPID - Presupuesto</title>
+	<title>IDEAL 10 SAS - Presupuesto</title>
 	<script language="JavaScript1.2">
 		function validar() {
 			document.form2.submit();
@@ -157,22 +157,20 @@ session_start();
 	<script src="css/calendario.js"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 	<?php titlepag(); ?>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'presu']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'presu']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("presu");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("presu"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='presu-buscagirarcheques-reflejar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -203,6 +201,8 @@ session_start();
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
@@ -576,7 +576,7 @@ session_start();
 							//$_POST[dcuentas][]=$row2[2];
 							$nombre = buscacuentapres($row2[2], 2);
 							//$_POST[dvalores][]=$row2[4];				
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td>
 					<input name='dcuentas[]' value='" . $row2[2] . "' type='hidden'>" . $row2[2] . "
 				</td>
@@ -759,6 +759,8 @@ session_start();
 		</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

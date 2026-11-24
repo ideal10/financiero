@@ -21,7 +21,7 @@ ini_set('max_execution_time', 7200);
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Contabilidad</title>
+    <title>IDEAL 10 SAS - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -87,7 +87,7 @@ ini_set('max_execution_time', 7200);
             }
             if (vvigencias.item(posicion).checked) {
                 if (con == 0) {
-                    //vtabla.style.backgroundColor="#3399bb";
+                    //vtabla.style.backgroundColor="#4b9f77";
                 } else {
                     var menalert = "Ya esta conciliado en la fecha " + fechaconv;
                     despliegamodalm('visible', '2', menalert)
@@ -230,18 +230,12 @@ ini_set('max_execution_time', 7200);
 </head>
 
 <body>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("cont");
-            </script>
-            <?php cuadro_titulos(); ?>
-        </tr>
-        <tr>
-            <?php menu_desplegable("cont"); ?>
-        </tr>
-    </table>
-    <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='cont-conciliacion'"
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex"><button type="button" onclick="location.href='cont-conciliacion'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nuevo</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -301,6 +295,8 @@ ini_set('max_execution_time', 7200);
                 </path>
             </svg>
         </button></div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+    </div>
     <div id="bgventanamodalm" class="bgventanamodalm">
         <div id="ventanamodalm" class="ventanamodalm">
             <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0
@@ -709,6 +705,8 @@ ini_set('max_execution_time', 7200);
             ?>
         </div>
     </form>
+    </div>
+    </div>
 </body>
 
 </html>

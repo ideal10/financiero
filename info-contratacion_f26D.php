@@ -16,7 +16,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 <head>
     <?php require 'head.php'; ?>
-    <title>:: IDEAL 10 - Informes</title>
+    <title>IDEAL 10 SAS - Informes</title>
     <script>
         function csv() {
             document.form2.action = "info-reportecontratacion_f26D_csv.php";
@@ -59,20 +59,19 @@ if (session_status() === PHP_SESSION_NONE) {
     </script>
     <?php titlepag(); ?>
 <link href="css/css3.css" rel="stylesheet" type="text/css" />
+<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.js'); ?>"></script>
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'info']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'info']); ?>
 
     <span id="todastablas2"></span>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("info");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("info"); ?></tr>
-    </table>
-        <div class="bg-white group-btn p-1">
+        <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+        	<div class="d-flex">
             <button type="button" onclick="location.href='info-contratacion_f26D.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                 <span>Buscar</span>
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -103,6 +102,8 @@ if (session_status() === PHP_SESSION_NONE) {
                     <path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
                 </svg>
             </button>
+        </div>
+        	<?php getTemplateLegacy('legacyMenuSearch'); ?>
         </div>
     <div id="bgventanamodalm" class="bgventanamodalm">
         <div id="ventanamodalm" class="ventanamodalm">
@@ -299,7 +300,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                         ";
 
 
-                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                                         
 
                                         <td class='centrartext'>$row[contrato]</td>
@@ -333,6 +334,8 @@ if (session_status() === PHP_SESSION_NONE) {
         }
         ?>
     </form>
+    </div>
+    </div>
 </body>
 
 </html>

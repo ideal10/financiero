@@ -18,9 +18,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Control de Activos</title>
+	<title>IDEAL 10 SAS - Activos fijos</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function guardar() {
@@ -159,6 +160,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'acti']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'acti']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -166,15 +171,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("acti");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("acti"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='acti-grupos.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -211,6 +209,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -397,7 +397,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST['estadosub'][$x] . "'>
-                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                                 <td><input type='text' class='inpnovisibles' name='dids[]' value='" . ($x + 1) . "' readonly ></td>
                                 <td ><input type='text' class='inpnovisibles' name='dnvars[]' value='.." . $_POST['dnvars'][$x] . "' style='text-transform:uppercase;width: 100%;' readonly></td>";
@@ -421,6 +421,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 			</table>
 		</div>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

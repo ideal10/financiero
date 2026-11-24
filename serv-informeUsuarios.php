@@ -25,7 +25,7 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 <head>
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10</title>
+    <title>IDEAL 10 SAS - Servicios publicos</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -42,15 +42,10 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("serv");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'serv']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'serv']); ?>
 
     <section id="myapp" v-cloak>
         <!-- variables -->
@@ -62,10 +57,8 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
         </div>
 
         <nav>
-            <table>
-                <tr><?php menu_desplegable("serv"); ?></tr>
-            </table>
-            <div class="bg-white group-btn p-1" id="newNavStyle">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('serv-principal','',''); mypop.focus();">
                     <span>Nueva ventana</span>
                     <svg class="fill-black group-hover:fill-white w-5 h-5" viewBox="0 -960 960 960">
@@ -84,6 +77,8 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
                         <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z" />
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         </nav>
         <article class="bg-white">
@@ -131,6 +126,8 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="servicios_publicos/informeUsuarios/serv-informeUsuario.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

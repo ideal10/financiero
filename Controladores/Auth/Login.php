@@ -19,6 +19,7 @@
 
             $data['razon_social'] = $razonsocial;
             $data['js'] = "login.js";
+            $data['menu'] = false;
             $data['nav'] = false;
             $data['header'] = false;
             $this->view->getView($this,"login",$data);

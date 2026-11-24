@@ -19,9 +19,10 @@ $filtro = "'" . $_GET['idcta'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Control de activos</title>
+	<title>IDEAL 10 SAS - Activos fijos</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
@@ -280,6 +281,10 @@ $filtro = "'" . $_GET['idcta'] . "'";
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'acti']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'acti']); ?>
 	<?php
 	if ($_POST['oculto'] == "") {
 		unset($_POST['dfecha']);
@@ -300,15 +305,8 @@ $filtro = "'" . $_GET['idcta'] . "'";
 	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("acti");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("acti"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='acti-donaciones.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -351,6 +349,8 @@ $filtro = "'" . $_GET['idcta'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<?php
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
@@ -720,7 +720,7 @@ $filtro = "'" . $_GET['idcta'] . "'";
 					if ($ch == 1 || $_POST['actcheck'] == 1) {
 						$chk = "checked";
 					}
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td><input type='radio' name='pagosselec[]' value='" . $_POST['id'][$x] . "' $chk onClick='marcar(this,$x);' class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 				<td style='width:2%'><input name='ddescrip[]' value='" . $_POST['ddescrip'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly></td>
@@ -739,7 +739,7 @@ $filtro = "'" . $_GET['idcta'] . "'";
 					$valact = str_replace(',', '.', str_replace('.', '', $_POST['dvalor'][$x]));
 					$gtotal += $valact;
 				}
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td colspan='9'>TOTAL ACTIVOS ($)</td>
 				<td style='width:2%'><input name='totact' value='" . number_format((float) ($gtotal ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>
@@ -770,6 +770,8 @@ $filtro = "'" . $_GET['idcta'] . "'";
 	</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

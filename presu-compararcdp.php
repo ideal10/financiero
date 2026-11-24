@@ -16,9 +16,10 @@ $_POST['oculto2'] = $_GET['oculto2'];
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Presupuesto</title>
+	<title>IDEAL 10 SAS - Presupuesto</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
@@ -31,17 +32,14 @@ $_POST['oculto2'] = $_GET['oculto2'];
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'presu']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'presu']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("presu");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("presu"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="document.form2.submit();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Buscar</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -60,6 +58,8 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<form name="form2" method="post" action="">
 		<input type="hidden" name="nn[]" id="nn[]" value="<?php echo $_POST['nn'] ?>">
@@ -94,7 +94,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 					if ($row[1] != ($row1[0] - $row1[1])) {
 						$stilo = "background-color:#FF9";
-					} else $stilo = "background-color:#AADFFB";
+					} else $stilo = "background-color:#B0E5C8";
 					echo "<tr class='$iter' style='$stilo' >
 	                                <td style='width:7%;'>$row[0]</td>
 	                                <td style='width:7%;'>$row1[2]</td>
@@ -112,6 +112,8 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		</div>
 
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

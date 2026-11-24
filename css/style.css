@@ -1,37 +1,39 @@
 :root{
     --spacer: 1rem;
-    --color-primary:#004aad;
+    --color-primary:#00bc7d;
     --color-blue:#004aad;
-    --color-blue-light: #dbeafe;
-    --color-blue-water:#d1f0ff;
+    --color-blue-light: #dbfbe4;
+    --color-blue-water:#d1f9e0;
     --color-blue-cyan:#7ff0ff;
     --color-body:#ebebf5;
-    --color-secondary:#99ddff;
+    --color-secondary:#d0fae5;
     --color-danger:#dc3545;
-    --color-success:#198754;
+    --color-success:#009966;
     --color-green-cyan:#e1f6ec;
     --color-warning:#f8ba00;
     --color-white:#fff;
     --color-black:#000;
-    --color-black-light:#444;
+    --color-black-light:#45556c
+;
     --color-gray:#ccc;
     --color-yellow:yellow;
     --color-gray-light:#eee;
-    --btn-color-primary:#004aad;
+    --btn-color-primary:#00bc7d;
     --btn-color-danger:#dc3545;
-    --btn-color-success:#198754;
+    --btn-color-success:#009966;
     --btn-color-white:#fff;
-    --btn-hover-color-primary: #033474;
+    --btn-hover-color-primary: #00bc7d;
     --btn-hover-color-blue: #194ec0;
     --btn-hover-color-danger: #b30a0a;
-    --btn-hover-color-success: #096339;
+    --btn-hover-color-success: #009966;
     --btn-hover-color-warning: #eeb302;
 
 }
 /***********************RESET**********************/
 input.bg-warning,input.colordobleclik{
-    background-color:  var(--color-blue-light) !important;
-    border: 1px solid #39c !important;
+    background-color:  var(--color-secondary) !important;
+    border: 1px solid var(--color-primary) !important;
+    color: var(--color-black-light);
    /*  border:none !important; */
 }
 body {
@@ -44,9 +46,10 @@ body {
 	scrollbar-shadow-color: white;
 	scrollbar-highlight-color: white;
 	scrollbar-3dlight-color: a;
-    background-color: var(--color-white) !important;
+    background-color: var(--color-gray-light) !important;
     margin: 0;
 }
+
 html{
     /* background-color: var(--color-white) !important; */
 }
@@ -62,7 +65,7 @@ h2{
 }
 .titulos{
     padding: calc(0.25* var(--spacer)) !important;
-    background-color: var(--color-blue-light) !important;
+    background-color: var(--color-secondary) !important;
     color: var(--color-black-light) !important;
 }
 .uploadImg{
@@ -180,12 +183,12 @@ tbody, td, tfoot, th, thead, tr {
     margin-bottom: 5px;
     padding: 6px;
     border-radius: 10px 10px 10px 10px;
-    border: 1px solid var(--color-gray);
+    border: 1px solid var(--color-primary);
     background-color: var(--color-white);
 }
 .list-group li:hover{
-    color: var(--color-white);
-    background-color: var(--color-blue);
+    color: var(--color-black-light);
+    background-color: var(--color-secondary);
 }
 .list-pagination-container p{
     font-weight: bold;
@@ -204,16 +207,16 @@ tbody, td, tfoot, th, thead, tr {
     cursor:pointer;
     padding:4px 10px;
     border-radius: 10px 10px 10px 10px;
-    border: 1px solid var(--color-gray);
+    border: 1px solid var(--color-primary);
     background-color: var(--color-white);
 }
 .list-pagination li:hover{
-    background-color: var(--color-primary);
-    color:var(--color-white);
+    background-color: var(--color-secondary);
+    color:var(--color-black-light);
 }
 .list-pagination li.active{
-    background-color: var(--color-primary);
-    color:var(--color-white);
+    background-color: var(--color-secondary);
+    color:var(--color-black-light);
 }
 /***********************TABS**********************/
 .nav-tabs{
@@ -259,7 +262,7 @@ table thead{
     min-height: 1.5rem;
 }
 .table thead tr th{
-    background-color: var(--color-blue-light);
+    background-color: var(--color-secondary);
     color: var(--color-black-light);
     border: 3px solid var(--color-white) !important;
 }
@@ -267,8 +270,8 @@ table thead{
     border: 3px solid var(--color-white) !important;
 }
 .table.table-hover tbody tr:hover td{
-    background-color: var(--color-blue-light);
-    color: var(--color-black);
+    background-color: var(--color-secondary);
+    color: var(--color-black-light);
     cursor: pointer;
 }
 
@@ -401,6 +404,60 @@ table.table.table-base{
 .modal-xl{
     width: 1140px;
 }
+
+/***********************MENU DE TRABAJO**********************/
+.menu-search{
+    position:relative;
+}
+
+.menu-search-container{
+    background-color:var(--color-white);
+    list-style:none;
+    max-height:300px;
+    overflow:auto;
+    position:absolute;
+    left:0;
+    top:30px;
+    z-index:1001;
+}
+
+.menu-search-container li{
+    margin-bottom:10px;
+}
+
+.menu-search-container li:hover{
+    background-color:var(--color-secondary);
+    color:var(--color-primary);
+}
+
+.menu-sidebar{
+    display: flex;
+    flex-direction: column;
+    transition: all ease 0.5s;
+    width:350px;
+    max-height: 100%;
+    overflow:auto;
+}
+
+.menu-sidebar button{
+    text-align:left !important;
+    width:100%;
+    display:flex;
+    justify-content:space-between
+}
+
+.content-display{
+    width: 100%;
+    transition: all ease 0.5s;
+    overflow: auto;
+}
+
+.menu-sidebar.toggle{
+    max-width: 0;
+    overflow: hidden;
+    padding:0 !important;
+}
+
 /***********************WORKSTATION**********************/
 .workstation{
     display: flex;
@@ -421,7 +478,7 @@ table.table.table-base{
 .workstation-display{
     width: 100%;
     transition: all 0.5s;
-    overflow: auto;
+    overflow-x: auto;
 }
 .workstation-sidebar.toggle{
     max-height: 0;
@@ -457,6 +514,9 @@ table.table.table-base{
     position: relative;
     top:100% ;
 }
+.dropdown-content-submenu ul{
+    list-style: none;
+}
 .dropdown-content ul{
     margin: 0;
     padding: 10px;
@@ -479,15 +539,14 @@ table.table.table-base{
     font-weight: normal;
     cursor: pointer;
     break-inside: avoid;
-    border-bottom: 1px solid var(--color-blue-light);
     background-color: var(--color-white);
 }
 .dropdown-content ul li:hover,
 .dropdown-content ul li:hover a,
 .dropdown-content ul li:hover svg{
-    background: var(--color-primary);
-    color: var(--color-white);
-    fill:var(--color-white);
+    background: var(--color-secondary);
+    color: var(--color-success);
+    fill:var(--color-success);
 }
 .dropdown-content.no-hover ul li:hover,
 .dropdown-content.no-hover ul li:hover a,
@@ -509,7 +568,7 @@ table.table.table-base{
     height: 1.4rem;
     width: 1.2rem;
     margin-left: 0.3rem;
-    fill: var(--color-black);
+    fill: var(--color-success);
 }
 .dropdown-content ul li a{
     font-size:inherit;
@@ -545,9 +604,11 @@ table.table.table-base{
 .containernew-right{
     margin-right: 20rem;
 }
-.header-content{
-    background-color: var(--color-blue);
+
+.shadow{
+    box-shadow: 0px 6px 8px -1px #00000033;
 }
+
 .main-container{
     position: absolute;
     top: 0;
@@ -662,6 +723,15 @@ table.table.table-base{
 .border-radius{
     border-radius: 10px 10px 10px 10px !important;
 }
+
+.border-radius-bottom{
+    border-radius: 0 0 10px 10px !important;
+}
+
+.border-radius-top{
+    border-radius: 10px 10px 0 0 !important;
+}
+
 .border{
     border: 1px solid var(--color-gray) !important;
 }
@@ -814,7 +884,7 @@ table.table.table-base{
 .form-control{
     display: flex;
     flex-direction: column;
-    padding: 0.2rem 0.2rem 0 0.2rem;
+    padding: 0 0.2rem 0 0.2rem;
     width: 100%;
     position: relative;
     margin: 0;
@@ -1082,19 +1152,21 @@ table.table.table-base{
     margin-right: 0.3rem;
 }
 .group-btn .btn{
-    --bs-btn-color: var(--color-black) !important;
+    --bs-btn-color: var(--color-black-light) !important;
     --bs-btn-bg: var(--color-white);
-    --bs-btn-border-color:var(--color-gray);
+    --bs-btn-border-color:var(--color-primary);
 }
-.group-btn .btn:hover{
-     --bs-btn-bg: var(--color-gray);
+.group-btn .btn:hover,.group-btn .btn:hover svg{
+     --bs-btn-bg: var(--color-secondary) !important;
+     --bs-btn-color: var(--color-success) !important;
+     fill:var(--color-success) !important;
 }
 .group-btn .btn svg{
     height: 1.2rem;
     width: 1.2rem;
     margin-left: 0.3rem;
     margin-right: 0.3rem;
-    fill:var(--color-black) !important;
+    fill:var(--color-black-light) !important;
 }
 .btn svg{
     height: 1.4rem;
@@ -1135,10 +1207,10 @@ table.table.table-base{
     --bs-btn-border-color: var(--color-black-light);
 }
 .btn-dropdown,.btn-dropdown svg {
-    --bs-btn-color: var(--color-blue);
-    --bs-btn-bg: var(--color-blue-light);
+    --bs-btn-color: var(--color-black-light);
+    --bs-btn-bg: var(--color-white);
     --bs-btn-border-color: transparent;
-    fill:var(--color-blue);
+    fill:var(--color-primary);
 }
 .btn-blue, .btn-blue svg{
     --bs-btn-bg: var(--color-blue);
@@ -1155,14 +1227,14 @@ table.table.table-base{
     --bs-btn-bg: var(--color-gray);
 }
 .btn-dropdown:hover,.btn-dropdown:hover svg {
-    --bs-btn-color: var(--color-white);
-    --bs-btn-bg: var(--color-blue);
-    fill:var(--color-white);
+    --bs-btn-color: var(--color-success);
+    --bs-btn-bg: var(--color-secondary);
+    fill:var(--color-success);
 }
-.btn-primary:hover,.btn-primary-hover:hover{
-    --bs-btn-bg: var(--btn-hover-color-primary);
-    --bs-btn-color: var(--color-white);
-    fill:var(--color-white);
+.btn-primary:hover,.btn-primary-hover:hover, .btn-primary:hover svg{
+    --bs-btn-bg: var(--color-secondary);
+    --bs-btn-color: var(--color-black-light);
+    fill:var(--color-black-light) !important;
 }
 .btn-blue:hover,.btn-blue-hover:hover{
     --bs-btn-bg: var(--btn-hover-color-blue);
@@ -1394,6 +1466,12 @@ table.table.table-base{
 }
 .d-flex{
     display: flex !important;
+}
+.d-block{
+    display: block !important;
+}
+.d-inline{
+    display: inline !important;
 }
 .align-items-center{
     align-items: center !important;
@@ -1663,7 +1741,7 @@ table.table.table-base{
     background-color: var(--color-green-cyan) !important;
 }
 .bg{
-    background-color: transparent !important;
+    background-color: var(--color-white) !important;
 }
 .overflow-auto{
     overflow: auto!important;
@@ -1964,9 +2042,9 @@ table.table.table-base{
     flex: 1 0 0%;
 }
 .hover-primary:hover, .hover-primary:hover svg{
-    background-color: var(--color-primary);
-    color: var(--color-white);
-    fill: var(--color-white);
+    background-color: var(--color-secondary);
+    color: var(--color-success);
+    fill: var(--color-success);
 }
 
 /***********************MEDIA QUERIES**********************/
@@ -1996,8 +2074,8 @@ table.table.table-base{
     }
     .titulos{
         font-size: 14px;
-        background-color: var(--color-primary);
-        color: var(--color-white);
+        background-color: var(--color-secondary);
+        color: var(--color-black-light);
     }
     .nav-item{
         margin-bottom: 2px;

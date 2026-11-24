@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Presupuesto</title>
+	<title>IDEAL 10 SAS - Presupuesto</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
@@ -191,17 +191,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("ccpet");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("ccpet"); ?></tr>
-	</table>
-	<div class="bg-white group-btn p-1">
+	<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+		<div class="d-flex">
 		<button type="button" onclick="location.href='ccp-rp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span>Nuevo</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -233,6 +230,8 @@ date_default_timezone_set("America/Bogota");
 				<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
 			</svg>
 		</button>
+	</div>
+		<?php getTemplateLegacy('legacyMenuSearch'); ?>
 	</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -667,7 +666,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dcdpgastos[]' value='" . $_POST['dcdpgastos'][$x] . "'/>
 								<input type='hidden' name='medioPago[]' value='" . $_POST['medioPago'][$x] . "'/>
 								<input type='hidden' name='bpim[]' value='" . $_POST['bpim'][$x] . "'/>
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>" . $_POST['dcuentas'][$x] . "</td>
 									<td>" . $_POST['dncuentas'][$x] . "</td>
 									<td>" . $_POST['dcfuentes'][$x] . "</td>
@@ -756,7 +755,7 @@ date_default_timezone_set("America/Bogota");
 					$co = "zebra1";
 					$co2 = "zebra2";
 					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td>
 									<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'>
 								</td>
@@ -970,6 +969,8 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 	</form>
+	</div>
+	</div>
 </body>
 <script>
 	jQuery(function($) {
