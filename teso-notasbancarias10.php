@@ -20,11 +20,12 @@ date_default_timezone_set("America/Bogota");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>:: IDEAL10 - Tesoreria </title>
+    <title>IDEAL 10 SAS - Tesoreria</title>
 
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
@@ -47,6 +48,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
     <!-- Modal>
     <div class="modal hide fade" data-keyboard="true" id="modal_cargando" tabindex="-1" data-backdrop="static">
         <div class="modal-dialog modal-dialog-centered">
@@ -63,16 +68,8 @@ date_default_timezone_set("America/Bogota");
         </div>
     </div-->
     <div class="container-fluid">
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("teso");
-                </script>
-                <?php cuadro_titulos(); ?>
-            </tr>
-            <tr><?php menu_desplegable("teso"); ?></tr>
-        </table>
-            <div class="bg-white group-btn p-1">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" onclick="location.href='teso-notasbancarias.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                     <span>Nuevo</span>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -115,6 +112,8 @@ date_default_timezone_set("America/Bogota");
                         <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         <section class="section-header-gb mb-1">
             <div class="card">
@@ -391,6 +390,8 @@ date_default_timezone_set("America/Bogota");
             <IFRAME name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0
                 style="left:500px; width:880px; height:480px; top:200;"></IFRAME>
         </div>
+    </div>
+    </div>
     </div>
 </body>
 

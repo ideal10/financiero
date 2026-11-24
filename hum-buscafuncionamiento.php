@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		//************* ver reporte ************
@@ -89,6 +89,7 @@ date_default_timezone_set("America/Bogota");
 	</script>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<?php
 	$scrtop = $_GET['scrtop'];
 	if ($scrtop == "") $scrtop = 0;
@@ -104,17 +105,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='hum-funcionamiento.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -151,6 +149,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<tr>
 		<td colspan="3" class="tablaprin">
@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
 						$idcta = "'" . $row[0] . "'";
 						$numfil = "'" . $filas . "'";
 						$filtro = "'" . $_POST['nombre'] . "'";
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 							<td>$rw[0]</td>
 							<td>" . strtoupper($row[0]) . "</td>
@@ -346,6 +346,8 @@ date_default_timezone_set("America/Bogota");
 		</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

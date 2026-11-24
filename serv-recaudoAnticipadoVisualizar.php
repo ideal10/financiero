@@ -24,7 +24,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+	<title>IDEAL 10 SAS - Servicios publicos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -164,6 +164,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'serv']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'serv']); ?>
 
 	<span id="todastablas2"></span>
 
@@ -173,17 +177,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$scrtop = 26 * $totreg;
 	?>
 
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("serv");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-
-		<tr><?php menu_desplegable("serv"); ?></tr>
-
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='serv-recaudoAnticipado.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -220,6 +215,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 
 	<div id="bgventanamodalm" class="bgventanamodalm">
@@ -475,6 +472,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<div id="ventanamodal2">
 			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 		</div>
+	</div>
+	</div>
 	</div>
 </body>
 

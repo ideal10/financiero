@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("r", "inve-menuactos.php")) {
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-    <title>:: IDEAL 10 - Almacen</title>
+    <title>IDEAL 10 SAS - Almacen</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -30,17 +30,14 @@ if (!checkPermisoLegacy("r", "inve-menuactos.php")) {
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'inve']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'inve']); ?>
 
     <span id="todastablas2"></span>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("inve");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("inve"); ?></tr>
-    </table>
-    <div class="bg-white group-btn p-1">
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex">
         <button type="button" onclick="window.open('inve-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nueva ventana</span>
@@ -59,6 +56,8 @@ if (!checkPermisoLegacy("r", "inve-menuactos.php")) {
                 </path>
             </svg>
         </button>
+    </div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
     </div>
     <form name="form2" method="post" action="">
         <?php
@@ -81,6 +80,8 @@ if (!checkPermisoLegacy("r", "inve-menuactos.php")) {
             </tr>
         </table>
     </form>
+    </div>
+    </div>
 </body>
 
 </html>

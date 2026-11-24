@@ -21,7 +21,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Herramientas MIPG</title>
+		<title>IDEAL 10 SAS - Herramientas MIPG</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -30,15 +30,13 @@
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</head>
 	<body>
+		<div class="d-flex" style="height:100vh">
+		<?php getTemplateLegacy('legacySidebar', ['modulo' => 'meci']); ?>
+		<div class="w-100 content-display">
+		<?php getTemplateLegacy('legacyHeader', ['modulo' => 'meci']); ?>
 		<section id="myapp" v-cloak >
 			<div class="main-container">
-				<header>
-					<table>
-						<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>
-					</table>
-				</header>
 				<nav>
-					<?php menu_desplegable("meci");?>
 				</nav>
 				<div>
 					<h2 class="titulos m-0">.: Buscar Publicación</h2>
@@ -94,5 +92,7 @@
 		<script src="node_modules/vue/dist/vue.min.js"></script>
 		<script src="node_modules/axios/dist/axios.min.js"></script>
 		<script src="vue/herramientas_mipg/publicaciones/mipg-historial_publicaciones.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		</div>
+		</div>
 	</body>
 </html>

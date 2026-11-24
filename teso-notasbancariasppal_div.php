@@ -25,7 +25,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<script type="text/javascript" src="css/sweetalert.min.js"></script>
 
 
-	<title>:: SPID - Tesoreria</title>
+	<title>IDEAL 10 SAS - Tesoreria</title>
 	<script>
 		//************* ver reporte ************
 		//***************************************
@@ -306,12 +306,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<script src="css/calendario.js"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 
 	<?php titlepag(); ?>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -325,15 +330,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			</IFRAME>
 		</div>
 	</div>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("teso");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("teso"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='teso-notasbancariasppal_div.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -377,6 +375,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				</svg>
 			</button>
 		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
+		</div>
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
@@ -392,7 +392,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<div>
 
 					<div class="inicio" style="padding: .35em .625em .75em; margin: 0 2px; border: 1px solid #c0c0c0;">
-						<label for="tipomovimiento" style="padding: .4em .8em .9em; margin: 0 .5px; color:#0C4B7D;">Tipo Documento:</label>
+						<label for="tipomovimiento" style="padding: .4em .8em .9em; margin: 0 .5px; color:#035738;">Tipo Documento:</label>
 						<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validarsel()" style="width:20%;">
 							<option>Seleccione Tipo Movimiento</option>
 							<?php
@@ -443,6 +443,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			</form>
 			</div>
 
+	</div>
+	</div>
 </body>
 
 </html>

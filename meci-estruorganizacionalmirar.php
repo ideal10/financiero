@@ -12,7 +12,7 @@ date_default_timezone_set("America/Bogota");
 
 <head>
 	<?php require "head.php"; ?>
-	<title>:: Spid - Calidad</title>
+	<title>IDEAL 10 SAS - Herramientas MIPG</title>
 	<script>
 		function agregarmarco() {
 			if ((document.form2.normativa.value != "") && (document.form2.fecmls.value != "") && (document.form2.desmar.value != "") && (document.form2.nomarch.value != "")) {
@@ -53,20 +53,19 @@ date_default_timezone_set("America/Bogota");
 	}
 	?>
 <link href="css/css3.css" rel="stylesheet" type="text/css" />
+<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.js'); ?>"></script>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'meci']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'meci']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("meci");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("meci"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='meci-estruorganizacional.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -97,6 +96,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -500,6 +501,8 @@ date_default_timezone_set("America/Bogota");
 		<input type='hidden' name='elimina' id='elimina'>
 		<input type='hidden' name='eliminaml' id='eliminaml'>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

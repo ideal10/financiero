@@ -20,9 +20,10 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Administraci&oacute;n</title>
+	<title>IDEAL 10 SAS - Administración</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<style>
 		input[type='text'] {
@@ -104,17 +105,12 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'adm']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'adm']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("adm");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("adm"); ?></tr>
-
-	</table>
 	<tr>
 		<?php
 		$data['botones'] = [
@@ -367,6 +363,8 @@ if (!checkPermisoLegacy("r", "adm-ayudasbuscar.php")) {
 		<div id="ventanamodal2">
 			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 		</div>
+	</div>
+	</div>
 	</div>
 </body>
 

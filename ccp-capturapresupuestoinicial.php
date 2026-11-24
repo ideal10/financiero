@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -32,17 +32,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
     <span id="todastablas2"></span>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("ccpet");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("ccpet"); ?></tr>
-    </table>
-    <div class="bg-white group-btn p-1"><button type="button"
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex"><button type="button"
             onclick="mypop=window.open('ccp-principal.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nueva ventana</span>
@@ -51,6 +48,8 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
+    </div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
     </div>
     <form name="form2" method="post" action="">
         <table class="inicio">
@@ -82,6 +81,8 @@ date_default_timezone_set("America/Bogota");
             </tr>
         </table>
     </form>
+    </div>
+    </div>
 </body>
 <script>
     jQuery(function($) {
