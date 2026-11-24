@@ -572,13 +572,11 @@ var app = new Vue({
                 this.isModalArticulo = false;
             } else if (type == 'contrato') {
                 if (this.id > 0 && item.id == this.id) {
-                    Swal.fire("Atención", "No puede seleccionar el mismo registro como contrato principal.", "warning");
+                    Swal.fire("Atención", "No puede seleccionar el mismo registro como consecutivo principal.", "warning");
                     return false;
                 }
                 this.codContratoAdicion = item.codigo;
                 this.objContratoAdicion = item;
-                const objetoBase = String(item.objeto || "").replace(/^Adici[oó]n\s*-\s*/i, "").trim();
-                this.objeto = "ADICION - " + objetoBase;
                 this.tipoContratoGobernacion = item.tipo_contrato_gobernacion;
                 this.tipoDocumento = item.tipo_documento;
                 this.tipoContrato = item.tipo_contrato;
@@ -605,7 +603,6 @@ var app = new Vue({
             if (!this.isAdicionContrato) {
                 this.codContratoAdicion = '';
                 this.objContratoAdicion = {};
-                this.objeto = String(this.objeto || "").replace(/^Adici[oó]n\s*-\s*/i, "");
             }
         },
 
@@ -768,7 +765,7 @@ var app = new Vue({
         /* Metodos para guardar o actualizar información */
         async save() {
             if (this.isAdicionContrato && this.codContratoAdicion == "") {
-                Swal.fire("Atención", "Debe seleccionar el contrato principal", "warning");
+                Swal.fire("Atención", "Debe seleccionar el consecutivo principal", "warning");
                 return false;
             }
 
@@ -815,11 +812,6 @@ var app = new Vue({
                     Swal.fire("Atención", "El valor total de los items debe ser igual al valor del CDP","warning");
                     return false;
                 }*/
-            }
-
-            if (this.isAdicionContrato) {
-                const objetoLimpio = String(this.objeto || "").replace(/^Adici[oó]n\s*-\s*/i, "").trim();
-                this.objeto = "Adicion - " + objetoLimpio;
             }
 
             const formData = new FormData();

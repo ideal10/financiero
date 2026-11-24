@@ -258,7 +258,7 @@ class registroController extends cdpModel
             $vigencia = !empty($_POST["fecha"]) ? date("Y", strtotime($_POST["fecha"])) : "";
 
             if ($esAdicionContrato == 1 && $contratoPrincipal === "") {
-                echo json_encode(array("status" => false, "msg" => "Debe seleccionar el contrato principal."), JSON_UNESCAPED_UNICODE);
+                echo json_encode(array("status" => false, "msg" => "Debe seleccionar el consecutivo principal."), JSON_UNESCAPED_UNICODE);
                 die();
             }
 
@@ -287,10 +287,6 @@ class registroController extends cdpModel
             }
 
             $objeto = trim($_POST["objeto"]);
-            if ($esAdicionContrato == 1) {
-                $objetoLimpio = preg_replace('/^Adici(o|ó)n\s*-\s*/iu', '', $objeto);
-                $objeto = "Adicion - " . trim($objetoLimpio);
-            }
 
             $cab = [
                 "id" => $intId,

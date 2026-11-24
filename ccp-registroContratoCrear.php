@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 									</div>
 								</div>
 								<div class="form-control" v-show="isAdicionContrato">
-									<label class="form-label" for="">Contrato principal<span class="text-danger fw-bolder">*</span></label>
+									<label class="form-label" for="">Consecutivo principal<span class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="codContratoAdicion" class="colordobleclik text-center" @dblclick="deployModal('contratos')" readonly>
 								</div>
 								<div class="form-control">
