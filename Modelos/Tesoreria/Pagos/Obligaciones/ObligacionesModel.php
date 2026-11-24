@@ -182,6 +182,8 @@ class ObligacionesModel extends Mysql
         $arrData = [];
 
         foreach ($request as $r) {
+            $r["detalle_sectorial"] = $r["detalle_sectorial"] == "" ? 0 : $r["detalle_sectorial"];
+
             $llaveDestino = $r["cuenta"].
             $r["fuente"].
             $r["productoservicio"].
@@ -191,6 +193,7 @@ class ObligacionesModel extends Mysql
             $r["seccion_presupuestal"].
             $r["bpim"].
             $r["detalle_sectorial"];
+
 
             $r["codigo_vigencia"] = $r["codigo_vigenciag"];
             $r["vigencia_gasto"] = $r["codigo_vigenciag"];
@@ -217,7 +220,19 @@ class ObligacionesModel extends Mysql
             $pagoAnterior = $this->pagosAnteriores[$llaveDestino];
             $saldo = $saldo-$pagoAnterior;
 
-            $rubro["cuenta_destino"] = $cuentasDestino[$llaveDestino];
+            if(isset($cuentasDestino[$llaveDestino])){
+                $cuentaDestino = $cuentasDestino[$llaveDestino];
+            }else{
+                $cuentaDestino = [
+                    "cuenta_debito"=>"",
+                    "cuenta_credito"=>"",
+                    "contabiliza"=>1,
+                    "tiene_add"=>"",
+                    "id"=>"",
+                ];
+            }
+
+            $rubro["cuenta_destino"] = $cuentaDestino;
             $rubro["saldo"] = $saldo;
             $rubro["saldo_formato"] = formatNum($saldo,2);
 

@@ -65,7 +65,10 @@
             <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.tercero.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
             <input type="text" :value="objForm.tercero.nombre" disabled>
         </div>
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+            <li class="text-danger" v-for="(data,index) in alertas" :key="index">{{data}}</li>
+            <li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li>
+        </ul>
     </div>
     <div class="form-control">
         <label class="form-label " for="">Detalle orden <span class="text-danger fw-bolder">*</span>:</label>
@@ -344,7 +347,17 @@
                         <td>{{data.bpim.codigo+"-"+data.bpim.nombre}}</td>
                         <td>{{data.meta.codigo+"-"+data.meta.nombre}}</td>
                         <td class="text-right">{{$formatNumber($parseDecimal(data.saldo))}}</td>
-                        <td>{{data.cuenta_destino.cuenta_debito}}</td>
+                        <td>
+                            <div class="form-control">
+                                <input type="text" class="bg-warning cursor-pointer w-25" v-model="data.cuenta_destino.cuenta_debito" @dblclick="isModalCuentasContables=true;getSearch(1,'terceros')">
+                                <div class="d-flex">
+                                </div>
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                                    <!-- <li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li> -->
+                                </ul>
+                            </div>
+                            {{data.cuenta_destino.cuenta_debito}}
+                        </td>
                         <td>{{data.cuenta_destino.cuenta_credito}}</td>
                         <td class="text-center">{{data.cuenta_destino.contabiliza ? "Sí" : "No"}}</td>
                     </tr>

@@ -88,9 +88,6 @@
             die();
         }
 
-        /**
-         * Carga el RP (o la entrada de servicio) con su detalle, retenciones automáticas, pagos anteriores y autorizados.
-         */
         public function getRp(){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
                 $rp = intval($_POST["rp"]);
@@ -105,15 +102,7 @@
                 $descuentos = $this->model->selectRetencionesDestino($request["destino_compra"],$base,$iva);
                 $totalDescuentos = array_sum(array_column($descuentos,"valor"));
 
-                $embargo = $this->model->selectNotificacionEmbargo($request["tercero"]["cedulanit"]);
-                $alertas = [];
-
-                if(!empty($embargo)){
-                    $alertas[] = "Observaciones asociadas al tercero: ".$embargo["concepto"];
-                }
-                if(!empty($this->model->selectComisionesTercero($request["tercero"]["cedulanit"]))){
-                    $alertas[] = "El tercero tiene cuentas por legalizar.";
-                }
+                $alertas = $this->getAlertas($request["tercero"]["cedulanit"]);
 
                 $request["valor"] = $totalValor;
                 $request["base"] = $base;
@@ -132,43 +121,27 @@
          * Calcula porcentaje y valor de la retención seleccionada en la pestaña Retenciones.
          * "manual" = true corresponde al switch "Automático" (el valor se calcula sobre la base o el IVA).
          */
-        public function calcularRetencion(){
+        public function getAlertas($tercero =""){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
-                $data = json_decode(file_get_contents("php://input"),true);
-                $ret = $this->model->selectRetencion($data["retencion"]);
-                if(empty($ret)){
-                    echo json_encode(["status"=>false,"msg"=>"Retención no encontrada."],JSON_UNESCAPED_UNICODE);
-                    die();
+                $cedula = $tercero == "" ? strClean($_POST["tercero"]) : $tercero;
+                $embargo = $this->model->selectNotificacionEmbargo($cedula);
+                $alertas = [];
+
+                if(!empty($embargo)){
+                    $alertas[] = "Observaciones asociadas al tercero: ".$embargo["concepto"];
+                }
+                if(!empty($this->model->selectComisionesTercero($cedula))){
+                    $alertas[] = "El tercero tiene cuentas por legalizar.";
                 }
 
-                $porcentaje = floatval($ret["porcentaje"]);
-                $automatico = boolval($data["manual"]);
-                $base = floatval($data["base"]);
-                $iva = floatval($data["iva"]);
-                $vporcentaje = floatval($data["vporcentaje"] ?? 0);
-                $variableBase = 0;
-                $bloqueado = false;
 
-                if($porcentaje > 0){
-                    if($automatico){
-                        $variableBase = $ret["iva"] != 1 ? $base : $iva;
-                        $vporcentaje = round(($variableBase * $porcentaje) / 100);
-                        $bloqueado = true;
-                    }else{
-                        $bloqueado = $vporcentaje != 0;
-                    }
+                if($tercero == ""){
+                    echo json_encode($alertas,JSON_UNESCAPED_UNICODE);
+                }else{
+                    return $alertas;
                 }
-                $vporcentaje = $this->model->selectRedondeoMiles() ? round($vporcentaje,-3) : round($vporcentaje,0);
-
-                echo json_encode([
-                    "status"=>true,
-                    "nretencion"=>$ret["codigo"]." - ".$ret["nombre"],
-                    "porcentaje"=>$porcentaje,
-                    "vporcentaje"=>$vporcentaje,
-                    "variableBase"=>$variableBase,
-                    "bloqueado"=>$bloqueado
-                ],JSON_UNESCAPED_UNICODE);
             }
+
             die();
         }
 

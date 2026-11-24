@@ -8,16 +8,16 @@
             <div class="modal-body">
                 <div class="d-flex">
                     <div class="form-control justify-between">
-                        <label class="form-label" for="">Por rp:</label>
-                        <input type="search" v-model="strCodigo" @keyup="getSearch(1,'rps')" >
+                        <label class="form-label" for="">Por RP:</label>
+                        <input type="search" v-model="strCodigo" @keyup.enter="getSearch(1,'rps')" >
                     </div>
                     <div class="form-control justify-between">
-                        <label class="form-label" for="">Por cdp:</label>
-                        <input type="search" v-model="strCodigoCdp" @keyup="getSearch(1,'rps')" >
+                        <label class="form-label" for="">Por CDP:</label>
+                        <input type="search" v-model="strCodigoCdp" @keyup.enter="getSearch(1,'rps')" >
                     </div>
                     <div class="form-control justify-between">
                         <label class="form-label" for="">Por tercero o detalle:</label>
-                        <input type="search" v-model="strBuscar" @keyup="getSearch(1,'rps')" >
+                        <input type="search" v-model="strBuscar" @keyup.enter="getSearch(1,'rps')" >
                     </div>
                     <div class="form-control">
                         <label class="form-label" for="">Por página:</label>
@@ -30,6 +30,10 @@
                             <option value="1000">1000</option>
                             <option value="">Todo</option>
                         </select>
+                    </div>
+                    <div class="form-control justify-between">
+                        <div></div>
+                        <button type="button" @click="getSearch(1,'rps')" class="btn btn-primary">Buscar</button>
                     </div>
                 </div>
                 <div class="overflow-auto max-vh-50 overflow-x-hidden " >
