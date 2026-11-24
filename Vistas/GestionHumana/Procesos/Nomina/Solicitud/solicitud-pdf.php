@@ -3,7 +3,7 @@ $strNombreArchivo = $data['nombre_archivo'];
 $arrData = json_decode($_POST['data'],true);
 if(!empty($arrData)){
     $con = $data['con'];
-    $sql = "SELECT funcionario as nombre,nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S'";
+    $sql = "SELECT funcionario as nombre,nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S' AND orden";
     $arrFirmas = $con->select_all($sql);
     define("FIRMAS",$arrFirmas);
     define("ESTADO",$arrData['estado']);
