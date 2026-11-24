@@ -49,6 +49,10 @@ var app = new Vue({
             strSecopCodigo: "",
             strSecopUrl: "",
             isAdicion: false,
+            isAdicionContrato: false,
+            isModalContratos: false,
+            codContratoAdicion: '',
+            objContratoAdicion: {},
             objAdicion: {
                 consvigencia: "",
                 objeto: "",
@@ -143,6 +147,7 @@ var app = new Vue({
             txtCodigoSecop: '',
             txtTercero: '',
             txtObjeto: '',
+            selectEsAdicion: '',
 
             /* pagina visualizar */
             consecutivo: '',
@@ -273,6 +278,7 @@ var app = new Vue({
             formData.append("area", this.selectArea);
             formData.append("fecha_inicial", this.strFechaInicial);
             formData.append("fecha_final", this.strFechaFinal);
+            formData.append("es_adicion", this.selectEsAdicion);
             formData.append("action", "getSearch");
             this.isLoading = true;
             const response = await fetch(URL, { method: "POST", body: formData });
@@ -370,10 +376,19 @@ var app = new Vue({
             this.strSecopUrl = objData.arrCab.secop_url;
             this.ingresaAlmacen = objData.arrCab.ingresa_almacen;
             this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
+            this.isAdicionContrato = objData.arrCab.es_adicion == 0 ? false : true;
+            this.codContratoAdicion = objData.arrCab.codigo_principal || '';
+            this.objContratoAdicion = {
+                id: objData.arrCab.registro_id_principal || 0,
+                codigo: objData.arrCab.codigo_principal || ''
+            };
             if (objData.arrArticulos !== undefined) { this.arrayItems = objData.arrDet || []; this.listArticulosAgregados = objData.arrArticulos || []; } else if (this.ingresaAlmacen == 'N') this.arrayItems = objData.arrDet;
             else this.listArticulosAgregados = objData.arrDet;
             this.arrAdiciones = objData.arrAdiciones;
             this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
+            if (this.tabs == '5' && (this.isAdicionContrato || this.arrAdiciones.length == 0)) {
+                this.tabs = '1';
+            }
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.valorTotalArticulos = this.listArticulosAgregados.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
@@ -439,6 +454,14 @@ var app = new Vue({
             if (type == "bancos") {
                 this.getBancos();
                 this.modalBanco = true;
+            } else if (type == "contratos") {
+                if (this.codCdp == "") {
+                    Swal.fire("Atención", "Por favor, selecciona primero el CDP antes de elegir el contrato principal.", "warning");
+                    return false;
+                }
+                this.strBuscar = "";
+                this.isModalContratos = true;
+                this.getSearch(1, "contratos");
             }
         },
 
@@ -541,12 +564,45 @@ var app = new Vue({
 
                 this.buscarAreaSupervisor();
 
-            } else if (type = 'articulo') {
+            } else if (type == 'articulo') {
                 this.formArticulo.codigoArticulo = item.cod_articulo;
                 this.formArticulo.nombreArticulo = item.nombre;
                 this.formArticulo.unidadMedida = item.unidad;
                 this.searchArticulo = "";
                 this.isModalArticulo = false;
+            } else if (type == 'contrato') {
+                if (this.id > 0 && item.id == this.id) {
+                    Swal.fire("Atención", "No puede seleccionar el mismo registro como consecutivo principal.", "warning");
+                    return false;
+                }
+                this.codContratoAdicion = item.codigo;
+                this.objContratoAdicion = item;
+                this.tipoContratoGobernacion = item.tipo_contrato_gobernacion;
+                this.tipoDocumento = item.tipo_documento;
+                this.tipoContrato = item.tipo_contrato;
+                this.numeroContrato = item.contrato;
+                this.terceroDoc = item.tercero;
+                this.terceroName = item.nombre_tercero;
+                this.numCuentaBanco = item.cuenta_banco;
+                this.supervisor = item.supervisor;
+                this.supervisorName = item.nombre_supervisor;
+                this.strSecopCodigo = item.secop_codigo;
+                this.formaPago = item.forma_pago;
+                this.tipoContratoSecop = item.tipo_secop;
+                if (this.supervisor != "") {
+                    this.buscarAreaSupervisor();
+                } else {
+                    this.codArea = "";
+                }
+                this.isModalContratos = false;
+            }
+        },
+
+        changeEsAdicionContrato() {
+            this.isAdicion = this.isAdicionContrato;
+            if (!this.isAdicionContrato) {
+                this.codContratoAdicion = '';
+                this.objContratoAdicion = {};
             }
         },
 
@@ -708,9 +764,19 @@ var app = new Vue({
 
         /* Metodos para guardar o actualizar información */
         async save() {
-            if (this.tipoDocumento == 1) {
-                if (this.numeroContrato == "") {
-                    Swal.fire("Atención", "El número de contrato no puede quedar vació", "warning");
+            if (this.isAdicionContrato && this.codContratoAdicion == "") {
+                Swal.fire("Atención", "Debe seleccionar el consecutivo principal", "warning");
+                return false;
+            }
+
+            if (this.tipoDocumento != 2) {
+                if (String(this.numeroContrato || "").trim() == "") {
+                    Swal.fire("Atención", "El número de contrato no puede quedar vacío", "warning");
+                    return false;
+                }
+
+                if (String(this.strSecopCodigo || "").trim() == "") {
+                    Swal.fire("Atención", "El código SECOP no puede quedar vacío", "warning");
                     return false;
                 }
             }
@@ -728,10 +794,6 @@ var app = new Vue({
             //generales
             if (this.fecha == "" || this.codCdp == "" || this.objeto == "" || this.terceroDoc == "") {
                 Swal.fire("Atención", "Todos los campos con (*) son obligatorios", "warning");
-                return false;
-            }
-            if (this.isAdicion && app.arrAdiciones.length == 0) {
-                Swal.fire("Atención", "Debe agregar al menos una adición", "warning");
                 return false;
             }
 
@@ -780,6 +842,9 @@ var app = new Vue({
             formData.append("formaPago", this.formaPago);
             formData.append("cuentaBanco", this.numCuentaBanco);
             formData.append("es_adicion", this.isAdicion);
+            formData.append("es_adicion_contrato", this.isAdicionContrato);
+            formData.append("contrato_principal", this.codContratoAdicion);
+            formData.append("registro_id_principal", this.objContratoAdicion.id || 0);
             formData.append("ingresa_almacen", this.ingresaAlmacen);
             formData.append("adiciones", JSON.stringify(this.arrAdiciones));
             formData.append("items", JSON.stringify(this.arrayItems));

@@ -109,7 +109,7 @@ date_default_timezone_set("America/Bogota");
 					<div class="nav-item" :class="tabs == '3' ? 'active' : ''" @click="tabs='3';">Contractual</div>
 					<div class="nav-item" :class="tabs == '4' ? 'active' : ''" @click="tabs='4';">Postcontractual</div>
 					<div class="nav-item" :class="tabs == '6' ? 'active' : ''" @click="tabs='6';">Minuta</div>
-					<div v-if="isAdicion" class="nav-item" :class="tabs == '5' ? 'active' : ''" @click="tabs='5';">Adiciones</div>
+					<div v-if="!isAdicionContrato && arrAdiciones.length > 0" class="nav-item" :class="tabs == '5' ? 'active' : ''" @click="tabs='5';">Adiciones</div>
 				</div>
 
 				<div>
@@ -138,13 +138,17 @@ date_default_timezone_set("America/Bogota");
 									<input type="date" v-model="strFechaTerminacion" class="text-center" disabled>
 								</div>
 								<div class="form-control">
-									<label for="labelCheckName5" class="me-2">¿Tiene adiciones? </label>
-									<div class="d-flex ">
-										<label for="labelCheckName5" class="form-switch">
-											<input type="checkbox" id="labelCheckName5" v-model="isAdicion">
+									<label for="checkEsAdicionContrato" class="me-2">¿Es adición?</label>
+									<div class="d-flex">
+										<label for="checkEsAdicionContrato" class="form-switch">
+											<input type="checkbox" id="checkEsAdicionContrato" v-model="isAdicionContrato" @change="changeEsAdicionContrato">
 											<span></span>
 										</label>
 									</div>
+								</div>
+								<div class="form-control" v-show="isAdicionContrato">
+									<label class="form-label" for="">Consecutivo principal<span class="text-danger fw-bolder">*</span></label>
+									<input type="text" v-model="codContratoAdicion" class="colordobleclik text-center" @dblclick="deployModal('contratos')" readonly>
 								</div>
 								<div class="form-control">
 									<label class="form-label" for="">CDP</label>
@@ -299,7 +303,7 @@ date_default_timezone_set("America/Bogota");
 									<button type="button" @click="viewContrato()" class="btn btn-primary">Ver contrato</button>
 								</div>
 								<div class="form-control">
-									<label class="form-label" for="">Código SECOP</label>
+									<label class="form-label" for="">Código SECOP<span v-show="tipoDocumento != 2" class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="strSecopCodigo">
 								</div>
 								<div class="form-control">
@@ -752,76 +756,30 @@ date_default_timezone_set("America/Bogota");
 						</div>
 					</div>
 					<div class="bg-white" v-show="tabs == 5">
-						<div class="d-flex">
-							<div class="form-control w-25">
-								<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
-								<input type="text" v-model="objAdicion.consvigencia" class="colordobleclik" @dblclick="isModalCdp=true;intTipoCdp=2;getSearch(1,'cdp')" readonly>
-							</div>
-							<div class="form-control">
-								<label class="form-label" for="">Objeto</label>
-								<input type="text" :value="objAdicion.objeto" disabled>
-							</div>
-							<div class="form-control w-25">
-								<label class="form-label" for="">BPIM</label>
-								<input type="text" :value="objAdicion.bpim" disabled>
-							</div>
-							<div class="form-control w-25">
-								<label class="form-label" for="">Area</label>
-								<input type="text" :value="objAdicion.nombre_area" disabled>
-							</div>
-							<div class="form-control w-25">
-								<label class="form-label" for="">Duración (Meses)</label>
-								<input type="text" v-model="objAdicion.meses" class="text-center">
-							</div>
-							<div class="form-control w-25">
-								<label class="form-label" for="">Duración (Dias)</label>
-								<input type="text" v-model="objAdicion.dias" class="text-center">
-							</div>
-							<div class="form-control w-25">
-								<label class="form-label" for="">Valor</label>
-								<input type="text" v-model="objAdicion.valor_format" @input="formatInputNumber('objAdicion.valor_format', 'objAdicion.valor',true)" class="text-right">
-							</div>
-							<div class="form-control justify-between w-25">
-								<div></div>
-								<button type="button" @click="addItem('adiciones')" class="btn btn-primary">Agregar</button>
-							</div>
-						</div>
+						<h2 class="titulos m-0">Adiciones del contrato</h2>
 						<div class="table-responsive overflow-auto" style="height:55vh">
-							<table class="table fw-normal">
+							<table class="table table-hover fw-normal">
 								<thead>
 									<tr class="text-center">
+										<th>Consecutivo</th>
 										<th>CDP</th>
-										<th>Objeto</th>
-										<th>BPIM</th>
-										<th>Area</th>
-										<th>Meses</th>
-										<th>Dias</th>
-										<th>Valor</th>
-										<th>Opciones</th>
+										<th style="width: 45%;">Objeto</th>
+										<th class="text-right">Valor</th>
+										<th>Fecha de creación</th>
 									</tr>
 								</thead>
 								<tbody>
 									<tr v-for="(data,index) in arrAdiciones" :key="index">
-										<td class="text-center">{{data.consvigencia}}</td>
+										<td class="text-center">{{data.codigo}}</td>
+										<td class="text-center">{{data.cdp}}</td>
 										<td>{{data.objeto}}</td>
-										<td>{{data.bpim}}</td>
-										<td class="text-center text-nowrap">{{data.nombre_area}}</td>
-										<td class="text-center">{{data.meses}}</td>
-										<td class="text-center">{{data.dias}}</td>
 										<td class="text-right">{{viewFormatNumber(data.valor)}}</td>
-										<td>
-											<div class="d-flex justify-center">
-												<button type="button" @click="delItem(index,'adiciones')" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">
-													<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-														<path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z" />
-													</svg>
-												</button>
-											</div>
-										</td>
+										<td class="text-center">{{data.fecha_creacion}}</td>
 									</tr>
 									<tr>
-										<td colspan="6" class="bg-secondary fw-bold text-right">Total</td>
+										<td colspan="3" class="bg-secondary fw-bold text-right">Total</td>
 										<td class="text-right fw-bold">{{viewFormatNumber(intTotalAdiciones)}}</td>
+										<td class="bg-secondary"></td>
 									</tr>
 								</tbody>
 							</table>
@@ -972,6 +930,81 @@ date_default_timezone_set("America/Bogota");
 						</div>
 					</div>
 				</div>
+			</div>
+
+			<div v-show="isModalContratos" class="modal">
+				<div class="modal-dialog modal-xl">
+					<div class="modal-content">
+						<div class="modal-header">
+							<h5 class="modal-title">Buscar registros de contratos (Vigencia actual)</h5>
+							<button type="button" @click="isModalContratos=false;" class="btn btn-close">
+								<div></div>
+								<div></div>
+							</button>
+						</div>
+						<div class="modal-body">
+							<div class="d-flex">
+								<div class="form-control justify-between">
+									<label class="form-label m-0" for=""></label>
+									<input type="search" placeholder="Buscar por consecutivo, contrato, código SECOP, objeto, tercero o supervisor" v-model="strBuscar" @keyup.enter="getSearch(1,'contratos')">
+								</div>
+								<div class="form-control w-25">
+									<label class="form-label m-0" for="">Por página:</label>
+									<select class="text-center" v-model="selectPorPagina" @change="getSearch(1,'contratos')">
+										<option value="25">25</option>
+										<option value="50">50</option>
+										<option value="100">100</option>
+										<option value="250">250</option>
+										<option value="500">500</option>
+										<option value="1000">1000</option>
+										<option value="">Todo</option>
+									</select>
+								</div>
+								<div class="form-control justify-between text-center w-25">
+									<label class="form-label m-0" for=""></label>
+									<button type="button" @click="getSearch(1,'contratos')" class="btn btn-primary">Buscar</button>
+								</div>
+							</div>
+							<div class="overflow-auto max-vh-50 overflow-x-hidden">
+								<table class="table table-hover fw-normal">
+									<thead>
+										<tr class="text-center">
+											<th>Vigencia</th>
+											<th>Consecutivo</th>
+											<th>Fecha</th>
+											<th>Contrato</th>
+											<th>Código SECOP</th>
+											<th style="width: 35%;">Objeto</th>
+											<th>Tercero</th>
+											<th>Supervisor</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr v-show="arrData.length == 0">
+											<td colspan="8">
+												<div style="text-align: center; font-size:large" class="h4 text-center">
+													No hay registros de contratos en la vigencia actual
+												</div>
+											</td>
+										</tr>
+										<tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'contrato')">
+											<td class="text-center">{{data.vigencia}}</td>
+											<td class="text-center">{{data.codigo}}</td>
+											<td class="text-center">{{data.fecha}}</td>
+											<td class="text-center">{{data.contrato}}</td>
+											<td class="text-center">{{data.secop_codigo}}</td>
+											<td>{{data.objeto}}</td>
+											<td>{{data.tercero ? data.tercero + ' - ' + data.nombre_tercero : ''}}</td>
+											<td>{{data.supervisor ? data.supervisor + ' - ' + data.nombre_supervisor : ''}}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<?php getComponent("paginacion", "contratos") ?>
+						</div>
+					</div>
+				</div>
+			</div>
 
 		</div>
 	</section>

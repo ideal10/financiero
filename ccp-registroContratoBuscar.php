@@ -129,7 +129,16 @@ date_default_timezone_set("America/Bogota");
                     <input type="date" v-model="strFechaFinal">
                 </div>
 
-                <div class="form-control w-25">
+                <div class="form-control w-35">
+                    <label class="form-label m-0" for="">¿Es adicion?</label>
+                    <select v-model="selectEsAdicion" @change="getSearch(1,'buscar')">
+                        <option value="">Todos</option>
+                        <option value="1">Sí</option>
+                        <option value="0">No</option>
+                    </select>
+                </div>
+
+                <div class="form-control w-35">
                     <label class="form-label m-0" for="">Por página:</label>
                     <select v-model="selectPorPagina" @change="getSearch(1,'buscar')">
                         <option value="25">25</option>
@@ -153,6 +162,7 @@ date_default_timezone_set("America/Bogota");
                         <tr>
                             <th class="text-center">Vigencia</th>
                             <th class="text-center">Consecutivo</th>
+                            <th class="text-center" v-show="selectEsAdicion == '1'">Registro principal</th>
                             <th class="text-center">Fecha</th>
                             <th class="text-center">CDP</th>
                             <th class="text-center">Contrato</th>
@@ -170,6 +180,7 @@ date_default_timezone_set("America/Bogota");
                         <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='ccp-registroContratoEditar?id='+data.id">
                             <td class="text-center">{{data.vigencia}}</td>
                             <td class="text-center">{{data.codigo}}</td>
+                            <td class="text-center" v-show="selectEsAdicion == '1'">{{data.codigo_principal}}</td>
                             <td class="text-center" style="width: 6%;">{{data.fecha}}</td>
                             <td class="text-center">{{data.cdp}}</td>
                             <td class="text-center">{{data.contrato}}</td>

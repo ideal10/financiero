@@ -135,6 +135,36 @@ class cdpModel extends Mysql
         return $data["total_row"];
     }
 
+    public function valida_exist_contrato($contrato, $vigencia = "", $consecutivoExcluir = 0)
+    {
+        $vigencia = $vigencia !== "" ? $vigencia : $this->vigencia;
+        $contratoEsc = addslashes(trim($contrato));
+        $filtroExcluir = $consecutivoExcluir > 0 ? " AND codigo <> " . intval($consecutivoExcluir) : "";
+        $sql = "SELECT COUNT(*) AS total_row
+            FROM ccp_registro_contrato
+            WHERE TRIM(contrato) = '$contratoEsc'
+                AND vigencia = '$vigencia'
+                AND estado <> 'N'
+                $filtroExcluir";
+        $data = $this->select($sql);
+        return intval($data["total_row"]);
+    }
+
+    public function valida_exist_secop($secopCodigo, $vigencia = "", $consecutivoExcluir = 0)
+    {
+        $vigencia = $vigencia !== "" ? $vigencia : $this->vigencia;
+        $secopEsc = addslashes(trim($secopCodigo));
+        $filtroExcluir = $consecutivoExcluir > 0 ? " AND codigo <> " . intval($consecutivoExcluir) : "";
+        $sql = "SELECT COUNT(*) AS total_row
+            FROM ccp_registro_contrato
+            WHERE TRIM(secop_codigo) = '$secopEsc'
+                AND vigencia = '$vigencia'
+                AND estado <> 'N'
+                $filtroExcluir";
+        $data = $this->select($sql);
+        return intval($data["total_row"]);
+    }
+
     private function get_bpim_and_area($cdp)
     {
         $sql = "SELECT bpim, area FROM ccpetcdp_detalle WHERE consvigencia = '$cdp' AND vigencia = '$this->vigencia' LIMIT 1";
@@ -212,12 +242,13 @@ class cdpModel extends Mysql
         return $acto_adm;
     }
 
-    public function get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaIni, $strFechaFin, $codigoSecop)
+    public function get_data_search($intPaginas, $intPaginaNow, $strCdp, $strContrato, $strBuscar, $strTercero, $strCodigo, $strFechaIni, $strFechaFin, $codigoSecop, $strEsAdicion = "")
     {
         $filtroStrBuscar = "";
         $filtroFechas = "";
         $filtroCdp = "";
         $filtroCodigoSecop = "";
+        $filtroEsAdicion = "";
 
         if (!empty($strBuscar)) $filtroStrBuscar = " AND cab.objeto LIKE '$strBuscar'";
 
@@ -226,6 +257,10 @@ class cdpModel extends Mysql
         if (!empty($strCdp)) $filtroCdp = " AND cab.cdp LIKE $strCdp ";
 
         if (!empty($codigoSecop)) $filtroCodigoSecop = " AND cab.secop_codigo LIKE '$codigoSecop' ";
+
+        if ($strEsAdicion === "1" || $strEsAdicion === "0") {
+            $filtroEsAdicion = " AND cab.es_adicion = " . intval($strEsAdicion) . " ";
+        }
 
         $sql = "SELECT vigencia, codigo, fecha, cdp, contrato, tercero, objeto, valor, estado, id
             FROM ccp_registro_contrato
@@ -246,9 +281,14 @@ class cdpModel extends Mysql
                 cab.valor,
                 cab.estado,
                 cab.id,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
-                cab.secop_codigo
+                cab.secop_codigo,
+                cab.es_adicion,
+                ad.registro_id_principal,
+                IFNULL(prin.codigo, '') AS codigo_principal
                 FROM ccp_registro_contrato cab
                 LEFT JOIN terceros t ON t.cedulanit = cab.tercero
+                LEFT JOIN ccp_registro_contrato_adiciones ad ON ad.registro_id = cab.id AND ad.estado = 'S'
+                LEFT JOIN ccp_registro_contrato prin ON prin.id = ad.registro_id_principal
                 WHERE 
                     CONCAT(' ', t.nombre1, t.nombre2, t.apellido1, t.apellido2, t.razonsocial,t.cedulanit) LIKE '%$strTercero%' 
                     AND cab.codigo LIKE '$strCodigo%' 
@@ -257,8 +297,9 @@ class cdpModel extends Mysql
                     $filtroFechas
                     $filtroCdp
                     $filtroCodigoSecop
+                    $filtroEsAdicion
                 ORDER BY 
-                    id DESC 
+                    cab.id DESC 
                 $limit";
 
         $sqlTotal = "SELECT
@@ -281,8 +322,9 @@ class cdpModel extends Mysql
                     $filtroFechas
                     $filtroCdp
                     $filtroCodigoSecop
+                    $filtroEsAdicion
                 ORDER BY 
-                    id DESC";
+                    cab.id DESC";
 
         $requestFull = $this->select_all($sqlTotal);
         $totalRecords = count($requestFull);
@@ -311,37 +353,163 @@ class cdpModel extends Mysql
         return $arrResponse;
     }
 
+    public function get_contratos_vigencia($intPaginas, $intPaginaNow, $strBuscar = "")
+    {
+        $filtroBuscar = "";
+        if (!empty($strBuscar)) {
+            $sqlTerceros = "SELECT cedulanit
+                FROM terceros
+                WHERE CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$strBuscar%'
+                LIMIT 200";
+            $rowsTerceros = $this->select_all($sqlTerceros);
+            $filtroTercerosIn = "";
+            if (!empty($rowsTerceros)) {
+                $cedulas = array_map(function ($r) {
+                    return "'" . addslashes($r["cedulanit"]) . "'";
+                }, $rowsTerceros);
+                $inList = implode(",", $cedulas);
+                $filtroTercerosIn = " OR cab.tercero IN ($inList) OR cab.supervisor IN ($inList)";
+            }
+
+            $filtroBuscar = " AND (
+                cab.codigo LIKE '%$strBuscar%'
+                OR cab.contrato LIKE '%$strBuscar%'
+                OR cab.secop_codigo LIKE '%$strBuscar%'
+                OR cab.objeto LIKE '%$strBuscar%'
+                OR cab.tercero LIKE '%$strBuscar%'
+                OR cab.supervisor LIKE '%$strBuscar%'
+                $filtroTercerosIn
+            )";
+        }
+
+        $limit = "";
+        $intInicio = ($intPaginaNow - 1) * $intPaginas;
+        if ($intPaginas != 0) {
+            $limit = " LIMIT $intInicio, $intPaginas";
+        }
+
+        $sql = "SELECT
+                cab.id,
+                cab.vigencia,
+                cab.codigo,
+                cab.codigo AS consecutivo,
+                DATE_FORMAT(cab.fecha, '%d/%m/%Y') AS fecha,
+                cab.objeto,
+                cab.tercero,
+                cab.supervisor,
+                cab.contrato,
+                cab.secop_codigo,
+                cab.tipo_contrato_gobernacion,
+                cab.tipo_documento,
+                cab.tipo_contrato,
+                cab.cuenta_banco,
+                cab.forma_pago,
+                cab.tipo_secop
+            FROM ccp_registro_contrato cab
+            WHERE cab.vigencia = '$this->vigencia'
+                AND cab.estado <> 'N'
+                AND (cab.es_adicion = 0 OR cab.es_adicion IS NULL)
+                $filtroBuscar
+            ORDER BY cab.codigo DESC
+            $limit";
+
+        $sqlTotal = "SELECT COUNT(*) AS total_row
+            FROM ccp_registro_contrato cab
+            WHERE cab.vigencia = '$this->vigencia'
+                AND cab.estado <> 'N'
+                AND (cab.es_adicion = 0 OR cab.es_adicion IS NULL)
+                $filtroBuscar";
+
+        $totalRecords = intval($this->select($sqlTotal)["total_row"]);
+        $totalPages = intval($totalRecords > 0 && $intPaginas > 0 ? ceil($totalRecords / $intPaginas) : 1);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+        $data = $this->select_all($sql);
+
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages + 1);
+
+        // Obtener los nombres de terceros y supervisores en una sola consulta usando la conexión actual
+        $documentos = [];
+        foreach ($data as $row) {
+            if (!empty($row["tercero"])) {
+                $documentos[$row["tercero"]] = "'" . addslashes($row["tercero"]) . "'";
+            }
+            if (!empty($row["supervisor"])) {
+                $documentos[$row["supervisor"]] = "'" . addslashes($row["supervisor"]) . "'";
+            }
+        }
+
+        $mapaNombres = [];
+        if (!empty($documentos)) {
+            $inDocs = implode(",", $documentos);
+            $sqlNombres = "SELECT cedulanit,
+                    CASE
+                        WHEN razonsocial IS NULL OR razonsocial = ''
+                        THEN CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2)
+                        ELSE razonsocial
+                    END AS nombre
+                FROM terceros
+                WHERE cedulanit IN ($inDocs)";
+            $rowsNombres = $this->select_all($sqlNombres);
+            foreach ($rowsNombres as $rn) {
+                $mapaNombres[$rn["cedulanit"]] = preg_replace("/\s+/", " ", trim($rn["nombre"]));
+            }
+        }
+
+        foreach ($data as &$d) {
+            $d["nombre_tercero"] = (!empty($d["tercero"]) && isset($mapaNombres[$d["tercero"]])) ? $mapaNombres[$d["tercero"]] : "";
+            $d["nombre_supervisor"] = (!empty($d["supervisor"]) && isset($mapaNombres[$d["supervisor"]])) ? $mapaNombres[$d["supervisor"]] : "";
+        }
+
+        return array(
+            "data" => $data,
+            "start_page" => $startPage,
+            "limit_page" => $limitPages,
+            "total_pages" => $totalPages,
+            "total_records" => $totalRecords,
+        );
+    }
+
     public function get_data_edit($id)
     {
+        $id = intval($id);
         $sql = "SELECT
-                codigo AS consecutivo,
-                contrato,
-                fecha,
-                cdp,
-                tercero,
-                valor,
-                plazo,
-                plazo_dias,
-                garantias,
-                objeto,
-                forma_pago,
-                cuenta_banco,
-                estado,
-                fecha_inicio,
-                fecha_terminacion,
-                secop_codigo,
-                secop_url,
-                es_adicion,
-                vigencia,
-                tipo_documento,
-                tipo_contrato,
-                supervisor,
-                ingresa_almacen,
-                tipo_contrato_gobernacion,
-                tipo_secop,
-                cesion_contrato
-            FROM ccp_registro_contrato
-            WHERE id =$id";
+                cab.id,
+                cab.codigo AS consecutivo,
+                cab.contrato,
+                cab.fecha,
+                cab.cdp,
+                cab.tercero,
+                cab.valor,
+                cab.plazo,
+                cab.plazo_dias,
+                cab.garantias,
+                cab.objeto,
+                cab.forma_pago,
+                cab.cuenta_banco,
+                cab.estado,
+                cab.fecha_inicio,
+                cab.fecha_terminacion,
+                cab.secop_codigo,
+                cab.secop_url,
+                cab.es_adicion,
+                cab.vigencia,
+                cab.tipo_documento,
+                cab.tipo_contrato,
+                cab.supervisor,
+                cab.ingresa_almacen,
+                cab.tipo_contrato_gobernacion,
+                cab.tipo_secop,
+                cab.cesion_contrato,
+                IFNULL(ad.registro_id_principal, 0) AS registro_id_principal,
+                IFNULL(prin.codigo, '') AS codigo_principal
+            FROM ccp_registro_contrato cab
+            LEFT JOIN ccp_registro_contrato_adiciones ad ON ad.registro_id = cab.id AND ad.estado = 'S'
+            LEFT JOIN ccp_registro_contrato prin ON prin.id = ad.registro_id_principal
+            WHERE cab.id = $id";
         $data = $this->select($sql);
 
         $idSolicitud = $this->get_id_solicitud($data["cdp"]);
@@ -431,22 +599,24 @@ class cdpModel extends Mysql
         $data = $this->select_all($sql);
         return $data;
     }
-    public function selectDetAdiciones($intConsecutivo)
+    public function selectDetAdiciones($intId)
     {
-        $sql = "SELECT cdp.consvigencia, cdp.fecha, cdp.objeto, cab.valor,
-            cab.meses,
-            cab.dias,
-            DATE_FORMAT(cdp.fecha,'%d/%m/%Y') as fecha,
-            det.area,
-            det.bpim,
-            plan.nombrearea as nombre_area
+        $intId = intval($intId);
+        $sql = "SELECT
+                cab.id,
+                cab.registro_id,
+                cab.registro_id_principal,
+                re.codigo,
+                cab.cdp,
+                re.objeto,
+                re.valor,
+                DATE_FORMAT(cab.fecha_creacion, '%d/%m/%Y') AS fecha_creacion
             FROM ccp_registro_contrato_adiciones cab
-            LEFT JOIN ccpetcdp cdp ON cdp.consvigencia = cab.cdp
-            LEFT JOIN ccp_registro_contrato re ON cdp.consvigencia = re.cdp AND cdp.vigencia = re.vigencia
-            LEFT JOIN ccpetcdp_detalle det ON det.consvigencia = cdp.consvigencia  AND det.vigencia = cdp.vigencia
-            LEFT JOIN planacareas plan ON det.area = plan.codarea
-            WHERE cab.codigo = $intConsecutivo
-            GROUP BY cdp.consvigencia ORDER BY cab.id";
+            INNER JOIN ccp_registro_contrato re ON re.id = cab.registro_id
+            WHERE cab.registro_id_principal = $intId
+                AND cab.estado = 'S'
+                AND re.estado <> 'N'
+            ORDER BY cab.id ASC";
         $request = $this->select_all($sql);
         foreach ($request as &$data) {
             $data['valor_format'] = formatNum($data['valor']);
@@ -525,6 +695,7 @@ class cdpModel extends Mysql
     {
         $vigencia = date("Y", strtotime($data["fecha"]));
         $consecutivo = $this->get_search_consecutivo($vigencia);
+        $esAdicion = intval($data["es_adicion"] ?? 0);
         $sql = "INSERT INTO ccp_registro_contrato (
             codigo, 
             contrato, 
@@ -544,6 +715,7 @@ class cdpModel extends Mysql
             fecha_terminacion,
             secop_codigo,
             secop_url,
+            es_adicion,
             tipo_documento,
             tipo_contrato, 
             supervisor, 
@@ -551,7 +723,7 @@ class cdpModel extends Mysql
             tipo_contrato_gobernacion,
             tipo_secop,
             cesion_contrato
-            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?,?)";
+            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         $cab = [
             $consecutivo + 1,
@@ -572,6 +744,7 @@ class cdpModel extends Mysql
             $data['fecha_terminacion'],
             $data['secop_codigo'],
             $data['secop_url'],
+            $esAdicion,
             $data['tipo_documento'],
             $data['tipo_contrato'],
             $data['supervisor'],
@@ -585,14 +758,30 @@ class cdpModel extends Mysql
         $this->create_auditoria("Crear", $consecutivo + 1);
         if ($id > 0) {
             $this->insert_items($items, $consecutivo + 1, '', $data['ingresa_almacen'], $articulos);
+
+            if ($esAdicion == 1) {
+                $registroIdPrincipal = intval($data["registro_id_principal"] ?? 0);
+                if ($registroIdPrincipal == 0 && !empty($data["contrato_principal"])) {
+                    $codigoPrincipal = intval($data["contrato_principal"]);
+                    $rowPrincipal = $this->select("SELECT id FROM ccp_registro_contrato WHERE codigo = $codigoPrincipal AND vigencia = '$vigencia' AND estado <> 'N' LIMIT 1");
+                    $registroIdPrincipal = intval($rowPrincipal["id"] ?? 0);
+                }
+
+                if ($registroIdPrincipal > 0) {
+                    $sqlAdicion = "INSERT INTO ccp_registro_contrato_adiciones (registro_id, registro_id_principal, cdp, estado) VALUES (?, ?, ?, ?)";
+                    $this->insert($sqlAdicion, [$id, $registroIdPrincipal, $data["cdp"], "S"]);
+                }
+            }
         }
 
         return $id;
     }
     public function update_cab($intConsecutivo, $data, $items, $arrAdiciones, $articulos = [])
     {
-        $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
-        $this->update($sqlSolicitud, [$data['tipo_documento'], $data['tipo_contrato'], $data['numero_acto'], $data['fecha_acto']]);
+        if (!empty($data['id_solicitud'])) {
+            $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
+            $this->update($sqlSolicitud, [$data['tipo_documento'], $data['tipo_contrato'], $data['numero_acto'], $data['fecha_acto']]);
+        }
         $vigencia = date("Y", strtotime($data["fecha"]));
 
         $sql = "UPDATE ccp_registro_contrato SET 
@@ -653,6 +842,40 @@ class cdpModel extends Mysql
         $this->create_auditoria("Editar", $intConsecutivo);
         if ($request > 0) {
             $this->insert_items($items, $intConsecutivo, $arrAdiciones, $data['ingresa_almacen'], $articulos);
+
+            $intId = intval($data["id"] ?? 0);
+            if ($intId == 0) {
+                $rowId = $this->select("SELECT id FROM ccp_registro_contrato WHERE codigo = $intConsecutivo AND vigencia = '$vigencia' LIMIT 1");
+                $intId = intval($rowId["id"] ?? 0);
+            }
+
+            if ($intId > 0) {
+                if (intval($data["es_adicion"]) == 1) {
+                    $registroIdPrincipal = intval($data["registro_id_principal"] ?? 0);
+                    if ($registroIdPrincipal == 0 && !empty($data["contrato_principal"])) {
+                        $codigoPrincipal = intval($data["contrato_principal"]);
+                        $rowPrincipal = $this->select("SELECT id FROM ccp_registro_contrato WHERE codigo = $codigoPrincipal AND vigencia = '$vigencia' AND estado <> 'N' LIMIT 1");
+                        $registroIdPrincipal = intval($rowPrincipal["id"] ?? 0);
+                    }
+
+                    if ($registroIdPrincipal > 0) {
+                        $rowExist = $this->select("SELECT id FROM ccp_registro_contrato_adiciones WHERE registro_id = $intId LIMIT 1");
+                        if (!empty($rowExist)) {
+                            $this->update(
+                                "UPDATE ccp_registro_contrato_adiciones SET registro_id_principal = ?, cdp = ?, estado = 'S' WHERE registro_id = $intId",
+                                [$registroIdPrincipal, $data["cdp"]]
+                            );
+                        } else {
+                            $this->insert(
+                                "INSERT INTO ccp_registro_contrato_adiciones (registro_id, registro_id_principal, cdp, estado) VALUES (?, ?, ?, 'S')",
+                                [$intId, $registroIdPrincipal, $data["cdp"]]
+                            );
+                        }
+                    }
+                } else {
+                    $this->update("UPDATE ccp_registro_contrato_adiciones SET estado = 'N' WHERE registro_id = $intId", []);
+                }
+            }
         }
 
         return $request;
@@ -660,7 +883,6 @@ class cdpModel extends Mysql
     private function insert_items($items, $consecutivo, $arrAdiciones = [], $ingresaAlmacen = '', $articulos = [])
     {
         $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
-        $this->delete("DELETE FROM ccp_registro_contrato_adiciones WHERE codigo = $consecutivo");
 
         if (empty($articulos) && $ingresaAlmacen == 'S' && !empty($items)) {
             $articulos = $items;
@@ -697,14 +919,6 @@ class cdpModel extends Mysql
                 $this->insert($sql, $data);
             }
         }
-
-        if (!empty($arrAdiciones) && is_array($arrAdiciones)) {
-            $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp,meses,dias,valor) VALUES (?, ?,?,?,?)";
-            foreach ($arrAdiciones as $item) {
-                $data = [$consecutivo, $item["consvigencia"], $item['meses'], $item['dias'], $item['valor']];
-                $this->insert($sql, $data);
-            }
-        }
     }
     public function insertDocumento(int $intCodigo, string $strNombreTipo, string $strTipo, string $strRuta)
     {
@@ -734,6 +948,7 @@ class cdpModel extends Mysql
 
         $sql = "UPDATE ccp_registro_contrato SET estado = ? WHERE id = $id";
         $result = $this->update($sql, ["N"]);
+        $this->update("UPDATE ccp_registro_contrato_adiciones SET estado = ? WHERE registro_id = $id", ["N"]);
         $this->create_auditoria("Anular", $consecutivo);
         return $result;
     }
