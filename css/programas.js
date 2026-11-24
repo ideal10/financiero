@@ -1093,6 +1093,10 @@ async function shortcut(event){
         }
     }
 }
+//Pliega el menu lateral de la interfaz nueva (Vistas/Templates/legacySidebar.php)
+function toggleMenu(){
+	document.querySelector(".menu-sidebar").classList.toggle("toggle");
+}
 function searchUserOption(){
 	let input = document.querySelector("#searchInputOption").value;
 	const container = document.querySelector(".menu-search-container");
