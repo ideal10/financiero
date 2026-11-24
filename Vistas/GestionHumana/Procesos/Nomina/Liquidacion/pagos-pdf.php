@@ -216,7 +216,7 @@
                 }
 
                 if($tipo == "01"){
-                    $devengado = $col['valor'];
+                    $devengado += $col['valor'];
                 }
 
                 if($tipo == "04"){
