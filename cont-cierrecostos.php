@@ -329,7 +329,7 @@ if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
                         while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                             $saldo = $row[2] - $row[3];
                             echo "
-                                    <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                    <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
                                         <td>$row[0]</td>
                                         <td>" . buscacuenta($row[0]) . "</td>

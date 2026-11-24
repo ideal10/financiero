@@ -237,7 +237,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 						$cuentainicial = $row[0];
 					}
 					fputs($Descriptor1, $row[3] . ";" . $row2[1] . ";" . $row[1] . ";" . $row[12] . ";" . $row[12] . ";" . $row[14] . ";" . $row[13] . ";" . $nt . ";" . $row[15] . ";" . $row[17] . ";" . $row[18] . "\r\n");
-					echo "<tr class='$iter' style='font-size:10px;'  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+					echo "<tr class='$iter' style='font-size:10px;'  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 							<td><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
 							<td><input type='hidden' name='tipocomps[]' value='$row2[1]'>$row2[1]</td>
 							<td><input type='hidden' name='ncomps[]' value='$row[1]'>$row[1]</td>

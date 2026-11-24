@@ -274,14 +274,14 @@ date_default_timezone_set("America/Bogota");
 
 					$percent = intval($con / $total * 100) . "%";
 					echo '<script language="javascript">
-    document.getElementById("progress").innerHTML="<div style=\"width:' . $percent . ';background-color:#0D47A1;height: 22px\">&nbsp;</div>";
+    document.getElementById("progress").innerHTML="<div style=\"width:' . $percent . ';background-color:#005D3C;height: 22px\">&nbsp;</div>";
     document.getElementById("information").innerHTML="' . $percent . ' ";
     </script>';
 					echo str_repeat(' ', 1024 * 64);
 					flush();
 					sleep(0.4);
 					echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" $stilocolor>
 							<td>$con</td>
 							<td>$row[0]</td>

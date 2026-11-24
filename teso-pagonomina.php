@@ -102,7 +102,7 @@ date_default_timezone_set("America/Bogota");
 			vtabla = document.getElementById('filas' + indice);
 			clase = vtabla.className;
 			if (varcheck.item(posicion).checked) {
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = varcheck.item(posicion).value;
 				document.getElementById('filas' + posicion).style.backgroundColor = '#ffffff';

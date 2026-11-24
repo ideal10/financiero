@@ -313,7 +313,7 @@ $_POST[ids]=$_GET[is];
 				?>
 				<div>
 					<div class="inicio" style="padding: .35em .625em .75em; margin: 0 2px; border: 1px solid #c0c0c0;">
-						<label for="tipomovimiento" style="padding: .4em .8em .9em; margin: 0 .5px; color:#0C4B7D;">Tipo Documento:</label>
+						<label for="tipomovimiento" style="padding: .4em .8em .9em; margin: 0 .5px; color:#035738;">Tipo Documento:</label>
 						<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validar()" style="width:20%;">
 							<?php
 							$user = $_SESSION['cedulausu'];
@@ -479,7 +479,7 @@ $_POST[ids]=$_GET[is];
 							echo "
 			<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'/>
 			
-			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 		<td>
 					<input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly class='inpnovisibles'>
 				</td>

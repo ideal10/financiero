@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 				$fechafinal = new DateTime($row[3]);
 				$fechafinal->add(new DateInterval("P0$row[6]D"));
 				echo "
-                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                             	<td>$row[0]</td>
 								<td>$row[2]</td>

@@ -354,7 +354,7 @@ date_default_timezone_set("America/Bogota");
 				$idcta = "'" . $row[3] . $row[0] . "'";
 				$numfil = "'" . $filas . "'";
 				$filtro = "'" . $_POST['nombre'] . "'";
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
             onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
                             <input type='hidden' name='codigo[]' value='$row[3]$row[0]'/>
                             <input type='hidden' name='nombre[]' value='$row[1]'/>

@@ -460,7 +460,7 @@ $linkbd_v7->set_charset("utf8");
 											$stylest = "width:40%; background-color:#FF0000; color:white; text-align:center;";
 										} else if ($_POST['estadoc'] == "P") {
 											$valuees = "PAGO";
-											$stylest = "width:100%; background-color:#0404B4; color:white; text-align:center;";
+											$stylest = "width:100%; background-color:#00472D; color:white; text-align:center;";
 										}
 										echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
 										?>
@@ -477,7 +477,7 @@ $linkbd_v7->set_charset("utf8");
 								<tr>
 									<td class="saludo1">Concepto Recaudo:</td>
 									<td colspan="5">
-										<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto'] ?></textarea>
+										<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E8F8EF;" class="estilos-scroll" disabled><?php echo $_POST['concepto'] ?></textarea>
 										<input type="hidden" id="concepto" name="concepto" value="<?php echo $_POST['concepto'] ?>">
 									</td>
 									<td class="saludo1">Ingresa presupuesto? </td>

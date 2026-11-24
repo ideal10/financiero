@@ -73,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.loader-table {
-			/* background-color: #dff9fb;
+			/* background-color: #e4f9ed;
 				opacity: .5; */
 			display: flex;
 			align-items: center;
@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 
 		.spinner {
 			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
+			border-left-color: #3EA476;
 			border-radius: 50%;
 			width: 50px;
 			height: 50px;

@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c1 #t1:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t1 {
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c2 #t2:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t2 {
@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c3 #t3:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t3 {
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c5 #t5:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t5 {
@@ -512,7 +512,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c7 #t7:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		/* accessibility */
@@ -523,7 +523,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c6 #t6:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t6 {
@@ -606,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c8 #t8:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 
@@ -696,7 +696,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c9 #t9:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t9 {
@@ -781,7 +781,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c10 #t10:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t10 {
@@ -2618,7 +2618,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'saludo2';
 							for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 								echo "
-                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                                 <td><input class='inpnovisibles' name='sdocumento[]' value='" . $_POST['sdocumento'][$x] . "' type='text' readonly style='width:100%'></td>
                                                 <td><input class='inpnovisibles' name='snombre[]'  value='" . $_POST['snombre'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>
@@ -2657,7 +2657,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								<input type="text" value="<?php echo $_POST['saldopaa']; ?>" name="saldopaa" id="saldopaa" <?php if ($_POST['saldopaa'] < 0) {
 																																echo "style='background-color:#EF9A9A !important' ";
 																															} else {
-																																echo "style='background-color:#BBDEFB !important' ";
+																																echo "style='background-color:#BBE5CD !important' ";
 																															} ?> readonly>
 								<input type="hidden" value="<?php echo $_POST['saldopaa1']; ?>" name="saldopaa1" id="saldopaa1">
 								<input type="button" name="agregas" value="  Agregar Productos a Solicitud " onClick="agregarproductos()">
@@ -2725,7 +2725,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										$disabled = "";
 										$sumcant += $_POST['dcantidad1'][$x];
 										$conteval++;
-										$estilofila = "style='background-color: #0277BD !important;' ";
+										$estilofila = "style='background-color: #018759 !important;' ";
 										$estilocelda = "style='color:white !important; font-weight:bold !important;width:100%' ";
 									} else {
 										$check = "";
@@ -2742,7 +2742,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											jQuery(function($){ $('#dvaluniv1$x').autoNumeric('init');});
 											jQuery(function($){ $('#dcantidadv1$x').autoNumeric('init',{mDec:'0'});});
 										</script>
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" id='$x' $estilofila>
 									<td ><input type='checkbox' name='acepta[$x]' id='acepta[$x]'  onChange='marcar($x)' $check/></td>
 									<td ><input class='inpnovisibles' name='dproductos1[]' value='" . $_POST['dproductos1'][$x] . "' type='text' $estilocelda readonly></td>
@@ -2811,7 +2811,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										jQuery(function($){ $('#dcantidadv2$x').autoNumeric('init',{mDec:'0'});});
 									</script>
 							<input  type='hidden' name='dpaa[]' value='" . $_POST['dpaa'][$x] . "'  >
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td><input class='inpnovisibles' name='dproductos2[]' value='" . $_POST['dproductos2'][$x] . "' type='text' readonly></td>
 								<td><input class='inpnovisibles' name='dnproductos2[]'  value='" . $_POST['dnproductos2'][$x] . "' type='text' style=\"width:100%\" readonly></td>
@@ -2883,7 +2883,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});
 											jQuery(function($){ $('#dcantidadv$x').autoNumeric('init',{mDec:'0'});});
 										</script>
-                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
                                             <td><input class='inpnovisibles' name='dnproductos[]'  value='" . $_POST['dnproductos'][$x] . "' type='text' style=\"width:100%\" readonly></td>
@@ -3108,7 +3108,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								echo "
-                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                     <td><input class='inpnovisibles' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' $sololeer onBlur='buscacuenta()' ></td>
                                     <td><input class='inpnovisibles' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%' readonly></td>
@@ -3387,7 +3387,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 									<input type="text" value="<?php echo $_POST['saldobpim']; ?>" name="saldobpim" id="saldobpim" <?php if ($_POST['saldobpim'] < 0) {
 																																	echo "style='background-color:#EF9A9A !important' ";
 																																} else {
-																																	echo "style='background-color:#BBDEFB !important' ";
+																																	echo "style='background-color:#BBE5CD !important' ";
 																																} ?> readonly>
 									<input type="hidden" value="<?php echo $_POST['saldobpim1']; ?>" name="saldobpim1" id="saldobpim1">
 								</td>
@@ -3458,7 +3458,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							}
 
 							if (strcmp($check, "CHECKED") == 0  && strcmp($dis, "DISABLED") != 0) {
-								$estilo = "style='background-color: #0277BD !important;color:white !important;' ";
+								$estilo = "style='background-color: #018759 !important;color:white !important;' ";
 							}
 							echo "<tr class='$itern' $estilo>";
 

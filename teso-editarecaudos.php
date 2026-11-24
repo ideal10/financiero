@@ -204,7 +204,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			}
 			if ($row[7] == 'P') {
 				$valuees = "PAGO";
-				$stylest = "width:65%; background-color:#0404B4; color:white; text-align:center;";
+				$stylest = "width:65%; background-color:#00472D; color:white; text-align:center;";
 			}
 			if ($row[7] == 'N') {
 				$valuees = "ANULADO";
@@ -305,7 +305,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
                             <input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'/>
 							<input type='hidden' name='dfuente[]' value='" . $_POST['dfuente'][$x] . "'/>
                             <input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
-                            <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+                            <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                                 <td>" . $_POST['dcoding'][$x] . "</td>
                                 <td>" . $_POST['dncoding'][$x] . "</td>
 								<td>" . $_POST['dfuente'][$x] . "</td>

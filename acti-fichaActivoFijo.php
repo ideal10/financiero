@@ -47,7 +47,7 @@ if (!checkPermisoLegacy("r", "acti-reporteActivosFijos.php")) {
 		input[type=file]::file-selector-button {
 			margin-right: 20px;
 			border: none;
-			background: #084cdf;
+			background: #01724a;
 			/* padding: 5px 5px; */
 			border-radius: 10px;
 			color: #fff;
@@ -56,7 +56,7 @@ if (!checkPermisoLegacy("r", "acti-reporteActivosFijos.php")) {
 		}
 
 		input[type=file]::file-selector-button:hover {
-			background: #0d45a5;
+			background: #025c3c;
 		}
 
 		input.text,

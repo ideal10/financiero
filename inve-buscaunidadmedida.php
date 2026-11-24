@@ -325,7 +325,7 @@ if (!checkPermisoLegacy("r", "inve-buscaunidadmedida.php")) {
 				$idcta = "'" . $row[0] . "'";
 				$numfil = "'" . $filas . "'";
 				$filtro = "'" . $_POST['nombre'] . "'";
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 			 	<td>" . strtoupper($row[0]) . "</td>
 				<td>" . strtoupper($row[2]) . "</td>

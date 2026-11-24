@@ -191,7 +191,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     break;
                 case 'A':
                     $estado = "Acuero de Pago";
-                    $color = "text-align:center; height:30px; background: #137ED8";
+                    $color = "text-align:center; height:30px; background: #059361";
                     break;
                 default:
                     $estado = "";

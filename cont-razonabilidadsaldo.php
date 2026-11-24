@@ -698,7 +698,7 @@ date_default_timezone_set("America/Bogota");
 					//$newvalor=number_format($miles,$row[6],",",".");
 					//echo $newvalor;
 
-					echo "<tr class='$co' $dobleclick style='text-transform:uppercase; $estilo $puntero' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$co' $dobleclick style='text-transform:uppercase; $estilo $puntero' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 						<td $negrilla width='10%'>$row[1]</td>
 						<td $negrilla width='30%'>$row[2]</td>

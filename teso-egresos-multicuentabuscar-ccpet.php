@@ -379,10 +379,10 @@ date_default_timezone_set("America/Bogota");
                             $filtro1 = "'" . $_POST['numero'] . "'";
                             $filtro2 = "'" . $_POST['nombre_1'] . "'";
                             if ($_SESSION["preditar"] == 1) {
-                                echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
                             } else {
-                                echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
                             }
                             echo "
@@ -588,10 +588,10 @@ date_default_timezone_set("America/Bogota");
                         $filtro1 = "'" . $_POST['numero'] . "'";
                         $filtro2 = "'" . $_POST['nombre_1'] . "'";
                         if ($_SESSION["preditar"] == 1) {
-                            echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                            echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2)\" style='text-transform:uppercase; $estilo'>";
                         } else {
-                            echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                            echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>";
                         }
                         $sqlv = "SELECT valorpago FROM tesoegresos WHERE id_egreso=$row[0] AND tipo_mov='201' ";

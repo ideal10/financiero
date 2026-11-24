@@ -77,7 +77,7 @@ if (!checkPermisoLegacy("w", "inve-menuactos.php")) {
             border-radius: 3px;
             border: 1px solid rgba(0, 0, 0, 0.2);
             color: 222;
-            /* background-color:#B2BFD9; */
+            /* background-color:#AAC7B6; */
         }
 
         option {

@@ -431,7 +431,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c1 #t1:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t1 {
@@ -515,7 +515,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c2 #t2:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t2 {

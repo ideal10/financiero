@@ -666,7 +666,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dcdpgastos[]' value='" . $_POST['dcdpgastos'][$x] . "'/>
 								<input type='hidden' name='medioPago[]' value='" . $_POST['medioPago'][$x] . "'/>
 								<input type='hidden' name='bpim[]' value='" . $_POST['bpim'][$x] . "'/>
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>" . $_POST['dcuentas'][$x] . "</td>
 									<td>" . $_POST['dncuentas'][$x] . "</td>
 									<td>" . $_POST['dcfuentes'][$x] . "</td>
@@ -755,7 +755,7 @@ date_default_timezone_set("America/Bogota");
 					$co = "zebra1";
 					$co2 = "zebra2";
 					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td>
 									<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'>
 								</td>

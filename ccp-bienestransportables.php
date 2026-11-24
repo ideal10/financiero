@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
 			<span id="start_page"> </span>
 			<div class="row">
 				<div class="col-12">
-					<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Bienes transportables:</h4>
+					<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #49B684">Bienes transportables:</h4>
 				</div>
 			</div>
 			<div class="row" style="margin: 20px 50px 0px; border-radius: 5px !important; border-radius:4px; background-color: #E1E2E2; ">

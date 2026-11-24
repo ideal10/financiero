@@ -817,7 +817,7 @@ date_default_timezone_set("America/Bogota");
 						}
 
 
-						echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td align='center' width='8%' $negrilla>" . $row['cuenta'] . "</td>
 							<td align='center'  width='25%' $negrilla>" . $row['nombrecuenta'] . "</td>

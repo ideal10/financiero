@@ -272,7 +272,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									$stylest = "width:100%; background-color:#FF0000; color:white; text-align:center;";
 								} else if ($_POST['estadoc'] == "PAGO") {
 									$valuees = "PAGO";
-									$stylest = "width:100%; background-color:#0404B4; color:white; text-align:center;";
+									$stylest = "width:100%; background-color:#00472D; color:white; text-align:center;";
 								}
 
 								echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
@@ -283,7 +283,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<tr>
 							<td class="saludo1">Concepto Liquidaci&oacute;n:</td>
 							<td colspan="8">
-								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E6F7FF;" class="estilos-scroll" disabled><?php echo $_POST['concepto'] ?></textarea>
+								<textarea name="concepto" id="concepto" style="width:100%; form-sizing: content; max-height: 100px; min-height: 20px; resize: vertical; background-color:#E8F8EF;" class="estilos-scroll" disabled><?php echo $_POST['concepto'] ?></textarea>
 							</td>
 						</tr>
 						<tr>
@@ -395,7 +395,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<input name='dfuente[]' value='" . $_POST['dfuente'][$x] . "' type='hidden' style='width:100%;' readonly>
 								<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden' style='width:100%;' readonly>
 
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ondblclick=\"dirigetipoingreso('" . $_POST['dcoding'][$x] . "')\">
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" ondblclick=\"dirigetipoingreso('" . $_POST['dcoding'][$x] . "')\">
 
 									<td>
 										" . $_POST['dcoding'][$x] . "

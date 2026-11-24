@@ -42,7 +42,7 @@ date_default_timezone_set("America/Bogota");
 			vtabla = document.getElementById('fila' + indice);
 			clase = vtabla.className;
 			if (vvigencias.item(posicion).checked) {
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
@@ -56,7 +56,7 @@ date_default_timezone_set("America/Bogota");
 				if (document.getElementById("todos").checked == true) {
 					vvigencias.item(i).checked = true;
 					document.getElementById("todos").value = 1;
-					vvigencias.item(i).style.backgroundColor = '#3399bb';
+					vvigencias.item(i).style.backgroundColor = '#4b9f77';
 				} else {
 					vvigencias.item(i).checked = false;
 					document.getElementById("todos").value = 0;
@@ -72,7 +72,7 @@ date_default_timezone_set("America/Bogota");
 				if (document.getElementById("todosex").checked == true) {
 					vvigencias.item(i).checked = true;
 					document.getElementById("todosex").value = 1;
-					vvigencias.item(i).style.backgroundColor = '#3399bb';
+					vvigencias.item(i).style.backgroundColor = '#4b9f77';
 				} else {
 					vvigencias.item(i).checked = false;
 					document.getElementById("todosex").value = 0;

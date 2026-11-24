@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 								$idpres = "'$row[17]'";
 								$numfil = "'$filas'";
 								$filtro = "'$_POST[nombre]'";
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idpres, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 					<td style='text-align:center;'>$row[17]</td>
 					<td style='text-align:center;'>$row[18]</td>
@@ -461,7 +461,7 @@ date_default_timezone_set("America/Bogota");
 								$numfil = "'$filas'";
 								$filtro = "'$_POST[nombre]'";
 								echo "
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos1($idpres, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[17]</td>
                                     <td>$row[18]</td>

@@ -464,7 +464,7 @@ date_default_timezone_set("America/Bogota");
 										$stylest = "width:80%; background-color:#FF0000; color:white; text-align:center;";
 									} else if ($_POST['estadoc'] == "P") {
 										$valuees = "PAGO";
-										$stylest = "width:80%; background-color:#0404B4; color:white; text-align:center;";
+										$stylest = "width:80%; background-color:#00472D; color:white; text-align:center;";
 									} else if ($_POST['estado'] == "R") {
 										$valuees = "REVERSADO";
 										$stylest = "width:80%; background-color:#FF0000; color:white; text-align:center;";
@@ -724,7 +724,7 @@ date_default_timezone_set("America/Bogota");
 				//$_POST[dcuentas][]=$row2[2];
 				$nombre = buscacuentaprescxp($row2[2], $_POST['vigenciaop']);
 				//$_POST[dvalores][]=$row2[4];				
-				echo "<tr class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('" . $row2[2] . "')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+				echo "<tr class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('" . $row2[2] . "')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 							<td>
 								<input name='dcuentas[]' value='" . $row2[2] . "' type='hidden'>" . $row2[2] . "
 							</td>

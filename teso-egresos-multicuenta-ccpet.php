@@ -950,7 +950,7 @@ date_default_timezone_set("America/Bogota");
 																		<input type='hidden' name='productoServicio[]' value='$row2[9]'/>
 																		<input type='hidden' name='indicador_producto[]' value='$row2[10]'/>
 																		<input type='hidden' name='dvalores[]' value='$row2[4]'/>
-																		<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+																		<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 																			<td >$row2[2]</td>
 																			<td >$nombre</td>
 																			<td>$nfuente</td>

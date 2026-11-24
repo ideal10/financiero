@@ -720,7 +720,7 @@ $filtro = "'" . $_GET['idcta'] . "'";
 					if ($ch == 1 || $_POST['actcheck'] == 1) {
 						$chk = "checked";
 					}
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td><input type='radio' name='pagosselec[]' value='" . $_POST['id'][$x] . "' $chk onClick='marcar(this,$x);' class='defaultcheckbox'>&nbsp;&nbsp;$dsb2</td>
 				<td style='width:2%'><input name='ddescrip[]' value='" . $_POST['ddescrip'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly></td>
@@ -739,7 +739,7 @@ $filtro = "'" . $_GET['idcta'] . "'";
 					$valact = str_replace(',', '.', str_replace('.', '', $_POST['dvalor'][$x]));
 					$gtotal += $valact;
 				}
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td colspan='9'>TOTAL ACTIVOS ($)</td>
 				<td style='width:2%'><input name='totact' value='" . number_format((float) ($gtotal ?? 0), 2, ',', '.') . "' type='text' style='width:100%; text-align:right;' class='inpnovisibles' readonly></td>

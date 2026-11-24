@@ -561,7 +561,7 @@ date_default_timezone_set("America/Bogota");
 					$aux = '';
 					$valact = 0;
 					for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:7%'><input name='ddescrip[]' value='" . $_POST['ddescrip'][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>
 							<td style='width:2%'><input name='dclase[]' value='" . $_POST['dclase'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly></td>
@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'zebra2';
 					$aux = '';
 					for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:10%'><input name='ddescrip[]' value='" . $_POST['ddescrip'][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>
 							<td style='width:2%'><input name='dclase[]' value='" . $_POST['dclase'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly></td>

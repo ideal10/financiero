@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($vencido) {
 					echo
-					"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\">
+					"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"onMouseOut=\"this.style.backgroundColor=anterior\">
 							<td class='titulos2'>
 								<a onClick='detallesdocradi($con, $row[0])' style='cursor:pointer;'>
 									<img id='img$con' src='imagenes/plus.gif'>

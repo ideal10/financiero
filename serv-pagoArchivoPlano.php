@@ -129,7 +129,7 @@ if (!checkPermisoLegacy("w", "serv-pagoArchivoPlano.php")) {
 									<td style="text-align: center;">{{ formatonumero(dato[6]) }}</td>
 									<td style="text-align: center;">
 										<span v-if="dato[7] == 'S'" style="padding:4px; border-radius:5px; background:#FFFF00;color:#000;font-weight:bold">Pendiente de pago</span>
-										<span v-if="dato[7] == 'A'" style="padding:4px; border-radius:5px; background:#0000ff;color:#fff;font-weight:bold">Acuerdo de pago</span>
+										<span v-if="dato[7] == 'A'" style="padding:4px; border-radius:5px; background:#016642;color:#fff;font-weight:bold">Acuerdo de pago</span>
 										<span v-if="dato[7] == 'P'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">Pago realizado</span>
 										<span v-if="dato[7] == 'V'" style="padding:4px; border-radius:5px; background:#FF0000;color:#fff;font-weight:bold">Vencida</span>
 									</td>

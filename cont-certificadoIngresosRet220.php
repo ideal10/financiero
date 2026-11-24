@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
                                                             inkscape:collect="always"
                                                             id="linearGradient846">
                                                             <stop
-                                                                style="stop-color:#19b3d8;stop-opacity:1;"
+                                                                style="stop-color:#4cba87;stop-opacity:1;"
                                                                 offset="0"
                                                                 id="stop842" />
                                                             <stop
@@ -219,11 +219,11 @@ date_default_timezone_set("America/Bogota");
                                                             inkscape:collect="always"
                                                             id="linearGradient838">
                                                             <stop
-                                                                style="stop-color:#0bb4db;stop-opacity:1;"
+                                                                style="stop-color:#49bb87;stop-opacity:1;"
                                                                 offset="0"
                                                                 id="stop834" />
                                                             <stop
-                                                                style="stop-color:#0089b7;stop-opacity:1"
+                                                                style="stop-color:#279365;stop-opacity:1"
                                                                 offset="1"
                                                                 id="stop836" />
                                                         </linearGradient>

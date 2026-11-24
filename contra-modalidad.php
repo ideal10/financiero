@@ -241,7 +241,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadbusca.php")) {
 				$iter2 = 'saludo2';
 				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
-                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                                 <td>
                                     <input class='inpnovisibles' name='dids[]' value='" . $_POST['dids'][$x] . "' type='text' size='5' readonly>

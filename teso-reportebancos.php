@@ -236,7 +236,7 @@ date_default_timezone_set("America/Bogota");
                                 $imagen = "src='imagenes/reversado.png' title='Reversado'";
                                 $camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
                         }
-                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\"  style='text-transform:uppercase; $estilo' >
 								<td>$con</td>
 								<td>$row[0]</td>
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
                                 $imagen = "src='imagenes/reversado.png' title='Reversado'";
                                 $camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
                         }
-                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\"  style='text-transform:uppercase; $estilo' >
 								<td>$con</td>
 								<td>$row[0]</td>
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
                                 $imagen = "src='imagenes/reversado.png' title='Reversado'";
                                 $camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
                         }
-                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\"  style='text-transform:uppercase; $estilo' >
 								<td>$con</td>
 								<td>$row[0]</td>
@@ -339,7 +339,7 @@ date_default_timezone_set("America/Bogota");
                                 $imagen = "src='imagenes/reversado.png' title='Reversado'";
                                 $camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
                         }
-                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\"  style='text-transform:uppercase; $estilo' >
 								<td>$con</td>
 								<td>$row[0]</td>

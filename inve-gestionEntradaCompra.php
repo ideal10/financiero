@@ -117,7 +117,7 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
         .nav-item {
             padding: 5px;
             border-radius: 5px;
-            background-color: #99ddff;
+            background-color: #a2e4c0;
             color: #000;
             cursor: pointer;
             margin: 4px 4px 10px 0;
@@ -126,7 +126,7 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
 
         .nav-item.active {
             color: #fff;
-            background-color: #3399cc;
+            background-color: #3ea476;
         }
 
         .nav-content {
@@ -446,12 +446,12 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
                                 <div v-if="arrArticulos !=''" class="inicio">
                                     <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
                                     <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
-                                        <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">
+                                        <li v-show="intPage > 1" @click="search(intPage = 1)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">
                                             << </li>
-                                        <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">
+                                        <li v-show="intPage > 1" @click="search(--intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">
                                             << /li>
-                                        <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">></li>
-                                        <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                                        <li v-show="intPage < intTotalPages" @click="search(++intPage)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">></li>
+                                        <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)" style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">>></li>
                                     </ul>
                                 </div>
                             </div>

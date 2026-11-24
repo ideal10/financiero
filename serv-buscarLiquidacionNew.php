@@ -256,7 +256,7 @@ if (!checkPermisoLegacy("r", "serv-buscarLiquidacionNew.php")) {
 									$imgsem = '<span style="padding:4px; border-radius:5px; background:#FF0000;color:#fff;font-weight:bold">ANULADO</span>';
 									break;
 								case 'A':
-									$imgsem = '<span style="padding:4px; border-radius:5px; background:#0000ff;color:#fff;font-weight:bold">ACUERDO DE PAGO</span>';
+									$imgsem = '<span style="padding:4px; border-radius:5px; background:#016642;color:#fff;font-weight:bold">ACUERDO DE PAGO</span>';
 									break;
 								case 'R':
 									$imgsem = '<span style="padding:4px; border-radius:5px; background:#808080;color:#fff;font-weight:bold">REVERSADO</span>';

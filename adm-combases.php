@@ -196,7 +196,7 @@ titlepag();
                                             $existe = "<img src='imagenes/sema_amarilloOFF.jpg' style='width:20px;'/>";
                                         }
                                         echo "
-                                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
                     onMouseOut=\"this.style.backgroundColor=anterior\">
                                                     <td>- $fila[0]</td>
                                                     <td>$numcam</td>
@@ -306,7 +306,7 @@ titlepag();
                                             $existe = "<img src='imagenes/sema_amarilloOFF.jpg' style='width:20px;'/>";
                                         }
                                         echo "
-                                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
                     onMouseOut=\"this.style.backgroundColor=anterior\">
                                                     <td>- $fila[0]</td>
                                                     <td>$numcam</td>
@@ -388,7 +388,7 @@ titlepag();
                                         $descampo2e = "$descampo2e " . substr($rcampos[6], 0, 4) . "<br>";
                                     }
                                     echo "
-											<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+											<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 						onMouseOut=\"this.style.backgroundColor=anterior\">
 												<td style='width:10%'>$camposdifb1[$x]</td>
 												<td style='width:10%'>$descampo1a</td>

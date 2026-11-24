@@ -226,7 +226,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						default:
 							$linkreflejar = "#";
 					}
-					echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[12])' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[12])' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 									onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$row2[1]</td>
 									<td>$row[12]</td>

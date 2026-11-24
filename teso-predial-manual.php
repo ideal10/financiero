@@ -1258,7 +1258,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='ddescintbomberil[]' value='$descintbomberil'/>
                                 <input type='hidden' name='dhavaluos[]' value='$totalpagar'/>
                                 <input type='hidden' name='dias[]' value='$diasd'/>
-                                <tr class='$varcol' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$varcol' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
                         onMouseOut=\"this.style.backgroundColor=anterior\" $clihis $titvig>
                                     <td>$r[0]</td>
                                     <td>$r[1]</td>

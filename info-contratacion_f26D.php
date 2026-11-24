@@ -300,7 +300,7 @@ if (session_status() === PHP_SESSION_NONE) {
                                         ";
 
 
-                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                                         
 
                                         <td class='centrartext'>$row[contrato]</td>

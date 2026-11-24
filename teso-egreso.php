@@ -922,7 +922,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 									<input type='hidden' name='dnrecursos[]' value='" . $_POST['dnrecursos'][$x] . "'/>
 									<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 									<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-									<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+									<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:3%;'><input type='checkbox' name='inicios[]' value='" . $_POST['dcuentas'][$x] . "' onClick='submit()' $chs></td>
 										<td style='width:10%;'>" . $_POST['dcuentas'][$x] . "</td>
@@ -1409,7 +1409,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								$iter2 = 'saludo2';
 								for ($x = 0; $x < count((array) $_POST['sinConta']); $x++) {
 									echo "
-										<tr  class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('" . $_POST['sinConta'][$x] . "')\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+										<tr  class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('" . $_POST['sinConta'][$x] . "')\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td style='width:10%;'>" . $_POST['sinConta'][$x] . "</td>
 											<td style='width:50%;'>" . $_POST['dncuentas'][$x] . "</td>
@@ -1651,7 +1651,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						<input type='hidden' name='dnrecursos[]' value='" . $_POST['dnrecursos'][$x] . "'/>
 						<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 						<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-						<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 							<td style='width:10%;'>" . $_POST['dcuentas'][$x] . "</td>
 							<td style='width:30%;'>" . $_POST['dncuentas'][$x] . "</td>

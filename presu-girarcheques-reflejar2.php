@@ -576,7 +576,7 @@ session_start();
 							//$_POST[dcuentas][]=$row2[2];
 							$nombre = buscacuentapres($row2[2], 2);
 							//$_POST[dvalores][]=$row2[4];				
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td>
 					<input name='dcuentas[]' value='" . $row2[2] . "' type='hidden'>" . $row2[2] . "
 				</td>

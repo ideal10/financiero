@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 						$nt = buscatercero($row2[3]);
 						$nc = buscacuentacont($row2[2]);
 						fputs($Descriptor1, $row[3] . ";" . $row2[1] . ";" . $row[1] . ";" . $row[12] . ";" . $row[12] . ";" . $row[14] . ";" . $row[13] . ";" . $nt . ";" . $row[15] . ";" . $row[17] . ";" . $row[18] . "\r\n");
-						echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td><input type='hidden' name='fechas[]' value='$row[3]'>$row[3]</td>
 			<td><input type='hidden' name='tipocomps[]' value='$row2[1]'>$row2[1]</td>

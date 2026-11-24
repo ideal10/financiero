@@ -439,7 +439,7 @@ date_default_timezone_set("America/Bogota");
 
 
 		$estadofase = "SIN PROCESO";
-		$color = "#BBDEFB";
+		$color = "#BBE5CD";
 		$sqlr = "Select max(idpredial) from tesoliquidapredial";
 		$res = mysqli_query($linkbd, $sqlr);
 		$row = ($res ? mysqli_fetch_row($res) : null);

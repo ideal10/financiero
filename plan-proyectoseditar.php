@@ -71,7 +71,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		.onoffswitch-inner:before {
 			content: "SI" !important;
 			padding-left: 10px !important;
-			background-color: #34A7C1 !important;
+			background-color: #55AB81 !important;
 			color: #FFFFFF !important;
 		}
 

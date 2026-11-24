@@ -188,7 +188,7 @@ $maxVersion = ultimaVersionGastosCCPET();
     <div class="subpantalla" style="height:450px; width:99.6%; padding:10px !important; background-color: white;">
         <table v-if="show_table_search" class="table table-hover">
             <thead>
-                <tr style="font-size: 90%; background-color: #2ECCFA; ">
+                <tr style="font-size: 90%; background-color: #5AD59C; ">
                     <th style="border-radius: 5px 0px 0px 0px !important;">Detalle</th>
                     <th>C&oacute;digo</th>
                     <th>Nombre</th>

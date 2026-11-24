@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 		<div id="myapp" style="height:inherit;" v-cloak>
 			<div class="row">
 				<div class="col-12">
-					<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Buscar clasificadores de ingresos:</h4>
+					<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #49B684">Buscar clasificadores de ingresos:</h4>
 				</div>
 			</div>
 			<div class="row" style="margin: 1px 50px 0px">

@@ -60,7 +60,7 @@ date_default_timezone_set("America/Bogota");
 			font-weight: normal !important;
 			font-size: 13px !important;
 			color: #222 !important;
-			background-color: #003366 !important;
+			background-color: #023e27 !important;
 			color: #FFFFFF !important;
 			height: 25px !important;
 			padding: 4px 2px;
@@ -68,7 +68,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.buttonAhref:hover {
-			background-color: #0066FF !important;
+			background-color: #028B5C !important;
 		}
 	</style>
 </head>

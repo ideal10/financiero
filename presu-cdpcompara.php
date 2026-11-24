@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
                         $is = "'$row[2]'";
                         $numfil = "'$filas'";
                         echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>
@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
                         $resp1 = mysql_query($sqlr1, $linkbd);
                         $row1 = mysql_fetch_row($resp1);
                         echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>
@@ -477,7 +477,7 @@ date_default_timezone_set("America/Bogota");
                         $resp1 = mysql_query($sqlr1, $linkbd);
                         $row1 = mysql_fetch_row($resp1);
                         echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-cdpver.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>

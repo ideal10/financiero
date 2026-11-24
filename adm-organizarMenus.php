@@ -80,7 +80,7 @@
 				display: block;
 			}
 			.selected {
-				background-color: #2563EB;
+				background-color: #028658;
 				color: #ffffff;
 			}
 			.modal {

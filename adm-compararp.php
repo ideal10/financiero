@@ -94,7 +94,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 
 					if ($row[1] != ($row1[0] - $row1[1])) {
 						$stilo = "background-color:#FF9";
-					} else $stilo = "background-color:#AADFFB";
+					} else $stilo = "background-color:#B0E5C8";
 					echo "<tr class='$iter' style='$stilo' >
 	                                <td style='width:7%;'>$row[0]</td>
 	                                <td style='width:7%;'>$row1[2]</td>

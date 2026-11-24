@@ -362,7 +362,7 @@ date_default_timezone_set("America/Bogota");
 					$re = mysql_query($sql, $linkbd);
 					$r = mysql_fetch_array($re);
 					echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 							<td><input type='text' class='inpnovisibles' name='agcodi[]' value='" . $_POST['agcodi'][$x] . "' style='width:100%;' readonly></td>
 							<td><input type='text' class='inpnovisibles' name='agarti[]' value='" . $_POST['agarti'][$x] . "' style='width:100%;' readonly></td>

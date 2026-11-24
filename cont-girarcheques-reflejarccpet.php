@@ -453,7 +453,7 @@ date_default_timezone_set("America/Bogota");
                                 $stylest = "width:80%; background-color:#FF0000; color:white; text-align:center;";
                             } else if ($_POST['estadoc'] == "P") {
                                 $valuees = "PAGO";
-                                $stylest = "width:80%; background-color:#0404B4; color:white; text-align:center;";
+                                $stylest = "width:80%; background-color:#00472D; color:white; text-align:center;";
                             } else if ($_POST['estado'] == "R") {
                                 $valuees = "REVERSADO";
                                 $stylest = "width:80%; background-color:#FF0000; color:white; text-align:center;";

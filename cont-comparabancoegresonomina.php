@@ -181,7 +181,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				}
 
 				if ($row[5] == "SSF") {
-					$estilo = 'background-color:#51E5FA';
+					$estilo = 'background-color:#7DE8B3';
 				}
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo = $rw[3]";
 				$res2 = mysqli_query($linkbd, $sqlr1);

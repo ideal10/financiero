@@ -594,7 +594,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 						<td style='width:10%;'>
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' size='4'>" . $_POST['dcoding'][$x] . "
 						</td>

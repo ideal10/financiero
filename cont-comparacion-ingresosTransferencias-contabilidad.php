@@ -235,7 +235,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							$estilo = "background-color: #FE5050;";
 						}
 					} elseif ($medioPago == "SSF") {
-						$estilo = "background-color: #51E5FA;";
+						$estilo = "background-color: #7DE8B3;";
 					}
 
 

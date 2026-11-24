@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
                 $numfil = "'" . $filas . "'";
                 $filtro = "'" . $_POST['tercero'] . "'";
                 echo "
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 							<td>$row[12]</td>
 							<td>$row[5]</td>
 							<td>$row[28]</td>

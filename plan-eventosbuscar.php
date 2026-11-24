@@ -323,7 +323,7 @@ if (!checkPermisoLegacy("r", "plan-eventosbuscar.php")) {
                 $idcta = "'" . $rowEmp['valor_inicial'] . "'";
                 $numfil = "'" . $filas . "'";
                 $filtro = "'" . $_POST['numero'] . "'";
-                echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>" . $rowEmp['valor_inicial'] . "</td>
                                	<td>" . $rowEmp['descripcion_valor'] . "</td>

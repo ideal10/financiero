@@ -468,7 +468,7 @@ date_default_timezone_set("America/Bogota");
 								$horaresst = $row2[14];
 							}
 							echo "
-									<tr class='$color' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+									<tr class='$color' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'> 
 										<td>$cont</td>
 										<td>$fecharadst</td>

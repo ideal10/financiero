@@ -413,7 +413,7 @@ date_default_timezone_set("America/Bogota");
 		//oci_execute ($resp);
 		$i = 1;
 		while ($resp && ($row = mysqli_fetch_row($resp))) {
-			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\"><td>$i</td>";
 			echo "<td>$row[8]</td>";
 			echo "<td>$row[9]</td>";

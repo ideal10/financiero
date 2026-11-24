@@ -1995,13 +1995,13 @@ date_default_timezone_set("America/Bogota");
 						$stylest = "width:50%; background-color:#FF0000; color:white; text-align:center;";
 					} else if ($_POST['estado'] == "P") {
 						$valuees = "PAGO";
-						$stylest = "width:50%; background-color:#0404B4; color:white; text-align:center;";
+						$stylest = "width:50%; background-color:#00472D; color:white; text-align:center;";
 					} else if ($_POST['estado'] == "R") {
 						$valuees = "REVERSADO TOTAL";
 						$stylest = "width:50%; background-color:#FF0000; color:white; text-align:center;";
 					} else if ($_POST['estado'] == "C") {
 						$valuees = "COMPLETADO";
-						$stylest = "width:50%; background-color:#0040FF; color:white; text-align:center;";
+						$stylest = "width:50%; background-color:#07764E; color:white; text-align:center;";
 					} else if ($_POST['estado'] == "F") {
 						$valuees = "FINALIZADO";
 						$stylest = "width:50%; background-color:#08F0E5; color:white; text-align:center;";

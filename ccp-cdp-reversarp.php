@@ -464,7 +464,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			if ($row[5] == 'C') {
 				$_POST['estadoc'] = 'CON REGISTRO';
-				$color = " style='background-color:#00CCFF ; color:#fff'";
+				$color = " style='background-color:#4DD699 ; color:#fff'";
 			}
 			if ($row[5] == 'N') {
 				$_POST['estadoc'] = 'ANULADO';
@@ -609,7 +609,7 @@ date_default_timezone_set("America/Bogota");
 					// echo "cc ".$cdfuente;
 					$_POST['dcfuentes'][] = $cdfuente;
 					$_POST['dfuentes'][] = $nfuente;
-					echo "<tr class=$iter1 onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+					echo "<tr class=$iter1 onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 												<td style='width:10%;'>
 													<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 												<td style='width:32%;'>

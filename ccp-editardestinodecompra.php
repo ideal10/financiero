@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 					break;
 				case 'C':
 					$_POST['estado'] = 'COMPLETO';
-					$color = " style='background-color:#00CCFF; width:98%;height:30px; color:#fff'";
+					$color = " style='background-color:#4DD699; width:98%;height:30px; color:#fff'";
 					break;
 				case 'N':
 					$_POST['estado'] = 'ANULADO';

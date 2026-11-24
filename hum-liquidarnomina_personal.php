@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 			//alert(' este '+indice+' ch '+posicion);
 			if (vvigencias.item(posicion).checked) {
 				//alert(' este '+indice+' ch '+indice);
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				//alert(' este '+indice+' sch '+indice);
@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 				if (document.getElementById("todos").checked == true) {
 					vvigencias.item(i).checked = true;
 					document.getElementById("todos").value = 1;
-					vvigencias.item(i).style.backgroundColor = '#3399bb';
+					vvigencias.item(i).style.backgroundColor = '#4b9f77';
 				} else {
 					vvigencias.item(i).checked = false;
 					document.getElementById("todos").value = 0;
@@ -519,7 +519,7 @@ date_default_timezone_set("America/Bogota");
 								$diaslab = $_POST['diasperiodo'];
 								$auxtratot = round($auxtra * $diaspagnorm, 0);
 								$auxalimtot = round($auxalim * $diaspagnorm, 0);
-								$style = "style='backgroundColor=#3399bb'";
+								$style = "style='backgroundColor=#4b9f77'";
 							}
 							//	 $deven=round($valordia*$_POST[diast][$con],0);
 							//	 $deven2=round($valordia* $diaslab,0);
@@ -768,7 +768,7 @@ date_default_timezone_set("America/Bogota");
 							if ($ch == '1') {
 								$chk = "checked";
 								$diaslab = $_POST['diasperiodo'];
-								$style = "style='backgroundColor=#3399bb'";
+								$style = "style='backgroundColor=#4b9f77'";
 							}
 							//$deven=round($valordia*$_POST[diast][$con],0);
 							//$deven2=round($valordia* $diaslab,0);

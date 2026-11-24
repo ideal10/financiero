@@ -325,7 +325,7 @@ date_default_timezone_set("America/Bogota");
 						$stylest = "width:30%; background-color:#FF0000; color:white; text-align:center;";
 					} else if ($_POST['estadoc'] == "P") {
 						$valuees = "PAGO";
-						$stylest = "width:30%; background-color:#0404B4; color:white; text-align:center;";
+						$stylest = "width:30%; background-color:#00472D; color:white; text-align:center;";
 					}
 
 					echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo2';
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
-						<tr class='$iter' onMouseOver='anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';' onMouseOut='this.style.backgroundColor=anterior'>
+						<tr class='$iter' onMouseOver='anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';' onMouseOut='this.style.backgroundColor=anterior'>
 							<td style='width:10%;>
 								<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'><input type='hidden' name='dncc[]' value='" . $_POST['dncc'][$x] . "'>" . $_POST['dcoding'][$x] . "
                             </td>

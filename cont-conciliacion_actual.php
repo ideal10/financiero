@@ -78,7 +78,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			if (vvigencias.item(posicion).checked) {
 				if (con == 0) {
-					vtabla.style.backgroundColor = '#3399bb';
+					vtabla.style.backgroundColor = '#4b9f77';
 				} else {
 					var menalert = "Ya esta conciliado en la fecha " + fechaconv;
 					despliegamodalm('visible', '2', menalert)
@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
 					$nt = buscatercero($row[13]);
 					if ($ncc == 'S') {
 						echo "
-							<tr id='fila$row[10]' class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr id='fila$row[10]' class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
   								<td>$row[10]</td>
   								<td>$row[3]<input type='hidden' name='dfechas[]' value='$row[3]'></td>
   								<td>$row2[1] <input type='hidden' name='ncompro[]' value='$row2[1]'></td>

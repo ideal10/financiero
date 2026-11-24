@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
 						$dblclic = "";
 					else
 						$dblclic = "";
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" $dblclic style='text-transform:uppercase; $estilo' >
 							<td style='width:50%'>$row[5]</td>
 							<td style='width:20%'>$row[0]</td>

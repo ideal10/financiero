@@ -113,7 +113,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		}
 
 		#pac-input:focus {
-			border-color: #4d90fe;
+			border-color: #08ae74;
 		}
 
 		.pac-container {
@@ -122,7 +122,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 		#type-selector {
 			color: #fff;
-			background-color: #4d90fe;
+			background-color: #08ae74;
 			padding: 5px 11px 0px 11px;
 		}
 

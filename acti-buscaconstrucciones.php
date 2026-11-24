@@ -310,7 +310,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 
 					$idcta = "'" . $row[0] . "'";
 					$numfil = "'" . $filas . "'";
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
 								<td>$row[0]</td>
 								<td>" . cambiar_fecha($row[1]) . "</td>

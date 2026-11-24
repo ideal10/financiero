@@ -248,7 +248,7 @@
 					$ntercero = buscatercero($rowt[0]);
 					fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-recibocaja-reflejar.php?idrecibo=$row[0]','_self');\">
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-recibocaja-reflejar.php?idrecibo=$row[0]','_self');\">
 								<td>$row[0]</td>
 								<td>$row[17]</td>
 								<td>$row[2]</td>

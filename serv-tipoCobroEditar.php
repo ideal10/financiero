@@ -75,7 +75,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		.onoffswitch-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 

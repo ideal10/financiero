@@ -116,7 +116,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .loader-table {
-            /* background-color: #dff9fb;
+            /* background-color: #e4f9ed;
 				opacity: .5; */
             display: flex;
             align-items: center;
@@ -126,7 +126,7 @@ date_default_timezone_set("America/Bogota");
 
         .spinner {
             border: 4px solid rgba(0, 0, 0, 0.2);
-            border-left-color: #39C;
+            border-left-color: #3EA476;
             border-radius: 50%;
             width: 50px;
             height: 50px;
@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
     <div id="myapp" style="height:inherit;" v-cloak>
         <div class="row">
             <div class="col-12">
-                <h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto ingresos:</h5>
+                <h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #49B684">Agregar presupuesto ingresos:</h5>
             </div>
         </div>
         <div class="row" style="margin: 1px 10px 0px">

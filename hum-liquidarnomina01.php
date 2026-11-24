@@ -43,7 +43,7 @@ date_default_timezone_set("America/Bogota");
 			vtabla = document.getElementById('fila' + indice);
 			clase = vtabla.className;
 			if (vvigencias.item(posicion).checked) {
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
@@ -56,7 +56,7 @@ date_default_timezone_set("America/Bogota");
 			vtabla = document.getElementById('fila' + indice);
 			clase = vtabla.className;
 			if (vvigencias.item(posicion).checked) {
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 				if (document.getElementById("todos").checked == true) {
 					vvigencias.item(i).checked = true;
 					document.getElementById("todos").value = 1;
-					vvigencias.item(i).style.backgroundColor = '#3399bb';
+					vvigencias.item(i).style.backgroundColor = '#4b9f77';
 				} else {
 					vvigencias.item(i).checked = false;
 					document.getElementById("todos").value = 0;
@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
 				if (document.getElementById("todosex").checked == true) {
 					vvigencias.item(i).checked = true;
 					document.getElementById("todosex").value = 1;
-					vvigencias.item(i).style.backgroundColor = '#3399bb';
+					vvigencias.item(i).style.backgroundColor = '#4b9f77';
 				} else {
 					vvigencias.item(i).checked = false;
 					document.getElementById("todosex").value = 0;
@@ -632,7 +632,7 @@ date_default_timezone_set("America/Bogota");
 									$auxtratot = round($auxtra * $diaslabarp, 0);
 									$auxalimtot = round($auxalim * $diaslabarp, 0);
 									$auxalimtot2 = round($auxalim * 30, 0);
-									$style = "style='backgroundColor=#3399bb'";
+									$style = "style='backgroundColor=#4b9f77'";
 								}
 								if ($_POST['diasnov'][$con] > 0) {
 									$diaslab = $_POST['diast'][$con] - $_POST['diasnov'][$con];
@@ -961,7 +961,7 @@ date_default_timezone_set("America/Bogota");
 									<input type='hidden' name='totalrete[]' value='$totalretenciones'/>
 									<input type='hidden' name='netopagof[]' value='" . number_format((float) ($totalneto ?? 0), 0) . "'/>
 									<input type='hidden' name='netopago[]' value='$totalneto'>
-									<tr id='fila$row[12]' class='$iter' onMouseOut=\"this.style.backgroundColor=anterior\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\">
+									<tr id='fila$row[12]' class='$iter' onMouseOut=\"this.style.backgroundColor=anterior\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\">
 										<td>$con</td>
 										<td><input type='checkbox' name='liqempleados[]' value='$row[12]' onClick='marcarliq($row[12],$con);' $chkex></td>									
 										<td>$tipofondopension</td>

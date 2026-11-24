@@ -354,7 +354,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['conarticulos'] = count((array) $_POST['dcuentas']);
 					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td style='width:10%'><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' class='inpnovisibles' style='width:100%;' readonly></td>
 									<td style='width:5%'><input type='text' class='inpnovisibles' name='dccs[]' readonly value='" . $_POST['dccs'][$x] . "' style='width:100%;'  ></td>

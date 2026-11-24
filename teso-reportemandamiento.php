@@ -69,7 +69,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		.onoffswitch-inner:before {
 			content: "SI" !important;
 			padding-left: 10px !important;
-			background-color: #34A7C1 !important;
+			background-color: #55AB81 !important;
 			color: #FFFFFF !important;
 		}
 
@@ -642,7 +642,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$iter2 = 'zebra2';
 							for ($x = 0; $x < count((array) $_POST['cpdigo1']); $x++) {
 								echo "
-									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td><input class='inpnovisibles' name='cpdigo1[]' value='" . $_POST['cpdigo1'][$x] . "' type='text' readonly style='width:100%'></td>
 									<td><input class='inpnovisibles' name='descripcion1[]'  value='" . $_POST['descripcion1'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>

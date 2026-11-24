@@ -80,7 +80,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .captura:hover {
-            background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+            background: linear-gradient(#7cf5ba, #36c689 70%, #7cf5ba);
         }
 
         .colorFila {
@@ -102,7 +102,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .colorFila1:hover {
-            background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+            background: linear-gradient(#7cf5ba, #36c689 70%, #7cf5ba);
         }
 
         .agregado {

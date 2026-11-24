@@ -110,7 +110,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c9 #t9:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t9 {
@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.captura:hover {
-			background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+			background: linear-gradient(#7cf5ba, #36c689 70%, #7cf5ba);
 		}
 
 		.colorFila {
@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.colorFila1:hover {
-			background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+			background: linear-gradient(#7cf5ba, #36c689 70%, #7cf5ba);
 		}
 
 		.agregado {

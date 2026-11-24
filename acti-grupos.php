@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
             $placa = '0' . $id;
           }
           echo "
-                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                                 <td>
                                     <input class='inpnovisibles' name='dids[]' value='" . ($placa) . "' type='text' size='5' readonly>
                                 </td>

@@ -227,7 +227,7 @@ date_default_timezone_set("America/Bogota");
                         $resp3 = mysqli_query($linkbd, $sqlr3);
                         $r3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
                         echo "
-                               <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                               <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
                         $resp1 = mysqli_query($linkbd, $sqlr1);
                         $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpver.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>

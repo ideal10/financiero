@@ -831,7 +831,7 @@ if (!empty($arrNotificacion)) {
                                                                   <input type='hidden' name='productoServicio[]' value='$row2[9]'/>
                                                                   <input type='hidden' name='indicador_producto[]' value='$row2[10]'/>
                                                                   <input type='hidden' name='dvalores[]' value='$row2[4]'/>
-                                                                  <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+                                                                  <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                                                                       <td >$row2[2]</td>
                                                                       <td >$nombre</td>
                                                                       <td>$nfuente</td>
@@ -869,7 +869,7 @@ if (!empty($arrNotificacion)) {
 											<input type='hidden' name='nombreSector[]' value='" . $_POST['nombreSector'][$x] . "'/>
 											<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 											<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-											<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+											<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 						onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 
 												<td>" . $_POST['dvigenciaGasto'][$x] . "</td>
@@ -969,7 +969,7 @@ if (!empty($arrNotificacion)) {
 										<input type='hidden' name='ddescuentos[]' value='$rowd[0]'/>
 										<input type='hidden' name='dporcentajes[]' value='$rowd[2]'/>
 										<input type='hidden' name='ddesvalores[]' value='" . round($rowd[3], 0) . "'/>
-										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 											<td>$rowd2[1] - $rowd2[2]</td>
 											<td style='width:10%;'>$rowd[2]</td>
 											<td style='text-align:right;width:15%;'>$ " . number_format(round($rowd[3], 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
@@ -1041,7 +1041,7 @@ if (!empty($arrNotificacion)) {
 
 
                                 echo "
-										<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+										<tr  class='$iter' style=\"cursor: hand\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td style='width:10%;'>" . $_POST['dvigenciaGasto'][$x] . "</td>
 											<td style='width:10%;'>" . $_POST['dseccion_presupuestal'][$x] . "</td>

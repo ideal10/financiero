@@ -202,7 +202,7 @@ error_reporting(0);
 
 		#checkboxes label:hover,
 		#checkboxes1 label:hover {
-			background-color: #1e90ff;
+			background-color: #02aa71;
 			cursor: pointer;
 		}
 	</style>

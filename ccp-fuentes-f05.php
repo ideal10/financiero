@@ -43,12 +43,12 @@ date_default_timezone_set("America/Bogota");
 
         .seleccionarTodos {
             padding: 4px 0px 4px 10px;
-            background: linear-gradient(#337CCF, #1450A3);
+            background: linear-gradient(#049260, #056441);
             border: 1px solid;
-            border-top-color: #0A6EBD;
-            border-right-color: #0A6EBD;
-            border-bottom-color: #337CCF;
-            border-left-color: #337CCF;
+            border-top-color: #038054;
+            border-right-color: #038054;
+            border-bottom-color: #049260;
+            border-left-color: #049260;
             box-shadow: 4px 4px 2px #368eb880;
             border-radius: 5px;
             display: flex;
@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
         <div id="myapp" v-cloak>
             <div class="row">
                 <div class="col-12">
-                    <h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Ejecución de Ingresos, sistema general de regalias:</h4>
+                    <h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #49B684">Ejecución de Ingresos, sistema general de regalias:</h4>
                 </div>
             </div>
             <div style="height:100%;">

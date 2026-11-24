@@ -87,7 +87,7 @@ ini_set('max_execution_time', 7200);
             }
             if (vvigencias.item(posicion).checked) {
                 if (con == 0) {
-                    //vtabla.style.backgroundColor="#3399bb";
+                    //vtabla.style.backgroundColor="#4b9f77";
                 } else {
                     var menalert = "Ya esta conciliado en la fecha " + fechaconv;
                     despliegamodalm('visible', '2', menalert)

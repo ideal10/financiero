@@ -252,7 +252,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 							if (round($diferencia, 2) != 0) {
 								if (str_starts_with($rowComprobanteCab['concepto'], 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE')) {
-									$estilo = "background-color: #51E5FA;";
+									$estilo = "background-color: #7DE8B3;";
 								} else {
 									$estilo = "background-color: #e6b33d;";
 								}

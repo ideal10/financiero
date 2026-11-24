@@ -111,7 +111,7 @@ date_default_timezone_set("America/Bogota");
 
         /* hover style just for information */
         .c9 #t9:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t9 {
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 
         /* hover style just for information */
         .c10 #t10:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t10 {
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .loader-table {
-            /* background-color: #dff9fb;
+            /* background-color: #e4f9ed;
 				opacity: .5; */
             display: flex;
             align-items: center;
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 
         .spinner {
             border: 4px solid rgba(0, 0, 0, 0.2);
-            border-left-color: #39C;
+            border-left-color: #3EA476;
             border-radius: 50%;
             width: 50px;
             height: 50px;
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
             margin: 0px auto;
             padding: 20px 30px;
             text-align: left;
-            background: linear-gradient(#99bbcc, #B6CEDA);
+            background: linear-gradient(#9dbeac, #B9D0C3);
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
             transition: all .3s ease;
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
                     <div>
                         <div class="row">
                             <div class="col-12">
-                                <h6 style="padding-left:30px; padding-top:1px; padding-bottom:2px; background-color: #559CFC; color:white">Adici&oacute;n Presupuestal</h6>
+                                <h6 style="padding-left:30px; padding-top:1px; padding-bottom:2px; background-color: #0FB87B; color:white">Adici&oacute;n Presupuestal</h6>
                             </div>
                         </div>
 
@@ -449,7 +449,7 @@ date_default_timezone_set("America/Bogota");
 
                         <div class="row">
                             <div class="col-12">
-                                <h6 style="padding-left:30px; padding-top:4px; padding-bottom:1px; background-color: #559CFC; color:white">.: Cuenta CCPET y clasificadores complementarios.</h6>
+                                <h6 style="padding-left:30px; padding-top:4px; padding-bottom:1px; background-color: #0FB87B; color:white">.: Cuenta CCPET y clasificadores complementarios.</h6>
                             </div>
                         </div>
 

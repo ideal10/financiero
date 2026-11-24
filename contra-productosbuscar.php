@@ -310,7 +310,7 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 					}
 
 					echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='$estilo'>
 							<td $tbusqueda><a href='#'>$con</a></td>
 							<td $tbusqueda><a href='#'>$row[0]</a></td>

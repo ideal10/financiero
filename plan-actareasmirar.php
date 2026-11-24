@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 								<td class="tamano01" style="width:3cm;">:&middot; N&deg; Radicaci&oacute;n:</td>
 								<td style="width:16%"><input type="text" name="nradicado" id="nradicado" style="width:100%" class="tamano02" value="<?php echo  $_POST['nradicado'] ?>" readonly /></td>
 								<td class="tamano01" style="width:3cm;">:&middot; Fecha:</td>
-								<td style="width:16%"><input type="date" name="fecharad" id="fecharad" style="width:100%;background-color:#E6F7FF;color:#333;border-color:#ccc;" value="<?php echo  $_POST['fecharad'] ?>" class="tamano02" readonly /> </td>
+								<td style="width:16%"><input type="date" name="fecharad" id="fecharad" style="width:100%;background-color:#E8F8EF;color:#333;border-color:#ccc;" value="<?php echo  $_POST['fecharad'] ?>" class="tamano02" readonly /> </td>
 								<td class="tamano01" style="width:3cm;">:&middot; Hora:</td>
 								<td style="width:16%"><input type="time" name="horarad" id="horarad" style="width:100%" value="<?php echo  $_POST['horarad'] ?>" class="tamano02" readonly /></td>
 							</tr>
@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 								<td class="tamano01" style="width:3cm">:&middot;Tipo Radicaci&oacute;n:</td>
 								<td colspan="3"><input type="text" name="tradicacion" id="tradicacion" class="tamano02" style="width:100%;text-transform:uppercase;" value="<?php echo  $_POST['tradicacion'] ?>" readonly /></td>
 								<td class="tamano01" style="width:3cm">:&middot; Fecha L&iacute;mite:</td>
-								<td><input type="date" name="fechares" id="fechares" class="tamano02" style="width:100%;background-color:#E6F7FF;color:#333;border-color:#ccc;" value="<?php echo  $_POST['fechares'] ?>" readonly /></td>
+								<td><input type="date" name="fechares" id="fechares" class="tamano02" style="width:100%;background-color:#E8F8EF;color:#333;border-color:#ccc;" value="<?php echo  $_POST['fechares'] ?>" readonly /></td>
 							</tr>
 							<tr>
 								<td class="tamano01">:&middot; Descripci&oacute;n:</td>
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
 								<td class="tamano01" style="width:3cm">:&middot; Asignado Por:</td>
 								<td colspan="3"><input type="text" name="asigpor" id="asigpor" style="width:100%;text-transform:uppercase;" class="tamano02" value="<?php echo  $_POST['asigpor'] ?>" readonly /></td>
 								<td class="tamano01" style="width:3cm">:&middot; Fecha :</td>
-								<td><input type="date" name="fecasig" id="fecasig" style="width:100%;background-color:#E6F7FF;color:#333;border-color:#ccc;" class="tamano02" value="<?php echo  $_POST['fecasig'] ?>" readonly /></td>
+								<td><input type="date" name="fecasig" id="fecasig" style="width:100%;background-color:#E8F8EF;color:#333;border-color:#ccc;" class="tamano02" value="<?php echo  $_POST['fecasig'] ?>" readonly /></td>
 							</tr>
 							<tr>
 								<td class="tamano01" style="width:3cm">:&middot; Responsable:</td>

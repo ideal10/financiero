@@ -44,7 +44,7 @@ date_default_timezone_set("America/Bogota");
 			vtabla = document.getElementById('fila' + indice);
 			clase = vtabla.className;
 			if (vvigencias.item(posicion).checked) {
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				document.getElementById('fila' + e).style.backgroundColor = '#ffffff';

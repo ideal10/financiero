@@ -30,7 +30,7 @@ titlepag();
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <style>
         .titulo-form {
-            background-color: #559CFC;
+            background-color: #0FB87B;
             height: 30px;
             margin: 1px;
             padding: 2px 4px;
@@ -133,7 +133,7 @@ titlepag();
 
         /* hover style just for information */
         .c9 #t9:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t9 {

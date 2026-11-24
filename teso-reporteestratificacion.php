@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 						$estrato = $row[16];
 					}
 					echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
 							<td>$row[0]</td>
 							<td>$row[12]</td>

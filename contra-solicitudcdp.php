@@ -51,12 +51,12 @@ date_default_timezone_set("America/Bogota");
 
 		.seleccionarTodos {
 			padding: 4px 0px 4px 10px;
-			background: linear-gradient(#337CCF, #1450A3);
+			background: linear-gradient(#049260, #056441);
 			border: 1px solid;
-			border-top-color: #0A6EBD;
-			border-right-color: #0A6EBD;
-			border-bottom-color: #337CCF;
-			border-left-color: #337CCF;
+			border-top-color: #038054;
+			border-right-color: #038054;
+			border-bottom-color: #049260;
+			border-left-color: #049260;
 			box-shadow: 4px 4px 2px #368eb880;
 			border-radius: 5px;
 			display: flex;
@@ -131,7 +131,7 @@ date_default_timezone_set("America/Bogota");
 		<div id="myapp" class="padding: 50px" v-cloak>
 			<div class="row">
 				<div class="col-12">
-					<h5 style="padding-left:50px; padding-top:2px; padding-bottom:2px; background-color: #0FB0D4; text-align: center;">Solicitud certificado de disponibilidad.</h5>
+					<h5 style="padding-left:50px; padding-top:2px; padding-bottom:2px; background-color: #49B684; text-align: center;">Solicitud certificado de disponibilidad.</h5>
 				</div>
 			</div>
 			<div style="height:100%;">

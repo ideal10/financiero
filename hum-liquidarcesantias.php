@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 			//alert(' este '+indice+' ch '+posicion);
 			if (vvigencias.item(posicion).checked) {
 				//alert(' este '+indice+' ch '+indice);
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				//alert(' este '+indice+' sch '+indice);

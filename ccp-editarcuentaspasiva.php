@@ -215,7 +215,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 
 		if ($uni != null && !empty($uni)) {
-			$estilo .= "background-color: #4FC3F7 !important; ";
+			$estilo .= "background-color: #61CE9A !important; ";
 		}
 		$estilo .= "'";
 		function obtenerUnidad($cuenta)

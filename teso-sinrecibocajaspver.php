@@ -454,7 +454,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$iter2 = 'saludo2';
 						$_POST['totalc'] = 0;
 						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td>
 					<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
 				</td>

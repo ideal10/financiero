@@ -398,7 +398,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 						</tr>
 						<tr>
 							<td class="saludo1">Concepto:</td>
-							<td colspan="6"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#E6F7FF;color:#333;border-color:#ccc;" readonly><?php echo $_POST['concepto']; ?></textarea></td>
+							<td colspan="6"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#E8F8EF;color:#333;border-color:#ccc;" readonly><?php echo $_POST['concepto']; ?></textarea></td>
 						</tr>
 						<?php
 						if ($_POST['tipop'] == 'cheque') //**** if del cheques
@@ -671,7 +671,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 					$nfuente = buscafuenteppto($row2[2], $vigDocumento[0]);
 					//$_POST[dvalores][]=$row2[4];
 					echo "
-		 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+		 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 	<td><input name='iva' id='iva' value='" . $_POST['iva'] . "' type='hidden'><input name='dcuentas[]' value='" . $row2[2] . "' type='hidden'>$row2[2]</td>
 			<td><input name='dncuentas[]' value='" . $nombre . "' type='hidden' >$nombre</td>
 			<td><input name='drecursos[]' value='" . $nfuente . "' type='hidden' >$nfuente</td>

@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 					$estadosemaforo = "<img src='imagenes/sema_rojoON.jpg' style='width:19px; ' title='Inactivo'>";
 				}
 				$banco = buscatercero(buscabanco($row[9]));
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('presu-pagonominaver-reflejar.php?idegre=$row[0]','_self');\">
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('presu-pagonominaver-reflejar.php?idegre=$row[0]','_self');\">
 					<td>$row[0]</td>
 					<td>$row[2]</td>
 					<td>$ntr</td>

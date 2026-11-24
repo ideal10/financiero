@@ -306,7 +306,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			if ($r[18] == 'P') {
 				$valuees = "PAGO";
-				$stylest = "width:100%; background-color:#0404B4; color:white; text-align:center;";
+				$stylest = "width:100%; background-color:#00472D; color:white; text-align:center;";
 			}
 			if ($r[18] == 'N') {
 				$valuees = "ANULADO";

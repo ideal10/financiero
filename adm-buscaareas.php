@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
 						$coloracti = "#C00";;
 						$_POST['lswitch1'][$row[0]] = 1;
 					}
-					echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td>$row[0]</td>
 				<td>$row[1]</td>
 				<td style='text-align:center;'><img $imgsem style='width:20px'/></td>

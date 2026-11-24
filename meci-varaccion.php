@@ -233,7 +233,7 @@ if (!checkPermisoLegacy("w", "meci-buscavaraccion.php")) {
 				$iter2 = 'saludo2';
 				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:5%;'><input class='inpnovisibles centrartext' name='dids[]' value='" . $_POST['dids'][$x] . "' type='text' style='width:100%;text-transform:uppercase' readonly></td>
 								<td><input class='inpnovisibles' name='dnvars[]' value='" . $_POST['dnvars'][$x] . "' type='text' style='width:100%;text-transform:uppercase' readonly></td>
 								<td style='width:14%;'><input class='inpnovisibles centrartext' name='dadjs[]' value='" . $_POST['dadjs'][$x] . "' type='text' style='width:100%;text-transform:uppercase' readonly></td>

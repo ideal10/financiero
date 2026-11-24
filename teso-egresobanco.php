@@ -388,7 +388,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 							<tr>
 								<td class="saludo1">Concepto:</td>
-								<td colspan="5"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#E6F7FF;color:#333;border-color:#ccc;" readonly><?php echo $_POST['concepto']; ?></textarea></td>
+								<td colspan="5"><textarea id="concepto" name="concepto" style="width:100%; height:40px;resize:none;background-color:#E8F8EF;color:#333;border-color:#ccc;" readonly><?php echo $_POST['concepto']; ?></textarea></td>
 							</tr>
 							<?php
 							if ($_POST['tipop'] == 'cheque') //**** if del cheques
@@ -528,7 +528,7 @@ date_default_timezone_set("America/Bogota");
 										<input type='hidden' name='ddescuentos[]' value='$rowd2[1]'/>
 										<input type='hidden' name='dporcentajes[]' value='$rowd[2]'/>
 										<input type='hidden' name='ddesvalores[]' value='" . round($rowd[3], 0) . "'/>
-										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+										<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 											<td>$rowd2[1] - $rowd2[2]</td>
 											<td style='width:10%;'>$rowd[2]</td>
 											<td style='text-align:right;width:15%;'>$ " . number_format(round($rowd[3], 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
@@ -643,7 +643,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dncuentas[]' value='$nombre'/>
 							<input type='hidden' name='drecursos[]' value='$nfuente'/>
 							<input type='hidden' name='dvalores[]' value='$row2[4]'/>
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td >$row2[2]</td>
 								<td >$nombre</td>
 								<td>$nfuente</td>

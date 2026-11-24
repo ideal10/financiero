@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$i = 1;
 			while ($row =  $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-				echo "<tr id='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr id='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 							<td>$i</td>
    							<td>$row[1]</td>";

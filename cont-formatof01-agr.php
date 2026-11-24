@@ -540,7 +540,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['tcredito'] += $row[5];
 							$_POST['tsaldofinal'] += $row[6];
 						}
-						echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 		onMouseOut=\"this.style.backgroundColor=anterior\" >
 			<td $negrilla>$row[1]</td>
 			<td $negrilla>$row[2]</td>

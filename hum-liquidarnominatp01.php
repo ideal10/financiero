@@ -43,7 +43,7 @@
 				vtabla = document.getElementById('fila' + indice);
 				clase = vtabla.className;
 				if (vvigencias.item(posicion).checked) {
-					vtabla.style.backgroundColor = '#3399bb';
+					vtabla.style.backgroundColor = '#4b9f77';
 				} else {
 					e = vvigencias.item(posicion).value;
 					document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
@@ -56,7 +56,7 @@
 				vtabla = document.getElementById('fila' + indice);
 				clase = vtabla.className;
 				if (vvigencias.item(posicion).checked) {
-					vtabla.style.backgroundColor = '#3399bb';
+					vtabla.style.backgroundColor = '#4b9f77';
 				} else {
 					e = vvigencias.item(posicion).value;
 					document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
@@ -70,7 +70,7 @@
 					if (document.getElementById("todos").checked == true) {
 						vvigencias.item(i).checked = true;
 						document.getElementById("todos").value = 1;
-						vvigencias.item(i).style.backgroundColor = '#3399bb';
+						vvigencias.item(i).style.backgroundColor = '#4b9f77';
 					} else {
 						vvigencias.item(i).checked = false;
 						document.getElementById("todos").value = 0;
@@ -86,7 +86,7 @@
 					if (document.getElementById("todosex").checked == true) {
 						vvigencias.item(i).checked = true;
 						document.getElementById("todosex").value = 1;
-						vvigencias.item(i).style.backgroundColor = '#3399bb';
+						vvigencias.item(i).style.backgroundColor = '#4b9f77';
 					} else {
 						vvigencias.item(i).checked = false;
 						document.getElementById("todosex").value = 0;
@@ -615,7 +615,7 @@
 										$auxtratot = round($auxtra * $diaslabarp, 0);
 										$auxalimtot = round($auxalim * $diaslabarp, 0);
 										$auxalimtot2 = round($auxalim * 30, 0);
-										$style = "style='backgroundColor=#3399bb'";
+										$style = "style='backgroundColor=#4b9f77'";
 									}
 									if ($listadiasincapacidad[$con] > 0) {
 										$diaslab = $_POST['diast'][$con] - $listadiasincapacidad[$con];

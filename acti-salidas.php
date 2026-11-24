@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dmesdep'][$x] = $mesesdep;
 					$_POST['dfecdep'][$x] = $fechadep;
 					//fin arreglo
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:3%'>$con</td>
 							<td style='width:10%'>
 								<input name='dplaca[]' value='" . $_POST['dplaca'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>
@@ -926,7 +926,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dages'][$x] = $agesdep;
 					$_POST['dmesdep'][$x] = $row[17];
 					$_POST['dfecdep'][$x] = $row[25];
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td style='width:3%'>$con</td>
 								<td style='width:10%'>
 									<input name='dplaca[]' value='" . $_POST['dplaca'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>
@@ -1043,7 +1043,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['dages'][$x] = $agesdep;
 						$_POST['dmesdep'][$x] = $mesesdep;
 						$_POST['dfecdep'][$x] = $fechadep;
-						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td style='width:3%'>$con</td>
 									<td style='width:10%'>
 										<input name='dplaca[]' value='" . $_POST['dplaca'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>

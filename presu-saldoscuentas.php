@@ -206,7 +206,7 @@ error_reporting(0);
 
 		#checkboxes label:hover,
 		#checkboxes1 label:hover {
-			background-color: #1e90ff;
+			background-color: #02aa71;
 		}
 	</style>
 	<?php titlepag(); ?>
@@ -566,7 +566,7 @@ error_reporting(0);
 					$style = 'background: yellow';
 				}
 				if ($entidad == 'externa') {
-					$style = 'background: #BBDEFB';
+					$style = 'background: #BBE5CD';
 				}
 				if (!empty($numeroCuenta)) {  //----bloque nuevo 17/01/2016
 					if ($tipo == 'Auxiliar' || $tipo == 'auxiliar') {

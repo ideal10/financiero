@@ -385,7 +385,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['tipo'] = $_POST['tipoanterior'];
 			}
 			if ($uni != null && !empty($uni)) {
-				$estilo = "style='background-color: #4FC3F7 !important' ";
+				$estilo = "style='background-color: #61CE9A !important' ";
 			}
 		?>
 			<table class="inicio" width="99%">

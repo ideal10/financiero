@@ -367,7 +367,7 @@ $_POST[ids]=$_GET[is];
 											$stylest = "width:40%; background-color:#FF0000; color:white; text-align:center;";
 										} else if ($_POST['estadoc'] == "P") {
 											$valuees = "PAGO";
-											$stylest = "width:50%; background-color:#0404B4; color:white; text-align:center;";
+											$stylest = "width:50%; background-color:#00472D; color:white; text-align:center;";
 										}
 										echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
 										?>
@@ -505,7 +505,7 @@ $_POST[ids]=$_GET[is];
 							echo "
 			<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'/>
 			
-			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 		<td>
 					<input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly class='inpnovisibles'>
 				</td>

@@ -40,12 +40,12 @@ date_default_timezone_set("America/Bogota");
 
         .seleccionarTodos {
             padding: 4px 0px 4px 10px;
-            background: linear-gradient(#337CCF, #1450A3);
+            background: linear-gradient(#049260, #056441);
             border: 1px solid;
-            border-top-color: #0A6EBD;
-            border-right-color: #0A6EBD;
-            border-bottom-color: #337CCF;
-            border-left-color: #337CCF;
+            border-top-color: #038054;
+            border-right-color: #038054;
+            border-bottom-color: #049260;
+            border-left-color: #049260;
             box-shadow: 4px 4px 2px #368eb880;
             border-radius: 5px;
             display: flex;
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
                                 <td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
                                 <td style="font: 160% sans-serif;">{{ result[1] }}</td>
                                 <td width="10%" style="text-align: center;">
-                                    <div v-on:dblclick="agregarRubroSGR(result[0],  result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                    <div v-on:dblclick="agregarRubroSGR(result[0],  result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
                                         {{ cuentaSelSGR[result[0]] }}
                                     </div>
                                 </td>

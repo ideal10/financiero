@@ -1439,7 +1439,7 @@ date_default_timezone_set("America/Bogota");
 												$_POST['tcredito'] += $row[5];
 												$_POST['tsaldofinal'] += $row[6];
 											}
-											echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+											echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" ><td $negrilla>$row[1]</td><td $negrilla>$row[2]</td><td $negrilla align='right'>" . number_format((float) ($row[3] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[4] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[5] ?? 0), 2, ".", ",") . "</td><td $negrilla align='right'>" . number_format((float) ($row[6] ?? 0), 2, ".", ",") . "";
 											echo "<input type='hidden' name='dcuentas[]' value= '" . $row[1] . "'> <input type='hidden' name='dncuentas[]' value= '" . $row[2] . "'><input type='hidden' name='dsaldoant[]' value= '" . round($row[3], 2) . "'> <input type='hidden' name='ddebitos[]' value= '" . round($row[4], 2) . "'> <input type='hidden' name='dcreditos[]' value= '" . round($row[5], 2) . "'><input type='hidden' name='dsaldo[]' value= '" . round($row[6], 2) . "'></td></tr>";
 											fputs($Descriptor1, $row[1] . ";" . $row[2] . ";" . number_format((float) ($row[3] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[4] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[5] ?? 0), 3, ",", "") . ";" . number_format((float) ($row[6] ?? 0), 3, ",", "") . "\r\n");

@@ -358,7 +358,7 @@ $cont=$cont+1;
 							}
 							if ($_POST['estadoc'] == 'PAGO') {
 								$valuees = "PAGO";
-								$stylest = "width:25%; background-color:#0404B4; color:white; text-align:center;";
+								$stylest = "width:25%; background-color:#00472D; color:white; text-align:center;";
 							}
 							if ($_POST['estadoc'] == 'ANULADO') {
 								$valuees = "ANULADO";

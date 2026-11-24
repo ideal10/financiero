@@ -246,7 +246,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($row[3] == 'C') {
 					$_POST['estadoc'] = 'COMPLETO';
-					$color = " style='background-color:#00CCFF ; color:#fff'";
+					$color = " style='background-color:#4DD699 ; color:#fff'";
 				}
 				if ($row[3] == 'N') {
 					$_POST['estadoc'] = 'ANULADO';
@@ -418,7 +418,7 @@ date_default_timezone_set("America/Bogota");
 						$co2 = "zebra2";
 						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
-							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"
+							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 		<td>
 			<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'>

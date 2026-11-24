@@ -71,7 +71,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 		.onoffswitch-inner:before {
 			content: "SI" !important;
 			padding-left: 10px !important;
-			background-color: #34A7C1 !important;
+			background-color: #55AB81 !important;
 			color: #FFFFFF !important;
 		}
 
@@ -183,7 +183,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 		/* hover style just for information */
 		.c1 #t1:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t1 {
@@ -270,7 +270,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 		/* hover style just for information */
 		.c2 #t2:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t2 {

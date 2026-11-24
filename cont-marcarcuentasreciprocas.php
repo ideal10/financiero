@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:8%">Cuenta: </td>
 				<td style="width:10%" valign="middle">
-					<input name="cuenta" id="cuenta" type="text" value="<?php echo $_POST['cuenta'] ?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onBlur="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',1);">
+					<input name="cuenta" id="cuenta" type="text" value="<?php echo $_POST['cuenta'] ?>" onKeyUp="return tabular(event,this) " style="background-color:#7cf5ba;width:98%;height:25px!important;" onBlur="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',1);">
 					<input name="cuenta_" type="hidden" value="<?php echo $_POST['cuenta_'] ?>">
 					<input type="hidden" name="ncuen" value="<?php echo $_POST['ncuen']; ?>" />
 				</td>
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td class="saludo1" style="width:8%">Entidad: </td>
 				<td style="width:10%" valign="middle">
-					<input name="tercero" id="tercero" type="text" value="<?php echo $_POST['tercero'] ?>" onKeyUp="return tabular(event,this) " style="background-color:#40f3ff;width:98%;height:25px!important;" onchange="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
+					<input name="tercero" id="tercero" type="text" value="<?php echo $_POST['tercero'] ?>" onKeyUp="return tabular(event,this) " style="background-color:#7cf5ba;width:98%;height:25px!important;" onchange="validar3()" autocomplete="off" ondblclick="despliegamodal2('visible',2);">
 				</td>
 
 				<td>

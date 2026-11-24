@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 									$resp3 = mysqli_query($linkbd, $sqlr3);
 									$row3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
 
-									echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+									echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 											onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td>$row3[0]</td>
 											<td>$i</td>
@@ -180,7 +180,7 @@ date_default_timezone_set("America/Bogota");
 								$resp3 = mysqli_query($linkbd, $sqlr3);
 								$row3 = $resp3 instanceof \mysqli_result ? mysqli_fetch_row($resp3) : null;
 
-								echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 										onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td>$row3[0]</td>
 										<td>$i</td>

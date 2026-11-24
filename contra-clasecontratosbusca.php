@@ -375,7 +375,7 @@ if (!checkPermisoLegacy("r", "contra-clasecontratosbusca.php")) {
 					}
 					$idcta = "'" . $row[0] . "'";
 					$numfil = "'" . $filas . "'";
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[0]</td>
 								<td>" . strtoupper($row[1]) . "</td>

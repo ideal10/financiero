@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 							$enRojo = "color: red;";
 						}
 						echo "
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
 									<td style='width: 15%;'>$row[0]) $row2[1]</td>
 									<td style='width: 3%;' align='center'>$row[1]</td>

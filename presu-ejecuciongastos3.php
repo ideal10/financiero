@@ -596,7 +596,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<input type='hidden' name='tipo[]' id='tipo[]' value='" . $tipo . "' />";
 			}
 
-			echo "<tr style='font-weight:bold; font-size:10px; text-rendering: optimizeLegibility;background: #BBDEFB' class='$iter'>";
+			echo "<tr style='font-weight:bold; font-size:10px; text-rendering: optimizeLegibility;background: #BBE5CD' class='$iter'>";
 			echo "<td></td><td></td><td><img src='imagenes/sumatoria.png' style='height: 20px; width: 20px'/></td>";
 			echo "<td>$" . number_format((float) ($valTotalPresInicial ?? 0), 2, ",", ".") . "</td>";
 			echo "<td>$" . number_format((float) ($valTotalAdicion ?? 0), 2, ",", ".") . "</td>";

@@ -68,7 +68,7 @@ date_default_timezone_set("America/Bogota");
 
 		.button-parametros {
 			padding: 5px 10px;
-			background-color: #007bff;
+			background-color: #0d9966;
 			color: white;
 			border: none;
 			border-radius: 5px;
@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.button-parametros:hover {
-			background-color: #0b7dda;
+			background-color: #0b9261;
 		}
 
 		.button-parametros:active {

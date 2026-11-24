@@ -513,7 +513,7 @@ if ($_POST['oculto'] == '2') {
                                 $stylest = "width:100%; background-color:#FF0000; color:white; text-align:center;";
                             } else if ($_POST['estado'] == "P") {
                                 $valuees = "PAGO";
-                                $stylest = "width:100%; background-color:#0404B4; color:white; text-align:center;";
+                                $stylest = "width:100%; background-color:#00472D; color:white; text-align:center;";
                             } else if ($_POST['estado'] == "R") {
                                 $valuees = "REVERSADO";
                                 $stylest = "width:100%; background-color:#FF0000; color:white; text-align:center;";
@@ -669,7 +669,7 @@ if ($_POST['oculto'] == '2') {
 									<input type='hidden' name='dporcentajes[]' value='$row[2]'/>
 									<input type='hidden' name='dbase[]' value='$row[7]'/>
 									<input type='hidden' name='ddesvalores[]' value='$row[3]'/>
-									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td>$row2[2]</td>
                                         <td style='text-align:right;'>$ " . number_format((float) ($row[7] ?? 0), 2) . "</td>
 										<td style='text-align:right;'>$row[2] %</td>

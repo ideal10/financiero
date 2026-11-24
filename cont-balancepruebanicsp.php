@@ -122,7 +122,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
         /* hover style just for information */
         .c2 #t2:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t2 {
@@ -206,7 +206,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
         /* hover style just for information */
         .c1 #t1:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t1 {
@@ -291,7 +291,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
         /* hover style just for information */
         .c3 #t3:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t3 {
@@ -376,7 +376,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
         /* hover style just for information */
         .c4 #t4:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
 
@@ -562,7 +562,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
         #checkboxes label:hover,
         #checkboxes1 label:hover {
-            background-color: #1e90ff;
+            background-color: #02aa71;
             cursor: pointer;
         }
     </style>

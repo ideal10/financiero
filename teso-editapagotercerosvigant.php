@@ -455,7 +455,7 @@ titlepag();
 								$stylest = "width:67%; background-color:#FF0000; color:white; text-align:center;";
 							} else if ($_POST['estado'] == "P") {
 								$valuees = "PAGO";
-								$stylest = "width:67%; background-color:#0404B4; color:white; text-align:center;";
+								$stylest = "width:67%; background-color:#00472D; color:white; text-align:center;";
 							}
 							echo "<input type='text' name='estadoC' id='estadoC' value='$valuees' style='$stylest' readonly />";
 							?>

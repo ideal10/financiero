@@ -363,7 +363,7 @@ if (!checkPermisoLegacy("r", "meci-buscavaraccion.php")) {
 							$_POST['lswitch1'][$posid1] = 1;
 						}
 						echo "
-								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor=document.getElementById('$nomcod').style.backgroundColor=document.getElementById('$nomnom').style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=document.getElementById('$nomcod').style.backgroundColor=document.getElementById('$nomnom').style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>
+								<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor=document.getElementById('$nomcod').style.backgroundColor=document.getElementById('$nomnom').style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=document.getElementById('$nomcod').style.backgroundColor=document.getElementById('$nomnom').style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>
 									<td class='icoop'>$row2[1]</td>
 									<td class='centrartext icoop'>$tiparc</td>
 									<td class='centrartext'><input type='range' name='lswitch1[]' value='" . $_POST['lswitch1'][$posid1] . "' min ='0' max='1' step ='1' style='background:$coloracti; width:60%' onChange='cambioswitch(\"$posid1\",\"$posid2\",\"" . $_POST['lswitch1'][$posid1] . "\")' /></td>";

@@ -322,7 +322,7 @@ titlepag();
 				$idcta = "'" . $row[3] . $row[0] . "'";
 				$numfil = "'" . $filas . "'";
 				$filtro = "'" . $_POST['nombre'] . "'";
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 							<td>$row[3]$row[0]</td>
 							<td>$row[1]</td>

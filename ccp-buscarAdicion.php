@@ -39,7 +39,7 @@ titlepag();
 
     <style>
         .titulo-form {
-            background-color: #559CFC;
+            background-color: #0FB87B;
             height: 30px;
             margin: 1px;
             padding: 2px 4px;

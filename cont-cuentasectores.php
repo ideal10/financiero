@@ -66,7 +66,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .btn-primary {
-            background: #39C;
+            background: #3EA476;
         }
     </style>
 </head>

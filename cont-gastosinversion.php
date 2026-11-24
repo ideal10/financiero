@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c9 #t9:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t9 {
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c10 #t10:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t10 {
@@ -419,10 +419,10 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Correlacion:</td>
-				<td colspan="2" style="background-color: #79EEFE !important;">
+				<td colspan="2" style="background-color: #97F0C2 !important;">
 
-					<div style="display:inline-block; background-color: #79EEFE !important;margin-left: 14%">
-						<label style="background-color: #79EEFE !important">Principal</label>
+					<div style="display:inline-block; background-color: #97F0C2 !important;margin-left: 14%">
+						<label style="background-color: #97F0C2 !important">Principal</label>
 					</div>
 					<div class="c9" style="display:inline-block; border-right: 1px solid gray">
 						<input type="checkbox" id="finaliza9" name="finaliza9" <?php if (isset($_POST['finaliza9'])) {
@@ -430,8 +430,8 @@ date_default_timezone_set("America/Bogota");
 																				} ?> value="<?php echo $_POST['finaliza9'] ?>" onChange="validatipo(this)" /><label for="finaliza9" id="t9"></label>
 					</div>
 
-					<div style="display:inline-block; background-color: #79EEFE !important;margin-right: 1% ">
-						<label style="background-color: #79EEFE !important">Asociado a:</label>
+					<div style="display:inline-block; background-color: #97F0C2 !important;margin-right: 1% ">
+						<label style="background-color: #97F0C2 !important">Asociado a:</label>
 					</div>
 					<div class="c10" style="display:inline-block; ">
 						<input type="checkbox" id="finaliza10" name="finaliza10" <?php if (isset($_POST['finaliza10'])) {
@@ -643,7 +643,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 			 <td><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>
 			 <td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' class='inpnovisibles' readonly></td>
 			 <td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>

@@ -330,7 +330,7 @@ date_default_timezone_set("America/Bogota");
 				$tipo = "'$tipo'";
 				$numfil = "'" . $filas . "'";
 				$filtro = "'" . $_POST['numero'] . "'";
-				echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			            onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verCuentaActiva($idcta, $tipo, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
                         <td>$i</td>
                         <td $negrilla><input name='cuenta[]' value='" . $r[0] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>

@@ -113,7 +113,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .loader-table {
-            /* background-color: #dff9fb;
+            /* background-color: #e4f9ed;
                 opacity: .5; */
             display: flex;
             align-items: center;
@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 
         .spinner {
             border: 4px solid rgba(0, 0, 0, 0.2);
-            border-left-color: #39C;
+            border-left-color: #3EA476;
             border-radius: 50%;
             width: 50px;
             height: 50px;
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
             margin: 0px auto;
             padding: 20px 30px;
             text-align: left;
-            background: linear-gradient(#99bbcc, #B6CEDA);
+            background: linear-gradient(#9dbeac, #B9D0C3);
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
             transition: all .3s ease;
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
         <div id="myapp" style="height:inherit;" v-cloak>
             <div class="row">
                 <div class="col-12">
-                    <h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Agregar presupuesto gastos de funcionamiento:</h5>
+                    <h5 style="padding-left:30px; padding-top:5px; padding-bottom:5px; background-color: #49B684">Agregar presupuesto gastos de funcionamiento:</h5>
                 </div>
             </div>
             <div class="row" style="margin: 1px 10px 0px">
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
                                     <td width="40%">{{ gasto[1] }}</td>
                                     <td width="10%">{{ gasto[2] }}</td>
 
-                                    <td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe;  cursor: pointer !important; border-radius: 3px;'>
+                                    <td width="30%" v-if="gasto[2] == 'C' " v-on:dblclick="agregarPresupuesto(gasto[0])" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1;  cursor: pointer !important; border-radius: 3px;'>
 
                                         {{ formatonumero(valorIngresoCuenta[gasto[0]]) }}
 

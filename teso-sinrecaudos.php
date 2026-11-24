@@ -599,7 +599,7 @@ titlepag();
 							<input name='dfuente[]' value='" . $_POST['dfuente'][$x] . "' type='hidden'>
 							<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>
 
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>" . $_POST['dcoding'][$x] . "</td>
 								<td>" . $_POST['dncoding'][$x] . "</td>
 								<td>" . $_POST['dncc'][$x] . "</td>

@@ -132,7 +132,7 @@ date_default_timezone_set("America/Bogota");
 
 
             <div class="macroproceso" style="float:left; background-color:#ffe; width:12%">
-              <div style="background-color:#3CF; height:99%"><?php echo "ENTRADAS" ?>
+              <div style="background-color:#59D69C; height:99%"><?php echo "ENTRADAS" ?>
               </div>
               <?php
               $cv = count($procesos);

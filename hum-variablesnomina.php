@@ -66,7 +66,7 @@ date_default_timezone_set("America/Bogota");
 		.swparafiscal-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 		.swprovision-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 		.swsalud-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 		.swpension-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
 		.swarl-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 

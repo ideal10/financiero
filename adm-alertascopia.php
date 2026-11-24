@@ -212,7 +212,7 @@ titlepag();
 					//$esta=buscadominio("ALERTA_USUARIOS",$r[0]);
 					if (esta_en_array($_POST['bloqueados'], $r[0]) || !$_POST['oculto'])
 						$chk = " checked ";
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
  <td><input type='hidden' name='id[]' value='$r[0]'>$i</td><td><input type='hidden' name='nombres[]' value='$r[0]'>$r[0]</td><td>$r[1]</td><td>$r[0]</td><td>$r[4]</td><td><center><input type='checkbox' name='bloqueados[]' value='$r[0]' " . $chk . "></center></td></tr>";
 					$i += 1;
 					$aux = $co;

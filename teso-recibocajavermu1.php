@@ -693,7 +693,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
 							<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' style='width:100%;'>
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:10%;'>" . $_POST['dcoding'][$x] . "</td>
 								<td>" . $_POST['dncoding'][$x] . "</td>
 								<td style='width:20%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>				

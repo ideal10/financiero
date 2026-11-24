@@ -227,7 +227,7 @@ if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
 			}
 			if ($row[6] == 'P') {
 				$valuees = "PAGO";
-				$stylest = "width:65%; background-color:#0404B4; color:white; text-align:center;";
+				$stylest = "width:65%; background-color:#00472D; color:white; text-align:center;";
 			}
 			if ($row[6] == 'N') {
 				$valuees = "ANULADO";
@@ -379,7 +379,7 @@ if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
                                     <input type='hidden' name='ddescuento[]' value='" . $row['descuento'] . "'/>
                                     <input type='hidden' name='dvaltotal[]' value='" . $row['valtotal'] . "'/>
 
-									<tr class='$iter' style='background-color:#4BCADC'>
+									<tr class='$iter' style='background-color:#70CD9E'>
 										<td>" . $row['vigencia'] . "</td>
 										<td style='text-align:right;'>$ " . $row['predial'] . "</td>
 										<td>" . $row['tasa'] . "</td>

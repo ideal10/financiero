@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 			//alert(' este '+indice+' ch '+posicion);
 			if (vvigencias.item(posicion).checked) {
 				//alert(' este '+indice+' ch '+indice);
-				vtabla.style.backgroundColor = '#3399bb';
+				vtabla.style.backgroundColor = '#4b9f77';
 			} else {
 				e = vvigencias.item(posicion).value;
 				//alert(' este '+indice+' sch '+indice);
@@ -91,7 +91,7 @@ date_default_timezone_set("America/Bogota");
 				if (document.getElementById("todos").checked) {
 					vvigencias.item(i).checked = true;
 					document.getElementById("todos").value = 1;
-					vvigencias.item(i).style.backgroundColor = '#3399bb';
+					vvigencias.item(i).style.backgroundColor = '#4b9f77';
 				} else {
 					vvigencias.item(i).checked = false;
 					document.getElementById("todos").value = 0;
@@ -419,7 +419,7 @@ date_default_timezone_set("America/Bogota");
 							$style = "";
 							if ($ch == '1') {
 								$chke = " checked";
-								$style = "style='background-color:#3399bb'";
+								$style = "style='background-color:#4b9f77'";
 							} else {
 								$chke = " ";
 								$style = "";

@@ -392,7 +392,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<div>
 
 					<div class="inicio" style="padding: .35em .625em .75em; margin: 0 2px; border: 1px solid #c0c0c0;">
-						<label for="tipomovimiento" style="padding: .4em .8em .9em; margin: 0 .5px; color:#0C4B7D;">Tipo Documento:</label>
+						<label for="tipomovimiento" style="padding: .4em .8em .9em; margin: 0 .5px; color:#035738;">Tipo Documento:</label>
 						<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validarsel()" style="width:20%;">
 							<option>Seleccione Tipo Movimiento</option>
 							<?php

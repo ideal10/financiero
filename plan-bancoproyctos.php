@@ -58,7 +58,7 @@
 				margin: 0px auto;
 				padding: 20px 30px;
 				text-align: left;
-				background:linear-gradient(#99bbcc, #B6CEDA);
+				background:linear-gradient(#9dbeac, #B9D0C3);
 				border-radius: 2px;
 				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 				transition: all .3s ease;
@@ -68,7 +68,7 @@
 				margin: 0px auto;
 				padding: 20px 30px;
 				text-align: left;
-				background:linear-gradient(#99bbcc, #B6CEDA);
+				background:linear-gradient(#9dbeac, #B9D0C3);
 				border-radius: 10px;
 				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 				transition: all .3s ease;
@@ -78,7 +78,7 @@
 				margin: 0px auto;
 				padding: 20px 30px;
 				text-align: left;
-				background:linear-gradient(#99bbcc, #B6CEDA);
+				background:linear-gradient(#9dbeac, #B9D0C3);
 				border-radius: 2px;
 				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 				transition: all .3s ease;
@@ -88,7 +88,7 @@
 				margin: 0px auto;
 				padding: 20px 30px;
 				text-align: left;
-				background:linear-gradient(#99bbcc, #B6CEDA);
+				background:linear-gradient(#9dbeac, #B9D0C3);
 				border-radius: 2px;
 				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 				transition: all .3s ease;
@@ -161,7 +161,7 @@
 
             /* hover style just for information */
             .c9 #t9:hover:before {
-                border: 2px solid #4778d9 !important;
+                border: 2px solid #029461 !important;
             }
             #t9{
                 background-color: white !important;
@@ -232,7 +232,7 @@
 
             /* hover style just for information */
             .c10 #t10:hover:before {
-                border: 2px solid #4778d9 !important;
+                border: 2px solid #029461 !important;
             }
             #t10{
                 background-color: white !important;
@@ -307,7 +307,7 @@
 				height: 40px;
 			}
 			.loader-table{
-				/* background-color: #dff9fb;
+				/* background-color: #e4f9ed;
 				opacity: .5; */
 				display: flex;
 				align-items: center;
@@ -316,7 +316,7 @@
 			}
 			.spinner{
 				border: 4px solid rgba(0, 0, 0, 0.2);
-				border-left-color: #39C;
+				border-left-color: #3EA476;
 				border-radius: 50%;
 				width: 50px;
 				height: 50px;
@@ -331,7 +331,7 @@
 				margin: 0px auto;
 				padding: 20px 30px;
 				text-align: left;
-				background:linear-gradient(#99bbcc, #B6CEDA);
+				background:linear-gradient(#9dbeac, #B9D0C3);
 				border-radius: 10px;
 				box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 				transition: all .3s ease;

@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 						$stylest = "width:68%; background-color:#FF0000; color:white; text-align:center;";
 					} else if ($_POST['estado'] == "P") {
 						$valuees = "PAGO";
-						$stylest = "width:68%; background-color:#0404B4; color:white; text-align:center;";
+						$stylest = "width:68%; background-color:#00472D; color:white; text-align:center;";
 					}
 					echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
 					?>

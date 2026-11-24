@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 					$resp2 = mysql_query($sqlr2, $linkbd);
 					$row2 = mysql_fetch_row($resp2);
 
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 									onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$row2[0]</td>
 									<td>$row[9]</td>

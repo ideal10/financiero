@@ -228,7 +228,7 @@ date_default_timezone_set("America/Bogota");
 					$estado = 'ACTIVO';
 				if ($row[9] == 'N')
 					$estado = 'ANULADO';
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-pagoterceros-reflejar.php?idr=$row[0]','_self');\">
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-pagoterceros-reflejar.php?idr=$row[0]','_self');\">
 					<td>$row[0]</td>
 					<td>$row[7]</td>
 					<td>$row[10]</td>

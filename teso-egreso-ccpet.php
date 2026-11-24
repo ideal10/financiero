@@ -1412,7 +1412,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<input type='hidden' name='nombreSector[]' value='" . $_POST['nombreSector'][$x] . "'/>
 										<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 										<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td>
 												<input type='hidden' name='inicios[]' disabled value='" . $_POST['dcuentas'][$x] . "' onClick='submit()' $chs>
@@ -1427,7 +1427,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											<td style='width:6%;'>" . $_POST['indicador_producto'][$x] . "</td>
 											<td style='width:8%;'>" . $_POST['bpim'][$x] . "</td>
 											<td style='width:8%; text-align:center;'>" . $_POST['dmeta'][$x] . "</td>
-											<td style='text-align:right;width:15%; background-color:#80C4E9; cursor:pointer' ";
+											<td style='text-align:right;width:15%; background-color:#87CCA8; cursor:pointer' ";
 										if ($ch == '1') {
 											echo "onDblClick='llamarventanaegre(this,$x);'";
 										}
@@ -2333,7 +2333,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							<input type='hidden' name='dbpim[]' value='" . $_POST['dbpim'][$x] . "'/>
 							<input type='hidden' name='dseccionPresupuestal[]' value='" . $_POST['dseccionPresupuestal'][$x] . "'/>
 
-							<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 		onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td style='width:6%;'>" . $_POST['dvigenciaGasto'][$x] . "</td>
 								<td style='width:6%;'>" . $_POST['dseccionPresupuestal'][$x] . "</td>

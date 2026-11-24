@@ -573,7 +573,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 						<tr>
 							<td class="saludo1">Concepto:</td>
 							<td colspan="6"><textarea id="concepto" name="concepto"
-									style="width:100%; height:40px;resize:none;background-color:#E6F7FF;color:#333;border-color:#ccc;"
+									style="width:100%; height:40px;resize:none;background-color:#E8F8EF;color:#333;border-color:#ccc;"
 									readonly><?php echo $_POST['concepto']; ?></textarea></td>
 						</tr>
 						<?php

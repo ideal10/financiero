@@ -73,7 +73,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		.swparafiscal-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -153,7 +153,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		.swprovision-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -233,7 +233,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		.swsalud-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -313,7 +313,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		.swpension-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 
@@ -393,7 +393,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		.swarl-inner:before {
 			content: "SI";
 			padding-left: 10px;
-			background-color: #51C3E0;
+			background-color: #6EC89B;
 			color: #FFFFFF;
 		}
 

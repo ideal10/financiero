@@ -814,11 +814,11 @@ date_default_timezone_set("America/Bogota");
 						$total = (($row["saldofinal"] - $row["saldoinicial"]) / $row["saldoinicial"]) * 100;
 						$estilo = '';
 						if (abs($total) == 0) {
-							$estilo = 'background-color:#80b3ff;';
+							$estilo = 'background-color:#61ca97;';
 						}
 
 
-						echo "<tr class='$co' style='text-transform:uppercase; $estilo' $dobleclick onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$co' style='text-transform:uppercase; $estilo' $dobleclick onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td width='8%' $negrilla>" . $row['cuenta'] . "</td>
 							<td  width='25%' $negrilla>" . $row['nombrecuenta'] . "</td>

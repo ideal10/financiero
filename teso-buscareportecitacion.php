@@ -299,7 +299,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 								$row1 = mysql_fetch_row($resp1);
 								$numfil = "'" . $filas . "'";
 								$filtro = "'" . $_POST['nombre'] . "'";
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 					<td>$row5[1]</td>
 					<td>$row[3]</td>

@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr style="height: 35px;">
 				<td class="tamano01" style="width:10%;">Cuenta: </td>
-				<td colspan="1" valign="middle" style="width:15%;"><input type="text" id="cuentap" name="cuentap" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['cuentap'] ?>" style="background-color:#40f3ff;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');" /></td>
+				<td colspan="1" valign="middle" style="width:15%;"><input type="text" id="cuentap" name="cuentap" class="tamano02" onKeyUp="return tabular(event,this)" value="<?php echo @$_POST['cuentap'] ?>" style="background-color:#7cf5ba;width:98%;height:35px!important;" title="Doble Click Listado Cuentas" onDblClick="despliegamodal2('visible');" /></td>
 				<td><input type="text" name="ncuentap" id="ncuentap" value="<?php echo @$_POST['ncuentap']; ?>" style="width:100%;height:35px!important;" class="tamano02" readonly /></td>
 			</tr>
 			<tr style="height: 35px;">

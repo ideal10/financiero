@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 					$nrub = existecuentain($row[12]);
 					$tercero = buscatercero($row[5]);
 					echo "
-	 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;' >
+	 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;' >
 		<td>$row[0]</td>
 		<td>$row[1]</td>
 		<td>$row[2]</td>

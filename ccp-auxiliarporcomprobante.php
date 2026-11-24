@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
 
         /* hover style just for information */
         .c9 #t9:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t9 {

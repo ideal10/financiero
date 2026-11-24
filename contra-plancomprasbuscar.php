@@ -343,7 +343,7 @@ date_default_timezone_set("America/Bogota");
 					$duramostrar = "$duraciones[1] Mes";
 				}
 				echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onDblClick='redireccion($row[0])'>
 							<td>$row[0]</td>
 							<td>$comcodigo</td>

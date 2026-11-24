@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
                             <td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
 
                             <td width="20%" style="text-align: center;">
-                                <div v-on:dblclick="agregarFuenteDiari(result[0],result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                <div v-on:dblclick="agregarFuenteDiari(result[0],result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
                                     {{ selFuenteHomologar && selFuenteHomologar[result[0]] }}
                                 </div>
                             </td>

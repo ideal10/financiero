@@ -757,7 +757,7 @@ date_default_timezone_set("America/Bogota");
                                                                   $rst1=mysql_query($sql1,$linkbd);
                                                                   $ar=mysql_fetch_row($rst1);
                                                                   echo "
-                                                                  <tr class='$iter' style=\"cursor: hand \" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+                                                                  <tr class='$iter' style=\"cursor: hand \" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                                                                       <td style='width:3%;'>
                                                                           <input type='checkbox'
 
@@ -794,7 +794,7 @@ date_default_timezone_set("America/Bogota");
 										<input type='hidden' name='nombreSector[]' value='" . $_POST['nombreSector'][$x] . "'/>
 										<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 										<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 
 											<td>" . $_POST['dvigenciaGasto'][$x] . "</td>

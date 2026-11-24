@@ -582,7 +582,7 @@ $linkbd = conectar_bd();
 							$nombre = buscacuentapres($row2[6], 2);
 							$tercero = buscatercero($row2[5]);
 							//$_POST[dvalores][]=$row2[4];				
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td>
 					<input type='hidden' size='1' name='tedet[]' value='" . $row2[3] . "'>" . $row2[3] . "
 				</td>

@@ -98,7 +98,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c1 #t1:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t1 {
@@ -183,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c2 #t2:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t2 {
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c3 #t3:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t3 {
@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c5 #t5:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t5 {
@@ -437,7 +437,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c6 #t6:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t6 {
@@ -1497,7 +1497,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'saludo2';
 							for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 								echo "
-                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                                 <td><input class='inpnovisibles' name='sdocumento[]' value='" . $_POST['sdocumento'][$x] . "' type='text' readonly style='width:100%'></td>
                                                 <td><input class='inpnovisibles' name='snombre[]'  value='" . $_POST['snombre'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>
@@ -1562,7 +1562,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});
 											jQuery(function($){ $('#dcantidadv$x').autoNumeric('init',{mDec:'0'});});
 										</script>
-                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
                                             <td><input class='inpnovisibles' name='dnproductos[]'  value='" . $_POST['dnproductos'][$x] . "' type='text' style=\"width:100%\" readonly></td>
@@ -1730,7 +1730,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								echo "
-                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                     <td><input class='inpnovisibles' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' $sololeer onBlur='buscacuenta()' ></td>
                                     <td><input class='inpnovisibles' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%' readonly></td>

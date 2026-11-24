@@ -444,7 +444,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
             while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $saldo = $row[2] - $row[3];
                 echo "
-                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>$row[0]</td>
                             <td></td>
@@ -476,7 +476,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
                 $co2 = $aux;
             }
             echo "
-                    <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                    <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
                         <td colspan='4'>Totales:</td>
                         <td>$totaldebs</td>
@@ -530,7 +530,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
             while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                 $saldo = round($row[1] - $row[2], 3);
                 echo "
-                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>$row[0]</td>
                             <td>" . buscacuenta($row[0]) . "</td>

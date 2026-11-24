@@ -58,7 +58,7 @@ if (!checkPermisoLegacy("w", "teso-reservas-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -69,7 +69,7 @@ if (!checkPermisoLegacy("w", "teso-reservas-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 10px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -80,7 +80,7 @@ if (!checkPermisoLegacy("w", "teso-reservas-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -91,7 +91,7 @@ if (!checkPermisoLegacy("w", "teso-reservas-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -189,7 +189,7 @@ if (!checkPermisoLegacy("w", "teso-reservas-ccpet")) {
 		}
 
 		.loader-table {
-			/* background-color: #dff9fb;
+			/* background-color: #e4f9ed;
 				opacity: .5; */
 			display: flex;
 			align-items: center;
@@ -199,7 +199,7 @@ if (!checkPermisoLegacy("w", "teso-reservas-ccpet")) {
 
 		.spinner {
 			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
+			border-left-color: #3EA476;
 			border-radius: 50%;
 			width: 50px;
 			height: 50px;

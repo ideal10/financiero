@@ -668,7 +668,7 @@ date_default_timezone_set("America/Bogota");
 									<input type='hidden' name='dnrecursos[]' value='" . $_POST['dnrecursos'][$x] . "'/>
 									<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 									<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-									<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+									<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 										<td style='width:10%;'>" . $_POST['dcuentas'][$x] . "</td>
 										<td style='width:30%;'>" . $_POST['dncuentas'][$x] . "</td>

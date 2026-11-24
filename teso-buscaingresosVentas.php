@@ -349,7 +349,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				} else {
 					//$fondo="background-color: red !important; color:white; font-weight: bold";
 				}
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 	                                <td>$row[0]</td>
 	                                <td>$row[1]</td>
 	                                <td>$cp</td>

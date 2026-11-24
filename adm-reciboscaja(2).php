@@ -44,11 +44,11 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		}
 
 		#valores tbody tr:nth-child(even):hover {
-			background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff) !important
+			background: linear-gradient(#7cf5ba, #36c689 70%, #7cf5ba) !important
 		}
 
 		#valores tbody tr:nth-child(odd):hover {
-			background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff) !important
+			background: linear-gradient(#7cf5ba, #36c689 70%, #7cf5ba) !important
 		}
 	</style>
 </head>
