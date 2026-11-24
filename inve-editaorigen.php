@@ -19,9 +19,10 @@ titlepag();
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Almacen</title>
+	<title>IDEAL 10 SAS - Almacen</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
@@ -146,6 +147,10 @@ titlepag();
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'inve']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'inve']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -153,15 +158,8 @@ titlepag();
 	$limreg = $_GET['limreg'];
 	$scrtop = 26 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("inve");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("inve"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='inve-origen.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -192,6 +190,8 @@ titlepag();
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<?php
 	//$vigencia=date(Y);
@@ -451,7 +451,7 @@ titlepag();
 				<?php
 				}
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 		 <td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' class='inpnovisibles' readonly ></td>
 		 <td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' class='inpnovisibles' readonly ></td>
 		 <td><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='70' class='inpnovisibles' readonly ></td>
@@ -496,6 +496,8 @@ titlepag();
 	</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

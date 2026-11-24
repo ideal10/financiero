@@ -10,7 +10,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Control de activos</title>
+	<title>IDEAL 10 SAS - Activos fijos</title>
 
 	<script>
 		//************* ver reporte ************
@@ -205,21 +205,19 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 	<script src="css/calendario.js"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<?php titlepag(); ?>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'acti']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'acti']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("acti");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("acti"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='acti-traslados.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -262,6 +260,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
@@ -631,7 +631,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								$sqlr4 = "select * from actitraslados, actitraslados_cab where actitraslados_cab.id_traslado_cab=actitraslados.id_trasladocab and actitraslados.id_trasladocab='$_POST[traslid]'";
 								$res4 = mysql_query($sqlr4, $linkbd);
 								while ($row4 = mysql_fetch_row($res4)) {
-									echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+									echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td style='width:2%'><input id='ids[]' name='ids[]' value='" . $row4[1] . "' type='text' style='width:100%' readonly></td>
 				<td style='width:5%'><input name='actv[]' id='actv[]' value='" . $row4[2] . "' type='text' style='width:100%' readonly></td>";
 									$sql = "select nombre from centrocosto where id_cc='$row4[4]'";
@@ -876,6 +876,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">
 			</IFRAME>
 		</div>
+	</div>
+	</div>
 	</div>
 </body>
 

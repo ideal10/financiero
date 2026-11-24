@@ -26,7 +26,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+	<title>IDEAL 10 SAS - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		function validar() {
@@ -78,10 +78,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<script src="css/programas.js"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -89,15 +94,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$limreg = $_GET['limreg'];
 	$scrtop = 22 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("teso");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("teso"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='teso-sinrecibocajasp.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -140,6 +138,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
@@ -454,7 +454,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$iter2 = 'saludo2';
 						$_POST['totalc'] = 0;
 						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td>
 					<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
 				</td>
@@ -494,6 +494,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

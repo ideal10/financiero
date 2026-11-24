@@ -16,9 +16,10 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Contrataci&oacute;n</title>
+	<title>IDEAL 10 SAS - Contratación</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<style>
 		.c1 input[type="checkbox"]:not(:checked),
@@ -97,7 +98,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c1 #t1:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t1 {
@@ -182,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c2 #t2:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t2 {
@@ -266,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c3 #t3:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t3 {
@@ -351,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c5 #t5:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t5 {
@@ -436,7 +437,7 @@ date_default_timezone_set("America/Bogota");
 
 		/* hover style just for information */
 		.c6 #t6:hover:before {
-			border: 2px solid #4778d9 !important;
+			border: 2px solid #029461 !important;
 		}
 
 		#t6 {
@@ -711,17 +712,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'contra']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'contra']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("contra");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("contra"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" id="bnuevo" onclick="location.href='contra-soladquisicionesindex.php?ind=1'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -770,6 +768,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -1497,7 +1497,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'saludo2';
 							for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 								echo "
-                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                                 <td><input class='inpnovisibles' name='sdocumento[]' value='" . $_POST['sdocumento'][$x] . "' type='text' readonly style='width:100%'></td>
                                                 <td><input class='inpnovisibles' name='snombre[]'  value='" . $_POST['snombre'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>
@@ -1562,7 +1562,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});
 											jQuery(function($){ $('#dcantidadv$x').autoNumeric('init',{mDec:'0'});});
 										</script>
-                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
                                             <td><input class='inpnovisibles' name='dnproductos[]'  value='" . $_POST['dnproductos'][$x] . "' type='text' style=\"width:100%\" readonly></td>
@@ -1730,7 +1730,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								echo "
-                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                     <td><input class='inpnovisibles' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' $sololeer onBlur='buscacuenta()' ></td>
                                     <td><input class='inpnovisibles' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%' readonly></td>
@@ -2491,6 +2491,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 			</div>
 		</div>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

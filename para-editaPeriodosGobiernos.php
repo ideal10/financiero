@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Parametrización</title>
+    <title>IDEAL 10 SAS - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -38,15 +38,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("para");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'para']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'para']); ?>
 
     <section id="myapp" v-cloak>
         <input type="hidden" value="3" ref="pageType">
@@ -54,10 +49,8 @@ date_default_timezone_set("America/Bogota");
             <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
         </div>
         <nav>
-            <table>
-                <tr><?php menu_desplegable("para"); ?></tr>
-            </table>
-            <div class="bg-white group-btn p-1" id="newNavStyle">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="location.href='para-creaPeriodosGobiernos'">
                     <span>Nuevo</span>
                     <svg viewBox="0 -960 960 960">
@@ -82,6 +75,8 @@ date_default_timezone_set("America/Bogota");
                         <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z" />
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         </nav>
         <article>
@@ -131,6 +126,8 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="parametrizacion/periodosGobiernos/js/periodosGobiernos_functions.js"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

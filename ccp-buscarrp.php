@@ -19,9 +19,10 @@ date_default_timezone_set("America/Bogota");
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=9">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -138,22 +139,15 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
     <span id="todastablas2"></span>
 
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("ccpet");
-            </script>
-            <?php cuadro_titulos(); ?>
-        </tr>
-
-        <tr>
-            <?php menu_desplegable("ccpet"); ?>
-        </tr>
-    </table>
-    <div class="bg-white group-btn p-1">
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex">
         <button type="button" onclick="location.href='ccp-rpbasico.php '" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nuevo</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -204,6 +198,8 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
+    </div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
     </div>
 
     <form name="form2" method="post" action="ccp-rrp-buscar.php">
@@ -420,7 +416,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='$estado' />
 
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 			                    onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                 <td>$row[0]</td>
                                 <td>$row[1]</td>
@@ -491,7 +487,7 @@ date_default_timezone_set("America/Bogota");
                         $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
 
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>
@@ -531,6 +527,8 @@ date_default_timezone_set("America/Bogota");
     <script>
 
     </script>
+    </div>
+    </div>
 </body>
 
 </html>

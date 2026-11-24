@@ -22,11 +22,12 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -141,18 +142,15 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 	<div class="loading" id="divcarga"><span>Cargando...</span></div>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='cont-variacionesRelativas.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -209,6 +207,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<form name="form2" action="cont-variacionesRelativas.php" method="post" enctype="multipart/form-data">
 
@@ -814,11 +814,11 @@ date_default_timezone_set("America/Bogota");
 						$total = (($row["saldofinal"] - $row["saldoinicial"]) / $row["saldoinicial"]) * 100;
 						$estilo = '';
 						if (abs($total) == 0) {
-							$estilo = 'background-color:#80b3ff;';
+							$estilo = 'background-color:#61ca97;';
 						}
 
 
-						echo "<tr class='$co' style='text-transform:uppercase; $estilo' $dobleclick onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$co' style='text-transform:uppercase; $estilo' $dobleclick onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td width='8%' $negrilla>" . $row['cuenta'] . "</td>
 							<td  width='25%' $negrilla>" . $row['nombrecuenta'] . "</td>
@@ -957,6 +957,8 @@ date_default_timezone_set("America/Bogota");
 		<td></td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

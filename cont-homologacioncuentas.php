@@ -16,9 +16,10 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -167,15 +168,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
 	<span id="todastablas2"></span>
 	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
 		<?php
 		if ($_POST['inserte'] == '1') {
 			$dire = "cont-homologacioncuentas.php";
@@ -190,7 +189,8 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Agenda</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -209,6 +209,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -664,7 +666,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$nomcuenta = buscacuenta($_POST['cuentanicsp'][$x]);
 							$saldofinal1 = $saldof + $saldebcien - $salcrecien + $saldeb - $salcred + $saldebconver - $salcreconver;
-							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
@@ -713,7 +715,7 @@ date_default_timezone_set("America/Bogota");
 							</td>";
 							if ($_POST['inserte'] == '1') {
 								$saldotot = ($saldeb + $salcred) * $signon;
-								echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+								echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td $negrilla>" . $_POST['cuentanicsp'][$x] . "</td>
 								<td $negrilla>$row[2]</td>
@@ -861,6 +863,8 @@ date_default_timezone_set("America/Bogota");
 	<tr>
 		<td></td>
 	</tr>
+	</div>
+	</div>
 </body>
 
 </html>

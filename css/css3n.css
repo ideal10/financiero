@@ -783,7 +783,7 @@ div.upload input
 }
 input[type='date'][readonly]
 {
-	background-color:#E6F7FF;
+	background-color:#e1f6ec;
 	color:#333;
 	border-color:#ccc;
 }

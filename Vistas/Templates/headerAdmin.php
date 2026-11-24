@@ -1,6 +1,11 @@
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
+
+$entidad = getConexion()->select("SELECT razonsocial,nit FROM configbasica");
+$ttentidad = $entidad['razonsocial'] ?? '';
+$nit = $entidad['nit'] ?? '';
+
 $strNombrePagina = $data['nombre_tipo_pagina'] ?? '';
 $strTituloPagina = !empty($strNombrePagina) ? " - " . ($data['titulo_pagina'] ?? '') : ($data['titulo_pagina'] ?? '');
 $strTitulo = ucfirst($strNombrePagina . $strTituloPagina);
@@ -29,10 +34,10 @@ if (!isset($data['titulo'])) {
     $titulo .= " - " . $data['titulo'];
 }
 
-
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
+
 ?>
 <!DOCTYPE html>
 <html lang=es>
@@ -58,42 +63,62 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
-        <?php if($isHeader){?>
-		<header>
-			<table class="w-100">
-				<tr>
-                    <td class="header-content">
+        <script>
+            function toggleMenu(){
+                document.querySelector(".menu-sidebar").classList.toggle("toggle");
+            }
+        </script>
+
+        <div class="d-flex" style="height:100vh">
+            <?php  if($isMenu){ ?>
+            <div class = "bg-white shadow menu-sidebar p-2 text-left">
+                <?php menuOpciones($arrModulo); ?>
+            </div>
+            <?php } ?>
+
+            <div id="myapp" v-cloak class ="w-100 content-display">
+                <?php if($isHeader){?>
+                <header class="header-content">
+                    <div class = "d-flex justify-between shadow bg-white">
                         <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
+                            <?php  if($isMenu){ ?>
+                            <button type="button" onclick="toggleMenu()" class="btn btn-primary btn-primary-hover d-flex justify-between align-items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M96 160C96 142.3 110.3 128 128 128L512 128C529.7 128 544 142.3 544 160C544 177.7 529.7 192 512 192L128 192C110.3 192 96 177.7 96 160zM96 320C96 302.3 110.3 288 128 288L512 288C529.7 288 544 302.3 544 320C544 337.7 529.7 352 512 352L128 352C110.3 352 96 337.7 96 320zM544 480C544 497.7 529.7 512 512 512L128 512C110.3 512 96 497.7 96 480C96 462.3 110.3 448 128 448L512 448C529.7 448 544 462.3 544 480z"/></svg>
+                            </button>
+                            <?php } ?>
                             <img  class="border-rounded p-2 me-3 header-logo" src="<?= media()?>/img/logo_ideal.jpeg" alt="" height="50">
                             <div>
-                                <h2 class="text-white fw-bold m-0"><?= $titulo ?></h2>
-                                <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
+                                <h2 class="fw-bold m-0 text-black-light"><?= $titulo ?></h2>
+                                <p class="m-0 fw-normal text-black-light">Informacion Digital Estrategica Administrativa en Linea</p>
                             </div>
                         </div>
-                    </td>
-                    <?php infoPerfil()?>
-                </tr>
-			</table>
-		</header>
-        <?php }?>
-        <div id="myapp" v-cloak>
-            <div class="loading-container" v-show="isLoading" >
-                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
-            </div>
-            <?php if($isNav){?>
-            <nav>
-                 <?php if($isMenu){?>
-                <table class="w-100">
-                    <tr><?php menuOpciones($arrModulo);?></tr>
-                </table>
+                        <div class="d-flex justify-center align-items-center bg-white" >
+                            <img class="header-log" src="<?=getRutaLogo()?>" height="50">
+                            <div class="d-flex flex-column ms-3 gap-2">
+                                <h3 class="fs-3 fw-bold text-black-light m-0 "><?= strtoupper($ttentidad) ?></h3>
+                                <p class="text-black-light m-0 ">NIT <?= $nit ?></p>
+                            </div>
+                        </div>
+                        <?php infoPerfil()?>
+                    </div>
+                    
+                    
+                </header>
                 <?php }?>
-                <?php getTemplate('navButtons',$data);?>
-            </nav>
-            <?php }?>
-            <div>
-                <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
-                <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
-                <?php if($strNombrePagina != "" || $strTitulo != ""){?>
-                <h2 class="titulos m-0"><?=$strTitulo?></h2>
-                <?php }?>
+                <?php 
+                        if($isNav){
+                            getTemplate('navButtons',$data);
+                        }
+                    ?>
+                <div class="loading-container" v-show="isLoading" >
+                    <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+                </div>
+                
+                <div class="m-2 p-2 shadow border-radius bg-white">
+                    <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
+                    <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
+                    <?php if($strNombrePagina != "" || $strTitulo != ""){?>
+                    <h2 class="titulos m-0"><?=$strTitulo?></h2>
+                    <?php }?>
+        
 

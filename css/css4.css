@@ -1278,25 +1278,25 @@
 }
 :root{
     --spacer: 1rem;
-    --color-primary:#26abd7;
+    --color-primary:#00bc7d;
     --color-blue:#2563eb;
-    --color-blue-light: #dbeafe;
-    --color-secondary:#99ddff;
+    --color-blue-light: #dbfbe4;
+    --color-secondary:#d0fae5;
     --color-danger:#dc3545;
-    --color-success:#198754;
+    --color-success:#009966;
     --color-warning:#f8ba00;
     --color-white:#fff;
     --color-black:#000;
-    --color-black-light:#444;
+    --color-black-light:#45556c;
     --color-gray:#ccc;
     --color-gray-light:#eee;
-    --btn-color-primary:#26abd7;
+    --btn-color-primary:#00bc7d;
     --btn-color-danger:#dc3545;
-    --btn-color-success:#198754;
-    --btn-hover-color-primary: #0b92be;
+    --btn-color-success:#009966;
+    --btn-hover-color-primary: #00bc7d;
     --btn-hover-color-blue: #194ec0;
     --btn-hover-color-danger: #b30a0a;
-    --btn-hover-color-success: #096339;
+    --btn-hover-color-success: #009966;
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
@@ -1307,9 +1307,7 @@ body{
 h2{
     font-size: initial;
 }
-#todastablas2 + table tr td{
-    background-color: var(--color-blue) !important;
-}
+
 .divmenu{
     box-shadow: none !important;
     background-color: rgb(219,234,254) !important;

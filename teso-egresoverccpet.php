@@ -47,7 +47,7 @@ if ($_POST['oculto'] == '2') {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Tesorer&iacute;a</title>
+    <title>IDEAL 10 SAS - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -202,20 +202,17 @@ if ($_POST['oculto'] == '2') {
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
     <span id="todastablas2"></span>
     <?php $numpag = $_GET['numpag'] ?? 1;
     $limreg = $_GET['limreg'] ?? 10;
     $scrtop = 27 * $totreg; ?>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("teso");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("teso"); ?></tr>
-    </table>
-    <div class="bg-white group-btn p-1">
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex">
         <button type="button" onclick="window.location.href='teso-egreso-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nuevo</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -299,6 +296,8 @@ if ($_POST['oculto'] == '2') {
                 <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
             </svg>
         </button>
+    </div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
     </div>
     <form name="form2" method="post" action="">
 
@@ -514,7 +513,7 @@ if ($_POST['oculto'] == '2') {
                                 $stylest = "width:100%; background-color:#FF0000; color:white; text-align:center;";
                             } else if ($_POST['estado'] == "P") {
                                 $valuees = "PAGO";
-                                $stylest = "width:100%; background-color:#0404B4; color:white; text-align:center;";
+                                $stylest = "width:100%; background-color:#00472D; color:white; text-align:center;";
                             } else if ($_POST['estado'] == "R") {
                                 $valuees = "REVERSADO";
                                 $stylest = "width:100%; background-color:#FF0000; color:white; text-align:center;";
@@ -670,7 +669,7 @@ if ($_POST['oculto'] == '2') {
 									<input type='hidden' name='dporcentajes[]' value='$row[2]'/>
 									<input type='hidden' name='dbase[]' value='$row[7]'/>
 									<input type='hidden' name='ddesvalores[]' value='$row[3]'/>
-									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td>$row2[2]</td>
                                         <td style='text-align:right;'>$ " . number_format((float) ($row[7] ?? 0), 2) . "</td>
 										<td style='text-align:right;'>$row[2] %</td>
@@ -945,6 +944,8 @@ if ($_POST['oculto'] == '2') {
     </td>
     </tr>
     </table>
+    </div>
+    </div>
 </body>
 
 </html>

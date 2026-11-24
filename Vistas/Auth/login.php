@@ -45,7 +45,7 @@
                         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.contrasena" :key="index">{{data}}</li></ul>
                     </div>
                     <div class="form-control fw-bold mb-3">
-                        <button class="mt-2 btn btn-blue w-100" type="button" @click="login()" @keyup.enter="login">Iniciar sesión</button>
+                        <button class="mt-2 btn btn-primary w-100" type="button" @click="login()" @keyup.enter="login">Iniciar sesión</button>
                     </div>
                     <p class="text-center" style="font-size:12px">Este Software es propiedad de IDEAL 10 SAS, su uso debe ser autorizado.</p>
                 </div>

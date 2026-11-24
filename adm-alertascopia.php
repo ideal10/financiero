@@ -14,9 +14,10 @@ titlepag();
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Administracion</title>
+	<title>IDEAL 10 SAS - Administración</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
@@ -44,19 +45,15 @@ titlepag();
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'adm']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'adm']); ?>
 
 	<span id="todastablas2"></span>
 
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("adm");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("adm"); ?></tr>
-
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='adm-alertascopia.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -81,6 +78,8 @@ titlepag();
 					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 
 	<form name="form2" method="post" action="">
@@ -213,7 +212,7 @@ titlepag();
 					//$esta=buscadominio("ALERTA_USUARIOS",$r[0]);
 					if (esta_en_array($_POST['bloqueados'], $r[0]) || !$_POST['oculto'])
 						$chk = " checked ";
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
  <td><input type='hidden' name='id[]' value='$r[0]'>$i</td><td><input type='hidden' name='nombres[]' value='$r[0]'>$r[0]</td><td>$r[1]</td><td>$r[0]</td><td>$r[4]</td><td><center><input type='checkbox' name='bloqueados[]' value='$r[0]' " . $chk . "></center></td></tr>";
 					$i += 1;
 					$aux = $co;
@@ -224,6 +223,8 @@ titlepag();
 			</table>
 		</div>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -25,11 +25,12 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+	<title>IDEAL 10 SAS - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
 	<link rel="stylesheet" href="bootstrap/css/estilos.css">
@@ -62,7 +63,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -73,7 +74,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 10px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -84,7 +85,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -95,7 +96,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -193,7 +194,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 		}
 
 		.loader-table {
-			/* background-color: #dff9fb;
+			/* background-color: #e4f9ed;
 				opacity: .5; */
 			display: flex;
 			align-items: center;
@@ -203,7 +204,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 
 		.spinner {
 			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
+			border-left-color: #3EA476;
 			border-radius: 50%;
 			width: 50px;
 			height: 50px;
@@ -219,17 +220,13 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 	<div id="myapp">
-		<table>
-			<tr>
-				<script>
-					barra_imagenes("teso");
-				</script><?php cuadro_titulos(); ?>
-			</tr>
-			<tr><?php menu_desplegable("teso"); ?></tr>
-
-		</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="location.href='teso-superavit-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -266,6 +263,8 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 		<form name="form" method="post" action="">
 			<table class="inicio">
@@ -383,6 +382,8 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/teso-superavit-ccpet.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	</div>
+	</div>
 </body>
 
 </html>
