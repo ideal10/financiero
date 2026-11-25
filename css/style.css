@@ -2200,8 +2200,8 @@ div:has(> .menu-sidebar ~ .content-display > header.header-content){
     }
     .titulos{
         font-size: 14px;
-        background-color: var(--color-primary);
-        color: var(--color-white);
+        background-color: var(--color-secondary);
+        color: var(--color-black-light);
     }
     .form-switch,.form-switch span::before{
         height: 1.5rem;
