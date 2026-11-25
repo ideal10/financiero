@@ -510,39 +510,33 @@ table.table.table-base{
     height: auto;
     min-height: 6rem;
     max-height: 18rem;
-    container-type: size;
+    container: home-card / size;
 }
 .home-modules-row > .card img{
     height: 100%;
 }
 /*
- * Module card overlay: a drawer holding the name, the description and the
- * button, sized to its content. At rest it is pushed down so only the name
- * shows (--card-band: the name's line plus the padding above and below);
- * hovering slides the whole drawer up in one transform, so the name rises
- * smoothly with the rest. The space under the button is the padding, the
- * same as the space between the name and the description (--card-gap).
- * A spread shadow in the drawer's colour, clipped by the card, darkens the
- * rest of the card as the drawer rises.
+ * Module card overlay, as tall as the card: the name at the top, then as
+ * many whole lines of the description as fit (.card-text, a size container
+ * the text is rounded down to), then the button at the bottom. At rest it is
+ * pushed down so only the name shows (--card-band: the name's line plus the
+ * padding above and below, which is also where the description starts);
+ * hovering slides it up in one transform, so the name rises smoothly.
  */
 .home-modules-row > .card .card-body{
     --card-gap: 0.5rem;
     --card-band: calc(1.25rem + 2 * var(--card-gap));
     bottom: 0;
-    height: auto;
+    height: 100%;
     padding: 0;
     border-radius: 0;
-    box-shadow: 0 0 0 100vmax transparent;
     transform: translateY(calc(100% - var(--card-band)));
-    transition: transform 0.5s ease, box-shadow 0.5s ease;
+    transition: transform 0.5s ease;
 }
 .home-modules-row > .card:hover .card-body{
-    box-shadow: 0 0 0 100vmax #00000090;
     transform: translateY(0);
 }
 .home-modules-row > .card .card-description{
-    position: static;
-    height: auto;
     padding: var(--card-gap) 0.5rem;
     justify-content: flex-start;
     gap: var(--card-gap);
@@ -556,40 +550,116 @@ table.table.table-base{
     text-overflow: ellipsis;
 }
 .home-modules-row > .card .card-cta{
-    justify-content: flex-start;
+    flex: 1 1 0;
+    min-height: 0;
+    justify-content: space-between;
     gap: var(--card-gap);
 }
-/* Up to three whole lines of description. */
-.home-modules-row > .card .card-cta p{
+/*
+ * The description shows the whole lines that fit, ending in an ellipsis
+ * when it is cut: its box is a size container and each step below sets the
+ * line clamp to the lines (1.2em each) its height holds. A description that
+ * fits whole is centred between the name and the button.
+ */
+.home-modules-row > .card .card-text{
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    container: card-text / size;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.2;
+}
+.home-modules-row > .card .card-text p{
     max-height: none;
     margin: 0 !important;
+    overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
 }
-/*
- * Short cards, measured as a size container, tighten the spacing, the type
- * and the button instead of cutting the text.
- */
-@container (max-height: 190px){
+@container card-text (min-height: 2.4em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+}
+@container card-text (min-height: 3.6em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+    }
+}
+@container card-text (min-height: 4.8em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
+    }
+}
+@container card-text (min-height: 6.0em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+    }
+}
+@container card-text (min-height: 7.2em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 6;
+        line-clamp: 6;
+    }
+}
+@container card-text (min-height: 8.4em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 7;
+        line-clamp: 7;
+    }
+}
+@container card-text (min-height: 9.6em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 8;
+        line-clamp: 8;
+    }
+}
+@container card-text (min-height: 10.8em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 9;
+        line-clamp: 9;
+    }
+}
+@container card-text (min-height: 12.0em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 10;
+        line-clamp: 10;
+    }
+}
+@container card-text (min-height: 13.2em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 11;
+        line-clamp: 11;
+    }
+}
+@container card-text (min-height: 14.4em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 12;
+        line-clamp: 12;
+    }
+}
+.home-modules-row > .card .card-cta .btn{
+    flex: none;
+}
+/* Short cards tighten the spacing, the type and the button. */
+@container home-card (max-height: 190px){
     .home-modules-row > .card .card-body{
         --card-gap: 0.25rem;
     }
-    .card-description .card-cta p{
+    .home-modules-row > .card .card-text{
         font-size: 0.75rem;
-        line-height: 1.2;
     }
     .card-description .card-cta .btn{
         padding: 0.15rem 0.5rem;
         font-size: 0.75rem;
-    }
-}
-/* The shortest cards (the 6rem minimum) fit two lines of description. */
-@container (max-height: 110px){
-    .home-modules-row > .card .card-cta p{
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
     }
 }
 
