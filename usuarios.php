@@ -61,7 +61,7 @@ function guardar()
 	}
 }
 </script>
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
+<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 <script src="css/calendario.js"></script>
 <script src="css/programas.js"></script>
 <?php titlepag();?>
