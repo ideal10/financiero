@@ -501,14 +501,96 @@ table.table.table-base{
 .home-modules-row{
     flex: 1;
     min-height: 0;
+    justify-content: flex-start !important;
 }
+/* Seven cards to a row, a seventh of the row each minus their 1rem margins. */
 .home-modules-row > .card{
+    flex: 0 0 calc(100% / 7 - 2rem);
+    min-width: 0;
     height: auto;
     min-height: 6rem;
     max-height: 18rem;
+    container-type: size;
 }
 .home-modules-row > .card img{
     height: 100%;
+}
+/*
+ * Module card overlay: a drawer holding the name, the description and the
+ * button, sized to its content. At rest it is pushed down so only the name
+ * shows (--card-band: the name's line plus the padding above and below);
+ * hovering slides the whole drawer up in one transform, so the name rises
+ * smoothly with the rest. The space under the button is the padding, the
+ * same as the space between the name and the description (--card-gap).
+ * A spread shadow in the drawer's colour, clipped by the card, darkens the
+ * rest of the card as the drawer rises.
+ */
+.home-modules-row > .card .card-body{
+    --card-gap: 0.5rem;
+    --card-band: calc(1.25rem + 2 * var(--card-gap));
+    bottom: 0;
+    height: auto;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: 0 0 0 100vmax transparent;
+    transform: translateY(calc(100% - var(--card-band)));
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+}
+.home-modules-row > .card:hover .card-body{
+    box-shadow: 0 0 0 100vmax #00000090;
+    transform: translateY(0);
+}
+.home-modules-row > .card .card-description{
+    position: static;
+    height: auto;
+    padding: var(--card-gap) 0.5rem;
+    justify-content: flex-start;
+    gap: var(--card-gap);
+}
+.home-modules-row > .card .card-description h2{
+    margin: 0;
+    line-height: 1.25rem;
+    font-size: clamp(0.7rem, 0.95vw, 1rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home-modules-row > .card .card-cta{
+    justify-content: flex-start;
+    gap: var(--card-gap);
+}
+/* Up to three whole lines of description. */
+.home-modules-row > .card .card-cta p{
+    max-height: none;
+    margin: 0 !important;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+/*
+ * Short cards, measured as a size container, tighten the spacing, the type
+ * and the button instead of cutting the text.
+ */
+@container (max-height: 190px){
+    .home-modules-row > .card .card-body{
+        --card-gap: 0.25rem;
+    }
+    .card-description .card-cta p{
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+    .card-description .card-cta .btn{
+        padding: 0.15rem 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+/* The shortest cards (the 6rem minimum) fit two lines of description. */
+@container (max-height: 110px){
+    .home-modules-row > .card .card-cta p{
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
 }
 
 /*
