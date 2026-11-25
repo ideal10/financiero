@@ -63,17 +63,12 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
-        <script>
-            function toggleMenu(){
-                document.querySelector(".menu-sidebar").classList.toggle("toggle");
-            }
-        </script>
-
         <div class="d-flex" style="height:100vh">
             <?php  if($isMenu){ ?>
             <div class = "bg-white shadow menu-sidebar p-2 text-left">
                 <?php menuOpciones($arrModulo); ?>
             </div>
+            <?php require __DIR__.'/Components/sidebarState.php'; ?>
             <?php } ?>
 
             <div id="myapp" v-cloak class ="w-100 content-display">

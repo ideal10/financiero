@@ -77,6 +77,17 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_the_sidebar_restores_the_folded_state_right_after_its_markup(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~</div>\s*<script>.*localStorage\.getItem\(\'menuSidebarCollapsed\'\).*previousElementSibling\.classList\.add\(\'toggle\'\).*</script>\s*$~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
     public function test_the_menu_search_lists_only_the_options_the_user_can_read(): void
     {
         $_SESSION['opciones'] = [
