@@ -37,6 +37,13 @@
 	@tenantdata path_regexp ^/((informacion|archivos|files|fotos|anexos|backups|archivosfacsp|almacen/archivos|assets/files|assets/img/(tinymce|logos|firmas))(/|$)|assets/img/(perfil_|modulo_[0-9a-f]{12}\.)|imagenes/(escudo|eng|firma|logo))
 	error @tenantdata 404
 
+	# Most legacy pages link their stylesheets and scripts without a version
+	# query, so browsers kept stale copies after a change. Make them
+	# revalidate every time (a cheap 304 when unchanged). Keep in sync with
+	# .htaccess.
+	@assets path *.css *.js
+	header @assets Cache-Control "no-cache"
+
 	# Extensionless URLs: /foo -> /foo.php, and AMS's /api/foo -> /api/foo.php.
 	@extensionless {
 		path_regexp ^/(api/)?[^/]+$
