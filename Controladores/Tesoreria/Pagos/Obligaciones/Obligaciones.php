@@ -80,6 +80,8 @@
                         $request = $this->model->selectRps($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                     }else if($strTipo == "terceros"){
                         $request = HelperPaginacion::terceros($intPaginas,$intPaginaNow, $strBuscar);
+                    }else if($strTipo == "cuentas_contables"){
+                        $request = HelperPaginacion::cuentasContables($intPaginas,$intPaginaNow, $strBuscar);
                     }
 
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -107,20 +109,12 @@
                 $request["valor"] = $totalValor;
                 $request["base"] = $base;
                 $request["descuentos"] = $descuentos;
-                $request["total_descuentos"] = $totalDescuentos;
-                $request["total_cheque"] = $totalValor - $totalDescuentos;
-                $request["sumar_base"] = 0;
-                $request["saldo_auto"] = 0;
 
                 echo json_encode(["status"=>true,"data"=>$request,"alertas"=>$alertas],JSON_UNESCAPED_UNICODE);
             }
             die();
         }
 
-        /**
-         * Calcula porcentaje y valor de la retención seleccionada en la pestaña Retenciones.
-         * "manual" = true corresponde al switch "Automático" (el valor se calcula sobre la base o el IVA).
-         */
         public function getAlertas($tercero =""){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
                 $cedula = $tercero == "" ? strClean($_POST["tercero"]) : $tercero;
@@ -145,83 +139,122 @@
             die();
         }
 
-        /**
-         * Guarda la obligación (tipo de movimiento 201). La reversión del legado no está migrada.
-         */
         public function guardar(){
             if(checkPermiso("w","tesoreria/pagos/terceros/buscar")){
                 $data = json_decode(file_get_contents("php://input"),true);
-
-                if($data["tipomovimiento"] != "201"){
-                    echo json_encode(["status"=>false,"msg"=>"Solo está disponible el tipo de movimiento 201."],JSON_UNESCAPED_UNICODE);
-                    die();
-                }
+                $data["vigencia"] = explode("-",$data["fecha"])[0];
 
                 $arrValidaciones = [
                     "fecha"=>"required",
                     "tercero"=>"required",
-                    "detallegreso"=>"required;detalle de la orden",
-                    "rp"=>"required;registro"
+                    "detalle"=>"required|array;orden de pago",
+                    "objeto_orden"=>"required;detalle orden",
+                    "medio_pago"=>"required;medio de pago",
+                    "rp"=>"required;RP"
                 ];
+
                 $arrCampos = [
                     "fecha"=>$data["fecha"],
                     "tercero"=>$data["tercero"]["cedulanit"],
-                    "detallegreso"=>$data["detallegreso"],
-                    "rp"=>$data["rp"]
+                    "detalle"=>$data["detalle"],
+                    "objeto_orden"=>$data["objeto_orden"],
+                    "rp"=>$data["rp"],
+                    "medio_pago"=>$data["medio_pago"]
                 ];
+
+                if($data["iva"] > 0){
+                    $arrValidaciones["iva_cuenta_descontable"] = "required";
+                    $arrCampos["iva_cuenta_descontable"] = $data["iva_cuenta_descontable"];
+                }
+
                 $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
                 $errores = is_array($errores) ? $errores : [];
 
-                if($data["medioDePago"] == "-1" || $data["medioDePago"] == ""){
-                    $errores["medioDePago"][] = "Seleccione el medio de pago.";
-                }
-                if(!is_numeric($data["iva"])){
-                    $errores["iva"][] = "Digite el valor del IVA (0 si no aplica).";
-                }
-                if(empty($data["detalle"])){
-                    $errores["detalle"][] = "El registro presupuestal no tiene detalle para pagar.";
-                }else{
-                    foreach ($data["detalle"] as $d) {
-                        $debito = $d["cuentaDebito"];
-                        if($d["contabiliza"] && ($debito == "" || $debito == "Sin Cuenta")){
-                            $errores["detalle"][] = "Falta la cuenta contable del rubro ".$d["dcuentas"].".";
+                $this->model->setRp($data["rp"]);
+                $this->model->selectPagosAnteriores();
+                $pagosAnteriores = $this->model->getPagosAnteriores();
+
+                foreach ($data["detalle"] as &$r) {
+                    $cuentaDestino = $r["cuenta_destino"];
+                    $debito = $cuentaDestino["cuenta_debito"];
+                    $credito = $cuentaDestino["cuenta_credito"];
+
+                    $llaveDestino = $r["cuenta"]["codigo"].
+                    $r["fuente"]["codigo"].
+                    $r["producto_servicio"]["codigo"].
+                    $r["indicador"]["codigo"].
+                    $r["vigencia_gasto"]["codigo"].
+                    $r["medio_pago"].
+                    $r["dependencia"]["codigo"].
+                    $r["bpim"]["codigo"].
+                    $r["detalle_sectorial"]["codigo"];
+
+                    $pagoAnterior = $pagosAnteriores[$llaveDestino];
+
+                    $saldo = HelperPresupuesto::getSaldoRp([
+                        "rp"=>$data["rp"],
+                        "vigencia"=>$data["vigencia"],
+                        "cuenta"=>$r["cuenta"]["codigo"],
+                        "fuente"=>$r["fuente"]["codigo"],
+                        "indicador"=>$r["indicador"]["codigo"],
+                        "bpim"=>$r["bpim"]["codigo"],
+                        "vigencia_gasto"=>$r["vigencia_gasto"]["codigo"],
+                        "dependencia"=>$r["dependencia"]["codigo"],
+                        "meta"=>$r["meta"]["codigo"],
+                        "medio_pago"=>$r["medio_pago"],
+                        "detalle_sectorial"=>$r["detalle_sectorial"]["codigo"],
+                        "producto_servicio"=>$r["producto_servicio"]["codigo"]
+                    ]);
+
+                    $saldo = $saldo-$pagoAnterior;  
+
+                    if($r["saldo"] > $saldo){
+                        $errores["detalle"][1] = "Algunos valores de los rubros son mayores a su saldo.";
+                        $r["errores"]["saldo"][] = "El valor debe ser menor o igual a ".formatNum($saldo);
+                    }
+
+                    if($cuentaDestino["contabiliza"]){
+                        if($debito == "" || $credito == ""){
+                            $errores["detalle"][0] = "Algunos rubros están sin cuentas contables.";
+                        }
+
+                        if($debito == ""){
+                            $r["errores"]["debito"][] = "La cuenta débito está vacía";
+                        }
+
+                        if($credito == ""){
+                            $r["errores"]["credito"][] = "La cuenta crédito está vacía";
                         }
                     }
                 }
 
+                
                 if(!empty($errores)){
-                    echo json_encode(["status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores],JSON_UNESCAPED_UNICODE);
-                    die();
+                    $errores["orden_pago"] = $data["detalle"];
+                    $this->response(["status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores]);
                 }
 
                 if(!checkBlock($_SESSION['cedulausu'],$data['fecha'])){
-                    echo json_encode(["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."],JSON_UNESCAPED_UNICODE);
-                    die();
+                    $this->response(["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."]);
                 }
 
-                //Los totales se recalculan en el servidor, no se confía en los enviados por el cliente
-                $data["totalc"] = array_sum(array_column($data["detalle"],"dvalores"));
-                $data["valor"] = $data["totalc"];
-                $data["valoregreso"] = $data["totalc"];
-                $data["totaldes"] = array_sum(array_column($data["descuentos"],"ddesvalores"));
+                $totalDescuentos= array_sum(array_column($data["descuentos"],"valor"));
+                $totalOrden = array_sum(array_column($data["detalle"],"saldo"));
+                $totalPago = $totalOrden-$totalDescuentos;
 
-                $saldo = $this->model->selectSaldoRp($data["rp"],$data["vigencia"]);
-                if($saldo <= 0){
-                    echo json_encode(["status"=>false,"msg"=>"No hay saldo en dicho registro."],JSON_UNESCAPED_UNICODE);
-                    die();
-                }
-                if($saldo < $data["valor"]){
-                    echo json_encode(["status"=>false,"msg"=>"La orden de pago excede el saldo del RP."],JSON_UNESCAPED_UNICODE);
-                    die();
-                }
-                $data["saldorp"] = $saldo;
+                $data["total_descuentos"] = $totalDescuentos;
+                $data["total_orden"] = $totalOrden;
+                $data["total_pago"] = $totalPago;
+                dep($totalDescuentos);
+                dep($totalOrden);
+                dep($totalPago);exit;
 
                 try{
+
                     $this->model->beginTransaction();
                     $id = $this->model->insertDatos($data);
                     $this->model->commit();
 
-                    insertAuditoria("teso_auditoria","teso_funciones_id",$this->model->selectFuncionAuditoria(),"Crear",$id);
                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$id];
                 }catch(\Throwable $th){
                     $this->model->rollback();
@@ -229,7 +262,7 @@
                     $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
                 }
 
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                $this->response($arrResponse);
             }
             die();
         }

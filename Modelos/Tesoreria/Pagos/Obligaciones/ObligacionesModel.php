@@ -5,6 +5,7 @@ class ObligacionesModel extends Mysql
     private $rubro;
     private $pagosAnteriores;
     private $id;
+    private $tipoComprobante;
 
     /** Último valor de "fechainicial" hallado al buscar conceptos contables (el legado lo arrastra entre consultas). */
     private $fechaCausa = "";
@@ -16,7 +17,14 @@ class ObligacionesModel extends Mysql
     function __construct(){
         $this->vigencia = date_format(date_create("now"),"Y");
         $this->rubro = new Rubros();
+        $this->tipoComprobante = 11;
         parent::__construct();
+    }
+
+    public function setRp($rp){ $this->data["rp"] = $rp;}
+
+    public function getPagosAnteriores(){
+        return $this->pagosAnteriores;
     }
 
     public function selectRps($intPaginas,$intPaginaNow,$strBuscar,$filtros=[]){
@@ -129,11 +137,13 @@ class ObligacionesModel extends Mysql
             "rp"=>$this->data["rp"],
             "cdp"=>$this->data["cdp"],
             "objeto"=>$this->data["objeto"],
+            "objeto_orden"=>"",
             "detalle"=>$this->selectRpDetalle(),
             "pagos_anteriores"=>$this->selectPagosAnteriores(),
             "valor_rp"=>$this->data["valor"],
             "saldo_rp"=>$this->data["saldo"],
             "iva"=>0,
+            "iva_cuenta_descontable"=>"",
             "pagos_vigencia"=>0,
             "iva_formato"=>"$0",
             "pagos_vigencia_formato"=>"$0",
@@ -231,6 +241,9 @@ class ObligacionesModel extends Mysql
                     "id"=>"",
                 ];
             }
+
+            $rubro["errores"]["debito"] = [];
+            $rubro["errores"]["credito"] = [];
 
             $rubro["cuenta_destino"] = $cuentaDestino;
             $rubro["saldo"] = $saldo;
@@ -333,9 +346,6 @@ class ObligacionesModel extends Mysql
         return $this->select($sql,[$tercero]);
     }
 
-    /**
-     * Obligaciones del tercero marcadas como comisión (validarComision del legado).
-     */
     public function selectComisionesTercero(string $tercero){
         $sql = "SELECT ord.id_orden AS obligacion,
         DATE_FORMAT(ord.fecha,'%d/%m/%Y') AS fecha,
@@ -348,9 +358,6 @@ class ObligacionesModel extends Mysql
         return $this->select_all($sql,[$tercero]);
     }
 
-    /**
-     * Retenciones asociadas al destino de compra (cálculo automático inicial de la pestaña Retenciones).
-     */
     public function selectRetencionesDestino($idDestino, $base, $iva){
         $redondeoMiles = configBasica()["redondeo_miles"];
         $sql = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = ?";
@@ -381,10 +388,7 @@ class ObligacionesModel extends Mysql
         return $arrData;
     }
 
-    /**
-     * Pagos anteriores del RP que pueden sumarse a la base de retención.
-     */
-    private function selectPagosAnteriores(){
+    public function selectPagosAnteriores(){
         $rp = $this->data["rp"];
         $vigencia = $this->vigencia;
 
@@ -468,89 +472,37 @@ class ObligacionesModel extends Mysql
         return $arrData;
     }
 
-    /*************************************************************
-     * NOMBRES DE CATÁLOGOS
-     *************************************************************/
-
-    public function selectVersionGastos(){
-        $request = $this->select("SELECT MAX(version) AS version FROM cuentasccpet");
-        return $request["version"] ?? "%";
-    }
-
-    public function selectNombreCuenta($cuenta, $version = "%"){
-        $request = $this->select("SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version LIKE ?",[$cuenta,$version]);
-        return $request["nombre"] ?? "";
-    }
-
-    public function selectNombreFuente($fuente){
-        $request = $this->select("SELECT fuente_financiacion FROM ccpet_fuentes WHERE id_fuente = ?",[$fuente]);
-        if(!empty($request) && $request["fuente_financiacion"] != ""){
-            return $request["fuente_financiacion"];
-        }
-        $request = $this->select("SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = ?",[$fuente]);
-        return $request["nombre"] ?? "";
-    }
-
-    public function selectNombreSeccion($seccion){
-        $request = $this->select("SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = ?",[$seccion]);
-        return $request["nombre"] ?? "";
-    }
-
-    public function selectNombreServicio($codigo){
-        $request = $this->select("SELECT titulo FROM ccpetservicios WHERE grupo = ?",[$codigo]);
-        return $request["titulo"] ?? "";
-    }
-
-    public function selectNombreProducto($codigo){
-        $request = $this->select("SELECT titulo FROM ccpetbienestransportables WHERE grupo = ?",[$codigo]);
-        return $request["titulo"] ?? "";
-    }
-
-    public function selectNombreSector($codigo){
-        $request = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo = ?",[$codigo]);
-        return $request["nombre"] ?? "";
-    }
-
-    public function selectCentroCosto($seccion){
-        $key = (string)$seccion;
-        if(!isset($this->arrCentros[$key])){
-            $sql = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = ? OR id_sp = ?)";
-            $request = $this->select($sql,[intval($seccion),$key]);
-            $this->arrCentros[$key] = $request["id_cc"] ?? "";
-        }
-        return $this->arrCentros[$key];
-    }
-
-    /*************************************************************
-     * GUARDADO DE LA ORDEN DE PAGO (obligación)
-     *************************************************************/
-
-    /**
-     * Crea la obligación: comprobante contable (tipo 11), afectación del RP, orden de pago y sus tablas hijas.
-     * Debe ejecutarse dentro de una transacción abierta por el controlador.
-     *
-     * @return int Consecutivo (id_orden) de la obligación creada.
-     */
     public function insertDatos(array $data){
         $this->data = $data;
         $fecha = $data["fecha"];
-        $vigencia = $data["vigencia"];
+        $objeto = $data["objeto_orden"];
+        $vigencia = explode("-",$data["fecha"])[0];
         $tercero = $data["tercero"]["cedulanit"];
         $detalle = $data["detalle"];
         $totalc = floatval($data["totalc"]);
         $usuario = $_SESSION["nickusu"];
 
-        $opcion = $this->selectContaPago();
-        $consec = $this->selectConsecutivoOrden();
+        $opcion = getTesoParametros()["conta_pago"];
+        $consecutivo = searchConsec("tesoordenpago","id_orden");
 
-        if($data["selectipo"] == "servicio"){
-            $this->updateServicio($data,$consec);
-        }
+        /* HelperVarios::setComprobanteCab([
+            "consecutivo"=>$consecutivo,
+            "fecha"=>$fecha,
+            "concepto"=>$objeto,
+            "total"=>
+        ]); */
 
-        if($opcion == "1"){
+        $intConsecutivo = $data["consecutivo"];
+            $strFecha = $data["fecha"];
+            $strConcepto = $data["concepto"];
+            $intTotal = $data["total"];
+            $intIdComp = $data["comprobante"];
+
+        /* if($opcion == "1"){
             $this->contabilizarRetenciones($data,$consec);
-        }
+        } */
 
+        
         //Cabecera del comprobante de causación
         $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
         VALUES(?,?,?,?,?,?,?,?,?)";
@@ -724,32 +676,6 @@ class ObligacionesModel extends Mysql
 
         $this->id = $idorden;
         return $idorden;
-    }
-
-    /**
-     * Marca los pagos autorizados de la entrada de servicio como pagados y registra la relación con la CxP.
-     */
-    private function updateServicio(array $data, int $consec){
-        $servicio = $data["servicio"];
-        $aumenta = 0;
-        $pagos = [];
-
-        foreach ($data["pagosAutorizados"] as $p) {
-            if($p["agrega"] && $p["bloqueos"] != 1){
-                $this->update("UPDATE inv_servicio_det SET estado = 'P' WHERE codcompro = ? AND numpago = ?",[$servicio,$p["posicion"]]);
-                $aumenta++;
-                $pagos[] = $p["posicion"];
-            }
-        }
-
-        $this->update("UPDATE inv_servicio SET numpagosok = numpagosok + ? WHERE codcompro = ?",[$aumenta,$servicio]);
-        $this->insert("INSERT INTO inv_servicio_cxp(codcompro,cxp,pagos,total) VALUES(?,?,?,?)",
-            [$servicio,$consec,implode(",",$pagos),$data["sumarauto"]]);
-
-        $request = $this->select("SELECT numpagosauto, numpagosok FROM inv_servicio WHERE codcompro = ?",[$servicio]);
-        if(!empty($request) && $request["numpagosauto"] == $request["numpagosok"]){
-            $this->update("UPDATE inv_servicio SET estado = 'P' WHERE codcompro = ?",[$servicio]);
-        }
     }
 
     private function insertComprobanteDet($consec,$cuenta,$tercero,$cc,$detalle,$debito,$credito,$vigencia){

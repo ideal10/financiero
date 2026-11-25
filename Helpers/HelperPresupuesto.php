@@ -509,7 +509,6 @@
             $bpim = $data["bpim"];
             $vigGasto = $data["vigencia_gasto"];
             $seccion = $data["dependencia"];
-            $tipoGasto = $data["tipo_gasto"];
             $detSectorial = $data["detalle_sectorial"];
             $meta = $data["meta"];
             $medioPago = $data["medio_pago"];
@@ -530,7 +529,6 @@
                 AND RD.bpim = ?
                 AND RD.codigo_vigenciag = ?
                 AND RD.seccion_presupuestal = ?
-                AND RD.tipo_gasto = ?
                 AND R.vigencia = ?
                 AND R.tipo_mov = '201'
                 AND RD.consvigencia = R.consvigencia
@@ -557,7 +555,6 @@
                     $bpim,
                     $vigGasto,
                     $seccion,
-                    $tipoGasto,
                     $vigencia,
                     $cuenta,
                     $vigencia,
@@ -582,7 +579,6 @@
                 AND TD.bpim = ?
                 AND TD.codigo_vigenciag = ?
                 AND TD.seccion_presupuestal = ?
-                AND TD.tipo_gasto = ?
                 AND NOT(T.estado = 'N')
                 AND T.tipo_mov = '201'
                 AND T.id_orden = TD.id_orden
@@ -605,7 +601,6 @@
                 $bpim,
                 $vigGasto,
                 $seccion,
-                $tipoGasto,
                 $vigencia,
                 $cuenta,
                 $detSectorial,
@@ -645,7 +640,6 @@
                 AND TD.bpim = ?
                 AND TD.codigo_vigenciag = ?
                 AND TD.seccion_presupuestal = ?
-                AND TD.tipo_gasto = ?
                 AND (
                     TD.detalle_sectorial = ?
                     OR TD.detalle_sectorial = 0
@@ -666,7 +660,6 @@
                 $bpim,
                 $vigGasto,
                 $seccion,
-                $tipoGasto,
                 $cuenta,
                 $vigencia,
                 $detSectorial,
@@ -702,7 +695,6 @@
                 AND RD.bpim = ?
                 AND RD.codigo_vigenciag = ?
                 AND RD.seccion_presupuestal = ?
-                AND RD.tipo_gasto = ?
                 AND (
                     RD.detalle_sectorial = ?
                     OR RD.detalle_sectorial = 0
@@ -722,7 +714,6 @@
                 $bpim,
                 $vigGasto,
                 $seccion,
-                $tipoGasto,
                 $vigencia,
                 $cuenta,
                 $vigencia,

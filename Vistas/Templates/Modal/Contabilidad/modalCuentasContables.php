@@ -11,7 +11,7 @@
                         <label class="form-label" for=""></label>
                         <input type="search" v-model="strBuscar" placeholder="buscar por cuenta o nombre" @keyup.enter="getSearch(1,'cuentas_contables')" >
                     </div>
-                    <div class="form-control">
+                    <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>
                         <select v-model="selectPorPagina"  @change="getSearch(1,'cuentas_contables')">
                             <option value="25">25</option>
@@ -23,7 +23,7 @@
                             <option value="">Todo</option>
                         </select>
                     </div>
-                    <div class="form-control justify-between">
+                    <div class="form-control justify-between w-25">
                         <div></div>
                         <button type="button" @click="getSearch(1,'cuentas_contables')" class="btn btn-primary">Buscar</button>
                     </div>
@@ -41,9 +41,9 @@
                         <tbody>
                             <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'cuentas_contables')">
                                 <td>{{data.cuenta}}</td>
-                                <td>{{data.nombre_cuenta}}</td>
-                                <td>{{data.cedulanit+" - "+data.nombre}}</td>
-                                <td>{{data.detalle}}</td>
+                                <td>{{data.nombre}}</td>
+                                <td>{{data.naturaleza}}</td>
+                                <td>{{data.tipo}}</td>
                             </tr>
                         </tbody>
                     </table>

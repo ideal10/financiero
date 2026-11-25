@@ -2,6 +2,7 @@
     headerAdmin($data); 
     getModal("modalTerceros",$data);
     getModal("Presupuesto/modalRp",$data);
+    getModal("Contabilidad/modalCuentasContables",$data);
 ?>
 <div>
     <div class="d-flex">
@@ -26,7 +27,7 @@
                 <div class="d-flex flex-column">
                     <label for="labelCheckAnticipo" class="mb-1">Anticipo: </label>
                     <label for="labelCheckAnticipo" class="form-switch">
-                        <input type="checkbox" id="labelCheckAnticipo" v-model="objForm.anticipo" @change="validar()">
+                        <input type="checkbox" id="labelCheckAnticipo" v-model="objForm.anticipo">
                         <span></span>
                     </label>
                 </div>
@@ -35,7 +36,7 @@
                 <div class="d-flex flex-column">
                     <label for="labelCheckComision" class="mb-1">Comisión: </label>
                     <label for="labelCheckComision" class="form-switch">
-                        <input type="checkbox" id="labelCheckComision" v-model="objForm.comision" @change="validar()">
+                        <input type="checkbox" id="labelCheckComision" v-model="objForm.comision">
                         <span></span>
                     </label>
                 </div>
@@ -72,8 +73,8 @@
     </div>
     <div class="form-control">
         <label class="form-label " for="">Detalle orden <span class="text-danger fw-bolder">*</span>:</label>
-        <input type="text" v-model="objForm.detalle_egreso">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalle_egreso" :key="index">{{data}}</li></ul>
+        <input type="text" v-model="objForm.objeto_orden">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.objeto_orden" :key="index">{{data}}</li></ul>
     </div>
     <div class="d-flex">
         <div class="form-control">
@@ -109,7 +110,16 @@
         </div>
         <div class="form-control" v-if="objForm.iva > 0">
             <label class="form-label " for="">Cuenta iva descontable:</label>
-            <input type="number" class="bg-warning cursor-pointer" v-model="objForm.iva_cuenta_descontable" @dblclick="isModalCuentaIva=true" readonly>
+            <input 
+                type="number" 
+                class="bg-warning cursor-pointer" 
+                v-model="objForm.iva_cuenta_descontable" 
+                @dblclick="
+                    tipoCuenta='descontable';
+                    isModalCuentasContables=true;
+                    getSearch(1,'cuentas_contables')" 
+                readonly>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.iva_cuenta_descontable" :key="index">{{data}}</li></ul>
         </div>
     </div>
 </div>
@@ -153,7 +163,7 @@
                         <td class="text-right w-25">
                             <div class="form-control">
                                 <input type="text" class="text-right" v-model="data.saldo_formato" @input="formatInputNumber(data,'saldo_formato','saldo')" @change="updateBaseRete();">
-                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(error,e) in data.errores" :key="e">{{error}}</li></ul>
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(error,e) in data.errores.saldo" :key="e">{{error}}</li></ul>
                             </div>
                         </td>
                     </tr>
@@ -349,19 +359,40 @@
                         <td class="text-right">{{$formatNumber($parseDecimal(data.saldo))}}</td>
                         <td>
                             <div class="form-control">
-                                <input type="text" class="bg-warning cursor-pointer w-25" v-model="data.cuenta_destino.cuenta_debito" @dblclick="isModalCuentasContables=true;getSearch(1,'terceros')">
-                                <div class="d-flex">
-                                </div>
+                                <input 
+                                    type="text" 
+                                    class="bg-warning cursor-pointer" 
+                                    v-model="data.cuenta_destino.cuenta_debito" 
+                                    @dblclick="
+                                        indexCuenta=index;
+                                        tipoCuenta='debito';
+                                        isModalCuentasContables=true;
+                                        getSearch(1,'cuentas_contables')"
+                                >
                                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-                                    <!-- <li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li> -->
+                                    <li class="text-danger" v-for="(data,index) in data.errores.debito" :key="index">{{data}}</li>
                                 </ul>
                             </div>
-                            {{data.cuenta_destino.cuenta_debito}}
                         </td>
-                        <td>{{data.cuenta_destino.cuenta_credito}}</td>
+                        <td>
+                            <div class="form-control">
+                                <input 
+                                    type="text" 
+                                    class="bg-warning cursor-pointer" 
+                                    v-model="data.cuenta_destino.cuenta_credito" 
+                                    @dblclick="indexCuenta=index;
+                                        tipoCuenta='credito';
+                                        isModalCuentasContables=true;
+                                        getSearch(1,'cuentas_contables')"
+                                >
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+                                    <li class="text-danger" v-for="(data,index) in data.errores.credito" :key="index">{{data}}</li>
+                                </ul>
+                            </div>
+                        </td>
                         <td class="text-center">{{data.cuenta_destino.contabiliza ? "Sí" : "No"}}</td>
                     </tr>
-                    <tr v-else><td colspan="10" class="text-center fw-bold">No hay datos</td></tr>
+                    <tr v-else><td colspan="11" class="text-center fw-bold">No hay datos</td></tr>
                 </tbody>
             </table>
         </div>
