@@ -19,4 +19,21 @@ final class HtmlTest extends TestCase
         $this->assertSame('42', Html::escape(42));
         $this->assertSame('', Html::escape(null));
     }
+
+    public function test_asset_version_is_the_file_modification_time(): void
+    {
+        $file = tempnam(sys_get_temp_dir(), 'asset');
+        touch($file, 1700000000);
+
+        try {
+            $this->assertSame('1700000000', Html::assetVersion($file));
+        } finally {
+            unlink($file);
+        }
+    }
+
+    public function test_asset_version_of_a_missing_file_is_zero(): void
+    {
+        $this->assertSame('0', Html::assetVersion(sys_get_temp_dir().'/missing-asset.js'));
+    }
 }
