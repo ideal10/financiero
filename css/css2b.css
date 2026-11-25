@@ -547,12 +547,12 @@ padding-left:3px;
 }
 .titulos{
 	text-align:justify;
-background-color:#00bc7d;
+background-color:#d0fae5;
 background-image:url(../imagenes/barra-submenu.png);
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-size:11px;
 font-weight:bold;
-color:#fff;
+color:#45556c;
 height:20px;
 padding-left:2px;    -moz-border-radius: 1px;  
     -webkit-border-radius: 1px;}
