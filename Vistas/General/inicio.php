@@ -31,7 +31,7 @@
                                 <h2><?=$modulo['nombre']?></h2>
                             </div>
                             <div class="card-cta">
-                                <p class="mb-4"><?=$modulo['descripcion']?></p>
+                                <div class="card-text"><p class="mb-4"><?=$modulo['descripcion']?></p></div>
                                 <button type="button" class="btn btn-primary">Entrar</button>
                             </div>
                         </div>
@@ -46,7 +46,7 @@
                                 <h2><?=$modulo['nombre']?></h2>
                             </div>
                             <div class="card-cta">
-                                <p class="mb-4"><?=$modulo['descripcion']?></p>
+                                <div class="card-text"><p class="mb-4"><?=$modulo['descripcion']?></p></div>
                             </div>
                         </div>
                     </div>
