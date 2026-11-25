@@ -17,7 +17,7 @@
                     getPermisos();
                 }
                 unset($_SESSION['modulo']);
-                unset($_SESSION['permisos']['modulo']);
+                unset($_SESSION['permisos']['modulo'], $_SESSION['permisos']['ruta_modulo']);
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -48,6 +48,7 @@
                     $arrModulo = array_first(is_array($_SESSION['navegacion']) ? array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id']) : []) ;
 
                     $_SESSION['permisos']['modulo'] = $id;
+                    $_SESSION['permisos']['ruta_modulo'] = $arrModulo['full_ruta'] ?? URL."/principal/modulo/$params";
                     $_SESSION['modulo'] = $arrModulo;
 
                     $data['botones'] = [
