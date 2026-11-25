@@ -14,10 +14,10 @@
     $totalModulos = is_array($modulos) ? count($modulos) : 0;
     $indiceModulo = 0;
 ?>
-<div class="h-75 m-3 d-flex flex-column justify-between">
-    <div>
+<div class="home m-3 d-flex flex-column justify-between">
+    <div class="home-modules">
         <?php for ($i=1; $i <= $niveles ; $i++) { ?>
-        <div class="d-flex justify-between">
+        <div class="home-modules-row d-flex justify-between">
             <?php for ($j=1; $j <=  $cantidadModulos ; $j++) { 
                 if(isset($modulos[$indiceModulo])){
                     $modulo = $modulos[$indiceModulo];

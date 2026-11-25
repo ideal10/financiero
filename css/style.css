@@ -473,6 +473,45 @@ table.table.table-base{
 }
 
 /*
+ * Home page (principal/inicio): it fits the window instead of a fixed
+ * layout. The module cards share the height the header, toolbar and the
+ * tasks, agenda and publications strip leave, between 6rem and 18rem, so
+ * small screens do not scroll and large ones do not leave a gap.
+ */
+.content-display:has(.home){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .home){
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.home{
+    flex: 1;
+    min-height: 0;
+}
+.home-modules{
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.home-modules-row{
+    flex: 1;
+    min-height: 0;
+}
+.home-modules-row > .card{
+    height: auto;
+    min-height: 6rem;
+    max-height: 18rem;
+}
+.home-modules-row > .card img{
+    height: 100%;
+}
+
+/*
  * Vue pages (headerAdmin's .page-content box) whose last block is a table,
  * or a table and its pagination: the box fills the window below the toolbar
  * and the table takes the space left, overriding the fixed height (55vh,
