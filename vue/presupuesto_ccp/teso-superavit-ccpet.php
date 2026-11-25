@@ -17,7 +17,7 @@
         $acuerdos = [];
         $consecutivo;
 
-        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo FROM ccpetacuerdos WHERE valoradicion > 0";
+        $sqlr = "SELECT id_acuerdo, numero_acuerdo, consecutivo, vigencia FROM ccpetacuerdos WHERE valoradicion > 0";
         $res = mysqli_query($linkbd,$sqlr);
 
         while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)

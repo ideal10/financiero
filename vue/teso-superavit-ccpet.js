@@ -83,6 +83,19 @@ var app = new Vue({
                     );
                     this.mostrarIngresos = [];
 
+                    if(this.ingresos.length == 0)
+                    {
+                        var acuerdoSeleccionado = this.acuerdos.find((acuerdo) => acuerdo[0] == this.acuerdo);
+                        if(acuerdoSeleccionado && acuerdoSeleccionado[3] != this.vigencia)
+                        {
+                            alert('El acuerdo seleccionado pertenece a la vigencia ' + acuerdoSeleccionado[3] + '. Seleccione la vigencia ' + acuerdoSeleccionado[3] + ' para cargar sus ingresos.');
+                        }
+                        else
+                        {
+                            alert('El acuerdo seleccionado no tiene adiciones de ingresos en la vigencia ' + this.vigencia + '.');
+                        }
+                    }
+
                     for(let i = 0; i < this.ingresos.length; i++)
                     {
                         var rubro = this.ingresos[i][0];
