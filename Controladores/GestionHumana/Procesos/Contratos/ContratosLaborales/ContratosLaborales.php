@@ -124,7 +124,7 @@
                         }else{
                             $strTercero = strClean($arrTercero['codigo']);
                             $intTipoContrato = intval($arrData['contrato']);
-                            $intPeriodoId = intval($arrPeriodo['codigo']);
+                            $intPeriodoId = intval(is_array($arrPeriodo) ? ($arrPeriodo['codigo'] ?? 0) : $arrPeriodo);
                             $strFechaInicio = $arrData['fecha_ingreso'];
                             $strFechaFinal = $arrData['fecha_terminacion'];
                             $strBancoId = $arrCuenta['banco'];

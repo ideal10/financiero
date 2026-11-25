@@ -1,6 +1,7 @@
 
     </div>
     </div>
+    </div>
     <footer>
         <script src="<?=media()."/plugins/jquery/jquery.min.js"?>"></script>
         <script src="<?=URL?>/node_modules/sweetalert2/dist/sweetalert2.min.js"></script>

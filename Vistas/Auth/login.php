@@ -1,7 +1,7 @@
 <?php headerAdmin($data); ?>
 
 <div class="login-body d-flex flex-wrap">
-    <div class="bg-primary vh-100 w-40 position-relative overflow-hidden">
+    <div class="bg-primary h-100 w-40 position-relative overflow-hidden">
         <img class="img-cover h-100 w-100" src="<?=media()."/img/login.jpg"?>" alt="">
         <div class="d-flex justify-center align-items-center position-absolute top-0 start-0 h-100 w-100 p-5">
             <div class="w-75 d-flex flex-column align-items-center justify-center">
@@ -13,7 +13,7 @@
             </div>
         </div>
     </div>
-    <div class="d-flex align-items-center p-5 vh-100 w-60">
+    <div class="d-flex align-items-center p-5 h-100 w-60">
         <form class="login-form p-5 w-100">
             <div class="d-flex justify-center">
                 <div class="d-flex justify-center mb-4 bg-white p-4" style="height:150px;width:150px;">
@@ -45,7 +45,7 @@
                         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.contrasena" :key="index">{{data}}</li></ul>
                     </div>
                     <div class="form-control fw-bold mb-3">
-                        <button class="mt-2 btn btn-blue w-100" type="button" @click="login()" @keyup.enter="login">Iniciar sesión</button>
+                        <button class="mt-2 btn btn-primary w-100" type="button" @click="login()" @keyup.enter="login">Iniciar sesión</button>
                     </div>
                     <p class="text-center" style="font-size:12px">Este Software es propiedad de IDEAL 10 SAS, su uso debe ser autorizado.</p>
                 </div>

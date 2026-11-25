@@ -158,7 +158,7 @@ date_default_timezone_set("America/Bogota");
 						$result = mysql_query($sqlr1, $linkbd);
 						$row2 = mysql_num_rows($result);
 						if ($row2 == '0') {
-							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[0]', '$row[8]','$row[7]','$ro[0]','$row[4]','$row[11]')\" style='text-transform:uppercase'>
 									<td>$row[0]</td>
 									<td>$row[4]</td>

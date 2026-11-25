@@ -106,7 +106,7 @@ $linkbd = conectar_bd();
 							$imgsem = "src='imagenes/sema_rojoON.jpg' title='Reversado'";
 							break;
 					}
-					echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$vigusu','$row[0]','$row[5]','$row[6]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+					echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$vigusu','$row[0]','$row[5]','$row[6]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 						 <td>$vigusu</td>
 						 <td>$row[0]</td>
 						 <td style='text-align:right;'>" . number_format((float) ($saldoCDP ?? 0), 2) . "</td>

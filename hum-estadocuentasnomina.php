@@ -15,9 +15,10 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Gestion Humana</title>
+	<title>IDEAL 10 SAS - Gestion humana</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function procesos() {
@@ -29,16 +30,12 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'hum']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'hum']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("hum");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("hum"); ?></tr>
-	</table>
 	<form name="form2" method="post" action="">
 		<table class="inicio">
 			<tr>
@@ -89,6 +86,8 @@ AND T2.estado =  'S' AND T2.vigencia='2018' GROUP BY T1.cuentap";
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

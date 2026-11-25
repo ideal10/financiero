@@ -84,7 +84,7 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title></title>
+	<title>IDEAL 10 SAS - Area de movilidad</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -93,16 +93,14 @@ if (!isset($_SESSION["usuario"])) //*** verificar el username y el pass
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'trans']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'trans']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("trans");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("trans"); ?></tr>
-	</table>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -16,7 +16,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: Ideal - Presupuesto</title>
+	<title>IDEAL 10 SAS - Presupuesto</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -73,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.loader-table {
-			/* background-color: #dff9fb;
+			/* background-color: #e4f9ed;
 				opacity: .5; */
 			display: flex;
 			align-items: center;
@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 
 		.spinner {
 			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
+			border-left-color: #3EA476;
 			border-radius: 50%;
 			width: 50px;
 			height: 50px;
@@ -103,17 +103,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("ccpet");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("ccpet"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="mypop=window.open('ccp-principal.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nueva ventana</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -126,6 +123,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<div class="subpantalla" style="height:80.5%; width:99.6%; overflow-x:hidden;">
 		<div id="myapp" v-cloak>
@@ -215,6 +214,8 @@ date_default_timezone_set("America/Bogota");
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/ccp-cuin.js"></script>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -18,7 +18,7 @@ ini_set('max_execution_time', 7200);
 <head>
     <meta http-equiv="Content-Type" content="text/html" charset="utf8" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>:: IDEAL 10 - Contabilidad</title>
+    <title>IDEAL 10 SAS - Contabilidad</title>
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -47,7 +47,7 @@ ini_set('max_execution_time', 7200);
             vtabla = document.getElementById('fila' + indice);
             clase = vtabla.className;
             if (vvigencias.item(posicion).checked) {
-                vtabla.style.backgroundColor = '#3399bb';
+                vtabla.style.backgroundColor = '#4b9f77';
             } else {
                 e = vvigencias.item(posicion).value;
                 document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
@@ -75,17 +75,14 @@ ini_set('max_execution_time', 7200);
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
     <span id="todastablas2"></span>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("cont");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("cont"); ?></tr>
-    </table>
-    <div class="bg-white group-btn p-1"><button type="button" onclick=""
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex"><button type="button" onclick=""
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Nuevo</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -135,6 +132,8 @@ ini_set('max_execution_time', 7200);
                 </path>
             </svg>
         </button></div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+    </div>
     <form name="form2" method="post" action="">
         <?php
         $pf[] = [];
@@ -1445,6 +1444,8 @@ ini_set('max_execution_time', 7200);
         }
         ?>
     </form>
+    </div>
+    </div>
 </body>
 
 </html>
