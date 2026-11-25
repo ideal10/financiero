@@ -108,7 +108,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
                 
-                <div class="m-2 p-2 shadow border-radius bg-white" v-cloak>
+                <div class="page-content m-2 p-2 shadow border-radius bg-white" v-cloak>
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                     <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                     <?php if($strNombrePagina != "" || $strTitulo != ""){?>
