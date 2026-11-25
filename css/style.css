@@ -838,10 +838,6 @@ div:has(> .menu-sidebar ~ .content-display > header.header-content){
     border-width: calc(3 * var(--spacer)) !important;
 }
 /***********************LOGIN**********************/
-/* The login shows the brand green around its frame; the other pages keep the neutral gray. */
-body:has(.login-body){
-    background-color: var(--color-success) !important;
-}
 /* On the login, headerAdmin's framed box (m-2 p-2) leaves more of the page background around it. */
 .content-display > div:has(> .login-body){
     margin: calc(0.75 * var(--spacer)) !important;
