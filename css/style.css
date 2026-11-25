@@ -518,6 +518,17 @@ table.table.table-base{
     min-height: 18rem;
     height: auto !important;
 }
+/*
+ * The legacy tables (.inicio: 99.8% plus a 3px margin) and results boxes
+ * (99.6% plus margin and border) are a few pixels wider than the content
+ * column at most window widths, which scrolled it sideways. They now stop
+ * at the column's edge.
+ */
+.menu-sidebar ~ .content-display :is(table.inicio, [class^="subpantalla"], [class*=" subpantalla"]){
+    max-width: -webkit-fill-available;
+    max-width: -moz-available;
+    max-width: stretch;
+}
 
 .menu-sidebar.toggle{
     max-width: 0;
