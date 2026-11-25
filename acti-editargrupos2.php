@@ -397,7 +397,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST['estadosub'][$x] . "'>
-                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                                 <td><input type='text' class='inpnovisibles' name='dids[]' value='" . ($x + 1) . "' readonly ></td>
                                 <td ><input type='text' class='inpnovisibles' name='dnvars[]' value='.." . $_POST['dnvars'][$x] . "' style='text-transform:uppercase;width: 100%;' readonly></td>";

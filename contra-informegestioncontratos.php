@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 				$rowrp = ($legacyQueryResult = mysqli_query($linkbd, $sqlrrp)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 				$rpfecha1 = date("d-m-Y", strtotime($rowrp[4]));
 				echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>$row[0]</td>
 								<td>$row[1]</td>

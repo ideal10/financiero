@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 						//$newvalor=number_format($miles,$row[6],",",".");
 						//echo $newvalor;
 						if (round($row[6], 2) != '0') {
-							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td $negrilla width='10%'>$row[1]</td>
 							<td $negrilla width='30%'>$row[2]</td>

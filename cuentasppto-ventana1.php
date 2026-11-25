@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
 							$stilos = 'font-weight: bold; background-color: #E1E2E2;';
 						}
 						echo
-						"<tr class='$co' $action style='$stilos' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+						"<tr class='$co' $action style='$stilos' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 
 						echo "
 						<td></td>

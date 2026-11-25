@@ -692,7 +692,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							<input type='hidden' name='dmes[]' value='" . $_POST['dmes'][$x] . "'/>
 							<input name='dntipoRetencion[]' value='" . $_POST['dntipoRetencion'][$x] . "' type='hidden'>
 							<input name='dntipoRet[]' value='" . $_POST['dntipoRet'][$x] . "' type='hidden'>
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>" . $_POST['dndescuentos'][$x] . "</td>
 								<td style='text-align:center;'><a onclick='eliminard($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
 							</tr>";
@@ -1219,7 +1219,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							<input type='hidden' name='centroCosto[]' value='" . $_POST['centroCosto'][$x] . "'/>
 							<input type='hidden' name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "'/>
 							<input type='hidden' name='mddesvalores2[]' value='" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0) . "'/>
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>" . $_POST['consecutivo'][$x] . "</td>
 								<td>" . $_POST['mdndescuentos'][$x] . "</td>
 								<td>" . $_POST['mdctas'][$x] . "</td>

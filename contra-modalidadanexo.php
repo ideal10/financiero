@@ -352,7 +352,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadanexobusca.php")) {
 						$beliminar = "<a href='#' onclick='eliminar($x);'><img src='imagenes/del.png' style='width:16px' title='Eliminar'></a>";
 					}
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td  style='width:6%'><input class='inpnovisibles' name='manex[]' value='" . $_POST['manex'][$x] . "' type='text' style='background-color:transparent;'  readonly ></td>
 								<td style='width:60%'><input class='inpnovisibles' name='manex2[]' value='" . $nomanex . " (" . $fase . ")' type='text' style='width:100%; background-color:transparent;' readonly></td>

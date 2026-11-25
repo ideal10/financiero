@@ -124,7 +124,7 @@
 						if ($row[11]=='31'){$ntercero=$row[5];}
 						else {$ntercero="$row[3] $row[4] $row[1] $row[2]";}
 						echo"
-							<tr class='$iter' style='text-transform:uppercase;' onClick=\"javascript:ponprefijo('$row[12]','$ntercero')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' style='text-transform:uppercase;' onClick=\"javascript:ponprefijo('$row[12]','$ntercero')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td>$con2</td>
 								<td>$row[24]</td>
 								<td>$row[3]</td>

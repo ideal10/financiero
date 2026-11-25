@@ -464,7 +464,7 @@ date_default_timezone_set("America/Bogota");
                                 $numfil = "'" . $filas . "'";
 
                                 echo "
-											<tr class='$iter' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\"onDblClick=\"verUltimaPos($idcta, $numfil)\">
+											<tr class='$iter' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\"onDblClick=\"verUltimaPos($idcta, $numfil)\">
 												<td>$con2</td>
 												<td>$row[3]</td>
 												<td>$row[1]</td>
@@ -736,7 +736,7 @@ date_default_timezone_set("America/Bogota");
                                 $numfil = "'" . $filas . "'";
 
                                 echo "
-											<tr class='$iter' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\"onDblClick=\"verUltimaPos($idcta, $numfil)\">
+											<tr class='$iter' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\"onDblClick=\"verUltimaPos($idcta, $numfil)\">
 												<td>$con2</td>
 												<td>$row[3]</td>
 												<td>$row[1]</td>

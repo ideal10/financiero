@@ -339,7 +339,7 @@ date_default_timezone_set("America/Bogota");
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 <td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' class='inpnovisibles' readonly></td>
 		 <td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>
 		 <td><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='70' class='inpnovisibles' readonly></td>

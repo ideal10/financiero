@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['dvalordic'][$x] = $valordic;		 	//Valor depreciacion a 31 de diciembre 2017 
 							$_POST['dsaldo'][$x] = $saldo;		 			//Saldo	 		 
 							//fin arreglo
-							echo "<tbody> <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+							echo "<tbody> <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:3%'>$con</td>
 							<td style='width:4%'>
 								<input name='dplaca[]' value='" . $_POST['dplaca'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly>

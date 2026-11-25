@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
                             $porcentaje_participacion = round(100 / $request[$i]['total'], 2);
 
 							echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
 								<td>1</td>
 								<td>$rowt[0]</td>

@@ -631,7 +631,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 								$sqlr4 = "select * from actitraslados, actitraslados_cab where actitraslados_cab.id_traslado_cab=actitraslados.id_trasladocab and actitraslados.id_trasladocab='$_POST[traslid]'";
 								$res4 = mysql_query($sqlr4, $linkbd);
 								while ($row4 = mysql_fetch_row($res4)) {
-									echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+									echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 				<td style='width:2%'><input id='ids[]' name='ids[]' value='" . $row4[1] . "' type='text' style='width:100%' readonly></td>
 				<td style='width:5%'><input name='actv[]' id='actv[]' value='" . $row4[2] . "' type='text' style='width:100%' readonly></td>";
 									$sql = "select nombre from centrocosto where id_cc='$row4[4]'";

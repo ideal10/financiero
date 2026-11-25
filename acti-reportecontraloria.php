@@ -152,7 +152,7 @@ if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 
 					$sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$rest' AND disposicion_activos = '$row[30]' AND centro_costos LIKE '$row[14]'";
 					$rowDebito = ($legacyQueryResult = mysqli_query($linkbd, $sqlDebito)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td class='centrartext'>$con</td>
 							<td class='centrartext'>" . $row[8] . "</td>
 							<td class='centrartext'>ADQUISICION</td>

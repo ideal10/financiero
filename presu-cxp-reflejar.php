@@ -475,7 +475,7 @@ $linkbd = conectar_bd();
 									<input type='hidden' name='ddescuentos[]' value='$row[0]'/>
 									<input type='hidden' name='dporcentajes[]' value='$row[2]'/>
 									<input type='hidden' name='ddesvalores[]' value='$row[3]'/>
-									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+									<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td>$row2[2]</td>
 										<td style='text-align:right;'>$row[2] %</td>
 										<td style='text-align:right;'>$ $row[3]</td>

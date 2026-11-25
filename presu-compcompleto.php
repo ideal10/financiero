@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
 					if ($row3[0] == $row3[1]) {
 
 						echo "
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;'>
 									<td style='width: 15%;'>$row[0]) $row2[1]</td>
 									<td style='width: 3%;' align='center'>$row[1]</td>

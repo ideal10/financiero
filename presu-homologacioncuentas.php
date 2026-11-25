@@ -337,7 +337,7 @@ date_default_timezone_set("America/Bogota");
                     }
                 }
 
-                echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 			<td>$i</td>
 			<td $negrilla>$r[0]<input type='hidden' name='cuentas' id='cuentas' value='$r[0]' /></td>

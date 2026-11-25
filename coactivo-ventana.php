@@ -121,7 +121,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr1 = "SELECT *FROM tesoreportemandamiento WHERE codproceso='$row[1]'";
 				$res1 = mysql_query($sqlr1, $linkbd);
 				if (!mysql_fetch_row($res1)) {
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$row[0]','$row[2]','$valor[0]')\" style='text-transform:uppercase; $estilo' >";
 					echo "<td>$row[0]</td>";
 					echo "<td>$row[1]</td>";

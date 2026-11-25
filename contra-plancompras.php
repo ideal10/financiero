@@ -628,7 +628,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo2';
 				for ($x = 0; $_POST['dproductos'] != null && $x < count((array) $_POST['dproductos']); $x++) {
 					echo "
-                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"onMouseOut=\"this.style.backgroundColor=anterior\" >
+                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
                                 <td><input class='inpnovisibles' name='dnproductos[]'  value='" . $_POST['dnproductos'][$x] . "' type='text' style=\"width:100%\" readonly></td>
                                 <td><input class='inpnovisibles' name='dtipos[]' value='" . $_POST['dtipos'][$x] . "' type='text'  readonly></td>
@@ -690,7 +690,7 @@ date_default_timezone_set("America/Bogota");
 					$clasificadores = $_POST["adqclasitodos"][$k];
 					$clasificadores2 = str_replace("</br>", ", ", $clasificadores);
 					echo "
-                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"onMouseOut=\"this.style.backgroundColor=anterior\">
+                        <tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"onMouseOut=\"this.style.backgroundColor=anterior\">
                             <td>$codigos2 <input name='adqprodtodos[]' value='" . $_POST['adqprodtodos'][$k] . "' type='hidden' ></td>
 							<td>$clasificadores2<input name='adqclasitodos[]' value='" . $_POST['adqclasitodos'][$k] . "' type='hidden'></td>
                             <td>

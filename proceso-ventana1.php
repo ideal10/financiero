@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 					$row1 = mysql_fetch_row($resp1);
 					$numfil = "'" . $filas . "'";
 					$filtro = "'" . $_POST['nombre'] . "'";
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$row[16]','$row[3]','$row[17]')\" style='text-transform:uppercase; $estilo' >
 						<td>$row[16]</td>
 						<td>$row[3]</td>

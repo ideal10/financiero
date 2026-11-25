@@ -145,7 +145,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						</tr>";
 				while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 					echo "
-						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$r[2]','$r[4]','$r[8]','$r[6]','$r[5]')\" style='text-transform:uppercase'>
+						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$r[2]','$r[4]','$r[8]','$r[6]','$r[5]')\" style='text-transform:uppercase'>
 
 							<td>$r[0]</td>
 							<td>$r[2]</td>

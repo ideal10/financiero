@@ -408,7 +408,7 @@ date_default_timezone_set("America/Bogota");
 				// echo "cc ".$cdfuente;
 				$_POST['dcfuentes'][] = $cdfuente;
 				$_POST['dfuentes'][] = $nfuente;
-				echo "<tr class=$iter1 onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+				echo "<tr class=$iter1 onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 					<td style='width:10%;'>
 						<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%;' readonly class='inpnovisibles'></td>
 					<td style='width:32%;'>

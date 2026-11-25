@@ -395,7 +395,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<input name='dfuente[]' value='" . $_POST['dfuente'][$x] . "' type='hidden' style='width:100%;' readonly>
 								<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden' style='width:100%;' readonly>
 
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" ondblclick=\"dirigetipoingreso('" . $_POST['dcoding'][$x] . "')\">
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ondblclick=\"dirigetipoingreso('" . $_POST['dcoding'][$x] . "')\">
 
 									<td>
 										" . $_POST['dcoding'][$x] . "

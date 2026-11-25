@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
 						break;
 				}
 				echo
-				"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+				"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
 							<td class='titulos2'>
 								<a onClick='detallesdocradi($con, $row[0])' style='cursor:pointer;'>

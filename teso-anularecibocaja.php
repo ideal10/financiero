@@ -529,7 +529,7 @@ date_default_timezone_set("America/Bogota");
 					}
 
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 									onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $tiporeca, $numfil, $filtro)\" style='text-transform:uppercase; $estilo'>
 									<td>$row[0]</td>
 									<td>$row[11]</td>

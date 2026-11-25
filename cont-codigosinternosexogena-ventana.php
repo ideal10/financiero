@@ -82,7 +82,7 @@ ini_set('max_execution_time', 3600);
 				$co2 = 'saludo2';
 				$i = 1;
 				while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 					echo " onClick=\"javascript:ponprefijo('$r[1]','$_POST[posicion]')\"";
 					echo "><td>$i</td>
                     <td >$r[1]</td>

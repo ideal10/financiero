@@ -460,7 +460,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$infoDetalle = [];
 						for ($x = 0; $x < count((array) $_POST['codart']); $x++) {
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td style='width:10%'>
 										<input name='codunspc[]' value='{$_POST['codunspc'][$x]}' type='hidden'>{$_POST['codunspc'][$x]}
 									</td>

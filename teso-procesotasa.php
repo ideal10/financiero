@@ -287,7 +287,7 @@ date_default_timezone_set("America/Bogota");
 					flush();
 					sleep(0.4);
 					echo "
-						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" $stilocolor>
 							<td>$con</td>
 							<td>$row[0]</td>

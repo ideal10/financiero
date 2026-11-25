@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 					$idcta = "'" . $row['cod'] . "'";
 					$numfil = "'" . $filas . "'";
 					//onDblClick=\"verUltimaPos($idcta, $numfil)\"
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo2' >
 								<td>$row[cod]</td>
 								<td>" . cambiar_fecha($row['fechareg']) . "</td>";
