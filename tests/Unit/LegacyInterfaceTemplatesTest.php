@@ -83,7 +83,18 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $this->assertStringContainsString('data-module=""', $html);
         $this->assertMatchesRegularExpression(
-            '~</div>\s*<script>.*previousElementSibling.*localStorage\.getItem\(\'menuSidebarCollapsedModule\'\).*=== sidebar\.dataset\.module.*classList\.add\(\'toggle\'\).*</script>\s*$~s',
+            '~</div>\s*<script>.*previousElementSibling.*localStorage\.getItem\(\'menuSidebarCollapsedModule\'\).*=== sidebar\.dataset\.module.*classList\.add\(\'toggle\'\).*</script>\s*<div class="menu-sidebar-edge">~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_ends_with_an_edge_handle_that_folds_it(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<div class="menu-sidebar-edge">\s*<button type="button" class="menu-sidebar-handle" onclick="toggleMenu\(\)"[^>]*aria-label="Recoger o mostrar el menú">.*</button>\s*</div>\s*$~s',
             $html
         );
     }
