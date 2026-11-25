@@ -472,6 +472,29 @@ table.table.table-base{
     min-height: 0;
 }
 
+/*
+ * Vue pages (headerAdmin's .page-content box) whose last block is a table,
+ * or a table and its pagination: the box fills the window below the toolbar
+ * and the table takes the space left, overriding the fixed height (55vh,
+ * 30vh...) the page gives it. Below 18rem the column scrolls instead of
+ * squeezing the table.
+ */
+.content-display:has(> .page-content > .table-responsive:last-child, > .page-content > .table-responsive + .list-pagination-container:last-child){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .table-responsive:last-child, > .table-responsive + .list-pagination-container:last-child){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.page-content > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child)){
+    flex: 1 1 0;
+    min-height: 18rem;
+    height: auto !important;
+    max-height: none !important;
+}
+
 .menu-sidebar.toggle{
     max-width: 0;
     overflow: hidden;
