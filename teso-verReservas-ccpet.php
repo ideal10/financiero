@@ -23,9 +23,6 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
-	<link rel="stylesheet" href="bootstrap/css/estilos.css">
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 	<script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 	<script src="vue/vue.js"></script>
@@ -209,6 +206,12 @@ date_default_timezone_set("America/Bogota");
 		}
 	</style>
 	<?php titlepag(); ?>
+	<style>
+		/* Bootstrap's reboot used to set this; style.css lays out the modals and inputs assuming it. */
+		*, *::before, *::after {
+			box-sizing: border-box;
+		}
+	</style>
 </head>
 
 <body>
