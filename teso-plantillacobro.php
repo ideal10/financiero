@@ -118,8 +118,8 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			document.getElementById("plantilla").value = document.getElementById("plantilla").value + "@" + consta + "@";
 		}
 	</script>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script src="css/calendario.js"></script>
 	<script src="css/programas.js"></script>
