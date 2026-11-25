@@ -452,6 +452,26 @@ table.table.table-base{
     overflow: auto;
 }
 
+/*
+ * Module cover page (principal/modulo): the cover fills the space left below
+ * the header and toolbar instead of taking a whole window height of its own,
+ * so the page does not scroll.
+ */
+.content-display:has(.module-cover){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > div:has(> .module-cover){
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.module-cover{
+    flex: 1;
+    min-height: 0;
+}
+
 .menu-sidebar.toggle{
     max-width: 0;
     overflow: hidden;
