@@ -495,6 +495,30 @@ table.table.table-base{
     max-height: none !important;
 }
 
+/*
+ * Legacy pages give their results box (.subpantalla, .subpantallap,
+ * .subpantallac5...) a percentage height such as 62%. They open in quirks
+ * mode (<!DOCTYPE>), so it is a share of the whole content column and the
+ * box stops short of the bottom. When the box sits in the column or in its
+ * form, the column becomes a flex column and the last box takes the space
+ * left, with the same 18rem floor as the Vue pages.
+ */
+.menu-sidebar ~ .content-display:has(> :is([class^="subpantalla"], [class*=" subpantalla"]), > form > :is([class^="subpantalla"], [class*=" subpantalla"])){
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > form:has(> :is([class^="subpantalla"], [class*=" subpantalla"])){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > :is([class^="subpantalla"], [class*=" subpantalla"]):not(:has(~ :is([class^="subpantalla"], [class*=" subpantalla"]))),
+.menu-sidebar ~ .content-display > form > :is([class^="subpantalla"], [class*=" subpantalla"]):not(:has(~ :is([class^="subpantalla"], [class*=" subpantalla"]))){
+    flex: 1 1 0;
+    min-height: 18rem;
+    height: auto !important;
+}
+
 .menu-sidebar.toggle{
     max-width: 0;
     overflow: hidden;
