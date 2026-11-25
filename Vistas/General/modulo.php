@@ -1,8 +1,8 @@
 <?php  headerAdmin($data); ?>
 
-<div class="d-flex">
-    <div class="position-relative w-100 overflow-hidden">
-        <img class="w-100 img-cover" style="max-height:100vh" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$_SESSION['modulo']['img']) ?? media()."/img/".$_SESSION['modulo']['img'])?>" alt="<?=$_SESSION['modulo']['nombre']?>">
+<div class="d-flex module-cover">
+    <div class="position-relative w-100 h-100 overflow-hidden">
+        <img class="w-100 h-100 img-cover" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$_SESSION['modulo']['img']) ?? media()."/img/".$_SESSION['modulo']['img'])?>" alt="<?=$_SESSION['modulo']['nombre']?>">
         <div class="position-absolute top-0 start-0 p-4 text-white z-1">
             <h1><?=$_SESSION['modulo']['nombre']?></h1>
             <p class="fs-4"><?=$_SESSION['modulo']['descripcion']?></p>
