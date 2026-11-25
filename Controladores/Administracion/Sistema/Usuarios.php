@@ -213,11 +213,149 @@
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
                             $this->model->insertPermisos($intConsecutivo,$intPerfil,$arrPermisos['data']);
 
+                            // Modulo de auditoria
+                            
+                            $strEstado = ($intEstado == 1) ? 'Activo' : 'Inactivo';
+
+                            $cabecera = [
+                                "Nombre|$strNombre",
+                                "Usuario|$strUsuario",
+                                "Documento|$strDocumento",
+                                "Correo|$strCorreo  ",
+                                "Perfil|$intPerfil",
+                                "Estado|$strEstado",
+                            ];
+
+                            $infoDetalle = [];
+
+                            $bool = function ($v) {
+                                return ($v === true || $v === 1 || $v === '1' || $v === 'true') ? 'SI' : 'NO';
+                            };
+
+                            $algTrue = function ($r, $w, $u, $d) {
+                                foreach ([$r, $w, $u, $d] as $v) {
+                                    if ($v === true || $v === 1 || $v === '1' || $v === 'true') return true;
+                                }
+                                return false;
+                            };
+
+                            $limpiar = function ($txt) {
+                                return trim(str_replace(['|', "\r", "\n", "\t"], ' ', (string)$txt));
+                            };
+
+                            $fila = function ($modulo, $cabecera, $opcion, $r, $w, $u, $d) use ($bool, $limpiar) {
+                                return implode('|', [
+                                    $limpiar($modulo),
+                                    $limpiar($cabecera),
+                                    $limpiar($opcion),
+                                    $bool($r), $bool($w), $bool($u), $bool($d),
+                                ]);
+                            };
+
+                            $modulos = $arrPermisos['data'] ?? ($arrPermisos['Permisos']['data'] ?? []);
+
+                            foreach ($modulos as $modulo) {
+
+                                $nomModulo = $modulo['nombre'] ?? '';
+
+                                // Modulo
+                                if ($algTrue($modulo['r'] ?? false, $modulo['w'] ?? false,
+                                            $modulo['u'] ?? false, $modulo['d'] ?? false)) {
+                                    $infoDetalle[] = $fila(
+                                        $nomModulo, '', '',
+                                        $modulo['r'] ?? false,
+                                        $modulo['w'] ?? false,
+                                        $modulo['u'] ?? false,
+                                        $modulo['d'] ?? false
+                                    );
+                                }
+
+                                foreach (($modulo['niveles']['data'] ?? []) as $nivel) {
+
+                                    $nomNivel = $nivel['nombre'] ?? '';
+
+                                    // Sección
+                                    if ($algTrue($nivel['r'] ?? false, $nivel['w'] ?? false,
+                                                $nivel['u'] ?? false, $nivel['d'] ?? false)) {
+                                        $infoDetalle[] = $fila(
+                                            $nomModulo, $nomNivel, '',
+                                            $nivel['r'] ?? false,
+                                            $nivel['w'] ?? false,
+                                            $nivel['u'] ?? false,
+                                            $nivel['d'] ?? false
+                                        );
+                                    }
+
+                                    // Opciones
+                                    foreach (($nivel['opciones']['data'] ?? []) as $op) {
+                                        if ($algTrue($op['r'] ?? false, $op['w'] ?? false,
+                                                    $op['u'] ?? false, $op['d'] ?? false)) {
+                                            $infoDetalle[] = $fila(
+                                                $nomModulo,
+                                                $nomNivel,
+                                                $op['nom_opcion'] ?? $op['nombre'] ?? '',
+                                                $op['r'] ?? false,
+                                                $op['w'] ?? false,
+                                                $op['u'] ?? false,
+                                                $op['d'] ?? false
+                                            );
+                                        }
+                                    }
+
+                                    // Secciones
+                                    foreach (($nivel['secciones']['data'] ?? []) as $seccion) {
+
+                                        $nomCabecera = $nomNivel . ' / ' . ($seccion['nombre'] ?? '');
+
+                                        // Fila de la sección
+                                        if ($algTrue($seccion['r'] ?? false, $seccion['w'] ?? false,
+                                                    $seccion['u'] ?? false, $seccion['d'] ?? false)) {
+                                            $infoDetalle[] = $fila(
+                                                $nomModulo, $nomCabecera, '',
+                                                $seccion['r'] ?? false,
+                                                $seccion['w'] ?? false,
+                                                $seccion['u'] ?? false,
+                                                $seccion['d'] ?? false
+                                            );
+                                        }
+
+                                        foreach (($seccion['opciones']['data'] ?? []) as $op) {
+                                            if ($algTrue($op['r'] ?? false, $op['w'] ?? false,
+                                                        $op['u'] ?? false, $op['d'] ?? false)) {
+                                                $infoDetalle[] = $fila(
+                                                    $nomModulo,
+                                                    $nomCabecera,
+                                                    $op['nom_opcion'] ?? $op['nombre'] ?? '',
+                                                    $op['r'] ?? false,
+                                                    $op['w'] ?? false,
+                                                    $op['u'] ?? false,
+                                                    $op['d'] ?? false
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            $info = [
+                                "cabecera" => $cabecera,
+                                "detalle"  => [
+                                    "columnas"  => ["Modulo", "Sección", "Opción", "Leer", "Crear", "Actualizar", "Eliminar"],
+                                    "contenido" => $infoDetalle,
+                                ],
+                            ];
+                           ////////////////////////
+
+                        
                             if($opcion == 1){
                                 $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
+                                $tipoAuditoria = "crear";
                             }else{
                                 $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                                $tipoAuditoria = "editar";
                             }
+
+                            HelperVarios::auditoria($strDocumento, $tipoAuditoria,"Permisos por usuario",$info);
                             
                         }else if($request == "existe"){
                             $arrResponse = array("status" => false, "msg" => 'El correo o documento ya existe, intente con otro.');
