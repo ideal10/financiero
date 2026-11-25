@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
 
 					<td class="tamano01">Valor Total:</td>
 					<td style="width: 7%">
-						<input type="text" v-model="valorTotal" style="height:30px;text-align:center;" ref="valorTotal" readonly />
+						<input type="text" :value="formatonumero(valorTotal)" style="height:30px;text-align:center;" ref="valorTotal" readonly />
 					</td>
 				</tr>
 			</table>
@@ -317,7 +317,7 @@ date_default_timezone_set("America/Bogota");
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[5] }}</td>
-							<td style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
+							<td style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ formatonumero(ingreso[4]) }}</td>
 						</tr>
 					</tbody>
 				</table>
