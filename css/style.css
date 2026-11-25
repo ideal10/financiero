@@ -514,6 +514,10 @@ table.table.table-base{
     position: relative;
     top:100% ;
 }
+/* The legacy css2/css2z/css3/css4 define .top-0 as right:50% !important. */
+.menu-sidebar .dropdown-content-submenu.top-0{
+    right: auto !important;
+}
 .dropdown-content-submenu ul{
     list-style: none;
 }
