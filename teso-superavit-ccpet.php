@@ -327,7 +327,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[8] }}</td>
-							<td v-on:dblclick="toggleModal(index)" style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
+							<td v-on:dblclick="toggleModal(index)" style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ formatonumero(ingreso[4]) }}</td>
 						</tr>
 					</tbody>
 				</table>
