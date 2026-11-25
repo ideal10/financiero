@@ -1346,6 +1346,12 @@ h2{
 html{
     background-color: #f3f4f6 !important;
 }
+
+/* Pages without the new interface sidebar are the modal windows: white background. */
+html:not(:has(.menu-sidebar)),
+body:not(:has(.menu-sidebar)){
+    background-color: #fff !important;
+}
 img{
     border:none;
 }
