@@ -19,7 +19,7 @@ $arrModulo = \AMS\MenuModule::resolve(
     (string) ($data['modulo'] ?? '')
 )['module'] ?? [];
 ?>
-<div class="bg-white shadow menu-sidebar p-2 text-left">
+<div class="bg-white shadow menu-sidebar p-2 text-left" data-module="<?= htmlspecialchars((string) ($arrModulo['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
     <div class="d-flex flex-column gap-3 h-100">
         <button type="button" onClick="location.href='<?= $url ?>/principal/inicio'" class="btn btn-dropdown">Inicio</button>
         <?php foreach ($arrModulo['niveles']['data'] ?? [] as $nivel) { if (!$nivel['r']) { continue; } ?>
