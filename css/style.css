@@ -791,6 +791,14 @@ table.table.table-base{
     border-width: calc(3 * var(--spacer)) !important;
 }
 /***********************LOGIN**********************/
+/* On the login, headerAdmin's framed box (m-2 p-2) leaves more of the page background around it. */
+.content-display > div:has(> .login-body){
+    margin: calc(0.75 * var(--spacer)) !important;
+}
+/* The viewport minus the framed box's margin (2 x 0.75) and padding (2 x 0.5). */
+.login-body{
+    height: calc(100vh - 2.5 * var(--spacer));
+}
 .login-body *{
     margin: 0;
     padding: 0;
