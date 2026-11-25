@@ -46,7 +46,7 @@ body {
 	scrollbar-shadow-color: white;
 	scrollbar-highlight-color: white;
 	scrollbar-3dlight-color: a;
-    background-color: var(--color-gray-light) !important;
+    background-color: var(--color-success) !important;
     margin: 0;
 }
 
