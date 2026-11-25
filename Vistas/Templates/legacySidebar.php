@@ -55,3 +55,4 @@ $arrModulo = \AMS\MenuModule::resolve(
         <button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button>
     </div>
 </div>
+<?php require __DIR__.'/Components/sidebarState.php'; ?>

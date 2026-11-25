@@ -1093,9 +1093,15 @@ async function shortcut(event){
         }
     }
 }
-//Pliega el menu lateral de la interfaz nueva (Vistas/Templates/legacySidebar.php)
+/**
+ * Folds or unfolds the module sidebar of the new interface and remembers the
+ * state for the next pages (restored by Vistas/Templates/Components/sidebarState.php).
+ */
 function toggleMenu(){
-	document.querySelector(".menu-sidebar").classList.toggle("toggle");
+	const isCollapsed = document.querySelector(".menu-sidebar").classList.toggle("toggle");
+	try {
+		localStorage.setItem("menuSidebarCollapsed", isCollapsed ? "1" : "0");
+	} catch (e) {}
 }
 function searchUserOption(){
 	let input = document.querySelector("#searchInputOption").value;
