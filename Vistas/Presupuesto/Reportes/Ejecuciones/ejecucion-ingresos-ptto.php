@@ -99,6 +99,7 @@
     <div ref="tabla" class="nav-tabs p-1">
         <div class="nav-item active" @click="showTab(1)">Tabla</div>
         <div class="nav-item"  @click="showTab(2)">Graficas</div>
+        <div class="nav-item"  @click="showTab(3)">Graficas Predictivas</div>
     </div>
     
     <div ref="rTabsContent" class="nav-tabs-content">
@@ -128,7 +129,7 @@
         
             <div class="d-flex w-100 justify-center">
                 
-                <div class="w-22 cursor-pointer cards">
+                <div class="w-22 cursor-pointer cards" style="--card-color: #4a90c2;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
@@ -143,7 +144,7 @@
                     </div>   
                 </div>
 
-                 <div class="w-22 cursor-pointer cards">
+                 <div class="w-22 cursor-pointer cards" style="--card-color: #419278;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
@@ -158,7 +159,7 @@
                     </div>   
                 </div>
 
-                <div class="w-22 cursor-pointer cards">
+                <div class="w-22 cursor-pointer cards" style="--card-color: #d6b866;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 576 512">
@@ -174,7 +175,7 @@
                     </div>   
                 </div>
 
-                <div class="w-22 cursor-pointer cards">
+                <div class="w-22 cursor-pointer cards" style="--card-color: #3f6b8c;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-1">
                             <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 512 512">
@@ -189,7 +190,7 @@
                     </div>   
                 </div>
 
-                <div class="w-12 cursor-pointer cards">
+                <div class="w-12 cursor-pointer cards" style="--card-color: #4f345ea1;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-1">
                             <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 640 640">
@@ -300,6 +301,71 @@
                 </div>   
              
             </div>               
+
+        </div>
+        <div class="nav-content">
+            <h2 style="text-align: center;">Pronóstico de Recaudo de Ingresos SGP a Fin de Año</h2>
+        
+            <div class="d-flex w-100 justify-center">
+    
+                <div class="w-22 cursor-pointer cards " style="--card-color: #419278;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2 p-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
+                                <path fill="#419278" d="M512 80c0 18-14.3 34.6-38.4 48c-29.1 16.1-72.5 27.5-122.3 30.9c-3.7-1.8-7.4-3.5-11.3-5C300.6 137.4 248.2 128 192 128c-8.3 0-16.4 .2-24.5 .6l-1.1-.6C142.3 114.6 128 98 128 80c0-44.2 86-80 192-80S512 35.8 512 80zM160.7 161.1c10.2-.7 20.7-1.1 31.3-1.1c62.2 0 117.4 12.3 152.5 31.4C369.3 204.9 384 221.7 384 240c0 4-.7 7.9-2.1 11.7c-4.6 13.2-17 25.3-35 35.5c0 0 0 0 0 0c-.1 .1-.3 .1-.4 .2c0 0 0 0 0 0s0 0 0 0c-.3 .2-.6 .3-.9 .5c-35 19.4-90.8 32-153.6 32c-59.6 0-112.9-11.3-148.2-29.1c-1.9-.9-3.7-1.9-5.5-2.9C14.3 274.6 0 258 0 240c0-34.8 53.4-64.5 128-75.4c10.5-1.5 21.4-2.7 32.7-3.5zM416 240c0-21.9-10.6-39.9-24.1-53.4c28.3-4.4 54.2-11.4 76.2-20.5c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 19.3-16.5 37.1-43.8 50.9c-14.6 7.4-32.4 13.7-52.4 18.5c.1-1.8 .2-3.5 .2-5.3zm-32 96c0 18-14.3 34.6-38.4 48c-1.8 1-3.6 1.9-5.5 2.9C304.9 404.7 251.6 416 192 416c-62.8 0-118.6-12.6-153.6-32C14.3 370.6 0 354 0 336l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 342.6 135.8 352 192 352s108.6-9.4 148.1-25.9c7.8-3.2 15.3-6.9 22.4-10.9c6.1-3.4 11.8-7.2 17.2-11.2c1.5-1.1 2.9-2.3 4.3-3.4l0 3.4 0 5.7 0 26.3zm32 0l0-32 0-25.9c19-4.2 36.5-9.5 52.1-16c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 10.5-5 21-14.9 30.9c-16.3 16.3-45 29.7-81.3 38.4c.1-1.7 .2-3.5 .2-5.3zM192 448c56.2 0 108.6-9.4 148.1-25.9c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 44.2-86 80-192 80S0 476.2 0 432l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 438.6 135.8 448 192 448z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="fs-3 fw-bold m-0"> Recaudo Historico </h2>
+                            <h1 class="fs-3" v-if="arrDatosPredictivos && arrDatosPredictivos.disponible">{{formatonumero(arrDatosPredictivos.totalHistorico)}}</h1>
+                            <p>Total recaudado en la vigencia 2026.</p>
+                        </div>
+                    </div>   
+                </div>
+
+                <div class="w-22 cursor-pointer cards " style="--card-color: #d1a971;">
+                    <div class="d-flex align-items-center" >
+                        <div class="me-2 p-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 640 640">
+                                <path fill="#d1a971" d="M392 176L248 176L210.7 101.5C208.9 97.9 208 93.9 208 89.9C208 75.6 219.6 64 233.9 64L406.1 64C420.4 64 432 75.6 432 89.9C432 93.9 431.1 97.9 429.3 101.5L392 176zM233.6 224L406.4 224L455.1 264.6C521.6 320 560 402 560 488.5C560 536.8 520.8 576 472.5 576L167.4 576C119.2 576 80 536.8 80 488.5C80 402 118.4 320 184.9 264.6L233.6 224zM324 288C313 288 304 297 304 308L304 312C275.2 312.3 252 335.7 252 364.5C252 390.2 270.5 412.1 295.9 416.3L337.6 423.3C343.6 424.3 348 429.5 348 435.6C348 442.5 342.4 448.1 335.5 448.1L280 448C269 448 260 457 260 468C260 479 269 488 280 488L304 488L304 492C304 503 313 512 324 512C335 512 344 503 344 492L344 487.3C369 483.2 388 461.6 388 435.5C388 409.8 369.5 387.9 344.1 383.7L302.4 376.7C296.4 375.7 292 370.5 292 364.4C292 357.5 297.6 351.9 304.5 351.9L352 351.9C363 351.9 372 342.9 372 331.9C372 320.9 363 311.9 352 311.9L344 311.9L344 307.9C344 296.9 335 287.9 324 287.9z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="fs-3 fw-bold m-0">Recaudo Proyectado</h2>
+                            <h1 class="fs-3" v-if="arrDatosPredictivos && arrDatosPredictivos.disponible">{{formatonumero(arrDatosPredictivos.totalProyectado)}}</h1>
+                            <p>Total recaudo proyectado para el periodo restante de la vigencia 2026.</p>
+                        </div>
+                    </div>   
+                </div>
+
+                <div class="w-22 cursor-pointer cards " style="--card-color: #234789;">
+                    <div class="d-flex align-items-center">
+                        <div class="me-2 p-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 640 640">
+                            <path fill="#234789" d="M128 128C92.7 128 64 156.7 64 192L64 448C64 483.3 92.7 512 128 512L512 512C547.3 512 576 483.3 576 448L576 192C576 156.7 547.3 128 512 128L128 128zM360 352L488 352C501.3 352 512 362.7 512 376C512 389.3 501.3 400 488 400L360 400C346.7 400 336 389.3 336 376C336 362.7 346.7 352 360 352zM336 264C336 250.7 346.7 240 360 240L488 240C501.3 240 512 250.7 512 264C512 277.3 501.3 288 488 288L360 288C346.7 288 336 277.3 336 264zM212 208C223 208 232 217 232 228L232 232L240 232C251 232 260 241 260 252C260 263 251 272 240 272L192.5 272C185.6 272 180 277.6 180 284.5C180 290.6 184.4 295.8 190.4 296.8L232.1 303.8C257.4 308 276 329.9 276 355.6C276 381.7 257 403.3 232 407.4L232 412.1C232 423.1 223 432.1 212 432.1C201 432.1 192 423.1 192 412.1L192 408.1L168 408.1C157 408.1 148 399.1 148 388.1C148 377.1 157 368.1 168 368.1L223.5 368.1C230.4 368.1 236 362.5 236 355.6C236 349.5 231.6 344.3 225.6 343.3L183.9 336.3C158.5 332 140 310.1 140 284.5C140 255.7 163.2 232.3 192 232L192 228C192 217 201 208 212 208z"/>
+                        </svg>   
+                        </div>
+                        <div>
+                            <h2 class="fs-3 fw-bold m-0">Total Recaudo </h2>
+                            <h1 class="fs-3" v-if="arrDatosPredictivos && arrDatosPredictivos.disponible">{{formatonumero(arrDatosPredictivos.totalRecaudo)}}</h1>
+                            <p>Total estimado al finalizar la vigencia 2026.</p>
+                        </div>
+                    </div>   
+                </div>
+
+            </div>
+
+            
+            <div class="w-100 justify-center m-4" >
+               
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-100 h-100">
+                        <div class="w-100">
+                            <line-chart9 :datos="arrDatosPredictivos"></line-chart9>
+                        </div>
+                    </div>
+                </div>
+            </div>             
 
         </div>
 

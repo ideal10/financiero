@@ -113,6 +113,10 @@
         public function getDatosVistaGastos($con, $arrFiltros){
             return $this->model->selectVistasEjecucionGastos($con, $arrFiltros);
         }
+        public function getRecaudosPorFuente($con, $arrFiltros){
+            return $this->model->selectRecaudosPorFuente($con, $arrFiltros);
+        }
+        
         
         private function getAuxiliar($rubroAuxiliar,$arrFiltros){
             if($this->tipo=="gastos"){

@@ -111,6 +111,200 @@
             return $this->cuentas->getDatosVistaIngresos($con, $strFechaInicial, $strFechaFinal);
         }
 
+        private function generarGraficasPredictivas( $arrRegistrosGraficas, $strFechaInicial, $strFechaFinal){
+
+            $fechaInicial = new DateTime($strFechaInicial);
+            $fechaFinal= new DateTime($strFechaFinal);
+            
+            $mesInicial = new DateTime($fechaInicial->format("Y-m-01"));
+            $mesFinal = new DateTime($fechaFinal->format("Y-m-01"));
+
+        
+            $datosMensuales = [];
+            $fecha = clone $mesInicial;
+
+            while ($fecha <= $mesFinal) {
+
+                $clave = $fecha->format("Y-m");
+
+                $datosMensuales[$clave] = [
+                    "nombre" => $fecha->format("F"),
+                    "valor" => 0
+                ];
+
+                $fecha->modify("+1 month");
+            }
+
+        
+            foreach ($arrRegistrosGraficas as $registro) {
+
+                if ($registro["tipo_movimiento"] != "RECAUDO") {
+                    continue;
+                }
+
+                if (strpos(trim($registro['fuente']), '1.2.4') !== 0){
+                    continue;
+                }
+                
+
+                if (empty($registro["fecha_movimiento"])) {
+                    continue;
+                }
+
+                $fechaMovimiento = $registro["fecha_movimiento"];
+
+            
+                if ($fechaMovimiento < $strFechaInicial || $fechaMovimiento > $strFechaFinal) {
+                    continue;
+                }
+
+                $mes = substr($fechaMovimiento, 0, 7);
+
+                if (isset($datosMensuales[$mes])) {
+                    $datosMensuales[$mes]["valor"] += (float)$registro["valor"];
+                }
+            }
+
+            $hoy = new DateTime();
+
+            $mesActual = $hoy->format("Y-m");
+            $ultimoDiaMes = $hoy->format("Y-m-t");
+
+
+            $mesParcial = (
+                $mesFinal->format("Y-m") == $mesActual &&
+                $hoy->format("Y-m-d") < $ultimoDiaMes
+            );
+
+
+            $recaudoMesActual = 0;
+
+            if ($mesParcial && isset($datosMensuales[$mesActual])) {
+                $recaudoMesActual = $datosMensuales[$mesActual]["valor"];
+            }
+
+            
+            $muestras = [];
+            $objetivos = [];
+            
+
+            foreach ($datosMensuales as $mes => $dato) {
+                if ($mesParcial && $mes == $mesActual) {
+                    continue;
+                }
+
+                $numeroMes = (int)substr($mes, 5, 2);
+
+
+                $esTrimestral = in_array($numeroMes, [3, 6, 9, 12]) ? 1 : 0;
+
+
+                $muestras[] = [$numeroMes, $esTrimestral];
+
+                $objetivos[] = $dato["valor"];
+            }
+
+            $datosHistoricos = [];
+            foreach ($datosMensuales as $mes => $dato) {
+                if ($mesParcial && $mes == $mesActual) {
+                    continue;
+                }
+
+                $datosHistoricos[] = $dato;
+            }
+
+            
+            if (count($muestras) < 4) {
+                return [
+                    "disponible" => false,
+                    "mensaje" => "Se necesitan al menos cuatro meses históricos para generar la predicción.",
+                    "datosMensuales" => $datosHistoricos,
+                    "datosProyectados" => [],
+                    "totalHistorico" => array_sum($objetivos),
+                    "totalProyectado" => 0
+                ];
+            }
+
+            
+            $modelo = new \Phpml\Regression\LeastSquares();
+
+            $modelo->train($muestras, $objetivos);
+
+            
+            $datosFuturos = [];
+            $muestrasFuturas = [];
+
+            $fecha = clone $mesFinal;
+            if (!$mesParcial) {
+                $fecha->modify("+1 month");
+            }
+
+            $indiceFuturo = count($muestras) + 1;
+
+            while ((int)$fecha->format("Y") == (int)$mesFinal->format("Y")
+                && (int)$fecha->format("n") <= 12) {
+
+                $datosFuturos[] = [
+                    "nombre" => $fecha->format("F"),
+                    "valor" => 0
+                ];
+
+                $numeroMes = (int)$fecha->format("n");
+
+                $esTrimestral = in_array($numeroMes, [3, 6, 9, 12]) ? 1 : 0;
+
+                $muestrasFuturas[] = [$numeroMes, $esTrimestral];
+
+                $indiceFuturo++;
+                $fecha->modify("+1 month");
+            }
+
+            
+            if (!empty($muestrasFuturas)) {
+
+                $predicciones = $modelo->predict($muestrasFuturas);
+
+                foreach ($predicciones as $i => $prediccion) {
+                    $valorProyectado = round(max(0, $prediccion), 2);
+
+                    $datosFuturos[$i]["valor"] = $valorProyectado;
+
+                    if (
+                        $mesParcial &&
+                        $datosFuturos[$i]["nombre"] == $hoy->format("F")
+                    ) {
+                        $datosFuturos[$i]["valorRealAcumulado"] = $recaudoMesActual;
+
+                        $datosFuturos[$i]["valorPendiente"] = max(
+                            0,
+                            $valorProyectado - $recaudoMesActual
+                        );
+
+                    } else {
+
+                        $datosFuturos[$i]["valorRealAcumulado"] = 0;
+                        $datosFuturos[$i]["valorPendiente"] = $valorProyectado;
+                    }
+                }
+            }
+
+            $totalHistorico=array_sum($objetivos)+ $recaudoMesActual;
+            $totalProyectado = array_sum(array_column($datosFuturos, "valorPendiente"));
+            $totalRecaudo= $totalHistorico + $totalProyectado;
+            
+            return [
+                    "disponible" => true,
+                    "mensaje" => "Se necesitan al menos dos meses históricos para generar la predicción.",
+                    "datosMensuales" => $datosHistoricos,
+                    "datosProyectados" => $datosFuturos,
+                    "totalHistorico" => $totalHistorico,
+                    "totalProyectado" => $totalProyectado,
+                    "totalRecaudo" => $totalRecaudo
+            ];
+
+            
+        }
+
         private function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
             $this->cuentas->setArbolIngresos();
 
@@ -152,6 +346,7 @@
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $registrosBase = $this->generarGraficas($con, $strFechaInicial, $strFechaFinal);
+                
                 $arrRegistrosGraficas= array_merge ($arrRegistrosGraficas,$registrosBase);
                 $arrGeneralResumen = [];
                 $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
@@ -183,12 +378,14 @@
                 $arrGeneralBaseResumen[] = $base['resumen'];
             }
 
+            $datosPredictivos= $this->generarGraficasPredictivas($arrRegistrosGraficas, $strFechaInicial, $strFechaFinal);
             $datosGraficas = $this->cuentas->generarResumenGraficasIngresos($arrRegistrosGraficas,$strFechaInicial,$strFechaFinal);
 
             $arrData = [
                 "datos"=>$arrBases,
                 "resumen"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseResumen,"general"),
-                "graficas" => $datosGraficas
+                "graficas" => $datosGraficas,
+                "graficas_predictivas"=>$datosPredictivos
             ];
             return $arrData;
         }

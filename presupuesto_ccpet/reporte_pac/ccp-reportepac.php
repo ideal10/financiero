@@ -28,14 +28,17 @@
                     $arrData = $this->selectPagos($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes,$arrData);
                     $arrData = $this->orderData($arrData);  
                 }
-                $requestGraficas= $this->selectDatosGraficas($strFechaInicial, $strFechaFinal,$intVigenciaGasto );
+                
+                
+                $requestGraficas = $this->selectDatosGraficas( $strFechaInicial,$strFechaFinal, $intVigenciaGasto, $arrFuentes);
 
-                $arrMeses=[];
-                foreach($requestGraficas as $det){
+                $arrMeses = [];
+
+                foreach ($requestGraficas as $det) {
 
                     $mes = $det['mes'];
 
-                    if(!isset($arrMeses[$mes])){
+                    if (!isset($arrMeses[$mes])) {
                         $arrMeses[$mes] = [
                             "mes" => $mes,
                             "recaudo" => 0,
@@ -43,20 +46,107 @@
                         ];
                     }
 
-                    if($det['tipo_movimiento'] == "RECAUDO"){
-                        $arrMeses[$mes]["recaudo"] += (float) $det['total'];
+                    if ($det['tipo_movimiento'] == "RECAUDO") {
+                        $arrMeses[$mes]["recaudo"] += (float)$det['total'];
                     }
 
-                    if($det['tipo_movimiento'] == "PAGO"){
-                        $arrMeses[$mes]["pago"] += (float) $det['total'];
+                    if ($det['tipo_movimiento'] == "PAGO") {
+                        $arrMeses[$mes]["pago"] += (float)$det['total'];
                     }
                 }
 
                 $arrDatosGraficas = array_values($arrMeses);
 
+                $fechaActual = new DateTime();
+                $mesFinalFiltro = (int)(new DateTime($strFechaFinal))->format('n');
+
+                $ultimoMesCompleto = min(
+                    $mesFinalFiltro,
+                    (int)$fechaActual->format('n') - 1
+                );
+
+                $datosPorMes = [];
+
+                foreach ($arrDatosGraficas as $dato) {
+                    $datosPorMes[$dato['mes']] = $dato;
+                }
+
+                $arrDatosPredictivos = [];
+
+                $muestras = [];
+                $objetivosRecaudo = [];
+                $objetivosPago = [];
+
+                $mesesRecaudo = 0;
+                $mesesPago = 0;
+
+                for ($mes = 1; $mes <= $ultimoMesCompleto; $mes++) {
+
+                    $clave = '2026-' . str_pad($mes, 2, '0', STR_PAD_LEFT);
+
+                    $recaudo = (float)($datosPorMes[$clave]['recaudo'] ?? 0);
+                    $pago = (float)($datosPorMes[$clave]['pago'] ?? 0);
+
+                    $esTrimestral = in_array($mes, [3, 6, 9, 12]) ? 1 : 0;
+
+                    $muestras[] = [$mes, $esTrimestral];
+
+                    $objetivosRecaudo[] = $recaudo;
+                    $objetivosPago[] = $pago;
+
+                    if (abs($recaudo) > 0.01) {
+                        $mesesRecaudo++;
+                    }
+
+                    if (abs($pago) > 0.01) {
+                        $mesesPago++;
+                    }
+
+                    $arrDatosPredictivos[] = [
+                        "mes" => $clave,
+                        "recaudo" => $recaudo,
+                        "pago" => $pago,
+                        "recaudo_proyectado" => null,
+                        "pago_proyectado" => null,
+                        "proyectado" => false
+                    ];
+                }
+
+                if ($mesesRecaudo >= 4 && $mesesPago >= 4) {
+
+                    $modeloRecaudo = new \Phpml\Regression\LeastSquares();
+                    $modeloPago = new \Phpml\Regression\LeastSquares();
+
+                    $modeloRecaudo->train($muestras, $objetivosRecaudo);
+                    $modeloPago->train($muestras, $objetivosPago);
+
+                    for ($mes = $ultimoMesCompleto + 1; $mes <= 12; $mes++) {
+
+                        $esTrimestral = in_array($mes, [3, 6, 9, 12]) ? 1 : 0;
+
+                        $muestra = [[$mes, $esTrimestral]];
+
+                        $recaudoEstimado = (float)$modeloRecaudo->predict($muestra)[0];
+                        $pagoEstimado = (float)$modeloPago->predict($muestra)[0];
+
+                        $clave = '2026-' . str_pad($mes, 2, '0', STR_PAD_LEFT);
+
+                        $arrDatosPredictivos[] = [
+                            "mes" => $clave,
+                            "recaudo" => 0,
+                            "pago" => 0,
+                            "recaudo_proyectado" => round(max(0, $recaudoEstimado), 2),
+                            "pago_proyectado" => round(max(0, $pagoEstimado), 2),
+                            "proyectado" => true
+                        ];
+                    }
+                }
+
+
                 $arrResponse=[
                     "datos" => $arrData,
-                    "graficas" => $arrDatosGraficas
+                    "graficas" => $arrDatosGraficas,
+                    "predictivas" => $arrDatosPredictivos
                 ];
 
 

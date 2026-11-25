@@ -123,6 +123,7 @@ date_default_timezone_set("America/Bogota");
                 <div ref="tabla" class="nav-tabs p-1"  style="overflow-x: auto;" >
                     <div class="nav-item active" @click="showTab(1)">Tabla</div>
                     <div class="nav-item"  @click="showTab(2)">Graficas</div>
+                    <div class="nav-item"  @click="showTab(3)">Graficas Predictivas</div>
                 </div>
 
                 <div ref="rTabsContent" class="nav-tabs-content">
@@ -262,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 
                     <div class="nav-content graficas-scroll"> 
                         <div class="d-flex w-100 justify-center">
-                            <div class="w-25 cursor-pointer cards">
+                            <div class="w-25 cursor-pointer cards" style="--card-color: #419278;">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
@@ -277,7 +278,7 @@ date_default_timezone_set("America/Bogota");
                                 </div>   
                             </div>
 
-                            <div class="w-25 cursor-pointer cards ">
+                            <div class="w-25 cursor-pointer cards " style="--card-color: #A24401;">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-2">
                                         <svg xmlns="http://www.w3.org/2000/svg"  height="35px" viewBox="0 0 640 640">
@@ -293,7 +294,7 @@ date_default_timezone_set("America/Bogota");
                                 </div>   
                             </div>
 
-                            <div class="w-12 cursor-pointer cards ">
+                            <div class="w-12 cursor-pointer cards " style="--card-color: #4f345ea1;">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 640 640">
@@ -320,7 +321,23 @@ date_default_timezone_set("America/Bogota");
                             </div>
                         </div>
                         
-                    </div>    
+                    </div>
+                    
+                    <div class="nav-content" >
+
+                         <div class="w-100 justify-center m-4">
+                            <h2 style="text-align: center;">Proyección de Brecha Fiscal</h2>
+                            <p style="text-align: center;">Predicción mensual de los meses de la vigencia 2026 donde los gastos proyectados superarán a los ingresos previstos.</p>
+                            <div class="d-flex w-100 justify-center">
+                                <div class="w-100 h-100">
+                                    <div class="w-100">
+                                        <line-chart3 :datos-mensuales="arrDatosPredictivos"></line-chart3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                                    
+                    </div>
                         
 
                 </div> 

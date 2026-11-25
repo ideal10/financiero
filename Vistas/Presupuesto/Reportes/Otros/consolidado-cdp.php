@@ -90,7 +90,7 @@
 
     <div class="nav-content"> 
         <div class="d-flex w-100 justify-center">
-            <div class="w-25 cursor-pointer cards">
+            <div class="w-25 cursor-pointer cards" style="--card-color: #4a90c2;">
                 <div class="d-flex align-items-center">
                     <div class="me-2 p-2">
                         <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
@@ -105,7 +105,7 @@
                 </div>   
             </div>
 
-            <div class="w-25 cursor-pointer cards">
+            <div class="w-25 cursor-pointer cards" style="--card-color: #4a90c2;">
                 <div class="d-flex align-items-center">
                     <div class="me-2 p-2">
                         <svg xmlns="http://www.w3.org/2000/svg"  height="35px" viewBox="0 0 640 640">
@@ -120,7 +120,7 @@
                     </div>
                 </div>   
             </div>
-            <div class="w-12 cursor-pointer cards ">
+            <div class="w-12 cursor-pointer cards " style="--card-color: #4f345ea1;">
                 <div class="d-flex align-items-center">
                     <div class="me-2 p-1">
                         <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 640 640">

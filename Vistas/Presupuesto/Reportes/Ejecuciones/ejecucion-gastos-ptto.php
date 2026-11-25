@@ -169,7 +169,8 @@
         <div class="nav-item active" @click="showTab(1)">Tabla</div>
         <div class="nav-item"  @click="showTab(2)">Graficas</div>
         <div class="nav-item"  @click="showTab(3)">Graficas Inversion </div>
-        <div class="nav-item" v-for="(sector, index) in arrSectores" :key="sector.codigo" @click="seleccionarSector(sector, index + 4)"> {{ sector.nombre }}</div>
+        <div class="nav-item" @click="showTab(4)"> Graficas Predictivas</div>
+        <div class="nav-item" v-for="(sector, index) in arrSectoresGraficas" :key="sector.codigo" @click="seleccionarSector(sector, index + 5)"> {{ sector.nombre }}</div>
     </div>
 
     <div ref="rTabsContent" class="nav-tabs-content">
@@ -207,7 +208,7 @@
         
             <div class="d-flex w-100 justify-center">
                 
-                <div class="w-22 cursor-pointer cards ">
+                <div class="w-22 cursor-pointer cards " style="--card-color: #4a90c2;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
@@ -222,7 +223,7 @@
                     </div>   
                 </div>
 
-                 <div class="w-22 cursor-pointer cards ">
+                <div class="w-22 cursor-pointer cards " style="--card-color: #d6b866;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 0 640 640">
@@ -238,7 +239,7 @@
                     </div>   
                 </div>
 
-                <div class="w-22 cursor-pointer cards ">
+                <div class="w-22 cursor-pointer cards " style="--card-color: #419278;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-2">
 
@@ -255,7 +256,7 @@
                     </div>   
                 </div>
 
-                <div class="w-22 cursor-pointer cards ">
+                <div class="w-22 cursor-pointer cards " style="--card-color: #A24401;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-1">
                             <svg xmlns="http://www.w3.org/2000/svg"  height="35px" viewBox="0 0 640 640">
@@ -269,7 +270,7 @@
                         </div>
                     </div>   
                 </div>
-                <div class="w-12 cursor-pointer cards ">
+                <div class="w-12 cursor-pointer cards" style="--card-color: #4f345ea1;">
                     <div class="d-flex align-items-center">
                         <div class="me-2 p-1">
                             <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 640 640">
@@ -431,7 +432,7 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="d-flex w-100 justify-center" style="margin-bottom: 90px;">
                                 <div style="position: relative; width: 100%; height: 550px;">
-                                    <line-chart10 :sectores="arrSectores"></line-chart10>
+                                    <line-chart10 :sectores="arrSectoresGraficas"></line-chart10>
                                 </div>
                             </div>
                         </div>
@@ -444,7 +445,7 @@
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div style="position: relative; width: 100%; height: 550px;">
-                                    <line-chart11 :sectores="arrSectores"></line-chart11>
+                                    <line-chart11 :sectores="arrSectoresGraficas"></line-chart11>
                                 </div>
                             </div>
                         </div>
@@ -458,7 +459,249 @@
                          
         </div>
 
-        <div class="nav-content" v-for="sector in arrSectores" :key="sector.codigo">
+        <div class="nav-content" >
+
+            <div class="w-100 justify-center m-4">
+                <h2 style="text-align: center;">Tendencia Predictiva de la Ejecución del Gasto</h2>
+                <p class="text-center"> Comportamiento mensual de compromisos, obligaciones y pagos, con proyección para los meses restantes de la vigencia.</p>
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-100 h-100">
+                        <div class="w-100">
+                            <line-chart20  :datos="arrMesesCriticos"></line-chart20> 
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div>
+                <h2 style="text-align: center;" >Riesgo de Subejecución Fiscal Presupuestada</h2>
+                <p style="text-align: center;" >Alerta predictiva que evalúa si una fuente específica corre el riesgo de no gastar sus recursos asignados antes del cierre de vigencia</p>
+                <table class="table table-bordered table-hover mt-4" >
+                    <thead>
+                        <tr>
+                            <th>Fuente</th>
+                            <th>Presupuesto definitivo</th>
+                            <th>Comprometido actual</th>
+                            <th>Compromiso proyectado</th>
+                            <th>Saldo proyectado</th>
+                            <th>% de riesgo</th>
+                            <th>Nivel de alerta</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr v-for="fuente in arrGraficasPredictivas.filter(item => item.disponible)":key="fuente.codigo">
+                            <td><strong>{{ fuente.codigo }}</strong><br>{{ fuente.nombre }}</td>
+                            <td>{{ formatonumero(fuente.definitivo) }}</td>
+                            <td>{{ formatonumero(fuente.compromisos_actuales) }}</td>
+                            <td>{{ fuente.disponible ? formatonumero(fuente.compromiso_proyectado) : 'No disponible' }}  </td>
+                            <td>{{fuente.disponible ? formatonumero(fuente.saldo_proyectado): 'No disponible' }}</td>    
+                            <td>{{fuente.disponible ? (100 - fuente.porcentaje_proyectado).toFixed(2) + '%' : 'No disponible'}}</td> 
+                            <td>
+                                <span v-if="fuente.riesgo === 'Alto'"class="badge bg-danger">Alto </span>
+                                <span v-else-if="fuente.riesgo === 'Medio'"class="badge bg-warning">Medio </span>
+                                <span v-else-if="fuente.riesgo === 'Bajo'"class="badge bg-success">Bajo </span>
+                                <span v-else class="badge bg-secondary">No disponible </span>
+
+                            </td> 
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex w-100 justify-center">
+                <div class="w-100 justify-center m-4">
+                    <h2 style="text-align: center;">Predicción de Agotamiento de Fuente</h2>
+                    <div class="d-flex w-100 justify-center">
+                        <div class="w-100 h-100">
+                            <div class="w-100">
+                                <line-chart15 :datos-agotamiento="arrDatosAgotamiento"></line-chart15>
+                                <p class="text-center mt-2">Nota: Las fuentes que no aparecen en la gráfica no presentan una fecha estimada de agotamiento dentro de la vigencia 2026.</p>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-100 justify-center m-4">
+                    <h2 style="text-align: center;">Alerta Predictiva de Desequilibrio entre Recaudo y Compromisos por Fuente</h2>
+                     <p style="text-align: center;">Identificación de fuentes en las que los compromisos estimados podrían superar los recursos recaudados al cierre de la vigencia 2026.</p>
+                    <div class="d-flex w-100 justify-center">
+                        <div class="w-100 h-100">
+                            <div class="w-100">
+                                <line-chart16 :datos="arrDatosPredictivos"></line-chart16>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div>
+                <h2 class="text-center">Pronóstico de Necesidad de Traslado Presupuestal</h2>
+                <p class="text-center"> Identificación de cuentas que podrían requerir un traslado presupuestal según la proyección de compromisos y el agotamiento estimado para la vigencia 2026.</p>
+
+                <div class="d-flex justify-content-center flex-wrap mt-4">
+                    <div v-for="cuenta in arrIndicadorTraslado" :key="cuenta.codigo" class="cards" :style="{'--card-color': cuenta.necesidad === 'Necesita traslado' ? '#dc3545' : '#caa74a'}">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2 p-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 0 640 640">
+                                    <path :fill="cuenta.necesidad === 'Necesita traslado' ? '#dc3545' : '#d6b866'"d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 384C302.3 384 288 398.3 288 416C288 433.7 302.3 448 320 448C337.7 448 352 433.7 352 416C352 398.3 337.7 384 320 384zM320 192C301.8 192 287.3 207.5 288.6 225.7L296 329.7C296.9 342.3 307.4 352 319.9 352C332.5 352 342.9 342.3 343.8 329.7L351.2 225.7C352.5 207.5 338.1 192 319.8 192z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="fs-3 fw-bold m-0"> {{ cuenta.codigo }} - {{ cuenta.nombre}} </h2>
+                                <h1 class="fs-3":class="cuenta.necesidad === 'Necesita traslado' ? 'text-danger' : 'text-warning'"> {{ cuenta.necesidad }}</h1>  
+                                <p>Déficit Estimado al Cierre:{{formatonumero(cuenta.saldo_proyectado)}}</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div>
+                <h2 class="text-center">Predicción de Retrasos en la Ejecución de Pagos</h2>
+                <p class="text-center"> Proyección de posibles disminuciones o retrasos en el ritmo de pagos.</p>
+                <div class="d-flex justify-content-center flex-wrap mt-4">
+                    <div v-for="fuente in arrPrediccionRetrasosPagos.filter(item => item.necesidad === 'Posible retraso')" :key="fuente.codigo" class="cards" style="--card-color: #dc3545;">
+                        <div class="d-flex align-items-center">
+                            <div class="me-2 p-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 0 640 640">
+                                    <path fill="#dc3545" d="M320 576C178.6 576 64 461.4 64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576zM320 384C302.3 384 288 398.3 288 416C288 433.7 302.3 448 320 448C337.7 448 352 433.7 352 416C352 398.3 337.7 384 320 384zM320 192C301.8 192 287.3 207.5 288.6 225.7L296 329.7C296.9 342.3 307.4 352 319.9 352C332.5 352 342.9 342.3 343.8 329.7L351.2 225.7C352.5 207.5 338.1 192 319.8 192z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="fs-3 fw-bold m-0">{{ fuente.codigo }} - {{ fuente.nombre }}</h2>
+                                <h1 class="fs-3 text-danger">Posible retraso</h1>
+                                <p> Brecha proyectada:{{ formatonumero(fuente.brecha_proyectada) }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="d-flex w-100 justify-center">
+                <div class="w-100 justify-center m-4">
+                    <h2 style="text-align: center;">Simulador de Escenarios de Reducción del Recaudo</h2>
+                    <p class="text-center">Compara si el recaudo disponible alcanza para cubrir los compromisos ante posibles reducciones del 5 %, 10 % y 15 %</p>
+                    <div class="d-flex w-100 justify-center">
+                        <div class="w-100 h-100">
+                            <div class="w-100">
+                                <line-chart17  :datos-escenarios="arrEscenariosReduccionRecaudo"></line-chart17> 
+                            </div>
+                        </div>
+
+                    </div>
+                    <p class="text-center mt-2">Balance positivo (Por encima de 0):El recaudo todavía alcanza para cubrir los compromisos y queda un saldo.</p>
+                    <p class="text-center">Balance negativo (Por debajo de 0):El recaudo no alcanza para cubrir los compromisos; habría un déficit frente a lo comprometido.</p>
+                </div>
+                <div class="w-100 justify-center m-4">
+                    <h2 style="text-align: center;">Análisis del impacto del recaudo en la disponibilidad presupuestal</h2>
+                    <p class="text-center">Simula cómo un aumento en el recaudo podría incrementar los recursos disponibles después de cubrir los compromisos presupuestales.</p>
+                    <div class="d-flex w-100 justify-center">
+                        <div class="w-100 h-100">
+                            <div class="w-100">
+                                <line-chart18  :datos-escenarios="arrEscenariosAumentoRecaudo"></line-chart18> 
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div> 
+
+            <div class="w-100 justify-center m-4">
+                <h2 style="text-align: center;">Detección de Anomalías en la Ejecución Presupuestal</h2>
+                <p class="text-center"> Identifica variaciones inusuales en los compromisos, obligaciones y pagos frente al comportamiento mensual de cada fuente.</p>
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-100 h-100">
+                        <div class="w-100">
+                            <line-chart19  :datos-anomalias="arrIndicadorAnomalias"></line-chart19> 
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            
+            
+            <div class="col-md-12">
+
+                <div style="display: flex; justify-content: center;  gap: 150px; flex-wrap: wrap; margin: 20px auto;">
+                    <div style="width: 500px; max-width: 100%;">
+                        <h2 class="text-center" style="min-height: 55px;">Proyección de Compromisos Pendientes de Pago al Cierre de Vigencia</h2>
+                        <p class="text-center">Estima el valor de las obligaciones que podrían permanecer pendientes de pago al finalizar la vigencia 2026.</p>
+                        <div class="cards" style="width: 500px; max-width: 100%; padding: 25px; text-align: center; --card-color: #dc3545;">
+                            <div class="me-2 p-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 0 640 640">
+                                    <path fill="#dc3545" d="M142 66.2C150.5 62.3 160.5 63.7 167.6 69.8L208 104.4L248.4 69.8C257.4 62.1 270.7 62.1 279.6 69.8L320 104.4L360.4 69.8C369.4 62.1 382.6 62.1 391.6 69.8L432 104.4L472.4 69.8C479.5 63.7 489.5 62.3 498 66.2C506.5 70.1 512 78.6 512 88L512 552C512 561.4 506.5 569.9 498 573.8C489.5 577.7 479.5 576.3 472.4 570.2L432 535.6L391.6 570.2C382.6 577.9 369.4 577.9 360.4 570.2L320 535.6L279.6 570.2C270.6 577.9 257.3 577.9 248.4 570.2L208 535.6L167.6 570.2C160.5 576.3 150.5 577.7 142 573.8C133.5 569.9 128 561.4 128 552L128 88C128 78.6 133.5 70.1 142 66.2zM232 200C218.7 200 208 210.7 208 224C208 237.3 218.7 248 232 248L408 248C421.3 248 432 237.3 432 224C432 210.7 421.3 200 408 200L232 200zM208 416C208 429.3 218.7 440 232 440L408 440C421.3 440 432 429.3 432 416C432 429.3 421.3 440 408 440L232 440C218.7 440 208 429.3 208 416zM232 296C218.7 296 208 306.7 208 320C208 333.3 218.7 344 232 344L408 344C421.3 344 432 333.3 432 320C432 306.7 421.3 296 408 296L232 296z"/>
+                                </svg>
+                            </div>
+                            <h2 class="fs-3 fw-bold m-0">Valor Estimado Pendiente de Pago</h2>
+                            <h1 v-if="arrGastos">{{formatonumero(arrPagosPendientes.pagos_pendientes)}}</h1>
+                            <p>Proyección al 31 de diciembre de 2026.</p>
+
+                            <hr>
+
+                            <div style="display: flex; justify-content: center; margin-top: 25px;">
+
+                                <div style="width: 50%; text-align: center;">
+                                    <h2 class="fs-3 fw-bold m-0">Obligaciones Proyectadas</h2>
+                                    <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrPagosPendientes.total_obligaciones_proyectadas)}}</h1>
+                                </div>
+                                <div style="width: 50%; text-align: center;">
+                                    <h2 class="fs-3 fw-bold m-0">Pagos Proyectados</h2>
+                                    <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrPagosPendientes.total_pagos_proyectados)}}</h1>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div style="width: 500px; max-width: 100%;">
+
+                        <h2 class="text-center" style="min-height: 55px;">Proyección del Saldo por Apropiar al Cierre de Vigencia</h2>
+                        <p class="text-center">Estima el saldo presupuestal que estaría disponible por apropiar al finalizar la vigencia 2026.</p>
+                        <div class="cards" style="width: 500px; max-width: 100%; padding: 25px; text-align: center; --card-color: #556B2F;">
+
+                            <div class="me-2 p-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" height="30px" viewBox="0 0 640 640">
+                                    <path fill="#556B2F" d="M142 66.2C150.5 62.3 160.5 63.7 167.6 69.8L208 104.4L248.4 69.8C257.4 62.1 270.7 62.1 279.6 69.8L320 104.4L360.4 69.8C369.4 62.1 382.6 62.1 391.6 69.8L432 104.4L472.4 69.8C479.5 63.7 489.5 62.3 498 66.2C506.5 70.1 512 78.6 512 88L512 552C512 561.4 506.5 569.9 498 573.8C489.5 577.7 479.5 576.3 472.4 570.2L432 535.6L391.6 570.2C382.6 577.9 369.4 577.9 360.4 570.2L320 535.6L279.6 570.2C270.6 577.9 257.3 577.9 248.4 570.2L208 535.6L167.6 570.2C160.5 576.3 150.5 577.7 142 573.8C133.5 569.9 128 561.4 128 552L128 88C128 78.6 133.5 70.1 142 66.2zM232 200C218.7 200 208 210.7 208 224C208 237.3 218.7 248 232 248L408 248C421.3 248 432 237.3 432 224C432 210.7 421.3 200 408 200L232 200zM208 416C208 429.3 218.7 440 232 440L408 440C421.3 440 432 429.3 432 416C432 429.3 421.3 440 408 440L232 440C218.7 440 208 429.3 208 416zM232 296C218.7 296 208 306.7 208 320C208 333.3 218.7 344 232 344L408 344C421.3 344 432 333.3 432 320C432 306.7 421.3 296 408 296L232 296z"/>
+                                </svg>
+                            </div>
+
+                            <h2 class="fs-3 fw-bold m-0">Saldo por Apropiar Proyectado</h2>
+                            <h1 v-if="arrGastos">{{formatonumero(arrDisponibilidadProyectada.saldo_por_apropiar_proyectado)}} </h1>
+                            <p>Proyección al 31 de diciembre de 2026.</p>
+
+                            <hr>
+
+                            <div style="display: flex; justify-content: center; margin-top: 25px;">
+                                <div style="width: 50%; text-align: center;">
+                                    <h2 class="fs-3 fw-bold m-0">Saldo Actual</h2>
+                                    <h1 class="fs-3"  v-if="arrGastos">{{formatonumero(arrDisponibilidadProyectada.saldo_por_apropiar_actual)}}</h1>
+                                </div>
+                                <div style="width: 50%; text-align: center;">
+                                    <h2 class="fs-3 fw-bold m-0">Disponibilidad Proyectada</h2>
+                                    <h1 class="fs-3"  v-if="arrGastos">{{formatonumero(arrDisponibilidadProyectada.disponibilidad_proyectada)}} </h1>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            
+        </div>
+
+
+        <div class="nav-content" v-for="sector in arrSectoresGraficas" :key="sector.codigo">
 
             <div v-if="sectorSeleccionado && sectorSeleccionado.codigo === sector.codigo" class="d-flex w-100 justify-center flex-column">
 

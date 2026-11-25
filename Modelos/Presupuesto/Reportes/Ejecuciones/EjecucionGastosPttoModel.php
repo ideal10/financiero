@@ -603,6 +603,7 @@
         }
 
         
+        
         public function selectVistasEjecucionGastos($con, $arrFiltros){
 
             $fechaInicial = $arrFiltros['fecha_inicial'];
@@ -612,28 +613,37 @@
             $vigenciaFinal = explode("-", $fechaFinal)[0];
 
             $sql = "SELECT
-                movimiento,
-                fecha,
-                vigencia,
-                cuenta,
-                bpim,
-                indicador,
-                fuente,
-                seccion_presupuestal,
-                vigencia_gasto,
-                medio_pago,
-                area,
-                meta,
-                SUM(valor) AS valor
-            FROM vw_ejecucion_gastos
-            WHERE (
-                (movimiento = 'INICIAL'
-                    AND vigencia IN ('$vigenciaInicial', '$vigenciaFinal'))
-                OR
-                (movimiento != 'INICIAL'
-                    AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal')
-            )";
+                v.movimiento,
+                v.fecha,
+                v.vigencia,
+                v.cuenta,
+                c.nombre AS nombre_cuenta,
+                v.bpim,
+                v.indicador,
+                v.fuente,
+                f.nombre AS nombre_fuente,
+                v.seccion_presupuestal,
+                v.vigencia_gasto,
+                v.medio_pago,
+                v.area,
+                v.meta,
+                SUM(v.valor) AS valor
 
+            FROM vw_ejecucion_gastos v
+
+            LEFT JOIN ccpet_fuentes_cuipo f
+                ON TRIM(f.codigo_fuente) = TRIM(v.fuente)
+
+            LEFT JOIN cuentasgastosccpetseleccionadas c
+                ON TRIM(c.codigo) = TRIM(v.cuenta)
+
+            WHERE (
+                (v.movimiento = 'INICIAL'
+                    AND v.vigencia IN ('$vigenciaInicial', '$vigenciaFinal'))
+                OR
+                (v.movimiento != 'INICIAL'
+                    AND v.fecha BETWEEN '$fechaInicial' AND '$fechaFinal')
+            )";
 
             if (!empty($arrFiltros['vigencias'])) {
 
@@ -641,37 +651,69 @@
                     return "'" . preg_replace('/[^0-9]/', '', (string)$valor) . "'";
                 }, $arrFiltros['vigencias']);
 
-                $sql .= " AND vigencia_gasto IN (" . implode(",", $vigencias) . ")";
+                $sql .= " AND v.vigencia_gasto IN (" . implode(",", $vigencias) . ")";
             }
 
-        
             if (!empty($arrFiltros['dependencias'])) {
 
                 $dependencias = array_map(function($valor){
                     return "'" . preg_replace('/[^0-9]/', '', (string)$valor) . "'";
                 }, $arrFiltros['dependencias']);
 
-                $sql .= " AND seccion_presupuestal IN (" . implode(",", $dependencias) . ")";
+                $sql .= " AND v.seccion_presupuestal IN (" . implode(",", $dependencias) . ")";
             }
+
+            if (!empty($arrFiltros['fuentes'])) {
+
+            $fuentes = array_map(function($valor){
+                return "'" . preg_replace('/[^0-9.]/', '', (string)$valor) . "'";
+            }, $arrFiltros['fuentes']);
+
+            $sql .= " AND TRIM(v.fuente) IN (" . implode(",", $fuentes) . ")";
+        }
 
             $sql .= "
             GROUP BY
-                movimiento,
-                fecha,
-                vigencia,
-                cuenta,
-                bpim,
-                indicador,
-                fuente,
-                seccion_presupuestal,
-                vigencia_gasto,
-                medio_pago,
-                area,
-                meta";
+                v.movimiento,
+                v.fecha,
+                v.vigencia,
+                v.cuenta,
+                c.nombre,
+                v.bpim,
+                v.indicador,
+                v.fuente,
+                f.nombre,
+                v.seccion_presupuestal,
+                v.vigencia_gasto,
+                v.medio_pago,
+                v.area,
+                v.meta";
 
             return $con->select_all($sql);
         }
-        
-        
+
+        public function selectRecaudosPorFuente($con, $arrFiltros){
+
+            $fechaInicial = $arrFiltros['fecha_inicial'];
+            $fechaFinal = $arrFiltros['fecha_final'];
+
+            $sql = "SELECT
+                        DATE_FORMAT(fecha_movimiento, '%Y-%m') AS mes,
+                        TRIM(fuente) AS fuente,
+                        SUM(valor) AS recaudo
+                    FROM vw_ejecucion_ingresos
+                    WHERE tipo_movimiento = 'RECAUDO'
+                    AND vigencia = '2026'
+                    AND fecha_movimiento BETWEEN '$fechaInicial' AND '$fechaFinal'
+                    AND fuente IS NOT NULL
+                    AND TRIM(fuente) <> ''
+                    GROUP BY
+                        DATE_FORMAT(fecha_movimiento, '%Y-%m'),
+                        TRIM(fuente)
+                    ORDER BY mes";
+
+            return $con->select_all($sql);
+        }
+
     }
 ?>

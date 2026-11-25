@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
                     <div class="nav-content graficas-scroll"> 
                         <div class="d-flex w-100 justify-center">
 
-                            <div class="w-25 cursor-pointer cards">
+                            <div class="w-25 cursor-pointer cards" style="--card-color: #419278;">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
                                 </div>   
                             </div>
 
-                            <div class="w-25 cursor-pointer cards ">
+                            <div class="w-25 cursor-pointer cards " style="--card-color: #A24401;">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-2">
                                         <svg xmlns="http://www.w3.org/2000/svg"  height="35px" viewBox="0 0 640 640">
@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
                                     </div>
                                 </div>   
                             </div>
-                            <div class="w-12 cursor-pointer cards ">
+                            <div class="w-12 cursor-pointer cards " style="--card-color: #4f345ea1;">
                                 <div class="d-flex align-items-center">
                                     <div class="me-2 p-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 640 640">

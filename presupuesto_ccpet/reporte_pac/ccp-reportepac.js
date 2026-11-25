@@ -20,6 +20,7 @@ const app = {
             mesesUnicos:[],
             sumatorias:[],
             arrTotalMensuales: [],
+            arrDatosPredictivos: [],
             totalPagos:0,
             totalRecaudo:0,
             tiempoRespuesta:0,
@@ -72,6 +73,7 @@ const app = {
             this.totalPagos = this.arrTotalMensuales.reduce((total, mes) => total + mes.pago, 0);
             this.arrDataIngresos = await this.agruparPorMesFuentes(this.arrData);
             this.sumatorias = this.sumarTotales(this.arrDataIngresos);
+            this.arrDatosPredictivos = objData.predictivas;
             console.log(this.arrDataIngresos);
         },
         sumarTotales:function(datos){
@@ -182,6 +184,229 @@ const app = {
 };
 
 const vueApp = new Vue(app);
+
+
+
+
+Vue.component('line-chart3', {
+    props: ['datosMensuales'],
+
+    template: `
+        <div style="height:350px;width:95%;">
+            <canvas ref="canvas"></canvas>
+        </div>
+    `,
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosMensuales: {
+            handler() {
+                this.crearGrafica();
+            },
+            deep: true
+        }
+    },
+
+    mounted() {
+        this.crearGrafica();
+    },
+
+    beforeDestroy() {
+        if (this.chart) {
+            this.chart.destroy();
+        }
+    },
+
+    methods: {
+
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+                this.chart = null;
+            }
+
+            if (!Array.isArray(this.datosMensuales) ||
+                this.datosMensuales.length === 0) {
+                return;
+            }
+
+            const meses = [
+                '2026-01', '2026-02', '2026-03',
+                '2026-04', '2026-05', '2026-06',
+                '2026-07', '2026-08', '2026-09',
+                '2026-10', '2026-11', '2026-12'
+            ];
+
+            const nombresMeses = [
+                'Enero', 'Febrero', 'Marzo', 'Abril',
+                'Mayo', 'Junio', 'Julio', 'Agosto',
+                'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+            ];
+
+            const recaudosHistoricos = Array(12).fill(null);
+            const pagosHistoricos = Array(12).fill(null);
+
+            const recaudosProyectados = Array(12).fill(null);
+            const pagosProyectados = Array(12).fill(null);
+
+            this.datosMensuales.forEach(item => {
+
+                const posicion = meses.indexOf(item.mes);
+
+                if (posicion === -1) return;
+
+                if (item.proyectado) {
+
+                    recaudosProyectados[posicion] =
+                        Number(item.recaudo_proyectado);
+
+                    pagosProyectados[posicion] =
+                        Number(item.pago_proyectado);
+
+                } else {
+
+                    recaudosHistoricos[posicion] =
+                        Number(item.recaudo);
+
+                    pagosHistoricos[posicion] =
+                        Number(item.pago);
+                }
+            });
+
+            const ultimoHistorico = recaudosHistoricos.reduce(
+                (ultimo, valor, index) => valor !== null ? index : ultimo,
+                -1
+            );
+
+            if (ultimoHistorico >= 0) {
+
+                recaudosProyectados[ultimoHistorico] =
+                    recaudosHistoricos[ultimoHistorico];
+
+                pagosProyectados[ultimoHistorico] =
+                    pagosHistoricos[ultimoHistorico];
+            }
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+
+                data: {
+                    labels: nombresMeses,
+
+                    datasets: [
+                        {
+                            label: 'Recaudos Históricos',
+                            data: recaudosHistoricos,
+                            borderColor: 'rgb(65, 146, 120)',
+                            backgroundColor: 'rgba(65, 146, 120, 0.20)',
+                            borderWidth: 2,
+                            fill: true,
+                            lineTension: 0
+                        },
+                        {
+                            label: 'Pagos Históricos',
+                            data: pagosHistoricos,
+                            borderColor: 'rgb(192, 100, 45)',
+                            backgroundColor: 'rgba(192, 100, 45, 0.20)',
+                            borderWidth: 2,
+                            fill: true,
+                            lineTension: 0
+                        },
+                        {
+                            label: 'Recaudos Proyectados',
+                            data: recaudosProyectados,
+                            borderColor: 'rgb(65, 146, 120)',
+                            backgroundColor: 'transparent',
+                            borderDash: [6, 5],
+                            borderWidth: 2,
+                            fill: false,
+                            lineTension: 0,
+                            pointRadius: 4
+                        },
+                        {
+                            label: 'Pagos Proyectados',
+                            data: pagosProyectados,
+                            borderColor: 'rgb(192, 100, 45)',
+                            backgroundColor: 'transparent',
+                            borderDash: [6, 5],
+                            borderWidth: 2,
+                            fill: false,
+                            lineTension: 0,
+                            pointRadius: 4
+                        }
+                    ]
+                },
+
+                options: {
+
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    },
+
+                    tooltips: {
+                        mode: 'index',
+                        intersect: false,
+
+                        callbacks: {
+                            label: function(item, data) {
+
+                                const valor = data.datasets[
+                                    item.datasetIndex
+                                ].data[item.index];
+
+                                if (valor === null) return null;
+
+                                return data.datasets[item.datasetIndex].label +
+                                    ': $ ' + Number(valor).toLocaleString('es-CO');
+                            }
+                        }
+                    },
+
+                    scales: {
+
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true,
+
+                                callback: function(value) {
+                                    return '$ ' +
+                                        (value / 1000000).toLocaleString('es-CO') +
+                                        ' M';
+                                }
+                            },
+
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valores en millones de pesos ($)'
+                            }
+                        }],
+
+                        xAxes: [{
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Meses de la vigencia 2026'
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    }
+});
+
 
 Vue.component('line-chart2', {
     props: ['datosMensuales'],

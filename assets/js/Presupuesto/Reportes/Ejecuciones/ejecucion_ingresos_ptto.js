@@ -44,6 +44,14 @@ const app = {
             arrDatosGraficas:{
             resumen:{},
             datosMensuales:[]},
+            arrDatosPredictivos: {
+            disponible: false,
+            datosMensuales: [],
+            datosProyectados: [],
+            totalHistorico: 0,
+            totalProyectado: 0,
+            totalRecaudo:0
+            },
             tiempoRespuesta: 0,
             //arrPres:[],
             arrVigencias:[
@@ -114,6 +122,7 @@ const app = {
             this.isLoading = false;
             this.arrExportData = objData.datos;
             this.arrDatosGraficas = objData.datos.graficas;
+            this.arrDatosPredictivos=objData.datos.graficas_predictivas
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
         exportData:function(tipo){
@@ -215,6 +224,170 @@ const app = {
 
 const vueApp = Vue.createApp(app); 
 
+
+vueApp.component('line-chart9', {
+    props: ['datos'],
+
+    template: `
+        <div style="height:400px; width:95%;">
+            <canvas ref="canvas"></canvas>
+        </div>
+    `,
+
+    data() {
+        return {
+            chart: null
+        };
+    },
+
+    watch: {
+        datos: {
+            handler() {
+                if (
+                    this.datos &&
+                    this.datos.disponible &&
+                    this.datos.datosMensuales
+                ) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const historicos = this.datos.datosMensuales || [];
+            const proyectados = this.datos.datosProyectados || [];
+
+            
+            const meses = [...historicos, ...proyectados];
+
+            const nombresMeses = {
+                January: "Enero",
+                February: "Febrero",
+                March: "Marzo",
+                April: "Abril",
+                May: "Mayo",
+                June: "Junio",
+                July: "Julio",
+                August: "Agosto",
+                September: "Septiembre",
+                October: "Octubre",
+                November: "Noviembre",
+                December: "Diciembre"
+            };
+
+            const etiquetas = meses.map(mes =>
+                nombresMeses[mes.nombre] || mes.nombre
+            );
+
+            
+            const valoresHistoricos = [
+                ...historicos.map(mes => Number(mes.valor)),
+                ...Array(proyectados.length).fill(null)
+            ];
+
+     
+            const valoresProyectados = [
+                ...Array(Math.max(0, historicos.length - 1)).fill(null),
+                ...(historicos.length > 0
+                    ? [Number(historicos[historicos.length - 1].valor)]
+                    : []),
+                ...proyectados.map(mes => Number(mes.valor))
+            ];
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+
+                data: {
+                    labels: etiquetas,
+
+                    datasets: [
+                        {
+                            label: 'Recaudo histórico SGP',
+                            data: valoresHistoricos,
+                            borderColor: 'rgba(74, 146, 123, 0.89)',
+                            backgroundColor: 'rgba(65, 146, 120, 0.15)',
+                            fill: false,
+                            lineTension: 0.2,
+                            pointRadius: 4,
+                            spanGaps: false
+                        },
+                        {
+                            label: 'Recaudo proyectado SGP',
+                            data: valoresProyectados,
+                            borderColor: 'rgb(209, 169, 113)',
+                            backgroundColor: 'rgba(209, 169, 113, 0.15)',
+                            borderDash: [6, 4],
+                            fill: false,
+                            lineTension: 0.2,
+                            pointRadius: 5,
+                            spanGaps: false
+                        }
+                    ]
+                },
+
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
+                                    maximumFractionDigits: 0
+                                });
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 10
+                            }
+                        }
+                    },
+
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+
+                                const value = data.datasets[tooltipItem.datasetIndex]
+                                    .data[tooltipItem.index];
+
+                                return '$ ' + Number(value).toLocaleString('es-CO');
+                            }
+                        }
+                    },
+
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + value.toLocaleString();
+                                },
+                                beginAtZero: true,
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valor en millones ($)',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    }
+});
+
+
 vueApp.component('line-chart8', {
 
     props: ['datosMensuales'],
@@ -276,7 +449,7 @@ vueApp.component('line-chart8', {
                             color: '#000',
                             font: {
                                 weight: 'bold',
-                                size: 8
+                                size: 10
                             }
                         }
                     },
@@ -373,7 +546,7 @@ vueApp.component('line-chart7', {
                             color: '#000',
                             font: {
                                 weight: 'bold',
-                                size: 8
+                                size: 10
                             }
                         }
                     },
@@ -794,7 +967,7 @@ vueApp.component('line-chart3', {
                             color: '#000',
                             font: {
                                 weight: 'bold',
-                                size: 8
+                                size: 9
                             }
                         }
                     },
@@ -900,7 +1073,7 @@ vueApp.component('line-chart2', {
                         color: '#000',
                         font: {
                             weight: 'bold',
-                            size: 8
+                            size: 10
                         }
                     }
                 },

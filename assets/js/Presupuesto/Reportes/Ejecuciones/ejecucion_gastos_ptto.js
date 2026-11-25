@@ -49,8 +49,20 @@ const app = {
             arrExportData:[],
             arrData:[],
             arrGastos: null,
+            arrFuentesGraficas: null,
             arrDatosMensuales:[],
-            arrSectores:[],
+            arrSectoresGraficas:[],
+            arrDatosPredictivos:[],
+            arrDatosAgotamiento:[],
+            arrGraficasPredictivas:[],
+            arrIndicadorTraslado: [],
+            arrPrediccionRetrasosPagos: [],
+            arrEscenariosReduccionRecaudo: [],
+            arrEscenariosAumentoRecaudo: [],
+            arrIndicadorAnomalias:[],
+            arrPagosPendientes:[],
+            arrDisponibilidadProyectada:[],
+            arrMesesCriticos:[],
             sectorSeleccionado:null,
             tiempoRespuesta:0,
             arrVigencias:[
@@ -148,7 +160,19 @@ const app = {
             this.isLoading = false;
             this.arrDatosMensuales = objData.datos.graficas.datosMensuales;
             this.arrGastos = objData.datos.graficas.gastos;
-            this.arrSectores = objData.datos.datos[0].sectores;
+            this.arrFuentesGraficas = objData.datos.graficas.DatosFuentes;
+            this.arrGraficasPredictivas = objData.datos.graficas.predictivas;
+            this.arrDatosAgotamiento = objData.datos.graficas.agotamiento;
+            this.arrDatosPredictivos=objData.datos.datos_predictivos;
+            this.arrIndicadorTraslado = objData.datos.graficas.indicador_traslado;
+            this.arrPrediccionRetrasosPagos = objData.datos.prediccion_retrasos_pagos;
+            this.arrEscenariosReduccionRecaudo = objData.datos.escenarios_reduccion_recaudo;
+            this.arrEscenariosAumentoRecaudo = objData.datos.escenarios_aumento_recaudo;
+            this.arrIndicadorAnomalias = objData.datos.indicador_anomalias;
+            this.arrPagosPendientes = objData.datos.pagos_pendientes;
+            this.arrDisponibilidadProyectada = objData.datos.disponibilidad_proyectada;
+            this.arrMesesCriticos = objData.datos.meses_criticos;
+            this.arrSectoresGraficas = objData.datos.datos[0].sectores;
             this.$refs.tablaDatos.innerHTML = objData.html;
             
         },
@@ -344,11 +368,957 @@ const app = {
             })
             result.forEach(e => { dependencias.push(e.codigo) });
             return result;
+        },
+
+        totalNecesitaTraslado() {
+            return this.arrIndicadorTraslado.filter(
+                cuenta => cuenta.necesidad === 'Necesita traslado'
+            ).length;
+        },
+        totalPosibleTraslado() {
+            return this.arrIndicadorTraslado.filter(
+                cuenta => cuenta.necesidad === 'Posiblemente necesita traslado'
+            ).length;
         }
+        
     }
 }
 
 const vueApp = Vue.createApp(app); 
+
+
+
+vueApp.component('line-chart20', {
+    props: ['datos'],
+
+    data() {
+        return {
+            chart: null
+        };
+    },
+
+    mounted() {
+        this.crearGrafica();
+    },
+
+    watch: {
+        datos: {
+            handler() {
+                this.crearGrafica();
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (!this.datos || this.datos.length === 0) return;
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const historicos = this.datos.filter(d => d.tipo === 'Historico');
+            const ultimoHistorico = historicos.length - 1;
+
+            const labels = this.datos.map(d => d.nombre_mes);
+
+            const crearDatos = (campo) => {
+
+                const historico = this.datos.map(d =>
+                    d.tipo === 'Historico' ? Number(d[campo]) : null
+                );
+
+                const proyectado = this.datos.map((d, i) => {
+                    if (i < ultimoHistorico) return null;
+
+                    return Number(d[campo]);
+                });
+
+                return { historico, proyectado };
+            };
+
+            const compromisos = crearDatos('compromisos');
+            const obligaciones = crearDatos('obligaciones');
+            const pagos = crearDatos('pagos');
+
+            const datasets = [
+                {
+                    label: 'Compromisos históricos',
+                    data: compromisos.historico,
+                    borderColor: '#d6b866',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#d6b866',
+                    fill: false,
+                    spanGaps: false,
+                    lineTension: 0.3
+                },
+                {
+                    label: 'Compromisos proyectados',
+                    data: compromisos.proyectado,
+                    borderColor: '#d6b866',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [6, 5],
+                    pointRadius: 3,
+                    pointBackgroundColor: '#d6b866',
+                    fill: false,
+                    spanGaps: false,
+                    lineTension: 0.3
+                },
+                {
+                    label: 'Obligaciones históricas',
+                    data: obligaciones.historico,
+                    borderColor: '#419278',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#419278',
+                    fill: false,
+                    spanGaps: false,
+                    lineTension: 0.3
+                },
+                {
+                    label: 'Obligaciones proyectadas',
+                    data: obligaciones.proyectado,
+                    borderColor: '#419278',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [6, 5],
+                    pointRadius: 3,
+                    pointBackgroundColor: '#419278',
+                    fill: false,
+                    spanGaps: false,
+                    lineTension: 0.3
+                },
+                {
+                    label: 'Pagos históricos',
+                    data: pagos.historico,
+                    borderColor: '#A24401',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#A24401',
+                    fill: false,
+                    spanGaps: false,
+                    lineTension: 0.3
+                },
+                {
+                    label: 'Pagos proyectados',
+                    data: pagos.proyectado,
+                    borderColor: '#A24401',
+                    backgroundColor: 'transparent',
+                    borderWidth: 2,
+                    borderDash: [6, 5],
+                    pointRadius: 3,
+                    pointBackgroundColor: '#A24401',
+                    fill: false,
+                    spanGaps: false,
+                    lineTension: 0.3
+                }
+            ];
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    legend: {
+                        position: 'bottom'
+                    },
+
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    },
+
+                    tooltips: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+
+                                const valor = Number(tooltipItem.yLabel);
+
+                                return data.datasets[tooltipItem.datasetIndex].label +
+                                    ': $' + valor.toLocaleString('es-CO', {
+                                        maximumFractionDigits: 0
+                                    });
+                            }
+                        }
+                    },
+
+                    hover: {
+                        mode: 'nearest',
+                        intersect: false
+                    },
+
+                    scales: {
+                        xAxes: [{
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Meses'
+                            }
+                        }],
+
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true,
+                                callback: function(valor) {
+                                    return '$' + (valor / 1000000000).toFixed(1) + ' mil M';
+                                }
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valor en pesos'
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    },
+
+    template: `
+        <div style="position: relative; height: 400px; width: 100%;">
+            <canvas ref="canvas"></canvas>
+        </div>
+    `
+});
+
+
+
+vueApp.component('line-chart19', {
+    props: {
+        datosAnomalias: {
+            type: Array,
+            default: () => []
+        }
+    },
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+    data() {
+        return {
+            chart: null
+        };
+    },
+
+    mounted() {
+        this.crearGrafica();
+    },
+
+    watch: {
+        datosAnomalias: {
+            handler() {
+                this.crearGrafica();
+            },
+            deep: true
+        }
+    },
+
+    beforeUnmount() {
+        if (this.chart) {
+            this.chart.destroy();
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            if (!this.datosAnomalias.length) return;
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            const datos = [...this.datosAnomalias].sort(
+                (a, b) => Math.abs(b.z_score) - Math.abs(a.z_score)
+            );
+
+            const etiquetas = datos.map(item =>
+                item.nombre + ' - ' + item.tipo + ' - ' + item.nombre_mes
+            );
+
+            const valores = datos.map(item => Number(item.z_score));
+
+            const colores = valores.map(valor =>
+                valor >= 0 ? '#dc3545' : '#3498db'
+            );
+
+            this.chart = new Chart(ctx, {
+                type: 'horizontalBar',
+
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: 'Valor Z-Score',
+                        data: valores,
+                        backgroundColor: colores.map(color =>
+                            color + '55'
+                        ),
+                        borderColor: colores,
+                        borderWidth: 2,
+                        barPercentage: 0.75,
+                        categoryPercentage: 0.85
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    legend: {
+                        display: false
+                    },
+
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                return 'Z-Score: ' + tooltipItem.xLabel;
+                            },
+
+                            afterLabel: function(tooltipItem) {
+                                const item = datos[tooltipItem.index];
+
+                                return [
+                                    'Fuente: ' + item.nombre,
+                                    'Código: ' + item.codigo,
+                                    'Movimiento: ' + item.tipo,
+                                    'Mes: ' + item.nombre_mes,
+                                    'Clasificación: ' + item.clasificacion
+                                ];
+                            }
+                        }
+                    },
+
+                    scales: {
+                        xAxes: [{
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valor Z-Score'
+                            },
+
+                            ticks: {
+                                beginAtZero: true
+                            },
+
+                            gridLines: {
+                                zeroLineColor: '#555',
+                                zeroLineWidth: 2
+                            }
+                        }],
+
+                        yAxes: [{
+                            ticks: {
+                                autoSkip: false,
+                                fontSize: 11
+                            }
+                        }]
+                    },
+
+                    annotation: {
+                        annotations: [
+                            {
+                                type: 'line',
+                                mode: 'vertical',
+                                scaleID: 'x-axis-0',
+                                value: 2.5,
+                                borderColor: '#d6b866',
+                                borderWidth: 2,
+                                borderDash: [6, 4]
+                            },
+                            {
+                                type: 'line',
+                                mode: 'vertical',
+                                scaleID: 'x-axis-0',
+                                value: -2.5,
+                                borderColor: '#d6b866',
+                                borderWidth: 2,
+                                borderDash: [6, 4]
+                            }
+                        ]
+                    },
+
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    }
+                },
+
+                plugins: [ChartDataLabels]
+            });
+        }
+    },
+
+    template: `
+        <div style="position: relative; height: 850px; width: 100%;">
+            <canvas ref="canvas"></canvas>
+        </div>
+    `
+});
+
+
+vueApp.component('line-chart18', {
+    props: ['datosEscenarios'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosEscenarios: {
+            handler() {
+                if (this.datosEscenarios.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const datosEscenarios = this.datosEscenarios;
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+
+                data: {
+                    labels: datosEscenarios.map(fuente => fuente.codigo),
+
+                    datasets: [
+                        {
+                            label: 'Balance actual',
+                            data: datosEscenarios.map(fuente => fuente.balance_actual),
+                            borderColor: 'rgb(74, 144, 194)',
+                            backgroundColor: 'rgba(74, 144, 194, 0.2)',
+                            fill: false
+                        },
+                        {
+                            label: 'Aumento del 5 %',
+                            data: datosEscenarios.map(fuente => fuente.aumento_5),
+                            borderColor: 'rgb(65, 146, 120)',
+                            backgroundColor: 'rgba(65, 146, 120, 0.2)',
+                            fill: false
+                        },
+                        {
+                            label: 'Aumento del 10 %',
+                            data: datosEscenarios.map(fuente => fuente.aumento_10),
+                            borderColor: 'rgb(214, 184, 102)',
+                            backgroundColor: 'rgba(214, 184, 102, 0.2)',
+                            fill: false
+                        },
+                        {
+                            label: 'Aumento del 15 %',
+                            data: datosEscenarios.map(fuente => fuente.aumento_15),
+                            borderColor: 'rgb(162, 68, 1)',
+                            backgroundColor: 'rgba(162, 68, 1, 0.2)',
+                            fill: false
+                        }
+                    ]
+                },
+
+                options: {
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    },
+
+                    tooltips: {
+                        mode: 'index',
+                        intersect: false,
+
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const fuente = datosEscenarios[tooltipItems[0].index];
+                                return fuente.codigo;
+                            },
+
+                            label: function(tooltipItem, data) {
+                                const valor = tooltipItem.yLabel;
+
+                                return data.datasets[tooltipItem.datasetIndex].label +
+                                    ': $ ' + Number(valor).toLocaleString('es-CO');
+                            }
+
+                          
+                        }
+                    },
+
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + Number(value).toLocaleString('es-CO');
+                                },
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Balance después de compromisos ($)',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                },
+
+                plugins: [ChartDataLabels]
+            });
+        }
+    }
+});
+
+
+vueApp.component('line-chart17', {
+    props: ['datosEscenarios'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosEscenarios: {
+            handler() {
+                if (this.datosEscenarios.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const datosEscenarios = this.datosEscenarios;
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'line',
+
+                data: {
+                    labels: datosEscenarios.map(fuente => fuente.codigo),
+
+                    datasets: [
+                        {
+                            label: 'Balance actual',
+                            data: datosEscenarios.map(fuente => fuente.balance_actual),
+                            borderColor: 'rgb(74, 144, 194)',
+                            backgroundColor: 'rgba(74, 144, 194, 0.2)',
+                            fill: false
+                        },
+                        {
+                            label: 'Reducción del 5 %',
+                            data: datosEscenarios.map(fuente => fuente.reduccion_5),
+                            borderColor: 'rgb(65, 146, 120)',
+                            backgroundColor: 'rgba(65, 146, 120, 0.2)',
+                            fill: false
+                        },
+                        {
+                            label: 'Reducción del 10 %',
+                            data: datosEscenarios.map(fuente => fuente.reduccion_10),
+                            borderColor: 'rgb(214, 184, 102)',
+                            backgroundColor: 'rgba(214, 184, 102, 0.2)',
+                            fill: false
+                        },
+                        {
+                            label: 'Reducción del 15 %',
+                            data: datosEscenarios.map(fuente => fuente.reduccion_15),
+                            borderColor: 'rgb(162, 68, 1)',
+                            backgroundColor: 'rgba(162, 68, 1, 0.2)',
+                            fill: false
+                        }
+                    ]
+                },
+
+                options: {
+                    plugins: {
+                        datalabels: {
+                            display: false
+                        }
+                    },
+
+                    tooltips: {
+                        mode: 'index',
+                        intersect: false,
+
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const fuente = datosEscenarios[tooltipItems[0].index];
+                                return fuente.codigo;
+                            },
+
+                            label: function(tooltipItem, data) {
+                                const valor = tooltipItem.yLabel;
+
+                                return data.datasets[tooltipItem.datasetIndex].label +
+                                    ': $ ' + Number(valor).toLocaleString('es-CO');
+                            }
+
+                           
+                        }
+                    },
+
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + Number(value).toLocaleString('es-CO');
+                                },
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Balance después de compromisos ($)',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    }
+});
+
+
+vueApp.component('line-chart16', {
+    props: ['datos'],
+
+    template: `
+        <div style="height:350px; width:100%;">
+            <canvas ref="canvas"></canvas>
+        </div>
+    `,
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datos: {
+            handler() {
+                this.crearGrafica();
+            },
+            deep: true
+        }
+    },
+
+    mounted() {
+        this.crearGrafica();
+    },
+
+    beforeUnmount() {
+        if (this.chart) {
+            this.chart.destroy();
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+                this.chart = null;
+            }
+
+            const fuentes = this.datos || [];
+
+            if (fuentes.length === 0) {
+                return;
+            }
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'horizontalBar',
+
+                data: {
+                    labels: fuentes.map(fuente => fuente.codigo),
+
+                    datasets: [{
+                        label: 'Brecha estimada',
+                        data: fuentes.map(fuente => Number(fuente.brecha)),
+                        backgroundColor: fuentes.map(fuente =>
+                            Number(fuente.brecha) < 0
+                                ? 'rgba(192, 75, 75, 0.7)'
+                                : 'rgba(74, 146, 123, 0.7)'
+                        ),
+                        borderColor: fuentes.map(fuente =>
+                            Number(fuente.brecha) < 0
+                                ? 'rgb(192, 75, 75)'
+                                : 'rgb(74, 146, 123)'
+                        ),
+                        borderWidth: 1
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+
+                    legend: {
+                        display: false
+                    },
+
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: function(context) {
+                                return Number(context.dataset.data[context.dataIndex]) < 0
+                                    ? 'left'
+                                    : 'right';
+                            },
+                            formatter: function(value) {
+                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
+                                    maximumFractionDigits: 1
+                                }) + ' mill.';
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 9
+                            }
+                        }
+                    },
+
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem) {
+                                const fuente = fuentes[tooltipItem.index];
+
+                                return [
+                                    'Brecha: $ ' + Number(fuente.brecha).toLocaleString('es-CO'),
+                                    'Recaudo estimado: $ ' + Number(fuente.recaudo_estimado).toLocaleString('es-CO'),
+                                    'Compromisos estimados: $ ' + Number(fuente.compromiso_estimado).toLocaleString('es-CO'),
+                                    'Riesgo: ' + fuente.riesgo
+                                ];
+                            }
+                        }
+                    },
+
+                    scales: {
+                        xAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + (value / 1000000).toLocaleString('es-CO');
+                                },
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Brecha en millones ($)'
+                            }
+                        }],
+
+                        yAxes: [{
+                            ticks: {
+                                fontSize: 10
+                            }
+                        }]
+                    }
+                },
+
+                plugins: [ChartDataLabels]
+            });
+        }
+    }
+});
+
+
+vueApp.component('line-chart15', {
+    props: ['datosAgotamiento'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        }
+    },
+
+    watch: {
+        datosAgotamiento: {
+            handler() {
+                this.crearGrafica();
+            },
+            deep: true
+        }
+    },
+
+    mounted() {
+        this.crearGrafica();
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const datos = this.datosAgotamiento.filter(item =>
+            item.disponible &&
+            item.fecha_agotamiento &&
+            item.fecha_agotamiento <= '2026-12-31'
+        );
+
+            if (datos.length === 0) {
+                return;
+            }
+
+            const meses = [
+                'Ene', 'Feb', 'Mar', 'Abr',
+                'May', 'Jun', 'Jul', 'Ago',
+                'Sep', 'Oct', 'Nov', 'Dic'
+            ];
+
+            const puntos = datos.map((item, index) => {
+
+                const partes = item.fecha_agotamiento.split('-');
+
+                const año = Number(partes[0]);
+                const mes = Number(partes[1]);
+
+                return {
+                    x: año * 12 + mes - 1,
+                    y: index,
+                    fuente: item.nombre,
+                    codigo: item.codigo,
+                    fecha: partes[2] + '/' + partes[1] + '/' + partes[0],
+                    saldo: item.saldo_disponible
+                };
+            });
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'scatter',
+
+                data: {
+                    datasets: [{
+                        label: 'Fecha estimada de agotamiento',
+                        data: puntos,
+                        backgroundColor: 'rgb(74, 146, 123)',
+                        borderColor: 'rgb(74, 146, 123)',
+                        pointRadius: 6,
+                        pointHoverRadius: 9
+                    }]
+                },
+
+                options: {
+                    plugins: {
+                        datalabels: {
+                            display: true,
+                            formatter: function(value) {
+                                return value.fecha;
+                            },
+                            color: '#333',
+                            font: {
+                                size: 10,
+                                weight: 'bold'
+                            },
+                            align: 'top',
+                            anchor: 'end'
+                        }
+                    },
+
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+
+                                const punto = data.datasets[
+                                    tooltipItem.datasetIndex
+                                ].data[tooltipItem.index];
+
+                                return [
+                                    punto.codigo + ' - ' + punto.fuente,
+                                    'Fecha estimada: ' + punto.fecha,
+                                    'Saldo disponible: $ ' +
+                                        Number(punto.saldo).toLocaleString('es-CO')
+                                ];
+                            }
+                        }
+                    },
+
+                    scales: {
+                        xAxes: [{
+                            type: 'linear',
+
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Mes estimado de agotamiento'
+                            },
+
+                            ticks: {
+                                callback: function(value) {
+                                    const año = Math.floor(value / 12);
+                                    const mes = value % 12;
+
+                                    return meses[mes] + ' ' + año;
+                                },
+
+                                stepSize: 1
+                            }
+                        }],
+
+                        yAxes: [{
+                            ticks: {
+                                min: -0.5,
+                                max: datos.length - 0.5,
+                                stepSize: 1,
+
+                                callback: function(value) {
+                                    return datos[value]
+                                        ? datos[value].codigo
+                                        : '';
+                                }
+                            },
+
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Fuentes presupuestales'
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    }
+});
 
 vueApp.component('line-chart-sector', {
     props: ['sector'],
@@ -1187,7 +2157,7 @@ vueApp.component('line-chart8', {
             }
         
             const definitivo = Number(this.gastos.definitivo);
-            const totalCompromisos = Number(this.gastos.compromisos);
+            const totalCompromisos = Number(this.gastos.compromisos_actual);
             const saldo = definitivo - totalCompromisos;
 
 
@@ -1823,7 +2793,7 @@ vueApp.component('line-chart2', {
                 this.chart.destroy();
             }
 
-            const totalCompromisos = Number(this.gastos.compromisos);
+            const totalCompromisos = Number(this.gastos.compromisos_actual);
             const totalObligaciones = Number(this.gastos.obligacion);
             const totalPagos = Number(this.gastos.pagos);
 

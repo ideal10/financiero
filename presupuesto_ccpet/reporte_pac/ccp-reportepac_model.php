@@ -831,7 +831,24 @@
             return $request;
         }
 
-        public function selectDatosGraficas($strFechaInicial, $strFechaFinal, $strGasto){
+        public function selectDatosGraficas($strFechaInicial, $strFechaFinal, $strGasto,  $arrFuentes){
+            $filtroFuentes = "";
+
+            if (!empty($arrFuentes)) {
+
+                $condiciones = [];
+
+                foreach ($arrFuentes as $dato) {
+
+                    $partsFuente = explode("_", $dato['codigo']);
+                    $fuente = $partsFuente[0];
+
+                    $condiciones[] = "fuente LIKE '$fuente%'";
+                }
+
+                $filtroFuentes = " AND (" . implode(" OR ", $condiciones) . ")";
+            }
+
             $sql = "SELECT tipo_movimiento,
             mes, 
             vigencia,
@@ -842,12 +859,13 @@
             AND DATE_FORMAT('$strFechaFinal', '%Y-%m')
             AND vigencia LIKE '$strGasto%'
             AND fuente IS NOT NULL
-            AND TRIM(fuente) <> ''
+            AND TRIM(fuente) <> '' $filtroFuentes
             GROUP BY mes, tipo_movimiento
             ORDER BY mes";
             return $this->select_all($sql);
         }
 
+        
 
     }
 ?>

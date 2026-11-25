@@ -606,6 +606,91 @@
             
             $resumenGeneral = $calcularResumen($arrRegistros);
 
+            $datosPorFuente=[];
+
+            foreach($arrRegistros as $registro){
+
+                $codigo = trim($registro['fuente']);
+
+                if($codigo == ''){
+                    continue;
+                }
+
+                if(!isset($datosPorFuente[$codigo])){
+
+                    $datosPorFuente[$codigo] = [
+                        "codigo" => $codigo,
+                        "nombre" => $registro['nombre_fuente'],
+                        "inicial" => 0,
+                        "adicion" => 0,
+                        "reduccion" => 0,
+                        "credito" => 0,
+                        "contracredito" => 0,
+                        "compromisos" => 0,
+                        "compromisos_liberados" => 0
+                    ];
+                }
+
+                $valor = round((float)$registro['valor'], 2);
+
+                switch($registro['movimiento']){
+
+                    case "INICIAL":
+                        $datosPorFuente[$codigo]['inicial'] += $valor;
+                        break;
+
+                    case "ADICION":
+                        $datosPorFuente[$codigo]['adicion'] += $valor;
+                        break;
+
+                    case "REDUCCION":
+                        $datosPorFuente[$codigo]['reduccion'] += $valor;
+                        break;
+
+                    case "CREDITO":
+                        $datosPorFuente[$codigo]['credito'] += $valor;
+                        break;
+
+                    case "CONTRACREDITO":
+                        $datosPorFuente[$codigo]['contracredito'] += $valor;
+                        break;
+
+                    case "COMPROMISO":
+                        $datosPorFuente[$codigo]['compromisos'] += $valor;
+                        break;
+
+                    case "COMPROMISO_LIBERADO":
+                        $datosPorFuente[$codigo]['compromisos_liberados'] += $valor;
+                        break;
+                }
+            }
+
+            foreach($datosPorFuente as &$fuente){
+
+                $fuente['definitivo'] =
+                    $fuente['inicial']
+                    + $fuente['adicion']
+                    - $fuente['reduccion']
+                    + $fuente['credito']
+                    - $fuente['contracredito'];
+
+                $fuente['compromisos_actual'] =
+                    $fuente['compromisos']
+                    - $fuente['compromisos_liberados'];
+
+                $fuente['saldo_por_comprometer'] =
+                    $fuente['definitivo']
+                    - $fuente['compromisos_actual'];
+
+                $fuente['porcentaje_ejecucion'] =
+                    $fuente['definitivo'] > 0
+                    ? round(($fuente['compromisos_actual'] / $fuente['definitivo']) * 100, 2)
+                    : 0;
+
+            }
+            unset($fuente);
+            $datosPorFuente=array_values($datosPorFuente);
+
          
             $arrMeses = $this->getMeses($strFechaInicial, $strFechaFinal);
 
@@ -646,7 +731,8 @@
 
             return [
                 "gastos" => $resumenGeneral,
-                "datosMensuales" => $datosMensuales
+                "datosMensuales" => $datosMensuales,
+                "datosFuente" => $datosPorFuente
             ];
         }
 

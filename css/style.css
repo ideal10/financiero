@@ -592,13 +592,17 @@ table.table.table-base{
     overflow: hidden;
 }
 
-.cards{
+.cards {
     background-color: #fff;
     border: 1px solid #ddd;
+    border-left: 4px solid var(--card-color, #4a90c2);
     border-radius: 10px;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
-    padding: 20px;
-    margin: 20px;
+    padding: 15px;
+    margin: 10px;
+    width: 280px;
+    min-height: 115px;
+    box-sizing: border-box;
 }
 
 .graficas-scroll {
