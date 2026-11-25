@@ -71,7 +71,8 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
             <?php require __DIR__.'/Components/sidebarState.php'; ?>
             <?php } ?>
 
-            <div id="myapp" v-cloak class ="w-100 content-display">
+            <?php /* Only the parts Vue renders wait for it (v-cloak); the header is static and paints with the sidebar. */ ?>
+            <div id="myapp" class ="w-100 content-display">
                 <?php if($isHeader){?>
                 <header class="header-content">
                     <div class = "d-flex justify-between shadow bg-white">
@@ -100,16 +101,14 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
                     
                 </header>
                 <?php }?>
-                <?php 
-                        if($isNav){
-                            getTemplate('navButtons',$data);
-                        }
-                    ?>
-                <div class="loading-container" v-show="isLoading" >
+                <?php if($isNav){ ?>
+                <div v-cloak><?php getTemplate('navButtons',$data); ?></div>
+                <?php } ?>
+                <div class="loading-container" v-show="isLoading" v-cloak>
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
                 
-                <div class="m-2 p-2 shadow border-radius bg-white">
+                <div class="m-2 p-2 shadow border-radius bg-white" v-cloak>
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                     <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                     <?php if($strNombrePagina != "" || $strTitulo != ""){?>
