@@ -206,6 +206,12 @@ date_default_timezone_set("America/Bogota");
 		}
 	</style>
 	<?php titlepag(); ?>
+	<style>
+		/* Bootstrap's reboot used to set this; style.css lays out the modals and inputs assuming it. */
+		*, *::before, *::after {
+			box-sizing: border-box;
+		}
+	</style>
 </head>
 
 <body>
