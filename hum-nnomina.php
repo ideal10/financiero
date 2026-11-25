@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$mes = mesletras($row[3]);
 				echo "
-						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[0]','$row[7]','$mes','$row[3]')\" style='text-transform:uppercase'>
 							<td>$row[0]</td>
 							<td>$row[7]</td>

@@ -25,7 +25,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -41,15 +41,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("ccpet");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
     <section id="myapp" v-cloak>
         <input type="hidden" value="2" ref="pageType">
@@ -57,9 +52,6 @@ date_default_timezone_set("America/Bogota");
             <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
         </div>
         <nav>
-            <table>
-                <tr><?php menu_desplegable("ccpet"); ?></tr>
-            </table>
             <?php
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermisoLegacy("w"), "url" => URL_LEGACY . "/plan-creaSolicitudCdp"],
@@ -185,6 +177,8 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

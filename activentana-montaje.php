@@ -69,7 +69,7 @@ require "funciones.inc";
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				while ($r = mysql_fetch_row($resp)) {
-					echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\" >";
+					echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\" >";
 					echo "<td>$r[0]</td>
 						<td>$r[1]</td>
 						<td>$r[2]</td>

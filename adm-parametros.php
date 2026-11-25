@@ -22,7 +22,7 @@
         <meta charset="UTF-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>:: IDEAL 10 - Administración</title>
+        <title>IDEAL 10 SAS - Administración</title>
 		<link href = "css/css2.css? <?php echo date('d_m_Y_h_i_s');?> " rel = "stylesheet" type = "text/css" />
 		<link href = "css/css3.css? <?php echo date('d_m_Y_h_i_s');?> " rel = "stylesheet" type = "text/css" />
 		<script type = "text/javascript" src = "jquery-1.11.0.min.js"></script>
@@ -77,24 +77,13 @@
                 document.form2.submit();
             }
         </script>
+    	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     </head>
     <body>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("adm");
-                </script>
-                <?php
-                    cuadro_titulos();
-                ?>
-            </tr>
-            <tr>
-                <?php
-                    menu_desplegable("adm");
-                ?>
-            </tr>
-            
-        </table>
+        <div class="d-flex" style="height:100vh">
+        <?php getTemplateLegacy('legacySidebar', ['modulo' => 'adm']); ?>
+        <div class="w-100 content-display">
+        <?php getTemplateLegacy('legacyHeader', ['modulo' => 'adm']); ?>
         <tr>
                <?php
                     $data['botones'] = [
@@ -157,6 +146,8 @@
 				?>
 			</div>
 		</form>
+        </div>
+        </div>
 	</body>
 </html>
 

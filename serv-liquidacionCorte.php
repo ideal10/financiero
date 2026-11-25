@@ -19,7 +19,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Servicios Públicos</title>
+	<title>IDEAL 10 SAS - Servicios publicos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -133,16 +133,12 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'serv']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'serv']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("serv");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("serv"); ?></tr>
-	</table>
 
 	<?php
 	$data['botones'] = [
@@ -1175,6 +1171,8 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 		<div id="ventanamodal2">
 			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 		</div>
+	</div>
+	</div>
 	</div>
 </body>
 

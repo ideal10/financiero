@@ -169,7 +169,7 @@ date_default_timezone_set("America/Bogota");
 				$disponible = $rowb[0] - $rowg[0];
 
 				echo "
-						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[3]$row[0]','$row[1]')\" style='text-transform:uppercase'>
 							<td>$row[3]$row[0]</td>
 							<td>$row[1]</td>

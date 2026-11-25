@@ -17,10 +17,11 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-	<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+	<title>IDEAL 10 SAS - Gestion humana</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 	<script>
@@ -114,17 +115,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'hum']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'hum']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("hum");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("hum"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="location.href='hum-nivelsalarial.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -149,6 +147,8 @@ date_default_timezone_set("America/Bogota");
 					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -371,6 +371,8 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -32,6 +32,11 @@ var app = new Vue({
             this.consecutivo();
     },
     methods:{
+        formatonumero: function(valor){
+            valor = valor == null ? 0 : valor
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+
         cargaAcuerdos: async function()
 		{
 			await axios.post('vue/presupuesto_ccp/teso-superavit-ccpet.php?action=show')
@@ -82,6 +87,19 @@ var app = new Vue({
                         }
                     );
                     this.mostrarIngresos = [];
+
+                    if(this.ingresos.length == 0)
+                    {
+                        var acuerdoSeleccionado = this.acuerdos.find((acuerdo) => acuerdo[0] == this.acuerdo);
+                        if(acuerdoSeleccionado && acuerdoSeleccionado[3] != this.vigencia)
+                        {
+                            alert('El acuerdo seleccionado pertenece a la vigencia ' + acuerdoSeleccionado[3] + '. Seleccione la vigencia ' + acuerdoSeleccionado[3] + ' para cargar sus ingresos.');
+                        }
+                        else
+                        {
+                            alert('El acuerdo seleccionado no tiene adiciones de ingresos en la vigencia ' + this.vigencia + '.');
+                        }
+                    }
 
                     for(let i = 0; i < this.ingresos.length; i++)
                     {
@@ -147,18 +165,19 @@ var app = new Vue({
         {
             var fecha = document.getElementById('fecha').value;
 
-            for (let i = 0; i < this.mostrarIngresos.length; i++)
-            {
-                var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
-                this.valorTotal = this.valorTotal + valorUnitario;
-            }
-
-            var informacionCabecera = [this.numero,this.acuerdo,fecha,this.vigencia,this.concepto,this.valorTotal];
-
-            this.cabecera.push(informacionCabecera);
-
             if(this.concepto != '' && fecha != '' && this.vigencia != '' && this.acuerdo != '')
             {
+                this.valorTotal = 0;
+                for (let i = 0; i < this.mostrarIngresos.length; i++)
+                {
+                    var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
+                    this.valorTotal = this.valorTotal + valorUnitario;
+                }
+
+                var informacionCabecera = [this.numero,this.acuerdo,fecha,this.vigencia,this.concepto,this.valorTotal];
+
+                this.cabecera = [informacionCabecera];
+
                 var formData = new FormData();
                 for(var x = 0; x < this.cabecera.length; x++){
                     formData.append("cabecera[]", this.cabecera[x]);

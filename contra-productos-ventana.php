@@ -308,7 +308,7 @@ date_default_timezone_set("America/Bogota");
 						$eleccion = " onClick=\"Cargapre('$r[0]','$r[1]')\" ";
 					}
 					echo "
-						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\"  $eleccion style='text-transform:uppercase'>
 							<td>$r[0]</td>
 							<td>$r[1]</td>

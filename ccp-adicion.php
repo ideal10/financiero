@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
 
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
@@ -111,7 +111,7 @@ date_default_timezone_set("America/Bogota");
 
         /* hover style just for information */
         .c9 #t9:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t9 {
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 
         /* hover style just for information */
         .c10 #t10:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t10 {
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
         }
 
         .loader-table {
-            /* background-color: #dff9fb;
+            /* background-color: #e4f9ed;
 				opacity: .5; */
             display: flex;
             align-items: center;
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 
         .spinner {
             border: 4px solid rgba(0, 0, 0, 0.2);
-            border-left-color: #39C;
+            border-left-color: #3EA476;
             border-radius: 50%;
             width: 50px;
             height: 50px;
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
             margin: 0px auto;
             padding: 20px 30px;
             text-align: left;
-            background: linear-gradient(#99bbcc, #B6CEDA);
+            background: linear-gradient(#9dbeac, #B9D0C3);
             border-radius: 10px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
             transition: all .3s ease;
@@ -334,18 +334,15 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
     <div id="myapp" style="height:inherit;" v-cloak>
         <div>
-            <table>
-                <tr>
-                    <script>
-                        barra_imagenes("ccpet");
-                    </script><?php cuadro_titulos(); ?>
-                </tr>
-                <tr><?php menu_desplegable("ccpet"); ?></tr>
-            </table>
-            <div class="bg-white group-btn p-1">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" onClick="location.href='ccp-adicion.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                     <span>Nuevo</span>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -381,6 +378,8 @@ date_default_timezone_set("America/Bogota");
                     </svg>
                 </button>
             </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+            </div>
         </div>
         <!--TABS-->
         <div ref="rTabs" class="nav-tabs p-1 bg-white">
@@ -394,7 +393,7 @@ date_default_timezone_set("America/Bogota");
                     <div>
                         <div class="row">
                             <div class="col-12">
-                                <h6 style="padding-left:30px; padding-top:1px; padding-bottom:2px; background-color: #559CFC; color:white">Adici&oacute;n Presupuestal</h6>
+                                <h6 style="padding-left:30px; padding-top:1px; padding-bottom:2px; background-color: #0FB87B; color:white">Adici&oacute;n Presupuestal</h6>
                             </div>
                         </div>
 
@@ -450,7 +449,7 @@ date_default_timezone_set("America/Bogota");
 
                         <div class="row">
                             <div class="col-12">
-                                <h6 style="padding-left:30px; padding-top:4px; padding-bottom:1px; background-color: #559CFC; color:white">.: Cuenta CCPET y clasificadores complementarios.</h6>
+                                <h6 style="padding-left:30px; padding-top:4px; padding-bottom:1px; background-color: #0FB87B; color:white">.: Cuenta CCPET y clasificadores complementarios.</h6>
                             </div>
                         </div>
 
@@ -1241,6 +1240,8 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 
+    </div>
+    </div>
 </body>
 
 </html>

@@ -115,7 +115,7 @@
 						$con2=$con+ $_POST['numpos'];
                         if ($row[11]=='31'){$ntercero=$row[5];}
                         else {$ntercero=$row[3].' '.$row[4].' '.$row[1].' '.$row[2];}
-                        echo"<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td>$con2</td><td>".strtoupper($row[5])."</td><td>".strtoupper($row[3])."</td><td>".strtoupper($row[4])."</td><td >".strtoupper($row[1])."</td><td>".strtoupper($row[2])."<td>$row[12]</td></tr>";
+                        echo"<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td>$con2</td><td>".strtoupper($row[5])."</td><td>".strtoupper($row[3])."</td><td>".strtoupper($row[4])."</td><td >".strtoupper($row[1])."</td><td>".strtoupper($row[2])."<td>$row[12]</td></tr>";
                         $con+=1;
                         $aux=$iter;
                         $iter=$iter2;

@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
 					$ntercero = $row[3] . ' ' . $row[4] . ' ' . $row[1] . ' ' . $row[2];
 				}
 				echo "
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$_POST[tobjeto]','$_POST[tnobjeto]', '$_POST[tnfoco]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$_POST[tobjeto]','$_POST[tnobjeto]', '$_POST[tnfoco]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td>$con2</td>
 							<td>" . strtoupper($row[5]) . "</td>

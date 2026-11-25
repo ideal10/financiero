@@ -25,7 +25,7 @@ if (!checkPermisoLegacy("r", "mipg-areas_buscar.php")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Parametrización</title>
+	<title>IDEAL 10 SAS - Parametrización</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -40,23 +40,18 @@ if (!checkPermisoLegacy("r", "mipg-areas_buscar.php")) {
 </head>
 
 <body>
-	<header>
-		<table>
-			<tr>
-				<script>
-					barra_imagenes("para");
-				</script><?php cuadro_titulos(); ?>
-			</tr>
-		</table>
-	</header>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'para']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'para']); ?>
 	<form name="form2" method="post" action="">
 		<section id="myapp" v-cloak>
 			<div class="loading-container" v-show="isLoading">
 				<p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
 			</div>
 			<nav>
-				<?php menu_desplegable("para"); ?>
-				<div class="bg-white group-btn p-1">
+				<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+					<div class="d-flex">
 					<button type="button" onclick="location.href='mipg-areas_crear.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 						<span>Nuevo</span>
 						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -81,6 +76,8 @@ if (!checkPermisoLegacy("r", "mipg-areas_buscar.php")) {
 							<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 						</svg>
 					</button>
+				</div>
+					<?php getTemplateLegacy('legacyMenuSearch'); ?>
 				</div>
 			</nav>
 			<article>
@@ -134,6 +131,8 @@ if (!checkPermisoLegacy("r", "mipg-areas_buscar.php")) {
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script type="module" src="vue/herramientas_mipg/areas/buscar/mipg-areas_buscar.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
+	</div>
+	</div>
 </body>
 
 </html>

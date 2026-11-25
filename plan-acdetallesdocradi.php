@@ -41,7 +41,7 @@
 		else{$horarad=$row[6];}
 		if($row[7]!='00:00:00'){$horares=date('h:i:s a',strtotime($row[7]));}
 		else{$horares=$row[7];}
-		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onClick=\"modaltareas('visible','$row[8]')\" >
 			<td>$fecharad</td>
 			<td>$horarad</td>

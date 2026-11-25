@@ -22,11 +22,12 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Almacén</title>
+    <title>IDEAL 10 SAS - Almacen</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -37,15 +38,10 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("inve");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'inve']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'inve']); ?>
 
     <section id="myapp" v-cloak>
         <div id="cargando" v-show="isLoading" class="loading" style="z-index: 10000;">
@@ -53,10 +49,8 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
         </div>
 
         <nav>
-            <table>
-                <tr><?php menu_desplegable("inve"); ?></tr>
-            </table>
-            <div class="bg-white group-btn p-1">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" @click="window.location.href='inve-gestionEntradaDonacion'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                     <span>Nuevo</span>
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -80,6 +74,8 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
                         </path>
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         </nav>
 
@@ -185,6 +181,8 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="almacen/EntradaDonacion/buscar/inve-buscarEntradaDonacion.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

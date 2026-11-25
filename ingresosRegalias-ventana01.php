@@ -135,7 +135,7 @@ date_default_timezone_set("America/Bogota");
 			while ($row = mysql_fetch_row($resp)) {
 				$ncc = $row[1];
 				echo "
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$ncc')\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td>$con</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>

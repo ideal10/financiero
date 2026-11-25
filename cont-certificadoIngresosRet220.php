@@ -58,15 +58,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("info");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'info']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'info']); ?>
 
     <form name="form2" method="post" action="">
         <section id="myapp" v-cloak>
@@ -74,10 +69,8 @@ date_default_timezone_set("America/Bogota");
                 <span>Cargando...</span>
             </div>
             <nav>
-                <table>
-                    <tr><?php menu_desplegable("info"); ?></tr>
-                </table>
-                    <div class="bg-white group-btn p-1">
+                    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+                    	<div class="d-flex">
                         <button type="button" @click="mypop=window.open('info-principal.php','',''); mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                             <span>Nueva ventana</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -96,6 +89,8 @@ date_default_timezone_set("America/Bogota");
                                 <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
                             </svg>
                         </button>
+                    </div>
+                    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
                     </div>
             </nav>
             <article>
@@ -203,7 +198,7 @@ date_default_timezone_set("America/Bogota");
                                                             inkscape:collect="always"
                                                             id="linearGradient846">
                                                             <stop
-                                                                style="stop-color:#19b3d8;stop-opacity:1;"
+                                                                style="stop-color:#4cba87;stop-opacity:1;"
                                                                 offset="0"
                                                                 id="stop842" />
                                                             <stop
@@ -224,11 +219,11 @@ date_default_timezone_set("America/Bogota");
                                                             inkscape:collect="always"
                                                             id="linearGradient838">
                                                             <stop
-                                                                style="stop-color:#0bb4db;stop-opacity:1;"
+                                                                style="stop-color:#49bb87;stop-opacity:1;"
                                                                 offset="0"
                                                                 id="stop834" />
                                                             <stop
-                                                                style="stop-color:#0089b7;stop-opacity:1"
+                                                                style="stop-color:#279365;stop-opacity:1"
                                                                 offset="1"
                                                                 id="stop836" />
                                                         </linearGradient>
@@ -568,6 +563,8 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="contabilidad_vue/certificado_220/cont-certificado.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

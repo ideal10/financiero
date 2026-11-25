@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Activos fijos</title>
+    <title>IDEAL 10 SAS - Activos fijos</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -36,15 +36,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("acti");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'acti']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'acti']); ?>
 
     <section id="myapp" v-cloak>
         <input type="hidden" value="2" ref="pageType">
@@ -53,9 +48,6 @@ date_default_timezone_set("America/Bogota");
             <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
         </div>
         <nav>
-            <table>
-                <tr><?php menu_desplegable("acti"); ?></tr>
-            </table>
             <?php
             $data['botones'] = [
                 "nuevo" => ["mostrar" => checkPermisoLegacy("w"), "evento" => "@click", "funcion" => "window.location.href='acti-terceros'"],
@@ -114,6 +106,8 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="vue/terceros/js/terceros.js"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

@@ -26,7 +26,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Activos fijos</title>
+    <title>IDEAL 10 SAS - Activos fijos</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -42,25 +42,18 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("acti");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'acti']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'acti']); ?>
 
     <section id="myapp" v-cloak>
         <div class="loading-container" v-show="isLoading">
             <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
         </div>
         <nav>
-            <table>
-                <tr><?php menu_desplegable("acti"); ?></tr>
-            </table>
-            <div class="bg-white group-btn p-1" id="newNavStyle">
+            <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+            	<div class="d-flex">
                 <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
                     <span>Nuevo</span>
                     <svg viewBox="0 -960 960 960">
@@ -91,6 +84,8 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
                         <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z" />
                     </svg>
                 </button>
+            </div>
+            	<?php getTemplateLegacy('legacyMenuSearch'); ?>
             </div>
         </nav>
         <article>
@@ -286,6 +281,8 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="activos_fijos/retirarActivo/crear/acti-retirarActivo.js"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

@@ -25,15 +25,13 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+	<title>IDEAL 10 SAS - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
-	<link rel="stylesheet" href="bootstrap/css/estilos.css">
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 	<script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 	<script src="vue/vue.js"></script>
@@ -62,7 +60,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -73,7 +71,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 10px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -84,7 +82,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -95,7 +93,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -168,11 +166,6 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			vertical-align: middle;
 		}
 
-		.modal-body {
-			max-height: 250px;
-			overflow-y: scroll;
-		}
-
 		.modal-intermetio {
 			margin: 0 15px;
 			font-family: helvética !important;
@@ -193,7 +186,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 		}
 
 		.loader-table {
-			/* background-color: #dff9fb;
+			/* background-color: #e4f9ed;
 				opacity: .5; */
 			display: flex;
 			align-items: center;
@@ -203,7 +196,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 
 		.spinner {
 			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
+			border-left-color: #3EA476;
 			border-radius: 50%;
 			width: 50px;
 			height: 50px;
@@ -216,20 +209,22 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			}
 		}
 	</style>
+	<style>
+		/* Bootstrap's reboot used to set this; style.css lays out the modals and inputs assuming it. */
+		*, *::before, *::after {
+			box-sizing: border-box;
+		}
+	</style>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 	<div id="myapp">
-		<table>
-			<tr>
-				<script>
-					barra_imagenes("teso");
-				</script><?php cuadro_titulos(); ?>
-			</tr>
-			<tr><?php menu_desplegable("teso"); ?></tr>
-
-		</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="location.href='teso-superavit-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -266,6 +261,8 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 				</svg>
 			</button>
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 		<form name="form" method="post" action="">
 			<table class="inicio">
@@ -331,7 +328,7 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[8] }}</td>
-							<td v-on:dblclick="toggleModal(index)" style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
+							<td v-on:dblclick="toggleModal(index)" style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ formatonumero(ingreso[4]) }}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -339,41 +336,27 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 		</form>
 
 
-		<div v-show="showModal_Solo_Presupuesto">
-			<transition name="modal">
-				<div class="modal-mask">
-					<div class="modal-wrapper">
-						<div class="modal-dialog modal-lg" role="document">
-							<div class="modal-content" style="width: 700px !important;" scrollable>
-								<div class="modal-header">
-									<div class="col-10">
-										<h5 class="modal-title" style="text-align: center;">Digite valor:</h5>
-									</div>
-									<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-										<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
-									</button>
-								</div>
-								<div class="modal-body">
-									<div class="modal-intermedio-agregar">
-										<div class="row" style="margin-left: 15px;">
-											<form class="form-inline">
-												<div class="form-group">
-													<label style="font-family:courier,arial,helvética;" for="valorSolo">Valor:</label>
-													<input type="number" v-model="valorSolo" class="form-control mx-sm-3" style="text-align: center;">
-												</div>
-											</form>
-										</div>
-									</div>
-								</div>
-								<div class="modal-footer">
-									<button type="button" class="btn btn-primary" v-on:click="cambiarValor">Guardar y Continuar</button>
-									<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
-								</div>
+		<div v-show="showModal_Solo_Presupuesto" class="modal">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">Digite valor:</h5>
+						<button type="button" class="btn btn-close" aria-label="Cerrar" @click="showModal_Solo_Presupuesto = false"><div></div><div></div></button>
+					</div>
+					<div class="modal-body">
+						<form>
+							<div class="form-control">
+								<label class="form-label" for="valorSolo">Valor:</label>
+								<input type="number" id="valorSolo" v-model="valorSolo" class="text-center">
 							</div>
-						</div>
+						</form>
+					</div>
+					<div class="modal-footer gap-2">
+						<button type="button" class="btn btn-primary" v-on:click="cambiarValor">Guardar y Continuar</button>
+						<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
 					</div>
 				</div>
-			</transition>
+			</div>
 		</div>
 	</div>
 
@@ -383,6 +366,8 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/teso-superavit-ccpet.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	</div>
+	</div>
 </body>
 
 </html>

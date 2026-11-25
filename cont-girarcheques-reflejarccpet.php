@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Contabilidad</title>
+    <title>IDEAL 10 SAS - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -159,17 +159,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
     <span id="todastablas2"></span>
-    <table>
-        <tr>
-            <script>
-                barra_imagenes("cont");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("cont"); ?></tr>
-    </table>
-    <div class="bg-white group-btn p-1"><button type="button" onclick="window.location.href='#'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex"><button type="button" onclick="window.location.href='#'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
             <span>Buscar</span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
@@ -200,6 +197,8 @@ date_default_timezone_set("America/Bogota");
                 <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
             </svg>
         </button></div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+    </div>
     <?php
     $maxVersion = ultimaVersionGastosCCPET();
     $vigencia = date('Y');
@@ -454,7 +453,7 @@ date_default_timezone_set("America/Bogota");
                                 $stylest = "width:80%; background-color:#FF0000; color:white; text-align:center;";
                             } else if ($_POST['estadoc'] == "P") {
                                 $valuees = "PAGO";
-                                $stylest = "width:80%; background-color:#0404B4; color:white; text-align:center;";
+                                $stylest = "width:80%; background-color:#00472D; color:white; text-align:center;";
                             } else if ($_POST['estado'] == "R") {
                                 $valuees = "REVERSADO";
                                 $stylest = "width:80%; background-color:#FF0000; color:white; text-align:center;";
@@ -1193,6 +1192,8 @@ date_default_timezone_set("America/Bogota");
         }
         ?>
     </form>
+    </div>
+    </div>
 </body>
 
 </html>

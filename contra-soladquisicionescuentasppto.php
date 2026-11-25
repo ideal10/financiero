@@ -154,11 +154,11 @@ date_default_timezone_set("America/Bogota");
 				$con2 = $i + $_POST['numpos'];
 				if ($r[2] == 'Auxiliar') {
 					echo "
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$r[0]','$r[29]','$r[1]')\">";
 				} else {
 					echo "
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onMouseDown=\"anterior2=this.style.backgroundColor; this.style.backgroundColor='#FB1115';\" onMouseUp=\"this.style.backgroundColor=anterior2\">";
 				}
 				echo "

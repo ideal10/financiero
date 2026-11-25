@@ -21,9 +21,10 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Administracion</title>
+	<title>IDEAL 10 SAS - Administración</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		//************* ver reporte ************
@@ -48,17 +49,12 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'adm']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'adm']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("adm");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("adm"); ?></tr>
-
-	</table>
 	<tr>
 		<?php
 		$data['botones'] = [
@@ -144,6 +140,8 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 		}
 	}
 	?>
+	</div>
+	</div>
 </body>
 
 </html>

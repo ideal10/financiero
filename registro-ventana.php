@@ -72,7 +72,7 @@ require "funciones.inc";
 			$iter2 = 'saludo2';
 			while ($row = mysql_fetch_row($resp)) {
 				$detalle = $row[2];
-				echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td>$con</td><td >" . strtoupper($row[0]) . "</td><td>" . strtoupper($row[1]) . "</td><td>" . strtoupper($row[2]) . "</td><td>" . strtoupper($row[3]) . "</td></tr>";
+				echo "<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td>$con</td><td >" . strtoupper($row[0]) . "</td><td>" . strtoupper($row[1]) . "</td><td>" . strtoupper($row[2]) . "</td><td>" . strtoupper($row[3]) . "</td></tr>";
 				$con += 1;
 				$aux = $iter;
 				$iter = $iter2;

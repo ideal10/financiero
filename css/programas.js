@@ -1093,6 +1093,29 @@ async function shortcut(event){
         }
     }
 }
+//Pliega el menu lateral de la interfaz nueva (Vistas/Templates/legacySidebar.php)
+function toggleMenu(){
+	document.querySelector(".menu-sidebar").classList.toggle("toggle");
+}
+function searchUserOption(){
+	let input = document.querySelector("#searchInputOption").value;
+	const container = document.querySelector(".menu-search-container");
+	container.classList.add("d-none");
+
+	if(input != ""){
+		input = input.toLowerCase();
+		container.classList.remove("d-none");
+		const options = document.querySelectorAll(".menu-search-container li");
+		for(let i = 0; i < options.length;i++){
+			options[i].classList.add("d-none");
+			const option = options[i].children[0];
+			if(option.innerHTML.toLowerCase().includes(input)){
+				options[i].classList.remove("d-none");
+			}
+		}
+	}
+	
+}
 
 async function validRutaPermiso(){
 	const response = await fetch(getUrl()+"/General/Inicio/validarPermisos");
@@ -1127,7 +1150,15 @@ document.addEventListener("click",function(event){
 	}});
     multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
+
 window.addEventListener("load", function(){
     getNavInfo();
+
+	const menuSearchContainer = document.querySelector(".menu-search-container");
+	if(menuSearchContainer){
+		menuSearchContainer.addEventListener("mouseleave", function() {
+			menuSearchContainer.classList.add("d-none");
+		});
+	}
 });
 

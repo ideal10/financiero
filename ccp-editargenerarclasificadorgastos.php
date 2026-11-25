@@ -18,13 +18,14 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: Ideal - Presupuesto</title>
+	<title>IDEAL 10 SAS - Presupuesto</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
@@ -42,12 +43,12 @@ date_default_timezone_set("America/Bogota");
 
 		.seleccionarTodos {
 			padding: 4px 0px 4px 10px;
-			background: linear-gradient(#337CCF, #1450A3);
+			background: linear-gradient(#049260, #056441);
 			border: 1px solid;
-			border-top-color: #0A6EBD;
-			border-right-color: #0A6EBD;
-			border-bottom-color: #337CCF;
-			border-left-color: #337CCF;
+			border-top-color: #038054;
+			border-right-color: #038054;
+			border-bottom-color: #049260;
+			border-left-color: #049260;
 			box-shadow: 4px 4px 2px #368eb880;
 			border-radius: 5px;
 			display: flex;
@@ -89,17 +90,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("ccpet");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("ccpet"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onClick="location.href='ccp-generarclasificadorgastos.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -125,11 +123,13 @@ date_default_timezone_set("America/Bogota");
 				</svg>
 			</button>
 		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
+		</div>
 	<div class="subpantalla" style="height:78%; width:99.6%; overflow:hidden; resize: vertical;">
 		<div id="myapp" v-cloak>
 			<div class="row">
 				<div class="col-12">
-					<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #0FB0D4">Editar Clasificador de gastos:</h4>
+					<h4 style="padding-left:50px; padding-top:5px; padding-bottom:5px; background-color: #49B684">Editar Clasificador de gastos:</h4>
 				</div>
 			</div>
 			<div class="row" style="height:100%;">
@@ -244,6 +244,8 @@ date_default_timezone_set("America/Bogota");
 	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 	<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+	</div>
+	</div>
 </body>
 
 </html>

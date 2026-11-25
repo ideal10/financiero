@@ -142,7 +142,7 @@ date_default_timezone_set("America/Bogota");
 			while ($row = mysql_fetch_row($resp)) {
 
 				echo "
-						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[0]','$row[1]')\" style='text-transform:uppercase'>
 							<td>$row[0]</td>
 							<td colspan='2'>$row[1]</td>

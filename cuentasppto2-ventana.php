@@ -87,7 +87,7 @@ $co='saludo1';
 	 $i=1;
 		while ($r =mysql_fetch_row($resp)) 
 	    {
-    	 ?><tr class="<?php echo $co ?>" onMouseOver="anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';"
+    	 ?><tr class="<?php echo $co ?>" onMouseOver="anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';"
 onMouseOut="this.style.backgroundColor=anterior" 
 <?php
 if ($r[2]=='Auxiliar')

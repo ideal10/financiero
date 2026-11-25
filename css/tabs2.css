@@ -38,7 +38,7 @@
 }
 .tabscontra /* es el rectángulo contenedor */
 {
-	background-color:#99bbcc;
+	background-color:#fff;
 	margin-top:7px;
 	margin-left:3px;
 	min-height: 50%;
@@ -48,7 +48,7 @@
 }
 .tabsic /* es el rectángulo contenedor */
 {
-	background-color:#99bbcc;
+	background-color:#fff;
 	margin-top:7px;
 	margin-left:3px;
 	min-height: 200px;
@@ -58,7 +58,7 @@
 }
 .tabsctas /* es el rectángulo contenedor */
 {
-	background-color:#99bbcc;
+	background-color:#fff;
 	margin-top:7px;
 	margin-left:3px;
 	min-height: 300px;
@@ -72,9 +72,9 @@
 }
 .tab #clabel /* la parte superior con el título de la pestaña */
 { 
-	background-color: #6CF;
+	background-color: #5ad6ac;
 	border-radius: 5px 25px 0 0;
-	color: #555;
+	color: #222;
 	font-family:Verdana, Arial, Helvetica, sans-serif;
 	font-weight:bold;
 	font-size:10px;
@@ -91,7 +91,7 @@
 }
 .content /* el contenido de las pestañas */
 {
-	background-color:#99bbcc;
+	background-color:#fff;
 	bottom: 0;
 	left: 0;
 	overflow: hidden;
@@ -121,8 +121,8 @@
 /* controlamos la pestaña activa */
 [type="radio"]:checked ~ #clabel 
 {
-	background-color: #39C;
-	color: #eee;
+	background-color: #009966;
+	color: #fff;
 	font-weight:bold;
 	font-size:11px;
 	z-index: 5;

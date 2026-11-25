@@ -20,7 +20,7 @@ titlepag();
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Presupuesto</title>
+    <title>IDEAL 10 SAS - Presupuesto</title>
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
@@ -30,7 +30,7 @@ titlepag();
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <style>
         .titulo-form {
-            background-color: #559CFC;
+            background-color: #0FB87B;
             height: 30px;
             margin: 1px;
             padding: 2px 4px;
@@ -133,7 +133,7 @@ titlepag();
 
         /* hover style just for information */
         .c9 #t9:hover:before {
-            border: 2px solid #4778d9 !important;
+            border: 2px solid #029461 !important;
         }
 
         #t9 {
@@ -150,22 +150,15 @@ titlepag();
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
     <!--  -->
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("ccpet");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
     <section id="myapp" v-cloak>
         <nav>
-            <table>
-                <tr><?php menu_desplegable("ccpet"); ?></tr>
-            </table>
-                <div class="bg-white group-btn p-1">
+                <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+                	<div class="d-flex">
                     <button type="button" onClick="location.href='ccp-formatof07c.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span>Nuevo</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -196,6 +189,8 @@ titlepag();
                             <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
                         </svg>
                     </button>
+                </div>
+                	<?php getTemplateLegacy('legacyMenuSearch'); ?>
                 </div>
         </nav>
 
@@ -282,6 +277,8 @@ titlepag();
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

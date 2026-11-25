@@ -145,7 +145,7 @@ $tipomov = "1";
 							<td class='titulos2' colspan='2' style='width:25%'>Fecha Registro</td>
 						</tr>";
 			while ($row = mysql_fetch_row($resp)) {
-				echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+				echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[0]', '$row[1]')\" style='text-transform:uppercase'>
 								<td>$row[0]</td>
 								<td>$row[1]</td>

@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Parametrización</title>
+	<title>IDEAL 10 SAS - Parametrización</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -39,6 +39,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'para']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'para']); ?>
 	<section id="myapp" v-cloak>
 		<input type="hidden" value="1" ref="pageType">
 		<input type="hidden" value="I8" ref="tipo">
@@ -46,20 +50,9 @@ date_default_timezone_set("America/Bogota");
 			<p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
 		</div>
 		<div class="main-container">
-			<header>
-				<table>
-					<tr>
-						<script>
-							barra_imagenes("para");
-						</script><?php cuadro_titulos(); ?>
-					</tr>
-				</table>
-			</header>
 			<nav>
-				<table>
-					<tr><?php menu_desplegable("para"); ?></tr>
-				</table>
-				<div class="bg-white group-btn p-1">
+				<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+					<div class="d-flex">
 					<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="window.location.reload()">
 						<span>Nuevo</span>
 						<svg viewBox="0 -960 960 960">
@@ -90,6 +83,8 @@ date_default_timezone_set("America/Bogota");
 							<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 						</svg>
 					</button>
+				</div>
+					<?php getTemplateLegacy('legacyMenuSearch'); ?>
 				</div>
 			</nav>
 			<article>
@@ -334,6 +329,8 @@ date_default_timezone_set("America/Bogota");
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script type="module" src="contabilidad_vue/parametros_contables/js/functions_presupuesto.js?" <?= date('d_m_Y_h_i_s'); ?>></script>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -25,7 +25,7 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -52,15 +52,10 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 </head>
 
 <body>
-	<header>
-		<table>
-			<tr>
-				<script>
-					barra_imagenes("cont");
-				</script><?php cuadro_titulos(); ?>
-			</tr>
-		</table>
-	</header>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
 	<form name="form2" method="post" action="">
 		<section id="myapp" v-cloak>
@@ -68,10 +63,8 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 				<p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
 			</div>
 			<nav>
-				<table>
-					<tr><?php menu_desplegable("cont"); ?></tr>
-				</table>
-				<div class="bg-white group-btn p-1">
+				<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+					<div class="d-flex">
 					<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="save()">
 						<span><?= (!empty($data['botones']['guardar']['nombre']) ? $data['botones']['guardar']['nombre'] : "Guardar") ?></span>
 						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -120,6 +113,8 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 							</label>
 						</div>
 					</div>
+				</div>
+					<?php getTemplateLegacy('legacyMenuSearch'); ?>
 				</div>
 			</nav>
 			<article>
@@ -535,6 +530,8 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script type="module" src="contabilidad_vue/procesos/js/functions_conciliacion.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
+	</div>
+	</div>
 </body>
 
 </html>

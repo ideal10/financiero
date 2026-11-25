@@ -133,7 +133,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
-					 	<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+					 	<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$row[0]','$row[4]','$row[5]')\">
 							<td>$row[0]</td>
 							<td>" . str_replace("-", " ", $row[4]) . "</td>

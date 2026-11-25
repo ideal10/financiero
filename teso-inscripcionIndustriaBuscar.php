@@ -24,7 +24,7 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: IDEAL 10 - Tesorería</title>
+    <title>IDEAL 10 SAS - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -40,15 +40,10 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
 </head>
 
 <body>
-    <header>
-        <table>
-            <tr>
-                <script>
-                    barra_imagenes("teso");
-                </script><?php cuadro_titulos(); ?>
-            </tr>
-        </table>
-    </header>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 
     <form name="form2" method="post" action="">
         <section id="myapp" v-cloak>
@@ -56,10 +51,8 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
                 <span>Cargando...</span>
             </div>
             <nav>
-                <table>
-                    <tr><?php menu_desplegable("teso"); ?></tr>
-                </table>
-                <div class="bg-white group-btn p-1">
+                <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+                	<div class="d-flex">
                     <button type="button" onclick="window.location.href='teso-inscripcionIndustriaCrear.php'"
                         class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
                         <span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
@@ -106,6 +99,8 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
                         </svg>
                     </button>
                 </div>
+                	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+                </div>
             </nav>
             <article>
                 <div class="inicio">
@@ -151,15 +146,15 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
                     <p style="text-align:center">Página {{ intPage }} de {{ intTotalPages }}</p>
                     <ul style="list-style:none; padding:0;display:flex;justify-content: center;align-items:center">
                         <li v-show="intPage > 1" @click="search(intPage = 1)"
-                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">
+                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">
                             << </li>
                         <li v-show="intPage > 1" @click="search(--intPage)"
-                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">
+                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">
                             << /li>
                         <li v-show="intPage < intTotalPages" @click="search(++intPage)"
-                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">></li>
+                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">></li>
                         <li v-show="intPage < intTotalPages" @click="search(intPage = intTotalPages)"
-                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #39c">>></li>
+                            style="cursor:pointer;padding:4px 10px;background:#fff; border:1px solid #3ea476">>></li>
                     </ul>
                 </div>
             </article>
@@ -173,6 +168,8 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
     <script type="module"
         src="tesoreria/inscripcion_industria/buscar/teso-inscripcionBuscar.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
+    </div>
+    </div>
 </body>
 
 </html>

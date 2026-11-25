@@ -17,7 +17,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Control de activos</title>
+	<title>IDEAL 10 SAS - Activos fijos</title>
 
 	<script>
 		//************* ver reporte ************
@@ -167,10 +167,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<script src="css/calendario.js"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<?php titlepag(); ?>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'acti']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'acti']); ?>
 
 	<span id="todastablas2"></span>
 	<?php
@@ -178,15 +183,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$limreg = $_GET['limreg'];
 	$scrtop = 20 * $totreg;
 	?>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("acti");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("acti"); ?></tr>
-	</table>
-		<div class="bg-white group-btn p-1">
+		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+			<div class="d-flex">
 			<button type="button" onclick="location.href='acti-traslados.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 				<span>Nuevo</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -230,6 +228,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				</svg>
 			</button>
 			<input type="hidden" value="<?php echo $_POST['idr2'] = $_GET['idr'] ?>" name="idr2" id="idr2">
+		</div>
+			<?php getTemplateLegacy('legacyMenuSearch'); ?>
 		</div>
 	<tr>
 		<td colspan="3" class="tablaprin" align="center">
@@ -447,6 +447,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		</td>
 	</tr>
 	</table>
+	</div>
+	</div>
 </body>
 
 </html>

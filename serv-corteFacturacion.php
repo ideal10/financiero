@@ -23,7 +23,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Servicios P&uacute;blicos</title>
+	<title>IDEAL 10 SAS - Servicios publicos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -114,17 +114,12 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'serv']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'serv']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes('serv');
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-
-		<tr><?php menu_desplegable('serv'); ?></tr>
-	</table>
 
 	<?php
 	$data['botones'] = [
@@ -302,6 +297,8 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 		}
 		?>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

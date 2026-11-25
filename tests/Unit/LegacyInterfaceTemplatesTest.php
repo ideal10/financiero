@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use ErrorException;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Renders the new interface templates legacy pages include through
+ * getTemplateLegacy(), turning every PHP warning, notice or deprecation into
+ * a failure. legacyHeader.php reads the entity from the database and is left
+ * to the browser.
+ */
+final class LegacyInterfaceTemplatesTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        $_SESSION = [];
+        $_SERVER['HTTP_HOST'] = 'demo.test';
+        $_SERVER['SCRIPT_NAME'] = '/financiero/teso-egreso-ccpet.php';
+        $_SERVER['REQUEST_URI'] = '/financiero/teso-egreso-ccpet.php';
+        set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+            throw new ErrorException($message, 0, $severity, $file, $line);
+        });
+    }
+
+    protected function tearDown(): void
+    {
+        restore_error_handler();
+        $_SESSION = [];
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_lists_the_readable_options_of_the_page_module(): void
+    {
+        $_SESSION['navegacion'] = [[
+            'id' => 7,
+            'ruta_temp' => 'teso-principal',
+            'niveles' => ['data' => [
+                [
+                    'r' => 1,
+                    'nombre' => 'Procesos',
+                    'opciones' => ['data' => [
+                        ['r' => 1, 'ruta' => 'teso-egreso-ccpet', 'nombre' => 'Orden de pago', 'comando' => 'TE1'],
+                        ['r' => 0, 'ruta' => 'teso-oculta', 'nombre' => 'Oculta', 'comando' => ''],
+                    ]],
+                    'secciones' => ['data' => [[
+                        'r' => 1,
+                        'nombre' => 'Recaudos',
+                        'opciones' => ['data' => [['r' => 1, 'ruta' => '', 'nombre' => 'Sin ruta', 'comando' => '']]],
+                    ]]],
+                ],
+                ['r' => 0, 'nombre' => 'Nivel oculto', 'opciones' => ['data' => []], 'secciones' => ['data' => []]],
+            ]],
+        ]];
+
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertStringContainsString('class="bg-white shadow menu-sidebar p-2 text-left"', $html);
+        $this->assertStringContainsString("location.href='http://demo.test/financiero/teso-egreso-ccpet'", $html);
+        $this->assertStringContainsString('<span>Recaudos</span>', $html);
+        $this->assertStringContainsString("location.href='http://demo.test/financiero/inicio'", $html);
+        $this->assertStringNotContainsString('Oculta', $html);
+        $this->assertStringNotContainsString('Nivel oculto', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_renders_without_a_module(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertStringContainsString('/principal/inicio', $html);
+        $this->assertStringContainsString('/principal/ayuda', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_menu_search_lists_only_the_options_the_user_can_read(): void
+    {
+        $_SESSION['opciones'] = [
+            ['url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
+            ['url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 0],
+            ['url' => 'https://demo.test/teso-sin-permiso.php', 'nom_opcion' => 'Sin permiso'],
+        ];
+
+        $html = $this->render('legacyMenuSearch');
+
+        $this->assertStringContainsString('id="searchInputOption"', $html);
+        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a>', $html);
+        $this->assertStringNotContainsString('Egresos', $html);
+        $this->assertStringNotContainsString('Sin permiso', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_menu_search_renders_without_options_in_the_session(): void
+    {
+        $html = $this->render('legacyMenuSearch');
+
+        $this->assertStringContainsString('menu-search-container', $html);
+        $this->assertStringNotContainsString('<li', $html);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function render(string $template, array $data = []): string
+    {
+        ob_start();
+        try {
+            require dirname(__DIR__, 2).'/Vistas/Templates/'.$template.'.php';
+        } finally {
+            $html = (string) ob_get_clean();
+        }
+
+        return $html;
+    }
+}

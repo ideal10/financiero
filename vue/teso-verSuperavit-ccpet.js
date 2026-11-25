@@ -15,6 +15,11 @@ var app = new Vue({
             this.verSuperavitCreado();
     },
     methods:{
+        formatonumero: function(valor){
+            valor = valor == null ? 0 : valor
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+
         verSuperavitCreado: async function()
         {
             await axios.post('vue/presupuesto_ccp/teso-verSuperavit-ccpet.php?action=show&id='+this.idcodigo)

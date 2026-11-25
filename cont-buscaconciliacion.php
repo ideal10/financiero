@@ -38,7 +38,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -95,23 +95,17 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 	<div id="cargando" style="position:absolute;left: 46%; bottom: 45%">
 		<img src="imagenes/loading.gif" style=" width: 80px; height: 80px" />
 	</div>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script>
-			<?php cuadro_titulos(); ?>
-		</tr>
-		<tr>
-			<?php menu_desplegable("cont"); ?>
-		</tr>
-	</table>
-	<div class="bg-white group-btn p-1">
+	<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+		<div class="d-flex">
 		<button type="button" onclick="location.href='cont-buscaconciliacion.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -148,6 +142,8 @@ date_default_timezone_set("America/Bogota");
 				<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 			</svg>
 		</button>
+	</div>
+		<?php getTemplateLegacy('legacyMenuSearch'); ?>
 	</div>
 	<form name="form2" id="form2" method="post">
 		<?php
@@ -256,7 +252,7 @@ date_default_timezone_set("America/Bogota");
 					$saldoperant = round($saldoperant, 2);
 
 					if ($dif < 1 && $val != 0 && $num_cols > 0) {
-						$estilo = 'background-color:#84b6f4';
+						$estilo = 'background-color:#73c79c';
 						$estado = "Conciliado";
 					}
 					if ($dif > 1) {
@@ -273,7 +269,7 @@ date_default_timezone_set("America/Bogota");
 						$row1[2] = 0;
 					}
 					if ($dif < 1 && $val == 0 && $row1[2] == 0 && $saldoperant == 0 && $num_filas > 0) {
-						$estilo = 'background-color:#84b6f4';
+						$estilo = 'background-color:#73c79c';
 						$estado = "Conciliado";
 					}
 
@@ -335,6 +331,8 @@ date_default_timezone_set("America/Bogota");
 		<div id="ventanamodal2">
 			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 		</div>
+	</div>
+	</div>
 	</div>
 </body>
 

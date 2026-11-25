@@ -23,7 +23,7 @@
         <meta charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
         <meta name="viewport" content="user-scalable=no">
-        <title>:: IDEAL 10 - Parametrización</title>
+        <title>IDEAL 10 SAS - Parametrización</title>
         <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
@@ -35,19 +35,17 @@
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
     </head>
     <body>
+        <div class="d-flex" style="height:100vh">
+        <?php getTemplateLegacy('legacySidebar', ['modulo' => 'para']); ?>
+        <div class="w-100 content-display">
+        <?php getTemplateLegacy('legacyHeader', ['modulo' => 'para']); ?>
         <section id="myapp" v-cloak>
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
             <div class="main-container">
-                <header>
-                    <table>
-                        <tr><script>barra_imagenes("para");</script><?php cuadro_titulos();?></tr>
-                    </table>
-                </header>
                 <nav>
                     <?php 
-                        menu_desplegable("para");
                         $data['botones'] = [
                             "guardar" => ["mostrar"=>checkPermisoLegacy("w","mipg-infoEntidad"),"evento"=>"@click","funcion"=>"confirmSave"],
                             "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/mipg-infoEntidad"],
@@ -338,5 +336,7 @@
         <script src="node_modules/vue/dist/vue.min.js"></script>
         <script src="node_modules/axios/dist/axios.min.js"></script>
         <script src="vue/herramientas_mipg/entidad/mipg-infoEntidad.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+        </div>
+        </div>
     </body>
 </html>

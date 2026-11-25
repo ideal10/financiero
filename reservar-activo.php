@@ -149,7 +149,7 @@ $linkbd = conectar_bd();
 				$detalle = $row1[0];
 				$con2 = $con + $_POST['numpos'];
 				echo "
-                        <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],$row[3])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+                        <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],$row[3])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td>$con2</td>
                             <td>$row[2]</td>
                             <td>$row[0]</td>

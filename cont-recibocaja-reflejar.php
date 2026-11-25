@@ -21,11 +21,12 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -138,18 +139,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script>
-			<?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
-	</table>
-	<div class="bg-white group-btn p-1">
+	<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+		<div class="d-flex">
 		<button type="button" onclick="location.href='cont-buscarecibocaja-reflejar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Buscar" ?></span>
 			<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -174,6 +171,8 @@ date_default_timezone_set("America/Bogota");
 				<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 			</svg>
 		</button>
+	</div>
+		<?php getTemplateLegacy('legacyMenuSearch'); ?>
 	</div>
 	<form name="form2" method="post" action="">
 		<input type="hidden" name="codrec" id="codrec" value="<?php echo $_POST['codrec']; ?>" />
@@ -2570,6 +2569,8 @@ date_default_timezone_set("America/Bogota");
 	</form><?php if ($_POST['oculto'] == "") {
 				echo "<script>validar2();</script>";
 			} ?>
+	</div>
+	</div>
 </body>
 
 </html>

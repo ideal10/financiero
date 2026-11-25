@@ -198,7 +198,7 @@ $sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  
 			echo "
 			<input name='dvalores[]' value='".$_POST['dvalores'][$x]."' type='hidden'/>
 			
-			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 		<td>
 					<input name='dccs[]' value='".$_POST['dccs'][$x]."' type='text' size='4' readonly class='inpnovisibles'>
 				</td>

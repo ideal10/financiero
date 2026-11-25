@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$dependencia = buscarareatrabajo($row[25]);
 				echo "
-                        <tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$dependencia','$row[25]','$_POST[tobjeto]', '$_POST[tnobjeto]','$_POST[tobjeto2]','$_POST[tobjeto3]','$row[24]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+                        <tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$dependencia','$row[25]','$_POST[tobjeto]', '$_POST[tnobjeto]','$_POST[tobjeto2]','$_POST[tobjeto3]','$row[24]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td>$con</td>
                             <td>$dependencia</td>

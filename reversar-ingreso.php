@@ -147,7 +147,7 @@ $linkbd = conectar_bd();
                 $con2 = $con + $_POST['numpos'];
                 $banco = buscabancocn($row[7], $row[6]);
                 echo "
-                    <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],'$row[1]',$row[5],$row[6],$banco)\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+                    <tr class='$iter' onClick=\"javascript:ponprefijo($row[0],'$row[1]',$row[5],$row[6],$banco)\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                         <td>$row[0]</td>
                         <td>$row[1]</td>
                         <td>$row[3]</td>
