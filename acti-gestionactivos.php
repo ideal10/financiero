@@ -24,8 +24,8 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
 	<title>IDEAL 10 SAS - Activos fijos</title>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">

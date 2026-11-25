@@ -14,7 +14,7 @@
 	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
         <meta http-equiv="X-UA-Compatible" content="IE=9"/>
         <title>:: Spid -  Administracion</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
+        <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 		<script src="css/calendario.js"></script>
 		<script language="javascript">
 			var anterior;
