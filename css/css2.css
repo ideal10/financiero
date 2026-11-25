@@ -407,7 +407,7 @@ h1 span {
 .saludo1a{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
-	background-color: #efF;
+	background-color: #f0fdf4;
 	font-weight:normal;
 	border:#eeeeee 1px solid;
 	padding-left:3px;
@@ -645,7 +645,7 @@ h1 span {
 }
 
 .titulos{
-	background-color:#39C;
+	background-color:#00bc7d;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:16px;
 	font-weight:bold;
@@ -667,7 +667,7 @@ h1 span {
 .cuerpomensajes1{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:11px;
-	background-color: #efF;
+	background-color: #f0fdf4;
 	padding-left:3px;
 	padding-right:3px;
 	margin-bottom:1px;

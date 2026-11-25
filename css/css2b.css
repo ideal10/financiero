@@ -279,7 +279,7 @@ filter: progid:DXImageTransform.Microsoft.AlphaImageLoader(src=’../imagenes/bl
 .saludo1{
 font-family:tahoma;
 font-size:11px;
-background-color: #efF;
+background-color: #f0fdf4;
 font-weight:bold;
 /*border:#CCCCCC 1px solid;*/
 border-right:#aaa thin dotted;
@@ -343,7 +343,7 @@ background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 .saludo1a{
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-size:12px;
-background-color: #efF;
+background-color: #f0fdf4;
 font-weight:normal;
 border:#eeeeee 1px solid;
 padding-left:3px;
@@ -547,7 +547,7 @@ padding-left:3px;
 }
 .titulos{
 	text-align:justify;
-background-color:#39C;
+background-color:#00bc7d;
 background-image:url(../imagenes/barra-submenu.png);
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-size:11px;
