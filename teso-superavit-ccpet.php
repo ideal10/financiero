@@ -32,9 +32,6 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
-	<link rel="stylesheet" href="bootstrap/css/estilos.css">
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 	<script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 	<script src="vue/vue.js"></script>
@@ -343,28 +340,20 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 				<div class="modal-mask">
 					<div class="modal-wrapper">
 						<div class="modal-dialog modal-lg" role="document">
-							<div class="modal-content" style="width: 700px !important;" scrollable>
+							<div class="modal-content">
 								<div class="modal-header">
-									<div class="col-10">
-										<h5 class="modal-title" style="text-align: center;">Digite valor:</h5>
-									</div>
-									<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-										<span aria-hidden="true" @click="showModal_Solo_Presupuesto = false">&times;</span>
-									</button>
+									<h5 class="modal-title">Digite valor:</h5>
+									<button type="button" class="btn btn-close" aria-label="Cerrar" @click="showModal_Solo_Presupuesto = false"><div></div><div></div></button>
 								</div>
 								<div class="modal-body">
-									<div class="modal-intermedio-agregar">
-										<div class="row" style="margin-left: 15px;">
-											<form class="form-inline">
-												<div class="form-group">
-													<label style="font-family:courier,arial,helvética;" for="valorSolo">Valor:</label>
-													<input type="number" v-model="valorSolo" class="form-control mx-sm-3" style="text-align: center;">
-												</div>
-											</form>
+									<form>
+										<div class="form-control">
+											<label class="form-label" for="valorSolo">Valor:</label>
+											<input type="number" id="valorSolo" v-model="valorSolo" class="text-center">
 										</div>
-									</div>
+									</form>
 								</div>
-								<div class="modal-footer">
+								<div class="modal-footer gap-2">
 									<button type="button" class="btn btn-primary" v-on:click="cambiarValor">Guardar y Continuar</button>
 									<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
 								</div>
