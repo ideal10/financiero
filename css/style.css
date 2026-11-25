@@ -485,6 +485,11 @@ div:has(> .menu-sidebar ~ .content-display > header.header-content){
     align-items: center;
     box-shadow: none;
 }
+/* The logo links home and sits a little apart from the menu toggle. */
+.menu-sidebar ~ .content-display > header.header-content .header-home{
+    display: flex;
+    margin-left: 0.75rem;
+}
 /*
  * The logos fill the bar; the IDEAL 10 logo drops its p-2, which in
  * border-box pages ate 16px of its height.
