@@ -65,7 +65,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
     <body>
         <div class="d-flex" style="height:100vh">
             <?php  if($isMenu){ ?>
-            <div class = "bg-white shadow menu-sidebar p-2 text-left">
+            <div class = "bg-white shadow menu-sidebar p-2 text-left" data-module="<?= htmlspecialchars((string) ($arrModulo['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <?php menuOpciones($arrModulo); ?>
             </div>
             <?php require __DIR__.'/Components/sidebarState.php'; ?>

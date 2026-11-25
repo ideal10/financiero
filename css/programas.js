@@ -1094,13 +1094,19 @@ async function shortcut(event){
     }
 }
 /**
- * Folds or unfolds the module sidebar of the new interface and remembers the
- * state for the next pages (restored by Vistas/Templates/Components/sidebarState.php).
+ * Folds or unfolds the module sidebar of the new interface. A fold is
+ * remembered for the next pages of the same module only (restored by
+ * Vistas/Templates/Components/sidebarState.php).
  */
 function toggleMenu(){
-	const isCollapsed = document.querySelector(".menu-sidebar").classList.toggle("toggle");
+	const sidebar = document.querySelector(".menu-sidebar");
+	const isCollapsed = sidebar.classList.toggle("toggle");
 	try {
-		localStorage.setItem("menuSidebarCollapsed", isCollapsed ? "1" : "0");
+		if (isCollapsed && sidebar.dataset.module) {
+			localStorage.setItem("menuSidebarCollapsedModule", sidebar.dataset.module);
+		} else {
+			localStorage.removeItem("menuSidebarCollapsedModule");
+		}
 	} catch (e) {}
 }
 function searchUserOption(){

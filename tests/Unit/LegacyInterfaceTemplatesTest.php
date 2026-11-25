@@ -59,7 +59,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
-        $this->assertStringContainsString('class="bg-white shadow menu-sidebar p-2 text-left"', $html);
+        $this->assertStringContainsString('class="bg-white shadow menu-sidebar p-2 text-left" data-module="7"', $html);
         $this->assertStringContainsString("location.href='http://demo.test/financiero/teso-egreso-ccpet'", $html);
         $this->assertStringContainsString('<span>Recaudos</span>', $html);
         $this->assertStringContainsString("location.href='http://demo.test/financiero/inicio'", $html);
@@ -77,12 +77,13 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_the_sidebar_restores_the_folded_state_right_after_its_markup(): void
+    public function test_the_sidebar_restores_the_fold_of_its_own_module_right_after_its_markup(): void
     {
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
+        $this->assertStringContainsString('data-module=""', $html);
         $this->assertMatchesRegularExpression(
-            '~</div>\s*<script>.*localStorage\.getItem\(\'menuSidebarCollapsed\'\).*previousElementSibling\.classList\.add\(\'toggle\'\).*</script>\s*$~s',
+            '~</div>\s*<script>.*previousElementSibling.*localStorage\.getItem\(\'menuSidebarCollapsedModule\'\).*=== sidebar\.dataset\.module.*classList\.add\(\'toggle\'\).*</script>\s*$~s',
             $html
         );
     }
