@@ -166,11 +166,6 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			vertical-align: middle;
 		}
 
-		.modal-body {
-			max-height: 250px;
-			overflow-y: scroll;
-		}
-
 		.modal-intermetio {
 			margin: 0 15px;
 			font-family: helvética !important;
@@ -212,6 +207,12 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 			to {
 				transform: rotate(360deg);
 			}
+		}
+	</style>
+	<style>
+		/* Bootstrap's reboot used to set this; style.css lays out the modals and inputs assuming it. */
+		*, *::before, *::after {
+			box-sizing: border-box;
 		}
 	</style>
 </head>
@@ -335,33 +336,27 @@ if (!checkPermisoLegacy("w", "teso-superavit-ccpet")) {
 		</form>
 
 
-		<div v-show="showModal_Solo_Presupuesto">
-			<transition name="modal">
-				<div class="modal-mask">
-					<div class="modal-wrapper">
-						<div class="modal-dialog modal-lg" role="document">
-							<div class="modal-content">
-								<div class="modal-header">
-									<h5 class="modal-title">Digite valor:</h5>
-									<button type="button" class="btn btn-close" aria-label="Cerrar" @click="showModal_Solo_Presupuesto = false"><div></div><div></div></button>
-								</div>
-								<div class="modal-body">
-									<form>
-										<div class="form-control">
-											<label class="form-label" for="valorSolo">Valor:</label>
-											<input type="number" id="valorSolo" v-model="valorSolo" class="text-center">
-										</div>
-									</form>
-								</div>
-								<div class="modal-footer gap-2">
-									<button type="button" class="btn btn-primary" v-on:click="cambiarValor">Guardar y Continuar</button>
-									<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
-								</div>
+		<div v-show="showModal_Solo_Presupuesto" class="modal">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content">
+					<div class="modal-header">
+						<h5 class="modal-title">Digite valor:</h5>
+						<button type="button" class="btn btn-close" aria-label="Cerrar" @click="showModal_Solo_Presupuesto = false"><div></div><div></div></button>
+					</div>
+					<div class="modal-body">
+						<form>
+							<div class="form-control">
+								<label class="form-label" for="valorSolo">Valor:</label>
+								<input type="number" id="valorSolo" v-model="valorSolo" class="text-center">
 							</div>
-						</div>
+						</form>
+					</div>
+					<div class="modal-footer gap-2">
+						<button type="button" class="btn btn-primary" v-on:click="cambiarValor">Guardar y Continuar</button>
+						<button type="button" class="btn btn-secondary" @click="showModal_Solo_Presupuesto = false">Cerrar</button>
 					</div>
 				</div>
-			</transition>
+			</div>
 		</div>
 	</div>
 
