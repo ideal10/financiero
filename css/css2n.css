@@ -700,14 +700,14 @@ input[type="submit" ]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	font-size: 13px;
-	background-color:#009966;
+	background-color:#a4f4cf;
 	/*
 	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
 	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
 	background:linear-gradient(#01b679, #088b5c, #01b679);*/
-	color:#FFFFFF;
+	color:#006045;
 	border:#CCC;
 	border-style: solid;
 	border-top-width: 1px;
@@ -720,7 +720,7 @@ input:active[type="submit" ]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	font-size: 13px;
-	background-color:#009966;
+	background-color:#5ee9b5;
 	/*
 	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
@@ -741,14 +741,14 @@ input[type="button"]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	font-size: 13px;
-	background-color:#009966;
+	background-color:#a4f4cf;
 	/*
 	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
 	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
 	background:linear-gradient(#01b679, #088b5c, #01b679);*/
-	color:#FFFFFF;
+	color:#006045;
 	border:#CCC;
 	border-style: solid;
 	border-top-width: 1px;
@@ -759,7 +759,7 @@ input[type="button"]{
 	height:25px;
 }
 input:hover[type="button"]{
-	background: radial-gradient(#009966 10%, #00bc7d 70%);
+	background: #5ee9b5;
 	background-repeat:no-repeat;
 	/*
 	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
@@ -773,7 +773,7 @@ input:active[type="button"]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	font-size: 13px;
-	background-color:#009966;
+	background-color:#5ee9b5;
 	/*background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
 	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));

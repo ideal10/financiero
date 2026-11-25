@@ -710,8 +710,8 @@ input[type="submit" ]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	font-size: 13px;
-	background-color:#009966;
-	color:#FFFFFF;
+	background-color:#a4f4cf;
+	color:#006045;
 	border:#CCC;
 	border-style: solid;
 	border-top-width: 1px;
@@ -724,7 +724,7 @@ input:active[type="submit" ]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	font-size: 13px;
-	background-color:#009966;
+	background-color:#5ee9b5;
 	color:#000;
 	border:#CCC;
 	border-style: solid;
@@ -739,8 +739,8 @@ input[type="button"]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	font-size: 13px;
-	background-color:#009966;
-	color:#FFFFFF;
+	background-color:#a4f4cf;
+	color:#006045;
 	border:#CCC;
 	border-style: solid;
 	border-top-width: 1px;
@@ -751,7 +751,7 @@ input[type="button"]{
 	height:25px;
 }
 input:hover[type="button"]{
-	background: radial-gradient(#009966 10%, #00bc7d 70%);
+	background: #5ee9b5;
 	background-repeat:no-repeat;
 }
 input:active[type="button"]{
@@ -759,7 +759,7 @@ input:active[type="button"]{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	font-size: 13px;
-	background-color:#009966;
+	background-color:#5ee9b5;
 	color:#000;
 	border:#CCC;
 	border-style: solid;
