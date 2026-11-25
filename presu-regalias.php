@@ -568,7 +568,7 @@ date_default_timezone_set("America/Bogota");
 									<input type='hidden' name='cuentas[]' value='" . $_POST['cuentas'][$x] . "'/>
 									
 
-									<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">";
+									<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">";
 								echo "<td><input type='checkbox' name='chkrecibo[$x]' id='chkrecibo[$x]' onChange='cambiar(this)' $check/> </td>";
 								$total += limpiarnum($_POST['totalval'][$x]);
 								echo "<td>" . $_POST['liquidaciones'][$x] . "</td>

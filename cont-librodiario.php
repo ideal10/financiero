@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							fputs($Descriptor1, $row[3] . ";" . $tipocom . ";" . $row[1] . ";" . $row[6] . ";" . str_replace(";", "", $nc) . ";" . $row[8] . ";" . $row[7] . ";" . str_replace(";", "", $nt) . ";" . str_replace(";", "", str_replace("\r\n", ".", $row[4])) . ";" . $row[13] . ";" . $row[14] . "\r\n");
 							echo "
-  		<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+  		<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td><input type='hidden' name='tipocomps[]' value='$tipocom'>$tipocom</td>
 			<td><input type='hidden' name='ncomps[]' value='$row[1]'>$row[1]</td>
@@ -357,7 +357,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								$cuentainicial = $row[2];
 							}
 							fputs($Descriptor1, $row[3] . ";" . $row2[1] . ";" . $row[1] . ";" . $row[12] . ";" . $row[12] . ";" . $row[14] . ";" . $row[13] . ";" . $nt . ";" . $row[15] . ";" . $row[17] . ";" . $row[18] . "\r\n");
-							echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							echo "<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
   <td><input type='hidden' name='fecha[]' value='$row[3]'>$row[3]</td>
   <td><input type='hidden' name='ncomps[]' value='$row[1]'>$row[1]</td>
@@ -424,7 +424,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							}
 							fputs($Descriptor1, $row[3] . ";" . $row2[1] . ";" . $row[1] . ";" . $row[12] . ";" . $row[12] . ";" . $row[14] . ";" . $row[13] . ";" . $nt . ";" . $row[15] . ";" . $row[17] . ";" . $row[18] . "\r\n");
 							echo "
-  <tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+  <tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
   <td><input type='hidden' name='fecha[]' value='$row[3]'>$row[3]</td>
   <td><input type='hidden' name='ncomps[]' value='$row[1]'>$row[1]</td>

@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
 					$mensa = "Tiene una orden de compra sin solicitud de CDP.";
 				}
 				$con2 = $i + $_POST['numpos'];
-				echo "<tr class='$co' onClick=\"javascript:$redir\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+				echo "<tr class='$co' onClick=\"javascript:$redir\" style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
     	 					<td>$r[0]</td>
      	 					<td>$r[2]</td>
       	 					<td>$r[1]</td>

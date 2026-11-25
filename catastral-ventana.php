@@ -83,7 +83,7 @@ require "funciones.inc";
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
 				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-					echo "<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td >$con</td><td >" . strtoupper($row[0]) . "</td><td >" . strtoupper($row[1]) . "</td><td>" . strtoupper($row[2]) . "</td><td >" . strtoupper($row[6]) . "<td>$row[5]</td><td >$row[7] </td><td>" . strtoupper($row[14]) . "</td></tr>";
+					echo "<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td >$con</td><td >" . strtoupper($row[0]) . "</td><td >" . strtoupper($row[1]) . "</td><td>" . strtoupper($row[2]) . "</td><td >" . strtoupper($row[6]) . "<td>$row[5]</td><td >$row[7] </td><td>" . strtoupper($row[14]) . "</td></tr>";
 					$con += 1;
 					$aux = $iter;
 					$iter = $iter2;

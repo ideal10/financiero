@@ -137,7 +137,7 @@
 	border-radius: 1px;
 }
 .filas01:hover {
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .filas02 {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -153,7 +153,7 @@
 	border-radius: 2px;
 }
 .filas02:hover {
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .ventanasino {
 	visibility:hidden;
@@ -484,7 +484,7 @@
 	cursor:pointer;
 }
 .titulosnew01b:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .titulosnew00{
 	background-color:#9DF;
@@ -575,7 +575,7 @@
 	border-radius: 1px;
 }
 .contenidonew00:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew00-01{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -631,7 +631,7 @@
     font-style: italic;
 }
 .contenidonew01:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew02{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -652,7 +652,7 @@
 }
 
 .contenidonew02:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew03{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -669,7 +669,7 @@
 	border-radius: 2px;
 }
 .contenidonew03:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew04{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -685,7 +685,7 @@
 	border-radius: 2px;
 }
 .contenidonew04:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew05{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -702,7 +702,7 @@
 	border-radius: 1px;
 }
 .contenidonew05:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew06{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -719,7 +719,7 @@
 	border-radius: 2px;
 }
 .contenidonew06:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 #listamenus{
 	counter-reset: li;

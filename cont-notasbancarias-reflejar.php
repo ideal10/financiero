@@ -505,7 +505,7 @@ $_POST[ids]=$_GET[is];
 							echo "
 			<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'/>
 			
-			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 		<td>
 					<input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly class='inpnovisibles'>
 				</td>

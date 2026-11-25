@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
                         //echo $sqlrDependencia."<br>";
                         $rowDependencia = view($sqlrDependencia);
 
-                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                     <td style='width:6%'>" . $row[$con]['placa'] . "</td>
                     <td style='width:30%'>" . $row[$con]['nombre'] . "</td>
                     <td>" . $rowUbicacion[0]['nombre'] . "</td>

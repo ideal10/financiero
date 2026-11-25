@@ -1494,7 +1494,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "'/>
 							<input type='hidden' name='dhavaluos[]' value='$totalpagar'/>
 							<input type='hidden' name='dias[]' value='$diasd'/>
-			 				<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+			 				<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\">
 			 					<td>$r[0]</td>
 								<td>$r[1]</td>

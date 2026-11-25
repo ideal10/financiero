@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "'/>
 							<input type='hidden' name='dfuentes[]' value='" . $_POST['dfuentes'][$x] . "'/>
 							<input type='hidden' name='dgastos[]' value='" . $_POST['dgastos'][$x] . "'/>
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td>" . $_POST['dcuentas'][$x] . "&nbsp;</td>
 								<td>" . $_POST['dncuentas'][$x] . "</td>

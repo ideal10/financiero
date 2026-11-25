@@ -961,7 +961,7 @@ date_default_timezone_set("America/Bogota");
 									<input type='hidden' name='totalrete[]' value='$totalretenciones'/>
 									<input type='hidden' name='netopagof[]' value='" . number_format((float) ($totalneto ?? 0), 0) . "'/>
 									<input type='hidden' name='netopago[]' value='$totalneto'>
-									<tr id='fila$row[12]' class='$iter' onMouseOut=\"this.style.backgroundColor=anterior\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\">
+									<tr id='fila$row[12]' class='$iter' onMouseOut=\"this.style.backgroundColor=anterior\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\">
 										<td>$con</td>
 										<td><input type='checkbox' name='liqempleados[]' value='$row[12]' onClick='marcarliq($row[12],$con);' $chkex></td>									
 										<td>$tipofondopension</td>

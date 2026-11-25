@@ -154,7 +154,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$varcol = $iter;
 				}
-				echo "<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]', '$row[3]','$row[4]',$row[5])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+				echo "<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]', '$row[3]','$row[4]',$row[5])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 					<td>$con2 $colval </td>
 					 	<td>$row[0]</td>
 					 	<td>$row[1]</td>

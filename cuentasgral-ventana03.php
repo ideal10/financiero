@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>";
 			while ($r = mysql_fetch_row($resp)) {
 				$con2 = $i + $_POST['numpos'];
-				echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+				echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 				if ($r[5] == 'Auxiliar') {
 					echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\"";
 				}

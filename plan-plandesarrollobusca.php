@@ -396,7 +396,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							$tbusqueda = " onDblClick=\"buscasgte($padret,$hijot,$ruta)\" ";
 						else
 							$tbusqueda = " onDblClick=\"verUltimaPos($buscta, $filas, $vig1, $vig2, $padret,$ruta2)\" ";
-						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" $tbusqueda style='text-transform:uppercase; cursor:pointer; $estilo' >
 				<td style='text-align:center;'><a href='#'>$con</a></td>
 				<td><a href='#'>$rowp[0]</a></td>

@@ -298,7 +298,7 @@ ini_set('max_execution_time', 0);
 
 						$numfil = "'" . $filas . "'";
 						$filtro = "'" . $_POST['nombre'] . "'";
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 					<td>$row[2]</td>
 					<td>$row[3]</td>

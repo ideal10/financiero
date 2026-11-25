@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
 						$rowUsoSuelo = $respUsoSuelo ? mysqli_fetch_row($respUsoSuelo) : null;
 
 						echo
-						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 
 						echo " onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[4]')\"";
 

@@ -355,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 						$idcta = "'$row[0]'";
 						$numfil = "'$filas'";
 						$filtro = "'$_POST[nombre]'";
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\"  style='text-transform:uppercase; $estilo' >
 						 	<td>$row[0]</td>
 						 	<td>$row[3]</td>
@@ -535,7 +535,7 @@ date_default_timezone_set("America/Bogota");
 						if ($row[8] != 'R') {
 							$estilo = 'background-color:yellow !important';
 						}
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 						 	<td>$row[0]</td>
 						 	<td>$row[2]</td>

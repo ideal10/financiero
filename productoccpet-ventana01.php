@@ -152,7 +152,7 @@ $linkbd = conectar_v7();
 				$resN = mysqli_query($linkbd, $sqlrN);
 				$rowN = $resN instanceof \mysqli_result ? mysqli_fetch_row($resN) : null;
 				echo "
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 				echo " onClick=\"javascript:ponprefijo('$r[0]','$rowN[0]')\"";
 				echo ">
 								<td>$i</td>

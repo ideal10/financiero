@@ -399,7 +399,7 @@ date_default_timezone_set("America/Bogota");
 						$row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
 						$numfil = "'" . $filas . "'";
 						$filtro = "'" . $_POST['nombre'] . "'";
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 					<td>$row[16]</td>
 					<td>$row[3]</td>

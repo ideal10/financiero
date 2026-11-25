@@ -350,7 +350,7 @@ div.upload input
 	height:20px;
 	width:20px;
 	cursor:pointer;
-	border: 1px solid #40b3ff;
+	border: 1px solid #a4f4cf;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(13,179,51,0.9);
@@ -369,7 +369,7 @@ div.upload input
 	height:20px;
 	width:20px;
 	cursor:pointer;
-	border: 0px solid #40b3ff;
+	border: 0px solid #a4f4cf;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
@@ -748,11 +748,11 @@ div.upload input
 }
 .saludo1b:hover
 {
-	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
-	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -moz-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#d0fae5), color-stop(0.7, #a4f4cf), to(#d0fae5));
+	background: -o-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .saludo2b
 {
@@ -770,11 +770,11 @@ div.upload input
 }
 .saludo2b:hover
 {
-	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
-	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -moz-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#d0fae5), color-stop(0.7, #a4f4cf), to(#d0fae5));
+	background: -o-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .saludo1c
 {
@@ -792,11 +792,11 @@ div.upload input
 }
 .saludo1c:hover
 {
-	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
-	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -moz-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#d0fae5), color-stop(0.7, #a4f4cf), to(#d0fae5));
+	background: -o-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .saludo2c
 {
@@ -814,11 +814,11 @@ div.upload input
 }
 .saludo2c:hover
 {
-	background: -moz-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: -webkit-gradient(linear, 0 0, 0 100%, from(#40f3ff), color-stop(0.7, #40b3ff), to(#40f3ff));
-	background: -o-linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: -moz-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: -webkit-gradient(linear, 0 0, 0 100%, from(#d0fae5), color-stop(0.7, #a4f4cf), to(#d0fae5));
+	background: -o-linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .resaltar01
 {
@@ -3715,7 +3715,7 @@ input[type='date'][readonly]
 .icoom:hover
 {
 	cursor:pointer;
-	border: 1px solid #40b3ff;
+	border: 1px solid #a4f4cf;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);
@@ -3736,7 +3736,7 @@ input[type='date'][readonly]
 	height:23.5px;
 	border-radius: 1px;
 }
-.sombra01:hover{background: linear-gradient(#8A8A8A , #40b3ff 70%, #8A8A8A );}
+.sombra01:hover{background: linear-gradient(#8A8A8A , #a4f4cf 70%, #8A8A8A );}
 .colordobleclik
 {
 	cursor:pointer;
@@ -3750,7 +3750,7 @@ input[type='date'][readonly]
 .colordobleclik:hover
 {
 	cursor:pointer;
-	border: 1px solid #40b3ff;
+	border: 1px solid #a4f4cf;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
 	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);

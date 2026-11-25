@@ -109,7 +109,7 @@ date_default_timezone_set("America/Bogota");
 
 					$con2 = $con + $_POST['numpos'];
 					echo "
-							<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+							<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td>$con2</td>
 								<td>$cuentasDebito[$x]</td>
 								<td>$nombreCuentaContable</td>
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 
 						$con2 = $con + $_POST['numpos'];
 						echo "
-								<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+								<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$con2</td>
 									<td>$cuentasDebito[0]</td>
 									<td>$nombreCuentaContable</td>
@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 
 						$con2 = $con + $_POST['numpos'];
 						echo "
-								<tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+								<tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$con2</td>
 									<td>$rowCuentaContable[0]</td>
 									<td>$nombreCuentaContable</td>
