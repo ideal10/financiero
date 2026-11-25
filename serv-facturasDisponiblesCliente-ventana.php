@@ -109,7 +109,7 @@ date_default_timezone_set("America/Bogota");
 
 						$total = $rowValor[0] - $rowValor[1];
 						echo
-						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 
 						echo " onClick=\"javascript:ponprefijo('$row[3]', '$total', '$row[2]')\"";
 

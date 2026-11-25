@@ -17,10 +17,11 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: Spid - Administraci&oacute;n</title>
+	<title>IDEAL 10 SAS - Herramientas MIPG</title>
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
@@ -95,17 +96,12 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'meci']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'meci']); ?>
 
 	<span id="todastablas2"></span>
-	<table>
-		<tr>
-			<script>
-				barra_imagenes("meci");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("meci"); ?></tr>
-
-	</table>
 	<tr>
 		<?php
 		$data['botones'] = [
@@ -281,6 +277,8 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</div>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -26,7 +26,7 @@
 	transform: rotate(120deg);
 }
 .loading::after {
-	border-top: 10px solid #3498db;
+	border-top: 10px solid #28a974;
 	transform: rotate(240deg);
 }
 .loading span {
@@ -126,7 +126,7 @@
 .filas01 {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:16px;
-	background-color: #efF;
+	background-color: #f0fdf4;
 	font-weight:normal;
 	border:#eeeeee 1px solid;
 	padding-left:3px;
@@ -137,7 +137,7 @@
 	border-radius: 1px;
 }
 .filas01:hover {
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .filas02 {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -153,11 +153,11 @@
 	border-radius: 2px;
 }
 .filas02:hover {
-	background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+	background: linear-gradient(#d0fae5, #a4f4cf 70%, #d0fae5);
 }
 .ventanasino {
 	visibility:hidden;
-	background: rgba(33, 41, 52, .85);
+	background: rgba(30,44,37, .85);
 	left: 0;
 	bottom: 0;
 	right: 0;
@@ -167,9 +167,9 @@
 	z-index: 999;
 }
 .ventanasino .content {
-		background:linear-gradient(#99bbcc, #B6CEDA);
+		background:linear-gradient(#9dbeac, #b9d0c3);
 		border-radius:16px;
-		box-shadow: 0 1px 3px rgba(33, 41, 52, .75);
+		box-shadow: 0 1px 3px rgba(30,44,37, .75);
 		box-sizing: content-box;
 		display: flex;
 		flex-direction: column;
@@ -369,7 +369,7 @@
 .ProgressBar2{
 	width: 16em;
 	border: 1px solid black;
-	background: #eef;
+	background: #e3f5eb;
 	height: 1.25em;
 	display: block;
 }
@@ -484,10 +484,10 @@
 	cursor:pointer;
 }
 .titulosnew01b:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .titulosnew00{
-	background-color:#9DF;
+	background-color:#91e4c8;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight: 650;
 	color:#444;
@@ -505,7 +505,7 @@
 	border-radius: 3px;
 }
 .titulosnew02{
-	background-color:#9DF;
+	background-color:#91e4c8;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:bold;
 	color:#222;
@@ -564,7 +564,7 @@
 .contenidonew00{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:10px;
-	background-color: #efF;
+	background-color: #f0fdf4;
 	font-weight:normal;
 	border:#eeeeee 1px solid;
 	padding-left:3px;
@@ -575,12 +575,12 @@
 	border-radius: 1px;
 }
 .contenidonew00:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew00-01{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:10px;
-	background-color: #efF;
+	background-color: #f0fdf4;
 	font-weight:normal;
 	border:#eeeeee 1px solid;
 	padding-left:3px;
@@ -631,7 +631,7 @@
     font-style: italic;
 }
 .contenidonew01:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew02{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -652,7 +652,7 @@
 }
 
 .contenidonew02:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew03{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -669,7 +669,7 @@
 	border-radius: 2px;
 }
 .contenidonew03:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew04{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -685,13 +685,13 @@
 	border-radius: 2px;
 }
 .contenidonew04:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew05{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	color:red;
 	font-size:10px;
-	background-color: #efF;
+	background-color: #f0fdf4;
 	font-weight:normal;
 	border:#eeeeee 1px solid;
 	padding-left:3px;
@@ -702,7 +702,7 @@
 	border-radius: 1px;
 }
 .contenidonew05:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 .contenidonew06{
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
@@ -719,7 +719,7 @@
 	border-radius: 2px;
 }
 .contenidonew06:hover{
-	background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
+	background: linear-gradient(#d0fae5 , #a4f4cf 70%, #d0fae5 );
 }
 #listamenus{
 	counter-reset: li;
@@ -758,7 +758,7 @@
 	left: -1.3em;
 	top: 50%;
 	margin-top: -1.3em;
-	background: #87ceeb;
+	background: #93d3b1;
 	height: 2em;
 	width: 2em;
 	line-height: 2em;
@@ -789,7 +789,7 @@
 	margin: 0px auto;
 	padding: 20px 30px;
 	text-align: left;
-	background:linear-gradient(#99bbcc, #B6CEDA);
+	background:linear-gradient(#9dbeac, #b9d0c3);
 	border-radius: 2px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 	transition: all .3s ease;
@@ -799,7 +799,7 @@
 	margin: 0px auto;
 	padding: 20px 30px;
 	text-align: left;
-	background:linear-gradient(#99bbcc, #B6CEDA);
+	background:linear-gradient(#9dbeac, #b9d0c3);
 	border-radius: 10px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 	transition: all .3s ease;
@@ -809,7 +809,7 @@
 	margin: 0px auto;
 	padding: 20px 30px;
 	text-align: left;
-	background:linear-gradient(#99bbcc, #B6CEDA);
+	background:linear-gradient(#9dbeac, #b9d0c3);
 	border-radius: 2px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 	transition: all .3s ease;
@@ -819,7 +819,7 @@
 	margin: 0px auto;
 	padding: 20px 30px;
 	text-align: left;
-	background:linear-gradient(#99bbcc, #B6CEDA);
+	background:linear-gradient(#9dbeac, #b9d0c3);
 	border-radius: 2px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 	transition: all .3s ease;
@@ -995,7 +995,7 @@
 		-4 px-4 px white,
 		-6 px-6 px #fff,
 		-8 px-8 px #fcf,
-		-10 px-10 px #ccf;
+		-10 px-10 px #aae1c2;
 
 	}
 }
@@ -1163,19 +1163,19 @@
 }
 
 .estilos-scroll::-webkit-scrollbar-thumb {
-    background: #0ea5e9;
+    background: #1cb57a;
     border-radius: 4px;
 }
 
 /* Cambiamos el fondo y agregamos una sombra cuando esté en hover */
 .estilos-scroll::-webkit-scrollbar-thumb:hover {
-    background: #0ea5e9;
+    background: #1cb57a;
     box-shadow: 0 0 2px 1px rgba(0, 0, 0, 0.2);
 }
 
 /* Cambiamos el fondo cuando esté en active */
 .estilos-scroll::-webkit-scrollbar-thumb:active {
-    background-color: #1e40af;
+    background-color: #015e3c;
 }
 
 .estilos-scroll::-webkit-scrollbar-track {
@@ -1278,25 +1278,25 @@
 }
 :root{
     --spacer: 1rem;
-    --color-primary:#26abd7;
+    --color-primary:#00bc7d;
     --color-blue:#2563eb;
-    --color-blue-light: #dbeafe;
-    --color-secondary:#99ddff;
+    --color-blue-light: #dbfbe4;
+    --color-secondary:#d0fae5;
     --color-danger:#dc3545;
-    --color-success:#198754;
+    --color-success:#009966;
     --color-warning:#f8ba00;
     --color-white:#fff;
     --color-black:#000;
-    --color-black-light:#444;
+    --color-black-light:#45556c;
     --color-gray:#ccc;
     --color-gray-light:#eee;
-    --btn-color-primary:#26abd7;
+    --btn-color-primary:#00bc7d;
     --btn-color-danger:#dc3545;
-    --btn-color-success:#198754;
-    --btn-hover-color-primary: #0b92be;
+    --btn-color-success:#009966;
+    --btn-hover-color-primary: #00bc7d;
     --btn-hover-color-blue: #194ec0;
     --btn-hover-color-danger: #b30a0a;
-    --btn-hover-color-success: #096339;
+    --btn-hover-color-success: #009966;
     --btn-hover-color-warning: #eeb302;
 }
 /***********************RESET**********************/
@@ -1307,12 +1307,10 @@ body{
 h2{
     font-size: initial;
 }
-#todastablas2 + table tr td{
-    background-color: var(--color-blue) !important;
-}
+
 .divmenu{
     box-shadow: none !important;
-    background-color: rgb(219,234,254) !important;
+    background-color: rgb(215,239,225) !important;
     margin: 0 !important;
 }
 .header-logo{
@@ -1347,6 +1345,12 @@ h2{
 }
 html{
     background-color: #f3f4f6 !important;
+}
+
+/* Pages without the new interface sidebar are the modal windows: white background. */
+html:not(:has(.menu-sidebar)),
+body:not(:has(.menu-sidebar)){
+    background-color: #fff !important;
 }
 img{
     border:none;
@@ -1389,7 +1393,7 @@ tbody, td, tfoot, th, thead, tr {
 .nav-item{
     padding: 5px;
     border-radius: 5px;
-    background-color: #99ddff;
+    background-color: #a2e4c0;
     color:#000;
     cursor: pointer;
     margin: 4px 4px 10px 0;
@@ -1397,7 +1401,7 @@ tbody, td, tfoot, th, thead, tr {
 }
 .nav-item.active{
     color:#fff;
-    background-color: #3399cc;
+    background-color: #3ea476;
 }
 .nav-content{
     display: none;
@@ -1447,19 +1451,19 @@ table thead{
 }
 /***********************Certificado**********************/
 table.table.table-base{
-    border: 1px solid rgb(101,125,150) !important;
+    border: 1px solid rgb(98,131,113) !important;
 }
 .table.table-base > thead > tr > th{
     background-color: var(--color-white)!important;
     color: var(--color-black) !important;
-    border: 2px solid rgb(101,125,150) !important;
+    border: 2px solid rgb(98,131,113) !important;
 }
 
 .table.table-base tbody tr td{
-    border: 2px solid rgb(101,125,150) !important;
+    border: 2px solid rgb(98,131,113) !important;
 }
 .table.table-base thead tr,.table.table-base tbody tr{
-    border: 2px solid rgb(101,125,150) !important;
+    border: 2px solid rgb(98,131,113) !important;
 }
 
 .table.table-base tbody tr td.custom-cell-1{
@@ -1473,8 +1477,8 @@ table.table.table-base{
     background-color: rgb(241,244,247);
 }
 .table.table-base tbody tr.row-custom{
-    border-top: 2px solid rgb(101,125,150) !important;
-    border-bottom: 2px solid rgb(101,125,150) !important;
+    border-top: 2px solid rgb(98,131,113) !important;
+    border-bottom: 2px solid rgb(98,131,113) !important;
 }
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
@@ -1595,7 +1599,7 @@ table.table.table-base{
 .dropdown-content ul li:hover,
 .dropdown-content ul li:hover a,
 .dropdown-content ul li:hover svg{
-    background: #2563eb;
+    background: #068558;
     color: var(--color-white);
     fill:var(--color-white);
 }

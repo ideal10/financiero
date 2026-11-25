@@ -15,11 +15,12 @@
 	<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>IDEAL 10 - Tesoreria</title>
+		<title>IDEAL 10 SAS - Tesoreria</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
+		<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 		<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
@@ -38,22 +39,15 @@
 		</script>
 	</head>
 	<body>
-		<header>
-			<table>
-				<tr>
-					<script>
-						barra_imagenes("teso");
-					</script><?php cuadro_titulos(); ?>
-				</tr>
-			</table>
-		</header>
+		<div class="d-flex" style="height:100vh">
+		<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+		<div class="w-100 content-display">
+		<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 		<section id="myapp" v-cloak >
 			<form method="post" name="form2" id="form2">
 			<nav>
-				<table>
-					<tr><?php menu_desplegable("teso"); ?></tr>
-				</table>
-				<div class="bg-white group-btn p-1">
+				<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+					<div class="d-flex">
 					<button type="button" onclick="window.location.href='teso-notasbancarias_new.php'"
 						class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 						<span><?= (!empty($data['botones']['nuevo']['nombre']) ? $data['botones']['nuevo']['nombre'] : "Nuevo") ?></span>
@@ -114,6 +108,8 @@
 							<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 						</svg>
 					</button>
+				</div>
+					<?php getTemplateLegacy('legacyMenuSearch'); ?>
 				</div>
 			</nav>
 			<article>
@@ -252,5 +248,7 @@
 		<script src="node_modules/vue/dist/vue.min.js"></script>
 		<script src="node_modules/axios/dist/axios.min.js"></script>
 		<script src="vue/tesoreria/teso-editanotasbancarias_new.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+		</div>
+		</div>
 	</body>
 </html>

@@ -15,10 +15,11 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>::SPID-Planeacion Estrategica</title>
+	<title>IDEAL 10 SAS - Planeacion estrategica</title>
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type='text/javascript' src='jquery-1.11.0.min.js'></script>
 	<script type='text/javascript' src='funcioneshf.js'></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -169,6 +170,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'plan']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'plan']); ?>
 
 	<span id="todastablas2"></span>
 	<form name="formulario" method="post" enctype="multipart/form-data" action="#">
@@ -178,12 +183,6 @@ date_default_timezone_set("America/Bogota");
 		<input id="oculmodificar" name="oculmodificar" type="hidden" value="<?php echo $_POST['oculmodificar']; ?>">
 		<table>
 			<table>
-				<tr>
-					<script>
-						barra_imagenes("plan");
-					</script><?php cuadro_titulos(); ?>
-				</tr>
-				<tr><?php menu_desplegable("plan"); ?></tr>
 				<script>
 					var pagini = '<?php echo $_GET['pagini']; ?>';
 					barra_imgbotones("informacion");
@@ -497,6 +496,8 @@ date_default_timezone_set("America/Bogota");
 			}
 		</script>
 	</form>
+	</div>
+	</div>
 </body>
 
 </html>

@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 					$i = 1;
 					while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 						echo
-						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 
 						echo " onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";
 

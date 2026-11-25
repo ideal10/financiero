@@ -30,11 +30,12 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Contabilidad</title>
+	<title>IDEAL 10 SAS - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -171,6 +172,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'cont']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'cont']); ?>
 	<?php
 	if (isset($_GET['cuenta']) && isset($_GET['tercero'])) {
 		if ($_GET['cuenta'] != '' && $_GET['tercero'] != '') {
@@ -193,12 +198,6 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 	<span id="todastablas2"></span>
 	<table>
 		<tr>
-			<script>
-				barra_imagenes("cont");
-			</script><?php cuadro_titulos(); ?>
-		</tr>
-		<tr><?php menu_desplegable("cont"); ?></tr>
-		<tr>
 			<!-- <td colspan="3" class="cinta">
 				<a href="cont-auxiliartercerocuenta.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 				<a class="mgbt"><img src="imagenes/guardad.png" /></a>
@@ -213,7 +212,8 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 		</tr>
 	</table>
 
-    <div class="bg-white group-btn p-1" id="newNavStyle">
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex">
 		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="window.location.href='cont-auxiliartercerocuenta.php'">
 			<span>Nuevo</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -246,6 +246,8 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 			</svg>
 		</button>
 	</div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
+    </div>
 
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -514,6 +516,8 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 
 		});
 	</script>
+	</div>
+	</div>
 </body>
 
 </html>

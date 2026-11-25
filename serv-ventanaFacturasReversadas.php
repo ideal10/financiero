@@ -91,7 +91,7 @@ date_default_timezone_set("America/Bogota");
 
 					while ($rowReversado = $resReversado instanceof \mysqli_result ? mysqli_fetch_row($resReversado) : null) {
 						echo
-						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 
 						echo " onClick=\"javascript:enviaFactura('$rowReversado[0]', '$rowReversado[3]')\"";
 

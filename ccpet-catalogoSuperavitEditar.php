@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>:: IDEAL 10 - Tesorería</title>
+	<title>IDEAL 10 SAS - Presupuesto</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -38,15 +38,10 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-	<header>
-		<table>
-			<tr>
-				<script>
-					barra_imagenes("ccpet");
-				</script><?php cuadro_titulos(); ?>
-			</tr>
-		</table>
-	</header>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'ccpet']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'ccpet']); ?>
 
 	<form name="form2" method="post" action="">
 		<section id="myapp" v-cloak>
@@ -54,10 +49,8 @@ date_default_timezone_set("America/Bogota");
 				<span>Cargando...</span>
 			</div>
 			<nav>
-				<table>
-					<tr><?php menu_desplegable("ccpet"); ?></tr>
-				</table>
-					<div class="bg-white group-btn p-1">
+					<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+						<div class="d-flex">
 						<button type="button" @click="window.location.href='ccpet-catalogoSuperavitCrear.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 							<span>Nuevo</span>
 							<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -89,6 +82,8 @@ date_default_timezone_set("America/Bogota");
 							</svg>
 						</button>
 					</div>
+						<?php getTemplateLegacy('legacyMenuSearch'); ?>
+					</div>
 			</nav>
 			<article>
 				<div class="inicio">
@@ -114,6 +109,8 @@ date_default_timezone_set("America/Bogota");
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script type="module" src="presupuesto_ccpet/catalogo_superavit/editar/ccpet-catalogoEditar.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
+	</div>
+	</div>
 </body>
 
 </html>

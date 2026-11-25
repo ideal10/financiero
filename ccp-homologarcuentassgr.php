@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>:: Ideal - Informes</title>
+    <title>IDEAL 10 SAS - Informes</title>
     <link href="favicon.ico" rel="shortcut icon" />
 
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
@@ -42,12 +42,12 @@ date_default_timezone_set("America/Bogota");
 
         .seleccionarTodos {
             padding: 4px 0px 4px 10px;
-            background: linear-gradient(#337CCF, #1450A3);
+            background: linear-gradient(#049260, #056441);
             border: 1px solid;
-            border-top-color: #0A6EBD;
-            border-right-color: #0A6EBD;
-            border-bottom-color: #337CCF;
-            border-left-color: #337CCF;
+            border-top-color: #038054;
+            border-right-color: #038054;
+            border-bottom-color: #049260;
+            border-left-color: #049260;
             box-shadow: 4px 4px 2px #368eb880;
             border-radius: 5px;
             display: flex;
@@ -89,15 +89,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
+    <div class="d-flex" style="height:100vh">
+    <?php getTemplateLegacy('legacySidebar', ['modulo' => 'info']); ?>
+    <div class="w-100 content-display">
+    <?php getTemplateLegacy('legacyHeader', ['modulo' => 'info']); ?>
 
     <span id="todastablas2"></span>
     <table>
-        <tr>
-            <script>
-                barra_imagenes("info");
-            </script><?php cuadro_titulos(); ?>
-        </tr>
-        <tr><?php menu_desplegable("info"); ?></tr>
         <!-- <tr>
           		<td colspan="3" class="cinta">
 					<a><img src="imagenes/add.png" title="Nuevo" onClick="location.href='ccp-homologarcuentassgr.php'" class="mgbt"/></a>
@@ -108,7 +106,8 @@ date_default_timezone_set("America/Bogota");
 				</td>
         	</tr> -->
     </table>
-    <div class="bg-white group-btn p-1" id="newNavStyle">
+    <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+    	<div class="d-flex">
         <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="location.href='ccp-homologarcuentassgr.php'">
             <span>Nuevo</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -128,6 +127,8 @@ date_default_timezone_set("America/Bogota");
                 <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z" />
             </svg>
         </button>
+    </div>
+    	<?php getTemplateLegacy('legacyMenuSearch'); ?>
     </div>
     <div class="h-100">
         <div id="myapp" v-cloak>
@@ -173,23 +174,23 @@ date_default_timezone_set("America/Bogota");
                             <td width="30%" style="font: 160% sans-serif; padding: 5px;">{{ result[0] }}</td>
                             <td colspan="2" style="font: 160% sans-serif;">{{ result[1] }}</td>
                             <td width="10%" style="text-align: center;">
-                                <div v-on:dblclick="agregarRubroSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                <div v-on:dblclick="agregarRubroSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
                                     {{ cuentaSelSGR && cuentaSelSGR[result[0]] }}
                                 </div>
                             </td>
                             <td width="10%" style="text-align: center;">
-                                <div v-on:dblclick="agregarFuenteSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                <div v-on:dblclick="agregarFuenteSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
                                     {{ cuentaSelSGR && cuentaSelSGR[result[0]+'-1'] }}
                                 </div>
                             </td>
                             <td width="10%" style="text-align: center;">
-                                <div v-on:dblclick="agregarTipoRecursoSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                <div v-on:dblclick="agregarTipoRecursoSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
                                     {{ cuentaSelSGR && cuentaSelSGR[result[0]+'-2'] }}
                                 </div>
                             </td>
 
                             <td width="10%" style="text-align: center;">
-                                <div v-on:dblclick="agregarTerceroSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #dbeafe; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
+                                <div v-on:dblclick="agregarTerceroSGR(result[0], result[1])" title="Doble click para desplegar ventana emergente" style='text-rendering: optimizeLegibility; text-align:center; background-color: #d7efe1; cursor: pointer !important; border-radius: 5px; height: 5vh; display: flex; flex-direction: column; justify-content: center'>
                                     {{ cuentaSelSGR && cuentaSelSGR[result[0]+'-3'] }}
                                 </div>
                             </td>
@@ -472,6 +473,8 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    </div>
+    </div>
 </body>
 
 </html>

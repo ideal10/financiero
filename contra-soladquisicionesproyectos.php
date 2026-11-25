@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				echo "
-						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[3]','$row[0]');\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[3]','$row[0]');\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                      		<td>$row[1]</td>
                    			<td>$row[2]</td>

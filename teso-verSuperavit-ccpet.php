@@ -1,6 +1,6 @@
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
-header("Content-Type: text/html;charset=iso-8859-1");
+header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'validaciones.inc';
@@ -15,16 +15,14 @@ date_default_timezone_set("America/Bogota");
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
 <head>
-	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
+	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>:: IDEAL 10 - Tesorer&iacute;a </title>
+	<title>IDEAL 10 SAS - Tesoreria</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="bootstrap/css/bootstrap.css">
-	<link rel="stylesheet" href="bootstrap/css/estilos.css">
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 	<link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
 	<script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
 	<script src="vue/vue.js"></script>
@@ -53,7 +51,7 @@ date_default_timezone_set("America/Bogota");
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -64,7 +62,7 @@ date_default_timezone_set("America/Bogota");
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 10px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -75,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -86,7 +84,7 @@ date_default_timezone_set("America/Bogota");
 			margin: 0px auto;
 			padding: 20px 30px;
 			text-align: left;
-			background: linear-gradient(#99bbcc, #B6CEDA);
+			background: linear-gradient(#9dbeac, #B9D0C3);
 			border-radius: 2px;
 			box-shadow: 0 2px 8px rgba(0, 0, 0, .33);
 			transition: all .3s ease;
@@ -184,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 		}
 
 		.loader-table {
-			/* background-color: #dff9fb;
+			/* background-color: #e4f9ed;
 				opacity: .5; */
 			display: flex;
 			align-items: center;
@@ -194,7 +192,7 @@ date_default_timezone_set("America/Bogota");
 
 		.spinner {
 			border: 4px solid rgba(0, 0, 0, 0.2);
-			border-left-color: #39C;
+			border-left-color: #3EA476;
 			border-radius: 50%;
 			width: 50px;
 			height: 50px;
@@ -208,19 +206,22 @@ date_default_timezone_set("America/Bogota");
 		}
 	</style>
 	<?php titlepag(); ?>
+	<style>
+		/* Bootstrap's reboot used to set this; style.css lays out the modals and inputs assuming it. */
+		*, *::before, *::after {
+			box-sizing: border-box;
+		}
+	</style>
 </head>
 
 <body>
+	<div class="d-flex" style="height:100vh">
+	<?php getTemplateLegacy('legacySidebar', ['modulo' => 'teso']); ?>
+	<div class="w-100 content-display">
+	<?php getTemplateLegacy('legacyHeader', ['modulo' => 'teso']); ?>
 	<div id="myapp">
-		<table>
-			<tr>
-				<script>
-					barra_imagenes("teso");
-				</script><?php cuadro_titulos(); ?>
-			</tr>
-			<tr><?php menu_desplegable("teso"); ?></tr>
-		</table>
-			<div class="bg-white group-btn p-1">
+			<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
+				<div class="d-flex">
 				<button type="button" onClick="location.href='teso-superavit-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 					<span>Nuevo</span>
 					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
@@ -257,6 +258,8 @@ date_default_timezone_set("America/Bogota");
 						<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
 					</svg>
 				</button>
+			</div>
+				<?php getTemplateLegacy('legacyMenuSearch'); ?>
 			</div>
 
 		<form name="form" method="post" action="">
@@ -298,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 
 					<td class="tamano01">Valor Total:</td>
 					<td style="width: 7%">
-						<input type="text" v-model="valorTotal" style="height:30px;text-align:center;" ref="valorTotal" readonly />
+						<input type="text" :value="formatonumero(valorTotal)" style="height:30px;text-align:center;" ref="valorTotal" readonly />
 					</td>
 				</tr>
 			</table>
@@ -320,7 +323,7 @@ date_default_timezone_set("America/Bogota");
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[2] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[3] }}</td>
 							<td style="font: 140% sans-serif; padding-left:10px">{{ ingreso[5] }}</td>
-							<td style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ ingreso[4] }}</td>
+							<td style="text-align:center; background-color: FBE71B;font: 140% sans-serif; padding-left:10px;">{{ formatonumero(ingreso[4]) }}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -335,6 +338,8 @@ date_default_timezone_set("America/Bogota");
 	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/teso-verSuperavit-ccpet.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	</div>
+	</div>
 </body>
 
 </html>

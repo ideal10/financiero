@@ -253,7 +253,7 @@
 								<input type='hidden' name='dvalores[]' value='".$_POST['dvalores'][$x]."'/>
 								<input type='hidden' name='drps[]' value='".$_POST['drps'][$x]."'/>
 								<input type='hidden' name='drubros[]' value='".$_POST['drubros'][$x]."'/>
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 							<td>".$_POST['dccs'][$x]."</td>
 									<td>".$_POST['ddocban'][$x]."</td>
 									<td>".$_POST['dcbs'][$x]."</td>
