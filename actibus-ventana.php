@@ -12,8 +12,8 @@ $linkbd = conectar_bd();
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: SPID</title>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script>
 		function ponprefijo(pref, opc) {

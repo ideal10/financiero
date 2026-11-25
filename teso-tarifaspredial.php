@@ -25,7 +25,7 @@ date_default_timezone_set("America/Bogota");
 	<title>IDEAL 10 SAS - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />" rel="stylesheet" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<style>
