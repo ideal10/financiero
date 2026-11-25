@@ -458,6 +458,48 @@ table.table.table-base{
     padding:0 !important;
 }
 
+/*
+ * The top bar runs edge to edge above the sidebar. Pages print it inside the
+ * content column (sidebar, then .content-display > header), so it is fixed to
+ * the top and the layout row starts below it.
+ */
+:root{
+    --header-height: calc(30px + 1.5 * var(--spacer));
+}
+div:has(> .menu-sidebar ~ .content-display > header.header-content){
+    padding-top: var(--header-height);
+    box-sizing: border-box;
+}
+.menu-sidebar ~ .content-display > header.header-content{
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--header-height);
+    z-index: 400;
+    /* css2, css2z, css3 and css4 still paint .header-content in the old blue. */
+    background-color: var(--color-white);
+}
+.menu-sidebar ~ .content-display > header.header-content > div{
+    height: 100%;
+    align-items: center;
+    box-shadow: none;
+}
+/*
+ * The logos fill the bar; the IDEAL 10 logo drops its p-2, which in
+ * border-box pages ate 16px of its height.
+ */
+.menu-sidebar ~ .content-display > header.header-content img{
+    height: 40px !important;
+    width: auto;
+}
+.menu-sidebar ~ .content-display > header.header-content img.header-logo{
+    padding: 0 !important;
+}
+.menu-sidebar ~ .content-display > header.header-content .dropdown-container img{
+    height: 32px !important;
+}
+
 /***********************WORKSTATION**********************/
 .workstation{
     display: flex;
