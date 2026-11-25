@@ -67,7 +67,7 @@ html, body {
 #ventanamodal2
 {
 	background-color: #CCC;
-	border: 10px ridge rgba(145,177,211,1.00);
+	border: 10px ridge rgba(145,228,200,1.00);
 	position: absolute;
 	z-index: 95;
 	height: 500px;
@@ -497,7 +497,7 @@ div.upload input
 .ventanamodalm
 {
 	background-color: #CCC;
-	border: 10px ridge rgba(145,177,211,1.00);
+	border: 10px ridge rgba(145,228,200,1.00);
 	position: absolute;
 	z-index: 99;
 	height: 130px;
@@ -522,7 +522,7 @@ div.upload input
 .ventanamodalm3
 {
 	background-color: #CCC;
-	border: 10px ridge rgba(145,177,211,1.00);
+	border: 10px ridge rgba(145,228,200,1.00);
 	position: absolute;
 	z-index: 99;
 	height: 600px;
