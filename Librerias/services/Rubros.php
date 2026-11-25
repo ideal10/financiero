@@ -13,6 +13,7 @@
         private $productoServicios;
         private $parametros;
         private $estadoRubro;
+        private $detalleSectorial;
         private $flagMeta;
         
 
@@ -174,6 +175,10 @@
                 "producto_servicio"=>[
                     "codigo"=>$data["productoservicio"],
                     "nombre"=>isset($this->productoServicios[$data["productoservicio"]]) ? $this->productoServicios[$data["productoservicio"]] :""
+                ],
+                "detalle_sectorial"=>[
+                    "codigo"=>$data["detalle_sectorial"],
+                    "nombre"=>isset($this->detalleSectorial[$data["detalle_sectorial"]]) ? $this->detalleSectorial[$data["detalle_sectorial"]] :""
                 ]
             ];
             
@@ -297,6 +302,7 @@
                     ccpetservicios"
             );
 
+            $detalleSectorial = $this->select_all("SELECT * FROM ppto_codigos_sectoriales");
             $fuentes = $this->select_all("SELECT nombre,codigo_fuente FROM ccpet_fuentes_cuipo");
             $vigenciasGasto = $this->select_all("SELECT * FROM ccpet_vigenciadelgasto");
             $dependencias = getSeccionesPresupuestales();
@@ -356,7 +362,9 @@
             $arrIndicadores = [];
             $arrDependencias = [];
             $arrProductoServicios = [];
+            $arrDetalleSectorial = [];
             
+            foreach($detalleSectorial as &$d){ $arrDetalleSectorial[$d["codigo"]] = $d["concepto"]; }
             foreach($bienesTransportables as &$d){ $arrProductoServicios[$d["codigo"]] = $d["nombre"]; }
             foreach($servicios as &$d){ $arrProductoServicios[$d["codigo"]] = $d["nombre"]; }
             foreach($rubrosInversion as &$d){ $arrInversion[$d["bpim"]] = $d["nombre"]; }
@@ -422,6 +430,7 @@
             $this->dependencias = $arrDependencias;
             $this->indicadores = $arrIndicadores;
             $this->productoServicios = $arrProductoServicios;
+            $this->detalleSectorial = $arrDetalleSectorial;
         }
 
         private function getParametroRubro(){

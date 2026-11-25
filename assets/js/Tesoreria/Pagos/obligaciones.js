@@ -47,6 +47,7 @@ const app = {
             //Variables
             selectRetencion: "",
             arrRetenciones: [],
+            tipoCuenta:"",
             intAuto:true,
             intPorcentaje:0,
             arrTiposMovimiento: [],
@@ -54,7 +55,7 @@ const app = {
             arrConsecutivos: [],
             alertas:[],
             currentController:null,
-
+            indexCuenta:"",
             objRetencion:{
                 codigo:"",
                 id:"",
@@ -141,6 +142,7 @@ const app = {
                         }
                     } else {
                         vue.errores = objData.errores ? objData.errores : [];
+                        vue.objForm.detalle = objData.errores.orden_pago;
                         Swal.fire("Error", objData.msg, "error");
                     }
                 }
@@ -211,6 +213,18 @@ const app = {
                 this.alertas = objData.alertas;
                 this.objForm = objData.data;
                 this.isModalRps = false;
+            } else if(type == "cuentas_contables"){
+                this.isModalCuentasContables = false;
+
+                if(this.tipoCuenta == "descontable"){
+                    this.objForm.iva_cuenta_descontable = data.cuenta;
+                }else{
+                    const detalle = this.objForm.detalle;
+                    const index = this.indexCuenta;
+                    const tipoCuenta = "cuenta_"+this.tipoCuenta;
+                    
+                    detalle[index].cuenta_destino[tipoCuenta] = data.cuenta;
+                }
             }
         },
 
@@ -478,7 +492,7 @@ const app = {
         },
 
         totalPago:function(){
-            let total = parseFloat(this.totalOrden)-(parseFloat(this.totalRetenciones)+parseFloat(this.totalPagosAnteriores));
+            let total = parseFloat(this.totalOrden)-(parseFloat(this.totalRetenciones));
             return total
         },
         
