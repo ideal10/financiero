@@ -165,18 +165,19 @@ var app = new Vue({
         {
             var fecha = document.getElementById('fecha').value;
 
-            for (let i = 0; i < this.mostrarIngresos.length; i++)
-            {
-                var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
-                this.valorTotal = this.valorTotal + valorUnitario;
-            }
-
-            var informacionCabecera = [this.numero,this.acuerdo,fecha,this.vigencia,this.concepto,this.valorTotal];
-
-            this.cabecera.push(informacionCabecera);
-
             if(this.concepto != '' && fecha != '' && this.vigencia != '' && this.acuerdo != '')
             {
+                this.valorTotal = 0;
+                for (let i = 0; i < this.mostrarIngresos.length; i++)
+                {
+                    var valorUnitario = parseInt(this.mostrarIngresos[i][4]);
+                    this.valorTotal = this.valorTotal + valorUnitario;
+                }
+
+                var informacionCabecera = [this.numero,this.acuerdo,fecha,this.vigencia,this.concepto,this.valorTotal];
+
+                this.cabecera = [informacionCabecera];
+
                 var formData = new FormData();
                 for(var x = 0; x < this.cabecera.length; x++){
                     formData.append("cabecera[]", this.cabecera[x]);
