@@ -143,7 +143,7 @@ html,body {overflow:hidden;}
 .ocultanuevo{ position: relative; display:none; }
 .renglon
 {
-	background-color:#09C;
+	background-color:#2ca471;
 	color:#FFF;
 	font-weight:bold;
 	text-align:left;
@@ -217,7 +217,7 @@ div.upload input
 	cursor:pointer;
 	height:25px;
 	border:dashed;
-	border-color:#00CCFF;
+	border-color:#4dd699;
 	/*background: radial-gradient(#02CB44 10%,#53FFC1 70%);*/
 }
 .mgbt 
@@ -236,7 +236,7 @@ div.upload input
 	cursor:pointer;
 	height:25px;
  	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
-  	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
+  	box-shadow: 0px 0px 20px rgba(5,117,76,0.8);
 }  
 .mgbt1
 {
@@ -263,7 +263,7 @@ div.upload input
 	cursor:pointer;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
-  	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
+  	box-shadow: 0px 0px 20px rgba(5,117,76,0.8);
 }
 .icobut1
 {
@@ -445,14 +445,14 @@ div.upload input
 	 font-size: 10px;
 }
 /* Ahora creo el estilo que hara que aparesca el porcentanje y relleno del mismoo*/
-      .ProgressBar     { width: 16em; border: 1px solid black; background: #eef; height: 1.25em; display: block; }
+      .ProgressBar     { width: 16em; border: 1px solid black; background: #e3f5eb; height: 1.25em; display: block; }
       .ProgressBarText { position: absolute; font-size: 1em; width: 16em; text-align: center; font-weight: normal; }
-      .ProgressBarFill { height: 100%; background:#09F; display: block; overflow: visible; }
+      .ProgressBarFill { height: 100%; background:#04b075; display: block; overflow: visible; }
 	
 .tkardes01
 {
 	text-align:justify;
-	background:-webkit-linear-gradient(#7EBDDE,#44A1D0,#44A1D0,#7EBDDE );
+	background:-webkit-linear-gradient(#86c4a3,#4fab7f,#4fab7f,#86c4a3 );
 	background-repeat:no-repeat;
 	background-attachment:local;
 	font-family:Verdana, Arial, Helvetica, sans-serif;
@@ -676,7 +676,7 @@ div.upload input
 }
 input[type='date'][readonly]  
 {
-	background-color:#E6F7FF;
+	background-color:#e8f8ef;
 	color:#333;
 	border-color:#ccc;
 }
@@ -726,26 +726,26 @@ input[type='date'][readonly]
 }
   
 .panel-azul {
-	border-color: #31b0d5;
+	border-color: #53b787;
 }
 .panel-azul > .panel-heading {
 	color: #fff;
-	background-color: #31b0d5;
-	border-color: #31b0d5;
+	background-color: #53b787;
+	border-color: #53b787;
 }
 .panel-azul > .panel-heading + .panel-collapse > .panel-body {
-	border-top-color: #31b0d5;
+	border-top-color: #53b787;
 }
 .panel-azul > .panel-heading .badge {
-	color: #31b0d5;
+	color: #53b787;
 	background-color: #fff;
 }
 .panel-azul > .panel-footer + .panel-collapse > .panel-body {
-	border-bottom-color: #31b0d5;
+	border-bottom-color: #53b787;
 }
 
 .bg-aqua {
-  background-color: #00c0ef !important;
+  background-color: #49c990 !important;
 }
 
 .panel-body {
@@ -3312,7 +3312,7 @@ input[type='date'][readonly]
 	width:60% !important;
 	height:41px !important;
 	cursor:pointer ;
-	background-color:#3bb3e0 ;
+	background-color:#54bc8b ;
 	font-family: fuentebot01 ;
 	font-size:20px ;
 	font-weight:normal !important;
@@ -3320,19 +3320,19 @@ input[type='date'][readonly]
 	color:#FFFFFF;
 	position:relative ;
 	padding:5px 20px;
-	border-left:solid 1px #2ab7ec ;
+	border-left:solid 1px #48c28b ;
 	margin-left:35px ;
-	background-image: linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -o-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -moz-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -webkit-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -ms-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
+	background-image: linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -o-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -moz-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -webkit-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -ms-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
 	background-image: -webkit-gradient(
 	linear,
 	left bottom,
 	left top,
-	color-stop(0, rgb(44,160,202)),
-	color-stop(1, rgb(62,184,229))
+	color-stop(0, rgb(70,168,122)),
+	color-stop(1, rgb(88,193,143))
 	);
 	-webkit-border-top-right-radius: 5px ;
 	-webkit-border-bottom-right-radius: 5px;
@@ -3340,28 +3340,28 @@ input[type='date'][readonly]
 	-moz-border-radius-bottomright: 5px ;
 	border-top-right-radius: 5px;
 	border-bottom-right-radius: 5px;
-	-webkit-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
-	-moz-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
-	-o-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
-	box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
+	-webkit-box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
+	-moz-box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
+	-o-box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
+	box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
 }
 .boton_principal:active 
 {
 	top:3px ;
 	color:#BEFF69 ;
-	background-image: -moz-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	background-image: -webkit-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	background-image: -webkit-gradient(linear, 0 100%, 0 0, from(rgb(220,184,229)), to(rgb(44,160,202)));
-	background-image: -o-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	background-image: linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	-webkit-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
-	-moz-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
-	-o-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
-	box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
+	background-image: -moz-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	background-image: -webkit-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	background-image: -webkit-gradient(linear, 0 100%, 0 0, from(rgb(220,184,229)), to(rgb(70,168,122)));
+	background-image: -o-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	background-image: linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	-webkit-box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
+	-moz-box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
+	-o-box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
+	box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
 }
 .boton_principal::before 
 {
-	background-color:#2561b4 ;
+	background-color:#03764d ;
 	content:"1" ;
 	width:35px ;
 	height:42px;
@@ -3373,20 +3373,20 @@ input[type='date'][readonly]
 	left:-36px ;
 	font-size:16px ;
 	font-weight:bold;
-	color:#8fd1ea ;
-	text-shadow:1px 1px 0px #07526e ;
-	border-right:solid 1px #07526e ;
-	background-image: linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -o-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -moz-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -webkit-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -ms-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
+	color:#9bd5b6 ;
+	text-shadow:1px 1px 0px #18583c ;
+	border-right:solid 1px #18583c ;
+	background-image: linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -o-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -moz-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -webkit-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -ms-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
 	background-image: -webkit-gradient(
 	linear,
 	left bottom,
 	left top,
-	color-stop(0, rgb(10,94,125)),
-	color-stop(1, rgb(14,139,184))
+	color-stop(0, rgb(29,100,69)),
+	color-stop(1, rgb(45,148,103))
 	);
 	-webkit-border-top-left-radius: 5px;
 	-webkit-border-bottom-left-radius: 5px;
@@ -3394,25 +3394,25 @@ input[type='date'][readonly]
 	-moz-border-radius-bottomleft: 5px;
 	border-top-left-radius: 5px;
 	border-bottom-left-radius: 5px ;
-	-webkit-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999;
-	-moz-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999;
-	-o-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999;
-	box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999;
+	-webkit-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999;
+	-moz-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999;
+	-o-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999;
+	box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999;
 }
 .boton_principal:active::before 
 {
 	top:-3px;
-	-webkit-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999;
-	-moz-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999;
-	-o-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999;
-	box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999;
+	-webkit-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999;
+	-moz-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999;
+	-o-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999;
+	box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999;
 }
 .boton_principalm
 {
 	width:60% !important;
 	height:30px !important;
 	cursor:pointer ;
-	background-color:#3bb3e0 ;
+	background-color:#54bc8b ;
 	font-family: fuentebot01 ;
 	font-size:20px ;
 	font-weight:normal !important;
@@ -3421,19 +3421,19 @@ input[type='date'][readonly]
 	position:relative ;
 	padding:5px 20px;
 	padding-top:16px;
-	border-left:solid 1px #2ab7ec ;
+	border-left:solid 1px #48c28b ;
 	margin-left:35px ;
-	background-image: linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -o-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -moz-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -webkit-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
-	background-image: -ms-linear-gradient(bottom, rgb(44,160,202) 0%, rgb(62,184,229) 100%);
+	background-image: linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -o-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -moz-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -webkit-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
+	background-image: -ms-linear-gradient(bottom, rgb(70,168,122) 0%, rgb(88,193,143) 100%);
 	background-image: -webkit-gradient(
 	linear,
 	left bottom,
 	left top,
-	color-stop(0, rgb(44,160,202)),
-	color-stop(1, rgb(62,184,229))
+	color-stop(0, rgb(70,168,122)),
+	color-stop(1, rgb(88,193,143))
 	);
 	-webkit-border-top-right-radius: 5px ;
 	-webkit-border-bottom-right-radius: 5px;
@@ -3441,28 +3441,28 @@ input[type='date'][readonly]
 	-moz-border-radius-bottomright: 5px ;
 	border-top-right-radius: 5px;
 	border-bottom-right-radius: 5px;
-	-webkit-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
-	-moz-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
-	-o-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
-	box-shadow: inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #156785, 0px 10px 5px #999;
+	-webkit-box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
+	-moz-box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
+	-o-box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
+	box-shadow: inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #276d4d, 0px 10px 5px #999;
 }
 .boton_principalm:active 
 {
 	top:3px ;
 	color:#BEFF69 ;
-	background-image: -moz-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	background-image: -webkit-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	background-image: -webkit-gradient(linear, 0 100%, 0 0, from(rgb(220,184,229)), to(rgb(44,160,202)));
-	background-image: -o-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	background-image: linear-gradient(bottom, rgb(220,184,229) 0%, rgb(44,160,202) 100%);
-	-webkit-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
-	-moz-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
-	-o-box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
-	box-shadow: inset 0px 1px 0px #2ab7ec, 0px 2px 0px 0px #156785, 0px 5px 3px #999;
+	background-image: -moz-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	background-image: -webkit-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	background-image: -webkit-gradient(linear, 0 100%, 0 0, from(rgb(220,184,229)), to(rgb(70,168,122)));
+	background-image: -o-linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	background-image: linear-gradient(bottom, rgb(220,184,229) 0%, rgb(70,168,122) 100%);
+	-webkit-box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
+	-moz-box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
+	-o-box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
+	box-shadow: inset 0px 1px 0px #48c28b, 0px 2px 0px 0px #276d4d, 0px 5px 3px #999;
 }
 .boton_principalm::before 
 {
-	background-color:#2561b4 ;
+	background-color:#03764d ;
 	content:"1" ;
 	width:35px ;
 	height:42px;
@@ -3474,20 +3474,20 @@ input[type='date'][readonly]
 	left:-36px ;
 	font-size:16px ;
 	font-weight:bold;
-	color:#8fd1ea ;
-	text-shadow:1px 1px 0px #07526e ;
-	border-right:solid 1px #07526e ;
-	background-image: linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -o-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -moz-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -webkit-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
-	background-image: -ms-linear-gradient(bottom, rgb(10,94,125) 0%, rgb(14,139,184) 100%);
+	color:#9bd5b6 ;
+	text-shadow:1px 1px 0px #18583c ;
+	border-right:solid 1px #18583c ;
+	background-image: linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -o-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -moz-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -webkit-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
+	background-image: -ms-linear-gradient(bottom, rgb(29,100,69) 0%, rgb(45,148,103) 100%);
 	background-image: -webkit-gradient(
 	linear,
 	left bottom,
 	left top,
-	color-stop(0, rgb(10,94,125)),
-	color-stop(1, rgb(14,139,184))
+	color-stop(0, rgb(29,100,69)),
+	color-stop(1, rgb(45,148,103))
 	);
 	-webkit-border-top-left-radius: 5px;
 	-webkit-border-bottom-left-radius: 5px;
@@ -3495,18 +3495,18 @@ input[type='date'][readonly]
 	-moz-border-radius-bottomleft: 5px;
 	border-top-left-radius: 5px;
 	border-bottom-left-radius: 5px ;
-	-webkit-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999 ;
-	-moz-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999 ;
-	-o-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999 ;
-	box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 0px 10px 5px #999 ;
+	-webkit-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999 ;
+	-moz-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999 ;
+	-o-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999 ;
+	box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 0px 10px 5px #999 ;
 }
 .boton_principalm:active::before 
 {
 	top:-3px;
-	-webkit-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999 ;
-	-moz-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999 ;
-	-o-box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999 ;
-	box-shadow:inset 0px 1px 0px #2ab7ec, 0px 5px 0px 0px #032b3a, 1px 1px 0px 0px #044a64, 2px 2px 0px 0px #044a64, 2px 5px 0px 0px #044a64, 6px 4px 2px #0b698b, 0px 10px 5px #999 ;
+	-webkit-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999 ;
+	-moz-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999 ;
+	-o-box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999 ;
+	box-shadow:inset 0px 1px 0px #48c28b, 0px 5px 0px 0px #0b2e1e, 1px 1px 0px 0px #144f36, 2px 2px 0px 0px #144f36, 2px 5px 0px 0px #144f36, 6px 4px 2px #21704e, 0px 10px 5px #999 ;
 }
 .boton_2::before {content:"2";}
 .boton_3::before {content:"3";}

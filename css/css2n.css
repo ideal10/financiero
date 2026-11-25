@@ -22,14 +22,14 @@ table{
 }
 body 
 {
-	background:linear-gradient(#99bbcc, #B6CEDA) no-repeat center center fixed;
+	background:linear-gradient(#9dbeac, #b9d0c3) no-repeat center center fixed;
 	background-size: cover;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	scrollbar-arrow-color: white;
 	scrollbar-base-color: white;
-	scrollbar-dark-shadow-color: #000080;
-	scrollbar-track-color: #0080C0;
-	scrollbar-face-color: #000080;
+	scrollbar-dark-shadow-color: #012f1d;
+	scrollbar-track-color: #018f5e;
+	scrollbar-face-color: #012f1d;
 	scrollbar-shadow-color: white;
 	scrollbar-highlight-color: white;
 	scrollbar-3d-light-color: a;
@@ -102,7 +102,7 @@ img{
 }
 
 #cuerpoNov {
-    background-color : #d2e3fb;
+    background-color : #cdead9;
     border : 1px solid #666666;
     padding : 5 10 10 5px;
 }
@@ -127,7 +127,7 @@ img{
 H3 {
    font-size: 10px;
    font-weight : bold;
-   color : #003366;
+   color : #003f27;
 }
 .icoNovedad{
     background-image : url(imgs/IcoNovedad.gif);
@@ -152,7 +152,7 @@ H3 {
 	border-radius: 2px;
 }
 .par a{
-	color:#006;
+	color:#002415;
 	}
 .resaltado {
     background-color : #eeeeee;
@@ -226,7 +226,7 @@ SELECT:focus
 	border-radius:3px;
 	border:1px solid rgba(0,0,0, 0.2);
 	color:222;
-	background-color:#9CF;
+	background-color:#92d9b3;
 }
 SELECT
 {
@@ -237,9 +237,9 @@ SELECT
 	border-radius:3px;
 	border:1px solid rgba(0,0,0, 0.2);
 	color:222;
-	background-color:#B2BFD9;
+	background-color:#aac7b6;
 }
-.ejemplo {margin-left:5px;width: 99%; background-color:#CC0; color:#003; font-weight:bold; font-size:9px;}
+.ejemplo {margin-left:5px;width: 99%; background-color:#CC0; color:#000e06; font-weight:bold; font-size:9px;}
 .opaco {filter: alpha(opacity=50); opacity: .5}
 #ttt {width:396;height:1;background:D3D3D1;}
 #tt {width:398;height:1;background:EFEFEF; border-right:1px solid D3D3D1;border-left:1px solid D3D3D1;}
@@ -516,9 +516,9 @@ padding-left:18px;
 	margin-right:0.2cm;
 	cursor:pointer;
 	border:dashed;
-	border-color:#B3BBFC;
+	border-color:#8ad3ad;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
-  	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
+  	box-shadow: 0px 0px 20px rgba(5,117,76,0.8);
 }
 .titulos3
 {
@@ -563,7 +563,7 @@ padding-left:3px;
 }
 .titulosmensajes1
 {
-	/*background-color:#39C;*/
+	/*background-color:#3ea476;*/
 	background:linear-gradient(#76F571, #A0FC30);
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:30px;
@@ -588,7 +588,7 @@ border-radius: 1px;
 .menuskin{
 position:absolute;
 width:175px;
-background-color:#39C;
+background-color:#3ea476;
 /*background-image:url(../imagenes/hc_barra-menu.png);*/
 border:1px solid #eeeeee;
 font:normal 10px Verdana;
@@ -602,7 +602,7 @@ filter:alpha(opacity=80);
 
 .menuskin a{
 text-decoration:none;
-/*background-color:#00CCFF;*/
+/*background-color:#4dd699;*/
 color:#000000;
 padding-left:10px;
 padding-right:10px;
@@ -683,16 +683,16 @@ input[type='file']  {
 	color:#009966;
 	border-color:#ccc;
 	box-shadow: 0 0 10px #aaa;
-    border:1px solid #567;
+    border:1px solid #536a5d;
     background-color:white;
 }
 input[type='date']  {
 	font-size:11px;
-	background-color:#09C;
+	background-color:#2ca471;
 	color:#000;
 	border-color:#ccc;
 	/*box-shadow: 0 0 10px #aaa;*/
-    border:1px solid #567;
+    border:1px solid #536a5d;
     background-color:white;
 }
 
@@ -702,11 +702,11 @@ input[type="submit" ]{
 	font-size: 13px;
 	background-color:#009966;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#FFFFFF;
 	border:#CCC;
 	border-style: solid;
@@ -722,11 +722,11 @@ input:active[type="submit" ]{
 	font-size: 13px;
 	background-color:#009966;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#000;
 	border:#CCC;
 	border-style: solid;
@@ -743,11 +743,11 @@ input[type="button"]{
 	font-size: 13px;
 	background-color:#009966;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#FFFFFF;
 	border:#CCC;
 	border-style: solid;
@@ -762,11 +762,11 @@ input:hover[type="button"]{
 	background: radial-gradient(#009966 10%, #00bc7d 70%);
 	background-repeat:no-repeat;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 }
 input:active[type="button"]{
 	cursor:hand;
@@ -774,11 +774,11 @@ input:active[type="button"]{
 	font-weight:normal;
 	font-size: 13px;
 	background-color:#009966;
-	/*background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	/*background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#000;
 	border:#CCC;
 	border-style: solid;
@@ -810,10 +810,10 @@ input[type='range']::-webkit-slider-thumb {
 		width: 14px;
 			}
 input[type='range']::-ms-fill-lower {
-  background: #003370;
+  background: #024129;
 }
 input[type='range']::-ms-fill-upper {
-  background: #003f89;
+  background: #035033;
 
 }
 input[type=range]:focus::-ms-fill-lower {
@@ -866,15 +866,15 @@ padding-left:5px;
         text-align: center;
         text-decoration: none;
         color:#eeeeee;
-		/*background-color:#69C;*/
-		background-color:#69C;
+		/*background-color:#5ca681;*/
+		background-color:#5ca681;
 		border:#eeeeee 3px outset;
 	  	-moz-border-radius: 3px;
     	-webkit-border-radius: 3px;
     }
        #menu ul li a:hover {
-            color:#0099CC;
-			border:#69C 3px solid;
+            color:#2ca471;
+			border:#5ca681 3px solid;
 					background-color:#eee;
 					/*background-image: -webkit-linear-gradient( #ccc,#fff);
 background-image: -moz-linear-gradient( #ccc,#fff);
@@ -912,7 +912,7 @@ background-image: linear-gradient( #ccc,#fff);*/
         text-align: left;
         text-decoration: none;
         color:#eee;
-		background-color:#69C;
+		background-color:#5ca681;
 		border:#eeeeee 3px outset;
 	  	-moz-border-radius: 3px;
     	-webkit-border-radius: 3px;
@@ -920,7 +920,7 @@ background-image: linear-gradient( #ccc,#fff);*/
 		text-align:center;
     }
        #menu2 ul li a:hover {
-            color:#69C;
+            color:#5ca681;
 					background-color:#eee;
         }
         #menu2 ul li.selected a {
@@ -984,7 +984,7 @@ padding-right:1px;
  /* ********** ESTILOS DEL CALENDARIO ***************** */
 
 .fc_main {
-	/*background: #b6ceda; */
+	/*background: #b9d0c3; */
 	background: #B3F1B2;
 	border: 1px solid #558254;
 	box-shadow: 5px 10px 7px rgba(0,0,0,0.5);
@@ -1035,7 +1035,7 @@ padding-right:1px;
 {
 	text-align:center;
 	background: #009966;
-	/*background: radial-gradient(#00B0ED 10%,#00CCFF 70%);*/
+	/*background: radial-gradient(#30bd83 10%,#4dd699 70%);*/
 	background-repeat:no-repeat;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
@@ -1304,12 +1304,12 @@ box-shadow: 0 0 5px #aaa;
     width: 100%;
 	margin-left:0px;
     /* el color de fondo */
-    background:#26ABD7;
-    /*background: -moz-linear-gradient(#26ABD7,#26ABD7);
-    background: -webkit-linear-gradient(#26ABD7,#26ABD7);
-    background: -o-linear-gradient(#26ABD7,#26ABD7);
-    background: -ms-linear-gradient(#26ABD7,#26ABD7);
-    background: linear-gradient(#26ABD7,#26ABD7);*/
+    background:#48b482;
+    /*background: -moz-linear-gradient(#48b482,#48b482);
+    background: -webkit-linear-gradient(#48b482,#48b482);
+    background: -o-linear-gradient(#48b482,#48b482);
+    background: -ms-linear-gradient(#48b482,#48b482);
+    background: linear-gradient(#48b482,#48b482);*/
   box-shadow: 0 0 5px #666;
     -webkit-box-shadow: 0 0 2px #222;
     -moz-box-shadow: 0 0 2px #222;
@@ -1354,7 +1354,7 @@ box-shadow: 0 0 5px #aaa;
   .mi-menu li:first-child a { border-left: none; }
   .mi-menu li:last-child a{ border-right: none; }
   /* efecto hover cambia el color */
-  .mi-menu li:hover > a { color:#003; }
+  .mi-menu li:hover > a { color:#000e06; }
 
   /* los submenús */
   .mi-menu ul {
@@ -1366,12 +1366,12 @@ box-shadow: 0 0 5px #aaa;
     position: absolute;
     top: 26px; /* se ubican debajo del enlace principal */
     /* el color de fondo */
-    background: #0099CC;
-    background: -moz-linear-gradient(#26ABD7,#26ABD7);
-    background: -webkit-linear-gradient(#26ABD7,#26ABD7);
-    background: -o-linear-gradient(#26ABD7,#26ABD7);
-    background: -ms-linear-gradient(#26ABD7,#26ABD7);
-    background: linear-gradient(#26ABD7,#26ABD7);
+    background: #2ca471;
+    background: -moz-linear-gradient(#48b482,#48b482);
+    background: -webkit-linear-gradient(#48b482,#48b482);
+    background: -o-linear-gradient(#48b482,#48b482);
+    background: -ms-linear-gradient(#48b482,#48b482);
+    background: linear-gradient(#48b482,#48b482);
     /* animamos su visibildiad */
     -moz-transition: opacity .25s ease .1s;
     -webkit-transition: opacity .25s ease .1s;
@@ -1467,13 +1467,13 @@ border:#000 thin ;
 }
 .minicalendario_age
 {
-background-color:#09C;
+background-color:#2ca471;
 color:fff;
 font-size:16;
 }
 .minicalendario_age a
 {
-	background-color:#09C;
+	background-color:#2ca471;
 color:fff;
 font-size:16;
 
@@ -1713,7 +1713,7 @@ height:10px;
     left: -1.3em;
     top: 50%;
     margin-top: -1.3em;
-    background: #87ceeb;
+    background: #93d3b1;
     height: 2em;
     width: 2em;
     line-height: 2em;
@@ -1766,7 +1766,7 @@ height:10px;
     left: -1.3em;
     top: 50%;
     margin-top: -1.3em;
-    background: #87ceeb;
+    background: #93d3b1;
     height: 2em;
     width: 2em;
     line-height: 2em;
@@ -1783,7 +1783,7 @@ height:10px;
 .divmenu
 {
 	position:relative;
-	background-color:#26ABD7;
+	background-color:#48b482;
 	height:32px;
 	border-radius:3px;
 	-webkit-border-radius:3px;
@@ -1818,8 +1818,8 @@ height:10px;
 .navmenu li a
 {
 	-webkit-transition:0.1s;
-	background-color:#26ABD7;
-	border:1px solid #0099CC;
+	background-color:#48b482;
+	border:1px solid #2ca471;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	color:#FFF;
@@ -1835,7 +1835,7 @@ height:10px;
 {
 	background:#229954;
 	background-image: -webkit-gradient(linear, 0% 0%, 0% 95%, from(rgba(255, 255, 255, 0.5)), to(rgba(255, 255, 255, 0)));
-	border-color:#0099CC;
+	border-color:#2ca471;
 	color:#fff;
 }
 .navmenu li:hover ul.subsmenu
@@ -1865,8 +1865,8 @@ height:10px;
 }
 .navmenu ul li a
 {
-	background:#26ABD7;
-	border-color:#0099CC;
+	background:#48b482;
+	border-color:#2ca471;
 	color:#fff;
 	line-height:1px;
 	-webkit-transition:0.5s;
@@ -1879,5 +1879,5 @@ height:10px;
 	background-image: -webkit-gradient(linear, 0% 0%, 0% 95%, from(rgba(255, 255, 255, 0.5)), to(rgba(255, 255, 255, 0)));
 }
 .subsmenu{
-	background-color:rgb(38,171,215,0.5);
+	background-color:rgb(72,180,130,0.5);
 }

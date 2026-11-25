@@ -42,9 +42,9 @@ body {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	scrollbar-arrow-color: white;
 	scrollbar-base-color: white;
-	scrollbar-color: #000080;
-	scrollbar-track-color: #0080C0;
-	scrollbar-face-color: #000080;
+	scrollbar-color: #012f1d;
+	scrollbar-track-color: #018f5e;
+	scrollbar-face-color: #012f1d;
 	scrollbar-shadow-color: white;
 	scrollbar-highlight-color: white;
 	scrollbar-3dlight-color: a;
@@ -112,7 +112,7 @@ img:hover{
 }
 
 #cuerpoNov {
-    background-color : #d2e3fb;
+    background-color : #cdead9;
     border : 1px solid #666666;
     padding : 5 10 10 5px;
 }
@@ -135,7 +135,7 @@ img:hover{
 H3 {
 	font-size: 10px;
 	font-weight : bold;
-	color : #003366;
+	color : #003f27;
 }
 
 .icoNovedad{
@@ -160,7 +160,7 @@ H3 {
 }
 
 .par a{
-	color:#006;
+	color:#002415;
 }
 
 .resaltado {
@@ -236,7 +236,7 @@ SELECT:focus{
 	border-radius:3px;
 	border:1px solid rgba(0,0,0, 0.2);
 	color:222;
-	background-color:#9CF;
+	background-color:#92d9b3;
 }
 
 SELECT{
@@ -247,13 +247,13 @@ SELECT{
 	border-radius:3px;
 	border:1px solid rgba(0,0,0, 0.2);
 	color:222;
-	background-color:#B2BFD9;
+	background-color:#aac7b6;
 }
 
 .ejemplo {
 	margin-left:5px;width: 99%;
 	background-color:#CC0;
-	color:#003;
+	color:#000e06;
 	font-weight:bold;
 	font-size:9px;
 }
@@ -607,9 +607,9 @@ h1 span {
 	margin-right:0.2cm;
 	cursor:pointer;
 	border:dashed;
-	border-color:#B3BBFC;
+	border-color:#8ad3ad;
 	/*box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));*/
-	box-shadow: 0px 0px 20px rgba(50,50,255,0.8);
+	box-shadow: 0px 0px 20px rgba(5,117,76,0.8);
 
 }
 
@@ -679,7 +679,7 @@ h1 span {
 .menuskin{
 	position:absolute;
 	width:175px;
-	background-color:#39C;
+	background-color:#3ea476;
 	border:1px solid #eeeeee;
 	font:normal 10px Verdana;
 	line-height:18px;
@@ -767,16 +767,16 @@ input[type='file'] {
 	color:#009966;
 	border-color:#ccc;
 	box-shadow: 0 0 10px #aaa;
-    border:1px solid #567;
+    border:1px solid #536a5d;
     background-color:white;
 }
 input[type='date'] {
 	font-size:11px;
-	background-color:#09C;
+	background-color:#2ca471;
 	color:#000;
 	border-color:#ccc;
 	/*box-shadow: 0 0 10px #aaa;*/
-    border:1px solid #567;
+    border:1px solid #536a5d;
     background-color:white;
 }
 
@@ -786,11 +786,11 @@ input[type="submit" ]{
 	font-size: 13px;
 	background-color:#009966;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#FFFFFF;
 	border:#CCC;
 	border-style: solid;
@@ -807,11 +807,11 @@ input:active[type="submit" ]{
 	font-size: 13px;
 	background-color:#009966;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#000;
 	border:#CCC;
 	border-style: solid;
@@ -829,11 +829,11 @@ input[type="button"]{
 	font-size: 13px;
 	background-color:#009966;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#FFFFFF;
 	border:#CCC;
 	border-style: solid;
@@ -849,11 +849,11 @@ input:hover[type="button"]{
 	background: radial-gradient(#009966 10%, #00bc7d 70%);
 	background-repeat:no-repeat;
 	/*
-	background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 }
 
 input:active[type="button"]{
@@ -862,11 +862,11 @@ input:active[type="button"]{
 	font-weight:normal;
 	font-size: 13px;
 	background-color:#009966;
-	/*background:-moz-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:-webkit-gradient(linear, 0 0, 0 100%, from(#5599FF), color-stop(0.5, #0066FF), to(#5599FF));
-	background:-o-linear-gradient(#5599FF, #0066FF, #5599FF);
-	background:linear-gradient(#5599FF, #0066FF, #5599FF);*/
+	/*background:-moz-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-linear-gradient(#01b679, #088b5c, #01b679);
+	background:-webkit-gradient(linear, 0 0, 0 100%, from(#01b679), color-stop(0.5, #088b5c), to(#01b679));
+	background:-o-linear-gradient(#01b679, #088b5c, #01b679);
+	background:linear-gradient(#01b679, #088b5c, #01b679);*/
 	color:#000;
 	border:#CCC;
 	border-style: solid;
@@ -901,11 +901,11 @@ input[type='range']::slider-thumb {
 }
 
 input[type='range']::-ms-fill-lower {
-	background: #003370;
+	background: #024129;
 }
 
 input[type='range']::-ms-fill-upper {
-	background: #003f89;
+	background: #035033;
 }
 
 input[type=range]:focus::-ms-fill-lower {
@@ -960,15 +960,15 @@ input[type=range]:focus::-ms-fill-upper {
 	text-align: center;
 	text-decoration: none;
 	color:#eeeeee;
-	/*background-color:#69C;*/
-	background-color:#69C;
+	/*background-color:#5ca681;*/
+	background-color:#5ca681;
 	border:#eeeeee 3px outset;
 	border-radius: 3px;
 }
 
 #menu ul li a:hover {
-	color:#0099CC;
-	border:#69C 3px solid;
+	color:#2ca471;
+	border:#5ca681 3px solid;
 	background-color:#eee;
 	/*background-image: -webkit-linear-gradient( #ccc,#fff);
 	background-image: -moz-linear-gradient( #ccc,#fff);
@@ -1006,7 +1006,7 @@ input[type=range]:focus::-ms-fill-upper {
 	text-align: left;
 	text-decoration: none;
 	color:#eee;
-	background-color:#69C;
+	background-color:#5ca681;
 	border:#eeeeee 3px outset;
 	border-radius: 3px;
 	width:150px;
@@ -1014,7 +1014,7 @@ input[type=range]:focus::-ms-fill-upper {
 }
 
 #menu2 ul li a:hover {
-	color:#69C;
+	color:#5ca681;
 			background-color:#eee;
 }
 
@@ -1071,7 +1071,7 @@ input[type=range]:focus::-ms-fill-upper {
 
  /* ********** ESTILOS DEL CALENDARIO ***************** */
 .fc_main {
-	/*background: #b6ceda; */
+	/*background: #b9d0c3; */
 	background: #B3F1B2;
 	border: 1px solid #558254;
 	box-shadow: 5px 10px 7px rgba(0,0,0,0.5);
@@ -1128,7 +1128,7 @@ input[type=range]:focus::-ms-fill-upper {
 .cerrar {
 	text-align:center;
 	background: #009966;
-	/*background: radial-gradient(#00B0ED 10%,#00CCFF 70%);*/
+	/*background: radial-gradient(#30bd83 10%,#4dd699 70%);*/
 	background-repeat:no-repeat;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-size:12px;
@@ -1373,7 +1373,7 @@ input[type=range]:focus::-ms-fill-upper {
     width: 100%;
 	margin-left:0px;
     /* el color de fondo */
-    background:#26ABD7;
+    background:#48b482;
 	box-shadow: 0 0 5px #666;
 }
 
@@ -1414,7 +1414,7 @@ input[type=range]:focus::-ms-fill-upper {
 .mi-menu li:last-child a{ border-right: none; }
 
 /* efecto hover cambia el color */
-.mi-menu li:hover > a { color:#003; }
+.mi-menu li:hover > a { color:#000e06; }
 
 /* los submenús */
 .mi-menu ul {
@@ -1426,8 +1426,8 @@ input[type=range]:focus::-ms-fill-upper {
     position: absolute;
     top: 26px; /* se ubican debajo del enlace principal */
     /* el color de fondo */
-    background: #0099CC;
-    background: linear-gradient(#26ABD7,#26ABD7);
+    background: #2ca471;
+    background: linear-gradient(#48b482,#48b482);
     /* animamos su visibildiad */
     transition: opacity .25s ease .1s;
 	box-shadow: 0 0 2px #222;
@@ -1510,13 +1510,13 @@ ul.ws_css_cb_menum li a:hover {
 }
 
 .minicalendario_age{
-	background-color:#09C;
+	background-color:#2ca471;
 	color:fff;
 	font-size:16;
 }
 
 .minicalendario_age a{
-	background-color:#09C;
+	background-color:#2ca471;
 	color:fff;
 	font-size:16;
 }
@@ -1744,7 +1744,7 @@ img.valign {
     left: -1.3em;
     top: 50%;
     margin-top: -1.3em;
-    background: #87ceeb;
+    background: #93d3b1;
     height: 2em;
     width: 2em;
     line-height: 2em;
@@ -1797,7 +1797,7 @@ img.valign {
     left: -1.3em;
     top: 50%;
     margin-top: -1.3em;
-    background: #87ceeb;
+    background: #93d3b1;
     height: 2em;
     width: 2em;
     line-height: 2em;
@@ -1813,7 +1813,7 @@ img.valign {
 
 .divmenu{
 	position:relative;
-	background-color:#26ABD7;
+	background-color:#48b482;
 	border-radius:3px;
 	box-shadow: 0 0 5px #666;
 }
@@ -1853,8 +1853,8 @@ img.valign {
     display: flex !important;
     justify-content: space-between !important;
 	transition:0.1s;
-	background-color:#26ABD7;
-	border:1px solid #0099CC;
+	background-color:#48b482;
+	border:1px solid #2ca471;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	font-weight:normal;
 	color:#FFF;
@@ -1893,8 +1893,8 @@ img.valign {
 }
 
 .navmenu ul li a {
-	background:#26ABD7;
-	border-color:#0099CC;
+	background:#48b482;
+	border-color:#2ca471;
 	color:#fff;
 	line-height:1px;
 	transition:0.5s;
@@ -1903,7 +1903,7 @@ img.valign {
 .navmenu li:hover ul li a {line-height:25px; width:250px;}
 
 .subsmenu{
-	background-color:rgb(38,171,215,0.5);
+	background-color:rgb(72,180,130,0.5);
 }
 @media only screen and (min-width : 768px){
     .navmenu ul{
@@ -1953,7 +1953,7 @@ h2{
 
 .divmenu{
     box-shadow: none !important;
-    background-color: rgb(219,234,254) !important;
+    background-color: rgb(215,239,225) !important;
     margin: 0 !important;
 }
 .header-logo{
@@ -2036,7 +2036,7 @@ tbody, td, tfoot, th, thead, tr {
 .nav-item{
     padding: 5px;
     border-radius: 5px;
-    background-color: #99ddff;
+    background-color: #a2e4c0;
     color:#000;
     cursor: pointer;
     margin: 4px 4px 10px 0;
@@ -2044,7 +2044,7 @@ tbody, td, tfoot, th, thead, tr {
 }
 .nav-item.active{
     color:#fff;
-    background-color: #3399cc;
+    background-color: #3ea476;
 }
 .nav-content{
     display: none;
@@ -2094,19 +2094,19 @@ table thead{
 }
 /***********************Certificado**********************/
 table.table.table-base{
-    border: 1px solid rgb(101,125,150) !important;
+    border: 1px solid rgb(98,131,113) !important;
 }
 .table.table-base > thead > tr > th{
     background-color: var(--color-white)!important;
     color: var(--color-black) !important;
-    border: 2px solid rgb(101,125,150) !important;
+    border: 2px solid rgb(98,131,113) !important;
 }
 
 .table.table-base tbody tr td{
-    border: 2px solid rgb(101,125,150) !important;
+    border: 2px solid rgb(98,131,113) !important;
 }
 .table.table-base thead tr,.table.table-base tbody tr{
-    border: 2px solid rgb(101,125,150) !important;
+    border: 2px solid rgb(98,131,113) !important;
 }
 
 .table.table-base tbody tr td.custom-cell-1{
@@ -2120,8 +2120,8 @@ table.table.table-base{
     background-color: rgb(241,244,247);
 }
 .table.table-base tbody tr.row-custom{
-    border-top: 2px solid rgb(101,125,150) !important;
-    border-bottom: 2px solid rgb(101,125,150) !important;
+    border-top: 2px solid rgb(98,131,113) !important;
+    border-bottom: 2px solid rgb(98,131,113) !important;
 }
 .table.table.table-base tbody tr:nth-child(odd) {background: var(--color-white)}
 .table.table.table-base tbody tr:nth-child(even) {background: var(--color-white)}
@@ -2242,7 +2242,7 @@ table.table.table-base{
 .dropdown-content ul li:hover,
 .dropdown-content ul li:hover a,
 .dropdown-content ul li:hover svg{
-    background: #2563eb;
+    background: #068558;
     color: var(--color-white);
     fill:var(--color-white);
 }
