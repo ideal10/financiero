@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				echo "
-                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td rowspan='$ntr2'>$row[0]</td>
                             <td rowspan='$ntr2'>$row[1]</td>
                             <td rowspan='$ntr2'>$row[4] - $row[5]</td>

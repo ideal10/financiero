@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 			while ($row = mysql_fetch_row($resp)) {
 				$nomter = buscatercero($row[2]);
 				$con2 = $con + $_POST['numpos'];
-				echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]',$row[2],'$nomter')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+				echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]',$row[2],'$nomter')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 					<td>$row[0]</td>
 					<td>$row[1]</td>
 					<td>$nomter</td>

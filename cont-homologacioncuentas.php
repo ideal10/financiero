@@ -666,7 +666,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$nomcuenta = buscacuenta($_POST['cuentanicsp'][$x]);
 							$saldofinal1 = $saldof + $saldebcien - $salcrecien + $saldeb - $salcred + $saldebconver - $salcreconver;
-							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
@@ -715,7 +715,7 @@ date_default_timezone_set("America/Bogota");
 							</td>";
 							if ($_POST['inserte'] == '1') {
 								$saldotot = ($saldeb + $salcred) * $signon;
-								echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								echo "<tr class='$co' style='text-transform:uppercase; $estilo' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td $negrilla>" . $_POST['cuentanicsp'][$x] . "</td>
 								<td $negrilla>$row[2]</td>

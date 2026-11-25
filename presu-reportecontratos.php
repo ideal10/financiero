@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
                                 $rowDetCdp = view($sqlrDetCdp);
 
                                 $fuenteRp = buscafuenteppto($rowDet[$xx]['cuenta'], $rowDet[$xx]['vigencia']);
-                                echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+                                echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                             <td style='width:6%'>" . $rowd['contrato'] . "</td>
                             <td style='width:4%'>" . $rowd['consvigencia'] . "</td>
                             <td style='width:4%'>" . $rowd['idcdp'] . "</td>

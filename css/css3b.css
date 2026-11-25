@@ -285,7 +285,7 @@ div.upload input
 	height:20px;
 	width:20px;
 	cursor:pointer;
-	border: 1px solid #40b3ff;
+	border: 1px solid #a4f4cf;
 	opacity: 1;
 	box-reflect: below 0px -webkit-gradient(linear, left top, left bottom, from(transparent), color-stop(.7, transparent), to(rgba(0,0,0,0.4)));
   	box-shadow: 0px 0px 20px rgba(200,0,200,0.8);

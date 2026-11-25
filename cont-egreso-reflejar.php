@@ -546,7 +546,7 @@ date_default_timezone_set("America/Bogota");
 					$rst1 = mysqli_query($linkbd, $sql1);
 					$ar = $rst1 instanceof \mysqli_result ? mysqli_fetch_row($rst1) : null;
 					echo "
-							<tr class='$iter' style=\"cursor: hand \" ondblclick=\"direccionaCuentaGastos('" . $_POST['dcuentas'][$x] . "')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' style=\"cursor: hand \" ondblclick=\"direccionaCuentaGastos('" . $_POST['dcuentas'][$x] . "')\" onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:3%;'><input type='checkbox' name='inicios[]' value='" . $_POST['dcuentas'][$x] . "' onClick='checker()' $chs></td>
 								<td style='width:20%'><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='hidden'><input name='dregalias[]' value='" . $ar[0] . "' type='hidden'><input name='rubros[]' value='" . $_POST['rubros'][$x] . "' type='hidden'>" . $_POST['dcuentas'][$x] . "</td>
 								<td style='width:60%'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='hidden'>" . $_POST['dncuentas'][$x] . "</td>

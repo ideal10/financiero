@@ -1412,7 +1412,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										<input type='hidden' name='nombreSector[]' value='" . $_POST['nombreSector'][$x] . "'/>
 										<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'/>
 										<input type='hidden' name='dvaloresoc[]' value='" . $_POST['dvaloresoc'][$x] . "'/>
-										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+										<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 											<td>
 												<input type='hidden' name='inicios[]' disabled value='" . $_POST['dcuentas'][$x] . "' onClick='submit()' $chs>
@@ -2333,7 +2333,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							<input type='hidden' name='dbpim[]' value='" . $_POST['dbpim'][$x] . "'/>
 							<input type='hidden' name='dseccionPresupuestal[]' value='" . $_POST['dseccionPresupuestal'][$x] . "'/>
 
-							<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr  class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 		onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td style='width:6%;'>" . $_POST['dvigenciaGasto'][$x] . "</td>
 								<td style='width:6%;'>" . $_POST['dseccionPresupuestal'][$x] . "</td>

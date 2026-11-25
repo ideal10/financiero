@@ -881,7 +881,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                     $nfuente = buscafuenteccpet($row2[2]);
                     //$_POST[dvalores][]=$row2[4];
                     echo "
-		 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+		 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 	<td><input name='iva' id='iva' value='" . $_POST['iva'] . "' type='hidden'><input name='dcuentas[]' value='" . $row2[2] . "' type='hidden'>$row2[2]</td>
 			<td><input name='dncuentas[]' value='" . $nombre . "' type='hidden' >$nombre</td>
 			<td><input name='drecursos[]' value='" . $nfuente . "' type='hidden' >$nfuente</td>

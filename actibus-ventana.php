@@ -209,7 +209,7 @@ $linkbd = conectar_bd();
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
 				while ($r = mysql_fetch_row($resp)) {
-					echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$r[1]','$r[5]')\">";
+					echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"javascript:ponprefijo('$r[1]','$r[5]')\">";
 					echo "<td>$i</td>
 							<td style='text-align:center;'>$r[1]</td>
 							<td>$r[2]</td>

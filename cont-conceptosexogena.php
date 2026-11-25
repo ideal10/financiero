@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 				$co2 = "saludo2";
 				$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 				for ($x = 0; $x < $numctas; $x++) {
-					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\"><td><input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'> " . $_POST['dcuentas'][$x] . "</td><td><input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'> " . $_POST['dncuentas'][$x] . "</td><td><input type='hidden' name='dtipos[]' value='" . $_POST['dtipos'][$x] . "'> " . $tipos[$_POST['dtipos'][$x]] . "</td><td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					$aux = $co;
 					$co = $co2;

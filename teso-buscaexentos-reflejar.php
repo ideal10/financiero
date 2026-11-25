@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 							$idpres = "'$row[17]'";
 							$numfil = "'$filas'";
 							$filtro = "'$_POST[nombre]'";
-							echo " <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos1($idpres, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+							echo " <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos1($idpres, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 					<td>$row[17]</td>
 					<td>$row[18]</td>
 					<td style='text-align:right;'>$row[19]</td>

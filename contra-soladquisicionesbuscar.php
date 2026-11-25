@@ -357,7 +357,7 @@ date_default_timezone_set("America/Bogota");
 						$abilitado = "";
 				}
 				echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onDblClick='redireccion($row[0])' >
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' onDblClick='redireccion($row[0])' >
 								<td >$row[0]</td>
 								<td >" . date('d-m-Y', strtotime($row[1])) . "</td>
 								<td style='text-align:justify;'>$row[2]</td>

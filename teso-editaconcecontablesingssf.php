@@ -537,7 +537,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td>
 				<input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='10' readonly class='inpnovisibles'>
 			</td>

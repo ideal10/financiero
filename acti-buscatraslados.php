@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 					$idcta = "'" . $row[0] . "'";
 					$numfil = "'" . $filas . "'";
 					if ($row[6] != "R") {
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
 									<td>$filas</td>
 									<td>$row[1]</td>
 									<td>" . cambiar_fecha($row[2]) . "</td>
@@ -335,7 +335,7 @@ date_default_timezone_set("America/Bogota");
 								</tr>";
 					}
 					if ($row[6] == "R" && $row[7] != "102") {
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo2' >
 									<td>$filas</td>
 									<td>$row[1]</td>
 									<td>" . cambiar_fecha($row[2]) . "</td>

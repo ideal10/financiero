@@ -402,7 +402,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $saldo = $row[2] - $row[3];
                         echo "
-								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								 	<td>$row[0]</td>
 								 	<td>" . buscacuenta($row[0]) . "</td>
 								 	<td>$row[1]</td>
@@ -447,7 +447,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $saldo = $row[2] - $row[3];
                         echo "
-								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								 	<td>$row[0]</td>
 								 	<td>" . buscacuenta($row[0]) . "</td>
 								 	<td>$row[1]</td>
@@ -494,7 +494,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
                         $saldo = $row[2] - $row[3];
                         echo "
-								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								 	<td>$row[0]</td>
 								 	<td>" . buscacuenta($row[0]) . "</td>
 								 	<td>$row[1]</td>

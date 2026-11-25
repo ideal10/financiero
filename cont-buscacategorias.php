@@ -346,7 +346,7 @@ date_default_timezone_set("America/Bogota");
                         $estilo = "";
                     }
                     echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' ondblclick=\"direccionaEdita(this)\" >
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' ondblclick=\"direccionaEdita(this)\" >
 								<td>$row[0]</td>
 						 		<td >$row[1]</td>
 						 		<td style='text-align:center;'><img $imgsem style='width:20px'/></td>

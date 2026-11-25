@@ -340,7 +340,7 @@ if (!checkPermisoLegacy("r", "contra-buscaanexos.php")) {
 					} else {
 						$dblclic = "";
 					}
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" $dblclic style='text-transform:uppercase; $estilo' >
 							<td>$row[0]</td>
 							<td>$row[1]</td>

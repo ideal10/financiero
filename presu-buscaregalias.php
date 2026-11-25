@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 						}
 
 						echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-regaliasver.php?codigo=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[4]</td>
                                     <td>$row[0]</td>
@@ -391,7 +391,7 @@ date_default_timezone_set("America/Bogota");
 						}
 
 						echo "
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='presu-regaliasver.php?codigo=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[4]</td>
                                     <td>$row[0]</td>

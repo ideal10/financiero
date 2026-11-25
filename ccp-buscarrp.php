@@ -416,7 +416,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='$estado' />
 
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			                    onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                 <td>$row[0]</td>
                                 <td>$row[1]</td>
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
                         $row1 = $resp1 instanceof \mysqli_result ? mysqli_fetch_row($resp1) : null;
                         echo "
 
-                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
+                                <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\" style='text-transform:uppercase; $estilo' >
                                     <td>$row[0]</td>
                                     <td>$row[1]</td>
                                     <td>$row[2]</td>

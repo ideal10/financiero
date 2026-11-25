@@ -257,7 +257,7 @@ date_default_timezone_set("America/Bogota");
 				if ($row[8] == 'N') {
 					$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulado'";
 				}
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 		<td>$row[0]</td>
 		<td>$row[2]</td>
 		<td>$row[6] - $nter</td>

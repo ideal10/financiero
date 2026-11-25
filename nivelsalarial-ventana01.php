@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 			$ncc = $row[1];
 			$con2 = $con + $_POST['numpos'];
 			echo " 
-					<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+					<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 	 					<td>$con2</td>
 						<td>" . strtoupper($row[0]) . "</td>
 						<td>" . strtoupper($row[1]) . "</td>

@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$idcta = "'" . $row[0] . "'";
 				$numfil = "'" . $filas . "'";
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil)\" style='text-transform:uppercase; $estilo' >
 	 	<td>" . strtoupper($row[0]) . "</td><td>" . (strtoupper($row[1])) . "</td><td style='text-align:center;'>$row[2]</td>";
 				$idcta = "'" . $row[0] . "'";

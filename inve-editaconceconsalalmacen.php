@@ -444,7 +444,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$_POST['conarticulos'] = count((array) $_POST['dcuentas']);
 					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						echo "
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td style='width:10%'><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' class='inpnovisibles' readonly type='text' style='width:100%;' ></td>
 									<td style='width:5%'><input type='text' class='inpnovisibles' readonly name='dccs[]' value='" . $_POST['dccs'][$x] . "' style='width:100%;'  ></td>

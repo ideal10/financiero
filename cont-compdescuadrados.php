@@ -209,7 +209,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 								break;
 						}
 						echo "
-								<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[2])' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[2])' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$row2[1]</td>
 									<td align='center'>$row[2]</td>
@@ -233,7 +233,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 					$res2 = mysqli_query($linkbd, $sqlr);
 					$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 					echo "
-							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td>$row2[1]</td>
 								<td align='center'>$row[2]</td>
@@ -259,7 +259,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 							$estado = "PASIVO";
 						}
 						echo "
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$tipoc</td>
 									<td  align='center'>$row[1]</td>

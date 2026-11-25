@@ -146,7 +146,7 @@ while($row=mysql_fetch_row($res))
 	 //echo $sqlr;
 	 $res2=mysql_query($sqlr);
 	 $row2=mysql_fetch_row($res2);
-  echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+  echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$row2[1]</td><td >$row[2]</td><td >$row[3]</td><td >$row[4]</td><td >".number_format($row[5],2)."</td><td>".number_format($row[6],2)."</td></tr>";
  	$sumad+=$row[5];
 	$sumac+=$row[6];
@@ -162,7 +162,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 							//echo $sqlr;
 							$res2 = mysql_query($sqlr);
 							$row2 = mysql_fetch_row($res2);
-							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$row2[1]</td><td >$row[2]</td><td >$row[3]</td><td >$row[4] - CUENTA NO EXISTE '$row[7]' </td><td align='right'>" . number_format((float) ($row[5] ?? 0), 2) . "</td><td align='right'>" . number_format((float) ($row[6] ?? 0), 2) . "</td></tr>";
 							$sumad += $row[5];
 							$sumac += $row[6];
@@ -185,7 +185,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 									$estado = "ACTIVO";
 								else
 									$estado = "PASIVO";
-								echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'><td >$tipoc</td><td >$row[1]</td><td >$row[2]</td><td>EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: $estado</td><td align='right'>" . number_format((float) ($row[6] ?? 0), 2) . "</td><td align='right'>" . number_format((float) ($row[6] ?? 0), 2) . "</td></tr>";
 								$aux = $co;
 								$co = $co2;

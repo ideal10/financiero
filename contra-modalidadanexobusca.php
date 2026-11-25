@@ -320,7 +320,7 @@ if (!checkPermisoLegacy("r", "contra-modalidadanexobusca.php")) {
                     $idcta = "'" . $row[0] . "'";
                     $subm = "'" . $row[1] . "'";
                     $numfil = "'" . $filas . "'";
-                    echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                    echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $subm, $numfil)\" style='text-transform:uppercase; $estilo' >
                                     <td rowspan='$ntr2'>$con2</td>
                                     <td rowspan='$ntr2'>" . strtoupper($row3[0]) . "</td>
@@ -351,7 +351,7 @@ if (!checkPermisoLegacy("r", "contra-modalidadanexobusca.php")) {
                                 $fase = "Postcontractual";
                             }
                             echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo'>
                                                 <td>$row5[0] ($fase)</td>
                                                 <td>$sino1</td>

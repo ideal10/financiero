@@ -642,7 +642,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							//echo "hola".$_POST[codcatastral1][0];
 							for ($x = 0; $x < count((array) $_POST['cpdigo1']); $x++) {
 								echo "
-									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td><input class='inpnovisibles' name='cpdigo1[]' value='" . $_POST['cpdigo1'][$x] . "' type='text' readonly style='width:100%'></td>
 									<td><input class='inpnovisibles' name='descripcion1[]'  value='" . $_POST['descripcion1'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>

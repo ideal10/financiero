@@ -2586,7 +2586,7 @@ date_default_timezone_set("America/Bogota");
 									$saldobod += ($_POST['cantidadd'][$x]);
 								}
 
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 		onMouseOut=\"this.style.backgroundColor=anterior\">
 						<td style='width:13%'>
 							<input name='codunsd[]' value='" . $_POST['codunsd'][$x] . "' type='hidden'/>
@@ -2841,7 +2841,7 @@ date_default_timezone_set("America/Bogota");
 		$iter='saludo1a';
 		$iter2='saludo2';
 		for ($x=0;$x< count($_POST[codinard]);$x++){
-			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td style='width:10%'>
 					<input class='inpnovisibles' name='codunsd[]' value='".$_POST[codunsd][$x]."' type='text' style='width:100%' readonly>

@@ -616,7 +616,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
 							for ($x = 0; $x < count((array) $_POST['dcuentasdeb']); $x++) {
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='1' class='inpnovisibles' readonly></td>
 			<td><input name='dcuentasdeb[]' value='" . $_POST['dcuentasdeb'][$x] . "' type='text' size='6' class='inpnovisibles' readonly></td>
 			<td><input name='dncuentasdeb[]' value='" . $_POST['dncuentasdeb'][$x] . "' type='text' size='50' class='inpnovisibles' readonly></td>

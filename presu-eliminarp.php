@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr2 = "select pptocdp.objeto from pptocdp where pptocdp.consvigencia=$row[2] and vigencia=$vigusu";
 					$resp2 = mysql_query($sqlr2, $linkbd);
 					$r2 = mysql_fetch_row($resp2);
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\"><td >$row[0]</td><td>$row[1]</td><td>$row[2]</td><td>$r2[0]</td><td>" . number_format((float) ($row[6] ?? 0), 2) . "</td><td>$row[4]</td><td>$row[3]</td><td><a href='#' onClick=eliminar(id=$row[1])><center><img src='imagenes/anular.png'></center></a></td></tr>";
 					$con += 1;
 					$aux = $iter;

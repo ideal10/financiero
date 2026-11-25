@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 					$idcta = "'" . $row[0] . "'";
 					$numfil = "'" . $filas . "'";
 					$filtro = "'" . $_POST['modalidad'] . "'";
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 								onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $row2[0])\" style='text-transform:uppercase;' >
 								<td rowspan='$ntr2' id='$nomnum' style='$estilo'>$row[0]</td>
 								<td rowspan='$ntr2' id='$nommodalida' style='$estilo'>$row[1]</td>";
@@ -392,7 +392,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['lswitch1'][$posid1] = 1;
 							}
 							echo "
-									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor=document.getElementById('$nomnum').style.backgroundColor=document.getElementById('$nommodalida').style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=document.getElementById('$nomnum').style.backgroundColor=document.getElementById('$nommodalida').style.backgroundColor=anterior\"  onDblClick=\"verUltimaPos($idcta, $numfil, $row2[0])\" style='text-transform:uppercase; $estilo'>
+									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor=document.getElementById('$nomnum').style.backgroundColor=document.getElementById('$nommodalida').style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=document.getElementById('$nomnum').style.backgroundColor=document.getElementById('$nommodalida').style.backgroundColor=anterior\"  onDblClick=\"verUltimaPos($idcta, $numfil, $row2[0])\" style='text-transform:uppercase; $estilo'>
 										
 										<td>$row2[4]) $row2[2]</td>
 										<td style='text-align:center;'><img $imgsem style='width:20px'/></td>

@@ -1233,7 +1233,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'zebra2';
 							$gtotal = 0;
 							for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
-								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:8%'>
 							<input name='dplaca[]' value='" . $_POST['dplaca'][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly>
@@ -1267,7 +1267,7 @@ date_default_timezone_set("America/Bogota");
 								$valact = str_replace(',', '.', str_replace('.', '', $_POST['dvalor'][$x]));
 								$gtotal += $valact;
 							}
-							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td colspan='18'>TOTAL ACTIVOS ($)</td>
 							<td style='width:2%'>

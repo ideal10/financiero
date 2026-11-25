@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
 				$filtro = "'" . $_POST['nombre'] . "'";
 				$estilo2 = "";
 
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo2 $estilo' >
 					<td>$rw[0]</td>
 					<td>$row[0]</td>

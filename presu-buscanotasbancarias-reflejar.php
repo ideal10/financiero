@@ -295,7 +295,7 @@ session_start();
 					} else {
 						$estadosemaforo = "<img src='imagenes/sema_rojoON.jpg' style='width:19px; ' title='Inactivo'>";
 					}
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('presu-notasbancarias-reflejar.php?idr=$row[0]&dc=$row[1]','_self');\">
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('presu-notasbancarias-reflejar.php?idr=$row[0]&dc=$row[1]','_self');\">
 					<td>$row[0]</td>
 					<td>$row[2]</td>
 					<td>$row[5]</td>

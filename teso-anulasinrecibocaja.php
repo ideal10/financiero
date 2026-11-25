@@ -446,7 +446,7 @@ ini_set('max_execution_time', 3600);
 									<input type='hidden' name='estadoE[]' value='PAGO'>";
 					}
 
-					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 									<td>$row[0]</td>
 									<td>$rowt[6]</td>

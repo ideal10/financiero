@@ -91,7 +91,7 @@ $linkbd = conectar_bd();
 				$iter2 = 'zebra2';
 				while ($row = mysql_fetch_row($resp)) {
 					echo "
-							<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
+							<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td>$con</td>
 								<td>$row[0]</td>
 								<td>$row[1]</td>

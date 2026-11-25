@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
                         }
 
                         $tercero = buscatercero($row[$con]['tercero']);
-                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+                        echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
                     <td style='width:7%; text-align:center;'>" . $row[$con]['id_recaudo'] . "</td>
                     <td>" . $row[$con]['concepto'] . "</td>
                     <td>" . $row[$con]['tercero'] . " - " . $tercero . "</td>

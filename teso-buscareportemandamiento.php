@@ -270,7 +270,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 						$sqlr1 = "select sum(valortotal) from tesocobroreporte where numresolucion='$row[1]'";
 						$resp1 = mysql_query($sqlr1, $linkbd);
 						$row1 = mysql_fetch_row($resp1);
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 						<td>$row[9]</td>
 						<td>$row[0]</td>

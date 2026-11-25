@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['lswitch1'][$row[0]] = 1;
 				}
 				echo "
-				<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+				<tr class='$iter' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 		onMouseOut=\"this.style.backgroundColor=anterior\">
 					<td>$row[0]</td>
 					<td>$row[1]</td>

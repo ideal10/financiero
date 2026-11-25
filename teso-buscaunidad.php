@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 				$idcta = "'" . $row[3] . "'";
 				$numfil = "'" . $filas . "'";
 				$filtro = "'" . $_POST['nombre'] . "'";
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 	 	<td>$row[0]</td><td>$row[3]</td><td>$row[1]</td><td>$ " . number_format((float) ($row[2] ?? 0)) . "</td>";
 				$idcta = "'" . $row[3] . "'";

@@ -324,7 +324,7 @@ $linkbd->set_charset("utf8");
 				$idcta1 = "'" . $row[1] . "'";
 				$numfil = "'" . $filas . "'";
 				$filtro = "'" . $_POST['nombre'] . "'";
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $idcta1, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[0]</td>
 								<td>$row[1]</td>

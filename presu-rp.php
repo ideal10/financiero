@@ -617,7 +617,7 @@ date_default_timezone_set("America/Bogota");
 								<input type='hidden' name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "'/>
 								<input type='hidden' name='dfuentes[]' value='" . $_POST['dfuentes'][$x] . "'/>
 								<input type='hidden' name='dcdpgastos[]' value='" . $_POST['dcdpgastos'][$x] . "'/>
-								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
+								<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 									<td>" . $_POST['dcuentas'][$x] . "</td>
 									<td>" . $_POST['dncuentas'][$x] . "</td>
 									<td>" . $_POST['dfuentes'][$x] . "</td>
@@ -694,7 +694,7 @@ date_default_timezone_set("America/Bogota");
 					$co = "zebra1";
 					$co2 = "zebra2";
 					for ($x = 0; $_POST['dcuentas'] != null && $x < count((array) $_POST['dcuentas']); $x++) {
-						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td ><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "' type='hidden'><input name='dfuentes[]' value='" . $_POST['dfuentes'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dgastos[]' value='" . $_POST['dgastos'][$x] . "' type='text' style='text-align:right; width:100%' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'></td></tr>";
+						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td ><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dcfuentes[]' value='" . $_POST['dcfuentes'][$x] . "' type='hidden'><input name='dfuentes[]' value='" . $_POST['dfuentes'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dgastos[]' value='" . $_POST['dgastos'][$x] . "' type='text' style='text-align:right; width:100%' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'></td></tr>";
 						//		 		$cred= $vc[$x]*1;
 						$gas = $_POST['dgastos'][$x];
 						//		 		$cred=number_format($cred,2,".","");
