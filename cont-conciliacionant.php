@@ -640,7 +640,7 @@ ini_set('max_execution_time', 7200);
                     $nt = buscatercero($row[7]);
                     if ($ncc == 'S') {
                         echo "
-							<tr id='fila$row[10]' class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr id='fila$row[10]' class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
   								<td>$row[5]</td>
   								<td>$row[3]<input type='hidden' name='dfechas[]' value='$row[3]'></td>
   								<td>$row2[1] <input type='hidden' name='ncompro[]' value='$row2[1]'></td>

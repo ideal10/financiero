@@ -95,7 +95,7 @@ require "funciones.inc";
 				$iter2 = 'saludo2';
 				while ($row = mysql_fetch_row($resp)) {
 					$ncc = $row[2];
-					echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[1]','$ncc','$row[14]','$row[11]','$row[12]','$row[28]','$row[30]','$_POST[tobjeto]','$_POST[tnobjeto]','$_POST[tobjeto2]','$_POST[tobjeto3]','$_POST[tobjeto4]','$_POST[tobjeto5]','$_POST[tobjeto6]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+					echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[1]','$ncc','$row[14]','$row[11]','$row[12]','$row[28]','$row[30]','$_POST[tobjeto]','$_POST[tnobjeto]','$_POST[tobjeto2]','$_POST[tobjeto3]','$_POST[tobjeto4]','$_POST[tobjeto5]','$_POST[tobjeto6]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td>$con</td>
 			<td>$row[1]</td>
 			<td>$ncc</td>

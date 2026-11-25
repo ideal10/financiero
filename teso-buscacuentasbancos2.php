@@ -355,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 					$imelim = "<img src='imagenes/anular.png' style='cursor:pointer' onClick='eliminarcuenta(\"$idcta\");' />";
 				}
 				echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 	 							<td>$row[12]</td>
 								<td>$row[5]</td>

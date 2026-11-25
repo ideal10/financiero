@@ -456,10 +456,10 @@ date_default_timezone_set("America/Bogota");
 				if ($row[0] == $_GET['nradicado']  && $row[0] != null) {
 					//background-color: yellow;
 					echo
-					"<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
+					"<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
 				} else {
 					echo
-					"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
+					"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"location.href='plan-acradicacionmirar.php?id=$row[0]&esra=$estrad'\">";
 				}
 				echo "<td class='titulos2'>
 								<a onClick='detallesdocradi($con, $row[0])' style='cursor:pointer;'>

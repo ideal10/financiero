@@ -435,7 +435,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						else
 							$tbusqueda = " onDblClick=\"verUltimaPos($idcta, $numfil, $vigini, $vigfin, $padret, $buscta, $ruta2)\" ";
 
-						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" $tbusqueda style='text-transform:uppercase; cursor:pointer; $estilo' >
+						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" $tbusqueda style='text-transform:uppercase; cursor:pointer; $estilo' >
 							<td class='titulos2'>
 								<a onClick='verpoai($con," . $rowp[0] . "," . $vig1 . "," . $vig2 . ")' style='cursor:pointer;'>
 									<img id='img" . $con . "' src='imagenes/plus.gif'>

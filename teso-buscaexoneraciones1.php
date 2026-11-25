@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 						$idcta = "'$row[0]'";
 						$numfil = "'$filas'";
 						$filtro = "'$_POST[nombre]'";
-						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 					<td style='text-align:center;'>$row[16]</td>
 					<td style='text-align:center;'>$row[17]</td>

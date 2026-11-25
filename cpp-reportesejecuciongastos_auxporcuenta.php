@@ -49,7 +49,7 @@
 	$resver = mysqli_query($linkbd,$sqlver);
 	while ($rowver = $resver instanceof \mysqli_result ? mysqli_fetch_row($resver) : null)
 	{
-		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
 			<td>$rowver[1]</td>
 			<td>$rowver[2]</td>

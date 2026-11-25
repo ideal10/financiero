@@ -184,10 +184,10 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($row[0] == $_GET['dependencia']) {
 					//background-color: yellow;
-					echo "<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >";
+					echo "<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >";
 				} else {
 					echo
-					"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" >";
+					"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >";
 				}
 				echo "
 							<td>$conit</td>

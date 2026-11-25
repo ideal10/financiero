@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			while ($row = mysql_fetch_row($resp)) {
 				$tr = buscatercero($row[5]);
-				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-industriaver-reflejar.php?idr=$row[0]','_self');\">
+				echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-industriaver-reflejar.php?idr=$row[0]','_self');\">
 					<td>$row[0]</td>
 					<td>$row[3]</td>
 					<td>$row[1]</td>

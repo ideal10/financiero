@@ -81,7 +81,7 @@ require "funciones.inc";
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 					while ($r = mysql_fetch_row($resp)) {
-						echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
+						echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 						if ($r[5] == 'Auxiliar') {
 							echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\"";
 						}

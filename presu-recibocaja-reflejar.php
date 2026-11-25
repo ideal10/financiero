@@ -689,7 +689,7 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo2';
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:10%;'><input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>" . $_POST['dcoding'][$x] . "</td>
 								<td><input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>" . $_POST['dncoding'][$x] . "</td>
 								<td style='width:20%;text-align:right;'><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' style='width:100%;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>				

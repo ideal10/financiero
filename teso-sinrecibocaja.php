@@ -461,7 +461,7 @@ date_default_timezone_set("America/Bogota");
 						<input name='dfuentes[]' value='" . $_POST['dfuentes'][$x] . "' style='width:100%;' type='hidden' readonly>
 						<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' style='width:100%;' type='hidden' readonly>
 
-						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 							<td>
 								" . $_POST['dcoding'][$x] . "
 							</td>

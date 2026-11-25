@@ -2618,7 +2618,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'saludo2';
 							for ($x = 0; $x < count((array) $_POST['sdocumento']); $x++) {
 								echo "
-                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                                            <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                                 <td><input class='inpnovisibles' name='sdocumento[]' value='" . $_POST['sdocumento'][$x] . "' type='text' readonly style='width:100%'></td>
                                                 <td><input class='inpnovisibles' name='snombre[]'  value='" . $_POST['snombre'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>
@@ -2742,7 +2742,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 											jQuery(function($){ $('#dvaluniv1$x').autoNumeric('init');});
 											jQuery(function($){ $('#dcantidadv1$x').autoNumeric('init',{mDec:'0'});});
 										</script>
-								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+								<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\" id='$x' $estilofila>
 									<td ><input type='checkbox' name='acepta[$x]' id='acepta[$x]'  onChange='marcar($x)' $check/></td>
 									<td ><input class='inpnovisibles' name='dproductos1[]' value='" . $_POST['dproductos1'][$x] . "' type='text' $estilocelda readonly></td>
@@ -2811,7 +2811,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 										jQuery(function($){ $('#dcantidadv2$x').autoNumeric('init',{mDec:'0'});});
 									</script>
 							<input  type='hidden' name='dpaa[]' value='" . $_POST['dpaa'][$x] . "'  >
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td><input class='inpnovisibles' name='dproductos2[]' value='" . $_POST['dproductos2'][$x] . "' type='text' readonly></td>
 								<td><input class='inpnovisibles' name='dnproductos2[]'  value='" . $_POST['dnproductos2'][$x] . "' type='text' style=\"width:100%\" readonly></td>
@@ -2883,7 +2883,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});
 											jQuery(function($){ $('#dcantidadv$x').autoNumeric('init',{mDec:'0'});});
 										</script>
-                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                                        <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                             <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
                                             <td><input class='inpnovisibles' name='dnproductos[]'  value='" . $_POST['dnproductos'][$x] . "' type='text' style=\"width:100%\" readonly></td>
@@ -3108,7 +3108,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 								echo "
-                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#36c689';\"
+                                <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
                                     <td><input class='inpnovisibles' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' $sololeer onBlur='buscacuenta()' ></td>
                                     <td><input class='inpnovisibles' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' style='width:100%' readonly></td>

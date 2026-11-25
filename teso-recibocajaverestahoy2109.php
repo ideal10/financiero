@@ -731,7 +731,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$descrip = $row2[0];
 						}
 						echo "
-									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#36c689';\" onMouseOut=\"this.style.backgroundColor=anterior\">
+									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 										<td style='width:10%;'><input name='dcoding[]' value='$rowg[0]' type='text' style='width:100%;' readonly></td>
 										<td><input name='dncoding[]' value='$descrip' type='text' style='width:100%;' readonly></td>
 										<td style='width:20%;text-align:right;'><input name='dvalores[]' value='$rowg[1]' type='text' style='width:100%;' readonly></td></tr>";
