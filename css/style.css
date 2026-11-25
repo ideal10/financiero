@@ -668,6 +668,16 @@ div:has(> .menu-sidebar ~ .content-display > header.header-content){
     min-height: 100vh;
     background-color: var(--color-body);
 }
+/*
+ * Inside the new layout the page box sits in the content column; absolute at
+ * the top left it would cover the sidebar. The selector outranks the copies
+ * of .main-container in css2z, css3 and css4.
+ */
+.content-display .main-container{
+    position: static;
+    width: auto;
+    min-height: 0;
+}
 .main-content{
     display: flex;
     width: 100%;
