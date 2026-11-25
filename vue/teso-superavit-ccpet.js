@@ -32,6 +32,11 @@ var app = new Vue({
             this.consecutivo();
     },
     methods:{
+        formatonumero: function(valor){
+            valor = valor == null ? 0 : valor
+            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+
         cargaAcuerdos: async function()
 		{
 			await axios.post('vue/presupuesto_ccp/teso-superavit-ccpet.php?action=show')
