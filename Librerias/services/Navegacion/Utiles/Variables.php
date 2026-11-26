@@ -5087,6 +5087,14 @@
 						"estado"=>0,
 						"ruta"=>"presu-menucuentasexterno",
 					],
+					[
+						"llave"=>"opciones.plantillasContrato.1",
+						"nombre"=>"Plantillas de contratos",
+						"comando"=>"PAN",
+						"orden"=>18,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/presupuesto/plantillas-contrato",
+					],
 				
 				]
 			],
