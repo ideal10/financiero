@@ -37,7 +37,7 @@ final class Importer
     /** The folders of a clone that can hold tenant files. */
     private const array ROOTS = [
         'informacion', 'archivos', 'files', 'anexos', 'fotos', 'assets/files', 'assets/img',
-        'almacen/archivos', 'archivosfacsp', 'imagenes', 'formatos', 'backups', 'logs',
+        'almacen/archivos', 'archivosfacsp', 'imagenes', 'formatos', 'plantillas', 'backups', 'logs',
     ];
 
     /** The imagenes/ files that are per-tenant branding. */

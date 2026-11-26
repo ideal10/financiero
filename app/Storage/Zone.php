@@ -12,7 +12,7 @@ namespace App\Storage;
  */
 enum Zone: string
 {
-    /** Tenant branding and template overrides: logos, signatures, formatos. */
+    /** Tenant branding and templates: logos, signatures, formatos, plantillas. */
     case Assets = 'assets';
 
     /** Files users upload and the exports the app generates for them. */
@@ -37,6 +37,7 @@ enum Zone: string
                 'assets/img/firmas/',
                 'imagenes/',
                 'formatos/',
+                'plantillas/',
             ],
             self::Uploads => [
                 'informacion/',
