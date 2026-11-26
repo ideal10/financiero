@@ -23,7 +23,7 @@ $altura = $_GET['altura'];
 $filtro = " '" . $_GET['filtro'] . "' ";
 $numpag = @$_GET['numpag'];
 $limreg = @$_GET['limreg'];
-$scrtop = 26 * $totreg;
+$scrtop = 26 * (int) $totreg;
 titlepag();
 
 ?>

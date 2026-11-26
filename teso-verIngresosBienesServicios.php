@@ -140,7 +140,7 @@ titlepag();
 	<?php
 	$numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 22 * $totreg;
+	$scrtop = 22 * (int) $totreg;
 	$vigencia = date('Y');
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 	$vigencia = $vigusu;

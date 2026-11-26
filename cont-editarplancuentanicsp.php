@@ -121,7 +121,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<?php
 	$numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 26 * $totreg;
+	$scrtop = 26 * (int) $totreg;
 	?>
 		<tr>
 			<?php

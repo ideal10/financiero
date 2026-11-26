@@ -322,7 +322,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<?php
 	$numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 22 * $totreg;
+	$scrtop = 22 * (int) $totreg;
 	?>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">

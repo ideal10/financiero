@@ -160,7 +160,7 @@ $linkbd = conectar_bd();
 	<span id="todastablas2"></span>
 	<?php $numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 27 * $totreg; ?>
+	$scrtop = 27 * (int) $totreg; ?>
 		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 			<div class="d-flex">
 			<button type="button" onclick="location.href='presu-rpver-reflejar.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
