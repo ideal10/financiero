@@ -1,4 +1,3 @@
-<!--V 1.0 24/02/2015-->
 <?php
 //***** modificacion cabecera de conciliacion : extracto diferencia  2016-03-07
 require "comun.inc";

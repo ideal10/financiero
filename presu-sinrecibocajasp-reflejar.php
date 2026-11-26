@@ -1,4 +1,4 @@
-	<?php
+<?php
 	require "comun.inc";
 	require "funciones.inc";
 	require "conversor.php";
