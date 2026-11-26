@@ -1,0 +1,85 @@
+<?php
+
+use App\Contracting\ContractTemplate;
+use App\Contracting\ContractTemplateLibrary;
+use App\Contracting\InvalidContractTemplate;
+
+/**
+ * Parametrización > Presupuesto > Plantillas de contratos: each tenant
+ * uploads, downloads and removes its own Word templates for the contract
+ * registration documents. The logic lives in App\Contracting.
+ */
+class PlantillasContrato extends Controllers
+{
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function plantillas(): void
+    {
+        $data['botones'] = [
+            'ventana' => ['mostrar' => true, 'url' => URL.'/para-principal'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.'/parametrizacion/presupuesto/plantillas-contrato'],
+        ];
+        $data['titulo_pagina'] = 'Plantillas de contratos';
+        $data['nombre_tipo_pagina'] = '';
+        $data['tipo_pagina'] = 1;
+        $data['modulo'] = 'para';
+        $data['vue'] = true;
+        $data['js'] = '/Parametrizacion/Presupuesto/plantillas_contrato.js';
+        $this->view->getView($this, 'Parametrizacion/Presupuesto/PlantillasContrato/plantillas', $data, true);
+    }
+
+    public function getData(): void
+    {
+        $this->respond([
+            'plantillas' => ContractTemplateLibrary::current()->all(),
+            'tamano_maximo' => ContractTemplateLibrary::MAX_BYTES,
+        ]);
+    }
+
+    public function save(): void
+    {
+        $template = ContractTemplate::tryFrom((string) ($_POST['plantilla'] ?? ''));
+        if ($template === null) {
+            $this->respond(['status' => false, 'msg' => 'Plantilla no válida.']);
+        }
+
+        try {
+            ContractTemplateLibrary::current()->store($template, $_FILES['archivo'] ?? []);
+        } catch (InvalidContractTemplate $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'Plantilla guardada.']);
+    }
+
+    public function delete(): void
+    {
+        $template = ContractTemplate::tryFrom((string) ($_POST['plantilla'] ?? ''));
+        if ($template === null) {
+            $this->respond(['status' => false, 'msg' => 'Plantilla no válida.']);
+        }
+
+        ContractTemplateLibrary::current()->remove($template);
+        $this->respond(['status' => true, 'msg' => 'Plantilla eliminada.']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}
