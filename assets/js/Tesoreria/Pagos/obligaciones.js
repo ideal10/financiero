@@ -127,7 +127,7 @@ const app = {
                 cancelButtonText: "No, cancelar"
             }).then(async function (result) {
                 if (result.isConfirmed) {
-
+                    vue.objForm["total_base"] = vue.totalBase;
                     vue.isLoading = true;
                     const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/guardar", { method: "POST", body: JSON.stringify(vue.objForm) });
                     const objData = await response.json();
@@ -136,9 +136,9 @@ const app = {
                     if (objData.status) {
                         Swal.fire("Guardado", objData.msg, "success");
                         if(objData.id){
-                            setTimeout(function () {
+                            /* setTimeout(function () {
                                 window.location.reload();
-                            }, 1500);
+                            }, 1500); */
                         }
                     } else {
                         vue.errores = objData.errores ? objData.errores : [];
@@ -487,7 +487,6 @@ const app = {
             parseFloat(this.totalOrden)+
             parseFloat(this.objForm.pagos_vigencia)) - 
             parseFloat(this.objForm.iva);
-
             return total;
         },
 

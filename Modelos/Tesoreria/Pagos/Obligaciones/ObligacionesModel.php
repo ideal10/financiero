@@ -322,15 +322,6 @@ class ObligacionesModel extends Mysql
         return [];
     }
 
-    public function selectCuentaPagar(){
-        $request = $this->select_all("SELECT * FROM cuentapagar WHERE estado = 'S'");
-        $cuenta = "";
-        foreach ($request as $r) {
-            $cuenta = array_values($r)[1];
-        }
-        return $cuenta;
-    }
-
     public function selectConsecutivoOrden(){
         $request = $this->select("SELECT MAX(id_orden) AS id FROM tesoordenpago");
         return intval($request["id"]) + 1;
@@ -473,6 +464,7 @@ class ObligacionesModel extends Mysql
     }
 
     public function insertDatos(array $data){
+        dep($data);exit;
         $this->data = $data;
         $fecha = $data["fecha"];
         $objeto = $data["objeto_orden"];
@@ -481,6 +473,7 @@ class ObligacionesModel extends Mysql
         $detalle = $data["detalle"];
         $total = floatval($data["total_pago"]);
         $usuario = $_SESSION["nickusu"];
+        $cuentaPago = HelperContabilidad::getCuentaPagar();
 
         $opcion = getTesoParametros()["conta_pago"];
         $consecutivo = searchConsec("tesoordenpago","id_orden");
@@ -519,18 +512,52 @@ class ObligacionesModel extends Mysql
             $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
             $valorDesc = 0;
 
-            if($cuentaIvaDesc != ""){
-                $valorDesc = round((floatval($d["dvalores"]) / floatval($data["valor"])) * floatval($data["iva"]),2);
+            if($iva != ""){
+                $valorDesc = round((floatval($d["valor"]) / floatval($total)) * floatval($data["iva"]),2);
             }
-
-            $nombre = "Causacion ".$d["dncuentas"];
-            $this->insertComprobanteDet($consec,$d["cuentaCredito"],$tercero,$cc,$nombre,0,floatval($d["dvalores"]) - $valorDesc,$vigencia);
-            $this->insertComprobanteDet($consec,$d["cuentaDebito"],$tercero,$cc,$nombre,floatval($d["dvalores"]) - $valorDesc,0,$vigencia);
+            
+            $nombre = "Causacion ".$d["nombre"];
+            HelperContabilidad::setComprobanteDet([
+                "conceptos"=>[
+                    [
+                        "debito"=>"S",
+                        "cuenta"=>$cuentaDestino["cuenta_debito"],
+                    ],
+                    [
+                        "credito"=>"S",
+                        "cuenta"=>$cuentaDestino["cuenta_credito"],
+                    ]
+                ],
+                "centro"=>$cc,
+                "tercero"=>$tercero,
+                "valor"=>$d["saldo"] - $valorDesc,
+                "detalle"=>$nombre,
+                "comprobante"=>$this->tipoComprobante,
+                "consecutivo"=>$consecutivo,
+                "vigencia"=>$vigencia
+            ]);
 
             if($valorDesc > 0){
-                $nombre = "Iva descontable ".$d["dncuentas"];
-                $this->insertComprobanteDet($consec,$d["cuentaCredito"],$tercero,$cc,$nombre,0,$valorDesc,$vigencia);
-                $this->insertComprobanteDet($consec,$cuentaIvaDesc,$tercero,$cc,$nombre,$valorDesc,0,$vigencia);
+                $nombre = "Iva descontable ".$d["nombre"];
+                HelperContabilidad::setComprobanteDet([
+                    "conceptos"=>[
+                        [
+                            "debito"=>"S",
+                            "cuenta"=>$data["iva_cuenta_descontable"],
+                        ],
+                        [
+                            "credito"=>"S",
+                            "cuenta"=>$cuentaDestino["cuenta_credito"],
+                        ]
+                    ],
+                    "centro"=>$cc,
+                    "tercero"=>$tercero,
+                    "valor"=>$valorDesc,
+                    "detalle"=>$nombre,
+                    "comprobante"=>$this->tipoComprobante,
+                    "consecutivo"=>$consecutivo,
+                    "vigencia"=>$vigencia
+                ]);
             }
         }
 
@@ -538,10 +565,12 @@ class ObligacionesModel extends Mysql
         foreach ($detalle as $d) {
             $sql = "UPDATE ccpetrp_detalle SET saldo = saldo - ?
             WHERE cuenta = ? AND consvigencia = ? AND vigencia = ? AND tipo_mov = '201'";
-            $this->update($sql,[$d["dvalores"],$d["dcuentas"],$data["rp"],$vigencia]);
+            $this->update($sql,[$d["saldo"],$d["cuenta"]["codigo"],$data["rp"],$vigencia]);
         }
+
         $sql = "UPDATE ccpetrp SET saldo = saldo - ? WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'";
-        $this->update($sql,[$data["valoregreso"],$data["rp"],$vigencia]);
+        $this->update($sql,[$total,$data["rp"],$vigencia]);
+
         $rp = $this->select("SELECT saldo FROM ccpetrp WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",[$data["rp"],$vigencia]);
         if(!empty($rp) && $rp["saldo"] == 0){
             $this->update("UPDATE ccpetrp SET estado = 'S' WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",[$data["rp"],$vigencia]);
@@ -549,22 +578,40 @@ class ObligacionesModel extends Mysql
 
         //Encabezado de la orden de pago
         $sql = "INSERT INTO tesoordenpago(
-            id_comp,fecha,vigencia,id_rp,cc,tercero,conceptorden,valorrp,saldo,valorpagar,cuentapagar,
-            valorretenciones,estado,base,iva,anticipo,user,tipo_mov,medio_pago
+            id_comp,
+            fecha,
+            vigencia,
+            id_rp,
+            cc,
+            tercero,
+            conceptorden,
+            valorrp,
+            saldo,
+            valorpagar,
+            cuentapagar,
+            valorretenciones,
+            estado,
+            base,
+            iva,
+            anticipo,
+            user,
+            tipo_mov,
+            medio_pago
         ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
         $idorden = $this->insert($sql,[
-            $idcomp,
+            $comprobante,
             $fecha,
             $vigencia,
             $data["rp"],
             "",
             $tercero,
-            $data["detallegreso"],
-            $data["valorrp"],
-            $data["saldorp"],
-            $totalc,
-            $data["cuentapagar"],
-            $data["totaldes"],
+            $data["objeto_orden"],
+            $data["valor_rp"],
+            $data["saldo_rp"],
+            $total,
+            $cuentaPago,
+            $data["total_descuentos"],
             "S",
             $data["base"],
             $data["iva"],
@@ -573,11 +620,6 @@ class ObligacionesModel extends Mysql
             "201",
             $data["medioDePago"]
         ]);
-
-        //El comprobante se creó con el consecutivo estimado; deben coincidir
-        if($idorden != $consec){
-            throw new Exception("El consecutivo de la orden de pago cambió durante el guardado ($consec != $idorden), intente de nuevo.");
-        }
 
         $this->insert("INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES(?,?)",[$idorden,$data["comision"] ? "S" : "N"]);
 
