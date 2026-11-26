@@ -19,6 +19,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// Cargar plantilla
+$plantilla = App\Contracting\ContractTemplateLibrary::current()->localPath(App\Contracting\ContractTemplate::StartRecord);
+
+if ($plantilla === null) {
+    http_response_code(404);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['status' => false, 'msg' => App\Contracting\ContractTemplate::StartRecord->missingMessage()], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 // Recibir datos
 $contrato    = $_POST['contrato_numero'] ?? '';
 $contratista = $_POST['contratista'] ?? 'SIN_NOMBRE';
@@ -84,12 +94,6 @@ foreach ($arrayItems as $index => $item) {
     $actividadesTexto .= ($index + 1) . '. ' . $item->descripcion . ', ';
 }
 
-// Cargar plantilla
-$plantilla = App\Contracting\ContractTemplateLibrary::current()->localPath(App\Contracting\ContractTemplate::StartRecord);
-
-if ($plantilla === null) {
-    exit;
-}
 
 $template = new TemplateProcessor($plantilla);
 

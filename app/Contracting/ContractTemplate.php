@@ -29,6 +29,16 @@ enum ContractTemplate: string
     }
 
     /**
+     * The error shown to staff when their entity has not uploaded this
+     * template, pointing them to the screen where it is uploaded.
+     */
+    public function missingMessage(): string
+    {
+        return "La entidad no tiene cargada la plantilla \"{$this->label()}\". "
+            .'Cárguela en Parametrización > Presupuesto > Plantillas de contratos.';
+    }
+
+    /**
      * The template's logical path in the assets zone.
      */
     public function path(): string

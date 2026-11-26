@@ -1105,17 +1105,10 @@ var app = new Vue({
         },
 
         generarMinuta: function () {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = URLMINUTA;
+            const formData = new FormData();
 
             function addField(name, value) {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = name;
-                input.value = value;
-                form.appendChild(input);
+                formData.append(name, value ?? "");
             }
 
             // DATOS DE LA MINUTA
@@ -1156,23 +1149,14 @@ var app = new Vue({
             // ITEMS DE LA MINUTA
             addField("items", JSON.stringify(this.arrayItems));
 
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+            this.descargarDocumento(URLMINUTA, formData);
         },
 
         downloadActaInicio: function () {
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = URL_ACTA_INICIO;
+            const formData = new FormData();
 
             function addField(name, value) {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = name;
-                input.value = value;
-                form.appendChild(input);
+                formData.append(name, value ?? "");
             }
 
             // DATOS DE LA MINUTA
@@ -1206,11 +1190,43 @@ var app = new Vue({
             // ITEMS DE LA MINUTA
             addField("items", JSON.stringify(this.arrayItems));
 
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+            this.descargarDocumento(URL_ACTA_INICIO, formData);
         },
 
+
+        /**
+         * Generates a contract document (minuta, acta de inicio) and downloads
+         * it without opening a tab; when the server refuses it (for example,
+         * the entity has not uploaded the template) shows its message.
+         */
+        async descargarDocumento(url, formData) {
+            this.isLoading = true;
+            try {
+                const response = await fetch(url, { method: "POST", body: formData });
+                const tipo = response.headers.get("Content-Type") || "";
+                if (!response.ok || !tipo.includes("officedocument")) {
+                    const objData = tipo.includes("application/json") ? await response.json() : {};
+                    Swal.fire("Error", objData.msg || "No se pudo generar el documento, intente de nuevo.", "error");
+                    return;
+                }
+
+                // Header values arrive byte by byte as Latin-1; the file name is UTF-8.
+                const cabecera = (response.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1];
+                const nombre = cabecera ? new TextDecoder().decode(Uint8Array.from(cabecera, (c) => c.charCodeAt(0))) : "documento.docx";
+
+                const enlace = document.createElement("a");
+                enlace.href = window.URL.createObjectURL(await response.blob());
+                enlace.download = nombre;
+                document.body.appendChild(enlace);
+                enlace.click();
+                enlace.remove();
+                window.URL.revokeObjectURL(enlace.href);
+            } catch (error) {
+                Swal.fire("Error", "No se pudo generar el documento, intente de nuevo.", "error");
+            } finally {
+                this.isLoading = false;
+            }
+        },
 
         async downloadFormatoInventario() {
             const form = document.createElement("form");
