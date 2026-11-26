@@ -290,7 +290,7 @@
 						<div class="w-60 d-flex flex-column gap-2">
 							<div class="d-flex justify-end gap-2">
 								<a href="<?php echo $_SESSION['linkmod'][1];?>" class="card position-relative">
-									<img src="./assets/img/modulo_contabilidad.png" alt="" >
+									<img src="./assets/img/modulo_contabilidad.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -304,7 +304,7 @@
 									</div>
 								</a>
 								<a href="<?php echo $_SESSION['linkmod'][8];?>" class="card position-relative">
-									<img src="./assets/img/modulo_contratacion.png" alt="" >
+									<img src="./assets/img/modulo_contratacion.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -318,7 +318,7 @@
 									</div>
 								</a>
 								<a href="<?php echo $_SESSION['linkmod'][2];?>" class="card position-relative">
-									<img src="./assets/img/modulo_gestion_humana.png" alt="" >
+									<img src="./assets/img/modulo_gestion_humana.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -332,7 +332,7 @@
 									</div>
 								</a>
 								<a href="<?php echo $_SESSION['linkmod'][9];?>" class="card position-relative">
-									<img src="./assets/img/modulo_planeacion.png" alt="" >
+									<img src="./assets/img/modulo_planeacion.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -346,7 +346,7 @@
 									</div>
 								</a>
 								<a href="<?php echo $_SESSION['linkmod'][11];?>" class="card position-relative">
-									<img src="./assets/img/modulo_presupuesto.png" alt="" >
+									<img src="./assets/img/modulo_presupuesto.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -362,7 +362,7 @@
 							</div>
 							<div class="d-flex justify-end gap-2">
 								<a href="<?php echo $_SESSION['linkmod'][7];?>" class="card position-relative">
-									<img src="./assets/img/modulo_mipg.png" alt="" >
+									<img src="./assets/img/modulo_mipg.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -376,7 +376,7 @@
 									</div>
 								</a>
 								<a href="<?php echo $_SESSION['linkmod'][4];?>" class="card position-relative">
-									<img src="./assets/img/modulo_tesoreria.png" alt="" >
+									<img src="./assets/img/modulo_tesoreria.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -391,7 +391,7 @@
 								</a>
 								<?php if(isset($_SESSION['linkmod'][6])){?>
 								<a href="<?php echo $_SESSION['linkmod'][6];?>" class="card position-relative">
-									<img src="./assets/img/modulo_activos.png" alt="" >
+									<img src="./assets/img/modulo_activos.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -407,7 +407,7 @@
 								<?php } ?>
 								<?php if(isset($_SESSION['linkmod'][5])){?>
 								<a href="<?php echo $_SESSION['linkmod'][5];?>" class="card position-relative">
-									<img src="./assets/img/modulo_almacen.png" alt="" >
+									<img src="./assets/img/modulo_almacen.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -423,7 +423,7 @@
 								<?php } ?>
 								<?php if(isset($_SESSION['linkmod'][13])){?>
 								<a href="<?php echo $_SESSION['linkmod'][13];?>" class="card position-relative">
-									<img src="./assets/img/modulo_parametrizacion.png" alt="" >
+									<img src="./assets/img/modulo_parametrizacion.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -441,7 +441,7 @@
 							<div class="d-flex justify-end gap-2">
 								<?php if(isset($_SESSION['linkmod'][0])){?>
 								<a href="<?php echo $_SESSION['linkmod'][0];?>" class="card position-relative">
-									<img src="./assets/img/modulo_administracion.png" alt="" >
+									<img src="./assets/img/modulo_administracion.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -457,7 +457,7 @@
 								<?php } ?>
 								<?php if(isset($_SESSION['linkmod'][12])){?>
 								<a href="<?php echo $_SESSION['linkmod'][12];?>" class="card position-relative">
-									<img src="./assets/img/modulo_informes.png" alt="" >
+									<img src="./assets/img/modulo_informes.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -473,7 +473,7 @@
 								<?php } ?>
 								<?php if(isset($_SESSION['linkmod'][10])){?>
 								<a href="<?php echo $_SESSION['linkmod'][10];?>" class="card position-relative">
-									<img src="./assets/img/modulo_servicios.png" alt="" >
+									<img src="./assets/img/modulo_servicios.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
@@ -489,7 +489,7 @@
 								<?php } ?>
 								<?php if(isset($_SESSION['linkmod'][14])){?>
 								<a href="<?php echo $_SESSION['linkmod'][14];?>" class="card position-relative">
-									<img src="./assets/img/modulo_transporte.png" alt="" >
+									<img src="./assets/img/modulo_transporte.webp" alt="" >
 									<div class="card-body text-center">
 										<div class="card-description">
 											<div>
