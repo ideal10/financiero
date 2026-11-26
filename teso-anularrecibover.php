@@ -42,16 +42,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			document.form2.target = "";
 		}
 
-		function eliminar(idr) {
-			if (confirm("Esta Seguro de Eliminar el Recibo de Caja No " + idr)) {
-				document.form2.oculto.value = 2;
-				document.form2.var1.value = idr;
-				document.form2.submit();
-				//document.form2.action="teso-anularecibocaja.php";
-				//location.href="teso-anularecibocaja.php";
-			}
-		}
-
 		function adelante() {
 			if (parseFloat(document.form2.ncomp.value) < parseFloat(document.form2.maximo.value)) {
 				document.form2.oculto.value = 1;
@@ -586,7 +576,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					?>
 				</td>
 				<input type="hidden" name="estadoc" value="<?php echo $_POST['estadoc'] ?>">
-				<td> <input type="Button" name="Anular" value="Anular" onclick="eliminar(<?php echo $_POST['idcomp'] ?>);"></td>
 			</tr>
 
 			<?php if ($_POST['modorec'] != 'banco') {
