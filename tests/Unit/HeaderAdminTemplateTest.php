@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * headerAdmin.php reads the entity from the database, so these checks read
+ * the template source instead of rendering it.
+ */
+final class HeaderAdminTemplateTest extends TestCase
+{
+    public function test_v_cloak_hides_elements_over_layout_rules_that_set_display(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertMatchesRegularExpression('~\[v-cloak\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}~', $source);
+    }
+
+    public function test_the_home_page_content_box_is_cloaked_until_vue_mounts(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertMatchesRegularExpression('~<div class="page-content[^"]*"[^>]*\sv-cloak>~', $source);
+    }
+}
