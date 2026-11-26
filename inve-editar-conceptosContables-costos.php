@@ -1,4 +1,3 @@
-<!--V 1000 14/12/16 -->
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
