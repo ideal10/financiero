@@ -59,7 +59,8 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <script> const base_url = '<?=URL?>'; </script>
         <?= App\Storage::urlScript() ?>
 		<script src="<?=URL?>/css/programas.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/programas.js') ?>"></script>
-        <style> [v-cloak]{display : none;} </style>
+        <?php /* !important: layout rules such as .page-content:has(> .home) set display and would show the raw template before Vue mounts. */ ?>
+        <style> [v-cloak]{display : none !important;} </style>
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
