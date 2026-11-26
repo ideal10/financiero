@@ -1,4 +1,3 @@
-<!--V 1001 13/12/2016  ya no borra el valor de los tipo D-->
 <?php
 require "comun.inc";
 require "funciones.inc";
