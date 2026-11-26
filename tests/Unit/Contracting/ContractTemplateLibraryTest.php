@@ -46,6 +46,14 @@ final class ContractTemplateLibraryTest extends TestCase
         $this->assertSame('plantillas/MINUTA_CPS.docx', ContractTemplate::ServicesContract->path());
     }
 
+    public function test_the_missing_template_message_names_the_template_and_where_to_upload_it(): void
+    {
+        $this->assertSame(
+            'La entidad no tiene cargada la plantilla "Acta de inicio". Cárguela en Parametrización > Presupuesto > Plantillas de contratos.',
+            ContractTemplate::StartRecord->missingMessage(),
+        );
+    }
+
     public function test_a_tenant_without_templates_lists_them_as_missing(): void
     {
         $templates = $this->library()->all();
