@@ -47,7 +47,7 @@ final class ImporterTest extends TestCase
             'user staging' => ['informacion/temp/us123/a.pdf', 'scratch folder'],
             'radicados staging' => ['informacion/documentosradicados/temp/RA/1/a.pdf', 'scratch folder'],
             'UI icon' => ['imagenes/descargar.png', 'shared image'],
-            'shipped module icon' => ['assets/img/modulo_contabilidad.png', 'shipped image'],
+            'shipped module icon' => ['assets/img/modulo_contabilidad.webp', 'shipped image'],
             'another entity logo' => ['assets/img/logos/escudo07.jpg', 'other entity'],
             'another entity signature' => ['assets/img/firmas/07/firma.png', 'other entity'],
             'file shipped with the app' => ['informacion/listacamposnuevos.xlsx', 'shipped with the app'],
