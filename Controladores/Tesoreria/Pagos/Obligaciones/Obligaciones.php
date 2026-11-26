@@ -40,7 +40,6 @@
                     "status"=>true,
                     "tiposMovimiento"=>$this->model->selectTiposMovimiento($_SESSION['cedulausu']),
                     "retenciones"=>$this->model->selectRetenciones(),
-                    "cuentapagar"=>$this->model->selectCuentaPagar(),
                     "idcomp"=>$this->model->selectConsecutivoOrden(),
                     "vigencia"=>date("Y"),
                     "fecha"=>date("Y-m-d")

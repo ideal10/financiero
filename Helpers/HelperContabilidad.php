@@ -221,5 +221,12 @@
 
             return $arrCuentas;
         }
+
+        public static function getCuentaPagar(){
+            $con = getConexion();
+            $sql = "SELECT cuenta FROM cuentapagar WHERE estado = 'S'";
+            $request = $con->select($sql)["cuenta"];
+            return $request;
+        }
     }
 ?>
