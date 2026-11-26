@@ -161,7 +161,7 @@ $filnum = $_GET['filnum'];
 		<?php
 		$numpag = $_GET['numpag'];
 		$limreg = $_GET['limreg'];
-		$scrtop = 20 * $totreg;
+		$scrtop = 20 * (int) $totreg;
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		if (!$_POST['oculto']) {
 			$sqlb = "SELECT MIN(id),MAX(id) FROM humretenempleados";
