@@ -163,7 +163,9 @@
                 ];
 
                 if($data["iva"] > 0){
-                    $arrValidaciones["iva_cuenta_descontable"] = "required";
+                    $arrValidaciones["iva_cuenta_descontable"] = "required;Cuenta IVA descontable";
+                    $arrValidaciones["iva_descontable"] = "required;IVA descontable";
+                    $arrCampos["iva_descontable"] = $data["iva_descontable"];
                     $arrCampos["iva_cuenta_descontable"] = $data["iva_cuenta_descontable"];
                 }
 
@@ -245,9 +247,8 @@
                 $data["total_descuentos"] = $totalDescuentos;
                 $data["total_orden"] = $totalOrden;
                 $data["total_pago"] = $totalPago;
-                dep($totalDescuentos);
-                dep($totalOrden);
-                dep($totalPago);exit;
+
+                dep($data);exit;
 
                 try{
 

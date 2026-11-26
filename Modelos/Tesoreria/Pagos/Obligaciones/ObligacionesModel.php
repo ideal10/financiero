@@ -479,52 +479,50 @@ class ObligacionesModel extends Mysql
         $vigencia = explode("-",$data["fecha"])[0];
         $tercero = $data["tercero"]["cedulanit"];
         $detalle = $data["detalle"];
-        $totalc = floatval($data["totalc"]);
+        $total = floatval($data["total_pago"]);
         $usuario = $_SESSION["nickusu"];
 
         $opcion = getTesoParametros()["conta_pago"];
         $consecutivo = searchConsec("tesoordenpago","id_orden");
+        $iva = $data["iva"];
 
-        /* HelperVarios::setComprobanteCab([
+        $comprobante = HelperContabilidad::setComprobanteCab([
             "consecutivo"=>$consecutivo,
             "fecha"=>$fecha,
             "concepto"=>$objeto,
-            "total"=>
-        ]); */
-
-        $intConsecutivo = $data["consecutivo"];
-            $strFecha = $data["fecha"];
-            $strConcepto = $data["concepto"];
-            $intTotal = $data["total"];
-            $intIdComp = $data["comprobante"];
+            "total"=>$total,
+            "comprobante"=>$this->tipoComprobante,
+            "con"=>$this
+        ]);
 
         /* if($opcion == "1"){
             $this->contabilizarRetenciones($data,$consec);
         } */
 
-        
-        //Cabecera del comprobante de causación
-        $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-        VALUES(?,?,?,?,?,?,?,?,?)";
-        $idcomp = $this->insert($sql,[$consec,11,$fecha,$data["detallegreso"],0,$totalc,$totalc,0,"1"]);
 
         //IVA descontable
-        $cuentaIvaDesc = "";
-        if($data["ivaDescontable"] == "2" && $data["cuentaIvaDescontable"] != ""){
-            $cuentaIvaDesc = $data["cuentaIvaDescontable"];
-            $this->insert("INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES(?,?)",[$consec,$cuentaIvaDesc]);
+        if($data["iva_descontable"] == "2" && $data["iva"] != ""){
+            
+            $this->insert(
+                "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES(?,?)",
+                [$consecutivo,$iva]
+            );
         }
 
         //Causación por rubro
         foreach ($detalle as $d) {
-            if(!$d["contabiliza"] || floatval($d["dvalores"]) <= 0 || $d["cuentaCredito"] == "N/A"){
+            $cuentaDestino = $d["cuenta_destino"];
+            if(!$cuentaDestino["contabiliza"] || floatval($d["saldo"]) <= 0){
                 continue;
             }
-            $cc = $this->selectCentroCosto($d["dseccion_presupuestal"]);
+
+            $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
             $valorDesc = 0;
+
             if($cuentaIvaDesc != ""){
                 $valorDesc = round((floatval($d["dvalores"]) / floatval($data["valor"])) * floatval($data["iva"]),2);
             }
+
             $nombre = "Causacion ".$d["dncuentas"];
             $this->insertComprobanteDet($consec,$d["cuentaCredito"],$tercero,$cc,$nombre,0,floatval($d["dvalores"]) - $valorDesc,$vigencia);
             $this->insertComprobanteDet($consec,$d["cuentaDebito"],$tercero,$cc,$nombre,floatval($d["dvalores"]) - $valorDesc,0,$vigencia);
