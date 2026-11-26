@@ -31,7 +31,7 @@ final class LegacyStoragePathsTest extends TestCase
     private const string BASELINE = __DIR__.'/../../fixtures/legacy-storage-paths.baseline';
 
     /** A path into a tenant data folder, or a tenant logo/signature file (not the shipped assets/img/modulo_<name>.png icons). */
-    private const string PATTERN = '~(^|["\'`/.])(informacion|archivos|files|anexos|backups|logs|fotos|formatos|archivosfacsp)/'
+    private const string PATTERN = '~(^|["\'`/.])(informacion|archivos|files|anexos|backups|logs|fotos|formatos|plantillas|archivosfacsp)/'
         .'|assets/(files|img/(perfil_|modulo_(?![a-z_]+\.png)|tinymce|logos|firmas))|almacen/archivos|imagenes/(escudo|eng|firma|logo)~';
 
     /**
