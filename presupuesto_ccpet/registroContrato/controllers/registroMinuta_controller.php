@@ -71,9 +71,9 @@ foreach ($arrayItems as $index => $item) {
 }
 
 // Cargar plantilla
-$plantilla = '../../../plantillas/MINUTA_CPS.docx';
+$plantilla = App\Contracting\ContractTemplateLibrary::current()->localPath(App\Contracting\ContractTemplate::ServicesContract);
 
-if (!file_exists($plantilla)) {
+if ($plantilla === null) {
     exit;
 }
 

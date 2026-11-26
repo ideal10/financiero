@@ -85,9 +85,9 @@ foreach ($arrayItems as $index => $item) {
 }
 
 // Cargar plantilla
-$plantilla = '../../../plantillas/ACTA_DE_INICIO.docx';
+$plantilla = App\Contracting\ContractTemplateLibrary::current()->localPath(App\Contracting\ContractTemplate::StartRecord);
 
-if (!file_exists($plantilla)) {
+if ($plantilla === null) {
     exit;
 }
 

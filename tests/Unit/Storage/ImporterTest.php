@@ -41,6 +41,7 @@ final class ImporterTest extends TestCase
             'domain logo' => ['assets/img/logos/escudo02.jpg', Zone::Assets],
             'domain signature' => ['assets/img/firmas/02/firma_alcalde.png', Zone::Assets],
             'template' => ['formatos/plantilla_tenant.xlsx', Zone::Assets],
+            'contract document template' => ['plantillas/plantilla_tenant.docx', Zone::Assets],
             'log' => ['logs/error/contabilidad.log', Zone::Private],
             'dump' => ['backups/db.sql', Zone::Private],
             'user staging' => ['informacion/temp/us123/a.pdf', 'scratch folder'],
