@@ -687,21 +687,23 @@ table.table.table-base{
 }
 
 /*
- * Vue pages built as section > article > .bg-white (acti-buscaterceros...)
- * whose last block is a table: the same stretch, so the table fills the
- * window below the search box instead of its fixed 20rem.
+ * Vue pages built as section > article > .bg-white (acti-buscaterceros...),
+ * or section > article.bg-white (trans-registro-automotor-buscar...), whose
+ * last block is a table, or a table and its pagination: the same stretch, so
+ * the table fills the window below the filters instead of its fixed height.
  */
-.menu-sidebar ~ .content-display:has(> section > article:last-child > .bg-white:last-child > .table-responsive:last-child){
+.menu-sidebar ~ .content-display:has(> section > article:last-child > .bg-white:last-child > .table-responsive:last-child, > section > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child))){
     display: flex;
     flex-direction: column;
 }
-.menu-sidebar ~ .content-display > section:has(> article:last-child > .bg-white:last-child > .table-responsive:last-child),
-.menu-sidebar ~ .content-display > section > article:last-child:has(> .bg-white:last-child > .table-responsive:last-child),
+.menu-sidebar ~ .content-display > section:has(> article:last-child > .bg-white:last-child > .table-responsive:last-child, > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child))),
+.menu-sidebar ~ .content-display > section > article:last-child:has(> .bg-white:last-child > .table-responsive:last-child, > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child))):is(.bg-white, :has(> .bg-white:last-child)),
 .menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child:has(> .table-responsive:last-child){
     flex: 1 0 auto;
     display: flex;
     flex-direction: column;
 }
+.menu-sidebar ~ .content-display > section > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child)),
 .menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child > .table-responsive:last-child{
     flex: 1 1 0;
     min-height: 18rem;
