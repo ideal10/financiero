@@ -114,7 +114,7 @@
         public function getAllAutomotores($clase_id, $marca_id, $linea_id, $modelo_id, $txt_search, $limite_pagina, $pagina_actual) {
             $limit = $clase = $marca = $linea = $modelo = $search = $inicio = "";
 
-            $inicio = ($pagina_actual - 1) * $limite_pagina;
+            $inicio = ((int) $pagina_actual - 1) * (int) $limite_pagina;
 
             if ($limite_pagina != "") {
                 $limit = "LIMIT $inicio, $limite_pagina";
@@ -196,7 +196,7 @@
             ORDER BY automotor.id";
             // dep($sql_total);
             $total_registros = $this->select($sql_total)["total"];
-            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = intval($total_registros > 0 && (int) $limite_pagina > 0 ? ceil($total_registros/(int) $limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             return ["data"=>$row_automotores,"total"=>$totalPages];
