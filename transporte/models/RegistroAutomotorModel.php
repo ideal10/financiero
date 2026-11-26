@@ -137,7 +137,7 @@
             }
 
             if ($txt_search != "") {
-                $search = "AND automotor.propietario LIKE '%$txt_search%' OR automotor.placa LIKE '%$txt_search%'";
+                $search = "AND (automotor.propietario LIKE '%$txt_search%' OR automotor.placa LIKE '%$txt_search%')";
             }
 
             $sql_automotores = "SELECT automotor.id,
