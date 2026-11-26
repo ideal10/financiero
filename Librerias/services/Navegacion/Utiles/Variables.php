@@ -416,7 +416,7 @@
 						"comando"=>"CPB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"ccp-destinodecompra",
+						"ruta"=>"contabilidad/procesos/radicar-destino/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.44",
@@ -1187,6 +1187,14 @@
 					[
 						"llave"=>"opciones.legacy.122",
 						"nombre"=>"Comprobante Ingresos",
+						"comando"=>"TIG",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"teso-ingresoInternoCrear",
+					],
+					[
+						"llave"=>"opciones.tesoRecaudo.001",
+						"nombre"=>"Comprobante de Ingresos",
 						"comando"=>"TIG",
 						"orden"=>5,
 						"estado"=>0,

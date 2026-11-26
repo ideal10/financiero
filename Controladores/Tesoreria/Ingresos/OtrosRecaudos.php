@@ -63,9 +63,15 @@ class OtrosRecaudos extends Controllers
     public function ver($params)
     {
         if (checkPermiso("u", "tesoreria/ingresos/otros-recaudos/buscar")) {
+            $intId = intval($params);
+            $request = $this->model->getOtroRecaudoById($intId);
+            $fechaBloqueo = getFechaBlock($_SESSION['cedulausu']);
+            $estado = !empty($request['cabecera']) && $request['cabecera']['estado'] == 'S' && $request['cabecera']['fecha'] > $fechaBloqueo;
+
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/crear"],
                 "guardar" => ["mostrar" => false],
+                "anular" => ["mostrar" => $estado, "funcion" => "anularRecaudo($intId)"],
                 "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
                 "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/tesoreria/ingresos/otros-recaudos/pdf/'.$params."','',''); mypop.focus();"],
                 "otros_botones" => [

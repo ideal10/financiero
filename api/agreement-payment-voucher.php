@@ -126,7 +126,7 @@ try {
         respond(200, ['ok' => true, 'already_processed' => true, 'id_recibos' => json_decode($existing['id_recibos'], true) ?: []]);
     }
 
-    $parametros = $linkbd->query('SELECT cuentapuente, cuentacaja, cobro_ambiental FROM tesoparametros LIMIT 1')->fetch_assoc() ?: [];
+    $parametros = $linkbd->query('SELECT cuentapuente, cuentacaja FROM tesoparametros LIMIT 1')->fetch_assoc() ?: [];
     $cuentaPuente = (string) ($parametros['cuentapuente'] ?? '');
     $cuentaDebito = $input['payment_method'] === 'bank' ? (string) $input['debit_account'] : (string) ($parametros['cuentacaja'] ?? '');
 
@@ -144,7 +144,6 @@ try {
             $linkbd,
             (string) $input['cadastral_code'],
             $vigencias,
-            $parametros,
             $cuentaPuente,
             $vigenciaActual
         );

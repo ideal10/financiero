@@ -130,6 +130,8 @@ class Articulo extends Controllers
             error("Por favor, revise los campos", $errores);
         }
 
+        $dataArticulo['descripcion'] = setNormalizarTexto($dataArticulo['descripcion']);
+
         $request = $this->model->saveArticulo($dataArticulo);
         echo json_encode($request, JSON_UNESCAPED_UNICODE);
     }
@@ -161,6 +163,8 @@ class Articulo extends Controllers
         if (!empty($errores)) {
             error("Por favor, revise los campos", $errores);
         }
+
+        $dataArticulo['descripcion'] = setNormalizarTexto($dataArticulo['descripcion']);
 
         $request = $this->model->updateArticulo($dataArticulo);
 

@@ -185,7 +185,6 @@
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
 
         $retenciones = $arrData['retenciones'];
-        $destinos = [""=>"Otros","D"=>"Departamental","N"=>"Nacional","M"=>"Municipal"];
         foreach ($retenciones as $ret) {
             $detalle = $ret["detalle"];
             $nombreLines = $pdf->getNumLines($ret["nombre"],80);
@@ -195,7 +194,7 @@
                 $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                 $pdf->MultiCell(20,$altura,$det['consecutivo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,$altura,$ret['sigla']."-".$ret["codigo"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(20,$altura,$ret["destino"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(20,$altura,$ret["destino_nombre"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(80,$altura,$ret['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(50,$altura,formatNum($det['valor'],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();

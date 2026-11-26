@@ -170,9 +170,30 @@
 
         public function deleteDatos(int $id, int $intTipo){
             $this->setTabla($intTipo);
-            $sql = "UPDATE {$this->tabla} SET estado = ? WHERE id_acuerdo = ?";
-            $request = $this->update($sql,["N",$id]);
+            $tablasDetalle = [
+                1=>["adicion"=>"ccpet_adiciones","reduccion"=>"ccpet_reducciones","traslado"=>"ccpet_traslados"],
+                2=>["adicion"=>"plan_adiciones","reduccion"=>"plan_reducciones","traslado"=>"plan_traslados"],
+            ];
+
+            $tabla = $tablasDetalle[$intTipo];
+            $total = 0;
+
+            $bases = getBases();
+            foreach ($bases as $base) {
+                $con = connectBase($base['base'], $base['usuario']);
+                $total+= $con->select("SELECT coalesce(count(*),0) as total FROM {$tabla["adicion"]} WHERE id_acuerdo = ?",[$id])["total"];
+                $total+= $con->select("SELECT coalesce(count(*),0) as total FROM {$tabla["reduccion"]} WHERE id_acuerdo = ?",[$id])["total"];
+                $total+= $con->select("SELECT coalesce(count(*),0) as total FROM {$tabla["traslado"]} WHERE id_acuerdo = ?",[$id])["total"];
+            }
+            
+            if($total > 0){
+                $request = "existe";
+            }else{
+                $sql = "UPDATE {$this->tabla} SET estado = ? WHERE id_acuerdo = ?";
+                $request = $this->update($sql,["N",$id]);
+            }
             return $request;
+
         }
 
         private function setTabla($tipo){

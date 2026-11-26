@@ -73,8 +73,8 @@ date_default_timezone_set("America/Bogota");
 										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/comprobante-transferencia/buscar">Recaudo Transferencia</a></li>
 										<!--<li><a href='cont-pagonominaver-reflejar.php'>Pagar N&oacute;mina</a></li> -->
 										<!-- <li><a href='cont-girarcheques-reflejar.php'>Egresos</a></li> -->
-										<li><a href='cont-pagotercerosvigant-reflejar.php'>Otros Egresos</a></li>
-										<li><a href='cont-recaudos-reflejar.php'>Otros Recaudos</a></li>
+										<li><a href='cont-pagotercerosvigant-reflejar.php'>Egresos no presupuestal</a></li>
+										<li><a href='cont-recaudos-reflejar.php'>Liquidación otros tributos</a></li>
 										<!-- <li><a href='cont-egreso-reflejar.php'>Liquidaci&oacute;n Cuentas por Pagar</a></li>  -->
 										<li><a href='cont-exentos-reflejar.php'>Predial Exentos</a></li>
 										<li><a href='cont-exoneracion-reflejar.php'>Predial Exoneraciones</a></li>
@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 										<li><a href='cont-industriaver-reflejar.php'>Liquidaci&oacute;n Industria y Comercio</a></li>
 									</td>
 									<td>
-										<li><a href='cont-pagoterceros-reflejar.php'>Pago Recaudo Terceros</a></li>
+										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/pago-recaudo-terceros/buscar">Pago Recaudo Terceros</a></li>
 										<li><a href='cont-sinrecaudos-reflejarsp.php'>Liquidaci&oacute;n Ingresos Internos SP</a></li>
 										<li><a href='cont-sinrecibocaja-reflejasp.php'>Ingresos Internos SP</a></li>
 										<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>

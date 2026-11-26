@@ -66,7 +66,8 @@
         public static function auditoria($consecutivo,$accion,$nombre="",$info=""){
             $con = getConexion();
             $info = $info != "" ? json_encode($info,JSON_UNESCAPED_UNICODE) : "";
-            $usuario = $_SESSION['info']['id'];
+            //$usuario = $_SESSION['info']['id'];
+            $usuario = $_SESSION['id'];
             $modulo = $_SESSION['permisos']['modulo'];
             $opcion = $_SESSION['permisos']['id_opcion'];
             $accion = strtolower($accion);

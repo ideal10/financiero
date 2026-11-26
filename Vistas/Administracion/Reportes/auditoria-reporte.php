@@ -9,7 +9,7 @@
                 <h5 class="modal-title">Detalle de auditoria</h5>
                 <button type="button" @click="isModalAuditoria=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
-            <div class="modal-body overflow-auto max-vh-50 overflow-x-hidden">
+            <div class="modal-body overflow-auto max-vh-50">
                 <div class="d-flex">
                     <table class="table fw-normal">
                         <tbody>
@@ -83,23 +83,34 @@
             </div>
             <div class="form-control">
                 <label class="form-label">Modulo:</label>
-                <select v-model="modulo">
+                <select v-model="modulo" @change="cambiarModulo">
                     <option value="">Todo</option>
                     <option v-for="item in arrModulos" :value="item.id_modulo" >{{item.nombre}}</option>
                 </select>
             </div>
-          
-            
             <div class="form-control">
-                <label class="form-label">Accion:</label>
-                <select v-model="accion">
+                <label class="form-label">Funcion:</label>
+                <select v-model="funcion">
                     <option value="">Todo</option>
-                     <option v-for="item in arrAcciones" :value="item" >{{item}}</option>
+                    <option v-for="item in arrFunciones" :value="item" >{{item}}</option>
                 </select>
+                <!-- <multiselect
+                    v-model="funcion"
+                    @update:model-value="seleccionarFuncion"
+                    placeholder="Seleccione una función"
+                    :options="arrFunciones"
+                    :searchable="true"
+                    :allow-empty="true"
+                    :show-labels="false">
+                </multiselect> -->
             </div>
             <div class="form-control">
                 <label class="form-label">Buscar:</label>
-                <input v-model="usuario">
+                <input v-model="usuario" placeholder="Usuario, documento o rol">
+            </div>
+            <div class="form-control">
+                <label class="form-label">Consecutivo:</label>
+                <input v-model="consecutivo">
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Por página:</label>

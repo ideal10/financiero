@@ -298,7 +298,7 @@
         
         foreach ($arr_det as $key => $det) {
             $getY = $pdf->getY();
-            $threshold = ($key === $lastIndex) ? 220 : 260;
+            $threshold = ($key === $lastIndex) ? 220 : 230;
             if ($getY > $threshold) {
                 $pdf->AddPage();
             }
@@ -340,7 +340,7 @@
 
         foreach ($row_comprobantes as $comprobante) {
             $getY = $pdf->getY();
-            $threshold = ($key === $lastIndex) ? 220 : 260;
+            $threshold = ($key === $lastIndex) ? 220 : 230;
             if ($getY > $threshold) {
                 $pdf->AddPage();
             }

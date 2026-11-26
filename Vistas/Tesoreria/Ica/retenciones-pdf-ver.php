@@ -310,7 +310,7 @@
                 $pdf->cell(85, 15, '', 'LRTB', 0, 'L', 1);
                 $pdf->ln();
                 $pdf->setX(60);
-                $pdf->cell(85, 4, " Nombre: _______________", 'LRTB', 0, 'L', 1);
+                $pdf->cell(85, 4, " Nombre: " . ($arrData['nombreTercero'] ?? '_______________'), 'LRTB', 0, 'L', 1);
                 $pdf->ln();
                 $pdf->setX(60);
                 $pdf->cell(85, 4, " CC/NIT: " . ($arrData['tercero'] ?? '_______________'), 'LRTB', 0, 'L', 1);

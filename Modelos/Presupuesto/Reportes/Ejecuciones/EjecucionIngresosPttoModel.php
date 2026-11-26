@@ -31,8 +31,10 @@
             det.clasificador,
             sum(det.valor) as valor  
             FROM ccpet_adiciones det 
+            
             WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
-            AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' AND tipo_cuenta = 'I'
+            AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' AND det.tipo_cuenta = 'I'
+            
             $strDependencia $strVigencia $strFuente $strSituacion
             GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.clasificador 
             ORDER BY det.cuenta ASC";
@@ -49,8 +51,10 @@
             det.medio_pago,
             sum(det.valor) as valor 
             FROM ccpet_reducciones det
+            
             WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
-            AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' AND tipo_cuenta = 'I'
+            AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' AND det.tipo_cuenta = 'I'
+            
             $strDependencia $strVigencia $strFuente $strSituacion
             GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago
             ORDER BY det.cuenta ASC";

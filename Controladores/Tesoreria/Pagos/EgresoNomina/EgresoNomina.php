@@ -88,13 +88,19 @@
             }
         }
 
+        private function puedeAnular(int $intId){
+            $request = $this->model->selectId($intId);
+            return !empty($request) && $request['estado'] == 'S' && checkPermiso("d","tesoreria/pagos/nomina/menu");
+        }
+
         public function verEmpleados($params){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
                 $arrParams = explode(",",$params);
                 $intTipoEgreso = $arrParams[0];
-                $intId = $arrParams[1];
+                $intId = intval($arrParams[1]);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/nomina/menu"),"url"=>URL."/tesoreria/pagos/nomina/empleados/crear"],
+                    "anular" => ["mostrar"=>$this->puedeAnular($intId),"funcion"=>"anular($intId)"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/empleados/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/empleados/ver/$intTipoEgreso/$intId"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/tesoreria/pagos/nomina/empleados/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
@@ -116,9 +122,10 @@
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
                 $arrParams = explode(",",$params);
                 $intTipoEgreso = $arrParams[0];
-                $intId = $arrParams[1];
+                $intId = intval($arrParams[1]);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/nomina/menu"),"url"=>URL."/tesoreria/pagos/nomina/planilla/crear"],
+                    "anular" => ["mostrar"=>$this->puedeAnular($intId),"funcion"=>"anular($intId)"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/planilla/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/planilla/ver/$intTipoEgreso/$intId"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/tesoreria/pagos/nomina/planilla/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],
@@ -140,9 +147,10 @@
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
                 $arrParams = explode(",",$params);
                 $intTipoEgreso = $arrParams[0];
-                $intId = $arrParams[1];
+                $intId = intval($arrParams[1]);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/nomina/menu"),"url"=>URL."/tesoreria/pagos/nomina/descuentos/crear"],
+                    "anular" => ["mostrar"=>$this->puedeAnular($intId),"funcion"=>"anular($intId)"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/descuentos/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/nomina/descuentos/ver/$intTipoEgreso/$intId"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/tesoreria/pagos/nomina/descuentos/pdf/$intTipoEgreso/$intId"."','','');mypop.focus();"],

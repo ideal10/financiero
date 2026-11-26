@@ -153,13 +153,12 @@ class RecaudosModel extends Mysql {
 
         $this->delete("DELETE FROM {$arrComprobante['presupuesto']} WHERE idrecibo = ?",[$intConsecutivo]);
         $this->delete("DELETE FROM {$arrComprobante['detalle']} WHERE {$arrComprobante['columna_consecutivo']} = ?",[$intConsecutivo]);
-        
         foreach ($arrData as $data) {
             $centroCosto = getCentroCosto($data['codigo_cc'])["id_cc"];
             $arrIngreso = getIngresosDet($data['codigo_ingreso']);
             $valorPtto = $data['valor'];
+
             foreach ($arrIngreso as $ingreso) {
-                $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$centroCosto);
                 if($ingreso['cuentapres'] !=""){
                     $sqlPtto = "INSERT INTO {$arrComprobante['presupuesto']} (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
                     VALUES(?,?,?,?,?,?,?,?,?)";
@@ -176,74 +175,75 @@ class RecaudosModel extends Mysql {
                     ];
                     $this->insert($sqlPtto,$arrValuesPtto);
                 }
+            }
 
-                foreach($arrConcepto as $concepto){
-                    if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
-                        $debito = 0;
-                        $credito=$data['valor'];
-                        $sql="INSERT INTO comprobante_det (
-                            id_comp,
-                            cuenta,
-                            tercero,
-                            centrocosto,
-                            detalle,
-                            valdebito,
-                            valcredito,
-                            estado,
-                            vigencia,
-                            tipo_comp,
-                            numerotipo
-                        )
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-                        $arrValuesDet = [
-                            $this->intComp.' '.$intConsecutivo,
-                            $concepto['cuenta'],
-                            $strTercero,
-                            $centroCosto,
-                            'Ingreso '.strtoupper($data['nombre_ingreso']),
-                            $debito,
-                            $credito,
-                            1,
-                            $arrFecha[0],
-                            $this->intComp,
-                            $intConsecutivo
-                        ];
-                        
-                        $this->insert($sql,$arrValuesDet);
+            $arrConcepto = getConceptoDet($arrIngreso[0]['concepto'],4,"C",$centroCosto);
+            foreach($arrConcepto as $concepto){
+                if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
+                    $debito = 0;
+                    $credito=$data['valor'];
+                    $sql="INSERT INTO comprobante_det (
+                        id_comp,
+                        cuenta,
+                        tercero,
+                        centrocosto,
+                        detalle,
+                        valdebito,
+                        valcredito,
+                        estado,
+                        vigencia,
+                        tipo_comp,
+                        numerotipo
+                    )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                    $arrValuesDet = [
+                        $this->intComp.' '.$intConsecutivo,
+                        $concepto['cuenta'],
+                        $strTercero,
+                        $centroCosto,
+                        'Ingreso '.strtoupper($data['nombre_ingreso']),
+                        $debito,
+                        $credito,
+                        1,
+                        $arrFecha[0],
+                        $this->intComp,
+                        $intConsecutivo
+                    ];
+                    
+                    $this->insert($sql,$arrValuesDet);
 
-                        $debito = $credito;
-                        $credito = 0;
-                        $sql="INSERT INTO comprobante_det (
-                            id_comp,
-                            cuenta,
-                            tercero,
-                            centrocosto,
-                            detalle,
-                            valdebito,
-                            valcredito,
-                            estado,
-                            vigencia,
-                            tipo_comp,
-                            numerotipo
-                        )
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                    $debito = $credito;
+                    $credito = 0;
+                    $sql="INSERT INTO comprobante_det (
+                        id_comp,
+                        cuenta,
+                        tercero,
+                        centrocosto,
+                        detalle,
+                        valdebito,
+                        valcredito,
+                        estado,
+                        vigencia,
+                        tipo_comp,
+                        numerotipo
+                    )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 
-                        $arrValuesDet = [
-                            $this->intComp.' '.$intConsecutivo,
-                            $cuenta,
-                            $strTercero,
-                            $centroCosto,
-                            'Ingreso '.strtoupper($data['nombre_ingreso']),
-                            $debito,
-                            $credito,
-                            1,
-                            $arrFecha[0],
-                            $this->intComp,
-                            $intConsecutivo
-                        ];
+                    $arrValuesDet = [
+                        $this->intComp.' '.$intConsecutivo,
+                        $cuenta,
+                        $strTercero,
+                        $centroCosto,
+                        'Ingreso '.strtoupper($data['nombre_ingreso']),
+                        $debito,
+                        $credito,
+                        1,
+                        $arrFecha[0],
+                        $this->intComp,
+                        $intConsecutivo
+                    ];
 
-                        $this->insert($sql,$arrValuesDet);
-                    }
+                    $this->insert($sql,$arrValuesDet);
                 }
             }
 

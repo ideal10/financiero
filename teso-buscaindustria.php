@@ -303,8 +303,7 @@ date_default_timezone_set("America/Bogota");
 							<td style='width:5%'><center><img src='imagenes/confirm.png'></center></td>
 							<td style='width:5%'></td>
 							<td style='text-align:center;width:5%'><a href='#' onClick=eliminar({$row['id_cab']})><img src='imagenes/anular.png'></a></td>";
-					}
-					break;
+					}break;
 				case 'N': {
 						$varestado ='ANULADO';
 						echo "
@@ -312,8 +311,15 @@ date_default_timezone_set("America/Bogota");
 							<td style='width:5%'><center><img src='imagenes/cross.png'></center></td>
 							<td style='width:5%'></td>
 							<td style='width:5%'></td>";
-					}
-					break;
+					}break;
+				case 'H': {
+						$varestado ='HISTORIAL';
+						echo "
+							<input type='hidden' name='estadoE[]' value='HISTORIAL'>
+							<td style='width:5%'><center>Historial</center></td>
+							<td style='width:5%'></td>
+							<td style='width:5%'></td>";
+					}break;
 				case 'P': {
 						$varestado ='PAGO';
 						$sqlvl = "SELECT GROUP_CONCAT(id_recibos SEPARATOR ' - ') as ids_recibos FROM tesoreciboscaja WHERE id_recaudo = '{$row['id_cab']}' AND tipo = '2' AND estado = 'S'";

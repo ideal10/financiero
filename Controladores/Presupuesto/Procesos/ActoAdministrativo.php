@@ -287,6 +287,8 @@
                         if($request == 1){
                             $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                             insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Anular",$id,"Acto administrativo",$tipoActo['funciones']);
+                        }else if($request == "existe" ){
+                            $arrResponse = array("status"=>false,"msg"=>"El acto administrativo ya tiene modificaciones, elimínelas antes de anular.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
                         }

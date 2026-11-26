@@ -46,8 +46,8 @@
             $con = isset($data["con"]) ? $data["con"] : getConexion();
 
             if($reflejar){
-                $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
-                $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+                $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = ? AND tipo_comp = ?",[$intConsecutivo,$intIdComp]);
+                $con->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp = ?",[$intConsecutivo,$intIdComp]);
             }
 
             $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
@@ -60,7 +60,7 @@
         }
 
         public static function setComprobanteDet($data){
-            $con = getConexion();
+            $con = isset($data["con"]) ? $data["con"] : getConexion();
             $arrConcepto = $data['conceptos'];
             $intIdConcepto = $data['concepto'];
             $strCentroCosto = $data['centro'];

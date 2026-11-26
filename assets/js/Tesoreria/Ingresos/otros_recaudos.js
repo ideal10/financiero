@@ -339,21 +339,34 @@ const app = ({
             }
         },
 
-        async anularRecaudo(id, index) {
+        async anularRecaudo(id) {
+            if (!id || this.cabecera.estado !== 'S') return;
+
             const result = await mostrarConfirmacion("anular", "anular");
 
             if (result.isConfirmed) {
-                const response = await axios.post(base_url + "/Tesoreria/Ingresos/OtrosRecaudos/anular", {
-                    id: id
-                });
-                const objData = await response.data;
+                try {
+                    this.isLoading = true;
+                    const response = await axios.post(base_url + "/Tesoreria/Ingresos/OtrosRecaudos/anular", {
+                        id: id
+                    });
+                    const objData = await response.data;
 
-                if (objData.status) {
-                    Swal.fire("Guardado", objData.msg, "success");
-                    this.listadoRecaudos[index].estado = 'N';
-                } else {
-                    Swal.fire("Error", "Error al anular otro recaudo", "error");
-                    console.error(objData.msg);
+                    if (objData.status) {
+                        this.cabecera.estado = 'N';
+                        Swal.fire("Guardado", objData.msg, "success");
+                        setTimeout(() => {
+                            this.redireccionVer(id);
+                        }, 1500);
+                    } else {
+                        Swal.fire("Error", "Error al anular liquidacion otros tributos", "error");
+                        console.error(objData.msg);
+                    }
+                } catch (error) {
+                    console.error("Error al anular liquidacion otros tributos:", error);
+                    Swal.fire("Error", "Error al anular liquidacion otros tributos", "error");
+                } finally {
+                    this.isLoading = false;
                 }
             }
         },

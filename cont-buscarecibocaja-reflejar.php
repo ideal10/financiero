@@ -1,13 +1,15 @@
-<?php //V 1000 12/12/16 
-?>
 <?php
-require "comun.inc";
-require "funciones.inc";
-session_start();
-$linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
-header("Cache-control: private"); // Arregla IE 6
-date_default_timezone_set("America/Bogota");
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	
+	require "comun.inc";
+	require "funciones.inc";
+	
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
+
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -16,8 +18,9 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: IDEAL 10 - Contabilidad</title>
-	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/cssrefresh.js"></script>
 	<script>
@@ -46,7 +49,7 @@ date_default_timezone_set("America/Bogota");
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-					<a href="<?php echo "archivos/" . $_SESSION[usuario] . "-reporterecibos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv" style="width:26px;"></a>
+				<a href="<?php echo "archivos/" . $_SESSION[usuario] . "-reporterecibos.csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv" style="width:26px;"></a>
 					<a href="cont-recibocaja-reflejar.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" /></a>
 			</td>
 		</tr>
@@ -79,50 +82,50 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			if ($_POST[oculto] == 2) {
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
-				$resp = mysql_query($sqlr, $linkbd);
-				$row = mysql_fetch_row($resp);
+				$resp = mysqli_query($linkbd, $sqlr);
+				$row = mysqli_fetch_row($resp);
 				//********Comprobante contable en 000000000000
 				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 				$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 				$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 				//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
 				switch ($row[10]) {
 					case '1':
 						$sqlr = "update tesoliquidapredial set estado='N' where id_predial=$row[4]";
-						mysql_query($sqlr, $linkbd);
+						mysqli_query($linkbd, $sqlr);
 						$sqlr = "select *from tesoliquidapredial where id_predial=$row[4] ";
-						$respr = mysql_query($sqlr, $linkbd);
-						$rowr = mysql_fetch_row($respr);
+						$respr = mysqli_query($linkbd, $sqlr);
+						$rowr = mysqli_fetch_row($respr);
 						$sqlr = "select *from tesoliquidapredial_det where id_predial=$row[4] ";
-						$resprd = mysql_query($sqlr, $linkbd);
-						while ($rowrd = mysql_fetch_row($resprd)) {
+						$resprd = mysqli_query($linkbd, $sqlr);
+						while ($rowrd = mysqli_fetch_row($resprd)) {
 							$sqlr = "update tesoprediosavaluos set estado='S' where codigocatastral='$rowr[1]' and ord='$rowr[19]' and tot='$rowr[20]' and vigencia=$rowrd[1] ";
-							mysql_query($sqlr, $linkbd);
+							mysqli_query($linkbd, $sqlr);
 						}
 						break;
 					case '2':
 						$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
-						mysql_query($sqlr, $linkbd);
+						mysqli_query($linkbd, $sqlr);
 						break;
 					case '3':
 						$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-						mysql_query($sqlr, $linkbd);
+						mysqli_query($linkbd, $sqlr);
 						break;
 				}
 				//******** RECIBO DE CAJA ANULAR 'N'	 
 				$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-				mysql_query($sqlr, $linkbd);
+				mysqli_query($linkbd, $sqlr);
 				$sqlr = "select * from pptorecibocajappto where idrecibo=$row[0]";
-				$resp = mysql_query($sqlr, $linkbd);
-				while ($r = mysql_fetch_row($resp)) {
+				$resp = mysqli_query($linkbd, $sqlr);
+				while ($r = mysqli_fetch_row($resp)) {
 					$sqlr = "update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-					mysql_query($sqlr, $linkbd);
+					mysqli_query($linkbd, $sqlr);
 				}
 				$sqlr = "delete from pptorecibocajappto where idrecibo=$row[0]";
-				$resp = mysql_query($sqlr, $linkbd);
+				$resp = mysqli_query($linkbd, $sqlr);
 			}
 			//if($_POST[oculto])
 			{
@@ -132,11 +135,11 @@ date_default_timezone_set("America/Bogota");
 				}
 				//$crit1="CASE tipo  WHEN '1' THEN select tesoliquidapredial.tercero from tesoliquidapredial,tesoreciboscaja where idpredial=tesoreciboscaja.id_recaudo";
 				$sqlr = "SELECT * FROM tesoreciboscaja tc WHERE tc.estado<>'' $crit1";
-				$resp = mysql_query($sqlr, $linkbd);
-				$_POST[numtop] = mysql_num_rows($resp);
+				$resp = mysqli_query($linkbd, $sqlr);
+				$_POST[numtop] = mysqli_num_rows($resp);
 				$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
 				$sqlr = "SELECT * FROM tesoreciboscaja tc WHERE tc.estado<>'' $crit1 ORDER BY tc.id_recibos DESC LIMIT $_POST[numpos],$_POST[numres]";
-				$resp = mysql_query($sqlr, $linkbd);
+				$resp = mysqli_query($linkbd, $sqlr);
 				$con = 1;
 				$numcontrol = $_POST[nummul] + 1;
 				if ($nuncilumnas == $numcontrol) {
@@ -206,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 				$namearch = "archivos/" . $_SESSION[usuario] . "-reporterecibos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				fputs($Descriptor1, "RECIBO;CONCEPTO;FECHA;Doc Tercero;TERCERO;VALOR;NO LIQUIDACION;TIPO;ESTADO\r\n");
-				while ($row = mysql_fetch_row($resp)) {
+				while ($row = mysqli_fetch_row($resp)) {
 					switch ($row[10]) {
 						case 1:
 							$sqlrt = "select tercero from tesoliquidapredial where idpredial='$row[4]'";
@@ -218,8 +221,8 @@ date_default_timezone_set("America/Bogota");
 							$sqlrt = "select tercero from tesorecaudos where tesorecaudos.id_recaudo='$row[4]'";
 							break;
 					}
-					$rest = mysql_query($sqlrt, $linkbd);
-					$rowt = mysql_fetch_row($rest);
+					$rest = mysqli_query($linkbd, $sqlrt);
+					$rowt = mysqli_fetch_row($rest);
 					$ntercero = buscatercero($rowt[0]);
 					fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 					echo "

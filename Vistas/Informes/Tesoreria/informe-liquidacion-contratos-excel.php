@@ -51,10 +51,6 @@
         -> setSize ( 10 )
         -> getColor ()
         -> setRGB ($arrColores['white']['hex']);
-    $objPHPExcel-> getActiveSheet ()
-        -> getStyle ('A1:A2')
-        -> getAlignment ()
-        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $borders = array(
         'borders' => array(
             'allborders' => array(
@@ -77,8 +73,8 @@
         ->setCellValue("B$row", $item['vigencia'])
         ->setCellValue("C$row", $valorEntero)
         ->setCellValue("D$row", $item['tipo_pago'])
-        ->setCellValue("E$row", $item['fecha'])
-        ->setCellValue("F$row", $item['id_orden']);
+        ->setCellValue("E$row", $item['fechaVer'])
+        ->setCellValue("F$row", $item['idCodigo']);
 
         $objPHPExcel->getActiveSheet()->getStyle("A$row:F$row")->applyFromArray($borders);
         $row++;

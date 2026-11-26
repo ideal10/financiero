@@ -1,5 +1,7 @@
 <?php 
     headerAdmin($data); 
+    getModal("modalCuentasBancarias",$data);
+    getModal("modalTerceros",$data);
 ?>
 <div>
     <div class="d-flex">
@@ -13,8 +15,8 @@
                 </div>
             </div>
             <div class="form-control">
-                <label class="form-label " for="">Fecha:</label>
-                <input type="date" :value="objForm.fecha" disabled>
+                <label class="form-label " for="">Fecha de documento:</label>
+                <input type="date" v-model="objForm.fecha" >
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
             </div>
         </div>
@@ -51,17 +53,17 @@
         </div>
     </div>
     <div class="form-control" v-if="objForm.forma != 'caja'">
-        <label class="form-label">Cuenta:</label>
+        <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
-            <input type="text" class="w-25" :value="objForm.banco.cuenta_banco" disabled>
+            <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.banco.cuenta_banco"  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
             <input type="text" :value="objForm.banco.nombre" disabled>
         </div>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
-        <label class="form-label">Tercero:</label>
+        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
-            <input type="text" class="w-25" :value="objForm.tercero.cedulanit" disabled>
+            <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.tercero.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
             <input type="text" :value="objForm.tercero.nombre" disabled>
         </div>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
@@ -89,7 +91,7 @@
                 <tr v-for="(det,j) in data.detalle" :key="j">
                     <td>{{det.consecutivo}}</td>
                     <td>{{data.sigla+"-"+data.codigo}}</td>
-                    <td>{{data.destino}}</td>
+                    <td>{{data.destino_nombre}}</td>
                     <td>{{data.nombre}}</td>
                     <td>{{det.cuenta}}</td>
                     <td class="text-right">{{$formatNumber($parseDecimal(det.valor))}}</td>

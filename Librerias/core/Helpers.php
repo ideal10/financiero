@@ -192,6 +192,17 @@
         );
         return $cadena;
     }
+
+    /**
+     * Funcion que captura un texto y le aplica las funciones strClean, replaceChar y estandariza
+     * su texto para que la primera sea mayuscula y el resto del texto minuscula.
+     */
+    function setNormalizarTexto(string $texto) {
+        $textoNormalizado = strClean($texto);
+        $textoNormalizado = replaceChar($textoNormalizado);
+        return ucfirst(strtolower($textoNormalizado));
+    }
+
     function insertFuncionesAuditoria($tabla,$funciones){
         $con = getConexion();
         $sql = "SELECT nombre FROM $tabla";

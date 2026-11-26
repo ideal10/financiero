@@ -34,8 +34,9 @@ class PagoTercerosModel extends Mysql
                 anos,
                 desde,
                 hasta,
-                ajuste
-            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+                ajuste,
+                diferencia
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
         $this->id = $this->insert($sql, [
             $this->data["tercero"]["cedulanit"],
@@ -50,7 +51,9 @@ class PagoTercerosModel extends Mysql
             $this->data["fecha_inicial"],
             $this->data["fecha_final"],
             $this->data["ajustes"],
+            $this->data["total_diferencia"]
         ]);
+
 
         HelperContabilidad::setComprobanteCab(
             [
@@ -63,6 +66,69 @@ class PagoTercerosModel extends Mysql
             ]
         );
 
+        $this->validarAjustes();
+        $this->insertDatosDet();
+
+        return $this->id;
+    }
+
+    public function updateDatos($data){
+        $this->data = $data;
+        $this->id = $data["consecutivo"];
+        $this->cuenta = $this->data["forma"] != "caja" ? 
+        $this->data["banco"]["cuenta"] : 
+        HelperContabilidad::getCuentaCaja();
+
+        $total = $this->data["total_pago"]+$this->data["total_diferencia"];
+
+        $sql = "UPDATE tesopagoterceros SET
+            tercero =?,
+            banco =?,
+            mes =?,
+            concepto =?,
+            cc =?,
+            estado =?,
+            fecha =?,
+            anos =?,
+            valor=?,
+            ajuste = ?,
+            diferencia = ?
+        WHERE id_pago =?";
+
+        $this->update($sql, [
+            $this->data["tercero"]["cedulanit"],
+            $this->cuenta,
+            $this->data["mes"],
+            $this->data["concepto"],
+            "01",
+            "S",
+            $this->data["fecha"],
+            $this->data["vigencia"],
+            $total,
+            $this->data["ajustes"],
+            $this->data["total_diferencia"],
+            $this->id
+        ]);
+
+        HelperContabilidad::setComprobanteCab(
+            [
+                "consecutivo" => $this->id,
+                "fecha" => $this->data["fecha"],
+                "concepto" => $this->data["concepto"],
+                "total" => $this->data["total_pago"],
+                "comprobante" => $this->comprobante,
+                "con" => $this,
+                "reflejar"=>true
+            ]
+        );
+        
+        $this->validarAjustes();
+        $this->insertDatosDet();
+
+        return $this->id;
+    }
+
+    private function validarAjustes(){
         if($this->data["ajustes"]){
             $diferencia = $this->data["total_diferencia"];
             $cuentaDiferencia = HelperContabilidad::getCuentaMiles();
@@ -106,18 +172,14 @@ class PagoTercerosModel extends Mysql
                 "tercero" => $this->data["tercero"]["cedulanit"],
                 "descripcion" => "AJUSTE A MILES PAGO RECAUDO A TERCERO DESDE {$this->data["fecha_inicial"]} HASTA {$this->data["fecha_final"]}",
                 "vigencia" => $this->data["vigencia"],
+                "con" => $this,
             ]);
         }
-
-
-        $this->insertDatosDet();
-
-        return $this->id;
     }
 
-    public function insertDatosDet()
-    {
+    public function insertDatosDet(){
         $detalle = $this->data["retenciones"];
+        $this->delete("DELETE FROM tesopagoterceros_det WHERE id_pago = ?",[$this->id]);
 
         foreach ($detalle as $det) {
             $retenciones = $det["detalle"];
@@ -168,6 +230,7 @@ class PagoTercerosModel extends Mysql
                     "tercero" => $this->data["tercero"]["cedulanit"],
                     "descripcion" => "PAGO RECAUDO A TERCERO DESDE {$this->data["fecha_inicial"]} HASTA {$this->data["fecha_final"]}",
                     "vigencia" => $this->data["vigencia"],
+                    "con" => $this,
                 ]);
             }
         }
@@ -245,6 +308,7 @@ class PagoTercerosModel extends Mysql
     public function selectDato($id){
         $sql = "SELECT te.*,
             te.ajuste as ajustes,
+            te.diferencia as total_diferencia,
             te.desde as fecha_inicial,
             te.hasta as fecha_final,
             te.anos as vigencia,
@@ -302,24 +366,46 @@ class PagoTercerosModel extends Mysql
                 });
 
                 $total = 0;
-                foreach($detRetenciones as $ret){
+                foreach($detRetenciones as &$ret){
+                    $ret["id"] = $det["movimiento"];
+                    $ret["destino"] = $det["destino"];
+                    $ret["sigla"] = $det["tipo"];
+                    $ret["codigo"] = $arrNombre["codigo"];
+                    $ret["nombre"] = $arrNombre["nombre"];
                     $total+= $ret["valor"];
                 }
+
+                unset($ret);
                 
                 if(!isset($visited[$key])){
                     $visited[$key] = $key;
                     $arrDetalle[] = [
                         "sigla"=>$det["tipo"],
+                        "id"=>$det["movimiento"],
+                        "cc"=>$det["cc"],
                         "codigo"=>$arrNombre["codigo"],
                         "nombre"=>$arrNombre["nombre"],
-                        "destino"=>$destino,
+                        "destino"=>$det["destino"],
+                        "destino_nombre"=>$destino,
                         "total"=>$total,
                         "detalle"=>$detRetenciones
                     ];
                 }
+            }   
+
+            $cuentaCaja = HelperContabilidad::getCuentaCaja();
+
+            if($request["banco"] == $cuentaCaja){
+                $formaPago = "caja";
+            }else if($request["cheque"] !=""){
+                $formaPago = "cheque";
+            }else{
+                $formaPago = "transferencia";
             }
 
+            $request["forma"] = $formaPago;
             $request["tercero"] = getTercero($request["tercero"]);
+            $request["tercero"]["codigo"] = $request["tercero"]["cedulanit"];
             $request["banco"] = HelperVarios::getCuentaBanco($request["banco"]);
             $request["retenciones"] = $arrDetalle;
         }

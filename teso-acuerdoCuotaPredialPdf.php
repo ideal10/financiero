@@ -211,7 +211,7 @@
         $cod02 = "04";
         $cod03 = str_pad($arrCabecera['idacuerdo'], 7, "0", STR_PAD_LEFT);//Numero Liquidacion
         //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
-        $cod04 = "000000000";
+        $cod04 = "111005057";
         $cod05 = "";//codigo cuenta bancaria
         $cod06 = str_pad($valorCuota, 10, "0", STR_PAD_LEFT);//total a pagar
         $cod07 = "$fecdi[2]$fecdi[1]$fecdi[0]";//fecha limite

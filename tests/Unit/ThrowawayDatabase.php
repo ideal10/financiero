@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use mysqli;
+
+/**
+ * A uniquely named database on a MariaDB/MySQL server the configured user may
+ * create databases on (PREDIAL_TEST_DB_HOST, _PORT, _USER, _PASSWORD), dropped
+ * after each test. Tests using it are skipped when no server is configured.
+ */
+trait ThrowawayDatabase
+{
+    private ?mysqli $con = null;
+
+    private ?string $database = null;
+
+    protected function tearDown(): void
+    {
+        if ($this->con !== null && $this->database !== null) {
+            $this->con->query("DROP DATABASE `{$this->database}`");
+        }
+
+        if ($this->con !== null) {
+            $this->con->close();
+        }
+
+        $this->con = null;
+        $this->database = null;
+    }
+
+    private function throwawayDatabase(): mysqli
+    {
+        $host = getenv('PREDIAL_TEST_DB_HOST');
+
+        if ($host === false || $host === '') {
+            $this->markTestSkipped('PREDIAL_TEST_DB_HOST is not set.');
+        }
+
+        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+        $this->con = new mysqli($host, (string) getenv('PREDIAL_TEST_DB_USER'), (string) getenv('PREDIAL_TEST_DB_PASSWORD'), '', (int) (getenv('PREDIAL_TEST_DB_PORT') ?: 3306));
+        $this->con->set_charset('utf8');
+
+        $database = 'predial_test_'.bin2hex(random_bytes(6));
+        $this->con->query("CREATE DATABASE `{$database}`");
+        $this->database = $database;
+        $this->con->select_db($database);
+
+        return $this->con;
+    }
+
+    /**
+     * `conceptoscontables_det` with the columns of the production table.
+     */
+    private function createConceptAccountsTable(mysqli $con): void
+    {
+        $con->query(
+            "CREATE TABLE conceptoscontables_det (
+                id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                codigo VARCHAR(5) NOT NULL, tipo VARCHAR(2) NOT NULL, tipocuenta VARCHAR(3) NOT NULL,
+                cuenta VARCHAR(10) NOT NULL, cc VARCHAR(2) NOT NULL, debito VARCHAR(1) NOT NULL,
+                credito VARCHAR(1) NOT NULL, estado VARCHAR(1) NOT NULL, modulo VARCHAR(2) NOT NULL,
+                fechainicial DATE NOT NULL, asociado_a VARCHAR(10) NOT NULL, destino_compra VARCHAR(5) NOT NULL
+            )"
+        );
+    }
+
+    /**
+     * `comprobante_cab` and `comprobante_det` with the columns of the production tables.
+     */
+    private function createVoucherTables(mysqli $con): void
+    {
+        $con->query('CREATE TABLE comprobante_cab (id_comp DOUBLE NOT NULL AUTO_INCREMENT, numerotipo DOUBLE NOT NULL, tipo_comp INT NOT NULL, fecha DATE NOT NULL, concepto VARCHAR(500) NOT NULL, total DOUBLE NOT NULL, total_debito DOUBLE NOT NULL, total_credito DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, PRIMARY KEY (id_comp, numerotipo, estado))');
+        $con->query('CREATE TABLE comprobante_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_comp VARCHAR(10) NOT NULL, cuenta VARCHAR(10) NOT NULL, tercero VARCHAR(100) NOT NULL, centrocosto VARCHAR(2) NOT NULL, detalle VARCHAR(400) NOT NULL, cheque VARCHAR(50) NOT NULL, valdebito DOUBLE NOT NULL, valcredito DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL, tipo_comp INT NOT NULL, numerotipo DOUBLE NOT NULL, numacti DOUBLE NOT NULL, cantarticulo DOUBLE NOT NULL, bodega_ubicacion VARCHAR(100) DEFAULT NULL, cedula_catastral VARCHAR(30) NOT NULL)');
+    }
+
+    /**
+     * Seeds one account row of a PR concept (modulo 4).
+     */
+    private function seedConceptAccount(mysqli $con, string $codigo, string $cuenta, string $debito, string $fechaInicial = '2022-01-01', string $estado = 'S'): void
+    {
+        $credito = $debito === 'S' ? 'N' : 'S';
+        $stmt = $con->prepare(
+            "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra)
+             VALUES (?, 'PR', 'N', ?, '01', ?, ?, ?, '4', ?, '', '')"
+        );
+        $stmt->bind_param('ssssss', $codigo, $cuenta, $debito, $credito, $estado, $fechaInicial);
+        $stmt->execute();
+    }
+}

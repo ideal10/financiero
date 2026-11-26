@@ -6,25 +6,54 @@
  * by api/forgiveness-vouchers.php and api/exemption-vouchers.php and their
  * reversals.
  *
- * The rules are the legacy screens' (teso-prescripciones.php,
- * teso-exoneracionpredios.php): per fiscal year, the principal of predial
- * (concept 01), bomberil (02) and sobretasa ambiental (03) is booked on the
- * concept's accounts in `conceptoscontables_det` (modulo 4, tipo PR), on the
- * debit side when the account row has debito = 'S' and on the credit side
- * otherwise. Interest and street lighting were never booked there and still are
- * not. Two differences: amounts arrive in the payload (AMS computed each year
- * with its own rate, where the legacy screen reused the current year's), and
- * each call is recorded in `ams_settlement_vouchers` so replays and reversals
- * are idempotent.
+ * The rules are AMS v0.1's (`PrescripcionController::store`), themselves the
+ * legacy screens' (teso-prescripciones.php, teso-exoneracionpredios.php): per
+ * fiscal year, the principal of predial, bomberil and sobretasa ambiental is
+ * booked on the concept's accounts in `conceptoscontables_det` (modulo 4, tipo
+ * PR), on the debit side when the account row has debito = 'S' and on the
+ * credit side otherwise. Interest and street lighting were never booked there
+ * and still are not.
+ *
+ * Each voucher type has its own write-off concepts (PREDIAL_SALDADA_CONCEPTOS),
+ * as the concept catalog names them (`conceptoscontables`, modulo 4, tipo PR:
+ * PRESCRIPCION 01-03, EXONERACION 04-06, EXENTO 07-09). The legacy screens
+ * disagree with each other: teso-exoneracionpredios.php booked exoneraciones
+ * and exentos on 01-03, and the cont-*-reflejar.php re-post screens mix sets
+ * (02/09/07 and 08/09/07). The catalog names are the one consistent source.
+ *
+ * Other differences from the legacy screens: amounts arrive in the payload (AMS
+ * computed each year with its own rate, where the legacy screen reused the
+ * current year's), and each call is recorded in `ams_settlement_vouchers` so
+ * replays and reversals are idempotent.
  */
 
 require_once __DIR__ . '/ContabilidadPredialShared.php';
 
+const PREDIAL_TIPO_COMP_PRESCRIPCION = 18;
+const PREDIAL_TIPO_COMP_EXONERACION = 32;
+const PREDIAL_TIPO_COMP_EXENTO = 33;
+
+/** Write-off concept (`conceptoscontables_det.codigo`, tipo PR) per voucher type and amount. */
 const PREDIAL_SALDADA_CONCEPTOS = [
-    'predial' => '01',
-    'bomberil' => '02',
-    'ambiental' => '03',
+    PREDIAL_TIPO_COMP_PRESCRIPCION => ['predial' => '01', 'bomberil' => '02', 'ambiental' => '03'],
+    PREDIAL_TIPO_COMP_EXONERACION => ['predial' => '04', 'bomberil' => '05', 'ambiental' => '06'],
+    PREDIAL_TIPO_COMP_EXENTO => ['predial' => '07', 'bomberil' => '08', 'ambiental' => '09'],
 ];
+
+/**
+ * The write-off concepts of a voucher type. An unknown type is refused rather
+ * than booked on another type's accounts.
+ *
+ * @return array{predial: string, bomberil: string, ambiental: string}
+ */
+function predial_saldada_conceptos(int $tipoComp): array
+{
+    if (! isset(PREDIAL_SALDADA_CONCEPTOS[$tipoComp])) {
+        throw new InvalidArgumentException("No write-off concepts are defined for comprobante type {$tipoComp}.");
+    }
+
+    return PREDIAL_SALDADA_CONCEPTOS[$tipoComp];
+}
 
 function predial_saldada_responder(int $status, array $body)
 {
@@ -109,20 +138,20 @@ function predial_saldada_registro(mysqli $con, int $tipoComp, int $amsConsecutiv
 }
 
 /**
- * Accounts of a concept in force on the given date: the latest
- * `fechainicial` on or before it, as the legacy re-post screens chose them.
+ * Accounts of a concept at its latest parametrization, whatever the voucher's
+ * date, as AMS v0.1 chose them (`PrescripcionController::selectCuentasContables`).
  *
  * @return array<int, array<string, mixed>>
  */
-function predial_saldada_cuentas(mysqli $con, string $concepto, string $fecha): array
+function predial_saldada_cuentas(mysqli $con, string $concepto): array
 {
     $stmt = $con->prepare(
         "SELECT cuenta, cc, debito FROM conceptoscontables_det
          WHERE estado = 'S' AND modulo = '4' AND tipo = 'PR' AND tipocuenta = 'N' AND codigo = ?
          AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det
-                             WHERE estado = 'S' AND modulo = '4' AND tipo = 'PR' AND codigo = ? AND fechainicial <= ?)"
+                             WHERE estado = 'S' AND modulo = '4' AND tipo = 'PR' AND tipocuenta = 'N' AND codigo = ?)"
     );
-    $stmt->bind_param('sss', $concepto, $concepto, $fecha);
+    $stmt->bind_param('ss', $concepto, $concepto);
     $stmt->execute();
 
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -135,19 +164,20 @@ function predial_saldada_cuentas(mysqli $con, string $concepto, string $fecha): 
  * @param  array<int, array<string, int|float>>  $vigencias  from predial_resumen_por_vigencia()
  * @return array<int, array{cuenta: string, cc: string, detalle: string, debito: float, credito: float}>
  */
-function predial_saldada_lineas(mysqli $con, array $vigencias, string $etiqueta, string $codigoCatastro, string $fecha): array
+function predial_saldada_lineas(mysqli $con, int $tipoComp, array $vigencias, string $etiqueta, string $codigoCatastro): array
 {
+    $conceptos = predial_saldada_conceptos($tipoComp);
     $lineas = [];
 
     foreach ($vigencias as $vigencia) {
-        foreach (PREDIAL_SALDADA_CONCEPTOS as $campo => $concepto) {
+        foreach ($conceptos as $campo => $concepto) {
             $valor = round((float) $vigencia[$campo], 2);
 
             if ($valor == 0.0) {
                 continue;
             }
 
-            $cuentas = predial_saldada_cuentas($con, $concepto, $fecha);
+            $cuentas = predial_saldada_cuentas($con, $concepto);
 
             if ($cuentas === []) {
                 throw new RuntimeException("No hay cuentas contables configuradas para el concepto {$concepto} (tipo PR).");
@@ -169,7 +199,9 @@ function predial_saldada_lineas(mysqli $con, array $vigencias, string $etiqueta,
 }
 
 /**
- * Writes the voucher and records it. The caller owns the transaction.
+ * Writes the voucher and records it. The caller owns the transaction. Every
+ * NOT NULL column is given a value, as AMS v0.1 did, so the inserts do not
+ * depend on the server running without strict SQL mode.
  *
  * @param  array<int, array{cuenta: string, cc: string, detalle: string, debito: float, credito: float}>  $lineas
  */
@@ -182,8 +214,8 @@ function predial_saldada_registrar(mysqli $con, int $tipoComp, int $amsConsecuti
     $totalCredito = array_sum(array_column($lineas, 'credito'));
 
     $stmt = $con->prepare(
-        'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, estado)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1)'
+        'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)'
     );
     $stmt->bind_param('iissddd', $numerotipo, $tipoComp, $fecha, $concepto, $totalDebito, $totalDebito, $totalCredito);
     $stmt->execute();
@@ -191,9 +223,9 @@ function predial_saldada_registrar(mysqli $con, int $tipoComp, int $amsConsecuti
     $idComp = "{$tipoComp} {$numerotipo}";
     $vigencia = substr($fecha, 0, 4);
     $stmt = $con->prepare(
-        'INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado,
-            vigencia, tipo_comp, numerotipo, cedula_catastral)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
+        "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
+            vigencia, tipo_comp, numerotipo, numacti, cantarticulo, cedula_catastral)
+         VALUES (?, ?, ?, ?, ?, '', ?, ?, 1, ?, ?, ?, 0, 0, ?)"
     );
 
     foreach ($lineas as $linea) {
@@ -238,7 +270,7 @@ function predial_saldada_contabilizar(array $input, string $consecutiveField, in
             $tercero = (string) ($con->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc()['nit'] ?? '');
         }
 
-        $lineas = predial_saldada_lineas($con, $vigencias, $etiqueta, $codigoCatastro, $fecha);
+        $lineas = predial_saldada_lineas($con, $tipoComp, $vigencias, $etiqueta, $codigoCatastro);
 
         if ($lineas === []) {
             predial_saldada_responder(422, ['error' => 'The assessments carry no predial, bomberil or ambiental principal to book.']);

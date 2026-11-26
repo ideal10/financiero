@@ -60,31 +60,40 @@
         public function selectTraslados($filtros,$tipo){
             $arrData = [];
 
-            $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_traslados
-            WHERE cuenta LIKE '$filtros[cuenta]%' 
-            AND tipo = '$tipo' 
-            AND seccion_presupuestal = '$filtros[dependencia]'
-            AND medio_pago = '$filtros[medio_pago]' 
-            AND codigo_vigenciag = '$filtros[vigencia_gasto]' 
-            AND fuente = '$filtros[fuente]'
-            AND estado = 'S' 
-            AND bpim LIKE '{$filtros['proyecto']['codigo']}%' 
-            AND meta LIKE '{$filtros['proyecto']['meta']}%'
-            AND programatico LIKE '{$filtros['proyecto']['indicador']}%' 
-            AND fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
+            $sql = "SELECT 
+                re.id_acuerdo, 
+                re.fecha, 
+                re.valor, 
+                ac.estado,
+                ac.consecutivo,
+                ac.tipo_acto_adm
+            FROM 
+                ccpet_traslados re
+            INNER JOIN 
+                ccpetacuerdos ac ON ac.id_acuerdo = re.id_acuerdo 
+            WHERE 
+                re.cuenta LIKE '$filtros[cuenta]%' 
+                AND re.tipo = '$tipo' 
+                AND re.seccion_presupuestal = '$filtros[dependencia]'
+                AND re.medio_pago = '$filtros[medio_pago]' 
+                AND re.codigo_vigenciag = '$filtros[vigencia_gasto]' 
+                AND re.fuente = '$filtros[fuente]'
+                AND ac.estado != 'N' 
+                AND re.bpim LIKE '{$filtros['proyecto']['codigo']}%' 
+                AND re.meta LIKE '{$filtros['proyecto']['meta']}%'
+                AND re.programatico LIKE '{$filtros['proyecto']['indicador']}%' 
+                AND re.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
 
             $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
-                    $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
-                    if($requestAcuerdo['tipo_acto_adm'] == 1) {
+                    if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
-                    }elseif ($requestAcuerdo['tipo_acto_adm'] == 2) {
+                    }elseif ($e['tipo_acto_adm'] == 2) {
                         $tipoActo = 'Resolucion';
                     }else {
                         $tipoActo = 'Decreto';
@@ -93,7 +102,7 @@
                         "url"=>"ccp-visualizaTraslado.php?id=".$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>$tipo == "C" ? "Credito" :"Contra credito",
-                        "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
+                        "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$e['consecutivo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
@@ -117,30 +126,38 @@
         public function selectReduccion($filtros){
             $arrData = [];
 
-            $sql = "SELECT id_acuerdo, fecha, valor, estado 
-            FROM ccpet_reducciones
-            WHERE cuenta LIKE '$filtros[cuenta]%' AND tipo_cuenta = 'G' 
-            AND seccion_presupuestal LIKE '$filtros[dependencia]' 
-            AND medio_pago LIKE '$filtros[medio_pago]'
-            AND codigo_vigenciag LIKE '$filtros[vigencia_gasto]' 
-            AND fuente = '$filtros[fuente]'
-            AND estado = 'S' 
-            AND bpim LIKE '{$filtros['proyecto']['codigo']}%' 
-            AND programatico LIKE '{$filtros['proyecto']['indicador']}%'
-            AND meta LIKE '{$filtros['proyecto']['meta']}%' 
-            AND fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
+            $sql = "SELECT 
+                re.id_acuerdo, 
+                re.fecha, 
+                re.valor, 
+                ac.estado,
+                ac.consecutivo,
+                ac.tipo_acto_adm
+            FROM 
+                ccpet_reducciones re
+            INNER JOIN 
+                ccpetacuerdos ac ON ac.id_acuerdo = re.id_acuerdo 
+            WHERE 
+                re.cuenta LIKE '$filtros[cuenta]%' AND tipo_cuenta = 'G' 
+                AND re.seccion_presupuestal LIKE '$filtros[dependencia]' 
+                AND re.medio_pago LIKE '$filtros[medio_pago]'
+                AND re.codigo_vigenciag LIKE '$filtros[vigencia_gasto]' 
+                AND re.fuente = '$filtros[fuente]'
+                AND ac.estado != 'N' 
+                AND re.bpim LIKE '{$filtros['proyecto']['codigo']}%' 
+                AND re.programatico LIKE '{$filtros['proyecto']['indicador']}%'
+                AND re.meta LIKE '{$filtros['proyecto']['meta']}%' 
+                AND re.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
             $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
-                    $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
-                    if($requestAcuerdo['tipo_acto_adm'] == 1) {
+                    if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
-                    }elseif ($requestAcuerdo['tipo_acto_adm'] == 2) {
+                    }elseif ($e['tipo_acto_adm'] == 2) {
                         $tipoActo = 'Resolucion';
                     }else {
                         $tipoActo = 'Decreto';
@@ -149,7 +166,7 @@
                         "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/2/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
-                        "consecutivo"=>$e['id_adicion']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
+                        "consecutivo"=>$e['id_adicion']."-".$tipoActo.":".$e['consecutivo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],
@@ -171,32 +188,39 @@
 
         public function selectAdicion($filtros){
             $arrData = [];
-            $sql = "SELECT id_acuerdo, fecha, valor, estado 
-            FROM ccpet_adiciones
-            WHERE cuenta LIKE '$filtros[cuenta]%' 
-            AND tipo_cuenta = 'G' 
-            AND seccion_presupuestal LIKE '$filtros[dependencia]'
-            AND medio_pago LIKE '$filtros[medio_pago]' 
-            AND codigo_vigenciag LIKE '$filtros[vigencia_gasto]' 
-            AND fuente = '$filtros[fuente]'
-            AND estado = 'S' 
-            AND bpim LIKE '{$filtros['proyecto']['codigo']}%' 
-            AND programatico LIKE '{$filtros['proyecto']['indicador']}%' 
-            AND meta LIKE '{$filtros['proyecto']['meta']}%' 
-            AND fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
+            $sql = "SELECT 
+                re.id_acuerdo, 
+                re.fecha, 
+                re.valor, 
+                ac.estado,
+                ac.consecutivo,
+                ac.tipo_acto_adm
+            FROM 
+                ccpet_adiciones re
+            INNER JOIN 
+                ccpetacuerdos ac ON ac.id_acuerdo = re.id_acuerdo 
+            WHERE re.cuenta LIKE '$filtros[cuenta]%' 
+            AND re.tipo_cuenta = 'G' 
+            AND re.seccion_presupuestal LIKE '$filtros[dependencia]'
+            AND re.medio_pago LIKE '$filtros[medio_pago]' 
+            AND re.codigo_vigenciag LIKE '$filtros[vigencia_gasto]' 
+            AND re.fuente = '$filtros[fuente]'
+            AND ac.estado != 'N' 
+            AND re.bpim LIKE '{$filtros['proyecto']['codigo']}%' 
+            AND re.programatico LIKE '{$filtros['proyecto']['indicador']}%' 
+            AND re.meta LIKE '{$filtros['proyecto']['meta']}%' 
+            AND re.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
 
             $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
-                    $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
-                    if($requestAcuerdo['tipo_acto_adm'] == 1) {
+                    if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
-                    }elseif ($requestAcuerdo['tipo_acto_adm'] == 2) {
+                    }elseif ($e['tipo_acto_adm'] == 2) {
                         $tipoActo = 'Resolucion';
                     }else {
                         $tipoActo = 'Decreto';
@@ -205,7 +229,7 @@
                         "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/1/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
-                        "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
+                        "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$e['consecutivo'],
                         "fecha"=>$e['fecha'],
                         "estado"=>$estado,
                         "valor"=>$e['valor'],

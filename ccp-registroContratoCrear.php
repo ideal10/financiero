@@ -132,7 +132,20 @@ date_default_timezone_set("America/Bogota");
 									<input type="text" v-model="codCdp" class="colordobleclik" @dblclick="isModalCdp=true;getSearch(1,'cdp')" readonly>
 								</div>
 								<div class="form-control">
-									<label class="form-label" for="">Tipo Contrato de gobernación</label>
+									<label for="checkEsAdicionContrato" class="me-2">¿Es adición?</label>
+									<div class="d-flex justify-center">
+										<label for="checkEsAdicionContrato" class="form-switch">
+											<input type="checkbox" id="checkEsAdicionContrato" v-model="isAdicionContrato" @change="changeEsAdicionContrato">
+											<span></span>
+										</label>
+									</div>
+								</div>
+								<div class="form-control" v-show="isAdicionContrato">
+									<label class="form-label" for="">Consecutivo principal<span class="text-danger fw-bolder">*</span></label>
+									<input type="text" v-model="codContratoAdicion" class="colordobleclik text-center" @dblclick="deployModal('contratos')" readonly>
+								</div>
+								<div class="form-control">
+									<label class="form-label" for="">Contrato de gobernación</label>
 									<select v-model="tipoContratoGobernacion">
 										<option v-for="(data,index) in arrContratosGobernacion" :key="index" :value = "data.id">{{data.codigo+"-"+data.nombre}}</option>
 									</select>
@@ -275,7 +288,7 @@ date_default_timezone_set("America/Bogota");
 									<input type="text" v-model="strSecopUrl">
 								</div>
 								<div class="form-control">
-									<label class="form-label" for="">Código SECOP</label>
+									<label class="form-label" for="">Código SECOP<span v-show="tipoDocumento != 2" class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="strSecopCodigo">
 								</div>
 								<div class="form-control">
@@ -801,6 +814,80 @@ date_default_timezone_set("America/Bogota");
 									<li v-show="paginaActual < intTotalPaginas" @click="getDatosArticulos(paginaActual = intTotalPaginas)">>></li>
 								</ul>
 							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div v-show="isModalContratos" class="modal">
+				<div class="modal-dialog modal-xl">
+					<div class="modal-content">
+						<div class="modal-header">
+							<h5 class="modal-title">Buscar registros de contratos (Vigencia actual)</h5>
+							<button type="button" @click="isModalContratos=false;" class="btn btn-close">
+								<div></div>
+								<div></div>
+							</button>
+						</div>
+						<div class="modal-body">
+							<div class="d-flex">
+								<div class="form-control justify-between">
+									<label class="form-label m-0" for=""></label>
+									<input type="search" placeholder="Buscar por consecutivo, contrato, código SECOP, objeto, tercero o supervisor" v-model="strBuscar" @keyup.enter="getSearch(1,'contratos')">
+								</div>
+								<div class="form-control w-25">
+									<label class="form-label m-0" for="">Por página:</label>
+									<select class="text-center" v-model="selectPorPagina" @change="getSearch(1,'contratos')">
+										<option value="25">25</option>
+										<option value="50">50</option>
+										<option value="100">100</option>
+										<option value="250">250</option>
+										<option value="500">500</option>
+										<option value="1000">1000</option>
+										<option value="">Todo</option>
+									</select>
+								</div>
+								<div class="form-control justify-between text-center w-25">
+									<label class="form-label m-0" for=""></label>
+									<button type="button" @click="getSearch(1,'contratos')" class="btn btn-primary">Buscar</button>
+								</div>
+							</div>
+							<div class="overflow-auto max-vh-50 overflow-x-hidden">
+								<table class="table table-hover fw-normal">
+									<thead>
+										<tr class="text-center">
+											<th>Vigencia</th>
+											<th>Consecutivo</th>
+											<th>Fecha</th>
+											<th>Contrato</th>
+											<th>Código SECOP</th>
+											<th style="width: 35%;">Objeto</th>
+											<th>Tercero</th>
+											<th>Supervisor</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr v-show="arrData.length == 0">
+											<td colspan="8">
+												<div style="text-align: center; font-size:large" class="h4 text-center">
+													No hay registros de contratos en la vigencia actual
+												</div>
+											</td>
+										</tr>
+										<tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'contrato')">
+											<td class="text-center">{{data.vigencia}}</td>
+											<td class="text-center">{{data.codigo}}</td>
+											<td class="text-center">{{data.fecha}}</td>
+											<td class="text-center">{{data.contrato}}</td>
+											<td class="text-center">{{data.secop_codigo}}</td>
+											<td>{{data.objeto}}</td>
+											<td>{{data.tercero ? data.tercero + ' - ' + data.nombre_tercero : ''}}</td>
+											<td>{{data.supervisor ? data.supervisor + ' - ' + data.nombre_supervisor : ''}}</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<?php getComponent("paginacion", "contratos") ?>
 						</div>
 					</div>
 				</div>
