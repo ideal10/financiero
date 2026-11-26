@@ -1140,7 +1140,7 @@ var app = new Vue({
             addField("fecha_cdp", this.fechaCdp);
             addField("cod_cdp", this.codCdp);
             addField("seFirma", this.fecha);
-            addField('tipo_contrato', this.tiposDeContrato[this.tipoContrato - 1].text);
+            addField('tipo_contrato', this.tiposDeContrato.find((tipo) => tipo.value == this.tipoContrato)?.text ?? '');
             addField('codArea', this.codArea);
 
             const contrato = this.tiposDeContrato?.[Number(this.tipoContrato) - 1];
@@ -1197,7 +1197,7 @@ var app = new Vue({
             addField("tipoCuentaBanco", this.tipoCuentaBanco);
             addField("cuentaBanco", this.numCuentaBanco === "" ? this.numero_cuenta : this.numCuentaBanco);
 
-            addField('tipo_contrato', this.tiposDeContrato[this.tipoContrato - 1].text);
+            addField('tipo_contrato', this.tiposDeContrato.find((tipo) => tipo.value == this.tipoContrato)?.text ?? '');
 
 
             addField("seFirma", this.fecha);
