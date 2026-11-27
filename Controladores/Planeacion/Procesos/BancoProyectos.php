@@ -119,7 +119,7 @@
                             }
                         }
 
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if($opcion == 1){
                                 HelperVarios::auditoria($request, 'crear');
                                 $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
