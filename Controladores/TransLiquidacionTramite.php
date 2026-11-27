@@ -241,7 +241,7 @@
                     if(!empty($request)){
                         if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
                             $request = $this->model->updateStatus($request['id_recaudo'],$request['id_comp'],$request['auto']);
-                            if($request>0){
+                            if($request !== "existe" && $request > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",40,"Anular",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"La liquidación se anuló correctamente."];
                             }else if($request =="existe"){
