@@ -120,7 +120,7 @@ const app = {
             });
         },
 
-        reflejar:async function(id = ""){
+        reflejar:async function(){
             const vue = this;
 
             Swal.fire({
@@ -135,10 +135,6 @@ const app = {
             }).then(async function(result){
                 if(result.isConfirmed){
                     vue.isLoading = true;
-                    if(id != ""){
-                        vue.objForm.consecutivo = id;
-                    }
-                    
                     const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/reflejar",{method:"POST",body: JSON.stringify(vue.objForm)});
                     const objData = await response.json();
                     vue.isLoading = false;
