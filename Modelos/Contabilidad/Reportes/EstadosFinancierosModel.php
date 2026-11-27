@@ -296,12 +296,12 @@
             return $reporte;
         }
 
-        private function selectNombreCuentasGrupo(){
+        public function selectNombreCuentasGrupo(){
             $sql = "SELECT cuenta,nombre FROM cuentasnicsp WHERE LENGTH(cuenta) = 2";
             $request = $this->select_all($sql);
             $cuentas = [];
 
-            foreach ($request as $req) {$cuentas[$req['cuenta']] = $req['nombre'];}
+            foreach ($request as $req) {$cuentas[$req['cuenta']] = ucfirst(replaceChar(strtolower($req['nombre'])));}
             return $cuentas;
         }
         
