@@ -204,7 +204,7 @@
                                 }
                             }
     
-                            if($request > 0){
+                            if($request !== "existe" && $request > 0){
                                 if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");} // @storage-path
                                 if($opcion == 1){
                                     $arrResponse = [ "status"=>true, "msg"=>"Datos guardados.",  "id"=>$request];
