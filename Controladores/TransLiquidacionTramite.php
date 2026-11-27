@@ -133,17 +133,17 @@
                                 $request = $this->model->selectRecaudo($intId);
                                 if(!empty($request)){
                                     $requestRev = $this->model->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
-                                    if($requestRev > 0){
+                                    if(is_numeric($requestRev) && $requestRev > 0){
                                         $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId];
-                                    }else if($request == "recaudo"){
+                                    }else if($requestRev == "recaudo"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al actualizar cabecera de liquidacion"];
-                                    }else if($request == "recaudo_cab"){
+                                    }else if($requestRev == "recaudo_cab"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de liquidacion"];
-                                    }else if($request == "comp_det"){
+                                    }else if($requestRev == "comp_det"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado"];
-                                    }else if($request == "comp"){
+                                    }else if($requestRev == "comp"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado"];
-                                    }else if($request == "existe"){
+                                    }else if($requestRev == "existe"){
                                         $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro."];
                                     }
                                 }
