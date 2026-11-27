@@ -315,7 +315,7 @@
                         <h2 style="text-align: center;" v-if="arrGastos"> Definitivo: {{formatonumero(arrGastos.definitivo)}} </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
-                                <div class="w-100">
+                                <div class="d-flex w-100 justify-center">
                                     <line-chart8 :gastos="arrGastos"></line-chart8>
                                 </div>
                             </div>
@@ -326,7 +326,7 @@
                         <h2 style="text-align: center;" v-if="arrGastos" >Definitivo: {{formatonumero(arrGastos.definitivo)}} </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
-                                <div class="w-100">
+                                <div class="d-flex w-100 justify-center">
                                     <line-chart9 :gastos="arrGastos"></line-chart9>
                                 </div>
                             </div>
@@ -397,7 +397,7 @@
                         <h2 style="text-align: center;">Porcentaje de Reserva Presupuestal </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
-                                <div class="w-100">
+                                <div class="d-flex w-100 justify-center">
                                     <line-chart13 :gastos="arrGastos"></line-chart13>
                                 </div>
                             </div>

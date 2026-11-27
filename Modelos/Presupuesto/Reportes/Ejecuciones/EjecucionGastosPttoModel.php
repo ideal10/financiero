@@ -614,8 +614,6 @@
             return $arrBloqueCuentas;
         }
 
-        
-        
         public function selectVistasEjecucionGastos($con, $arrFiltros){
 
             $fechaInicial = $arrFiltros['fecha_inicial'];
@@ -650,11 +648,19 @@
                 ON TRIM(c.codigo) = TRIM(v.cuenta)
 
             WHERE (
-                (v.movimiento = 'INICIAL'
-                    AND v.vigencia IN ('$vigenciaInicial', '$vigenciaFinal'))
+                (
+                    v.movimiento = 'INICIAL'
+                    AND v.vigencia IN ('$vigenciaInicial', '$vigenciaFinal')
+                )
                 OR
-                (v.movimiento != 'INICIAL'
-                    AND v.fecha BETWEEN '$fechaInicial' AND '$fechaFinal')
+                (
+                    v.movimiento != 'INICIAL'
+                    AND v.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+                    AND (
+                        v.movimiento != 'EGRESO'
+                        OR v.vigencia IN ('$vigenciaInicial', '$vigenciaFinal')
+                    )
+                )
             )";
 
             if (!empty($arrFiltros['vigencias'])) {
@@ -677,12 +683,45 @@
 
             if (!empty($arrFiltros['fuentes'])) {
 
-            $fuentes = array_map(function($valor){
-                return "'" . preg_replace('/[^0-9.]/', '', (string)$valor) . "'";
-            }, $arrFiltros['fuentes']);
+                $fuentes = array_map(function($valor){
+                    return "'" . preg_replace('/[^0-9.]/', '', (string)$valor) . "'";
+                }, $arrFiltros['fuentes']);
 
-            $sql .= " AND TRIM(v.fuente) IN (" . implode(",", $fuentes) . ")";
-        }
+                $sql .= " AND TRIM(v.fuente) IN (" . implode(",", $fuentes) . ")";
+            }
+
+            if (!empty($arrFiltros['medio_pago'])) {
+
+                $medioPago = addslashes($arrFiltros['medio_pago']);
+
+                $sql .= " AND v.medio_pago = '$medioPago'";
+            }
+
+            if (isset($arrFiltros['area']) && $arrFiltros['area'] !== '') {
+
+                $area = addslashes($arrFiltros['area']);
+
+                $sql .= " AND v.area = '$area'";
+            }
+
+            if (!empty($arrFiltros['tipos'])) {
+
+                $tipos = array_filter($arrFiltros['tipos'], function($valor){
+                    return trim($valor, "'") != '2.3';
+                });
+
+                if (!empty($tipos)) {
+
+                    $tipos = array_map(function($valor){
+                        return "'" . addslashes(trim($valor, "'")) . "'";
+                    }, $tipos);
+
+                    $sql .= " AND (
+                        v.bpim != ''
+                        OR SUBSTRING(v.cuenta, 1, 3) IN (" . implode(",", $tipos) . ")
+                    )";
+                }
+            }
 
             $sql .= "
             GROUP BY

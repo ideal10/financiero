@@ -598,7 +598,7 @@ Vue.component('line-chart4', {
                             scaleLabel: {
                                 display: true,
                                 labelString: 'Recaudo en millones ($)',
-                                fontSize: 13
+                                fontSize: 11
                             }
                         }],
 

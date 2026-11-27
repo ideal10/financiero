@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE VIEW vw_reporte_disponibilidades AS
+        $sql = "CREATE OR REPLACE VIEW vw_reporte_disponibilidades AS
 
         SELECT
         cab.consvigencia AS cdp,

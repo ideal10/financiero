@@ -131,8 +131,6 @@
             return $this->cuentas->getDatosVistaGastos($con, $arrFiltros);
         }
 
-
-
         public function generarGraficasPredictivas($arrRegistros, $arrRiesgoFuentes){
 
             $hoy = new DateTime('now');
@@ -688,7 +686,6 @@
             return $arrResultado;
         }
 
-
         public function generarPrediccionRetrasosPagos($arrRegistrosGraficas, $arrDatosFuente){
 
             $datosFuentes = [];
@@ -810,7 +807,6 @@
             return $resultados;
         }
 
-
         public function generarEscenariosReduccionRecaudo($arrRecaudosFuentes, $arrCompromisosFuentes){
             $recaudosPorFuente = [];
 
@@ -867,7 +863,6 @@
 
             return $arrEscenarios;
         }
-
 
         public function generarEscenariosAumentoRecaudo($arrRecaudosFuentes, $arrCompromisosFuentes){
             $recaudosPorFuente = [];
@@ -926,7 +921,6 @@
             return $arrEscenarios;
         }
 
-        
         public function generarIndicadorAnomalias($arrRegistrosGraficas){
 
             $fechaActual = new DateTime('now');
@@ -1091,7 +1085,6 @@
             return $arrAnomalias;
         }
 
-
         public function generarPagosPendientes($arrRegistrosGraficas) {
 
             $fechaActual = new DateTime('now');
@@ -1219,12 +1212,10 @@
                 'pagos_pendientes' => $pendientePago
             ];
         }
-
-
        
         public function generarDisponibilidadProyectada($arrRegistrosGraficas){
 
-            $fuentesPermitidas = [
+            $fuentes = [
                 '1.2.1.0.00',
                 '1.2.4.3.03'
             ];
@@ -1254,7 +1245,7 @@
                 $movimiento = strtoupper(trim($registro['movimiento']));
                 $fecha = $registro['fecha'] ?? '';
 
-                if (!in_array($fuente, $fuentesPermitidas)) continue;
+                if (!in_array($fuente, $fuentes)) continue;
                 if (empty($fecha)) continue;
 
                 $mes = substr($fecha, 0, 7);
@@ -1273,11 +1264,8 @@
                 }
 
                 if ($movimiento === 'DISPONIBILIDAD_LIBERADA') {
-                    $meta = trim($registro['meta'] ?? '');
-                    if ($meta !== '') {
-                        $liberadas[$mes] =
-                            ($liberadas[$mes] ?? 0) + $valor;
-                    }
+                    $liberadas[$mes] =
+                        ($liberadas[$mes] ?? 0) + $valor;
                 }
             }
 
@@ -1340,8 +1328,6 @@
                 'saldo_por_apropiar_proyectado' => $saldoPorApropiarProyectado
             ];
         }
-
-        
         
         private function generarMesesCriticos($arrRegistrosGraficas){
 
@@ -1616,7 +1602,6 @@
             $arrPagosPendientes = $this->generarPagosPendientes($arrRegistrosGraficas);
             $arrDisponibilidadProyectada = $this->generarDisponibilidadProyectada( $arrRegistrosGraficas);
             $arrMesesCriticos = $this->generarMesesCriticos($arrRegistrosGraficas);
-            
             
             return [
                 "datos"=>$arrBases,

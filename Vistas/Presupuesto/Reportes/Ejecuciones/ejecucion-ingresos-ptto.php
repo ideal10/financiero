@@ -213,10 +213,10 @@
                         <h2 style="text-align: center;"> Proporción del definitivo frente al Recaudo Total  </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
-                                <div class="w-100">
+                                <div class="d-flex w-100 justify-center">
                                     <line-chart4 :resumen="arrDatosGraficas.resumen"></line-chart4>
-                                    <p style="text-align: center; font-size: 12px; margin-top: 10px;">Nota: Los valores están expresados en millones ($)</p>
                                 </div>
+                                <p style="text-align: center; font-size: 12px; margin-top: 10px;">Nota: Los valores están expresados en millones ($)</p>
                             </div>
                         </div>
                     </div>
@@ -225,7 +225,7 @@
                         <h2 style="text-align: center;">Proporción del Recaudo Total frente al Saldo por Recaudar</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
-                                <div class="w-100">
+                                <div class="d-flex w-100 justify-center">
                                     <line-chart5 :resumen="arrDatosGraficas.resumen"></line-chart5>
                                 </div>
                             </div>

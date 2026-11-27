@@ -107,8 +107,8 @@
             die();
         }
 
-        private function generarGraficas( $con, $strFechaInicial, $strFechaFinal){
-            return $this->cuentas->getDatosVistaIngresos($con, $strFechaInicial, $strFechaFinal);
+        private function generarGraficas($con, $arrFiltros){
+            return $this->cuentas->getDatosVistaIngresos($con, $arrFiltros);
         }
 
         private function generarGraficasPredictivas( $arrRegistrosGraficas, $strFechaInicial, $strFechaFinal){
@@ -345,7 +345,7 @@
             $arrRegistrosGraficas=[];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
-                $registrosBase = $this->generarGraficas($con, $strFechaInicial, $strFechaFinal);
+                $registrosBase = $this->generarGraficas($con, $arrFiltros);
                 
                 $arrRegistrosGraficas= array_merge ($arrRegistrosGraficas,$registrosBase);
                 $arrGeneralResumen = [];

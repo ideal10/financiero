@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE VIEW vw_ejecucion_ingresos AS
+        $sql = "CREATE OR REPLACE VIEW vw_ejecucion_ingresos AS
 
         SELECT
         'INICIAL' AS tipo_movimiento,

@@ -934,22 +934,47 @@
            return $arrCuentas;
         }
 
-        public function selectVistasEjecucionIngresos($con, $strFechaInicial, $strFechaFinal){
+        public function selectVistasEjecucionIngresos($con, $arrFiltros){
+            $strFechaInicial = $arrFiltros['fecha_inicial'];
+            $strFechaFinal = $arrFiltros['fecha_final'];
+            $intVigenciaInicial = $arrFiltros['vigencia_inicial'];
+            $intVigenciaFinal = $arrFiltros['vigencia_final'];
+
+            $strDependencia = !empty($arrFiltros['dependencias']) ? " AND seccion_presupuestal IN (".implode(",", $arrFiltros['dependencias']).")" : "";
+            $strVigencia = !empty($arrFiltros['vigencias']) ? " AND vigencia_gasto IN (".implode(",", $arrFiltros['vigencias']).")" : "";
+            $strFuente = !empty($arrFiltros['fuentes']) ? " AND fuente IN (".implode(",", $arrFiltros['fuentes']).")" : "";
+            $strTipo = !empty($arrFiltros['tipos']) ? " AND SUBSTRING(cuenta, 1, 3) IN (".implode(",", $arrFiltros['tipos']).")" : "";
+            $strSituacion = $arrFiltros['medio_pago'] != "" ? " AND medio_pago = '".$arrFiltros['medio_pago']."'" : "";
+
             $sql = "SELECT tipo_movimiento,
-            fecha_movimiento, 
-            vigencia,
-            cuenta,
-            fuente,
-            seccion_presupuestal,
-            vigencia_gasto,
-            medio_pago,
-            valor,
-            origen
-            FROM vw_ejecucion_ingresos
-            WHERE (tipo_movimiento = 'INICIAL' OR fecha_movimiento BETWEEN '$strFechaInicial' AND '$strFechaFinal') AND( tipo_movimiento <> 'RECAUDO' OR ( fuente IS NOT NULL AND TRIM(fuente) <> '')) 
-            AND seccion_presupuestal='01' ";
-            $request = $con->select_all($sql);
-            return $request;
+                fecha_movimiento,
+                vigencia,
+                cuenta,
+                fuente,
+                seccion_presupuestal,
+                vigencia_gasto,
+                medio_pago,
+                valor,
+                origen
+                FROM vw_ejecucion_ingresos
+                WHERE (
+                    (tipo_movimiento = 'INICIAL' AND vigencia IN ('$intVigenciaInicial', '$intVigenciaFinal'))
+                    OR
+                    (tipo_movimiento <> 'INICIAL' AND fecha_movimiento BETWEEN '$strFechaInicial' AND '$strFechaFinal')
+                )
+                AND (tipo_movimiento <> 'RECAUDO' OR (fuente IS NOT NULL AND TRIM(fuente) <> ''))
+                AND (
+                    origen <> 'pptoretencionpago_egreso'
+                    OR vigencia IN ('$intVigenciaInicial', '$intVigenciaFinal')
+                )
+                $strDependencia
+                $strVigencia
+                $strFuente
+                $strTipo
+                $strSituacion
+                ";
+
+            return $con->select_all($sql);
         }
     }
 ?>

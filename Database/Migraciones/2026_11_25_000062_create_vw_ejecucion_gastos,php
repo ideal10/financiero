@@ -2,8 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE VIEW vw_ejecucion_gastos AS
-
+        $sql = "CREATE OR REPLACE VIEW vw_ejecucion_gastos AS
         SELECT
             'INICIAL' AS movimiento,
             CONCAT(det.vigencia, '-01-01') AS fecha,
@@ -105,7 +104,7 @@ return new class($con) extends Migration {
         SELECT
             CASE
                 WHEN det.tipo = 'C' THEN 'CREDITO'
-                ELSE 'CONTRACREDITO'
+                WHEN det.tipo = 'R' THEN 'CONTRACREDITO'
             END,
             det.fecha,
             det.vigencia,
@@ -120,6 +119,7 @@ return new class($con) extends Migration {
             COALESCE(det.meta, ''),
             det.valor
         FROM ccpet_traslados det
+        WHERE det.tipo IN ('C', 'R')
 
         UNION ALL
 
@@ -145,14 +145,16 @@ return new class($con) extends Migration {
             ON cab.consvigencia = det.consvigencia
             AND cab.vigencia = det.vigencia
             AND cab.tipo_mov = det.tipo_mov
+        WHERE det.tipo_mov = '201'
+            OR det.tipo_mov LIKE '4%'
 
         UNION ALL
 
         SELECT
             CASE
-                WHEN det.tipo_mov = '201' THEN 'COMPROMISO'
-                ELSE 'COMPROMISO_LIBERADO'
-            END,
+            WHEN det.tipo_mov = '201' THEN 'COMPROMISO'
+            WHEN det.tipo_mov LIKE '4%' THEN 'COMPROMISO_LIBERADO'
+        END,
             cab.fecha,
             det.vigencia,
             det.cuenta,
@@ -169,7 +171,11 @@ return new class($con) extends Migration {
         INNER JOIN ccpetrp cab
             ON cab.consvigencia = det.consvigencia
             AND cab.vigencia = det.vigencia
-            AND cab.tipo_mov = det.tipo_mov
+            WHERE (
+            (cab.tipo_mov = '201' AND det.tipo_mov = '201')
+            OR
+            (cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%')
+        )
 
         UNION ALL
 
@@ -191,10 +197,6 @@ return new class($con) extends Migration {
         INNER JOIN tesoordenpago cab
             ON cab.id_orden = det.id_orden
         WHERE cab.estado NOT IN ('R', 'N')
-            AND (
-                det.bpim = ''
-                OR (det.meta IS NOT NULL AND det.meta <> '')
-            )
 
         UNION ALL
 
@@ -270,10 +272,6 @@ return new class($con) extends Migration {
         INNER JOIN tesoegresos cab
             ON det.id_orden = cab.id_orden
         WHERE cab.estado NOT IN ('N', 'R')
-        AND (
-            det.bpim = ''
-            OR (det.meta IS NOT NULL AND TRIM(det.meta) <> '')
-        )
 
         UNION ALL
 
@@ -305,8 +303,6 @@ return new class($con) extends Migration {
                 (
                     COALESCE(det.bpin, '') <> ''
                     AND SUBSTRING(det.cuentap, 1, 3) = '2.3'
-                    AND det.meta IS NOT NULL
-                    AND TRIM(det.meta) <> ''
                 )
             )
         ";

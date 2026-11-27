@@ -107,8 +107,8 @@
             return $arrCuentasFinal;
         }
         
-        public function getDatosVistaIngresos($con, $strFechaInicial, $strFechaFinal){
-            return $this->model->selectVistasEjecucionIngresos($con, $strFechaInicial, $strFechaFinal);
+        public function getDatosVistaIngresos($con, $arrFiltros){
+            return $this->model->selectVistasEjecucionIngresos($con, $arrFiltros);
         }
         public function getDatosVistaGastos($con, $arrFiltros){
             return $this->model->selectVistasEjecucionGastos($con, $arrFiltros);

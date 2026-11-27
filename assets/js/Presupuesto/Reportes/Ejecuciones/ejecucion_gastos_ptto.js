@@ -723,7 +723,7 @@ vueApp.component('line-chart19', {
                         yAxes: [{
                             ticks: {
                                 autoSkip: false,
-                                fontSize: 11
+                                fontSize: 12
                             }
                         }]
                     },
@@ -762,12 +762,13 @@ vueApp.component('line-chart19', {
             });
         }
     },
-
     template: `
         <div style="position: relative; height: 850px; width: 100%;">
             <canvas ref="canvas"></canvas>
         </div>
     `
+
+   
 });
 
 
@@ -2847,7 +2848,7 @@ vueApp.component('line-chart2', {
 
                             font: {
                                 weight: 'bold',
-                                size: 8
+                                size: 10
                             }
                         }
                     },
