@@ -153,7 +153,7 @@
                                 );
                             }
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             $this->model->insertDet($id,$arrData,$arrContrato);
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",6,"Crear",$request,"Novedad de vacaciones","hum_funciones");

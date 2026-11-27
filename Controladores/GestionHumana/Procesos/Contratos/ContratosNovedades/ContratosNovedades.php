@@ -132,7 +132,7 @@
                                 $request = $this->model->updateRuta($intConsecutivo,$ruta);
                             }
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if($opcion == 1){
                                 if($_FILES['pdf']){
                                     $ruta = 'renovado_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
