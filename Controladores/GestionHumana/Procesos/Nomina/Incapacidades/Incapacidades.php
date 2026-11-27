@@ -162,7 +162,7 @@
                             );
                         }
                     }
-                    if($request > 0){
+                    if($request !== "existe" && $request > 0){
                         $this->model->insertDet($id,$arrData,$arrContrato,$strTipo);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",7,"Crear",$request,"Novedad de incapacidades","hum_funciones");
