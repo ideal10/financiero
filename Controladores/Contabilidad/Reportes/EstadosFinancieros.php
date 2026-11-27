@@ -172,6 +172,8 @@
                     }else{
                         $datos[$d['llave']]['saldo_final'] = $d['saldo_final'];
                     }
+
+                    if($datos[$d['llave']]["cuenta"] == 32) $datos[$d['llave']]["cuenta"] = 31;
                 }
 
                 foreach ($arrAnterior as $d) {
@@ -181,6 +183,8 @@
                     }else{
                         $datos[$d['llave']]['saldo_anterior'] = $d['saldo_final'];
                     }
+
+                    if($datos[$d['llave']]["cuenta"] == 32) $datos[$d['llave']]["cuenta"] = 31;
                 }
             }
 
@@ -276,12 +280,6 @@
                     ],
                 ],
                 "pasivo_corriente"=>[
-                    /* [
-                        "cuenta"=>21,
-                        "nombre"=>isset($nombresGrupo[21]) ? $nombresGrupo[21] : "Operaciones de banca central e instituciones financieras",
-                        "saldo_anterior"=>0,
-                        "saldo_final"=>0,
-                    ], */
                     [
                         "cuenta"=>22,
                         "nombre"=>$nombresGrupo[22],
@@ -373,12 +371,6 @@
                     [
                         "cuenta"=>31,
                         "nombre"=>$nombresGrupo[31],
-                        "saldo_anterior"=>0,
-                        "saldo_final"=>0,
-                    ],
-                    [
-                        "cuenta"=>32,
-                        "nombre"=>"Utilidad del ejercicio",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
