@@ -134,7 +134,7 @@
     
                         $request = $this->model->updateDatosPerfil($intConsecutivo,$strNombre,$strUsuario,$strDocumento,$strCorreo,$strImagen,$strContrasena);
     
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
                             $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
                         }else if($request == "existe"){
@@ -211,7 +211,7 @@
                             }
                         }
 
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
                             $this->model->insertPermisos($intConsecutivo,$intPerfil,$arrPermisos['data']);
 
