@@ -63,6 +63,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $this->assertStringContainsString("location.href='http://demo.test/financiero/teso-egreso-ccpet'", $html);
         $this->assertStringContainsString('<span>Recaudos</span>', $html);
         $this->assertStringContainsString("location.href='http://demo.test/financiero/inicio'", $html);
+        $this->assertStringNotContainsString('TE1', $html);
         $this->assertStringNotContainsString('Oculta', $html);
         $this->assertStringNotContainsString('Nivel oculto', $html);
     }

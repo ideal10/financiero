@@ -949,7 +949,7 @@
                     if($opcion['r']){
                         $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                         $htmlOpciones.='
-                            <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                            <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span></li>
                         ';
                     }
                 }
@@ -961,7 +961,7 @@
                             if($opcion['r']){
                                 $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                                 $htmlSeccionOpciones.='
-                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, 'UTF-8').'" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span></li>
                                 ';
                             }
                         }
