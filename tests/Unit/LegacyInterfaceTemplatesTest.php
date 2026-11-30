@@ -124,12 +124,24 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_the_sidebar_keeps_its_open_groups_and_scroll_between_pages_of_the_tab(): void
+    public function test_the_sidebar_keeps_its_scroll_between_pages_of_the_tab(): void
     {
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertMatchesRegularExpression(
-            '~<script>.*JSON\.parse\(sessionStorage\.getItem\(stateKey\).*saved\.module === module.*classList\.remove\(\'d-none\'\).*sidebar\.scrollTop = saved\.scroll.*addEventListener\(\'pagehide\'.*sessionStorage\.setItem\(stateKey, JSON\.stringify\(\{ module: module, open: open, scroll: sidebar\.scrollTop \}\)\).*</script>~s',
+            '~<script>.*classList\.add\(\'is-current\'\).*JSON\.parse\(sessionStorage\.getItem\(stateKey\).*saved\.module === module.*sidebar\.scrollTop = saved\.scroll.*addEventListener\(\'pagehide\'.*sessionStorage\.setItem\(stateKey, JSON\.stringify\(\{ module: module, scroll: sidebar\.scrollTop \}\)\).*</script>~s',
+            $html
+        );
+        $this->assertStringNotContainsString('saved.open', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_opening_a_sidebar_group_closes_the_others_beside_it(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*closest\(\'\.dropdown-container > \.btn-dropdown\'\).*container\.parentElement\.children.*sibling !== container.*other\.classList\.add\(\'d-none\'\).*</script>~s',
             $html
         );
     }
@@ -140,7 +152,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertMatchesRegularExpression(
-            '~<script>.*const firstPageOfTab = window\.history\.length <= 1;.*if \(saved && !firstPageOfTab && .*const referrer = firstPageOfTab \? \'\' : normalize\(document\.referrer\);.*</script>~s',
+            '~<script>.*const firstPageOfTab = window\.history\.length <= 1;.*const referrer = firstPageOfTab \? \'\' : normalize\(document\.referrer\);.*if \(saved && !firstPageOfTab && .*</script>~s',
             $html
         );
     }
