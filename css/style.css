@@ -536,6 +536,15 @@ table.table.table-base{
     flex: 1;
     min-height: 0;
 }
+/*
+ * The module's name and description only need to sit over the cover's dark
+ * veil. The .z-1 utility (z-index 1000) put them over the fixed header
+ * (400) too, so a long description covered the profile menu and its
+ * "Cerrar sesion" link.
+ */
+.module-cover .module-cover-text{
+    z-index: 1;
+}
 
 /*
  * Home page (principal/inicio): it fits the window instead of a fixed
