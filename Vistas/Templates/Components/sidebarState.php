@@ -16,10 +16,27 @@
  * Finally it opens the group and section of the option the page belongs to
  * and highlights it. The page is that option when their URLs match, or when
  * the option's URL is the longest leading part of the page's path (a routed
- * ver/editar page under it). Otherwise it is the option last opened from the
- * sidebar in this tab (sessionStorage, since the PHP session is shared by
- * every tab), so the search, create and edit screens reached from an option
- * keep it highlighted.
+ * ver/editar page under it). Otherwise it is looked up in what this tab
+ * remembers (sessionStorage, since the PHP session is shared by every tab):
+ * the option this same page had before (a form post, or going back), the
+ * option clicked in the sidebar of the page this one was opened from (an
+ * option that redirects elsewhere), or the option of that page. So the
+ * search, create and edit screens reached from an option keep it
+ * highlighted, while the module's landing page, reached from elsewhere,
+ * highlights nothing.
+ *
+ * A window opened with window.open() (the "Nueva ventana" and "Duplicar
+ * ventana" buttons) starts with a copy of its opener's sessionStorage and
+ * the opener as referrer. Its first page (history.length of 1) therefore
+ * ignores the copied open groups, referrer and click, and only keeps what
+ * was remembered for that same page, so a duplicated screen stays
+ * highlighted and a new window on the module's landing page starts clean.
+ *
+ * Moving between pages of the same module keeps the sidebar as it was: the
+ * groups the user left open and its scroll are saved for this tab when the
+ * page goes away and restored before the next one paints, so the sidebar
+ * does not close, reopen and scroll on every page. Only when the current
+ * option ends up out of view is it scrolled to the middle.
  */
 ?>
 <script>
@@ -35,9 +52,24 @@
         } catch (e) {}
 
         const storageKey = 'menuSidebarCurrentOption';
+        const stateKey = 'menuSidebarState';
+        const module = sidebar.dataset.module || '';
+        const firstPageOfTab = window.history.length <= 1;
+        const submenus = Array.from(sidebar.querySelectorAll('.dropdown-content-submenu'));
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(stateKey) || 'null');
+            if (saved && !firstPageOfTab && module !== '' && saved.module === module) {
+                (saved.open || []).forEach(function (index) {
+                    if (submenus[index]) {
+                        submenus[index].classList.remove('d-none');
+                    }
+                });
+                sidebar.scrollTop = saved.scroll || 0;
+            }
+        } catch (e) {}
         const normalize = function (url) {
             try {
-                const parsed = new URL(url, window.location.href);
+                const parsed = new window.URL(url, window.location.href);
                 return (parsed.origin + parsed.pathname.replace(/\/{2,}/g, '/'))
                     .replace(/\.php$/i, '')
                     .replace(/\/+$/, '')
@@ -60,12 +92,40 @@
                 }
             });
         }
+        let memory = { pages: [], click: null };
+        try {
+            const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+            if (stored && Array.isArray(stored.pages)) {
+                memory = stored;
+            }
+        } catch (e) {}
+        const optionOf = function (pageUrl) {
+            const entry = memory.pages.find(function (item) { return item.page === pageUrl; });
+            return entry ? entry.option : null;
+        };
         if (!current) {
-            try {
-                const remembered = sessionStorage.getItem(storageKey);
-                current = options.find(function (option) { return normalize(option.dataset.url) === remembered; });
-            } catch (e) {}
+            const referrer = firstPageOfTab ? '' : normalize(document.referrer);
+            let remembered = optionOf(page);
+            if (!remembered && memory.click && memory.click.from === referrer) {
+                remembered = memory.click.option;
+            }
+            if (!remembered && referrer !== '') {
+                remembered = optionOf(referrer);
+            }
+            current = options.find(function (option) { return normalize(option.dataset.url) === remembered; });
         }
+        const save = function () {
+            try {
+                sessionStorage.setItem(storageKey, JSON.stringify(memory));
+            } catch (e) {}
+        };
+        memory.click = null;
+        memory.pages = memory.pages.filter(function (item) { return item.page !== page; });
+        if (current) {
+            memory.pages.push({ page: page, option: normalize(current.dataset.url) });
+            memory.pages = memory.pages.slice(-50);
+        }
+        save();
 
         if (current) {
             current.classList.add('is-current');
@@ -75,9 +135,6 @@
                     node.classList.remove('d-none');
                 }
             }
-            try {
-                sessionStorage.setItem(storageKey, normalize(current.dataset.url));
-            } catch (e) {}
             const optionBox = current.getBoundingClientRect();
             const sidebarBox = sidebar.getBoundingClientRect();
             if (optionBox.bottom > sidebarBox.bottom || optionBox.top < sidebarBox.top) {
@@ -85,12 +142,26 @@
             }
         }
 
+        window.addEventListener('pagehide', function () {
+            if (module === '') {
+                return;
+            }
+            try {
+                const open = [];
+                submenus.forEach(function (submenu, index) {
+                    if (!submenu.classList.contains('d-none')) {
+                        open.push(index);
+                    }
+                });
+                sessionStorage.setItem(stateKey, JSON.stringify({ module: module, open: open, scroll: sidebar.scrollTop }));
+            } catch (e) {}
+        });
+
         sidebar.addEventListener('click', function (event) {
             const option = event.target.closest('li[data-url]');
             if (option) {
-                try {
-                    sessionStorage.setItem(storageKey, normalize(option.dataset.url));
-                } catch (e) {}
+                memory.click = { from: page, option: normalize(option.dataset.url) };
+                save();
             }
         }, true);
     })();
