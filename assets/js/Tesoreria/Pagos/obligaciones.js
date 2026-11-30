@@ -175,7 +175,6 @@ const app = {
             const objData = await response.json();
             this.isLoading = false;
             if (objData.status) {
-                this.arrTiposMovimiento = objData.tiposMovimiento;
                 this.arrRetenciones = objData.retenciones;
                 this.redondeoMiles = objData.redondeoMiles;
                 this.objForm.cuentapagar = objData.cuentapagar;

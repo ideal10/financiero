@@ -38,9 +38,7 @@
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
                 echo json_encode([
                     "status"=>true,
-                    "tiposMovimiento"=>$this->model->selectTiposMovimiento($_SESSION['cedulausu']),
                     "retenciones"=>$this->model->selectRetenciones(),
-                    "idcomp"=>$this->model->selectConsecutivoOrden(),
                     "vigencia"=>date("Y"),
                     "fecha"=>date("Y-m-d")
                 ],JSON_UNESCAPED_UNICODE);
@@ -246,8 +244,6 @@
                 $data["total_descuentos"] = $totalDescuentos;
                 $data["total_orden"] = $totalOrden;
                 $data["total_pago"] = $totalPago;
-
-                dep($data);exit;
 
                 try{
 

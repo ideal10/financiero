@@ -14,6 +14,7 @@
         private $parametros;
         private $estadoRubro;
         private $detalleSectorial;
+        private $diviPolas;
         private $flagMeta;
         
 
@@ -179,6 +180,10 @@
                 "detalle_sectorial"=>[
                     "codigo"=>$data["detalle_sectorial"],
                     "nombre"=>isset($this->detalleSectorial[$data["detalle_sectorial"]]) ? $this->detalleSectorial[$data["detalle_sectorial"]] :""
+                ],
+                "divipola"=>[
+                    "codigo"=>$data["divipola"],
+                    "nombre"=>isset($this->diviPolas[$data["divipola"]]) ? $this->diviPolas[$data["divipola"]] :""
                 ]
             ];
             
@@ -302,6 +307,7 @@
                     ccpetservicios"
             );
 
+            $diviPolas = $this->select_all("SELECT * FROM ccpet_divipolas");
             $detalleSectorial = $this->select_all("SELECT * FROM ppto_codigos_sectoriales");
             $fuentes = $this->select_all("SELECT nombre,codigo_fuente FROM ccpet_fuentes_cuipo");
             $vigenciasGasto = $this->select_all("SELECT * FROM ccpet_vigenciadelgasto");
@@ -363,8 +369,10 @@
             $arrDependencias = [];
             $arrProductoServicios = [];
             $arrDetalleSectorial = [];
-            
+            $arrDiviPolas = [];
+
             foreach($detalleSectorial as &$d){ $arrDetalleSectorial[$d["codigo"]] = $d["concepto"]; }
+            foreach($diviPolas as &$d){ $arrDiviPolas[$d["codigo"]] = $d["nombre"]; }
             foreach($bienesTransportables as &$d){ $arrProductoServicios[$d["codigo"]] = $d["nombre"]; }
             foreach($servicios as &$d){ $arrProductoServicios[$d["codigo"]] = $d["nombre"]; }
             foreach($rubrosInversion as &$d){ $arrInversion[$d["bpim"]] = $d["nombre"]; }
@@ -431,6 +439,7 @@
             $this->indicadores = $arrIndicadores;
             $this->productoServicios = $arrProductoServicios;
             $this->detalleSectorial = $arrDetalleSectorial;
+            $this->diviPolas = $arrDiviPolas;
         }
 
         private function getParametroRubro(){
