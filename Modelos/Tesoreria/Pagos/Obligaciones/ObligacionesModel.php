@@ -328,6 +328,7 @@ class ObligacionesModel extends Mysql
 
             $arrData[] = [
                 "id"=>$r["idretencion"],
+                "codigo"=>$ret["codigo"],
                 "nombre"=>$ret["codigo"]." - ".$ret["nombre"],
                 "porcentaje"=>floatval($r["porcentaje"]),
                 "valor"=>$valor,
@@ -514,9 +515,8 @@ class ObligacionesModel extends Mysql
             "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES(?,?)",
             [$this->idOrden,$data["comision"] ? "S" : "N"]
         );
-
+        
         $this->insertDatosDet();
-        $this->insertDescuentos();
 
         //Bases de retención (pagos anteriores seleccionados) y su amortización contable
         /* if(!empty($data["pagosAnteriores"]) && !empty($detalle)){
@@ -539,31 +539,9 @@ class ObligacionesModel extends Mysql
         return $this->idOrden;
     }
 
-    private function insertDescuentos(){
-        $opcion = getTesoParametros()["conta_pago"];
-        $causacion = $opcion == "2" ? "egreso" : "orden";
-        $estadoPpto = $opcion == "2" ? "N" : "S";
-
-        foreach ($this->data["descuentos"] as $r) {  
-            $sql = "INSERT INTO tesoordenpago_retenciones_manual_automatico (id_orden,id_retencion,automatico) VALUES(?,?,?)";
-            $this->insert($sql,[$this->idOrden,$r["id"],$r["auto"]]);
-
-            $sql = "INSERT INTO tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto,base)
-            VALUES(?,?,?,?,?,?,?,?)";
-            $this->insert($sql,[
-                $r["id"],
-                $this->idOrden,
-                $r["porcentaje"],
-                $r["valor"],
-                "S",
-                $causacion,
-                $estadoPpto,
-                $r["base"]
-            ]);
-        }
-    }
-
     private function insertDatosDet(){
+        $opcion = getTesoParametros()["conta_pago"];
+
         $detalle = $this->data["detalle"];
         $vigencia = explode("-",$this->data["fecha"])[0];
         $tercero = $this->data["tercero"]["cedulanit"];
@@ -711,6 +689,43 @@ class ObligacionesModel extends Mysql
                 $d["detalle_sectorial"]["codigo"],
                 $d["meta"]["codigo"],
             ]);
+
+            //$this->insertDescuentos(["centro"=>$cc,"opcion"=>$opcion]);
+        }
+    }
+
+    private function insertDescuentos($data){
+        $centroCosto = $data["cc"];
+        $opcion = $data["opcion"];
+        $causacion = $opcion == "2" ? "egreso" : "orden";
+        $estadoPpto = $opcion == "2" ? "N" : "S";
+
+        /* if($opcion == "1"){
+            $this->contabilizarRetenciones($data,$consec);
+        } */
+        foreach ($this->data["descuentos"] as $r) {  
+            $sql = "INSERT INTO tesoordenpago_retenciones_manual_automatico (id_orden,id_retencion,automatico) VALUES(?,?,?)";
+            $this->insert($sql,[$this->idOrden,$r["id"],$r["auto"]]);
+
+            $sql = "INSERT INTO tesoordenpago_retenciones (id_retencion,id_orden,porcentaje,valor,estado,causacion,pasa_ppto,base)
+            VALUES(?,?,?,?,?,?,?,?)";
+            $this->insert($sql,[
+                $r["id"],
+                $this->idOrden,
+                $r["porcentaje"],
+                $r["valor"],
+                "S",
+                $causacion,
+                $estadoPpto,
+                $r["base"]
+            ]);
+
+            $arrRetenciones = HelperTesoreria::getRetencionDet($r['id']);
+            dep($arrRetenciones);exit;
+
+            foreach($arrRetenciones as $ret){
+                $arrConcepto = getConceptoDet($ret['concepto'],4,"C",$centroCosto);
+            }
         }
     }
 
