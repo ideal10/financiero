@@ -1,4 +1,3 @@
-
 <?php headerAdmin($data);?>
 <!-- MODALES-->
 <div v-show="isModal" class="modal">
