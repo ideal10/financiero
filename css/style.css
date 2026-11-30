@@ -446,6 +446,52 @@ table.table.table-base{
     justify-content:space-between
 }
 
+/*
+ * Sidebar hierarchy: the module groups (and Inicio, Ayuda) are bold titles
+ * split by thin lines, the sections inside a group are medium weight, and
+ * the options hang from a guide line on the left. The arrow of an open
+ * group or section points up and takes the brand green.
+ */
+.menu-sidebar > div{
+    gap: calc(0.5 * var(--spacer)) !important;
+}
+.menu-sidebar > div > * + *{
+    border-top: 1px solid var(--color-gray-light);
+    padding-top: calc(0.5 * var(--spacer));
+}
+.menu-sidebar > div > .btn-dropdown,
+.menu-sidebar > div > .dropdown-container > .btn-dropdown{
+    font-weight: 600;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown{
+    font-weight: 500;
+}
+.menu-sidebar .dropdown-content-submenu > ul{
+    margin: 2px 0 4px 10px;
+    padding-left: 6px !important;
+    border-left: 2px solid var(--color-gray-light) !important;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-item{
+    margin-bottom: 2px;
+}
+.menu-sidebar .dropdown-item.is-current{
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: var(--color-success);
+    font-weight: 600;
+}
+.menu-sidebar .btn-dropdown svg{
+    flex-shrink: 0;
+    transition: transform ease 0.2s;
+}
+.menu-sidebar .btn-dropdown:has(+ .dropdown-content-submenu:not(.d-none)){
+    color: var(--color-success);
+}
+.menu-sidebar .btn-dropdown:has(+ .dropdown-content-submenu:not(.d-none)) svg{
+    transform: rotate(180deg);
+    fill: var(--color-success);
+}
+
 .content-display{
     width: 100%;
     transition: all ease 0.5s;

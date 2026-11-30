@@ -89,6 +89,41 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_the_sidebar_options_carry_their_url_to_find_the_current_one(): void
+    {
+        $_SESSION['navegacion'] = [[
+            'id' => 7,
+            'ruta_temp' => 'teso-principal',
+            'niveles' => ['data' => [[
+                'r' => 1,
+                'nombre' => 'Procesos',
+                'opciones' => ['data' => [['r' => 1, 'ruta' => 'teso-egreso-ccpet', 'nombre' => 'Orden de pago', 'comando' => '']]],
+                'secciones' => ['data' => [[
+                    'r' => 1,
+                    'nombre' => 'Recaudos',
+                    'opciones' => ['data' => [['r' => 1, 'ruta' => 'tesoreria/recaudos/buscar', 'nombre' => 'Buscar', 'comando' => '']]],
+                ]]],
+            ]]],
+        ]];
+
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertStringContainsString('data-url="http://demo.test/financiero/teso-egreso-ccpet" onclick="location.href=\'http://demo.test/financiero/teso-egreso-ccpet\'"', $html);
+        $this->assertStringContainsString('data-url="http://demo.test/financiero/tesoreria/recaudos/buscar" onclick="location.href=\'http://demo.test/financiero/tesoreria/recaudos/buscar\'"', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_opens_and_highlights_the_option_of_the_page(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*querySelectorAll\(\'li\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*sessionStorage\.setItem\(storageKey.*</script>~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
     public function test_the_sidebar_ends_with_an_edge_handle_that_folds_it(): void
     {
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
