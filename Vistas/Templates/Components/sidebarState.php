@@ -28,15 +28,16 @@
  * A window opened with window.open() (the "Nueva ventana" and "Duplicar
  * ventana" buttons) starts with a copy of its opener's sessionStorage and
  * the opener as referrer. Its first page (history.length of 1) therefore
- * ignores the copied open groups, referrer and click, and only keeps what
+ * ignores the copied scroll, referrer and click, and only keeps what
  * was remembered for that same page, so a duplicated screen stays
  * highlighted and a new window on the module's landing page starts clean.
  *
- * Moving between pages of the same module keeps the sidebar as it was: the
- * groups the user left open and its scroll are saved for this tab when the
- * page goes away and restored before the next one paints, so the sidebar
- * does not close, reopen and scroll on every page. Only when the current
- * option ends up out of view is it scrolled to the middle.
+ * The sidebar is an accordion: opening a group or section closes the other
+ * open ones beside it, and a page opens only the path of its option. Its
+ * scroll is saved for this tab when the page goes away and restored before
+ * the next page of the same module paints, so moving inside a group does
+ * not scroll the sidebar. Only when the current option ends up out of view
+ * is it scrolled to the middle.
  */
 ?>
 <script>
@@ -55,18 +56,6 @@
         const stateKey = 'menuSidebarState';
         const module = sidebar.dataset.module || '';
         const firstPageOfTab = window.history.length <= 1;
-        const submenus = Array.from(sidebar.querySelectorAll('.dropdown-content-submenu'));
-        try {
-            const saved = JSON.parse(sessionStorage.getItem(stateKey) || 'null');
-            if (saved && !firstPageOfTab && module !== '' && saved.module === module) {
-                (saved.open || []).forEach(function (index) {
-                    if (submenus[index]) {
-                        submenus[index].classList.remove('d-none');
-                    }
-                });
-                sidebar.scrollTop = saved.scroll || 0;
-            }
-        } catch (e) {}
         const normalize = function (url) {
             try {
                 const parsed = new window.URL(url, window.location.href);
@@ -135,6 +124,16 @@
                     node.classList.remove('d-none');
                 }
             }
+        }
+
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(stateKey) || 'null');
+            if (saved && !firstPageOfTab && module !== '' && saved.module === module) {
+                sidebar.scrollTop = saved.scroll || 0;
+            }
+        } catch (e) {}
+
+        if (current) {
             const optionBox = current.getBoundingClientRect();
             const sidebarBox = sidebar.getBoundingClientRect();
             if (optionBox.bottom > sidebarBox.bottom || optionBox.top < sidebarBox.top) {
@@ -147,14 +146,24 @@
                 return;
             }
             try {
-                const open = [];
-                submenus.forEach(function (submenu, index) {
-                    if (!submenu.classList.contains('d-none')) {
-                        open.push(index);
-                    }
-                });
-                sessionStorage.setItem(stateKey, JSON.stringify({ module: module, open: open, scroll: sidebar.scrollTop }));
+                sessionStorage.setItem(stateKey, JSON.stringify({ module: module, scroll: sidebar.scrollTop }));
             } catch (e) {}
+        });
+
+        sidebar.addEventListener('click', function (event) {
+            const button = event.target.closest('.dropdown-container > .btn-dropdown');
+            const container = button ? button.parentElement : null;
+            const submenu = button ? button.nextElementSibling : null;
+            if (!container || !submenu || submenu.classList.contains('d-none')) {
+                return;
+            }
+            Array.from(container.parentElement.children).forEach(function (sibling) {
+                if (sibling !== container && sibling.classList.contains('dropdown-container')) {
+                    sibling.querySelectorAll('.dropdown-content-submenu').forEach(function (other) {
+                        other.classList.add('d-none');
+                    });
+                }
+            });
         });
 
         sidebar.addEventListener('click', function (event) {
