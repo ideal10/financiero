@@ -32,6 +32,7 @@ final class HeaderAdminTemplateTest extends TestCase
         preg_match('~function menuOpciones\(.*?\n\s*function ~s', $source, $match);
 
         $this->assertSame(2, substr_count($match[0] ?? '', '<li class="dropdown-item'));
+        $this->assertStringNotContainsString("\$opcion['comando']", $match[0] ?? '');
         $this->assertSame(2, substr_count($match[0] ?? '', 'data-url="\'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, \'UTF-8\').\'"'));
     }
 
