@@ -1,4 +1,3 @@
-
 <?php 
 	headerAdmin($data);
 	getModal("modalCuentasBancarias",$data);
