@@ -19,11 +19,24 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertMatchesRegularExpression('~\[v-cloak\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}~', $source);
     }
 
-    public function test_the_home_page_content_box_is_cloaked_until_vue_mounts(): void
+    public function test_the_content_box_and_toolbar_wait_for_vue_unless_the_page_opts_out(): void
     {
         $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
 
-        $this->assertMatchesRegularExpression('~<div class="page-content[^"]*"[^>]*\sv-cloak>~', $source);
+        $this->assertStringContainsString("\$cloak = (!isset(\$data['cloak']) || \$data['cloak']) ? ' v-cloak' : '';", $source);
+        $this->assertMatchesRegularExpression('~<div class="page-content[^"]*"<\?= \$cloak \?>>~', $source);
+        $this->assertStringContainsString("<div<?= \$cloak ?>><?php getTemplate('navButtons',\$data); ?></div>", $source);
+    }
+
+    public function test_the_home_modules_paint_with_the_header_and_only_the_news_modal_waits_for_vue(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $controller = (string) file_get_contents($root.'/Controladores/General/Inicio.php');
+        $view = (string) file_get_contents($root.'/Vistas/General/inicio.php');
+
+        preg_match('~public function inicio\(\).*?getView\(\$this,"inicio",\$data\);~s', $controller, $home);
+        $this->assertStringContainsString("\$data['cloak'] = false;", $home[0] ?? '');
+        $this->assertStringContainsString('<div v-show="isModalNoticia" class="modal" v-cloak>', $view);
     }
 
     public function test_the_vue_page_sidebar_options_carry_their_url_to_find_the_current_one(): void

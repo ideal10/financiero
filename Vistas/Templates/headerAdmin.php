@@ -37,6 +37,10 @@ if (!isset($data['titulo'])) {
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
+/* Pages whose toolbar and content box are plain PHP (the home page) set
+   'cloak' => false so they paint with the header instead of waiting for
+   Vue; whatever they render with Vue carries its own v-cloak. */
+$cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
 
 ?>
 <!DOCTYPE html>
@@ -103,13 +107,13 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
                 </header>
                 <?php }?>
                 <?php if($isNav){ ?>
-                <div v-cloak><?php getTemplate('navButtons',$data); ?></div>
+                <div<?= $cloak ?>><?php getTemplate('navButtons',$data); ?></div>
                 <?php } ?>
                 <div class="loading-container" v-show="isLoading" v-cloak>
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
                 
-                <div class="page-content m-2 p-2 shadow border-radius bg-white" v-cloak>
+                <div class="page-content m-2 p-2 shadow border-radius bg-white"<?= $cloak ?>>
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                     <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                     <?php if($strNombrePagina != "" || $strTitulo != ""){?>

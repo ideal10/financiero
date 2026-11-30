@@ -31,6 +31,7 @@
                 $data['js'] = "inicio.js";
                 $data['menu']= false;
                 $data['nav'] = true;
+                $data['cloak'] = false;
                 $this->view->getView($this,"inicio",$data);
             }else{
                 header("location: ".URL."/principal/inicio");
