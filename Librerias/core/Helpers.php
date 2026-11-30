@@ -1710,6 +1710,9 @@
 
     }
     function getPermisos(){
+        /* The links kept in the session must point at the app root, also when
+           a controller in a subfolder (checkPermiso()) rebuilds them. */
+        $appUrl = \App\Request::appBaseUrl(BASE_URL);
         if(isset($_SESSION['info'])){
             $intConsecutivo = $_SESSION['info']['id_rol'];
             $idUsuario = $_SESSION['id'];
@@ -1723,7 +1726,7 @@
             foreach ($arrModulos as &$modulo) {
                 $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
                 $modulo['ruta'] = str_replace(" ","-",strtolower(replaceChar($modulo['nombre'])));
-                $modulo['full_ruta'] = URL."/principal/modulo/".$modulo['ruta'];
+                $modulo['full_ruta'] = $appUrl."/principal/modulo/".$modulo['ruta'];
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                 $request = $con->select($sql);
 
@@ -1821,7 +1824,7 @@
                                 $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                             }
 
-                            $opcion['url'] = URL."/".$opcion['ruta'];
+                            $opcion['url'] = $appUrl."/".$opcion['ruta'];
                             $opcion['ruta_modulo'] = $modulo['full_ruta'];
                             $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                             $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
@@ -1866,7 +1869,7 @@
                             $opcion["u"] = $_SESSION["id"]==1 ? true : false;
                             $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                         }
-                        $opcion['url'] = URL."/".$opcion['ruta'];
+                        $opcion['url'] = $appUrl."/".$opcion['ruta'];
                         $opcion['ruta_modulo'] = $modulo['full_ruta'];
                         $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
                         $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
@@ -1912,8 +1915,8 @@
                 $modulo["d"] = $modulo['niveles']["d"];
 
                 $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
-                $modulo['url'] = URL."/modulo/".$modulo['ruta'];
-                $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
+                $modulo['url'] = $appUrl."/modulo/".$modulo['ruta'];
+                $modulo['url_temp'] = $appUrl."/".$modulo['ruta_temp'];
                 $arrUrlPermisos[$modulo['url']] = $modulo;
                 $arrUrlPermisos[$modulo['url_temp']] = $modulo;
                 $arrUrlPermisos[$modulo['full_ruta']] = $modulo;

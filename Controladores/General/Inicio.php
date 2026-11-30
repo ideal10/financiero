@@ -13,7 +13,13 @@
 
         public function inicio(){
             if(isset($_SESSION['login'])){
-                if (empty($_SESSION['navegacion'])) {
+                /* Rebuild the navigation when it is missing or its module links
+                   do not start at the app root: before getPermisos() used the
+                   app root, a controller in a subfolder could rebuild them under
+                   its own folder and leave every module link broken. */
+                $navegacion = $_SESSION['navegacion'] ?? [];
+                $primerModulo = is_array($navegacion) ? (array_first($navegacion) ?? []) : [];
+                if (empty($navegacion) || !str_starts_with((string) ($primerModulo['full_ruta'] ?? ''), URL."/principal/modulo/")) {
                     getPermisos();
                 }
                 unset($_SESSION['modulo']);
