@@ -25,4 +25,13 @@ final class HeaderAdminTemplateTest extends TestCase
 
         $this->assertMatchesRegularExpression('~<div class="page-content[^"]*"[^>]*\sv-cloak>~', $source);
     }
+
+    public function test_the_vue_page_sidebar_options_carry_their_url_to_find_the_current_one(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Librerias/core/Helpers.php');
+        preg_match('~function menuOpciones\(.*?\n\s*function ~s', $source, $match);
+
+        $this->assertSame(2, substr_count($match[0] ?? '', '<li class="dropdown-item'));
+        $this->assertSame(2, substr_count($match[0] ?? '', 'data-url="\'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, \'UTF-8\').\'"'));
+    }
 }
