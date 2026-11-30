@@ -66,4 +66,15 @@ final class HeaderAdminTemplateTest extends TestCase
             $script
         );
     }
+
+    public function test_the_module_cover_text_stays_under_the_fixed_header(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $view = (string) file_get_contents($root.'/Vistas/General/modulo.php');
+        $css = (string) file_get_contents($root.'/css/style.css');
+
+        $this->assertStringContainsString('class="position-absolute top-0 start-0 p-4 text-white module-cover-text"', $view);
+        $this->assertDoesNotMatchRegularExpression('~class="[^"]*\bz-1\b~', $view);
+        $this->assertMatchesRegularExpression('~\.module-cover \.module-cover-text\s*\{\s*z-index:\s*1;\s*\}~', $css);
+    }
 }
