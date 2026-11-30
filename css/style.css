@@ -447,6 +447,25 @@ table.table.table-base{
 }
 
 /*
+ * Moving between pages of financiero swaps them with a view transition
+ * instead of blanking the window, and the sidebar is its own still layer,
+ * so it stays put while the content changes. The swap is instant: no fade
+ * slows the navigation down. Browsers without cross-document view
+ * transitions just load the page as before.
+ */
+@view-transition{
+    navigation: auto;
+}
+.menu-sidebar{
+    view-transition-name: menu-sidebar;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*){
+    animation: none;
+}
+
+/*
  * Sidebar hierarchy: the module groups (and Inicio, Ayuda) are bold titles
  * split by thin lines, the sections inside a group are medium weight, and
  * the options hang from a guide line on the left. The arrow of an open

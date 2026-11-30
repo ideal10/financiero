@@ -118,7 +118,29 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
         $this->assertMatchesRegularExpression(
-            '~<script>.*querySelectorAll\(\'li\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*sessionStorage\.setItem\(storageKey.*</script>~s',
+            '~<script>.*querySelectorAll\(\'li\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*optionOf\(page\).*memory\.click\.from === referrer.*optionOf\(referrer\).*memory\.click = null.*memory\.pages\.push\(\{ page: page, option: .*\}\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*memory\.click = \{ from: page, option: .*</script>~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_keeps_its_open_groups_and_scroll_between_pages_of_the_tab(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*JSON\.parse\(sessionStorage\.getItem\(stateKey\).*saved\.module === module.*classList\.remove\(\'d-none\'\).*sidebar\.scrollTop = saved\.scroll.*addEventListener\(\'pagehide\'.*sessionStorage\.setItem\(stateKey, JSON\.stringify\(\{ module: module, open: open, scroll: sidebar\.scrollTop \}\)\).*</script>~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_new_window_ignores_the_sidebar_state_copied_from_its_opener(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*const firstPageOfTab = window\.history\.length <= 1;.*if \(saved && !firstPageOfTab && .*const referrer = firstPageOfTab \? \'\' : normalize\(document\.referrer\);.*</script>~s',
             $html
         );
     }
