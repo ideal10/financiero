@@ -34,4 +34,22 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertSame(2, substr_count($match[0] ?? '', '<li class="dropdown-item'));
         $this->assertSame(2, substr_count($match[0] ?? '', 'data-url="\'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, \'UTF-8\').\'"'));
     }
+
+    public function test_pages_swap_with_a_view_transition_that_keeps_the_sidebar_still(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css');
+
+        $this->assertMatchesRegularExpression('~@view-transition\s*\{\s*navigation:\s*auto;\s*\}~', $css);
+        $this->assertMatchesRegularExpression('~\.menu-sidebar\s*\{\s*view-transition-name:\s*menu-sidebar;\s*\}~', $css);
+    }
+
+    public function test_a_click_outside_closes_dropdowns_but_not_the_sidebar_groups(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/css/programas.js');
+
+        $this->assertStringContainsString(
+            'document.querySelectorAll(".dropdown-container:not(.menu-sidebar .dropdown-container)")',
+            $script
+        );
+    }
 }

@@ -1152,8 +1152,13 @@ function toggleWorkstation(element){
 	htmlSidebar.classList.toggle("toggle");
 }
 
+/*
+ * A click outside a dropdown closes it. The module sidebar's groups and
+ * sections are left alone: they stay as the user opened them, and
+ * Vistas/Templates/Components/sidebarState.php carries them across pages.
+ */
 document.addEventListener("click",function(event){
-    const dropdowns = document.querySelectorAll(".dropdown-container");
+    const dropdowns = document.querySelectorAll(".dropdown-container:not(.menu-sidebar .dropdown-container)");
     const multiSelects = document.querySelectorAll(".select-wrapper");
     dropdowns.forEach(e => {if(!e.contains(event.target)){
 		if(!e.children[1].classList.contains("no-hide")){
