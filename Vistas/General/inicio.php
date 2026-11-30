@@ -142,7 +142,7 @@
 </div>
 
 <!-- MODALES -->
-<div v-show="isModalNoticia" class="modal">
+<div v-show="isModalNoticia" class="modal" v-cloak>
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
