@@ -39,6 +39,8 @@ final class ImporterTest extends TestCase
             'logo' => ['imagenes/escudo.jpg', Zone::Assets],
             'signature, any case' => ['imagenes/Firma_Fabian.png', Zone::Assets],
             'domain logo' => ['assets/img/logos/escudo02.jpg', Zone::Assets],
+            'domain report header' => ['assets/img/logos/eng02.jpg', Zone::Assets],
+            'domain entity logo' => ['assets/img/logos/logoentidad02.jpg', Zone::Assets],
             'domain signature' => ['assets/img/firmas/02/firma_alcalde.png', Zone::Assets],
             'template' => ['formatos/plantilla_tenant.xlsx', Zone::Assets],
             'contract document template' => ['plantillas/plantilla_tenant.docx', Zone::Assets],
@@ -49,6 +51,8 @@ final class ImporterTest extends TestCase
             'UI icon' => ['imagenes/descargar.png', 'shared image'],
             'shipped module icon' => ['assets/img/modulo_contabilidad.webp', 'shipped image'],
             'another entity logo' => ['assets/img/logos/escudo07.jpg', 'other entity'],
+            'another entity report header' => ['assets/img/logos/eng07.jpg', 'other entity'],
+            'another entity entity logo' => ['assets/img/logos/logoentidad08.png', 'other entity'],
             'another entity signature' => ['assets/img/firmas/07/firma.png', 'other entity'],
             'file shipped with the app' => ['informacion/listacamposnuevos.xlsx', 'shipped with the app'],
         ];

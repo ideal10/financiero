@@ -23,8 +23,9 @@ use SplFileInfo;
  *   permanent contract documents);
  * - from imagenes/, only the branding the app reads per tenant (escudo,
  *   eng, firma*, logo*, photo_*, articulo_*), not the UI icons beside it;
- * - from the per-entity logo and signature folders of a clone serving
- *   several entities, only the tenant's own legacy domain code;
+ * - from the per-entity logos and signatures of a clone serving several
+ *   entities (assets/img/logos/{escudo,eng,logoentidad}<code>.*,
+ *   assets/img/firmas/<code>/), only the tenant's own legacy domain code;
  * - no file the deployed app ships at the same path, which a tenant copy
  *   would shadow, and no executable file type.
  *
@@ -90,7 +91,7 @@ final class Importer
             return 'shipped image';
         }
 
-        if (preg_match('~^assets/img/(logos/escudo|firmas/)([^/.]*)~', $path, $matches) && $this->domainCode !== null && $matches[2] !== $this->domainCode) {
+        if (preg_match('~^assets/img/(?:logos/(?:escudo|eng|logoentidad)|firmas/)([^/.]*)~', $path, $matches) && $this->domainCode !== null && $matches[1] !== $this->domainCode) {
             return 'other entity';
         }
 
