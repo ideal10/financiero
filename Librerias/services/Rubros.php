@@ -89,8 +89,9 @@
                 }
             }
 
+            $meta = $meta != "" ? "- $meta" : "";
             $fuente = $data['fuente']."-".$this->fuentes[$data['fuente']];
-            $nombre = "$nombre - $meta -$fuente";
+            $nombre = "$nombre $meta -$fuente";
             if($data['medio_pago']=="SSF"){
                 $nombre.=" / Sin situación de fondos";
             }
@@ -241,7 +242,8 @@
             $rubrosGastos = $this->select_all("SELECT 
                     codigo, 
                     codigo_auxiliar,
-                    nombre 
+                    nombre,
+                    nombre_auxiliar 
                 FROM 
                     cuentasccpet
                 WHERE
@@ -251,7 +253,8 @@
             $rubrosIngresos = $this->select_all("SELECT 
                     codigo, 
                     codigo_auxiliar,
-                    nombre 
+                    nombre,
+                    nombre_auxiliar 
                 FROM 
                     cuentasingresosccpet
                 WHERE tipo = 'C'"
@@ -329,22 +332,26 @@
             
             foreach($rubrosGastos as &$d){ 
                 $codigo = $d["codigo"];
+                $nombre = $d["nombre"];
 
                 if($d["codigo_auxiliar"] != ""){
                     $codigo = $codigo."-".$d["codigo_auxiliar"];
+                    $nombre = $nombre."-".$d["nombre_auxiliar"];
                 }
 
-                $arrGastos[$codigo] = $d["nombre"]; 
+                $arrGastos[$codigo] = $nombre; 
             }
 
             foreach($rubrosIngresos as &$d){ 
                 $codigo = $d["codigo"];
+                $nombre = $d["nombre"];
 
                 if($d["codigo_auxiliar"] != ""){
                     $codigo = $codigo."-".$d["codigo_auxiliar"];
+                    $nombre = $nombre."-".$d["nombre_auxiliar"];
                 }
 
-                $arrIngresos[$codigo] = $d["nombre"]; 
+                $arrIngresos[$codigo] = $nombre; 
             }
 
             foreach($vigenciasGasto as &$d){ $arrVigencias[$d["codigo"]] = $d["nombre"]; }
