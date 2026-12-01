@@ -79,44 +79,46 @@
             $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
             $request = 0;
             foreach($arrConcepto as $concepto){
-
-                $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
-                $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
-                $sql="INSERT INTO comprobante_det (
-                    id_comp,
-                    cuenta,
-                    tercero,
-                    centrocosto,
-                    detalle,
-                    valdebito,
-                    valcredito,
-                    estado,
-                    vigencia,
-                    tipo_comp,
-                    numerotipo,
-                    bodega_ubicacion,
-                    cedula_catastral
-                )
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
-
-                $strIdComp = $intIdComp.' '.$intConsecutivo;
-                $arrValuesDet = [
-                    $strIdComp,
-                    $concepto['cuenta'],
-                    $strTercero,
-                    $strCentroCosto,
-                    $strDescripcion,
-                    $debito,
-                    $credito,
-                    $intEstado,
-                    $strVigencia,
-                    $intIdComp,
-                    $intConsecutivo,
-                    $orden,
-                    $empleado
-                ];
-
-                $request = $con->insert($sql,$arrValuesDet);
+                if($concepto["cuenta"] !=""){
+                    $strDescripcion = isset($concepto["descripcion"]) ? $concepto["descripcion"] : $strDescripcion;
+                    $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
+                    $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
+                    $sql="INSERT INTO comprobante_det (
+                        id_comp,
+                        cuenta,
+                        tercero,
+                        centrocosto,
+                        detalle,
+                        valdebito,
+                        valcredito,
+                        estado,
+                        vigencia,
+                        tipo_comp,
+                        numerotipo,
+                        bodega_ubicacion,
+                        cedula_catastral
+                    )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+    
+                    $strIdComp = $intIdComp.' '.$intConsecutivo;
+                    $arrValuesDet = [
+                        $strIdComp,
+                        $concepto['cuenta'],
+                        $strTercero,
+                        $strCentroCosto,
+                        $strDescripcion,
+                        $debito,
+                        $credito,
+                        $intEstado,
+                        $strVigencia,
+                        $intIdComp,
+                        $intConsecutivo,
+                        $orden,
+                        $empleado
+                    ];
+    
+                    $request = $con->insert($sql,$arrValuesDet);
+                }
             }
             return $request;
         }
@@ -210,7 +212,7 @@
                 $req["bpim"].
                 $req["detalle_sectorial"];
 
-                $arrCuentas[$llave] = [
+                $arrCuentas[$llave][] = [
                     "cuenta_debito"=>$req["cuenta_debito"],
                     "cuenta_credito"=>$req["cuenta_credito"],
                     "contabiliza"=>$req["contabiliza"] == "S",

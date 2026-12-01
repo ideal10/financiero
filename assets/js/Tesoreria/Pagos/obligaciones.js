@@ -91,7 +91,7 @@ const app = {
                 pagos_vigencia_formato:"$0",
                 iva_formato: "$0",
                 pagos_vigencia:0,
-                iva: 0,
+                iva: "",
                 valor_rp: 0,
                 saldo_rp: 0,
                 valor: 0,
@@ -358,7 +358,6 @@ const app = {
         updateBaseRete:function(){
             const descuentos = this.objForm.descuentos;
             let base = this.totalBase;
-            console.log(base)
 
             for(let i=0;i < descuentos.length;i++){
                 const data = descuentos[i];
