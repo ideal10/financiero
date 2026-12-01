@@ -99,11 +99,10 @@
 
 
                 $descuentos = $this->model->selectRetencionesDestino($request["destino_compra"],$base,$iva);
-                $totalDescuentos = array_sum(array_column($descuentos,"valor"));
 
                 $alertas = $this->getAlertas($request["tercero"]["cedulanit"]);
 
-                $request["valor"] = $totalValor;
+                $request["saldo_rp"] = $totalValor;
                 $request["base"] = $base;
                 $request["descuentos"] = $descuentos;
 
@@ -169,14 +168,18 @@
                 $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
                 $errores = is_array($errores) ? $errores : [];
 
+                if($data["iva"] == "" || $data["iva"] < 0){
+                    $errores["iva"][] = "El valor debe ser igual o mayor a cero";
+                }
+
                 $this->model->setRp($data["rp"]);
                 $this->model->selectPagosAnteriores();
                 $pagosAnteriores = $this->model->getPagosAnteriores();
 
                 foreach ($data["detalle"] as &$r) {
                     $cuentaDestino = $r["cuenta_destino"];
-                    $debito = $cuentaDestino["cuenta_debito"];
-                    $credito = $cuentaDestino["cuenta_credito"];
+                    $debito = $cuentaDestino["debito_seleccionada"];
+                    $credito = $cuentaDestino["credito_seleccionada"];
 
                     $llaveDestino = $r["cuenta"]["codigo"].
                     $r["fuente"]["codigo"].
@@ -212,18 +215,16 @@
                         $r["errores"]["saldo"][] = "El valor debe ser menor o igual a ".formatNum($saldo);
                     }
 
-                    if($cuentaDestino["contabiliza"]){
-                        if($debito == "" || $credito == ""){
-                            $errores["detalle"][0] = "Algunos rubros están sin cuentas contables.";
-                        }
+                    if($debito == "" || $credito == ""){
+                        $errores["detalle"][0] = "Algunos rubros están sin cuentas contables.";
+                    }
 
-                        if($debito == ""){
-                            $r["errores"]["debito"][] = "La cuenta débito está vacía";
-                        }
+                    if($debito == ""){
+                        $r["errores"]["debito"][] = "La cuenta débito está vacía";
+                    }
 
-                        if($credito == ""){
-                            $r["errores"]["credito"][] = "La cuenta crédito está vacía";
-                        }
+                    if($credito == ""){
+                        $r["errores"]["credito"][] = "La cuenta crédito está vacía";
                     }
                 }
 
