@@ -1,4 +1,11 @@
-<?php //V 1000 12/12/16 
+<?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
+ * Reason: uses removed mysql_* functions (fails on PHP 7.4) and numbers liquidations outside AMS.
+ * Superseded by AMS Predial > Facturas (teso-ams-facturapredials.php).
+ * Do not extend, reuse or link to this file.
+ */
+//V 1000 12/12/16 
 ?>
 <?php
 require "comun.inc";

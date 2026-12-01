@@ -120,7 +120,7 @@ const app = {
             });
         },
 
-        reflejar:async function(){
+        reflejar:async function(id = ""){
             const vue = this;
 
             Swal.fire({
@@ -134,10 +134,12 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    vue.isLoading = true;
+                    if(id != ""){
+                        vue.objForm.consecutivo = id;
+                    }
+
                     const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/reflejar",{method:"POST",body: JSON.stringify(vue.objForm)});
                     const objData = await response.json();
-                    vue.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");

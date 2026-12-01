@@ -10,10 +10,18 @@
     },
     "autoload": {
         "psr-4": {
-            "AMS\\": "ams/"
+            "AMS\\": "ams/",
+            "App\\": "app/"
         },
         "files": [
             "ams/Helpers.php"
         ]
+    },
+    "require-dev": {
+        "laravel/pint": "^1.29"
+    },
+    "scripts": {
+        "lint": "pint app api ams tests",
+        "lint:check": "pint --test app api ams tests"
     }
 }

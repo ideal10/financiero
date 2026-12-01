@@ -6,6 +6,8 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
+use App\Http\JsonResponse;
+
 header('Content-Type: application/json;charset=utf8');
 
 ams_require_inbound_token();
@@ -16,47 +18,40 @@ ams_require_inbound_token();
  * (annulled), as the retired v0.1 OldLiquidacion::set_paid() and
  * updateStatusCancel() did.
  *
- * Paid only flips the header and the predio's `pago` flag, like the cash desk
+ * Paid only flips the header and the property year's `tesoprediosavaluos.pago` flag, like the cash desk
  * (teso-recibocaja.php); open and annulled also reach the detail rows.
  * Idempotent, so AMS can retry.
  */
-function respond(int $status, array $body)
-{
-    http_response_code($status);
-    echo json_encode($body);
-    exit;
-}
-
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (! is_array($input) || ! isset($input['consecutive']) || ! is_numeric($input['consecutive'])) {
-    respond(422, ['error' => 'consecutive is required and must be numeric.']);
+    JsonResponse::send(422, ['error' => 'consecutive is required and must be numeric.']);
 }
 
 if (! isset($input['state']) || ! in_array($input['state'], ['S', 'P', 'N'], true)) {
-    respond(422, ['error' => "state must be one of 'S', 'P', 'N'."]);
+    JsonResponse::send(422, ['error' => "state must be one of 'S', 'P', 'N'."]);
 }
 
-$idPredial = (int) $input['consecutive'];
+$consecutive = (int) $input['consecutive'];
 $state = $input['state'];
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$linkbd = null;
+$con = null;
 
 try {
-    $linkbd = conectar_v7();
-    $linkbd->set_charset('utf8');
-    $linkbd->begin_transaction();
+    $con = conectar_v7();
+    $con->set_charset('utf8');
+    $con->begin_transaction();
 
-    $stmt = $linkbd->prepare('SELECT codigocatastral, estado FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE');
-    $stmt->bind_param('i', $idPredial);
+    $stmt = $con->prepare('SELECT codigocatastral, estado FROM tesoliquidapredial WHERE idpredial = ? FOR UPDATE');
+    $stmt->bind_param('i', $consecutive);
     $stmt->execute();
     $liquidation = $stmt->get_result()->fetch_assoc();
 
     if (! $liquidation) {
-        $linkbd->rollback();
-        respond(404, ['error' => "No liquidation {$idPredial}."]);
+        $con->rollback();
+        JsonResponse::send(404, ['error' => "No liquidation {$consecutive}."]);
     }
 
     $statements = ['UPDATE tesoliquidapredial SET estado = ? WHERE idpredial = ?'];
@@ -67,30 +62,30 @@ try {
     }
 
     foreach ($statements as $sql) {
-        $stmt = $linkbd->prepare($sql);
-        $stmt->bind_param('si', $state, $idPredial);
+        $stmt = $con->prepare($sql);
+        $stmt->bind_param('si', $state, $consecutive);
         $stmt->execute();
     }
 
-    // Only a change into or out of 'P' touches the predio's paid flag.
+    // Only a change into or out of 'P' touches the property year's paid flag.
     if (($state === 'P') !== ($liquidation['estado'] === 'P')) {
-        $pago = $state === 'P' ? 'S' : 'N';
+        $paidFlag = $state === 'P' ? 'S' : 'N';
 
-        $stmt = $linkbd->prepare(
+        $stmt = $con->prepare(
             'UPDATE tesoprediosavaluos SET pago = ?
              WHERE codigocatastral = ? AND vigencia IN (SELECT vigliquidada FROM tesoliquidapredial_det WHERE idpredial = ?)'
         );
-        $stmt->bind_param('ssi', $pago, $liquidation['codigocatastral'], $idPredial);
+        $stmt->bind_param('ssi', $paidFlag, $liquidation['codigocatastral'], $consecutive);
         $stmt->execute();
     }
 
-    $linkbd->commit();
+    $con->commit();
 
-    respond(200, ['ok' => true, 'idpredial' => $idPredial, 'estado' => $state]);
+    JsonResponse::send(200, ['ok' => true, 'consecutive' => $consecutive, 'estado' => $state]);
 } catch (Throwable $e) {
-    if ($linkbd) {
-        $linkbd->rollback();
+    if ($con) {
+        $con->rollback();
     }
 
-    respond(500, ['error' => $e->getMessage()]);
+    JsonResponse::send(500, ['error' => $e->getMessage()]);
 }

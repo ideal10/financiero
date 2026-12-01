@@ -101,12 +101,44 @@ class OtrosRecaudos extends Controllers
     public function excelBuscar()
     {
         if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
-            $data['titulo_pagina'] = "Liquidacion otros recaudos";
-            $data['modulo'] = "TESORERIA";
-            $data['nombre_archivo'] = "listado_otros_cobros";
-            $data['data'] = $_POST['data'];
+            // 1. Leer los filtros enviados desde JS (exportarPost) en formato JSON
+            $filtros = json_decode($_POST['data'] ?? '{}', true) ?: [];
 
-            $this->view->getView($this, "Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel", $data, true);
+            // 2. Reutilizar el mismo método del Modelo que usa el buscador, pero pasando
+            //    $limitePagina = "" para traer TODOS los registros filtrados (sin paginación)
+            $resultado = $this->model->getAllOtrosCobros("1", "", $filtros);
+            $datos = $resultado['data'] ?? [];
+
+            // 3. Generar y descargar el Excel con el servicio genérico (sin vista *-excel.php aparte)
+            ExcelExportService::download([
+                'archivo'  => 'listado_liquidacion_otros_tributos',
+                'modulo'   => 'TESORERIA',
+                'titulo'   => 'Liquidacion otros tributos',
+                'columnas' => [
+                    ['label' => 'Consecutivo',      'key' => 'id_recaudo'],
+                    ['label' => 'Fecha de recaudo', 'key' => 'fecha'],
+                    // 'format' => 'text' evita que cédulas/NIT largos se conviertan a notación científica
+                    ['label' => 'Cedula / Nit',     'key' => 'tercero', 'format' => 'text'],
+                    ['label' => 'Tercero',          'key' => 'nombre_tercero'],
+                    // 'width' => 70 fija el ancho de esta columna; las demás usan AutoSize automáticamente
+                    ['label' => 'Concepto',         'key' => 'concepto', 'width' => 70],
+                    ['label' => 'Valor total',      'key' => 'valortotal'],
+                    // Se puede pasar una función en 'key' para transformar códigos a texto legible
+                    ['label' => 'Estado',           'key' => function ($item) {
+                        if ($item['estado'] == 'S') {
+                            return 'Pago pendiente';
+                        }
+                        if ($item['estado'] == 'P') {
+                            return 'Pago realizado';
+                        }
+                        if ($item['estado'] == 'R') {
+                            return 'Liquidacion reversada';
+                        }
+                        return 'Pago anulado';
+                    }],
+                ],
+                'datos' => $datos,
+            ]);
         } else {
             header("location: " . URL);
             die();

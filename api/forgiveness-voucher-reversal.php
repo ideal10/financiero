@@ -5,7 +5,9 @@ ini_set('display_errors', '0');
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/../Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php';
+
+use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -18,7 +20,20 @@ ams_require_inbound_token();
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (! is_array($input) || ! isset($input['forgiveness_consecutive']) || ! is_numeric($input['forgiveness_consecutive'])) {
-    predial_saldada_responder(422, ['error' => 'forgiveness_consecutive is required and must be numeric.']);
+    JsonResponse::send(422, ['error' => 'forgiveness_consecutive is required and must be numeric.']);
 }
 
-predial_saldada_reversar(PREDIAL_TIPO_COMP_PRESCRIPCION, (int) $input['forgiveness_consecutive']);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+try {
+    $con = conectar_v7();
+    $con->set_charset('utf8');
+
+    JsonResponse::send(200, SettlementVoucherAccounting::reverse(
+        $con,
+        SettlementVoucherAccounting::FORGIVENESS,
+        (int) $input['forgiveness_consecutive']
+    ));
+} catch (Throwable $e) {
+    JsonResponse::send(500, ['error' => $e->getMessage()]);
+}

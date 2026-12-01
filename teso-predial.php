@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Predial > Facturas (teso-ams-facturapredials.php).
+ * Kept in place because menu options are not moved; writes are blocked by
+ * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
+ */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -1555,6 +1561,8 @@ setlocale(LC_ALL, "es_ES");
 		<input type="hidden" name="var2" id="var2" value="<?php echo $_POST['var2']; ?>" />
 		<?php
 		if ($_POST['oculto'] == '2') {
+			require_once __DIR__ . '/vendor/autoload.php';
+			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Facturas (teso-ams-facturapredials.php)');
 			$user = $_SESSION['cedulausu'];
 			if ($_POST['var1'] != 0) {
 				for ($y = 0; $y < count($_POST['dselvigencias']); $y++) {

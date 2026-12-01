@@ -1,4 +1,11 @@
-<?php //V 1000 12/12/16 
+<?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
+ * Reason: mass bank-file receipts; does not parse on PHP 7.4 (syntax error at the original line 325), uses removed mysql_* functions and pays liquidations without notifying AMS. Bank reconciliation will be an AMS feature.
+ * Superseded by teso-recibocaja.php / teso-anularecibocaja.php (registran el pago en AMS).
+ * Do not extend, reuse or link to this file.
+ */
+//V 1000 12/12/16 
 ?>
 <?php
 require "comun.inc";

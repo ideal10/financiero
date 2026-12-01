@@ -2,8 +2,6 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use AMS\PropertyTax;
-
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -310,59 +308,21 @@ date_default_timezone_set("America/Bogota");
 				$bloq = bloqueos($_SESSION['cedulausu'], $row[2]);
 				if ($bloq >= 1) {
 
-					$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-					mysqli_query($linkbd, $sqlr);
-					$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-					mysqli_query($linkbd, $sqlr);
+					// AMS is told first; nothing local changes unless it agrees.
+					$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
+					$errorAms = $anulacion->reverseInAms($row);
 
-					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-					$reversalFailed = false;
-					if ($row[10] == '1') {
-						$sql = "SELECT FIND_IN_SET($_POST[var1],recibo),idacuerdo FROM tesoacuerdopredial ";
-						$result = mysqli_query($linkbd, $sql);
-						$val = 0;
-						$compro = 0;
+					if ($errorAms !== null) {
+						echo "<script>despliegamodalm('visible','2','$errorAms');</script>";
+					} else {
+						$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
+						mysqli_query($linkbd, $sqlr);
+						$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
+						mysqli_query($linkbd, $sqlr);
 
-						while ($fila = mysqli_fetch_row($result)) {
-							if ($fila[0] != 0) {
-								$val = $fila[0];
-								$compro = $fila[1];
-								break;
-							}
-						}
+						//********PREDIAL: reabre la cuota del acuerdo o la liquidacion
+						$anulacion->reopenLocally($row);
 
-						if ($val > 0) {
-							$valrem = ",$_POST[var1]";
-							$sql = "UPDATE tesoacuerdopredial SET cuota_pagada=cuota_pagada-1, abono=abono-(valor_pago/cuotas) WHERE idacuerdo = '$compro' ";
-							mysqli_query($linkbd, $sql);
-						} else {
-							$sqlr = "update tesoliquidapredial set estado='S' where idpredial=$row[4]";
-							mysqli_query($linkbd, $sqlr);
-							//**** AVALUOS ****
-							$sqlr = "select * from tesoliquidapredial  where idpredial=$row[4]";
-							$res = mysqli_query($linkbd, $sqlr);
-							$rf = mysqli_fetch_row($res);
-							$codcat = $rf[1];
-							$sqlr = "select * from tesoliquidapredial_det  where idpredial=$row[4]";
-							$res = mysqli_query($linkbd, $sqlr);
-
-							try {
-								(new PropertyTax())->reverseInvoicePayment((int) $row[4]);
-							} catch (\AMS\ApiException $e) {
-								$reversalFailed = true;
-								echo "<script>despliegamodalm('visible','2','No se pudo reversar el pago en AMS, intente de nuevo.');</script>";
-							}
-
-							if (!$reversalFailed) {
-								while ($rf = mysqli_fetch_row($res)) {
-									$sqlr = "update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
-									mysqli_query($linkbd, $sqlr);
-								}
-							}
-						}
-					}
-
-					if (!$reversalFailed) {
 						if ($row[10] == '2') {
 							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
 							mysqli_query($linkbd, $sqlr);

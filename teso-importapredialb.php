@@ -1,4 +1,11 @@
-<?php //V 1000 12/12/16 
+<?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
+ * Reason: old copy of teso-importapredial.php, not linked.
+ * Superseded by AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php).
+ * Do not extend, reuse or link to this file.
+ */
+//V 1000 12/12/16 
 ?>
 <?php
 require "comun.inc";

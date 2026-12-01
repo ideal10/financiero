@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php).
+ * Kept in place because menu options are not moved; writes are blocked by
+ * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
+ */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -342,6 +348,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<?php
 		$oculto = $_POST['oculto'];
 		if ($_POST['oculto'] == '2') {
+			require_once __DIR__ . '/vendor/autoload.php';
+			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php)');
 			if ($_POST['nombre'] != "" and $_POST['codigo'] != "" and $_POST['ingreso']) {
 				$a = date('Y');
 				$fecini = $a . "-01-01";
