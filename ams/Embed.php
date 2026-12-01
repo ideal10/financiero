@@ -98,23 +98,29 @@ class Embed
             $baseUrl = ams_embed_base_url();
         } catch (\RuntimeException $e) {
             error_log('AMS embed misconfigured for path "' . $path . '": ' . $e->getMessage());
-            static::renderError($titulo, 503, 'Configuración incompleta', 'La conexión con AMS no está configurada en este servidor. Comunícate con soporte técnico.');
-
-            return;
+            $baseUrl = null;
         }
 
         header('Cache-control: no-cache, no-store, must-revalidate');
         header('Content-Type: text/html;charset=utf8');
-        header('Access-Control-Allow-Origin: ' . $baseUrl);
-        header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl . ' https://code.jquery.com');
-        header('Vary: Origin');
 
+        if ($baseUrl !== null) {
+            header('Access-Control-Allow-Origin: ' . $baseUrl);
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl . ' https://code.jquery.com');
+            header('Vary: Origin');
+        }
+
+        // Loaded before rendering anything so an error page also gets the header and menu.
         require __DIR__.'/../comun.inc';
         require __DIR__.'/../funciones.inc';
 
         date_default_timezone_set('America/Bogota');
 
-        $date = date('d_m_Y_h_i_s');
+        if ($baseUrl === null) {
+            static::renderError($modulo, $titulo, 503, 'Configuración incompleta', 'La conexión con AMS no está configurada en este servidor. Comunícate con soporte técnico.');
+
+            return;
+        }
 
         try {
             $iframe = static::iframe($path, [], true);
@@ -122,13 +128,127 @@ class Embed
             error_log('AMS embed failed for path "' . $path . '": ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
 
             if (in_array($e->statusCode, [401, 403], true)) {
-                static::renderError($titulo, 502, 'AMS rechazó la autenticación', 'AMS no aceptó las credenciales con las que Financiero se conecta (token de servicio inválido o vencido). Comunícate con soporte técnico.');
+                static::renderError($modulo, $titulo, 502, 'AMS rechazó la autenticación', 'AMS no aceptó las credenciales con las que Financiero se conecta (token de servicio inválido o vencido). Comunícate con soporte técnico.');
             } else {
-                static::renderError($titulo, 503, 'No se pudo conectar con AMS', 'El servicio de AMS no respondió correctamente. Por favor intenta nuevamente en unos minutos. Si el problema persiste, comunícate con soporte técnico.');
+                static::renderError($modulo, $titulo, 503, 'No se pudo conectar con AMS', 'El servicio de AMS no respondió correctamente. Por favor intenta nuevamente en unos minutos. Si el problema persiste, comunícate con soporte técnico.');
             }
 
             return;
         }
+
+        $content = <<<EOF
+<div id="loading-container" class="loading-container">
+            <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
+        </div>
+
+        {$iframe}
+EOF;
+
+        $script = <<<EOF
+<script>
+            $(document).ready(() => {
+                $('#loading-container').show();
+                $('#laravel-iframe').hide();
+
+                $('#laravel-iframe').ready(() => {
+                    $('#loading-container').hide();
+                    $('#laravel-iframe').show();
+                });
+
+                window.addEventListener('message', (e) => {
+                    switch (e.data?.action) {
+                        case 'newWindow':
+                            window.open('{$modulo}-principal', '_blank').focus();
+                            break;
+                        case 'duplicateWindow':
+                            window.open(window.location, '_blank').focus();
+                            break;
+                        case 'open':
+                            window.open(e.data.url, e.data.target ?? '_blank').focus();
+                            break;
+                        case 'goToModuleIndex':
+                            window.location.href = '{$modulo}-principal';
+                            break;
+                        default:
+                            break;
+                    }
+                });
+            });
+        </script>
+EOF;
+
+        static::renderPage($modulo, $titulo, $content, $script);
+
+        exit;
+    }
+
+    /**
+     * The financiero error panel shown in the content area when the AMS page
+     * can't be embedded.
+     */
+    public static function errorContent(string $heading, string $message): string
+    {
+        $heading = htmlspecialchars($heading, ENT_QUOTES, 'UTF-8');
+        $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+
+        return <<<EOF
+<style>
+            .ams-error {
+                flex-grow: 1;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 24px;
+            }
+
+            .ams-error-box {
+                max-width: 520px;
+                padding: 32px 40px;
+                background: var(--color-white, #fff);
+                border: 1px solid var(--color-blue);
+                border-radius: 10px;
+                text-align: center;
+            }
+
+            .ams-error-box h2 {
+                margin: 0 0 12px;
+            }
+
+            .ams-error-box p {
+                margin: 0 0 20px;
+                line-height: 1.5;
+            }
+
+            .ams-error-box .btn {
+                display: inline-flex;
+            }
+        </style>
+        <div class="ams-error">
+            <div class="ams-error-box">
+                <h2 class="text-danger">{$heading}</h2>
+                <p>{$message}</p>
+                <button type="button" class="btn btn-primary" onclick="window.location.reload()">Reintentar</button>
+            </div>
+        </div>
+EOF;
+    }
+
+    private static function renderError(string $modulo, string $titulo, int $status, string $heading, string $message): void
+    {
+        if (! headers_sent()) {
+            http_response_code($status);
+        }
+
+        static::renderPage($modulo, $titulo, static::errorContent($heading, $message));
+    }
+
+    /**
+     * Print a normal financiero page (module header, title box and menu) with
+     * the given markup filling the content area below the menu.
+     */
+    private static function renderPage(string $modulo, string $titulo, string $content, string $script = ''): void
+    {
+        $date = date('d_m_Y_h_i_s');
 
         echo <<<EOF
 <!DOCTYPE html>
@@ -178,122 +298,9 @@ EOF;
 </tr>
         </table>
 
-        <div id="loading-container" class="loading-container">
-            <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
-        </div>
+        {$content}
 
-        {$iframe}
-
-        <script>
-            $(document).ready(() => {
-                $('#loading-container').show();
-                $('#laravel-iframe').hide();
-
-                $('#laravel-iframe').ready(() => {
-                    $('#loading-container').hide();
-                    $('#laravel-iframe').show();
-                });
-
-                window.addEventListener('message', (e) => {
-                    switch (e.data?.action) {
-                        case 'newWindow':
-                            window.open('{$modulo}-principal', '_blank').focus();
-                            break;
-                        case 'duplicateWindow':
-                            window.open(window.location, '_blank').focus();
-                            break;
-                        case 'open':
-                            window.open(e.data.url, e.data.target ?? '_blank').focus();
-                            break;
-                        case 'goToModuleIndex':
-                            window.location.href = '{$modulo}-principal';
-                            break;
-                        default:
-                            break;
-                    }
-                });
-            });
-        </script>
-    </body>
-</html>
-EOF;
-
-        exit;
-    }
-
-    private static function renderError(string $titulo, int $status, string $heading, string $message): void
-    {
-        if (! headers_sent()) {
-            http_response_code($status);
-        }
-
-        $heading = htmlspecialchars($heading, ENT_QUOTES, 'UTF-8');
-        $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
-
-        echo <<<EOF
-<!DOCTYPE html>
-<html lang="es">
-    <head>
-        <meta charset="utf-8"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-        <meta name="viewport" content="user-scalable=no">
-        <title>{$titulo}</title>
-        <link href="favicon.ico" rel="shortcut icon"/>
-
-        <style>
-            html, body {
-                width: 100%;
-                height: 100%;
-                margin: 0;
-            }
-
-            body {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-family: Arial, Helvetica, sans-serif;
-                background: #f5f5f5;
-            }
-
-            .ams-error-box {
-                max-width: 480px;
-                padding: 32px 40px;
-                background: #fff;
-                border-radius: 8px;
-                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-                text-align: center;
-            }
-
-            .ams-error-box h1 {
-                font-size: 20px;
-                color: #b02a2a;
-                margin-bottom: 12px;
-            }
-
-            .ams-error-box p {
-                font-size: 14px;
-                color: #333;
-                line-height: 1.5;
-            }
-
-            .ams-error-box button {
-                margin-top: 20px;
-                padding: 8px 20px;
-                border: none;
-                border-radius: 4px;
-                background: #2a6fb0;
-                color: #fff;
-                font-size: 14px;
-                cursor: pointer;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="ams-error-box">
-            <h1>{$heading}</h1>
-            <p>{$message}</p>
-            <button onclick="window.location.reload()">Reintentar</button>
-        </div>
+        {$script}
     </body>
 </html>
 EOF;
