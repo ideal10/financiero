@@ -192,43 +192,10 @@ EOF;
         $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
 
         return <<<EOF
-<style>
-            .ams-error {
-                flex-grow: 1;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 24px;
-            }
-
-            .ams-error-box {
-                max-width: 520px;
-                padding: 32px 40px;
-                background: var(--color-white, #fff);
-                border: 1px solid var(--color-blue);
-                border-radius: 10px;
-                text-align: center;
-            }
-
-            .ams-error-box h2 {
-                margin: 0 0 12px;
-            }
-
-            .ams-error-box p {
-                margin: 0 0 20px;
-                line-height: 1.5;
-            }
-
-            .ams-error-box .btn {
-                display: inline-flex;
-            }
-        </style>
-        <div class="ams-error">
-            <div class="ams-error-box">
-                <h2 class="text-danger">{$heading}</h2>
-                <p>{$message}</p>
-                <button type="button" class="btn btn-primary" onclick="window.location.reload()">Reintentar</button>
-            </div>
+<div class="m-2 p-4 shadow border-radius bg-white text-center">
+            <h2 class="text-danger m-0 mb-2">{$heading}</h2>
+            <p class="mb-3">{$message}</p>
+            <button type="button" class="btn btn-primary btn-primary-hover" onclick="window.location.reload()">Reintentar</button>
         </div>
 EOF;
     }
@@ -243,8 +210,10 @@ EOF;
     }
 
     /**
-     * Print a normal financiero page (module header, title box and menu) with
-     * the given markup filling the content area below the menu.
+     * Print a financiero page with the module sidebar and header of the new
+     * interface, included from the shared legacy templates (so interface
+     * changes reach AMS pages without touching them), and the given markup
+     * filling the content area below the header.
      */
     private static function renderPage(string $modulo, string $titulo, string $content, string $script = ''): void
     {
@@ -261,44 +230,44 @@ EOF;
         <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?{$date}" rel="stylesheet" type="text/css" />
         <link href="css/css3.css?{$date}" rel="stylesheet" type="text/css" />
+        <link href="css/style.css?{$date}" rel="stylesheet" type="text/css" />
         <script src="css/programas.js?{$date}"></script>
         <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
         <style>
-            html, body {
-                width: 100%;
-                height: 100%;
+            body {
                 margin: 0;
             }
 
-            body {
+            .ams-embed {
                 display: flex;
                 flex-direction: column;
             }
 
             .laravel-iframe {
                 flex-grow: 1;
+                width: 100%;
                 border: none;
             }
         </style>
     </head>
     <body>
-        <span class="cinta" style="display: none;"></span>
+        <div class="d-flex" style="height:100vh">
 
-        <table>
-            <tr><script>barra_imagenes("$modulo");</script>
 EOF;
-        cuadro_titulos();
+        getTemplateLegacy('legacySidebar', ['modulo' => $modulo]);
         echo <<<EOF
-</tr>
-            <tr>
+
+        <div class="w-100 content-display ams-embed">
+
 EOF;
-        menu_desplegable($modulo);
+        getTemplateLegacy('legacyHeader', ['modulo' => $modulo]);
         echo <<<EOF
-</tr>
-        </table>
 
         {$content}
+
+        </div>
+        </div>
 
         {$script}
     </body>
