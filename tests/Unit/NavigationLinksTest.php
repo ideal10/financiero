@@ -40,6 +40,18 @@ final class NavigationLinksTest extends TestCase
         );
     }
 
+    public function test_the_home_page_syncs_the_menus_once_when_module_covers_are_retired_pngs(): void
+    {
+        $body = $this->functionBody('Controladores/General/Inicio.php', 'inicio');
+
+        $this->assertMatchesRegularExpression(
+            '~if \(\\\\App\\\\Navigation\\\\ModuleImages::hasRetired\(\$navegacion\) && empty\(\$_SESSION\[\'module_images_synced\'\]\)\) \{\s*'
+            .'\$_SESSION\[\'module_images_synced\'\] = true;.*?\(new Navegacion\(new Mysql\(\)\)\)->update\(\);\s*\$navegacion = \[\];~s',
+            $body
+        );
+        $this->assertLessThan(strpos($body, 'getPermisos();'), strpos($body, 'ModuleImages::hasRetired'));
+    }
+
     private function functionBody(string $file, string $function): string
     {
         $source = (string) file_get_contents(dirname(__DIR__, 2).'/'.$file);
