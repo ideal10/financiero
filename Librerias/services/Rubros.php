@@ -81,6 +81,11 @@
                     $meta = " Meta: $meta";
                 }
             }else{
+                $arrCuenta = explode("-",$data["cuenta"]);
+                if(count($arrCuenta) > 1){
+                    $data["cuenta"] = $data["cuenta"].$data["dependencia"];
+                }
+                
                 $nombre = $this->rubrosGastos[$data["cuenta"]];
                 if(isset($this->rubrosGastos[$data["cuenta"]])){
                     $nombre = $this->rubrosGastos[$data["cuenta"]];
@@ -243,7 +248,8 @@
                     codigo, 
                     codigo_auxiliar,
                     nombre,
-                    nombre_auxiliar 
+                    nombre_auxiliar,
+                    dependencia 
                 FROM 
                     cuentasccpet
                 WHERE
@@ -254,7 +260,8 @@
                     codigo, 
                     codigo_auxiliar,
                     nombre,
-                    nombre_auxiliar 
+                    nombre_auxiliar,
+                    dependencia 
                 FROM 
                     cuentasingresosccpet
                 WHERE tipo = 'C'"
@@ -335,7 +342,7 @@
                 $nombre = $d["nombre"];
 
                 if($d["codigo_auxiliar"] != ""){
-                    $codigo = $codigo."-".$d["codigo_auxiliar"];
+                    $codigo = $codigo."-".$d["codigo_auxiliar"].$d["dependencia"];
                     $nombre = $nombre."-".$d["nombre_auxiliar"];
                 }
 
@@ -347,7 +354,7 @@
                 $nombre = $d["nombre"];
 
                 if($d["codigo_auxiliar"] != ""){
-                    $codigo = $codigo."-".$d["codigo_auxiliar"];
+                    $codigo = $codigo."-".$d["codigo_auxiliar"].$d["dependencia"];
                     $nombre = $nombre."-".$d["nombre_auxiliar"];
                 }
 
