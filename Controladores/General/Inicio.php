@@ -18,6 +18,16 @@
                    app root, a controller in a subfolder could rebuild them under
                    its own folder and leave every module link broken. */
                 $navegacion = $_SESSION['navegacion'] ?? [];
+                /* Module covers under their retired .png names (a DB not synced
+                   since the .webp icons, or a session started before it was):
+                   sync the menus as the login does, once per session, and
+                   rebuild the navigation from them. */
+                if (\App\Navigation\ModuleImages::hasRetired($navegacion) && empty($_SESSION['module_images_synced'])) {
+                    $_SESSION['module_images_synced'] = true;
+                    require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
+                    (new Navegacion(new Mysql()))->update();
+                    $navegacion = [];
+                }
                 $primerModulo = is_array($navegacion) ? (array_first($navegacion) ?? []) : [];
                 if (empty($navegacion) || !str_starts_with((string) ($primerModulo['full_ruta'] ?? ''), URL."/principal/modulo/")) {
                     getPermisos();
