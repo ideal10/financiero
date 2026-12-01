@@ -269,9 +269,7 @@
                         if($request["estado"] == "S"){
                             try {
                                 $this->model->beginTransaction();
-                                $data = $request;
-                                $data["total_pago"] = $data["valor"];
-                                
+
                                 $this->model->updateDatos($data);
                                 $infoDetalle = [];
                                 $arrDestinos = [""=>"Otros","N"=>"Nacional","D"=>"Departamental","M"=>"Municipal"];

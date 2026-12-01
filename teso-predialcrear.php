@@ -1,11 +1,4 @@
-<?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Predial (teso-ams-propertytax.php).
- * Kept in place because menu options are not moved; writes are blocked by
- * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
- */
-//V 1000 12/12/16 
+<?php //V 1000 12/12/16 
 ?>
 <?php
 require "comun.inc";
@@ -641,8 +634,6 @@ session_start();
 
 				<?php
 				if ($_POST[oculto] == '2') {
-					require_once __DIR__ . '/vendor/autoload.php';
-					\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial (teso-ams-propertytax.php)');
 					$vectorOrd = explode('@@@', $_POST[vectorOrd]);
 					$vecotorCc = explode('@@@', $_POST[vecotorCc]);
 					$vecotorNombre = explode('@@@', $_POST[vecotorNombre]);

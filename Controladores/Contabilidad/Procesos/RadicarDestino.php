@@ -38,7 +38,7 @@ class RadicarDestino extends Controllers
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/crear'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
-                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
+                "excel" => ["mostrar" => false, "funcion" => "exportData('excel')"]
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';
             $data['nombre_tipo_pagina'] = 'Buscar';
@@ -74,64 +74,6 @@ class RadicarDestino extends Controllers
             $data['js'] = '/Contabilidad/Procesos/radicar_destino.js';
             $data['consecutivo'] = $params;
             $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-ver", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
-    }
-
-    public function excelBuscar()
-    {
-        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
-            // 1. Leer los filtros enviados por exportarPost() en $_POST['data'] (formato JSON)
-            $filtrosRaw = json_decode($_POST['data'] ?? '{}', true);
-            if (!is_array($filtrosRaw)) {
-                $filtrosRaw = [];
-            }
-
-            // 2. Sanitizar los filtros con strClean(), igual que en getDataSearch()
-            $filtros = [
-                "codigo"        => strClean($filtrosRaw["codigo"] ?? ""),
-                "rp"            => strClean($filtrosRaw["rp"] ?? ""),
-                "objeto"        => strClean($filtrosRaw["objeto"] ?? ""),
-                "tercero"       => strClean($filtrosRaw["tercero"] ?? ""),
-                "fecha_inicial" => strClean($filtrosRaw["fecha_inicial"] ?? ""),
-                "fecha_final"   => strClean($filtrosRaw["fecha_final"] ?? ""),
-                "estado"        => strClean($filtrosRaw["estado"] ?? ""),
-            ];
-
-            // 3. Reutilizar getDataSearch() sin límite ("") para traer todos los registros filtrados
-            //    y extraer únicamente ['data'] (el modelo retorna ['data', 'total', 'total_registros'])
-            $resultado = $this->model->getDataSearch(1, "", $filtros);
-            $datos = $resultado['data'] ?? [];
-
-            // 4. Generar y descargar el Excel con el servicio genérico
-            ExcelExportService::download([
-                'archivo'  => 'listado_radicar_destino_compra',
-                'modulo'   => 'CONTABILIDAD',
-                'titulo'   => 'Radicar destino de compra',
-                'columnas' => [
-                    ['label' => 'Código radicado',  'key' => 'id'],
-                    ['label' => 'Fecha',            'key' => 'fecha'],
-                    ['label' => 'RP',               'key' => 'rp'],
-                    ['label' => 'Vigencia',         'key' => 'vigencia'],
-                    ['label' => 'Número contrato',  'key' => 'contrato', 'format' => 'text'],
-                    ['label' => 'Cédula / Nit',     'key' => 'tercero', 'format' => 'text'],
-                    ['label' => 'Tercero',          'key' => 'nombre_tercero'],
-                    ['label' => 'Objeto',           'key' => 'objeto', 'width' => 70],
-                    ['label' => 'Valor',            'key' => 'valor', 'format' => 'currency', 'align' => 'right'],
-                    ['label' => 'Estado',           'key' => function ($item) {
-                        if ($item['estado'] == 'S') {
-                            return 'Activo';
-                        }
-                        if ($item['estado'] == 'N') {
-                            return 'Anulado';
-                        }
-                        return 'Reversado';
-                    }],
-                ],
-                'datos' => $datos,
-            ]);
         } else {
             header("location: " . URL);
             die();
@@ -899,5 +841,38 @@ class RadicarDestino extends Controllers
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    public function excelBuscar()
+    {
+        if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
+            $filtrosRaw = $_POST['filtros'] ?? '';
+            $filtros = !empty($filtrosRaw) ? json_decode($filtrosRaw, true) : [
+                "codigo" => strClean($_POST["codigo"] ?? ""),
+                "rp" => strClean($_POST["rp"] ?? ""),
+                "objeto" => strClean($_POST["objeto"] ?? ""),
+                "tercero" => strClean($_POST["tercero"] ?? ""),
+                "fecha_inicial" => strClean($_POST["fecha_inicial"] ?? ""),
+                "fecha_final" => strClean($_POST["fecha_final"] ?? ""),
+                "estado" => strClean($_POST["estado"] ?? "")
+            ];
+
+            if (!is_array($filtros)) {
+                $filtros = [];
+            }
+
+            $request = $this->model->getDataSearch(1, "", $filtros);
+
+            $data['titulo_pagina'] = "LISTADO DE RADICACIONES DE DESTINO DE COMPRA";
+            $data['modulo'] = "CONTABILIDAD";
+            $data['nombre_archivo'] = "radicar_destino_compra_" . date("Ymd_His");
+            $data['radicados'] = $request["data"] ?? [];
+            $data['filtros'] = $filtros;
+
+            $this->view->getView($this, "Contabilidad/Procesos/RadicarDestino/radicar-destino-excel-buscar", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
     }
 }

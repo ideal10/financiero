@@ -49,8 +49,8 @@ const app = {
 
         generar:async function(){
             let obj = {
-                "vigencias":this.selectVigencias.map(function(e){return `'${e}'`}),
-                "secciones":this.selectSecciones.map(function(e){return `'${e}'`}),
+                "vigencias":this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`}),
+                "secciones":this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`}),
                 "fecha_inicial":this.strFechaInicial,
                 "fecha_final":this.strFechaFinal,
                 "pago":this.selectPago
@@ -66,8 +66,8 @@ const app = {
 
         exportar:async function(tipo){
             let obj = {
-                "vigencias":this.selectVigencias.map(function(e){return `'${e}'`}),
-                "secciones":this.selectSecciones.map(function(e){return `'${e}'`}),
+                "vigencias":this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`}),
+                "secciones":this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`}),
                 "fecha_inicial":this.strFechaInicial,
                 "fecha_final":this.strFechaFinal,
                 "pago":this.selectPago

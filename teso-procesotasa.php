@@ -1,10 +1,4 @@
 <?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
- * Reason: old appraisal rate process, not linked.
- * Superseded by AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php).
- * Do not extend, reuse or link to this file.
- */
 require "comun.inc";
 require "funciones.inc";
 session_start();

@@ -1,10 +1,4 @@
 <?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
- * Reason: old copy of the authorized liquidation screen, not linked.
- * Superseded by AMS Predial > Facturas autorizadas (teso-predial-autorizado.php).
- * Do not extend, reuse or link to this file.
- */
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";

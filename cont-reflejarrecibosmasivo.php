@@ -1,10 +1,4 @@
 <?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
- * Reason: mass receipt re-post; uses removed mysql_* functions (fails on PHP 7.4).
- * Superseded by teso-recibocaja.php / teso-anularecibocaja.php (registran el pago en AMS).
- * Do not extend, reuse or link to this file.
- */
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";

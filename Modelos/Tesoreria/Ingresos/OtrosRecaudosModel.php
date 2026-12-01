@@ -81,10 +81,7 @@ class OtrosRecaudosModel extends Mysql{
                 $filtroBusqueda
         ";
         $totalRegistros = $this->select($sqlTotal)["total"];
-        // Evita división por cero cuando $limitePagina está vacío (ej. "Todo" o exportación Excel)
-        $totalPaginas = (!empty($limitePagina) && $totalRegistros > 0)
-            ? intval(ceil($totalRegistros / intval($limitePagina)))
-            : 1;
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
         $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
@@ -198,21 +195,17 @@ class OtrosRecaudosModel extends Mysql{
 
     public function getAllOtrosCobros(string $paginaActual, string $limitePagina, array $campoBusqueda){
         $limit = "";
-        $searchConsecutivo = "";
-        $searchTercero = "";
-        $searchEstado = "";
-        $this->strFechaInicial = $campoBusqueda['search_fecha_ini'] ?? '';
-        $this->strFechaFinal = $campoBusqueda['search_fecha_fin'] ?? '';
+        $this->strFechaInicial = $campoBusqueda['search_fecha_ini'];
+        $this->strFechaFinal = $campoBusqueda['search_fecha_fin'];
         $this->strFechaBusqueda = "";
-        $this->strConsecutivo = $campoBusqueda['search_consecutivo'] ?? '';
-        $this->strTercero = $campoBusqueda['search_tercero'] ?? '';
-        $this->strEstado = $campoBusqueda['search_estado'] ?? '';
+        $this->strConsecutivo = $campoBusqueda['search_consecutivo'];
+        $this->strTercero = $campoBusqueda['search_tercero'];
+        $this->strEstado = $campoBusqueda['search_estado'];
 
-        // Solo aplica LIMIT cuando se recibe un límite por página (si viene vacío, trae todos los registros,
-        // útil tanto para la opción "Todo" del buscador como para la exportación a Excel)
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
         if (!empty($limitePagina)) {
-            $inicio = (intval($paginaActual) - 1) * intval($limitePagina);
-            $limit = "LIMIT $inicio, " . intval($limitePagina);
+            $limit = "LIMIT $inicio, $limitePagina";
         }
         if ((!empty($this->strFechaInicial)) && !empty($this->strFechaFinal)) {
             $this->strFechaBusqueda = "AND recaudo.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
@@ -284,10 +277,7 @@ class OtrosRecaudosModel extends Mysql{
                 recaudo.id_recaudo DESC
         ";
         $totalRegistros = $this->select($sqlTotal)["total"];
-        // Evita división por cero cuando $limitePagina está vacío (ej. "Todo" o exportación Excel)
-        $totalPaginas = (!empty($limitePagina) && $totalRegistros > 0)
-            ? intval(ceil($totalRegistros / intval($limitePagina)))
-            : 1;
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
         $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));

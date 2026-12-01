@@ -129,30 +129,3 @@ export function formatCode(codigo, patron, separador = ".") {
 
     return resultado.join(separador);
 }
-
-/**
- * Envía datos por POST en una nueva pestaña para disparar descargas (Excel, PDF, etc.).
- *
- * Reemplaza la creación manual repetitiva del `<form>` oculto en cada vista de buscar.
- * El controlador PHP recibe los filtros en `$_POST[fieldName]` como JSON.
- *
- * @param {string} url - URL del endpoint de exportación (ej. base_url + "/Modulo/Controlador/excelBuscar").
- * @param {Object} data - Objeto con los filtros activos de la vista de búsqueda.
- * @param {string} [fieldName="data"] - Nombre del campo POST enviado al backend.
- */
-export function exportarPost(url, data = {}, fieldName = "data") {
-    const form = document.createElement("form");
-    form.method = "post";
-    form.target = "_blank";
-    form.action = url;
-
-    const input = document.createElement("input");
-    input.type = "hidden";
-    input.name = fieldName;
-    input.value = JSON.stringify(data);
-    form.appendChild(input);
-
-    document.body.appendChild(form);
-    form.submit();
-    document.body.removeChild(form);
-}

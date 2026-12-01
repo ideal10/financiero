@@ -8,7 +8,7 @@ use mysqli;
 
 /**
  * A uniquely named database on a MariaDB/MySQL server the configured user may
- * create databases on (PROPERTY_TAX_TEST_DB_HOST, _PORT, _USER, _PASSWORD), dropped
+ * create databases on (PREDIAL_TEST_DB_HOST, _PORT, _USER, _PASSWORD), dropped
  * after each test. Tests using it are skipped when no server is configured.
  */
 trait ThrowawayDatabase
@@ -33,18 +33,18 @@ trait ThrowawayDatabase
 
     private function throwawayDatabase(): mysqli
     {
-        $host = getenv('PROPERTY_TAX_TEST_DB_HOST');
+        $host = getenv('PREDIAL_TEST_DB_HOST');
 
         if ($host === false || $host === '') {
-            $this->markTestSkipped('PROPERTY_TAX_TEST_DB_HOST is not set.');
+            $this->markTestSkipped('PREDIAL_TEST_DB_HOST is not set.');
         }
 
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-        $this->con = new mysqli($host, (string) getenv('PROPERTY_TAX_TEST_DB_USER'), (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'), '', (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306));
+        $this->con = new mysqli($host, (string) getenv('PREDIAL_TEST_DB_USER'), (string) getenv('PREDIAL_TEST_DB_PASSWORD'), '', (int) (getenv('PREDIAL_TEST_DB_PORT') ?: 3306));
         $this->con->set_charset('utf8');
 
-        $database = 'property_tax_test_'.bin2hex(random_bytes(6));
+        $database = 'predial_test_'.bin2hex(random_bytes(6));
         $this->con->query("CREATE DATABASE `{$database}`");
         $this->database = $database;
         $this->con->select_db($database);
@@ -80,16 +80,14 @@ trait ThrowawayDatabase
     /**
      * Seeds one account row of a PR concept (modulo 4).
      */
-    private function seedConceptAccount(mysqli $con, string $concept, string $account, bool $isDebit, string $startsOn = '2022-01-01', bool $isActive = true): void
+    private function seedConceptAccount(mysqli $con, string $codigo, string $cuenta, string $debito, string $fechaInicial = '2022-01-01', string $estado = 'S'): void
     {
-        $debit = $isDebit ? 'S' : 'N';
-        $credit = $isDebit ? 'N' : 'S';
-        $state = $isActive ? 'S' : 'N';
+        $credito = $debito === 'S' ? 'N' : 'S';
         $stmt = $con->prepare(
             "INSERT INTO conceptoscontables_det (codigo, tipo, tipocuenta, cuenta, cc, debito, credito, estado, modulo, fechainicial, asociado_a, destino_compra)
              VALUES (?, 'PR', 'N', ?, '01', ?, ?, ?, '4', ?, '', '')"
         );
-        $stmt->bind_param('ssssss', $concept, $account, $debit, $credit, $state, $startsOn);
+        $stmt->bind_param('ssssss', $codigo, $cuenta, $debito, $credito, $estado, $fechaInicial);
         $stmt->execute();
     }
 }

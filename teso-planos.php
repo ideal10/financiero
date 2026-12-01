@@ -1,10 +1,4 @@
 <?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
- * Reason: bank-file import, not linked; pays liquidations without notifying AMS. Bank reconciliation will be an AMS feature.
- * Superseded by teso-recibocaja.php / teso-anularecibocaja.php (registran el pago en AMS).
- * Do not extend, reuse or link to this file.
- */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

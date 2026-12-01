@@ -1,10 +1,4 @@
 <?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Predial > Exoneraciones y exentos.
- * Kept in place because menu options are not moved; writes are blocked by
- * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
- */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -342,8 +336,6 @@ date_default_timezone_set("America/Bogota");
 							}
 
 							if ($_POST['oculto'] == 2) {
-								require_once __DIR__ . '/vendor/autoload.php';
-								\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Exoneraciones y exentos');
 								$sqlr = "select * from tesoexoneracion where id=$_POST[var1]";
 								$resp = mysqli_query($linkbd, $sqlr);
 								$row = mysqli_fetch_row($resp);
@@ -481,8 +473,6 @@ date_default_timezone_set("America/Bogota");
 								$iter2 = $aux;
 							}
 							if ($_POST['oculto'] == 2) {
-								require_once __DIR__ . '/vendor/autoload.php';
-								\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Exoneraciones y exentos');
 
 								$sqlr = "select * from tesoexentos where id=$_POST[var1]";
 								$resp = mysqli_query($linkbd, $sqlr);

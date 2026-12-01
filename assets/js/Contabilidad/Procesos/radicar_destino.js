@@ -1,4 +1,4 @@
-import { formatNumber, viewFormatNumber, exportarPost } from "../../utils/generales.js";
+import { formatNumber, viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 
 const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
@@ -810,16 +810,34 @@ const app = ({
 
         exportData(type) {
             if (type === "excel") {
-                // Usa el helper genérico exportarPost() para enviar los filtros actuales por POST
-                exportarPost(base_url + "/Contabilidad/Procesos/RadicarDestino/excelBuscar", {
+                const form = document.createElement("form");
+                form.method = "post";
+                form.target = "_blank";
+                form.action = base_url + "/Contabilidad/Procesos/RadicarDestino/excelBuscar";
+
+                const addField = (name, value) => {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = name;
+                    input.value = value;
+                    form.appendChild(input);
+                };
+
+                const filtros = {
                     codigo: this.filtroCodigo,
                     rp: this.filtroRp,
                     objeto: this.filtroObjeto,
                     tercero: this.filtroTercero,
                     fecha_inicial: this.filtroFechaInicial,
                     fecha_final: this.filtroFechaFinal,
-                    estado: this.filtroEstado,
-                });
+                    estado: this.filtroEstado
+                };
+
+                addField("filtros", JSON.stringify(filtros));
+
+                document.body.appendChild(form);
+                form.submit();
+                document.body.removeChild(form);
             }
         },
     },

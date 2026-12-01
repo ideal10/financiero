@@ -5,8 +5,6 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-require 'Helpers/HelperVarios.php';
-require 'Librerias/core/Helpers.php';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 session_start();
@@ -125,156 +123,156 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 	</table>
 	<?php
-		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		$vigencia = $vigusu;
-		$anios = [];
-		$bloqueos = [];
-
-		$sqlr = "SELECT * FROM admbloqueoanio";
+	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+	$vigencia = $vigusu;
+	$sqlr = "SELECT * FROM admbloqueoanio";
+	$res = mysqli_query($linkbd, $sqlr);
+	$_POST['anio'] = array();
+	$_POST['bloqueo'] = array();
+	while ($row = mysqli_fetch_row($res)) {
+		$_POST['anio'][] = $row[0];
+		$_POST['bloqueo'][] = $row[1];
+	}
+	//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
+	if ($_GET['consecutivo'] != "") {
+		echo "<script>document.getElementById('codrec').value='{$_GET['consecutivo']}';</script>";
+	}
+	if ($_POST['oculto'] == "") {
+		$sqlr = "SELECT tmindustria,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil FROM tesoparametros";
 		$res = mysqli_query($linkbd, $sqlr);
 		while ($row = mysqli_fetch_row($res)) {
-			$anios[] = $row[0];
-			$bloqueos[] = $row[1];
+			$_POST['salariomin'] = $row[0];
+			$_POST['descunidos'] = "$row[1]$row[2]$row[3]";
+			$_POST['intecunidos'] = "$row[4]$row[5]$row[6]";
 		}
-		//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
-		if ($_GET['consecutivo'] != "") {
-			echo "<script>document.getElementById('codrec').value='{$_GET['consecutivo']}';</script>";
-		}
-		if ($_POST['oculto'] == "") {
-			$sqlr = "SELECT tmindustria,desindustria,desavisos,desbomberil,intindustria,intavisos,intbomberil FROM tesoparametros";
-			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
-				$_POST['salariomin'] = $row[0];
-				$_POST['descunidos'] = "$row[1]$row[2]$row[3]";
-				$_POST['intecunidos'] = "$row[4]$row[5]$row[6]";
-			}
-			$sqlr = "SELECT max(id_industria) FROM tesoindustria ";
-			$res = mysqli_query($linkbd, $sqlr);
-			$consec = 0;
-			$r = mysqli_fetch_row($res);
-			$_POST['maximo'] = $r[0];
-			if ($_POST['codrec'] != "" || $_GET['consecutivo'] != "") {
-				if ($_POST['codrec'] != "") {
-					$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='{$_POST['codrec']}'";
-				} else {
-					$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='{$_GET['consecutivo']}'";
-				}
-			} else {
-				$sqlr = "SELECT max(id_industria) FROM tesoindustria";
-			}
-			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
-			$_POST['idcomp'] = $r[0];
-			$_POST['ncomp'] = $r[0];
-			$check1 = "checked";
-			$_POST['valor'] = 0;
-		}
-		$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='{$_POST['idcomp']}'";
+		$sqlr = "SELECT max(id_industria) FROM tesoindustria ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
-			
-			$_POST['vigencia'] = $r[2];
-			$_POST['fecha'] = $r[1];
-			$_POST['idcomp'] = $r[0];
-			$_POST['ageliquida'] = $r[3];
-			$_POST['tipomov'] = $r[4];
-			$_POST['tercero'] = $r[5];
-			$_POST['ntercero'] = buscatercero($r[5]);
-			$_POST['tipo_impuesto'] = $r[16];
-
-			$estados = [
-				'N' => 'ANULADO',
-				'P' => 'PAGO',
-				'S' => 'ACTIVO',
-				'H' => 'HISTORIAL',
-			];
-
-			$_POST['estadoc'] = $estados[$r[7] ?? ''] ?? '';
-			
-			$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='{$_POST['idcomp']}'";
-			$res2 = mysqli_query($linkbd, $sqlr);
-			while ($r2 = mysqli_fetch_row($res2)) {
-				$_POST['industria'] = $r2[1];
-				$_POST['avisos'] = $r2[2];
-				$_POST['sanciones'] = $r2[5];
-				$_POST['retenciones'] = $r2[4];
-				$_POST['bomberil'] = $r2[3];
-				$_POST['valortotal'] = $r2[30];
-				$_POST['intereses'] = $r2[25];
-				$_POST['interesesind'] = $r2[26];
-				$_POST['interesesavi'] = $r2[27];
-				$_POST['interesesbom'] = $r2[28];
-				$_POST['antivigant'] = $r2[10];
-				$_POST['antivigact'] = $r2[11];
-				$_POST['saldopanterior'] = $r2[20];
-				$_POST['saldopagar'] = $r2[8];
-				$_POST['descuenindus'] = $r2[22];
-				$_POST['descuenaviso'] = $r2[23];
-				$_POST['descuenbombe'] = $r2[24];
-				$_POST['pagoVoluntario'] = $r2[31];
-				$_POST['autoretenciones'] = $r2[19];
-				$_POST['seguridad'] = $r2[18];
-				$_POST['unidadesComerciales'] = $r2[15];
-				if (($r2[22] + $r2[23] + $r2[24]) > 0) {
-					$_POST['descuenindus'] = $r2[22]; //descuento industria
-					$_POST['descuenaviso'] = $r2[23]; //descuento avisos
-					$_POST['descuenbombe'] = $r2[24]; //descuento bomberil
-				} else {
-					if ($r2[13] > 0) {
-						if (buscaconcontalbles('02', 'P14', $vigusu) > 0) {
-							if (substr($_POST['descunidos'], -3, 1) == 'S') {
-								if ($row[22] > 0) {
-									$_POST['descuenindus'] = $row[22];
-								} else {
-									$_POST['descuenindus'] = $r2[1] * ($r2[13] / 100);
-								}
+		$r = mysqli_fetch_row($res);
+		$_POST['maximo'] = $r[0];
+		if ($_POST['codrec'] != "" || $_GET['consecutivo'] != "") {
+			if ($_POST['codrec'] != "") {
+				$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='{$_POST['codrec']}'";
+			} else {
+				$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='{$_GET['consecutivo']}'";
+			}
+		} else {
+			$sqlr = "SELECT max(id_industria) FROM tesoindustria";
+		}
+		$res = mysqli_query($linkbd, $sqlr);
+		$r = mysqli_fetch_row($res);
+		$_POST['idcomp'] = $r[0];
+		$_POST['ncomp'] = $r[0];
+		$check1 = "checked";
+		$_POST['valor'] = 0;
+	}
+	$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='{$_POST['idcomp']}'";
+	$res = mysqli_query($linkbd, $sqlr);
+	$consec = 0;
+	while ($r = mysqli_fetch_row($res)) {
+		$_POST['vigencia'] = $r[2];
+		$_POST['fecha'] = $r[1];
+		$_POST['idcomp'] = $r[0];
+		$_POST['ageliquida'] = $r[3];
+		$_POST['tipomov'] = $r[4];
+		$_POST['tercero'] = $r[5];
+		$_POST['ntercero'] = buscatercero($r[5]);
+		if ($r[7] == 'N') {
+			$_POST['estadoc'] = "ANULADO";
+		}
+		if ($r[7] == 'P') {
+			$_POST['estadoc'] = "PAGO";
+		}
+		if ($r[7] == 'S') {
+			$_POST['estadoc'] = "ACTIVO";
+		}
+		if ($r[7] == 'H') {
+			$_POST['estadoc'] = "HISTORIAL";
+		}
+		$_POST['tipo_impuesto'] = $r[16];
+		$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='{$_POST['idcomp']}'";
+		$res2 = mysqli_query($linkbd, $sqlr);
+		while ($r2 = mysqli_fetch_row($res2)) {
+			$_POST['industria'] = $r2[1];
+			$_POST['avisos'] = $r2[2];
+			$_POST['sanciones'] = $r2[5];
+			$_POST['retenciones'] = $r2[4];
+			$_POST['bomberil'] = $r2[3];
+			$_POST['valortotal'] = $r2[30];
+			$_POST['intereses'] = $r2[25];
+			$_POST['interesesind'] = $r2[26];
+			$_POST['interesesavi'] = $r2[27];
+			$_POST['interesesbom'] = $r2[28];
+			$_POST['antivigant'] = $r2[10];
+			$_POST['antivigact'] = $r2[11];
+			$_POST['saldopanterior'] = $r2[20];
+			$_POST['saldopagar'] = $r2[8];
+			$_POST['descuenindus'] = $r2[22];
+			$_POST['descuenaviso'] = $r2[23];
+			$_POST['descuenbombe'] = $r2[24];
+			$_POST['pagoVoluntario'] = $r2[31];
+			$_POST['autoretenciones'] = $r2[19];
+			$_POST['seguridad'] = $r2[18];
+			$_POST['unidadesComerciales'] = $r2[15];
+			if (($r2[22] + $r2[23] + $r2[24]) > 0) {
+				$_POST['descuenindus'] = $r2[22]; //descuento industria
+				$_POST['descuenaviso'] = $r2[23]; //descuento avisos
+				$_POST['descuenbombe'] = $r2[24]; //descuento bomberil
+			} else {
+				if ($r2[13] > 0) {
+					if (buscaconcontalbles('02', 'P14', $vigusu) > 0) {
+						if (substr($_POST['descunidos'], -3, 1) == 'S') {
+							if ($row[22] > 0) {
+								$_POST['descuenindus'] = $row[22];
 							} else {
-								$_POST['descuenindus'] = 0;
+								$_POST['descuenindus'] = $r2[1] * ($r2[13] / 100);
 							}
 						} else {
 							$_POST['descuenindus'] = 0;
 						}
-						if (buscaconcontalbles('02', 'P15', $vigusu) > 0) {
-							if (substr($_POST['descunidos'], -2, 1) == 'S') {
-								if ($row[23] > 0) {
-									$_POST['descuenaviso'] = $row[23];
-								} else {
-									$_POST['descuenaviso'] = $r2[2] * ($r2[13] / 100);
-								}
+					} else {
+						$_POST['descuenindus'] = 0;
+					}
+					if (buscaconcontalbles('02', 'P15', $vigusu) > 0) {
+						if (substr($_POST['descunidos'], -2, 1) == 'S') {
+							if ($row[23] > 0) {
+								$_POST['descuenaviso'] = $row[23];
 							} else {
-								$_POST['descuenaviso'] = 0;
+								$_POST['descuenaviso'] = $r2[2] * ($r2[13] / 100);
 							}
 						} else {
 							$_POST['descuenaviso'] = 0;
 						}
-						if (buscaconcontalbles('02', 'P10', $vigusu) > 0) {
-							if (substr($_POST['descunidos'], -1, 1) == 'S') {
-								if ($row[24] > 0) {
-									$_POST['descuenbombe'] = $row[24];
-								} else {
-									$_POST['descuenbombe'] = $r2[3] * ($r2[13] / 100);
-								}
+					} else {
+						$_POST['descuenaviso'] = 0;
+					}
+					if (buscaconcontalbles('02', 'P10', $vigusu) > 0) {
+						if (substr($_POST['descunidos'], -1, 1) == 'S') {
+							if ($row[24] > 0) {
+								$_POST['descuenbombe'] = $row[24];
 							} else {
-								$_POST['descuenbombe'] = 0;
+								$_POST['descuenbombe'] = $r2[3] * ($r2[13] / 100);
 							}
 						} else {
 							$_POST['descuenbombe'] = 0;
 						}
+					} else {
+						$_POST['descuenbombe'] = 0;
 					}
 				}
 			}
 		}
-		switch ($_POST['tabgroup1']) {
-			case 1:
-				$check1 = 'checked';
-				break;
-			case 2:
-				$check2 = 'checked';
-				break;
-			case 3:
-				$check3 = 'checked';
-		}
+	}
+	switch ($_POST['tabgroup1']) {
+		case 1:
+			$check1 = 'checked';
+			break;
+		case 2:
+			$check2 = 'checked';
+			break;
+		case 3:
+			$check3 = 'checked';
+	}
 	?>
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
@@ -283,8 +281,9 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="">
-		
+		<input type="hidden" name="anio[]" id="anio[]" value="<?php echo $_POST['anio'] ?>">
 		<input type="hidden" name="anioact" id="anioact" value="<?php echo $_POST['anioact'] ?>">
+		<input type="hidden" name="bloqueo[]" id="bloqueo[]" value="<?php echo $_POST['bloqueo'] ?>">
 		<div class="tabsic">
 			<div class="tab">
 				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?>>
@@ -311,43 +310,40 @@ date_default_timezone_set("America/Bogota");
 							<td style="width:30%">
 								<input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" style="width:30%" onKeyUp="return tabular(event,this)" readonly />
 								<?php
+								if ($_POST['estadoc'] == "ACTIVO") {
+									$valuees = "ACTIVO";
+									$stylest = "width:30%; background-color:#0CD02A; color:white; text-align:center;";
+								} else if ($_POST['estadoc'] == "ANULADO") {
+									$valuees = "ANULADO";
+									$stylest = "width:30%; background-color:#FF0000; color:white; text-align:center;";
+								} else if ($_POST['estadoc'] == "PAGO") {
+									$valuees = "PAGO";
+									$stylest = "width:30%; background-color:#0404B4; color:white; text-align:center;";
+								} else if ($_POST['estadoc'] == "HISTORIAL") {
+									$valuees = "HISTORIAL";
+									$stylest = "width:30%; background-color:04b4b4; color:white; text-align:center;";
+								}
 
-									$valuees = $_POST['estadoc'] ?? '';
-
-									$estilos = [
-										'ACTIVO'    => 'width:30%; background-color:#0CD02A; color:white; text-align:center;',
-										'ANULADO'   => 'width:30%; background-color:#FF0000; color:white; text-align:center;',
-										'PAGO'      => 'width:30%; background-color:#0404B4; color:white; text-align:center;',
-										'HISTORIAL' => 'width:30%; background-color:#04b4b4; color:white; text-align:center;',
-									];
-
-									$stylest = $estilos[$valuees] ?? '';
-									$valueesSeguro = htmlspecialchars($valuees, ENT_QUOTES, 'UTF-8');
-									echo "<span style='display:inline-block; $stylest'>$valueesSeguro</span>";
-
-								
+								echo "<input type='text' name='estado' id='estado' value='$valuees' style='$stylest' readonly />";
 								?>
-								<input name="estadoc" type="hidden" id="estadoc" value="<?php echo $_POST['estadoc'] ?>"/>
+								<input name="estadoc" type="hidden" id="estadoc" value="<?php echo $_POST['estadoc'] ?>" style="width:30%" readonly />
 							</td>
 							<td style="width:4cm" class="saludo1">Tipo:</td>
 							<td style="width:10%">
 								<select name="tipomov" id="tipomov" onKeyUp="return tabular(event,this)">
 									<?php
-										$tiposMov = [
-											'2' => 'Normal',
-											'3' => 'Correccion',
-											'4' => 'Clausura',
-											'5' => 'Vigencia Anterior',
-										];
-
-										$tipomovActual = $_POST['tipomov'] ?? '';
-										$textoTipomov   = $tiposMov[$tipomovActual] ?? null;
-
-										if ($textoTipomov !== null) {
-											$valorSeguro  = htmlspecialchars($tipomovActual, ENT_QUOTES, 'UTF-8');
-											$textoSeguro  = htmlspecialchars($textoTipomov,   ENT_QUOTES, 'UTF-8');
-											echo "<option value='$valorSeguro' selected>$textoSeguro</option>";
-										}
+									if ($_POST['tipomov'] == '2') {
+										echo '<option value="2" selected>Normal</option>';
+									}
+									if ($_POST['tipomov'] == '3') {
+										echo '<option value="3" selected>Correccion</option>';
+									}
+									if ($_POST['tipomov'] == '4') {
+										echo '<option value="4" selected>Clausura</option>';
+									}
+									if ($_POST['tipomov'] == '5') {
+										echo '<option value="5" selected>Vigencia Anterior</option>';
+									}
 									?>
 								</select>
 							</td>
@@ -375,21 +371,17 @@ date_default_timezone_set("America/Bogota");
 							<td colspan="3">
 								<select name="tipo_impuesto" id="tipo_impuesto" style="width:100%">
 									<?php
-										$tiposImp = [
-											'01' => 'IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT COMERCIALES',
-											'02' => 'IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT INDUSTRIALES',
-											'03' => 'IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT DE SERVICIOS',
-										];
-
-										$tipoImpActual = $_POST['tipo_impuesto'] ?? '';
-										$textoTiposImp = $tiposImp[$tipoImpActual] ?? null;
-
-										if ($textoTiposImp !== null) {
-											$valorSeguroTI  = htmlspecialchars($tipoImpActual, ENT_QUOTES, 'UTF-8');
-											$textoSeguroTI  = htmlspecialchars($textoTiposImp,   ENT_QUOTES, 'UTF-8');
-											echo "<option value='$valorSeguroTI' selected>$textoSeguroTI</option>";
-										}
-									
+									switch ($_POST['tipo_impuesto']) {
+										case "01":
+											echo "<option value='01' SELECTED>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT COMERCIALES</option>";
+											break;
+										case "02":
+											echo "<option value='02' SELECTED>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT INDUSTRIALES</option>";
+											break;
+										case "03":
+											echo "<option value='02' SELECTED>IMPUESTO INDUSTRIA Y COMERCIO SOBRE ACT DE SERVICIOS</option>";
+											break;
+									}
 									?>
 								</select>
 							</td>
@@ -612,9 +604,9 @@ date_default_timezone_set("America/Bogota");
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$anioact = explode("-", $_POST['fecha']);
 				$_POST['anioact'] = $anioact[0];
-				for ($x = 0; $x < count($anios); $x++) {
-					if ($_POST['anioact'] == $anios[$x]) {
-						if ($bloqueos[$x] == 'S') {
+				for ($x = 0; $x < count($_POST['anio']); $x++) {
+					if ($_POST['anioact'] == $_POST['anio'][$x]) {
+						if ($_POST['bloqueo'][$x] == 'S') {
 							$bloquear = "S";
 						} else {
 							$bloquear = "N";
@@ -623,9 +615,9 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($bloquear == "N") { //*********************CREACION DE LA LIQUIDACION ***************************
 					if ($_POST['estadoc'] == 'ANULADO') {
-						$sqlr = "UPDATE comprobante_cab SET estado=0 WHERE tipo_comp=3 AND numerotipo='{$_POST['idcomp']}'";
+						$sqlr = "UPDATE comprobante_cab SET estado=0 WHERE tipo_comp=3 AND numerotipo='" . $_POST['idcomp'] . "'";
 						mysqli_query($linkbd, $sqlr);
-						$sqlr = "UPDATE comprobante_det SET valcredito=0, valcredito=0 WHERE tipo_comp=3 AND numerotipo='{$_POST['idcomp']}'";
+						$sqlr = "UPDATE comprobante_det SET valcredito=0, valcredito=0 WHERE tipo_comp=3 AND numerotipo='" . $_POST['idcomp'] . "'";
 						mysqli_query($linkbd, $sqlr);
 					} else {
 						$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] - $_POST['autoretenciones'] + $_POST['sanciones'] + $_POST['pagoVoluntario'] + $_POST['unidadesComerciales'];
@@ -693,9 +685,9 @@ date_default_timezone_set("America/Bogota");
 								$desindustriant = $_POST['antivigant'] + $_POST['saldopanterior'];
 							}
 						}
-						$sqlr = "UPDATE comprobante_cab SET estado=1 WHERE tipo_comp=3 AND numerotipo='{$_POST['idcomp']}'";
+						$sqlr = "UPDATE comprobante_cab SET estado=1 WHERE tipo_comp=3 AND numerotipo='" . $_POST['idcomp'] . "'";
 						mysqli_query($linkbd, $sqlr);
-						$sqlr = "DELETE FROM comprobante_det WHERE id_comp='3 {$_POST['idcomp']}'";
+						$sqlr = "DELETE FROM comprobante_det WHERE id_comp='3 " . $_POST['idcomp'] . "'";
 						mysqli_query($linkbd, $sqlr);
 						$nter = buscatercero($_POST['tercero']);
 						if ((float)$_POST['intereses'] > 0) {
@@ -787,6 +779,30 @@ date_default_timezone_set("America/Bogota");
 													}
 													$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('3 {$_POST['idcomp']}', '$row2[4]','{$_POST['tercero']}', '$row2[5]','Pago voluntario {$_POST['ageliquida']}','','$valordeb', '$valorcred','1','{$_POST['vigencia']}')";
 													mysqli_query($linkbd, $sqlr);
+													/* if ($row2[6] == 'S') {
+														if ($_POST['antivigact'] > 0) { //anticipo vigencia actual
+															$cuenta_antivigact = $row2[4];
+														}
+														if ($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0) { //anticipo vigencia Anterior
+															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$row2[4]','" . $_POST['tercero'] . "', '$row2[5]','Anticipo vigencia Anterior','','0','$desindustriant','1','" . $_POST['vigencia'] . "')";
+															mysqli_query($linkbd, $sqlr);
+															$valordeb = $_POST['antivigant'] + $_POST['saldopanterior'];
+															$sqlr2b = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='" . $_POST['fecha'] . "')";
+															$res2b = mysqli_query($linkbd, $sqlr2b);
+															while ($row2b = mysqli_fetch_row($res2b)) {
+																if ($row2b[3] == 'N') {
+																	if ($row2b[6] == 'S') {
+																		$valorcred = 0;
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito, estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$row2b[4]','" . $_POST['tercero'] . "','$row2b[5]','Anticipo vigencia Anterior','', '$valordeb','$valorcred','1','" . $_POST['vigencia'] . "')";
+																		mysqli_query($linkbd, $sqlr);
+																	}
+																}
+															}
+														}
+														if ($totalretencionica > 0) { //retenciones
+															$cuenta_retencionica = $row2[4];
+														}
+													} */
 												}
 											}
 										}
@@ -1119,94 +1135,6 @@ date_default_timezone_set("America/Bogota");
 									});
 								</script>";
 					} //**** FIN DEL ELSE DE PRIMERA SQL GUARDA LIQUIDACION ***********************
-					
-					//**** AUDITORIA**********************
-					
-					$numeroLiquidacion = $_POST['idcomp'];
-					$estadoLiquidacion = $_POST['estadoc'];
-					$vigenciaLiquidacion = $_POST['ageliquida'];
-					$documentoTercero = $_POST['tercero'];
-					$nombreTercero = $_POST['ntercero'];
-					$valorLiqidacion = $_POST['saldopagar'];
-					$fechaLiquidacion = $_POST['fecha'];
-
-					$valorIndustria = $_POST['industria'];
-					$valorAvisos = $_POST['avisos'];
-					$valorBomberil = $_POST['bomberil'];
-					$valorSanciones = $_POST['sanciones'];
-					$valorRetenciones = $_POST['retenciones'];
-					$valorIntereses = $_POST['intereses'];
-					$valorInteresesIndustria = $_POST['interesesind'];
-					$valorInteresesAvisos = $_POST['interesesavi'];
-					$valorInteresesBomberil = $_POST['interesesbom'];
-					$valorAnticipoVigenciaAnterior = $_POST['antivigant'];
-					$valorAnticioVigenciaActual = $_POST['antivigact'];
-					$valorSaldoAnterior = $_POST['saldopanterior'];
-					$valorSaldoPagar = $_POST['saldopagar'];
-					$valorDescuentosIndustria = $_POST['descuenindus'];
-					$valorDescuentosAvisos = $_POST['descuenaviso'];
-					$valorDescuentosBomberil = $_POST['descuenbombe'];
-					$valorPagoVoluntario = $_POST['pagoVoluntario'];
-					$valorAutoretenciones = $_POST['autoretenciones'];
-					$vaorSeguridad = $_POST['seguridad'];
-					$valorUnidadesComerciaes = $_POST['unidadesComerciales'];
-
-					$campos = [
-						"Industria"                  => $valorIndustria,
-						"Avisos"                     => $valorAvisos,
-						"Bomberil"                   => $valorBomberil,
-						"Sanciones"                  => $valorSanciones,
-						"Retenciones"                => $valorRetenciones,
-						"Intereses"                  => $valorIntereses,
-						"Intereses Industria"        => $valorInteresesIndustria,
-						"Intereses Avisos"           => $valorInteresesAvisos,
-						"Intereses Bomberil"         => $valorInteresesBomberil,
-						"Anticipo vigencia anterior" => $valorAnticipoVigenciaAnterior,
-						"Anticipo vigencia actual"   => $valorAnticioVigenciaActual,
-						"Saldo anterior"             => $valorSaldoAnterior,
-						"Saldo a pagar"              => $valorSaldoPagar,
-						"Descuento industria"        => $valorDescuentosIndustria,
-						"Descuento avisos"           => $valorDescuentosAvisos,
-						"Descuento bomberil"         => $valorDescuentosBomberil,
-						"Pago voluntario"            => $valorPagoVoluntario,
-						"Autoretenciones"            => $valorAutoretenciones,
-						"Seguridad"                  => $vaorSeguridad,
-						"Unidades comerciales"       => $valorUnidadesComerciaes,
-					];
-					
-
-					$infoTitulos = [];
-					$valoresDetalle = [];
-					$infoDetalle = [];
-
-					foreach ($campos as $titulo => $valor) {
-						if ((float)$valor != 0) {
-							$infoTitulos[] = $titulo;
-							$valoresDetalle[] = $valor;
-						}
-					}
-
-					$infoDetalle = [ implode("|", $valoresDetalle) ];
-
-					$info = [
-						"cabecera" => [
-							"Liquidacion|$numeroLiquidacion",
-							"Fecha|$fechaLiquidacion",
-							"Vigencia liquidada|$vigenciaLiquidacion",
-							"Estado|$estadoLiquidacion",
-							"Tipo Liquidación|$textoTipomov",
-							"Documento|$documentoTercero ",
-							"Nombre|$nombreTercero",
-							"Tipo Impuesto|$textoTiposImp",
-							"Valor|$valorLiqidacion",
-						],
-						"detalle" => [
-							"columnas"  => $infoTitulos,
-							"contenido" => $infoDetalle,
-						]
-					];
-					HelperVarios::auditoria($numeroLiquidacion, 'reflejar',"Reflejar industria y comercio",$info);
-
 				} else {
 					echo "
 					<script>

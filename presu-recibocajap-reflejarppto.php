@@ -1,11 +1,4 @@
-<?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
- * Reason: budget receipt re-post; uses removed mysql_* functions, not linked.
- * Superseded by teso-recibocaja.php / teso-anularecibocaja.php (registran el pago en AMS).
- * Do not extend, reuse or link to this file.
- */
-//V 1000 12/12/16 
+<?php //V 1000 12/12/16 
 ?>
 <?php
 require "comun.inc";

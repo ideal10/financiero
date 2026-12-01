@@ -1,5 +1,5 @@
 
-import { viewFormatNumber, exportarPost } from "../../utils/generales.js";
+import { viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
@@ -452,17 +452,39 @@ const app = ({
             setNested(this, sinFormatoPath, raw);
         },
 
-        exportData(type) {
-            if (type === "excel") {
-                // Usa el helper genérico exportarPost() para enviar los filtros actuales por POST
-                exportarPost(base_url + "/Tesoreria/Ingresos/OtrosRecaudos/excelBuscar", {
-                    search_consecutivo: this.searchConsecutivo,
-                    search_tercero: this.searchTercero,
-                    search_estado: this.searchEstado,
-                    search_fecha_ini: this.searchFechaIni,
-                    search_fecha_fin: this.searchFechaFin
-                });
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Tesoreria/Ingresos/OtrosRecaudos/excelBuscar"
+            }else if(type=="pdf"){
+                // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
             }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            const data = {
+                search_consecutivo: this.searchConsecutivo,
+                search_tercero: this.searchTercero,
+                search_estado: this.searchEstado,
+                search_fecha_ini: this.searchFechaIni,
+                search_fecha_fin: this.searchFechaFin
+            };
+            
+            addField("data", JSON.stringify(data));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
         nextItem:function(type){

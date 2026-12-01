@@ -253,10 +253,10 @@ const app = ({
             // actualiza también el formato mostrado
             item.valorUnitarioFormat = this.formatNumber(String(valorUnitario));
 
-            // let saldoRp = parseFloat(this.floatSaldoRp);
-            // if (!isNaN(saldoRp) && saldoRp > 0 && this.floatTotalDet > (saldoRp + 0.001)) {
-            //     Swal.fire("Atención!", "El total del detalle (" + this.formatNumber(this.floatTotalDet) + ") supera el saldo del RP (" + this.formatNumber(this.floatSaldoRp) + ")", "warning");
-            // }
+            let saldoRp = parseFloat(this.floatSaldoRp);
+            if (!isNaN(saldoRp) && saldoRp > 0 && this.floatTotalDet > (saldoRp + 0.001)) {
+                Swal.fire("Atención!", "El total del detalle (" + this.formatNumber(this.floatTotalDet) + ") supera el saldo del RP (" + this.formatNumber(this.floatSaldoRp) + ")", "warning");
+            }
 
             if (item.total_salida !== undefined && parseFloat(item.total_salida) > 0) {
                 const totalEntradas = (parseFloat(item.total_entrada_otros) || 0) + cantidad;

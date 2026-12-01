@@ -172,8 +172,6 @@
                     }else{
                         $datos[$d['llave']]['saldo_final'] = $d['saldo_final'];
                     }
-
-                    if($datos[$d['llave']]["cuenta"] == 32) $datos[$d['llave']]["cuenta"] = 31;
                 }
 
                 foreach ($arrAnterior as $d) {
@@ -183,8 +181,6 @@
                     }else{
                         $datos[$d['llave']]['saldo_anterior'] = $d['saldo_final'];
                     }
-
-                    if($datos[$d['llave']]["cuenta"] == 32) $datos[$d['llave']]["cuenta"] = 31;
                 }
             }
 
@@ -194,43 +190,41 @@
         }
 
         private function cuentasDefecto(){
-            $nombresGrupo = $this->model->selectNombreCuentasGrupo();
-
             $cuentas = [
                 "activo_corriente"=>[
                     [
                         "cuenta"=>11,
-                        "nombre"=>$nombresGrupo[11],
+                        "nombre"=>"Efectivo",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>12,
-                        "nombre"=>$nombresGrupo[12],
+                        "nombre"=>"Inversiones",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>13,
-                        "nombre"=>$nombresGrupo[13],
+                        "nombre"=>"Rentas por cobrar",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>14,
-                        "nombre"=>$nombresGrupo[14],
+                        "nombre"=>"Deudores",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>15,
-                        "nombre"=>$nombresGrupo[15],
+                        "nombre"=>"Inventario",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>19,
-                        "nombre"=>$nombresGrupo[16],
+                        "nombre"=>"Otros activos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ]
@@ -238,87 +232,93 @@
                 "activo_no_corriente"=>[
                     [
                         "cuenta"=>12,
-                        "nombre"=>$nombresGrupo[12],
+                        "nombre"=>"Inversiones",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>13,
-                        "nombre"=>$nombresGrupo[13],
+                        "nombre"=>"Rentas por cobrar",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>14,
-                        "nombre"=>$nombresGrupo[14],
+                        "nombre"=>"Deudores",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>16,
-                        "nombre"=>$nombresGrupo[16],
+                        "nombre"=>"Propiedades, planta y equipo",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>17,
-                        "nombre"=>$nombresGrupo[17],
+                        "nombre"=>"Bienes de beneficio y uso público",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>18,
-                        "nombre"=>$nombresGrupo[18],
+                        "nombre"=>"Recursos naturales y del ambiente",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>19,
-                        "nombre"=>$nombresGrupo[19],
+                        "nombre"=>"Otros activos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                 ],
                 "pasivo_corriente"=>[
                     [
+                        "cuenta"=>21,
+                        "nombre"=>"Operaciones de banca central e instituciones financieras",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
                         "cuenta"=>22,
-                        "nombre"=>$nombresGrupo[22],
+                        "nombre"=>"Operaciones de crédito público",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>23,
-                        "nombre"=>$nombresGrupo[23],
+                        "nombre"=>"Obligaciones financieras",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>24,
-                        "nombre"=>$nombresGrupo[24],
+                        "nombre"=>"Obligaciones laborales y de seguridad",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>25,
-                        "nombre"=>$nombresGrupo[25],
+                        "nombre"=>"Otros bonos y títulos emitidos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>26,
-                        "nombre"=>$nombresGrupo[26],
+                        "nombre"=>"Operaciones de banca central e instituciones financieras",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>27,
-                        "nombre"=>$nombresGrupo[27],
+                        "nombre"=>"Pasivos estimados",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>29,
-                        "nombre"=>$nombresGrupo[29],
+                        "nombre"=>"Otros pasivos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -326,43 +326,43 @@
                 "pasivo_no_corriente"=>[
                     [
                         "cuenta"=>22,
-                        "nombre"=>$nombresGrupo[22],
+                        "nombre"=>"Operaciones de crédito público",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>23,
-                        "nombre"=>$nombresGrupo[23],
+                        "nombre"=>"Obligaciones financieras",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>24,
-                        "nombre"=>$nombresGrupo[24],
+                        "nombre"=>"Cuentas por pagar",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>25,
-                        "nombre"=>$nombresGrupo[25],
+                        "nombre"=>"Obligaciones laborales y de seguridad social",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>26,
-                        "nombre"=>$nombresGrupo[26],
+                        "nombre"=>"Otros bonos y títulos emitidos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>27,
-                        "nombre"=>$nombresGrupo[27],
+                        "nombre"=>"Pasivos estimados",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>29,
-                        "nombre"=>$nombresGrupo[29],
+                        "nombre"=>"Otros pasivos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -370,7 +370,13 @@
                 "patrimonio"=>[
                     [
                         "cuenta"=>31,
-                        "nombre"=>$nombresGrupo[31],
+                        "nombre"=>"Hacienda pública",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>32,
+                        "nombre"=>"Utilidad del ejercicio",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -378,25 +384,25 @@
                 "deudoras"=>[
                     [
                         "cuenta"=>81,
-                        "nombre"=>$nombresGrupo[81],
+                        "nombre"=>"Derechos contingentes",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>82,
-                        "nombre"=>$nombresGrupo[82],
+                        "nombre"=>"Deudoras fiscales",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>83,
-                        "nombre"=>$nombresGrupo[83],
+                        "nombre"=>"Deudoras de control",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>89,
-                        "nombre"=>$nombresGrupo[89],
+                        "nombre"=>"Deudoras por contra",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -404,25 +410,25 @@
                 "acreedoras"=>[
                     [
                         "cuenta"=>91,
-                        "nombre"=>$nombresGrupo[91],
+                        "nombre"=>"Repsonsabilidades contingentes",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>92,
-                        "nombre"=>$nombresGrupo[92],
+                        "nombre"=>"Acreedoras fiscales",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>93,
-                        "nombre"=>$nombresGrupo[93],
+                        "nombre"=>"Acreedoras de control",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>99,
-                        "nombre"=>$nombresGrupo[99],
+                        "nombre"=>"Acreedoras por contra",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -430,31 +436,31 @@
                 "ingresos_operacionales"=>[
                     [
                         "cuenta"=>41,
-                        "nombre"=>$nombresGrupo[41],
+                        "nombre"=>"Ingresos fiscales",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>43,
-                        "nombre"=>$nombresGrupo[43],
+                        "nombre"=>"Venta de servicios",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>44,
-                        "nombre"=>$nombresGrupo[44],
+                        "nombre"=>"Transferencias",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>47,
-                        "nombre"=>$nombresGrupo[47],
+                        "nombre"=>"Operaciones interistitucionales",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>48,
-                        "nombre"=>$nombresGrupo[48],
+                        "nombre"=>"Otros ingresos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -462,7 +468,7 @@
                 "costos_venta"=>[
                     [
                         "cuenta"=>63,
-                        "nombre"=>$nombresGrupo[63],
+                        "nombre"=>"Costos de venta de los servicios públicos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -470,31 +476,31 @@
                 "gastos_operacionales"=>[
                     [
                         "cuenta"=>51,
-                        "nombre"=>$nombresGrupo[51],
+                        "nombre"=>"De administracion",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>53,
-                        "nombre"=>$nombresGrupo[53],
+                        "nombre"=>"Provisiones, agotamiento, amortizacion",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>52,
-                        "nombre"=>$nombresGrupo[52],
+                        "nombre"=>"De operación",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>54,
-                        "nombre"=>$nombresGrupo[54],
+                        "nombre"=>"Transferencias",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
                     [
                         "cuenta"=>55,
-                        "nombre"=>$nombresGrupo[55],
+                        "nombre"=>"Gasto social",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -502,7 +508,7 @@
                 "ingresos_no_operacionales"=>[
                     [
                         "cuenta"=>48,
-                        "nombre"=>$nombresGrupo[48],
+                        "nombre"=>"Otros ingresos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
@@ -510,7 +516,7 @@
                 "gastos_no_operacionales"=>[
                     [
                         "cuenta"=>58,
-                        "nombre"=>$nombresGrupo[58],
+                        "nombre"=>"Otros gastos",
                         "saldo_anterior"=>0,
                         "saldo_final"=>0,
                     ],
