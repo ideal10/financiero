@@ -73,7 +73,7 @@ const app = {
             });
         },
         exportData:function(type){
-            if(app.arrData.length == 0){
+            if(this.arrData.length == 0){
                 Swal.fire("Atención!","Debe generar el reporte para generar el excel.","warning");
                 return false;
             }
@@ -130,10 +130,10 @@ const app = {
     },
 };
 
-const vueApp = new Vue(app); 
+const vueApp = Vue.createApp(app);
 
 
-Vue.component('line-chart2', {
+vueApp.component('line-chart2', {
     props: ['fuentes'],
 
     template: `
@@ -165,7 +165,7 @@ Vue.component('line-chart2', {
         }
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.chart) {
             this.chart.destroy();
         }
@@ -288,7 +288,7 @@ Vue.component('line-chart2', {
 
 
 
-Vue.component('line-chart3', {
+vueApp.component('line-chart3', {
     props: ['fuentes'],
 
     template: `
@@ -320,7 +320,7 @@ Vue.component('line-chart3', {
         }
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.chart) {
             this.chart.destroy();
         }
@@ -461,7 +461,7 @@ Vue.component('line-chart3', {
 
 
 
-Vue.component('line-chart4', {
+vueApp.component('line-chart4', {
     props: ['fuentes'],
 
     template: `
@@ -493,7 +493,7 @@ Vue.component('line-chart4', {
         }
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.chart) {
             this.chart.destroy();
         }
@@ -616,7 +616,7 @@ Vue.component('line-chart4', {
 
 
 
-vueApp.$mount("#myapp");
+vueApp.mount("#myapp");
 
 
 

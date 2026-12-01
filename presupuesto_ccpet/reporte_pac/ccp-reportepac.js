@@ -2,7 +2,6 @@ const URL ='presupuesto_ccpet/reporte_pac/ccp-reportepac.php';
 const URLEXPORT = 'presupuesto_ccpet/reporte_pac/reportepac_controller_export.php';
 
 const app = {
-    el:"#myapp",
     data() {
         return {
             isLoading:false,
@@ -140,7 +139,7 @@ const app = {
             });
         },
         exportData:function(type){
-            if(app.arrData.length == 0){
+            if(this.arrData.length == 0){
                 Swal.fire("Atención!","Debe generar el reporte para generar el excel.","warning");
                 return false;
             }
@@ -183,12 +182,10 @@ const app = {
     },
 };
 
-const vueApp = new Vue(app);
+const vueApp = Vue.createApp(app);
 
 
-
-
-Vue.component('line-chart3', {
+vueApp.component('line-chart3', {
     props: ['datosMensuales'],
 
     template: `
@@ -216,7 +213,7 @@ Vue.component('line-chart3', {
         this.crearGrafica();
     },
 
-    beforeDestroy() {
+    beforeUnmount() {
         if (this.chart) {
             this.chart.destroy();
         }
@@ -408,7 +405,7 @@ Vue.component('line-chart3', {
 });
 
 
-Vue.component('line-chart2', {
+vueApp.component('line-chart2', {
     props: ['datosMensuales'],
 
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
@@ -519,4 +516,4 @@ Vue.component('line-chart2', {
     }
 });
 
-vueApp.$mount("#myapp");
+vueApp.mount("#myapp");

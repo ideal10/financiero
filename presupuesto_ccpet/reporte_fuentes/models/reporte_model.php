@@ -267,363 +267,296 @@
             }
             return $arrData;
         }
+        
         public function selectRecaudos($strFechaInicial,$strFechaFinal,$strGasto,$arrFuentes,$arrData){
+
+            if(empty($arrFuentes)){
+                return $arrData;
+            }
+
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
-            $arrBases = getBases();
-            foreach($arrBases as $base){
-                $con = connectBase($base['base'], $base['usuario']);
-                for ($i=0; $i < $total ; $i++) {
-                    $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
-                    $fuente = $partsFuente[0];
 
-                    $sqlRecibo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesoreciboscaja cab
-                    INNER JOIN pptorecibocajappto det ON cab.id_recibos = det.idrecibo
-                    WHERE NOT(cab.estado='N' OR cab.estado='R') AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+            $filtros = [];
 
-                    $sqlSinRecibo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesosinreciboscaja cab
-                    INNER JOIN pptosinrecibocajappto det ON cab.id_recibos = det.idrecibo
-                    WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+            foreach($arrFuentes as $dato){
+                $fuente = explode("_", $dato['codigo'])[0];
+                $filtros[] = "fuente LIKE '$fuente%'";
+            }
 
-                    $sqlNotasBancarias = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesonotasbancarias_cab cab
-                    INNER JOIN pptonotasbanppto det ON cab.id_comp=det.idrecibo
-                    WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+            $filtroFuentes = implode(" OR ", $filtros);
 
-                    $sqlRecaudoTransferencia = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesorecaudotransferencia cab
-                    INNER JOIN pptoingtranppto det ON det.idrecibo=cab.id_recaudo
-                    WHERE NOT(cab.estado='N' OR cab.estado='R')  AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+            $sql = "SELECT fuente, vigencia, SUM(total) AS total
+                    FROM (
 
-                    $sqlRetencionEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesoegresos cab
-                    INNER JOIN pptoretencionpago det ON cab.id_egreso=det.idrecibo
-                    WHERE cab.estado!='N' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND cab.tipo_mov='201'
-                    AND det.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=cab.id_egreso  AND tra.tipo_mov='401')
-                    AND det.fuente LIKE '$fuente%' ";
+                        SELECT SUM(det.valor) AS total, COALESCE(det.vigencia_gasto,'') AS vigencia, det.fuente AS fuente
+                        FROM tesoreciboscaja cab
+                        INNER JOIN pptorecibocajappto det ON cab.id_recibos = det.idrecibo
+                        WHERE NOT(cab.estado='N' OR cab.estado='R')
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
 
-                    $sqlSuperavit = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesosuperavit cab
-                    INNER JOIN tesosuperavit_det det ON cab.id=det.id_tesosuperavit
-                    WHERE cab.estado ='S' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+                        UNION ALL
 
-                    $sqlRetencionOtrosEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesopagotercerosvigant cab
-                    INNER JOIN pptoretencionotrosegresos det ON cab.id_pago=det.idrecibo
-                    WHERE cab.estado !='N' AND det.tipo='egreso' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesosinreciboscaja cab
+                        INNER JOIN pptosinrecibocajappto det ON cab.id_recibos = det.idrecibo
+                        WHERE NOT(cab.estado='N' OR cab.estado='R')
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
 
-                    $sqlRetencionPago = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesoordenpago cab
-                    INNER JOIN pptoretencionpago det ON cab.id_orden=det.idrecibo
-                    WHERE cab.estado !='N' AND det.tipo='orden' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' AND cab.tipo_mov='201'
-                    AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=cab.id_orden  AND tca.tipo_mov='401') ";
+                        UNION ALL
 
-                    $sqlRecaudoFactura = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM srv_recaudo_factura cab
-                    INNER JOIN srv_recaudo_factura_ppto det ON cab.codigo_recaudo=det.codigo_recaudo
-                    WHERE cab.estado !='REVERSADO' AND cab.fecha_recaudo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesonotasbancarias_cab cab
+                        INNER JOIN pptonotasbanppto det ON cab.id_comp = det.idrecibo
+                        WHERE NOT(cab.estado='N' OR cab.estado='R')
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
 
-                    $sqlRecaudoFacturaAcuerdo = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM srv_acuerdo_cab cab
-                    INNER JOIN srv_acuerdo_ppto det ON cab.codigo_acuerdo=det.codigo_acuerdo
-                    WHERE cab.estado_acuerdo !='Reversado' AND cab.fecha_acuerdo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+                        UNION ALL
 
-                    $sqlReservas = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesoreservas cab
-                    INNER JOIN tesoreservas_det det ON cab.id=det.id_reserva
-                    WHERE cab.estado ='S' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
-                    AND det.vigencia_gasto like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesorecaudotransferencia cab
+                        INNER JOIN pptoingtranppto det ON det.idrecibo = cab.id_recaudo
+                        WHERE NOT(cab.estado='N' OR cab.estado='R')
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
 
+                        UNION ALL
 
-                    $arrRecibo = $con->select_all($sqlRecibo);
-                    $arrSinRecibo = $con->select_all($sqlSinRecibo);
-                    $arrNotasBancarias = $con->select_all($sqlNotasBancarias);
-                    $arrRecaudoTransferencia = $con->select_all($sqlRecaudoTransferencia);
-                    $arrRetencionEgresos = $con->select_all($sqlRetencionEgresos);
-                    $arrSuperavit = $con->select_all($sqlSuperavit);
-                    $arrRetencionOtrosEgresos = $con->select_all($sqlRetencionOtrosEgresos);
-                    $arrRetencionPago = $con->select_all($sqlRetencionPago);
-                    $arrRecaudoFactura = $con->select_all($sqlRecaudoFactura);
-                    $arrRecaudoFacturaAcuerdo = $con->select_all($sqlRecaudoFacturaAcuerdo);
-                    $arrReservas = $con->select_all($sqlReservas);
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesoegresos cab
+                        INNER JOIN pptoretencionpago det ON cab.id_egreso = det.idrecibo
+                        WHERE cab.estado != 'N'
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND cab.tipo_mov = '201'
+                        AND det.tipo = 'egreso'
+                        AND NOT EXISTS (
+                            SELECT 1 FROM tesoegresos tra
+                            WHERE tra.id_egreso = cab.id_egreso
+                            AND tra.tipo_mov = '401'
+                        )
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
 
-                    $totalRecibo = count($arrRecibo);
-                    $totalSinRecibo = count($arrSinRecibo);
-                    $totalNotas = count($arrNotasBancarias);
-                    $totalTransferencia = count($arrRecaudoTransferencia);
-                    $totalRetencion = count($arrRetencionEgresos);
-                    $totalSuperavit = count($arrSuperavit);
-                    $totalRetencionOtros = count($arrRetencionOtrosEgresos);
-                    $totalRetencionPago = count($arrRetencionPago);
-                    $totalFactura = count($arrRecaudoFactura);
-                    $totalFacturaAcuerdo = count($arrRecaudoFacturaAcuerdo);
-                    $totalReservas = count($arrReservas);
+                        UNION ALL
 
-                    if($totalRecibo > 0){
-                        foreach ($arrRecibo as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesosuperavit cab
+                        INNER JOIN tesosuperavit_det det ON cab.id = det.id_tesosuperavit
+                        WHERE cab.estado = 'S'
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
+
+                        UNION ALL
+
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesopagotercerosvigant cab
+                        INNER JOIN pptoretencionotrosegresos det ON cab.id_pago = det.idrecibo
+                        WHERE cab.estado != 'N'
+                        AND det.tipo = 'egreso'
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
+
+                        UNION ALL
+
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesoordenpago cab
+                        INNER JOIN pptoretencionpago det ON cab.id_orden = det.idrecibo
+                        WHERE cab.estado != 'N'
+                        AND det.tipo = 'orden'
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND cab.tipo_mov = '201'
+                        AND NOT EXISTS (
+                            SELECT 1 FROM tesoordenpago tca
+                            WHERE tca.id_orden = cab.id_orden
+                            AND tca.tipo_mov = '401'
+                        )
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
+
+                        UNION ALL
+
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM srv_recaudo_factura cab
+                        INNER JOIN srv_recaudo_factura_ppto det ON cab.codigo_recaudo = det.codigo_recaudo
+                        WHERE cab.estado != 'REVERSADO'
+                        AND cab.fecha_recaudo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
+
+                        UNION ALL
+
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM srv_acuerdo_cab cab
+                        INNER JOIN srv_acuerdo_ppto det ON cab.codigo_acuerdo = det.codigo_acuerdo
+                        WHERE cab.estado_acuerdo != 'Reversado'
+                        AND cab.fecha_acuerdo BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
+
+                        UNION ALL
+
+                        SELECT SUM(det.valor), COALESCE(det.vigencia_gasto,''), det.fuente
+                        FROM tesoreservas cab
+                        INNER JOIN tesoreservas_det det ON cab.id = det.id_reserva
+                        WHERE cab.estado = 'S'
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        GROUP BY det.vigencia_gasto, det.fuente
+
+                    ) AS recaudos
+                    WHERE ($filtroFuentes)
+                    GROUP BY fuente, vigencia";
+
+            $resultados = $this->select_all($sql);
+
+            $agrupados = [];
+
+            foreach($resultados as $data){
+                foreach($arrFuentes as $dato){
+
+                    $fuente = explode("_", $dato['codigo'])[0];
+
+                    if(strpos((string)$data['fuente'], $fuente) === 0){
+
+                        $llave = $fuente."-".$data['vigencia'];
+
+                        if(!isset($agrupados[$llave])){
+                            $agrupados[$llave] = [
+                                "nombre" => $dato['nombre'],
+                                "codigo" => $fuente,
+                                "vigencia" => $data['vigencia'],
+                                "total" => 0,
+                                "llave" => $llave
+                            ];
                         }
-                    }
-                    if($totalSinRecibo > 0){
-                        foreach ($arrSinRecibo as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalNotas > 0){
-                        foreach ($arrNotasBancarias as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalTransferencia > 0){
-                        foreach ($arrRecaudoTransferencia as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalRetencion > 0){
-                        foreach ($arrRetencionEgresos as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalSuperavit > 0){
-                        foreach ($arrSuperavit as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalRetencionOtros > 0){
-                        foreach ($arrRetencionOtrosEgresos as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalRetencionPago > 0){
-                        foreach ($arrRetencionPago as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalFactura > 0){
-                        foreach ($arrRecaudoFactura as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalFacturaAcuerdo > 0){
-                        foreach ($arrRecaudoFacturaAcuerdo as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalReservas > 0){
-                        foreach ($arrReservas as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"ingreso",
-                                "dato"=>"recaudo",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
+
+                        $agrupados[$llave]['total'] += (float)$data['total'];
                     }
                 }
             }
+
+            foreach($agrupados as $data){
+                $arrData[] = [
+                    "nombre" => $data['nombre'],
+                    "codigo" => $data['codigo'],
+                    "vigencia" => $data['vigencia'],
+                    "total" => $data['total'],
+                    "tipo" => "ingreso",
+                    "dato" => "recaudo",
+                    "llave" => $data['llave']
+                ];
+            }
+
             return $arrData;
         }
+
+
+        
         public function selectPagos($strFechaInicial,$strFechaFinal,$strGasto,$arrFuentes,$arrData){
+
+            if(empty($arrFuentes)){
+                return $arrData;
+            }
+
             $this->strFechaInicial = $strFechaInicial;
             $this->strFechaFinal = $strFechaFinal;
             $this->strGasto = $strGasto;
-            $total = count($arrFuentes);
-            $arrBases = getBases();
-            foreach($arrBases as $base){
-                $con = connectBase($base['base'], $base['usuario']);
-                for ($i=0; $i < $total ; $i++) {
-                    $partsFuente = explode("_", $arrFuentes[$i]['codigo']);
-                    $fuente = $partsFuente[0];
 
-                    $sqlEgresos = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.codigo_vigenciag,'') as vigencia
-                    FROM tesoegresos cab
-                    INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
-                    WHERE det.tipo_mov='201' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.tipo_mov = '201'
-                    AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+            $filtros = [];
+            $nombresFuentes = [];
 
-                    $sqlEgresos2 = "SELECT COALESCE(SUM(det.valor),0) as total,COALESCE(det.codigo_vigenciag,'') as vigencia
-                    FROM tesoegresos cab
-                    INNER JOIN  tesoordenpago_det det ON cab.id_orden =det.id_orden
-                    WHERE det.tipo_mov='401' AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND cab.tipo_mov = '401'
-                    AND det.codigo_vigenciag like '$this->strGasto%' AND det.fuente LIKE '$fuente%' ";
+            foreach($arrFuentes as $dato){
+                $fuente = explode("_", $dato['codigo'])[0];
 
-                    $sqlEgresoNomina = "SELECT COALESCE(SUM(det.valordevengado),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesoegresosnomina cab
-                    INNER JOIN  tesoegresosnomina_det det ON cab.id_egreso =det.id_egreso
-                    WHERE det.tipo_mov='201' AND cab.tipo_mov = '201'
-                    AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
-                    AND det.vigencia_gasto like '$this->strGasto%' AND
-                    cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' ";
-
-                    $sqlEgresoNomina2 = "SELECT COALESCE(SUM(det.valordevengado),0) as total,COALESCE(det.vigencia_gasto,'') as vigencia
-                    FROM tesoegresosnomina cab
-                    INNER JOIN  tesoegresosnomina_det det ON cab.id_egreso =det.id_egreso
-                    WHERE det.tipo_mov='401' AND cab.tipo_mov = '401'
-                    AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
-                    AND det.vigencia_gasto like '$this->strGasto%' AND
-                    cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal' AND det.fuente LIKE '$fuente%' ";
-
-                    $arrEgresos = $con->select_all($sqlEgresos);
-                    $arrEgresosNomina = $con->select_all($sqlEgresoNomina);
-                    $arrEgresos2 = $con->select_all($sqlEgresos2);
-                    $arrEgresosNomina2 = $con->select_all($sqlEgresoNomina2);
-
-                    $totalEgresos = count($arrEgresos);
-                    $totalEgresosNomina = count($arrEgresosNomina);
-
-                    if($totalEgresos > 0){
-                        foreach ($arrEgresos as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"egreso",
-                                "movimiento"=>"201",
-                                "dato"=>"pago",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                        foreach ($arrEgresos2 as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"egreso",
-                                "movimiento"=>"401",
-                                "dato"=>"pago",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                    if($totalEgresosNomina > 0){
-                        foreach ($arrEgresosNomina as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"egreso",
-                                "movimiento"=>"201",
-                                "dato"=>"pago",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                        foreach ($arrEgresosNomina2 as $data) {
-                            array_push($arrData,array(
-                                "nombre"=>$arrFuentes[$i]['nombre'],
-                                "codigo"=>$fuente,
-                                "vigencia"=>$data['vigencia'],
-                                "total"=>$data['total'],
-                                "tipo"=>"egreso",
-                                "movimiento"=>"401",
-                                "dato"=>"pago",
-                                "llave"=>$fuente."-".$data['vigencia']
-                            ));
-                        }
-                    }
-                }
+                $filtros[] = "fuente LIKE '$fuente%'";
+                $nombresFuentes[$fuente] = $dato['nombre'];
             }
+
+            $filtroFuentes = implode(" OR ", $filtros);
+
+            $sql = "SELECT
+                        SUBSTRING_INDEX(fuente, '_', 1) AS codigo,
+                        vigencia,
+                        movimiento,
+                        SUM(total) AS total
+                    FROM (
+
+                        SELECT
+                            SUM(det.valor) AS total,
+                            COALESCE(det.codigo_vigenciag, '') AS vigencia,
+                            det.fuente AS fuente,
+                            det.tipo_mov AS movimiento
+                        FROM tesoegresos cab
+                        INNER JOIN tesoordenpago_det det ON cab.id_orden = det.id_orden
+                        WHERE det.tipo_mov IN ('201', '401')
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        AND cab.tipo_mov IN ('201', '401')
+                        AND det.codigo_vigenciag LIKE '$this->strGasto%'
+                        GROUP BY det.codigo_vigenciag, det.fuente, det.tipo_mov
+
+                        UNION ALL
+
+                        SELECT
+                            SUM(det.valordevengado),
+                            COALESCE(det.vigencia_gasto, ''),
+                            det.fuente,
+                            det.tipo_mov
+                        FROM tesoegresosnomina cab
+                        INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
+                        WHERE det.tipo_mov IN ('201', '401')
+                        AND cab.tipo_mov IN ('201', '401')
+                        AND NOT(
+                            det.tipo = 'SE' OR
+                            det.tipo = 'PE' OR
+                            det.tipo = 'DS' OR
+                            det.tipo = 'RE' OR
+                            det.tipo = 'FS'
+                        )
+                        AND det.vigencia_gasto LIKE '$this->strGasto%'
+                        AND cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
+                        GROUP BY det.vigencia_gasto, det.fuente, det.tipo_mov
+
+                    ) AS pagos
+
+                    WHERE ($filtroFuentes)
+
+                    GROUP BY
+                        SUBSTRING_INDEX(fuente, '_', 1),
+                        vigencia,
+                        movimiento";
+
+            $resultados = $this->select_all($sql);
+
+            foreach($resultados as $data){
+
+                $fuente = $data['codigo'];
+
+                $arrData[] = [
+                    "nombre" => $nombresFuentes[$fuente] ?? '',
+                    "codigo" => $fuente,
+                    "vigencia" => $data['vigencia'],
+                    "total" => $data['total'],
+                    "tipo" => "egreso",
+                    "movimiento" => $data['movimiento'],
+                    "dato" => "pago",
+                    "llave" => $fuente."-".$data['vigencia']
+                ];
+            }
+
             return $arrData;
         }
+
+
         public function selectFuentes(){
             $sql="SELECT codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
