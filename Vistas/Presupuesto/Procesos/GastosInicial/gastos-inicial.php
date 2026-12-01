@@ -32,6 +32,11 @@
             </select>
         </div>
 
+        <div class="form-control">
+            <label class="form-label m-0" for="">Cuenta CCPET:</label>
+            <input type="text" class="colordobleclik cursor-pointer" readonly @dblclick="getCuentasFiltro">
+        </div>
+
         <div class="form-control justify-between text-center w-50">
             <label class="form-label m-0" for=""></label>
                 <button type="button" class="btn btn-primary" @click="getCatalogoCuentas">Generar</button>
@@ -159,6 +164,63 @@
                 <button type="button" class="btn btn-primary" @click="guardar">Guardar</button>
                 <button type="button" class="btn btn-danger" @click="isModalAtributos=false; this.informacionRubro = 'Rubro: ' +  codigoCuenta;">Cerrar</button>
             </div>  
+        </div>
+    </div>
+</div>
+
+<div v-show="isModalFiltroCuentas" class="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Seleccionar cuenta CCPET</h5>
+                <button type="button" @click="isModalFiltroCuentas = false" class="btn btn-close">
+                    <div></div><div></div>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="d-flex">
+                    <div class="form-control justify-between">
+                        <div></div>
+                        <input type="search" placeholder="Buscar por nombre o código" v-model="searchCuenta">
+                    </div>
+                </div>
+
+                <div class="overflow-auto max-vh-50 overflow-x-hidden">
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>
+                                    <div class="d-flex justify-center">
+                                        <label class="form-switch">
+                                            <input type="checkbox" v-model="isCheckAll" @change="changeAll()">
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </th>
+                                <th>CCPET</th>
+                                <th>Nombre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(item,index) in arrCuentasFiltroFiltradas" :key="index">
+                                <td class="text-center">
+                                    <label class="form-switch">
+                                        <input type="checkbox" :checked="item.is_checked" @change="changeStatus(item.codigo)">
+                                        <span></span>
+                                    </label>
+                                </td>
+                                <td>{{ item.codigo }}</td>
+                                <td>{{ item.nombre }}</td>
+                            </tr>
+
+                            <tr v-if="arrCuentasFiltroFiltradas.length == 0">
+                                <td colspan="3" class="text-center">No se encontraron cuentas</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>

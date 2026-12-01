@@ -16,6 +16,7 @@ class GastosInicial extends Controllers{
                 "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-gastos-gastos/buscar"],
                 "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
             $data['titulo_pagina'] = "Captura inicial del presupuesto de gastos";
@@ -25,6 +26,19 @@ class GastosInicial extends Controllers{
             $data['vue'] = true;
             $data['js'] = "/Presupuesto/Procesos/gastos_inicial.js";
             $this->view->getView($this,"Presupuesto/Procesos/GastosInicial/gastos-inicial",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function pdf(){
+        if(checkPermiso("r","ccp-capturapresupuestoinicial")){
+            $data['titulo_pagina'] = "PRESUPUESTO INICIAL DE GASTOS";
+            $data['modulo'] = "PRESUPUESTO";
+            $data['nombre_archivo'] = "presupuesto_inicial_gastos_".rand()*1000;
+
+            $this->view->getView($this,"gastos-inicial-pdf",$data);
         }else{
             header("location: ".URL);
             die();
