@@ -89,8 +89,10 @@
                 }
             }
 
+            $meta = $meta != "" ? "- $meta" : ""; 
+
             $fuente = $data['fuente']."-".$this->fuentes[$data['fuente']];
-            $nombre = "$nombre - $meta -$fuente";
+            $nombre = "$nombre $meta -$fuente";
             if($data['medio_pago']=="SSF"){
                 $nombre.=" / Sin situación de fondos";
             }
@@ -241,7 +243,8 @@
             $rubrosGastos = $this->select_all("SELECT 
                     codigo, 
                     codigo_auxiliar,
-                    nombre 
+                    nombre,
+                    nombre_auxiliar 
                 FROM 
                     cuentasccpet
                 WHERE
@@ -251,7 +254,8 @@
             $rubrosIngresos = $this->select_all("SELECT 
                     codigo, 
                     codigo_auxiliar,
-                    nombre 
+                    nombre,
+                    nombre_auxiliar 
                 FROM 
                     cuentasingresosccpet
                 WHERE tipo = 'C'"
@@ -287,30 +291,33 @@
             );
 
             $metas = $this->select_all("SELECT
-                pro.sector,
-                pro.programa,
-                pro.dependencia as seccion,
-                pro.bpin,
-                pro.id,
-                prodet.fuente,
-                prodet.medio_pago,
-                det.nombre,
-                det.indicador,
-                det.codigo
+                    pro.sector,
+                    pro.programa,
+                    pro.dependencia as seccion,
+                    pro.bpin,
+                    pro.id,
+                    prodet.fuente,
+                    prodet.medio_pago,
+                    det.nombre,
+                    det.indicador,
+                    det.codigo
                 FROM
-                plan_inscripcion_proyectos cab
-                INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
-                INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
-                INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
-                INNER JOIN plan_banco_proyectos_det prodet ON pro.id = prodet.banco_proyecto_id AND det.codigo = prodet.meta
-
+                    plan_inscripcion_proyectos cab
+                INNER JOIN 
+                    plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+                INNER JOIN 
+                    plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+                INNER JOIN 
+                    plan_indicativo_det_metas det ON ind.id = det.plan_id
+                INNER JOIN 
+                    plan_banco_proyectos_det prodet ON pro.id = prodet.banco_proyecto_id AND det.codigo = prodet.meta
                 GROUP BY
-                pro.id,
-                det.indicador,
-                pro.dependencia,
-                prodet.fuente,
-                prodet.medio_pago,
-                det.codigo"
+                    pro.id,
+                    det.indicador,
+                    pro.dependencia,
+                    prodet.fuente,
+                    prodet.medio_pago,
+                    det.codigo"
             );
             
             $arrInversion = [];
@@ -329,22 +336,24 @@
             
             foreach($rubrosGastos as &$d){ 
                 $codigo = $d["codigo"];
-
+                $nombre = $d["nombre"];
                 if($d["codigo_auxiliar"] != ""){
                     $codigo = $codigo."-".$d["codigo_auxiliar"];
+                    $nombre = $nombre."-".$d["nombre_auxiliar"];
                 }
 
-                $arrGastos[$codigo] = $d["nombre"]; 
+                $arrGastos[$codigo] = $nombre; 
             }
 
             foreach($rubrosIngresos as &$d){ 
                 $codigo = $d["codigo"];
-
+                $nombre = $d["nombre"];
                 if($d["codigo_auxiliar"] != ""){
                     $codigo = $codigo."-".$d["codigo_auxiliar"];
+                    $nombre = $nombre."-".$d["nombre_auxiliar"];
                 }
 
-                $arrIngresos[$codigo] = $d["nombre"]; 
+                $arrIngresos[$codigo] = $nombre; 
             }
 
             foreach($vigenciasGasto as &$d){ $arrVigencias[$d["codigo"]] = $d["nombre"]; }
