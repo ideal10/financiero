@@ -109,7 +109,7 @@
                 $this->setY(246);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',5);
-                $this->SetFillColor(153,221,255);
+                $this->SetFillColor(208,250,229);
                 $this->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
                 $this->ln();
                 $this->setX(70);
@@ -407,7 +407,7 @@
     }
 
     $pdf->SetFont('helvetica','B',8);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $suscrito = CARGO == '' ? 'JEFE DE PRESUPUESTO' : CARGO;
     $pdf->MultiCell(190,10,"EL SUSCRITO $suscrito \n CERTIFICA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
@@ -427,7 +427,7 @@
     $pdf->MultiCell(190,10,"Que de acuerdo con el Presupuesto General de Ingresos y Gastos, para la vigencia fiscal de ".$_POST['vigencia'].", existe saldo disponible y no comprometido, para amparar el compromiso que se pretende adquirir a continuación:","T",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',8);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"INFORMACIÓN GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('Helvetica','',7);
@@ -515,7 +515,7 @@
     $pdf->MultiCell($ancho_celda, $altura, $objeto, "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',8);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"IMPUTACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->SetFont('Helvetica','',7);
     $pdf->SetFillColor(255,255,255);
@@ -578,7 +578,7 @@
 
     if (!empty($cuentasFun)) {
         $pdf->SetFont('helvetica','B',7);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -652,7 +652,7 @@
     //dep($cuentasInv); exit;
     if (!empty($cuentasInv)) {
         $pdf->SetFont('helvetica','B',7);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -776,7 +776,7 @@
 
     if(($vigenciasFuturas["total_vigencia_futura"] ?? 0) > 0){
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"Vigencias futuras","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -787,7 +787,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(30,5,"Objeto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFont('helvetica','',9);
         $pdf->SetFillColor(255,255,255);
@@ -796,7 +796,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFont('helvetica','',9);
         $pdf->SetFillColor(255,255,255);
@@ -805,7 +805,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(38,5,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(38,5,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(38,5,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

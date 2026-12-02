@@ -122,7 +122,7 @@
                         $this->SetFont('helvetica', '', 8);
                     }
                     $this->SetDrawColor(180, 180, 180);
-                    $this->SetFillColor($fila % 2 === 0 ? 255 : 240, $fila % 2 === 0 ? 255 : 247, 255);
+                    $this->SetFillColor($fila % 2 === 0 ? 255 : 240, $fila % 2 === 0 ? 255 : 253, $fila % 2 === 0 ? 255 : 244);
                     $this->SetTextColor(0, 0, 0);
                     $this->Cell($anchoNombre, 5, $this->ajustar((string) ($fuente['nombre'] ?? ''), $anchoNombre - 2), 'LR', 0, 'L', true);
                     $this->Cell(self::ANCHO_FUENTE, 5, (string) ($fuente['codigo'] ?? ''), 'LR', 0, 'C', true);
@@ -140,7 +140,7 @@
                 }
 
                 $this->SetDrawColor(0, 0, 0);
-                $this->SetFillColor(153, 221, 255);
+                $this->SetFillColor(208,250,229);
                 $this->SetFont('helvetica', 'B', 8);
                 $this->SetTextColor(0, 0, 0);
                 $this->Cell($anchoNombre + self::ANCHO_FUENTE, 6, 'TOTAL', 1, 0, 'R', true);
@@ -157,8 +157,8 @@
         private function tituloSeccion(string $titulo): void
         {
             $this->SetDrawColor(0, 0, 0);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255, 255, 255);
+            $this->SetFillColor(164,244,207);
+            $this->SetTextColor(0,96,69);
             $this->SetFont('helvetica', 'B', 10);
             $this->Cell(self::ANCHO, 7, $titulo, 1, 1, 'C', true);
             $this->SetTextColor(0, 0, 0);
@@ -170,7 +170,7 @@
         private function cabeceraTabla(array $meses, bool $conTotal, float $anchoNombre, float $anchoValor): void
         {
             $this->SetDrawColor(0, 0, 0);
-            $this->SetFillColor(153, 221, 255);
+            $this->SetFillColor(208,250,229);
             $this->SetTextColor(0, 0, 0);
             $this->SetFont('helvetica', 'B', 8);
             $this->Cell($anchoNombre, 7, 'Nombre fuente', 1, 0, 'C', true);

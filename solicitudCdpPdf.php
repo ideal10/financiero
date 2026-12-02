@@ -105,7 +105,7 @@
                     $this->setY(240);
                     $this->setX(70);
                     $this->SetFont('helvetica','B',6);
-                    $this->SetFillColor(153,221,255);
+                    $this->SetFillColor(208,250,229);
                     $this->cell(70,4,'ORDENADOR DEL GASTO','LRTB',0,'C',1);
                     $this->ln();
                     $this->setX(70);
@@ -128,7 +128,7 @@
                     $this->setY(240);
                     $this->setX(30);
                     $this->SetFont('helvetica','B',6);
-                    $this->SetFillColor(153,221,255);
+                    $this->SetFillColor(208,250,229);
                     $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
                     $this->setX(110);
                     $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);
@@ -355,7 +355,7 @@
     }
 
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,10,"$areaSolicita \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
@@ -371,7 +371,7 @@
     $pdf->MultiCell(35,5,"$".number_format((float) ($_POST["valorTotal"] + $vigenciasFuturas["total"]), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"INFORMACIÓN GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('Helvetica','',8);
@@ -449,7 +449,7 @@
 
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"IMPUTACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->SetFont('Helvetica','',8);
     $pdf->SetFillColor(255,255,255);
@@ -469,7 +469,7 @@
         $versionCuentas = $row_version_cuentas["version"];
 
         $pdf->SetFont('helvetica','B',8);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -542,7 +542,7 @@
 
     if (!empty($cuentasInv)) {
         $pdf->SetFont('helvetica','B',8);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -748,7 +748,7 @@
 
     if($vigenciasFuturas["total"] > 0){
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"Vigencias futuras","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -759,7 +759,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(30,5,"Objeto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFont('helvetica','',9);
         $pdf->SetFillColor(255,255,255);
@@ -768,7 +768,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFont('helvetica','',9);
         $pdf->SetFillColor(255,255,255);
@@ -777,7 +777,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(38,5,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(38,5,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(38,5,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

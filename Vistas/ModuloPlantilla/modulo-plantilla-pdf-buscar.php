@@ -123,7 +123,7 @@ if(!empty($arrData)){
         $pdf->setLanguageArray($l);
     }
     $pdf->AddPage();
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->SetFont('helvetica','B',8);
     $pdf->SetTextColor(0,0,0);
     $pdf->MultiCell(15,4,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -156,7 +156,7 @@ if(!empty($arrData)){
         $fill = !$fill;
         if($pdf->GetY()>260){
             $pdf->AddPage();
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->SetFont('helvetica','B',8);
             $pdf->SetTextColor(0,0,0);
             $pdf->MultiCell(15,4,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
