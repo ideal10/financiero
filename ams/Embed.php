@@ -106,7 +106,7 @@ class Embed
 
         if ($baseUrl !== null) {
             header('Access-Control-Allow-Origin: ' . $baseUrl);
-            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl . ' https://code.jquery.com');
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl);
             header('Vary: Origin');
         }
 
@@ -232,7 +232,7 @@ EOF;
         <link href="css/css3.css?{$date}" rel="stylesheet" type="text/css" />
         <link href="css/style.css?{$date}" rel="stylesheet" type="text/css" />
         <script src="css/programas.js?{$date}"></script>
-        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+        <script src="node_modules/jquery/dist/jquery.min.js"></script>
 
         <style>
             body {

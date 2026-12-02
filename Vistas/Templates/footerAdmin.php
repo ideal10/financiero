@@ -8,7 +8,7 @@
         <script src="<?=URL?>/node_modules/axios/dist/axios.min.js"></script>
 
         <?php if(!empty($data['vue']) && $data['vue']==1){?>
-                <script src="<?=URL?>/Librerias/vue/vue3.js"></script>
+                <script src="<?=URL?>/node_modules/vue3/dist/vue.global.js"></script>
         <?php } else{?>
                 <script src="<?=URL?>/node_modules/vue/dist/vue.min.js"></script>
         <?php } ?>

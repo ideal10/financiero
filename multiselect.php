@@ -2,9 +2,9 @@
     <html>
         <head>
             <title>Timeline</title>
-            <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-            <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
-            <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css">
+            <script src="node_modules/vue/dist/vue.js"></script>
+            <script src="node_modules/vue-multiselect/dist/vue-multiselect.min.js"></script>
+            <link rel="stylesheet" href="node_modules/vue-multiselect/dist/vue-multiselect.min.css">
             
         </head>
 

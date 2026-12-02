@@ -23,7 +23,7 @@ titlepag();
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-	<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script src="node_modules/vue/dist/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 	<style>
@@ -127,7 +127,7 @@ titlepag();
 
 	<script type="module" src="./contabilidad_vue/cierreResultado/buscar/cont-buscaCierreResultados.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
-	<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+	<script src="node_modules/vue3/dist/vue.global.js"></script>
 	</div>
 	</div>
 </body>

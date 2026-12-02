@@ -286,10 +286,9 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 
-	<script src="node_modules/vue/dist/vue.min.js"></script>
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/ccp-reportegastosinversionprogramatico.js"></script>
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/2.6.10/vue.js"></script>
+	<script src="node_modules/vue/dist/vue.js"></script>
 	</div>
 	</div>
 </body>
