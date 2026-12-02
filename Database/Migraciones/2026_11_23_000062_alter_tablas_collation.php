@@ -76,7 +76,7 @@ return new class($con) extends Migration {
         ];
         
         foreach(array_unique($tablas) as $tabla) {
-            $this->con->update("ALTER TABLE {$tabla} CONVERT TO CHARACTER SET latin1 COLLATE latin1_swedish_ci", [0]);
+            $this->con->update("ALTER TABLE {$tabla} CONVERT TO CHARACTER SET latin1 COLLATE latin1_swedish_ci", []);
         }
 
 
