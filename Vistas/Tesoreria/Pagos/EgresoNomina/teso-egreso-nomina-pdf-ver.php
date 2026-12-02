@@ -128,8 +128,8 @@
 			$pdf->setLanguageArray($l);
 		}
 		$pdf->AddPage();
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(40,4,"Beneficiario","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -137,8 +137,8 @@
 		$pdf->SetFont('Helvetica','',9);
 		$pdf->MultiCell(70,4,$arrData['nombre_tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(30,4,"CC o NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -147,8 +147,8 @@
 		$pdf->MultiCell(50,4,$arrData['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(40,6,"Detalle","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -157,8 +157,8 @@
 		$pdf->MultiCell(150,6,$strConcepto,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(40,4,"No. CxP","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -166,8 +166,8 @@
 		$pdf->SetFont('Helvetica','',9);
 		$pdf->MultiCell(40,4,$arrData['id_orden'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(30,4,"Medio de pago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -175,8 +175,8 @@
 		$pdf->SetFont('Helvetica','',9);
 		$pdf->MultiCell(30,4,$arrData['medio_pago'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(30,4,"Forma de pago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -185,8 +185,8 @@
 		$pdf->MultiCell(20,4,$arrData['pago'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(40,4,"Banco","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -194,8 +194,8 @@
 		$pdf->SetFont('Helvetica','',9);
 		$pdf->MultiCell(40,4,$arrData['nombre_banco'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(30,4,"No. cuenta","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -203,8 +203,8 @@
 		$pdf->SetFont('Helvetica','',9);
 		$pdf->MultiCell(30,4,$arrData['cuentabanco'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(30,4,"Cheque/transferencia","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -213,8 +213,8 @@
 		$pdf->MultiCell(20,4,$arrData['cheque'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(40,4,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -223,8 +223,8 @@
 		$pdf->MultiCell(150,4,formatNum($intTipoEgreso != 1 ? $arrData['valortotal'] : $arrData['valorpago']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(40,4,"Son","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->SetFillColor(255,255,255);
@@ -234,14 +234,14 @@
 		$pdf->ln();
 		$pdf->ln();
 
-		$pdf->SetFillColor(51, 153, 204);
-		$pdf->SetTextColor(255,255,255);
+		$pdf->SetFillColor(164,244,207);
+		$pdf->SetTextColor(0,96,69);
 		$pdf->SetFont('Helvetica','b',9);
 		$pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 
 		if(!empty($arrDet)){
-			$pdf->SetFillColor(153,221,255);
+			$pdf->SetFillColor(208,250,229);
 			$pdf->SetFont('helvetica','B',9);
 			$pdf->SetTextColor(0,0,0);
 			$pdf->MultiCell(30,4,"Tipo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -272,7 +272,7 @@
 					$pdf->AddPage();
 				}
 			}
-			$pdf->SetFillColor(153,221,255);
+			$pdf->SetFillColor(208,250,229);
 			$pdf->SetFont('helvetica','B',9);
 			$pdf->SetTextColor(0,0,0);
 			$pdf->MultiCell(150,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
@@ -346,8 +346,8 @@
 				
 				// Título
 				$pdf->SetFont('helvetica','B',9);
-				$pdf->SetFillColor(51, 153, 204);
-				$pdf->SetTextColor(255,255,255);
+				$pdf->SetFillColor(164,244,207);
+				$pdf->SetTextColor(0,96,69);
 				$pdf->cell(85,4,$bloque['titulo'],'LRTB',0,'C',1);
 				$pdf->ln();
 				

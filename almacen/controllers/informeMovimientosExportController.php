@@ -39,7 +39,7 @@
             
 
                 $pdf->SetFont('helvetica','B',9);
-                $pdf->SetFillColor(153,221,255);
+                $pdf->SetFillColor(208,250,229);
                 $pdf->MultiCell(190,6,"MOVIMIENTOS DE $fecha_inicial A $fecha_final","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFillColor(255,255,255);
                 $pdf->SetTextColor(0,0,0);
@@ -48,7 +48,7 @@
                 if (!empty($arr_det)) {
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(20,10,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(20,10,"Tipo movimiento","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(22,10,"Consecutivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

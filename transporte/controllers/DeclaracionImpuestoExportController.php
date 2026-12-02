@@ -78,8 +78,8 @@
             $this->setY(230);
             $this->setX(10);
             $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
+            $this->SetFillColor(164,244,207);
+            $this->SetTextColor(0,96,69);
             $this->cell(85,4,'Firma','LRTB',0,'C',1);
             $this->ln();
             $this->setX(10);
@@ -97,8 +97,8 @@
             $this->setY(230);
             $this->setX(115);
             $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
+            $this->SetFillColor(164,244,207);
+            $this->SetTextColor(0,96,69);
             $this->cell(85,4,'Timbre y sello del banco','LRTB',0,'C',1);
             $this->ln();
             $this->setX(115);
@@ -168,13 +168,13 @@
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(190,4,"Declarante","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"Nombre","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -182,7 +182,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(70,4,$arrAutomotor['nombre_tercero'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"CC/NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -192,7 +192,7 @@
                     $pdf->MultiCell(60,4,$arrAutomotor['propietario'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"Departamento","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -200,7 +200,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(70,4,$arrAutomotor['departamento_tercero'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"Municipio","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -210,7 +210,7 @@
                     $pdf->MultiCell(60,4,$arrAutomotor['municipio_tercero'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"Dirección","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -218,7 +218,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(70,4,$arrAutomotor['direccion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"Teléfono","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -228,13 +228,13 @@
                     $pdf->MultiCell(60,4,$arrAutomotor['celular'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(190,4,"Datos del vehículo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Placa","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -242,7 +242,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['placa'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Fecha matrícula","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -250,7 +250,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['fecha_format'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Departamento","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -258,7 +258,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(30,4,$arrAutomotor['departamento'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(30,4,"Municipio","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -268,7 +268,7 @@
                     $pdf->MultiCell(30,4,$arrAutomotor['municipio'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Clase","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -276,7 +276,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['clase'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Marca","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -284,7 +284,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['marca'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Línea","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -294,7 +294,7 @@
                     $pdf->MultiCell(90,4,$arrAutomotor['linea'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Modelo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -302,7 +302,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['modelo'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Color","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -310,7 +310,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['color'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Carrocería","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -320,7 +320,7 @@
                     $pdf->MultiCell(90,4,$arrAutomotor['carroceria'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Antiguo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -328,7 +328,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['antiguo'] == "N" ? "No" : "Si","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Blindado","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -336,7 +336,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['antiguo'] == "N" ? "No" : "Si","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Cilindraje","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -346,7 +346,7 @@
                     $pdf->MultiCell(90,4,$arrAutomotor['cilindraje'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Pasajeros","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -354,7 +354,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['pasajeros'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Tonelaje","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -362,7 +362,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(20,4,$arrAutomotor['carga'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(20,4,"Tipo de servicio","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -372,13 +372,13 @@
                     $pdf->MultiCell(90,3.8,$arrAutomotor['servicio'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
 
@@ -408,7 +408,7 @@
                         $pdf->MultiCell(25,4,formatNum($data['total']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                     }
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
 
@@ -428,13 +428,13 @@
                     $pdf->ln();
                     $pdf->ln();
 
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(190,4,"Distribución de recaudo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(47.5,4,"Municipio 20% - Ahorro 735-001234","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -442,7 +442,7 @@
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(47.5,3.8,formatNum($arrData['total_municipio']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(47.5,4,"Departamento 80% convenio 22570","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
