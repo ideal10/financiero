@@ -325,7 +325,7 @@ EOD;
 			$pdf->ln(5.5);
 			$pdf->Cell(8);
 			$pdf->Cell(125,6,"Nombre: ",0,0,'L');
-			$pdf->Cell(16,"Nombre:",0,0,'L');
+			$pdf->Cell(16,6,"Nombre:",0,0,'L');
 			$pdf->Cell(100,6,$nombretercero,0,0,'L');
 			$w=$pdf->gety();
 			$pdf->line(35,$w+4,100,$w+4);
