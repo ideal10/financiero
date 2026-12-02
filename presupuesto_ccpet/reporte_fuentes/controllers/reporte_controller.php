@@ -15,10 +15,13 @@
         }
         public function genData(){
             if(!empty($_SESSION)){
-                $strFechaInicial = strClean($_POST['fecha_inicial']);
-                $strFechaFinal = strClean($_POST['fecha_final']);
-                $intVigenciaGasto = strClean($_POST['gasto']);
-                $arrFuentes = json_decode($_POST['fuentes'],true);
+                $strFechaInicial = strClean($_POST['fecha_inicial'] ?? '');
+                $strFechaFinal = strClean($_POST['fecha_final'] ?? '');
+                $intVigenciaGasto = strClean($_POST['gasto'] ?? '');
+                $arrFuentes = json_decode($_POST['fuentes'] ?? '[]', true);
+                if(!is_array($arrFuentes)){
+                    $arrFuentes = [];
+                }
                 $arrData = [];
                 if(!empty($arrFuentes)){
                     $arrData = $this->selectInicial($strFechaInicial,$strFechaFinal,$intVigenciaGasto,$arrFuentes);
