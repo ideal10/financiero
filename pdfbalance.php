@@ -60,7 +60,7 @@
 			}
 
 			//Cabecera de la tabla
-			$this->SetFillColor(153, 221, 255);
+			$this->SetFillColor(208,250,229);
 			$this->SetFont('helvetica', 'B', 9);
 			$this->SetXY(10, 42);
 			$this->Cell(24, 10, 'Cod. Cuenta', 1, 0, 'C', true);
@@ -99,7 +99,7 @@
 
 	$cuentas = $_POST['dcuentas'] ?? [];
 	foreach ($cuentas as $con => $cuenta) {
-		$pdf->SetFillColor($con % 2 == 0 ? 255 : 240, $con % 2 == 0 ? 255 : 247, 255);
+		$pdf->SetFillColor($con % 2 == 0 ? 255 : 240, $con % 2 == 0 ? 255 : 253, $con % 2 == 0 ? 255 : 244);
 		$pdf->Cell(24, 5, '' . $cuenta, 'LR', 0, 'L', true);
 		$nombre = '' . ($_POST['dncuentas'][$con] ?? '');
 		while ($pdf->GetStringWidth($nombre) > 49 && $nombre !== '') {
@@ -117,7 +117,7 @@
 	}
 
 	$pdf->SetDrawColor(0, 0, 0);
-	$pdf->SetFillColor(153, 221, 255);
+	$pdf->SetFillColor(208,250,229);
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->Cell(76, 6, 'TOTAL', 1, 0, 'R', true);
 	$pdf->Cell(30, 6, number_format((float) ($_POST['tsaldoant'] ?? 0), 2, ".", ","), 1, 0, 'R', true);

@@ -102,7 +102,7 @@
                 $this->setY(246);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',5);
-                $this->SetFillColor(153,221,255);
+                $this->SetFillColor(208,250,229);
                 $this->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
                 $this->ln();
                 $this->setX(70);
@@ -333,7 +333,7 @@
         }
 
         $pdf->SetFont('helvetica','B',8);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $suscrito = CARGO == '' ? 'JEFE DE PRESUPUESTO' : CARGO;
         $pdf->MultiCell(190,10,"EL $suscrito \n CERTIFICA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
@@ -350,7 +350,7 @@
         $pdf->MultiCell(35,5,"$".number_format((float) ($valorTotal ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',8);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"INFORMACIÓN GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('Helvetica','',7);
@@ -449,7 +449,7 @@
         if($cesionContrato != ""){
             $pdf->ln();
             $pdf->SetFont('helvetica','B',8);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->MultiCell(190,5,"CESIÓN DE CONTRATO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->SetFont('Helvetica','',8);
@@ -464,7 +464,7 @@
         $pdf->MultiCell(160,10,$objeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true); */
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"IMPUTACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('Helvetica','',8);
@@ -483,7 +483,7 @@
             $versionCuentas = $row_version_cuentas["version"];
 
             $pdf->SetFont('helvetica','B',7);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
@@ -569,7 +569,7 @@
 
         if (!empty($cuentasInv)) {
             $pdf->SetFont('helvetica','B',7);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 

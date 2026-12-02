@@ -124,20 +124,20 @@
         $pdf->ln();
         $pdf->SetFont('Helvetica','',8);
 
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->MultiCell(30,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(160,4,$strFecha,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->MultiCell(30,4,"Concepto de consignación","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(160,4,$arrData['concepto'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->MultiCell(190,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->MultiCell(38,4,"CC","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(38,4,"Consignación","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(38,4,"Cuenta bancaria","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -171,7 +171,7 @@
         }
 
         $pdf->ln();
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->MultiCell(152,4,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->MultiCell(38,4,formatNum($total),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
@@ -184,7 +184,7 @@
         
         $pdf->setX(60);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->cell(90,4,"Firma",'LRTB',0,'C',1);
         $pdf->ln();
         $pdf->setX(60);

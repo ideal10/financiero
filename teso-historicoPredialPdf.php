@@ -192,7 +192,7 @@
                 "Estado"
             ];
             $num_headers = count($header);
-            $this->SetFillColor(153,221,255);
+            $this->SetFillColor(208,250,229);
             for ($i=0; $i < $num_headers; $i++) {
                 $this->SetDrawColor(255);
                 $this->MultiCell($w[$i],8,$header[$i],"LRB",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -312,8 +312,8 @@
         $pdf->AddPage();
 
         $pdf->ln(2);
-        $pdf->SetFillColor(51,153,204);
-        $pdf->setTextColor(255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->setTextColor(0,96,69);
         $pdf->SetFont('helvetica','B',9);
         //Información general
         $pdf->cell(277,4,'Información general','LRTB',0,'L',1);
@@ -356,11 +356,11 @@
 
         $pdf->ln(4);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(51,153,204);
-        $pdf->setTextColor(255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->setTextColor(0,96,69);
         $pdf->cell(277,4,'Propietarios','LRTB',0,'L',1);
         $pdf->ln();
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',7);
         $pdf->setTextColor(0);
         $pdf->cell(100,4,'Nombre','LRTB',0,'L',1);
@@ -376,10 +376,10 @@
             $pdf->cell(77,4,$data['orden'],'',0,'L',1);
             $pdf->ln();
         }
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(51,153,204);
-        $pdf->setTextColor(255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->setTextColor(0,96,69);
         $pdf->cell(277,4,'Histórico','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->ColoredTable($detalle);

@@ -40,8 +40,8 @@
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(40,5,"Tipo trámite","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -49,8 +49,8 @@
                     $pdf->SetFont('Helvetica','',11);
                     $pdf->MultiCell(150,5,$strTramite,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',11);
                     $pdf->MultiCell(40,5,"Contribuyente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -58,8 +58,8 @@
                     $pdf->SetFont('Helvetica','',11);
                     $pdf->MultiCell(150,5,$arrData['nombre_tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',11);
                     $pdf->MultiCell(40,5,"CC o NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -67,8 +67,8 @@
                     $pdf->SetFont('Helvetica','',11);
                     $pdf->MultiCell(150,5,$arrData['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',11);
                     $pdf->MultiCell(40,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -76,8 +76,8 @@
                     $pdf->SetFont('Helvetica','',11);
                     $pdf->MultiCell(150,5,formatNum($arrData['valortotal']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(40,5,"Concepto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -87,14 +87,14 @@
                     $pdf->ln();
 
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',11);
                     $pdf->MultiCell(190,5,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
                     if(!empty($arrDet)){
-                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFillColor(208,250,229);
                         $pdf->SetFont('helvetica','B',10);
                         $pdf->SetTextColor(0,0,0);
                         $pdf->MultiCell(150,5,"Descripcion","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -113,7 +113,7 @@
                                 $pdf->AddPage();
                             }
                         }
-                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFillColor(208,250,229);
                         $pdf->SetFont('helvetica','B',9);
                         $pdf->SetTextColor(0,0,0);
                         $pdf->MultiCell(150,5,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
@@ -137,8 +137,8 @@
                     $getY = $pdf->getY();
                     $pdf->setX(60);
                     $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->cell(95,4,'Recibido y sello','LRTB',0,'C',1);
                     $pdf->ln();
                     $pdf->setX(60);

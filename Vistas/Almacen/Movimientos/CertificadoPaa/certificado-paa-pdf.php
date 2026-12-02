@@ -159,7 +159,7 @@ if (@file_exists(__DIR__.'/lang/spa.php'))
 $pdf->AddPage();
 
 $pdf->SetFont('helvetica','B',9);
-$pdf->SetFillColor(153,221,255);
+$pdf->SetFillColor(208,250,229);
 $pdf->MultiCell(190,8,"EL FUNCIONARIO AUTORIZANTE HACE CONSTAR","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->ln();
 $pdf->SetFillColor(255,255,255);
@@ -208,7 +208,7 @@ $pdf->MultiCell(160, 25, $objeto, "LRBT", 'J', true, 0, '', '', true, 0, false, 
 $pdf->ln();
 
 $pdf->SetFont('helvetica','B',9);
-$pdf->SetFillColor(153,221,255);
+$pdf->SetFillColor(208,250,229);
 $pdf->MultiCell(190,5,"PRODUCTOS INCLUIDOS EN EL PLAN ANUAL DE ADQUISICIÓN MUNICIPAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->SetFont('Helvetica','',8);
 $pdf->SetFillColor(255,255,255);

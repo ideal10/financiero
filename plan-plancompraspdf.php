@@ -35,7 +35,7 @@
 				$pdf->SetFillColor(255,255,255);
 				$pdf->AddPage();
 				$pdf->SetFont('helvetica','B',9);
-				$pdf->SetFillColor(153,221,255);
+				$pdf->SetFillColor(208,250,229);
 				$pdf->MultiCell(190,5,"PLAN ANUAL DE ADQUISICIONES","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->ln();
 				$pdf->SetFont('helvetica','',8);
