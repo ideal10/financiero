@@ -1,4 +1,3 @@
-<!--V 1000 14/12/16 -->
 <?php
 require "comun.inc";
 require "funciones.inc";

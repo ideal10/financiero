@@ -59,10 +59,11 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);
 
-        $this->assertStringContainsString('class="bg-white shadow menu-sidebar p-2 text-left"', $html);
+        $this->assertStringContainsString('class="bg-white shadow menu-sidebar p-2 text-left" data-module="7"', $html);
         $this->assertStringContainsString("location.href='http://demo.test/financiero/teso-egreso-ccpet'", $html);
         $this->assertStringContainsString('<span>Recaudos</span>', $html);
         $this->assertStringContainsString("location.href='http://demo.test/financiero/inicio'", $html);
+        $this->assertStringNotContainsString('TE1', $html);
         $this->assertStringNotContainsString('Oculta', $html);
         $this->assertStringNotContainsString('Nivel oculto', $html);
     }
@@ -74,6 +75,98 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $this->assertStringContainsString('/principal/inicio', $html);
         $this->assertStringContainsString('/principal/ayuda', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_restores_the_fold_of_its_own_module_right_after_its_markup(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertStringContainsString('data-module=""', $html);
+        $this->assertMatchesRegularExpression(
+            '~</div>\s*<script>.*previousElementSibling.*localStorage\.getItem\(\'menuSidebarCollapsedModule\'\).*=== sidebar\.dataset\.module.*classList\.add\(\'toggle\'\).*</script>\s*<div class="menu-sidebar-edge">~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_options_carry_their_url_to_find_the_current_one(): void
+    {
+        $_SESSION['navegacion'] = [[
+            'id' => 7,
+            'ruta_temp' => 'teso-principal',
+            'niveles' => ['data' => [[
+                'r' => 1,
+                'nombre' => 'Procesos',
+                'opciones' => ['data' => [['r' => 1, 'ruta' => 'teso-egreso-ccpet', 'nombre' => 'Orden de pago', 'comando' => '']]],
+                'secciones' => ['data' => [[
+                    'r' => 1,
+                    'nombre' => 'Recaudos',
+                    'opciones' => ['data' => [['r' => 1, 'ruta' => 'tesoreria/recaudos/buscar', 'nombre' => 'Buscar', 'comando' => '']]],
+                ]]],
+            ]]],
+        ]];
+
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertStringContainsString('data-url="http://demo.test/financiero/teso-egreso-ccpet" onclick="location.href=\'http://demo.test/financiero/teso-egreso-ccpet\'"', $html);
+        $this->assertStringContainsString('data-url="http://demo.test/financiero/tesoreria/recaudos/buscar" onclick="location.href=\'http://demo.test/financiero/tesoreria/recaudos/buscar\'"', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_opens_and_highlights_the_option_of_the_page(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*querySelectorAll\(\'li\[data-url\]\'\).*page\.startsWith\(url \+ \'/\'\).*sessionStorage\.getItem\(storageKey\).*optionOf\(page\).*memory\.click\.from === referrer.*optionOf\(referrer\).*memory\.click = null.*memory\.pages\.push\(\{ page: page, option: .*\}\).*classList\.add\(\'is-current\'\).*classList\.remove\(\'d-none\'\).*memory\.click = \{ from: page, option: .*</script>~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_keeps_its_scroll_between_pages_of_the_tab(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*classList\.add\(\'is-current\'\).*JSON\.parse\(sessionStorage\.getItem\(stateKey\).*saved\.module === module.*sidebar\.scrollTop = saved\.scroll.*addEventListener\(\'pagehide\'.*sessionStorage\.setItem\(stateKey, JSON\.stringify\(\{ module: module, scroll: sidebar\.scrollTop \}\)\).*</script>~s',
+            $html
+        );
+        $this->assertStringNotContainsString('saved.open', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_opening_a_sidebar_group_closes_the_others_beside_it(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*closest\(\'\.dropdown-container > \.btn-dropdown\'\).*container\.parentElement\.children.*sibling !== container.*other\.classList\.add\(\'d-none\'\).*</script>~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_a_new_window_ignores_the_sidebar_state_copied_from_its_opener(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<script>.*const firstPageOfTab = window\.history\.length <= 1;.*const referrer = firstPageOfTab \? \'\' : normalize\(document\.referrer\);.*if \(saved && !firstPageOfTab && .*</script>~s',
+            $html
+        );
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_sidebar_ends_with_an_edge_handle_that_folds_it(): void
+    {
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertMatchesRegularExpression(
+            '~<div class="menu-sidebar-edge">\s*<button type="button" class="menu-sidebar-handle" onclick="toggleMenu\(\)"[^>]*aria-label="Recoger o mostrar el menú">.*</button>\s*</div>\s*$~s',
+            $html
+        );
     }
 
     #[RunInSeparateProcess]

@@ -100,7 +100,7 @@
                             $opcion = 2;
                             $request = $this->model->updateData($intConsecutivo,$strNombre,$intOrden,$intFuncion);
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if($opcion == 1){
                                 insertAuditoria("mipg_auditoria","mipg_funciones_id",2,"Crear",$request);
                                 $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];

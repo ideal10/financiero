@@ -16,7 +16,7 @@ $altura = $_GET['altura'];
 $filtro = $_GET['filtro'];
 $numpag = $_GET['numpag'];
 $limreg = $_GET['limreg'];
-$scrtop = 20 * $totreg;
+$scrtop = 20 * (int) $totreg;
 ?>
 <!DOCTYPE>
 <html lang=es>

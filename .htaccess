@@ -19,6 +19,16 @@ RewriteRule ^(informacion|archivos|files|fotos|anexos|backups|archivosfacsp|alma
 RewriteRule ^assets/img/(perfil_|modulo_[0-9a-f]{12}\.) - [F,L]
 RewriteRule ^imagenes/(escudo|eng|firma|logo) - [F,L]
 
+# Most legacy pages link their stylesheets and scripts without a version
+# query, so browsers kept stale copies after a change. Make them revalidate
+# every time (a cheap 304 when unchanged). Keep in sync with
+# docker/Caddyfile.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([^/]+)$ $1.php [NC,L]

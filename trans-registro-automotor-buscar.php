@@ -136,7 +136,6 @@ date_default_timezone_set("America/Bogota");
                     </div>
                 </div>
             </div>
-            </div>
 
             <div class="table-responsive overflow-auto" style="height:60vh">
                 <table class="table table-hover fw-normal">
@@ -184,13 +183,11 @@ date_default_timezone_set("America/Bogota");
             <div v-if="arrDataSearch.length > 0" class="list-pagination-container">
                 <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
                 <ul class="list-pagination">
-                    <li v-show="paginaActual > 1" @click="getDataSearch(paginaActual = 1)">
-                        << </li>
-                    <li v-show="paginaActual > 1" @click="getDataSearch(--paginaActual)">
-                        << /li>
+                    <li v-show="paginaActual > 1" @click="getDataSearch(paginaActual = 1)">&lt;&lt;</li>
+                    <li v-show="paginaActual > 1" @click="getDataSearch(--paginaActual)">&lt;</li>
                     <li v-for="(pagina,index) in arrBotones" :class="paginaActual == pagina ? 'active' : ''" @click="getDataSearch(pagina)" :key="index">{{pagina}}</li>
-                    <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(++paginaActual)">></li>
-                    <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(paginaActual = intTotalPaginas)">>></li>
+                    <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(++paginaActual)">&gt;</li>
+                    <li v-show="paginaActual < intTotalPaginas" @click="getDataSearch(paginaActual = intTotalPaginas)">&gt;&gt;</li>
                 </ul>
             </div>
 

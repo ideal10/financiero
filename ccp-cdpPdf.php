@@ -197,7 +197,7 @@ $altobj = $contobj * 4;
 $pdf->SetFillColor(245, 245, 245);
 $pdf->Cell(25, $altobj, "OBJETO:", 'R', 0, 'L', true);
 $pdf->SetFont('helvetica', '', 9);
-$pdf->MultiCell(252, $altobj, $_POST['objeto'], 'T', 'L', false, 1, '', '', true, 0, false, true, '', 'T', false);
+$pdf->MultiCell(252, $altobj, $_POST['objeto'], 'T', 'L', false, 1, '', '', true, 0, false, true, 0, 'T', false);
 
 $pdf->RoundedRect(10, $y, 277, $altobj + 7, 1, '1111');
 $pdf->ln(2);

@@ -37,6 +37,10 @@ if (!isset($data['titulo'])) {
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
+/* Pages whose toolbar and content box are plain PHP (the home page) set
+   'cloak' => false so they paint with the header instead of waiting for
+   Vue; whatever they render with Vue carries its own v-cloak. */
+$cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
 
 ?>
 <!DOCTYPE html>
@@ -58,25 +62,22 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <link href="<?=URL?>/css/style.css?v=<?php echo filemtime('css/style.css');?>" rel="stylesheet" type="text/css"/>
         <script> const base_url = '<?=URL?>'; </script>
         <?= App\Storage::urlScript() ?>
-		<script src="<?=URL?>/css/programas.js?v=<?php filemtime('css/programas.js');?>"></script>
-        <style> [v-cloak]{display : none;} </style>
+		<script src="<?=URL?>/css/programas.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/programas.js') ?>"></script>
+        <?php /* !important: layout rules such as .page-content:has(> .home) set display and would show the raw template before Vue mounts. */ ?>
+        <style> [v-cloak]{display : none !important;} </style>
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
-        <script>
-            function toggleMenu(){
-                document.querySelector(".menu-sidebar").classList.toggle("toggle");
-            }
-        </script>
-
         <div class="d-flex" style="height:100vh">
             <?php  if($isMenu){ ?>
-            <div class = "bg-white shadow menu-sidebar p-2 text-left">
+            <div class = "bg-white shadow menu-sidebar p-2 text-left" data-module="<?= htmlspecialchars((string) ($arrModulo['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <?php menuOpciones($arrModulo); ?>
             </div>
+            <?php require __DIR__.'/Components/sidebarState.php'; ?>
             <?php } ?>
 
-            <div id="myapp" v-cloak class ="w-100 content-display">
+            <?php /* Only the parts Vue renders wait for it (v-cloak); the header is static and paints with the sidebar. */ ?>
+            <div id="myapp" class ="w-100 content-display">
                 <?php if($isHeader){?>
                 <header class="header-content">
                     <div class = "d-flex justify-between shadow bg-white">
@@ -105,16 +106,14 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
                     
                 </header>
                 <?php }?>
-                <?php 
-                        if($isNav){
-                            getTemplate('navButtons',$data);
-                        }
-                    ?>
-                <div class="loading-container" v-show="isLoading" >
+                <?php if($isNav){ ?>
+                <div<?= $cloak ?>><?php getTemplate('navButtons',$data); ?></div>
+                <?php } ?>
+                <div class="loading-container" v-show="isLoading" v-cloak>
                     <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
                 </div>
                 
-                <div class="m-2 p-2 shadow border-radius bg-white">
+                <div class="page-content m-2 p-2 shadow border-radius bg-white"<?= $cloak ?>>
                     <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                     <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                     <?php if($strNombrePagina != "" || $strTitulo != ""){?>

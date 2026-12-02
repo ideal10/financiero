@@ -93,7 +93,7 @@
                             $opcion = 2;
                             $request = $this->model->updateData($intConsecutivo,$arrData);
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Tablas parafiscales","hum_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$arrData['consecutivo']];

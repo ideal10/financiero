@@ -28,11 +28,15 @@
     $reflejarEvento = $data['botones']['reflejar']['evento'] ?? "@click";
     $reflejarFuncion = $data['botones']['reflejar']['funcion'] ?? "window.location.href='" . $data['botones']['reflejar']['url'] . "'";
 
-    if(isset($data['botones']['ventana']['url'])){
-        $nuevaVentana = $data['botones']['ventana']['url'];
+    // The module of the option being shown, which the router stores for this
+    // request; else the page's own URL; never an empty URL (a blank window).
+    $nuevaVentana = $_SESSION['permisos']['ruta_modulo'] ?? '';
+    if($nuevaVentana === ''){
+        $nuevaVentana = $data['botones']['ventana']['url'] ?? '';
     }
-
-    $nuevaVentana = isset($_SESSION['permisos']) ? $_SESSION['permisos']['ruta_modulo'] : URL."/principal/inicio";
+    if($nuevaVentana === ''){
+        $nuevaVentana = URL."/principal/inicio";
+    }
 
     $nuevo = $nuevoEvento."=".'"'.$nuevoFuncion.'"';
     $guardar = $guardarEvento."=".'"'.$guardarFuncion.'"';

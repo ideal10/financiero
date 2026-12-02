@@ -63,6 +63,36 @@ final class NavButtonsTemplateTest extends TestCase
         $this->assertStringNotContainsString('<span>Nuevo</span>', $html);
     }
 
+    #[RunInSeparateProcess]
+    public function test_the_new_window_opens_the_module_of_the_current_option(): void
+    {
+        $_SESSION['permisos'] = ['ruta_modulo' => 'https://demo.test/principal/modulo/contabilidad', 'modulo' => 3];
+
+        $html = $this->render(['ventana' => ['nombre' => '', 'url' => 'https://demo.test/teso-principal']]);
+
+        $this->assertStringContainsString("window.open('https://demo.test/principal/modulo/contabilidad','','')", $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_new_window_falls_back_to_the_page_url_when_the_session_has_no_module_route(): void
+    {
+        // Entering a module right after login leaves only the module id.
+        $_SESSION['permisos'] = ['modulo' => 3];
+
+        $html = $this->render(['ventana' => ['nombre' => '', 'url' => 'https://demo.test/principal/modulo/contabilidad']]);
+
+        $this->assertStringContainsString("window.open('https://demo.test/principal/modulo/contabilidad','','')", $html);
+        $this->assertStringNotContainsString("window.open('',", $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_new_window_opens_the_home_page_when_nothing_names_a_module(): void
+    {
+        $html = $this->render();
+
+        $this->assertStringContainsString("window.open('https://demo.test/principal/inicio','','')", $html);
+    }
+
     /**
      * @param  array<string, array<string, mixed>>  $overrides
      */
@@ -73,7 +103,7 @@ final class NavButtonsTemplateTest extends TestCase
         }
 
         $buttons = ['nuevo', 'cargar', 'guardar', 'anular', 'estado', 'reflejar', 'buscar', 'duplicar_ventana', 'pdf', 'excel', 'csv', 'atras'];
-        $data = ['botones' => ['ventana' => ['nombre' => '', 'url' => ''], 'otros_botones' => []]];
+        $data = ['botones' => ['ventana' => $overrides['ventana'] ?? ['nombre' => '', 'url' => ''], 'otros_botones' => []]];
         foreach ($buttons as $button) {
             $data['botones'][$button] = $overrides[$button] ?? ['mostrar' => false, 'nombre' => '', 'url' => ''];
         }

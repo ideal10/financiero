@@ -509,7 +509,7 @@
                         $opcion = 2;
                         $request = $this->model->updateData($intConsecutivo,$strNombre,$this->arrOpciones[$intTipoOpcion]['tabla'],$intMarca,$intClase,$intTipo);
                     }
-                    if($request > 0){
+                    if($request !== "existe" && $request > 0){
                         if($opcion == 1){
                             insertAuditoria("trans_auditoria","trans_funciones_id",$intTipoOpcion,"Crear",$request,$this->arrOpciones[$intTipoOpcion]['nombre'],"trans_funciones");
                             $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];

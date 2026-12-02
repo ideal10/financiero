@@ -224,7 +224,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 	<?php
 	$numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 26 * $totreg;
+	$scrtop = 26 * (int) $totreg;
 	?>
 	<table>
 		<!-- <tr>

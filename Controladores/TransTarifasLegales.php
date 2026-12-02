@@ -100,7 +100,7 @@
                             $opcion = 2;
                             $request = $this->model->updateData($intConsecutivo,$intTipo,$intPorcentaje,$strNombre,$arrVehiculos,$intVigencia);
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request !== "existe_tipo" && $request > 0){
                             if($intTipo == 2){
                                 $this->model->insertDet($request,$arrRangos);
                             }

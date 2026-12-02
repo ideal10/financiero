@@ -36,8 +36,8 @@ $altura = $_GET['altura'];
     }
   </script>
   <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-  <link href="css/css2.css" rel="stylesheet" type="text/css" />
-  <link href="css/css3.css" rel="stylesheet" type="text/css" />
+  <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+  <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
   <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
   <script>
     function iratras(scrtop, numpag, limreg) {
@@ -58,7 +58,7 @@ $altura = $_GET['altura'];
   <?php
   $numpag = $_GET['numpag'];
   $limreg = $_GET['limreg'];
-  $scrtop = 26 * $totreg;
+  $scrtop = 26 * (int) $totreg;
   ?>
     <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
     	<div class="d-flex">

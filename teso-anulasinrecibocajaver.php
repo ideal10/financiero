@@ -69,8 +69,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 	</script>
 	<script src="css/programas.js"></script>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 	<?php titlepag(); ?>
@@ -86,7 +86,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<?php
 	$numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 22 * $totreg;
+	$scrtop = 22 * (int) $totreg;
 	?>
 		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 			<div class="d-flex">

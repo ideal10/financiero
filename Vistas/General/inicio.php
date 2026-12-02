@@ -14,16 +14,16 @@
     $totalModulos = is_array($modulos) ? count($modulos) : 0;
     $indiceModulo = 0;
 ?>
-<div class="h-75 m-3 d-flex flex-column justify-between">
-    <div>
+<div class="home ms-3 me-3 mb-3 d-flex flex-column justify-between">
+    <div class="home-modules">
         <?php for ($i=1; $i <= $niveles ; $i++) { ?>
-        <div class="d-flex justify-between">
+        <div class="home-modules-row d-flex justify-between">
             <?php for ($j=1; $j <=  $cantidadModulos ; $j++) { 
                 if(isset($modulos[$indiceModulo])){
                     $modulo = $modulos[$indiceModulo];
                     if($modulo['r']){
             ?>
-                <a href="<?=$modulo['full_ruta']?>" class="card position-relative m-3">
+                <a href="<?=$modulo['full_ruta']?>" class="card position-relative m-3" title="<?=\App\Html::escape($modulo['descripcion'])?>">
                     <img class="img-cover" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$modulo['img']) ?? media()."/img/".$modulo['img'])?>" alt="<?=$modulo['nombre']?>" >
                     <div class="card-body text-center">
                         <div class="card-description">
@@ -31,14 +31,14 @@
                                 <h2><?=$modulo['nombre']?></h2>
                             </div>
                             <div class="card-cta">
-                                <p class="mb-4"><?=$modulo['descripcion']?></p>
+                                <div class="card-text"><p class="mb-4"><?=$modulo['descripcion']?></p></div>
                                 <button type="button" class="btn btn-primary">Entrar</button>
                             </div>
                         </div>
                     </div>
                 </a>
             <?php  }else{ ?>
-                <div class="card position-relative m-3">
+                <div class="card position-relative m-3" title="<?=\App\Html::escape($modulo['descripcion'])?>">
                     <img class="img-cover img-disabled" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$modulo['img']) ?? media()."/img/".$modulo['img'])?>" alt="<?=$modulo['nombre']?>" >
                     <div class="card-body text-center">
                         <div class="card-description disabled">
@@ -46,7 +46,7 @@
                                 <h2><?=$modulo['nombre']?></h2>
                             </div>
                             <div class="card-cta">
-                                <p class="mb-4"><?=$modulo['descripcion']?></p>
+                                <div class="card-text"><p class="mb-4"><?=$modulo['descripcion']?></p></div>
                             </div>
                         </div>
                     </div>
@@ -56,7 +56,7 @@
         <?php }?>
     </div>
 
-    <div class="info-content pb-3 d-flex gap-4 justify-between border-radius m-3 bg-white">
+    <div class="info-content d-flex gap-4 justify-between border-radius m-3 mb-0 bg-white">
         <div class="w-100">
             <div class="d-flex align-items-center justify-between cursor-pointer mb-1" >
                 <div class="d-flex gap-1 align-items-center">
@@ -142,7 +142,7 @@
 </div>
 
 <!-- MODALES -->
-<div v-show="isModalNoticia" class="modal">
+<div v-show="isModalNoticia" class="modal" v-cloak>
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">

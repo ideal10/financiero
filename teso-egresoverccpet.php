@@ -210,7 +210,7 @@ if ($_POST['oculto'] == '2') {
     <span id="todastablas2"></span>
     <?php $numpag = $_GET['numpag'] ?? 1;
     $limreg = $_GET['limreg'] ?? 10;
-    $scrtop = 27 * $totreg; ?>
+    $scrtop = 27 * (int) $totreg; ?>
     <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
     	<div class="d-flex">
         <button type="button" onclick="window.location.href='teso-egreso-ccpet.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">

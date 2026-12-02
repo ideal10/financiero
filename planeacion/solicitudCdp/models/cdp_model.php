@@ -1,4 +1,4 @@
- <?php
+<?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';

@@ -14,7 +14,7 @@ function continuar()
 {parent.despliegamodalm("hidden");parent.funcionmensaje2("<?php echo $_GET['idresp'];?>");}
 </script>
 
-<link href="css/css2.css" rel="stylesheet" type="text/css" />
+<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 </head>
 <body style="overflow:hidden"></br></br>
   <table id='ventanamensaje1' class='inicio'>

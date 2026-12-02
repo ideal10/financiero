@@ -121,7 +121,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<span id="todastablas2"></span>
 	<?php $numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 22 * $totreg; ?>
+	$scrtop = 22 * (int) $totreg; ?>
 		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 			<div class="d-flex">
 			<button type="button" onClick="location.href='teso-buscapagonomina'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">

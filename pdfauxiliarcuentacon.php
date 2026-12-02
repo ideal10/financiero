@@ -143,16 +143,23 @@
 		return rtrim($texto) . '...';
 	};
 
-	$tipos = (array) ($_POST['tipocomps'] ?? []);
-	foreach ($tipos as $con => $tipo) {
+	/*
+	 * Seven auxiliary screens post here and not all of them send every column
+	 * (Auxiliar por Cuenta / Tercero sends no voucher, date or cost center),
+	 * so the rows are counted on the longest column that came in.
+	 */
+	$columnasFila = ['tipocomps', 'ncomps', 'fechas', 'terceros', 'saldanteriores', 'debitos', 'creditos', 'nuevosaldos'];
+	$filas = max(array_map(static fn (string $columna): int => count((array) ($_POST[$columna] ?? [])), $columnasFila));
+	for ($con = 0; $con < $filas; $con++) {
 		if ($con % 2 == 0) {
 			$pdf->SetFillColor(255, 255, 255);
 		} else {
 			$pdf->SetFillColor(240, 247, 255);
 		}
-		$tercero = ($_POST['terceros'][$con] ?? '') . ' - ' . ($_POST['nterceros'][$con] ?? '');
+		$comprobante = implode('-', array_filter([(string) ($_POST['tipocomps'][$con] ?? ''), (string) ($_POST['ncomps'][$con] ?? '')], 'strlen'));
+		$tercero = implode(' - ', array_filter([(string) ($_POST['terceros'][$con] ?? ''), (string) ($_POST['nterceros'][$con] ?? '')], 'strlen'));
 		$pdf->Cell(20, 5, '' . ($_POST['fechas'][$con] ?? ''), 'LR', 0, 'C', true);
-		$pdf->Cell(38, 5, $ajustar($tipo . '-' . ($_POST['ncomps'][$con] ?? ''), 36), 'LR', 0, 'L', true);
+		$pdf->Cell(38, 5, $ajustar($comprobante, 36), 'LR', 0, 'L', true);
 		$pdf->Cell(66, 5, $ajustar($tercero, 64), 'LR', 0, 'L', true);
 		$pdf->Cell(12, 5, '' . ($_POST['ccs'][$con] ?? ''), 'LR', 0, 'C', true);
 		$pdf->Cell(31, 5, number_format((float) valorNumericoPdf($_POST['saldanteriores'][$con] ?? 0), 2), 'LR', 0, 'R', true);

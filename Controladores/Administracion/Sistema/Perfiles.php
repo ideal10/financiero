@@ -102,7 +102,7 @@
                                 $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intEstado);
                             }
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             $this->model->insertPermisos($intConsecutivo,$arrPermisos['data']);
 
                             // Modulo de auditoria

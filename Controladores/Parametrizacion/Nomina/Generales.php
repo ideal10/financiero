@@ -105,7 +105,7 @@
                             $opcion = 2;
                             $request = $this->model->updateData($intConsecutivo,$data);
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Variables generales","hum_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];

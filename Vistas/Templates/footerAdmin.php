@@ -14,10 +14,10 @@
         <?php } ?>
         
 		
-        <script src="<?=media()."/js/funciones_generales.js?v=".random_int(0, mt_getrandmax())?>"></script>
+        <script src="<?=media()."/js/funciones_generales.js?v=".App\Html::assetVersion(BASE_URL."/assets/js/funciones_generales.js")?>"></script>
 
         <?php if(!empty($data['js'])) {?>
-        <script type="module" src="<?=media()."/js/".$data['js']."?v=".random_int(0, mt_getrandmax())?>"></script>
+        <script type="module" src="<?=media()."/js/".$data['js']."?v=".App\Html::assetVersion(BASE_URL."/assets/js/".$data['js'])?>"></script>
         <?php }?>
         <script src="<?=media()."/plugins/multiselect-vue/vue-multiselect.umd.min.js"?>"></script>
     </footer>

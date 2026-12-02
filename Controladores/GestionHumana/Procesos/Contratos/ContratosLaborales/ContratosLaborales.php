@@ -185,7 +185,7 @@
                                 }
                             }
     
-                            if($request > 0){
+                            if($request !== "existe" && $request > 0){
                                 $request_ptto = $this->model->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,
                                 $intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador,$arrFormaPago,$strMeta);
                                 if($request_ptto > 0){

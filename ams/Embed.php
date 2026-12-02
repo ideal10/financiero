@@ -98,23 +98,29 @@ class Embed
             $baseUrl = ams_embed_base_url();
         } catch (\RuntimeException $e) {
             error_log('AMS embed misconfigured for path "' . $path . '": ' . $e->getMessage());
-            static::renderError($titulo, 503, 'Configuración incompleta', 'La conexión con AMS no está configurada en este servidor. Comunícate con soporte técnico.');
-
-            return;
+            $baseUrl = null;
         }
 
         header('Cache-control: no-cache, no-store, must-revalidate');
         header('Content-Type: text/html;charset=utf8');
-        header('Access-Control-Allow-Origin: ' . $baseUrl);
-        header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl . ' https://code.jquery.com');
-        header('Vary: Origin');
 
+        if ($baseUrl !== null) {
+            header('Access-Control-Allow-Origin: ' . $baseUrl);
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . $baseUrl . ' https://code.jquery.com');
+            header('Vary: Origin');
+        }
+
+        // Loaded before rendering anything so an error page also gets the header and menu.
         require __DIR__.'/../comun.inc';
         require __DIR__.'/../funciones.inc';
 
         date_default_timezone_set('America/Bogota');
 
-        $date = date('d_m_Y_h_i_s');
+        if ($baseUrl === null) {
+            static::renderError($modulo, $titulo, 503, 'Configuración incompleta', 'La conexión con AMS no está configurada en este servidor. Comunícate con soporte técnico.');
+
+            return;
+        }
 
         try {
             $iframe = static::iframe($path, [], true);
@@ -122,69 +128,24 @@ class Embed
             error_log('AMS embed failed for path "' . $path . '": ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
 
             if (in_array($e->statusCode, [401, 403], true)) {
-                static::renderError($titulo, 502, 'AMS rechazó la autenticación', 'AMS no aceptó las credenciales con las que Financiero se conecta (token de servicio inválido o vencido). Comunícate con soporte técnico.');
+                static::renderError($modulo, $titulo, 502, 'AMS rechazó la autenticación', 'AMS no aceptó las credenciales con las que Financiero se conecta (token de servicio inválido o vencido). Comunícate con soporte técnico.');
             } else {
-                static::renderError($titulo, 503, 'No se pudo conectar con AMS', 'El servicio de AMS no respondió correctamente. Por favor intenta nuevamente en unos minutos. Si el problema persiste, comunícate con soporte técnico.');
+                static::renderError($modulo, $titulo, 503, 'No se pudo conectar con AMS', 'El servicio de AMS no respondió correctamente. Por favor intenta nuevamente en unos minutos. Si el problema persiste, comunícate con soporte técnico.');
             }
 
             return;
         }
 
-        echo <<<EOF
-<!DOCTYPE html>
-<html lang="es">
-    <head>
-        <meta charset="utf-8"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-        <meta name="viewport" content="user-scalable=no">
-        <title>{$titulo}</title>
-        <link href="favicon.ico" rel="shortcut icon"/>
-        <link href="css/css2.css?{$date}" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css?{$date}" rel="stylesheet" type="text/css" />
-        <script src="css/programas.js?{$date}"></script>
-        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-
-        <style>
-            html, body {
-                width: 100%;
-                height: 100%;
-                margin: 0;
-            }
-
-            body {
-                display: flex;
-                flex-direction: column;
-            }
-
-            .laravel-iframe {
-                flex-grow: 1;
-                border: none;
-            }
-        </style>
-    </head>
-    <body>
-        <span class="cinta" style="display: none;"></span>
-
-        <table>
-            <tr><script>barra_imagenes("$modulo");</script>
-EOF;
-        cuadro_titulos();
-        echo <<<EOF
-</tr>
-            <tr>
-EOF;
-        menu_desplegable($modulo);
-        echo <<<EOF
-</tr>
-        </table>
-
-        <div id="loading-container" class="loading-container">
+        $content = <<<EOF
+<div id="loading-container" class="loading-container">
             <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
         </div>
 
         {$iframe}
+EOF;
 
-        <script>
+        $script = <<<EOF
+<script>
             $(document).ready(() => {
                 $('#loading-container').show();
                 $('#laravel-iframe').hide();
@@ -214,21 +175,49 @@ EOF;
                 });
             });
         </script>
-    </body>
-</html>
 EOF;
+
+        static::renderPage($modulo, $titulo, $content, $script);
 
         exit;
     }
 
-    private static function renderError(string $titulo, int $status, string $heading, string $message): void
+    /**
+     * The financiero error panel shown in the content area when the AMS page
+     * can't be embedded.
+     */
+    public static function errorContent(string $heading, string $message): string
+    {
+        $heading = htmlspecialchars($heading, ENT_QUOTES, 'UTF-8');
+        $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+
+        return <<<EOF
+<div class="m-2 p-4 shadow border-radius bg-white text-center">
+            <h2 class="text-danger m-0 mb-2">{$heading}</h2>
+            <p class="mb-3">{$message}</p>
+            <button type="button" class="btn btn-primary btn-primary-hover" onclick="window.location.reload()">Reintentar</button>
+        </div>
+EOF;
+    }
+
+    private static function renderError(string $modulo, string $titulo, int $status, string $heading, string $message): void
     {
         if (! headers_sent()) {
             http_response_code($status);
         }
 
-        $heading = htmlspecialchars($heading, ENT_QUOTES, 'UTF-8');
-        $message = htmlspecialchars($message, ENT_QUOTES, 'UTF-8');
+        static::renderPage($modulo, $titulo, static::errorContent($heading, $message));
+    }
+
+    /**
+     * Print a financiero page with the module sidebar and header of the new
+     * interface, included from the shared legacy templates (so interface
+     * changes reach AMS pages without touching them), and the given markup
+     * filling the content area below the header.
+     */
+    private static function renderPage(string $modulo, string $titulo, string $content, string $script = ''): void
+    {
+        $date = date('d_m_Y_h_i_s');
 
         echo <<<EOF
 <!DOCTYPE html>
@@ -239,61 +228,48 @@ EOF;
         <meta name="viewport" content="user-scalable=no">
         <title>{$titulo}</title>
         <link href="favicon.ico" rel="shortcut icon"/>
+        <link href="css/css2.css?{$date}" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?{$date}" rel="stylesheet" type="text/css" />
+        <link href="css/style.css?{$date}" rel="stylesheet" type="text/css" />
+        <script src="css/programas.js?{$date}"></script>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
         <style>
-            html, body {
-                width: 100%;
-                height: 100%;
+            body {
                 margin: 0;
             }
 
-            body {
+            .ams-embed {
                 display: flex;
-                align-items: center;
-                justify-content: center;
-                font-family: Arial, Helvetica, sans-serif;
-                background: #f5f5f5;
+                flex-direction: column;
             }
 
-            .ams-error-box {
-                max-width: 480px;
-                padding: 32px 40px;
-                background: #fff;
-                border-radius: 8px;
-                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-                text-align: center;
-            }
-
-            .ams-error-box h1 {
-                font-size: 20px;
-                color: #b02a2a;
-                margin-bottom: 12px;
-            }
-
-            .ams-error-box p {
-                font-size: 14px;
-                color: #333;
-                line-height: 1.5;
-            }
-
-            .ams-error-box button {
-                margin-top: 20px;
-                padding: 8px 20px;
+            .laravel-iframe {
+                flex-grow: 1;
+                width: 100%;
                 border: none;
-                border-radius: 4px;
-                background: #2a6fb0;
-                color: #fff;
-                font-size: 14px;
-                cursor: pointer;
             }
         </style>
     </head>
     <body>
-        <div class="ams-error-box">
-            <h1>{$heading}</h1>
-            <p>{$message}</p>
-            <button onclick="window.location.reload()">Reintentar</button>
+        <div class="d-flex" style="height:100vh">
+
+EOF;
+        getTemplateLegacy('legacySidebar', ['modulo' => $modulo]);
+        echo <<<EOF
+
+        <div class="w-100 content-display ams-embed">
+
+EOF;
+        getTemplateLegacy('legacyHeader', ['modulo' => $modulo]);
+        echo <<<EOF
+
+        {$content}
+
         </div>
+        </div>
+
+        {$script}
     </body>
 </html>
 EOF;

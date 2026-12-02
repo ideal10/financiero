@@ -21,8 +21,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
     <title>IDEAL 10 SAS - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css" rel="stylesheet" type="text/css" />
     <script src="css/calendario.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
@@ -126,7 +126,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <span id="todastablas2"></span>
     <?php $numpag = $_GET['numpag'];
     $limreg = $_GET['limreg'];
-    $scrtop = 34 * $totreg; ?>
+    $scrtop = 34 * (int) $totreg; ?>
     <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
     	<div class="d-flex"><button type="button" onclick="window.location.href='teso-consignaciones'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">

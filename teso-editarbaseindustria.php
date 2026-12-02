@@ -507,7 +507,7 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	$numpag = $_GET['numpag'];
 	$limreg = $_GET['limreg'];
-	$scrtop = 22 * $totreg;
+	$scrtop = 22 * (int) $totreg;
 	?>
 		<div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow" id="newNavStyle">
 			<div class="d-flex">

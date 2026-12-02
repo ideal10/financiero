@@ -73,7 +73,7 @@
 	}
 	//Creación del objeto de la clase heredada
 	$pdf=new PDF('L', 'mm', 'LETTER', false, 'ISO-8859-1', false);
-$pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
+$pdf->SetMargins(10,45,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPadding(1); 
 	$pdf->AddPage();	
 	$y=$pdf->GetY();	
 	$pdf->SetY($y);
@@ -120,6 +120,17 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else{$pdf->SetFillColor(245,245,245);}
 		$cadena=str_replace("-"," ",$_POST['adqprodtodos'][$k]);
+		$altofila=4*max(
+			$pdf->getNumLines($cadena,16),
+			$pdf->getNumLines(strtoupper($_POST['adqdescripcion'][$k]),78),
+			$pdf->getNumLines(''.$_POST['adqmodalidad2'][$k],30),
+			$pdf->getNumLines(''.$_POST['adqfuente2'][$k],30)
+		)+1;
+		if ($y+$altofila>$pdf->getPageHeight()-20)
+		{
+			$pdf->AddPage();
+			$y=$pdf->GetY();
+		}
 		$pdf->SetY($y+1);
 		$pdf->MultiCell(16,4,$cadena,'0','L',1);
 		$y1=$pdf->GetY();
