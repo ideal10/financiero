@@ -85,7 +85,7 @@
                             $request = $this->model->updateData($intConsecutivo,$strMotivo);
                         }
                     }
-                    if($request > 0){
+                    if($request !== "existe" && $request > 0){
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",10,"Crear",$request,"Motivos de retiro de contrato","hum_funciones");
                             $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];

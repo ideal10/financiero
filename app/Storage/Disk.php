@@ -334,7 +334,7 @@ final class Disk
     /**
      * url() of $path when it is a file stored in this zone, else null, with
      * nothing logged: for names that are either a tenant upload or an image
-     * shipped with the app (assets/img/modulo_x.png, usuario_defecto.png),
+     * shipped with the app (assets/img/modulo_x.webp, usuario_defecto.png),
      * so the caller falls back to the shipped one.
      */
     public function urlIfExists(string $path, bool $download = false): ?string

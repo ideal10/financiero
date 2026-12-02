@@ -4,7 +4,7 @@
 		"id"=>0,
 		"orden"=>11,
 		"nombre"=>"Adminstración",
-		"img" => "modulo_administracion.png",
+		"img" => "modulo_administracion.webp",
 		"descripcion" => "Centralice la gestión general de la entidad, con acceso a la creación de usuarios y gestión de permisos.",
 		"estado"=>1,
 		"menu"=>[
@@ -320,7 +320,7 @@
 		"id"=>1,
 		"orden"=>1,
 		"nombre"=>"Contabilidad",
-		"img" => "modulo_contabilidad.png",
+		"img" => "modulo_contabilidad.webp",
 		"descripcion" => "Lleve el control detallado de los ingresos, gastos, activos y pasivos de la entidad; clasificados en cuentas bajo normas contables, con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.",
 		"estado"=>1,
 		"menu"=>[
@@ -716,7 +716,7 @@
 		"orden"=>3,
 		"nombre"=>
 		"Gestion Humana",
-		"img" => "modulo_gestion_humana.png",
+		"img" => "modulo_gestion_humana.webp",
 		"descripcion" => "Optimice la administración del personal, desde la vinculación hasta la gestión del talento.",
 		"estado"=>1,
 		"menu"=>[
@@ -851,7 +851,7 @@
 		"id"=>4,
 		"orden"=>7,
 		"nombre"=>"Tesoreria",
-		"img" => "modulo_tesoreria.png",
+		"img" => "modulo_tesoreria.webp",
 		"descripcion" => "Gestione con seguridad y precisión el flujo de caja y los movimientos bancarios, garantizando liquidez y control financiero.",
 		"estado"=>1,
 		"menu"=>[
@@ -1985,7 +1985,7 @@
 		"llave"=>"modulos.legacy.6",
 		"id"=>5,"orden"=>9,
 		"nombre"=>"Almacén",
-		"img" => "modulo_almacen.png",
+		"img" => "modulo_almacen.webp",
 		"descripcion" => "Controle entradas, salidas e inventario con exactitud, asegurando disponibilidad de bienes y una logística eficiente.",
 		"estado"=>1,
 		"menu"=>[
@@ -2395,7 +2395,7 @@
 		"orden"=>8,
 		"nombre"=>
 		"Activos Fijos",
-		"img" => "modulo_activos.png",
+		"img" => "modulo_activos.webp",
 		"descripcion" => "Supervise y administre el ciclo de vida de los activos físicos de la entidad, asegurando su uso eficiente y prolongando su vida útil.",
 		"estado"=>1,
 		"menu"=> [
@@ -2667,7 +2667,7 @@
 		"id"=>7,
 		"orden"=>6,
 		"nombre"=>"Herramientas MIPG",
-		"img" => "modulo_mipg.png",
+		"img" => "modulo_mipg.webp",
 		"descripcion" => "Implemente el Modelo Integrado de Planeación y Gestión con herramientas que facilitan el seguimiento, control y mejora continua de la gestión pública.",
 		"estado"=>1,
 		"menu"=>[
@@ -2769,7 +2769,7 @@
 		"id"=>8,
 		"orden"=>2,
 		"nombre"=>"Contratación",
-		"img" => "modulo_contratacion.png",
+		"img" => "modulo_contratacion.webp",
 		"descripcion" => "Administre de manera organizada y ágil todos los procesos de contratación, asegurando cumplimiento normativo y trazabilidad.",
 		"estado"=>1
 	];
@@ -2779,7 +2779,7 @@
 		"id"=>9,
 		"orden"=>4,
 		"nombre"=>"Planeación",
-		"img" => "modulo_planeacion.png",
+		"img" => "modulo_planeacion.webp",
 		"descripcion" => "Diseñe, ejecute y dé seguimiento a los planes estratégicos institucionales, alineando los recursos con los objetivos de la entidad.",
 		"estado"=>1,
 		"menu"=>[
@@ -3198,7 +3198,7 @@
 		"id"=>10,
 		"orden"=>13,
 		"nombre"=>"Servicios publicos",
-		"img" => "modulo_servicios.png",
+		"img" => "modulo_servicios.webp",
 		"descripcion" => "Gestione de forma organizada los servicios públicos de la entidad, garantizando continuidad y optimización de los recursos.",
 		"estado"=>1,
 		"menu"=>[
@@ -3533,7 +3533,7 @@
 		"id"=>11,
 		"orden"=>5,
 		"nombre"=>"Presupuesto CCPET",
-		"img" => "modulo_presupuesto.png",
+		"img" => "modulo_presupuesto.webp",
 		"descripcion" => "Lleve el control detallado de los ingresos y gastos de la entidad con reportes claros que garantizan transparencia y eficiencia en la gestión financiera.",
 		"estado"=>1,
 		"menu"=>[
@@ -4092,7 +4092,7 @@
 		"id"=>12,
 		"orden"=>12,
 		"nombre"=>"Informes",
-		"img" => "modulo_informes.png",
+		"img" => "modulo_informes.webp",
 		"descripcion" => "Acceda a reportes, indicadores y archivos actualizados que respaldan la transparencia y la rendición de cuentas.",
 		"estado"=>1,
 		"menu"=>[
@@ -4335,7 +4335,7 @@
 		"id"=>13,
 		"orden"=>10,
 		"nombre"=>"Parametrización",
-		"img" => "modulo_parametrizacion.png",
+		"img" => "modulo_parametrizacion.webp",
 		"descripcion" => "Configure el sistema según las necesidades de la entidad, asegurando un inicio ágil y adaptado a cada proceso institucional.",
 		"estado"=>1,
 		"menu"=>[
@@ -5087,6 +5087,14 @@
 						"estado"=>0,
 						"ruta"=>"presu-menucuentasexterno",
 					],
+					[
+						"llave"=>"opciones.plantillasContrato.1",
+						"nombre"=>"Plantillas de contratos",
+						"comando"=>"PAN",
+						"orden"=>18,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/presupuesto/plantillas-contrato",
+					],
 				
 				]
 			],
@@ -5238,7 +5246,7 @@
 		"id"=>14,
 		"orden"=>14,
 		"nombre"=>"Area de Movilidad",
-		"img" => "modulo_transporte.png",
+		"img" => "modulo_transporte.webp",
 		"descripcion" => "Administre eficazmente los servicios de transporte y movilidad institucional, priorizando la eficiencia y el servicio a la comunidad.",
 		"estado"=>1
 	];

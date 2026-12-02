@@ -1093,9 +1093,21 @@ async function shortcut(event){
         }
     }
 }
-//Pliega el menu lateral de la interfaz nueva (Vistas/Templates/legacySidebar.php)
+/**
+ * Folds or unfolds the module sidebar of the new interface. A fold is
+ * remembered for the next pages of the same module only (restored by
+ * Vistas/Templates/Components/sidebarState.php).
+ */
 function toggleMenu(){
-	document.querySelector(".menu-sidebar").classList.toggle("toggle");
+	const sidebar = document.querySelector(".menu-sidebar");
+	const isCollapsed = sidebar.classList.toggle("toggle");
+	try {
+		if (isCollapsed && sidebar.dataset.module) {
+			localStorage.setItem("menuSidebarCollapsedModule", sidebar.dataset.module);
+		} else {
+			localStorage.removeItem("menuSidebarCollapsedModule");
+		}
+	} catch (e) {}
 }
 function searchUserOption(){
 	let input = document.querySelector("#searchInputOption").value;
@@ -1140,8 +1152,13 @@ function toggleWorkstation(element){
 	htmlSidebar.classList.toggle("toggle");
 }
 
+/*
+ * A click outside a dropdown closes it. The module sidebar's groups and
+ * sections are left alone: they stay as the user opened them, and
+ * Vistas/Templates/Components/sidebarState.php carries them across pages.
+ */
 document.addEventListener("click",function(event){
-    const dropdowns = document.querySelectorAll(".dropdown-container");
+    const dropdowns = document.querySelectorAll(".dropdown-container:not(.menu-sidebar .dropdown-container)");
     const multiSelects = document.querySelectorAll(".select-wrapper");
     dropdowns.forEach(e => {if(!e.contains(event.target)){
 		if(!e.children[1].classList.contains("no-hide")){

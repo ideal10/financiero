@@ -268,7 +268,7 @@
                             $request = $this->model->updateData($intConsecutivo,$strFecha);
                         }
                     }
-                    if($request > 0){
+                    if($request !== "existe" && $request > 0){
                         if($opcion == 1){
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",3,"Crear",$request,"Solicitud cdp nomina","ccpet_funciones");
                             $this->model->insertDet($request,$arrData['detalle']);

@@ -111,7 +111,7 @@
                                 $request = $this->model->updateDatos($intConsecutivo,$strNombre,$intSeccion,$intVigencia,$strEntidad,$strEstado);
                             }
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if($opcion == 1){
                                 insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];

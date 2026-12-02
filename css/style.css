@@ -446,16 +446,452 @@ table.table.table-base{
     justify-content:space-between
 }
 
+/*
+ * Moving between pages of financiero swaps them with a view transition
+ * instead of blanking the window, and the sidebar is its own still layer,
+ * so it stays put while the content changes. The swap is instant: no fade
+ * slows the navigation down. Browsers without cross-document view
+ * transitions just load the page as before.
+ */
+@view-transition{
+    navigation: auto;
+}
+.menu-sidebar{
+    view-transition-name: menu-sidebar;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*){
+    animation: none;
+}
+
+/*
+ * Sidebar hierarchy: the module groups (and Inicio, Ayuda) are bold titles
+ * split by thin lines, the sections inside a group are medium weight, and
+ * the options hang from a guide line on the left. The arrow of an open
+ * group or section points up and takes the brand green.
+ */
+.menu-sidebar > div{
+    gap: calc(0.5 * var(--spacer)) !important;
+}
+.menu-sidebar > div > * + *{
+    border-top: 1px solid var(--color-gray-light);
+    padding-top: calc(0.5 * var(--spacer));
+}
+.menu-sidebar > div > .btn-dropdown,
+.menu-sidebar > div > .dropdown-container > .btn-dropdown{
+    font-weight: 600;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-container > .btn-dropdown{
+    font-weight: 500;
+}
+.menu-sidebar .dropdown-content-submenu > ul{
+    margin: 2px 0 4px 10px;
+    padding-left: 6px !important;
+    border-left: 2px solid var(--color-gray-light) !important;
+}
+.menu-sidebar .dropdown-content-submenu .dropdown-item{
+    margin-bottom: 2px;
+}
+.menu-sidebar .dropdown-item.is-current{
+    background-color: var(--color-secondary);
+    border-color: var(--color-secondary);
+    color: var(--color-success);
+    font-weight: 600;
+}
+.menu-sidebar .btn-dropdown svg{
+    flex-shrink: 0;
+    transition: transform ease 0.2s;
+}
+.menu-sidebar .btn-dropdown:has(+ .dropdown-content-submenu:not(.d-none)){
+    color: var(--color-success);
+}
+.menu-sidebar .btn-dropdown:has(+ .dropdown-content-submenu:not(.d-none)) svg{
+    transform: rotate(180deg);
+    fill: var(--color-success);
+}
+
 .content-display{
     width: 100%;
     transition: all ease 0.5s;
     overflow: auto;
 }
 
+/*
+ * Module cover page (principal/modulo): the cover fills the space left below
+ * the header and toolbar instead of taking a whole window height of its own,
+ * so the page does not scroll.
+ */
+.content-display:has(.module-cover){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > div:has(> .module-cover){
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.module-cover{
+    flex: 1;
+    min-height: 0;
+}
+/*
+ * The module's name and description only need to sit over the cover's dark
+ * veil. The .z-1 utility (z-index 1000) put them over the fixed header
+ * (400) too, so a long description covered the profile menu and its
+ * "Cerrar sesion" link.
+ */
+.module-cover .module-cover-text{
+    z-index: 1;
+}
+
+/*
+ * Home page (principal/inicio): it fits the window instead of a fixed
+ * layout. The module cards share the height the header, toolbar and the
+ * tasks, agenda and publications strip leave, between 6rem and 18rem, so
+ * small screens do not scroll and large ones do not leave a gap.
+ */
+.content-display:has(.home){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .home){
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.home{
+    flex: 1;
+    min-height: 0;
+}
+.home-modules{
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.home-modules-row{
+    flex: 1;
+    min-height: 0;
+    justify-content: flex-start !important;
+}
+/* Seven cards to a row, a seventh of the row each minus their 1rem margins. */
+.home-modules-row > .card{
+    flex: 0 0 calc(100% / 7 - 2rem);
+    min-width: 0;
+    height: auto;
+    min-height: 6rem;
+    max-height: 18rem;
+    container: home-card / size;
+}
+.home-modules-row > .card img{
+    height: 100%;
+}
+/*
+ * Module card overlay, as tall as the card: the name at the top, then as
+ * many whole lines of the description as fit (.card-text, a size container
+ * the text is rounded down to), then the button at the bottom. At rest it is
+ * pushed down so only the name shows (--card-band: the name's line plus the
+ * padding above and below, which is also where the description starts);
+ * hovering slides it up in one transform, so the name rises smoothly.
+ */
+.home-modules-row > .card .card-body{
+    --card-gap: 0.5rem;
+    --card-band: calc(1.25rem + 2 * var(--card-gap));
+    bottom: 0;
+    height: 100%;
+    padding: 0;
+    border-radius: 0;
+    transform: translateY(calc(100% - var(--card-band)));
+    transition: transform 0.5s ease;
+}
+.home-modules-row > .card:hover .card-body{
+    transform: translateY(0);
+}
+.home-modules-row > .card .card-description{
+    padding: var(--card-gap) 0.5rem;
+    justify-content: flex-start;
+    gap: var(--card-gap);
+}
+.home-modules-row > .card .card-description h2{
+    margin: 0;
+    line-height: 1.25rem;
+    font-size: clamp(0.7rem, 0.95vw, 1rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home-modules-row > .card .card-cta{
+    flex: 1 1 0;
+    min-height: 0;
+    justify-content: space-between;
+    gap: var(--card-gap);
+}
+/*
+ * The description shows the whole lines that fit, ending in an ellipsis
+ * when it is cut: its box is a size container and each step below sets the
+ * line clamp to the lines (1.2em each) its height holds. A description that
+ * fits whole is centred between the name and the button.
+ */
+.home-modules-row > .card .card-text{
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    container: card-text / size;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.2;
+}
+.home-modules-row > .card .card-text p{
+    max-height: none;
+    margin: 0 !important;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+}
+@container card-text (min-height: 2.4em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+}
+@container card-text (min-height: 3.6em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+    }
+}
+@container card-text (min-height: 4.8em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 4;
+        line-clamp: 4;
+    }
+}
+@container card-text (min-height: 6.0em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 5;
+        line-clamp: 5;
+    }
+}
+@container card-text (min-height: 7.2em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 6;
+        line-clamp: 6;
+    }
+}
+@container card-text (min-height: 8.4em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 7;
+        line-clamp: 7;
+    }
+}
+@container card-text (min-height: 9.6em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 8;
+        line-clamp: 8;
+    }
+}
+@container card-text (min-height: 10.8em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 9;
+        line-clamp: 9;
+    }
+}
+@container card-text (min-height: 12.0em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 10;
+        line-clamp: 10;
+    }
+}
+@container card-text (min-height: 13.2em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 11;
+        line-clamp: 11;
+    }
+}
+@container card-text (min-height: 14.4em){
+    .home-modules-row > .card .card-text p{
+        -webkit-line-clamp: 12;
+        line-clamp: 12;
+    }
+}
+.home-modules-row > .card .card-cta .btn{
+    flex: none;
+}
+/* Short cards tighten the spacing, the type and the button. */
+@container home-card (max-height: 190px){
+    .home-modules-row > .card .card-body{
+        --card-gap: 0.25rem;
+    }
+    .home-modules-row > .card .card-text{
+        font-size: 0.75rem;
+    }
+    .card-description .card-cta .btn{
+        padding: 0.15rem 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+
+/*
+ * Vue pages (headerAdmin's .page-content box) whose last block is a table,
+ * or a table and its pagination: the box fills the window below the toolbar
+ * and the table takes the space left, overriding the fixed height (55vh,
+ * 30vh...) the page gives it. Below 18rem the column scrolls instead of
+ * squeezing the table.
+ */
+.content-display:has(> .page-content > .table-responsive:last-child, > .page-content > .table-responsive + .list-pagination-container:last-child){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .table-responsive:last-child, > .table-responsive + .list-pagination-container:last-child){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.page-content > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child)){
+    flex: 1 1 0;
+    min-height: 18rem;
+    height: auto !important;
+    max-height: none !important;
+}
+
+/*
+ * Vue pages built as section > article > .bg-white (acti-buscaterceros...),
+ * or section > article.bg-white (trans-registro-automotor-buscar...), whose
+ * last block is a table, or a table and its pagination: the same stretch, so
+ * the table fills the window below the filters instead of its fixed height.
+ */
+.menu-sidebar ~ .content-display:has(> section > article:last-child > .bg-white:last-child > .table-responsive:last-child, > section > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child))){
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > section:has(> article:last-child > .bg-white:last-child > .table-responsive:last-child, > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child))),
+.menu-sidebar ~ .content-display > section > article:last-child:has(> .bg-white:last-child > .table-responsive:last-child, > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child))):is(.bg-white, :has(> .bg-white:last-child)),
+.menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child:has(> .table-responsive:last-child){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > section > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child)),
+.menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child > .table-responsive:last-child{
+    flex: 1 1 0;
+    min-height: 18rem;
+    height: auto !important;
+    max-height: none !important;
+}
+
+/*
+ * The same pages with a bare <div> between .bg-white and its content
+ * (serv-buscaReliquidaciones...): the wrapper joins the flex chain so the
+ * table still reaches the bottom of the window.
+ */
+.menu-sidebar ~ .content-display:has(> section > article:last-child > .bg-white:last-child > div:not([class]):last-child > .table-responsive:last-child){
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > section:has(> article:last-child > .bg-white:last-child > div:not([class]):last-child > .table-responsive:last-child),
+.menu-sidebar ~ .content-display > section > article:last-child:has(> .bg-white:last-child > div:not([class]):last-child > .table-responsive:last-child),
+.menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child:has(> div:not([class]):last-child > .table-responsive:last-child),
+.menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child > div:not([class]):last-child:has(> .table-responsive:last-child){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child > div:not([class]):last-child > .table-responsive:last-child{
+    flex: 1 1 0;
+    min-height: 18rem;
+    height: auto !important;
+    max-height: none !important;
+}
+
+/*
+ * Legacy pages give their results box (.subpantalla, .subpantallap,
+ * .subpantallac5...) a percentage height such as 62%. They open in quirks
+ * mode (<!DOCTYPE>), so it is a share of the whole content column and the
+ * box stops short of the bottom. When the box sits in the column or in its
+ * form, the column becomes a flex column and the last box takes the space
+ * left, with the same 18rem floor as the Vue pages.
+ */
+.menu-sidebar ~ .content-display:has(> :is([class^="subpantalla"], [class*=" subpantalla"]), > form > :is([class^="subpantalla"], [class*=" subpantalla"])){
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > form:has(> :is([class^="subpantalla"], [class*=" subpantalla"])){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.menu-sidebar ~ .content-display > :is([class^="subpantalla"], [class*=" subpantalla"]):not(:has(~ :is([class^="subpantalla"], [class*=" subpantalla"]))),
+.menu-sidebar ~ .content-display > form > :is([class^="subpantalla"], [class*=" subpantalla"]):not(:has(~ :is([class^="subpantalla"], [class*=" subpantalla"]))){
+    flex: 1 1 0;
+    min-height: 18rem;
+    height: auto !important;
+}
+/*
+ * The legacy tables (.inicio: 99.8% plus a 3px margin) and results boxes
+ * (99.6% plus margin and border) are a few pixels wider than the content
+ * column at most window widths, which scrolled it sideways. They now stop
+ * at the column's edge.
+ */
+.menu-sidebar ~ .content-display :is(table.inicio, [class^="subpantalla"], [class*=" subpantalla"]){
+    max-width: -webkit-fill-available;
+    max-width: -moz-available;
+    max-width: stretch;
+}
+
 .menu-sidebar.toggle{
     max-width: 0;
     overflow: hidden;
     padding:0 !important;
+}
+/*
+ * Handle on the sidebar's right edge (Components/sidebarState.php): a small
+ * tab halfway down that folds and unfolds the sidebar. Its column has no
+ * width, so the tab overlaps the content edge and follows the slide; the
+ * arrow turns around while the sidebar is folded. It stays under the legacy
+ * modal backdrops (z-index 90).
+ */
+.menu-sidebar-edge{
+    position: relative;
+    flex: 0 0 0;
+    width: 0;
+    z-index: 50;
+}
+.menu-sidebar-handle{
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-gray);
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+    background-color: var(--color-white);
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+.menu-sidebar-handle:hover{
+    background-color: var(--color-secondary);
+}
+.menu-sidebar-handle svg{
+    width: 16px;
+    height: 16px;
+    fill: var(--color-black-light);
+    transition: transform ease 0.5s;
+}
+.menu-sidebar.toggle ~ .menu-sidebar-edge .menu-sidebar-handle svg{
+    transform: rotate(180deg);
 }
 
 /*
@@ -2200,8 +2636,8 @@ div:has(> .menu-sidebar ~ .content-display > header.header-content){
     }
     .titulos{
         font-size: 14px;
-        background-color: var(--color-primary);
-        color: var(--color-white);
+        background-color: var(--color-secondary);
+        color: var(--color-black-light);
     }
     .form-switch,.form-switch span::before{
         height: 1.5rem;

@@ -708,9 +708,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         <label>Agregado</label>
                     </div>
                     <div class="c1" style="display:inline-block; ">
-                        <input type="checkbox" id="consolidado" name="consolidado" <?php if (isset($_POST['consolidado'])) {
-                                                                                        echo "checked";
-                                                                                    } ?>
+                        <input type="checkbox" id="consolidado" name="consolidado" <?php echo $chkcomp; ?>
                             value="<?php echo $_POST['consolidado'] ?>" onChange="validaConsolidado(this)" />
                         <label for="consolidado" id="t1">
                         </label>
@@ -720,9 +718,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         <label>Cierre</label>
                     </div>
                     <div class="c2" style="display:inline-block; ">
-                        <input type="checkbox" id="cierre" name="cierre" <?php if (isset($_POST['cierre'])) {
-                                                                                echo "checked";
-                                                                            } ?> value="<?php echo $_POST['cierre'] ?>" onChange="validaCierre(this)" />
+                        <input type="checkbox" id="cierre" name="cierre" <?php echo $chkcierre; ?> value="<?php echo $_POST['cierre'] ?>" onChange="validaCierre(this)" />
                         <label for="cierre" id="t2">
                         </label>
                     </div>
@@ -731,9 +727,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         <label>Externo</label>
                     </div>
                     <div class="c3" style="display:inline-block; ">
-                        <input type="checkbox" id="externo" name="externo" <?php if (isset($_POST['externo'])) {
-                                                                                echo "checked";
-                                                                            } ?> value="<?php echo $_POST['externo'] ?>" onChange="validaExterno(this)" />
+                        <input type="checkbox" id="externo" name="externo" <?php echo $chkexterno; ?> value="<?php echo $_POST['externo'] ?>" onChange="validaExterno(this)" />
                         <label for="externo" id="t3">
                         </label>
                     </div>
@@ -758,9 +752,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         <label>Sin reversion</label>
                     </div>
                     <div class="c4" style="display:inline-block; ">
-                        <input type="checkbox" id="sinReversion" name="sinReversion" <?php if (isset($_POST['sinReversion'])) {
-                                                                                            echo "checked";
-                                                                                        } ?> value="<?php echo $_POST['sinReversion'] ?>" onChange="validaSinReversion(this)" />
+                        <input type="checkbox" id="sinReversion" name="sinReversion" <?php echo $chkSinReversion; ?> value="<?php echo $_POST['sinReversion'] ?>" onChange="validaSinReversion(this)" />
                         <label for="sinReversion" id="t4">
                         </label>
                     </div>

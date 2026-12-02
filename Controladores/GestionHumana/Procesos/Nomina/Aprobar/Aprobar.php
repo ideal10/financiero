@@ -142,7 +142,7 @@
                                 $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                             }else{
                                 $request = $this->model->insertData($data);
-                                if($request > 0){
+                                if($request !== "existe" && $request > 0){
                                     insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
                                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 }else if($request =="existe"){

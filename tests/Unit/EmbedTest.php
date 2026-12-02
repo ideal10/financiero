@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use AMS\Embed;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
+use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+
+final class EmbedTest extends TestCase
+{
+    public function test_error_content_shows_the_heading_message_and_retry_button(): void
+    {
+        $html = Embed::errorContent('No se pudo conectar con AMS', 'Intenta nuevamente.');
+
+        $this->assertStringContainsString('<h2 class="text-danger m-0 mb-2">No se pudo conectar con AMS</h2>', $html);
+        $this->assertStringContainsString('<p class="mb-3">Intenta nuevamente.</p>', $html);
+        $this->assertStringContainsString('onclick="window.location.reload()">Reintentar</button>', $html);
+    }
+
+    public function test_error_content_is_a_content_box_fragment(): void
+    {
+        $html = Embed::errorContent('Error', 'Mensaje');
+
+        $this->assertStringNotContainsString('<html', $html);
+        $this->assertStringNotContainsString('<body', $html);
+        $this->assertStringContainsString('shadow border-radius bg-white', $html);
+    }
+
+    public function test_error_content_escapes_the_heading_and_message(): void
+    {
+        $html = Embed::errorContent('<script>alert(1)</script>', 'Tom & "Jerry" \'s');
+
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+        $this->assertStringContainsString('Tom &amp; &quot;Jerry&quot; &#039;s', $html);
+    }
+
+    /**
+     * The page takes its sidebar and header from the shared legacy templates
+     * (stubbed here, since they read the session and the database), so
+     * interface changes reach AMS pages without editing them.
+     */
+    #[RunInSeparateProcess]
+    public function test_the_page_uses_the_shared_interface_templates(): void
+    {
+        eval('function getTemplateLegacy(string $name, $data = ""): void { echo "[{$name}:{$data["modulo"]}]"; }');
+
+        ob_start();
+        (new ReflectionMethod(Embed::class, 'renderPage'))->invoke(null, 'teso', 'Título', '<p id="content"></p>', '<script id="page-script"></script>');
+        $html = (string) ob_get_clean();
+
+        $sidebar = strpos($html, '[legacySidebar:teso]');
+        $header = strpos($html, '[legacyHeader:teso]');
+        $content = strpos($html, '<p id="content"></p>');
+        $this->assertNotFalse($sidebar);
+        $this->assertNotFalse($header);
+        $this->assertNotFalse($content);
+        $this->assertTrue($sidebar < $header && $header < $content);
+        $this->assertStringContainsString('css/style.css', $html);
+        $this->assertStringContainsString('<script id="page-script"></script>', $html);
+        $this->assertStringNotContainsString('barra_imagenes', $html);
+        $this->assertStringNotContainsString('menu_desplegable', $html);
+    }
+}

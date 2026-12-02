@@ -6196,7 +6196,9 @@
 	}
 
 	function getPermisosLegacy(){
-		$url = request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+		/* The links kept in the session must point at the app root, also when
+		   a legacy script in a subfolder rebuilds them. */
+		$url = \App\Request::appBaseUrl(BASE_URL_LEGACY);
         if(isset($_SESSION['info'])){
             $intConsecutivo = $_SESSION['info']['id_rol'];
             $idUsuario = $_SESSION['id'];
