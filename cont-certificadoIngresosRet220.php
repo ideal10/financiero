@@ -32,10 +32,9 @@ date_default_timezone_set("America/Bogota");
     <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
-    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
     <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="node_modules/html2pdf.js/dist/html2pdf.bundle.min.js" referrerpolicy="no-referrer"></script>
 
     <style>
         .ultimo-aporte {

@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.37/vue.global.min.js"></script> -->
     <!-- <script src="https://unpkg.com/vue@3"></script> -->
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="node_modules/vue3/dist/vue.global.js"></script>
     </div>
     </div>
 </body>
