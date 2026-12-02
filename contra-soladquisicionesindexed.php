@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="https://fonts.googleapis.com/css?family=Oswald" rel="stylesheet">
+	<link href="node_modules/@fontsource/oswald/index.css" rel="stylesheet">
 	<style>
 		.c1 input[type="checkbox"]:not(:checked),
 		.c1 input[type="checkbox"]:checked {
