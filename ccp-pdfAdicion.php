@@ -177,7 +177,7 @@ EOD;
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
 
-	$pdf->Cell(15,5,'Uni. Ejecutora',1,0,'C',false,'T','C');
+	$pdf->Cell(15,5,'Uni. Ejecutora',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(20,5,'Tipo de gasto',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(20,5,'Sec. presupuestal',1,0,'C',false,0,0,false,'T','C');
     $pdf->Cell(16,5,'Medio de pago',1,0,'C',false,0,0,false,'T','C');
