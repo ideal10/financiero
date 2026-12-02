@@ -4,13 +4,20 @@
     "axios": "1.21.1",
     "chart.js": "2.9.4",
     "chartjs-plugin-datalabels": "0.7.0",
+    "datatables.net-buttons": "1.6.1",
     "file-saver": "2.0.5",
+    "html2pdf.js": "0.10.1",
+    "jquery": "3.7.1",
     "jquery-ui-dist": "1.13.3",
     "jquery.alphanum": "1.0.26",
     "read-excel-file": "5.8.8",
+    "sortablejs": "1.14.0",
+    "sweetalert": "2.1.2",
     "sweetalert2": "11.26.26",
     "vue": "2.7.16",
-    "vue3": "npm:vue@3.5.13",
+    "vue-multiselect": "2.1.0",
+    "vue-resource": "1.5.3",
+    "vue3": "npm:vue@3.5.17",
     "xlsx": "0.18.5"
   }
 }
