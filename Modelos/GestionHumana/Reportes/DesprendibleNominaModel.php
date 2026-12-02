@@ -83,7 +83,7 @@
             $this->intNomina = $intNomina;
             $sql = "SELECT valor as total,descripcion as nombre
             FROM humnomina_det_desc
-            WHERE contrato_id = $this->intConsecutivo AND id_nom = $this->intNomina";
+            WHERE contrato_id = $this->intConsecutivo AND id_nom = $this->intNomina AND estado = 'P'";
             $request = $this->select_all($sql);
             return $request;
         }
