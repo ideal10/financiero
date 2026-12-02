@@ -376,10 +376,10 @@
     
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
+<script src="<?=URL?>/node_modules/vue/dist/vue.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
+<script src="<?=URL?>/node_modules/chart.js/dist/Chart.min.js"></script>
+<script src="<?=URL?>/node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.min.js"></script>
 
 
 

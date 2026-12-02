@@ -34,7 +34,6 @@ if (!checkPermisoLegacy("r", "mipg-areas_buscar.php")) {
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
-	<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 </head>

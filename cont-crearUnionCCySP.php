@@ -33,7 +33,7 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="css/sweetalert.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="css/sweetalert.min.js"></script>
-    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <script src="node_modules/sweetalert/dist/sweetalert.min.js"></script>
     <link href="css/sweetalert.css" rel="stylesheet" type="text/css" />
 
     <script>

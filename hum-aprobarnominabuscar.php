@@ -26,7 +26,6 @@ date_default_timezone_set("America/Bogota");
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
-	<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 	<script src='JQuery/jquery-2.1.4.min.js'></script>
