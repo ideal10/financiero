@@ -31,7 +31,7 @@ ini_set('memory_limit', '-1');
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="bootstrap/datatables/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" href="css/sweetalert.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.6.1/css/buttons.bootstrap4.min.css">
+    <link rel="stylesheet" href="node_modules/datatables.net-buttons-bs4/css/buttons.bootstrap4.min.css">
 
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
