@@ -235,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
-	<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+	<script src="node_modules/vue3/dist/vue.global.js"></script>
 	</div>
 	</div>
 </body>

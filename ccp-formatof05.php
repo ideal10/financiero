@@ -24,7 +24,7 @@ titlepag();
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
-    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="node_modules/vue/dist/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
     <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -307,7 +307,7 @@ titlepag();
     <script type="module" src="./presupuesto_ccpet/formatos/ccp-formatof05.js"></script> <!-- @storage-path not-storage: presupuesto_ccpet/formatos/ code module, not a file path -->
     <!-- <script src="node_modules/axios/dist/axios.min.js"></script> -->
     <script src="node_modules/axios/dist/axios.min.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="node_modules/vue3/dist/vue.global.js"></script>
 
     </div>
     </div>

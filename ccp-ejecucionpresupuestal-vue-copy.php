@@ -475,8 +475,8 @@ date_default_timezone_set("America/Bogota");
         </section>
     </form>
 
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <script src="node_modules/vue/dist/vue.js"></script>
+    <script src="node_modules/vue-multiselect/dist/vue-multiselect.min.js"></script>
     <!-- <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css"> -->
     <link rel="stylesheet" href="multiselect.css">
 
