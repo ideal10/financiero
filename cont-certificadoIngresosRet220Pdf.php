@@ -230,8 +230,8 @@
         $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(225, 231, 238);
         $pdf->cell(90, $alturaFilas,"Concepto de otros ingresos", 1,'', 'C', 1, 0);
-        $pdf->cell(50, $alturaFilas,"Valor recibido", 1,'LBRT', 'C', 1, 0);
-        $pdf->cell(50, $alturaFilas,"Valor retenido", 1,'LBRT', 'C', 1, 0);
+        $pdf->cell(50, $alturaFilas,"Valor recibido", 1, 0, 'C', 1, 0);
+        $pdf->cell(50, $alturaFilas,"Valor retenido", 1, 0, 'C', 1, 0);
         $pdf->ln();
         $pdf->SetFillColor(241, 244, 247);
         $fill = 1;
@@ -249,8 +249,8 @@
         $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(225, 231, 238);
         $pdf->cell(10, $alturaFilas,"Item", 1,'', 'C', 1, 0);
-        $pdf->cell(135, $alturaFilas,($arrEmpleado[7]['renglon2']+1).". Identificación de los bienes poseídos", 1,'LBRT', 'C', 1, 0);
-        $pdf->cell(45, $alturaFilas,($arrEmpleado[7]['renglon2']+2).". Valor patrimonial", 1,'LBRT', 'C', 1, 0);
+        $pdf->cell(135, $alturaFilas,($arrEmpleado[7]['renglon2']+1).". Identificación de los bienes poseídos", 1, 0, 'C', 1, 0);
+        $pdf->cell(45, $alturaFilas,($arrEmpleado[7]['renglon2']+2).". Valor patrimonial", 1, 0, 'C', 1, 0);
         $pdf->ln();
         $pdf->SetFillColor(241, 244, 247);
         $pdf->cell(10, $alturaFilas,"1",'LRT',0, 'C', 0);
@@ -287,7 +287,7 @@
         $pdf->ln();
         $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(225, 231, 238);
-        $pdf->cell(190, $alturaFilas,"Identificación del dependiente económico de acuerdo al parágrafo 2 del artículo 387 del Estatuto Tributario", 1,'LBRT', 'C', 1, 0);
+        $pdf->cell(190, $alturaFilas,"Identificación del dependiente económico de acuerdo al parágrafo 2 del artículo 387 del Estatuto Tributario", 1, 0, 'C', 1, 0);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','',7);

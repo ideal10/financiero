@@ -106,7 +106,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48 , 8, 2,'1111','');
-$pdf->cell(45,8,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,'C');
+$pdf->cell(45,8,'$'.number_format((float) ($_POST['valorpagar'] ?? 0),2),0,0);
 
 $pdf->ln(10);
 
