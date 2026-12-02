@@ -1972,6 +1972,8 @@
             "warning"=>["hex"=>"f8ba00","rgb"=>["r"=>248, "g"=>186, "b"=>0]],
             "blue_light"=>["hex"=>"dbeafe","rgb"=>["r"=>219, "g"=>234, "b"=>254]],
             "blue_water"=>["hex"=>"d1f0ff","rgb"=>["r"=>209, "g"=>240, "b"=>255]],
+            "pastel"=>["hex"=>"d0fae5","rgb"=>["r"=>208, "g"=>250, "b"=>229]],
+            "pastel_light"=>["hex"=>"f0fdf4","rgb"=>["r"=>240, "g"=>253, "b"=>244]],
             "black"=>["hex"=>"000000","rgb"=>["r"=>0, "g"=>0, "b"=>0]],
             "white"=>["hex"=>"ffffff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
             "gray_light"=>["hex"=>"eeeeee","rgb"=>["r"=>238, "g"=>238, "b"=>238]],

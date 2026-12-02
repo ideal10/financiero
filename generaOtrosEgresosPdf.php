@@ -100,7 +100,7 @@
 			$this->setY(240);
             $this->setX(70);
             $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
+            $this->SetFillColor(208,250,229);
             $this->cell(70,4,'DATOS PERSONALES','LRTB',0,'C',1);
 			$this->ln();
 			$this->setX(70);
@@ -181,7 +181,7 @@
         $arrDescuentos = $d["descuentos"];
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,10,"OTROS EGRESOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
@@ -195,7 +195,7 @@
         $pdf->MultiCell(45,5,"$".number_format((float) ($valorAPagar ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"INFORMACIÓN PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
@@ -207,7 +207,7 @@
         $pdf->MultiCell(40,5,$formaPago,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"INFORMACIÓN BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
@@ -232,7 +232,7 @@
 
         if (!empty($arrDescuentos)) {
             $pdf->SetFont('helvetica','B',8);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->MultiCell(190,5,"RETENCIONES E INGRESOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->MultiCell(130,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -270,7 +270,7 @@
 			$pdf->setY(240);
             $pdf->setX(70);
             $pdf->SetFont('helvetica','B',6);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->cell(70,4,'DATOS PERSONALES','LRTB',0,'C',1);
 			$pdf->ln();
 			$pdf->setX(70);

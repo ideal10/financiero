@@ -133,8 +133,8 @@
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',12);
         $pdf->MultiCell(100,8,"","",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',12);
         $pdf->MultiCell(40,8,"VALOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -143,8 +143,8 @@
         $pdf->MultiCell(50,8,formatNum($arrData['valor']),"RBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln(10);
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(35,6,"PERIODO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -152,8 +152,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(40,6,$arrData['periodo'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(30,6,"MES:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -161,8 +161,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(30,6,$arrData['mes'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(25,6,"VIGENCIA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -171,8 +171,8 @@
         $pdf->MultiCell(30,6,$arrData['vigencia'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(35,6,"RECIBIMOS DE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -180,8 +180,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(100,6,$arrData['nombreTercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(25,6,"CC O NIT:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -190,8 +190,8 @@
         $pdf->MultiCell(30,6,$arrData['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(35,6,"LA SUMA DE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -200,8 +200,8 @@
         $pdf->MultiCell(155,6,$valorLetras,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(35,6,"BANCO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -209,8 +209,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(100,6,$arrData['nombreBanco'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(25,6,"CUENTA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -219,8 +219,8 @@
         $pdf->MultiCell(30,6,$arrData['banco'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(35,6,"DETALLE:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -229,14 +229,14 @@
         $pdf->MultiCell(155,6,$strConcepto,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln(10);
 
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(190,6,"CONTRIBUYENTES","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $pdf->SetFont('helvetica', 'B', 9);
-        $pdf->SetFillColor(200, 220, 240);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetTextColor(0,0,0);
         $pdf->Cell(40, 6, 'Documento', 1, 0, 'C', true);
         $pdf->Cell(95, 6, 'Nombre', 1, 0, 'C', true);
@@ -261,7 +261,7 @@
                 }
             }
             $pdf->ln();
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->SetFont('helvetica','B',9);
             $pdf->SetTextColor(0,0,0);
             $pdf->MultiCell(150,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
@@ -297,8 +297,8 @@
                 $pdf->setY(200);
                 $pdf->setX(60);
                 $pdf->SetFont('helvetica', 'B', 9);
-                $pdf->SetFillColor(51, 153, 204);
-                $pdf->SetTextColor(255, 255, 255);
+                $pdf->SetFillColor(164,244,207);
+                $pdf->SetTextColor(0,96,69);
                 $pdf->cell(85, 4, 'FIRMA', 'LRTB', 0, 'C', 1);
                 $pdf->ln();
                 $pdf->setX(60);
@@ -372,8 +372,8 @@
                 
                 // Título
                 $pdf->SetFont('helvetica', 'B', 9);
-                $pdf->SetFillColor(51, 153, 204);
-                $pdf->SetTextColor(255, 255, 255);
+                $pdf->SetFillColor(164,244,207);
+                $pdf->SetTextColor(0,96,69);
                 $pdf->cell($pos['ancho'], 4, 'FIRMA', 'LRTB', 0, 'C', 1);
                 $pdf->ln();
                 

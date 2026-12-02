@@ -78,8 +78,8 @@
             $this->setY(230);
             $this->setX(60);
             $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
+            $this->SetFillColor(164,244,207);
+            $this->SetTextColor(0,96,69);
             $this->cell(85,4,'Firma','LRTB',0,'C',1);
             $this->ln();
             $this->setX(60);
