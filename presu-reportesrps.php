@@ -43,7 +43,7 @@ ini_set('memory_limit', '-1');
     <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
-    <script type="text/javascript" src="https://cdn.datatables.net/buttons/1.6.1/js/buttons.html5.min.js"></script>
+    <script type="text/javascript" src="node_modules/datatables.net-buttons/js/buttons.html5.min.js"></script>
     <?php titlepag(); ?>
 </head>
 
