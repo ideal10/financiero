@@ -10,10 +10,16 @@
     },
     "autoload": {
         "psr-4": {
-            "AMS\\": "ams/"
+            "AMS\\": "ams/",
+            "App\\": "app/"
         },
         "files": [
             "ams/Helpers.php"
         ]
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        }
     }
 }

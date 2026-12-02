@@ -5,29 +5,44 @@ ini_set('display_errors', '0');
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/../Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php';
+
+use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
+use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
 
 header('Content-Type: application/json;charset=utf8');
 
 ams_require_inbound_token();
 
 /**
- * Books an AMS exoneración (comprobante type 32) or exento (type 33), the types
+ * Books an AMS exoneration (comprobante type 32) or exemption (type 33), the types
  * the legacy teso-exoneracionpredios.php screen used: one line per fiscal year
- * and concept, from the assessments AMS sends (see ContabilidadPredialSaldada.php).
+ * and concept, from the assessments AMS sends (see SettlementVoucherAccounting).
  * Idempotent on `kind` + `exemption_consecutive`.
  */
-const TIPOS_COMP_EXENCION = [
-    'exoneration' => [PREDIAL_TIPO_COMP_EXONERACION, 'Exoneracion'],
-    'exemption' => [PREDIAL_TIPO_COMP_EXENTO, 'Exento'],
+// The labels start each voucher line description, accounting data kept in Spanish.
+$voucherTypes = [
+    'exoneration' => [SettlementVoucherAccounting::EXONERATION, 'Exoneracion'],
+    'exemption' => [SettlementVoucherAccounting::EXEMPTION, 'Exento'],
 ];
 
 $input = json_decode(file_get_contents('php://input'), true);
 
-if (! is_array($input) || ! isset(TIPOS_COMP_EXENCION[$input['kind'] ?? null])) {
-    predial_saldada_responder(422, ['error' => 'kind must be exoneration or exemption.']);
+if (! is_array($input) || ! isset($voucherTypes[$input['kind'] ?? null])) {
+    JsonResponse::send(422, ['error' => 'kind must be exoneration or exemption.']);
 }
 
-[$tipoComp, $etiqueta] = TIPOS_COMP_EXENCION[$input['kind']];
+[$voucherType, $label] = $voucherTypes[$input['kind']];
 
-predial_saldada_contabilizar($input, 'exemption_consecutive', $tipoComp, $etiqueta);
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+try {
+    $con = conectar_v7();
+    $con->set_charset('utf8');
+
+    JsonResponse::send(200, SettlementVoucherAccounting::book($con, $input, 'exemption_consecutive', $voucherType, $label));
+} catch (InvalidPayloadException $e) {
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
+} catch (Throwable $e) {
+    JsonResponse::send(500, ['error' => $e->getMessage()]);
+}

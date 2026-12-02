@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED - predial retirement (gen-1 -> AMS).
+ * Superseded by AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php).
+ * Kept in place because menu options are not moved; writes are blocked by
+ * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
+ */
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -232,6 +238,8 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<?php
 		if ($_POST['oculto'] == '2') {
+			require_once __DIR__ . '/vendor/autoload.php';
+			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php)');
 			$sqlr = "select *from tesodescuentoincentivo where tesodescuentoincentivo.vigencia=$vigusu";
 			$resp = (mysqli_query($linkbd, $sqlr));
 			$ntr = mysqli_num_rows($resp);

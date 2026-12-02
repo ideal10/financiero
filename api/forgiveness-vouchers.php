@@ -5,7 +5,10 @@ ini_set('display_errors', '0');
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/../Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php';
+
+use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
+use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -14,12 +17,29 @@ ams_require_inbound_token();
 /**
  * Books an AMS forgiveness (prescripción) as comprobante type 18: one line per
  * forgiven fiscal year and concept, from the assessments AMS sends (see
- * ContabilidadPredialSaldada.php). Idempotent on `forgiveness_consecutive`.
+ * SettlementVoucherAccounting). Idempotent on `forgiveness_consecutive`.
  */
 $input = json_decode(file_get_contents('php://input'), true);
 
 if (! is_array($input)) {
-    predial_saldada_responder(422, ['error' => 'The request body must be a JSON object.']);
+    JsonResponse::send(422, ['error' => 'The request body must be a JSON object.']);
 }
 
-predial_saldada_contabilizar($input, 'forgiveness_consecutive', PREDIAL_TIPO_COMP_PRESCRIPCION, 'Prescripcion');
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+try {
+    $con = conectar_v7();
+    $con->set_charset('utf8');
+
+    JsonResponse::send(200, SettlementVoucherAccounting::book(
+        $con,
+        $input,
+        'forgiveness_consecutive',
+        SettlementVoucherAccounting::FORGIVENESS,
+        'Prescripcion'
+    ));
+} catch (InvalidPayloadException $e) {
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
+} catch (Throwable $e) {
+    JsonResponse::send(500, ['error' => $e->getMessage()]);
+}

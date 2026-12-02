@@ -8,7 +8,7 @@ class PropertyTax
 
     public function __construct(?Client $client = null)
     {
-        $this->client = $client ?? new Client;
+        $this->client = $client ?? new Client();
     }
 
     /**
@@ -90,12 +90,28 @@ class PropertyTax
         return $this->client->delete("/property-tax/invoices/{$consecutive}");
     }
 
-    public function recordPaymentReceipt(string $amount, ?int $invoiceConsecutive = null, ?int $authorizedInvoiceConsecutive = null): array
-    {
+    /**
+     * Records the payment of an invoice or authorized invoice in AMS.
+     * `$financieroReceiptNumber` is the local `tesoreciboscaja.id_recibos`;
+     * `$allocation` (fiscal_year, concept, amount rows, concepts as in
+     * AMS's year amounts) says how the money splits, and must then settle
+     * every year of the document.
+     *
+     * @param array<int, array{fiscal_year: int, concept: string, amount: string|float}>|null $allocation
+     */
+    public function recordPaymentReceipt(
+        string $amount,
+        ?int $invoiceConsecutive = null,
+        ?int $authorizedInvoiceConsecutive = null,
+        ?int $financieroReceiptNumber = null,
+        ?array $allocation = null
+    ): array {
         return $this->client->post('/property-tax/payment-receipts', array_filter([
             'invoice_consecutive' => $invoiceConsecutive,
             'authorized_invoice_consecutive' => $authorizedInvoiceConsecutive,
             'amount' => $amount,
+            'financiero_receipt_number' => $financieroReceiptNumber,
+            'allocation' => $allocation,
         ], fn ($v) => $v !== null));
     }
 
@@ -112,6 +128,27 @@ class PropertyTax
     public function reverseInvoicePayment(int $invoiceConsecutive): array
     {
         return $this->client->delete("/property-tax/invoices/{$invoiceConsecutive}/payment-receipt");
+    }
+
+    /**
+     * Like reverseInvoicePayment(), but a 404 (AMS has no such invoice, or no
+     * active receipt on it, e.g. a gen-1 liquidation paid before AMS recorded
+     * receipts) means there is nothing to reverse in AMS: returns false
+     * instead of throwing. Any other failure still throws ApiException.
+     */
+    public function reverseInvoicePaymentIfRecorded(int $invoiceConsecutive): bool
+    {
+        try {
+            $this->reverseInvoicePayment($invoiceConsecutive);
+        } catch (ApiException $e) {
+            if ($e->statusCode === 404) {
+                return false;
+            }
+
+            throw $e;
+        }
+
+        return true;
     }
 
     public function createAuthorizedInvoice(int $accountStatementConsecutive, ?array $assessmentIds = null): array
@@ -184,7 +221,7 @@ class PropertyTax
     /**
      * Effective environmental ("ambiental") rate for a fiscal year: `rate`/
      * `divisor` and a `basis` of `property_charge` (percentage of the
-     * already-computed predial charge) or `appraisal_value` (per-mille of
+     * already-computed property tax charge) or `appraisal_value` (per-mille of
      * the property's appraisal value) — replaces the legacy `estatutos`
      * lookup by `vigencia_hasta`.
      */
@@ -199,5 +236,124 @@ class PropertyTax
 
             throw $e;
         }
+    }
+
+    /**
+     * An invoice or authorized invoice by consecutive (the `id_recaudo` of a
+     * property tax cash receipt): state, payer, per-year amounts and the
+     * neighbouring consecutives. Throws ApiException (404) when unknown.
+     */
+    public function getDocument(int $consecutive): array
+    {
+        return $this->client->get("/property-tax/documents/{$consecutive}");
+    }
+
+    /**
+     * Many documents by consecutive: `data` (documents) and `missing`
+     * (consecutives AMS does not know).
+     *
+     * @param int[] $consecutives
+     */
+    public function lookupDocuments(array $consecutives): array
+    {
+        return $this->client->post('/property-tax/documents/lookup', ['consecutives' => array_values($consecutives)]);
+    }
+
+    /**
+     * Documents by issue date range, state (open, paid, annulled) and/or
+     * cadastral code: `data` and `next_cursor` (pass it back as `$cursor`).
+     *
+     * @param array<string, mixed> $filters document_type, issued_from, issued_to, cadastral_code, state, per_page
+     */
+    public function listDocuments(array $filters, ?string $cursor = null): array
+    {
+        return $this->client->get('/property-tax/documents', array_filter($filters + ['cursor' => $cursor], fn ($v) => $v !== null));
+    }
+
+    /**
+     * Agreement payments by consecutive (a cash receipt whose `id_recaudo` is
+     * an agreement payment): `data` and `missing`.
+     *
+     * @param int[] $consecutives
+     */
+    public function lookupAgreementPayments(array $consecutives): array
+    {
+        return $this->client->post('/property-tax/agreement-payments/lookup', ['consecutives' => array_values($consecutives)]);
+    }
+
+    /**
+     * Agreement payments made between two dates (Y-m-d), reversed ones
+     * included.
+     */
+    public function listAgreementPayments(string $paidFrom, string $paidTo): array
+    {
+        return $this->client->get('/property-tax/agreement-payments', ['paid_from' => $paidFrom, 'paid_to' => $paidTo]);
+    }
+
+    /**
+     * What a property owes as of a date (default today): its outstanding
+     * years with amounts, days of delay and the agreement or pending invoice
+     * already covering each one.
+     */
+    public function getPropertyDebt(string $cadastralCode, ?string $asOf = null): array
+    {
+        return $this->client->get('/property-tax/property-debt', array_filter([
+            'cadastral_code' => $cadastralCode,
+            'as_of' => $asOf,
+        ]));
+    }
+
+    /**
+     * Debts of every property in a code range: `data` and `next_cursor`.
+     *
+     * @param array<string, mixed> $filters code_from, code_to, zone (urban|rural), minimum_total, as_of, per_page
+     */
+    public function listPropertyDebts(array $filters, ?string $cursor = null): array
+    {
+        return $this->client->get('/property-tax/property-debts', array_filter($filters + ['cursor' => $cursor], fn ($v) => $v !== null));
+    }
+
+    /**
+     * Properties by partial code, owner name or identification, address or
+     * code range (no filter lists all of them): `data` and `next_cursor`.
+     *
+     * @param array<string, mixed> $filters cadastral_code, owner_name, owner_identification, address, code_from, code_to, per_page
+     */
+    public function searchPropertyDirectory(array $filters, ?string $cursor = null): array
+    {
+        return $this->client->get('/property-tax/property-directory', array_filter($filters + ['cursor' => $cursor], fn ($v) => $v !== null));
+    }
+
+    /**
+     * Many properties by cadastral code, each with its fiscal years' state
+     * (all of them, or only `$fiscalYears`): `data` and `missing`.
+     *
+     * @param string[] $cadastralCodes
+     * @param int[]|null $fiscalYears
+     */
+    public function lookupProperties(array $cadastralCodes, ?array $fiscalYears = null): array
+    {
+        return $this->client->post('/property-tax/property-directory/lookup', array_filter([
+            'cadastral_codes' => array_values($cadastralCodes),
+            'fiscal_years' => $fiscalYears,
+        ], fn ($v) => $v !== null));
+    }
+
+    /**
+     * A property's records, owners per year, IGAC mutations and the
+     * forgiveness and exemptions that settled its years.
+     */
+    public function getPropertyHistory(string $cadastralCode): array
+    {
+        return $this->client->get('/property-tax/property-directory/history', ['cadastral_code' => $cadastralCode]);
+    }
+
+    /**
+     * Forgiveness or exemptions (`$kind`: forgiveness, exoneration or
+     * exemption) created between two dates, with their per-year amounts.
+     */
+    public function listSettlements(string $kind, string $from, string $to): array
+    {
+        return $this->client->get('/property-tax/settlements', ['kind' => $kind, 'from' => $from, 'to' => $to]);
     }
 }

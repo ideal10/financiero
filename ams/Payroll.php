@@ -8,7 +8,7 @@ class Payroll
 
     public function __construct(?Client $client = null)
     {
-        $this->client = $client ?? new Client;
+        $this->client = $client ?? new Client();
     }
 
     public function getRawPayrollSheet(int $fiscalYear, int $month): array

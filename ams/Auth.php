@@ -17,7 +17,7 @@ class Auth
      */
     public static function issueEmbedToken(string $username, string $name, ?string $identificationNumber, ?string $email): string
     {
-        $client = new Client;
+        $client = new Client();
 
         $response = $client->post('/embed-tokens', [
             'username' => $username,
