@@ -516,7 +516,7 @@ padding-left:18px;
 }
 .titulos3
 {
-	background-color:#91e4c8;
+	background-color:#c4f2df;
 	font-family:Verdana, Arial, Helvetica, sans-serif;
 	font-weight:bold;
 	color:#222;
@@ -536,7 +536,7 @@ padding-left:18px;
 }
 	
 .titulos2{
-background-color:#91e4c8;
+background-color:#c4f2df;
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-weight:bold;
 color:#222;
@@ -547,12 +547,12 @@ padding-left:3px;
 }
 .titulos{
 	text-align:justify;
-background-color:#00bc7d;
+background-color:#d0fae5;
 background-image:url(../imagenes/barra-submenu.png);
 font-family:Verdana, Arial, Helvetica, sans-serif;
 font-size:11px;
 font-weight:bold;
-color:#fff;
+color:#45556c;
 height:20px;
 padding-left:2px;    -moz-border-radius: 1px;  
     -webkit-border-radius: 1px;}

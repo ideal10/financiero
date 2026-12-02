@@ -89,7 +89,7 @@
 
                             if(HelperVarios::compararFechas($data["fecha"],$fechaMaximaRp,">=")){
                                 $request = $this->model->insertDatos($data);
-                                if($request > 0){
+                                if($request !== "existe" && $request > 0){
                                     $arrResponse = [
                                         "status"=>true,
                                         "msg"=>"Datos guardados correctamente.",

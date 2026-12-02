@@ -154,7 +154,7 @@
                             );
                         }
                     }
-                    if($request > 0){
+                    if($request !== "existe" && $request > 0){
                         $this->model->insertDet($id,$arrData);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",5,"crear",$request,"Descuentos de nomina","hum_funciones");

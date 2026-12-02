@@ -104,7 +104,7 @@
                             $opcion = 2;
                             $request = $this->model->updateDatos($intConsecutivo,$strNombre,$strDescripcion,$intOrden,$intEstado,$strImagen);
                         }
-                        if($request > 0){
+                        if($request !== "existe" && $request > 0){
                             if(!empty($arrImagen)){uploadFile($arrImagen,$strImagen,"/assets/img/");}
                             if($opcion == 1){
                                 $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id"=>$request];

@@ -19,7 +19,7 @@ $arrModulo = \AMS\MenuModule::resolve(
     (string) ($data['modulo'] ?? '')
 )['module'] ?? [];
 ?>
-<div class="bg-white shadow menu-sidebar p-2 text-left">
+<div class="bg-white shadow menu-sidebar p-2 text-left" data-module="<?= htmlspecialchars((string) ($arrModulo['id'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
     <div class="d-flex flex-column gap-3 h-100">
         <button type="button" onClick="location.href='<?= $url ?>/principal/inicio'" class="btn btn-dropdown">Inicio</button>
         <?php foreach ($arrModulo['niveles']['data'] ?? [] as $nivel) { if (!$nivel['r']) { continue; } ?>
@@ -31,7 +31,8 @@ $arrModulo = \AMS\MenuModule::resolve(
             <div class="dropdown-content-submenu d-none top-0">
                 <ul class="p-0 ps-1 text-black-light no-column">
                     <?php foreach ($nivel['opciones']['data'] ?? [] as $opcion) { if (!$opcion['r']) { continue; } ?>
-                    <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" onclick="location.href='<?= $url ?>/<?= $opcion['ruta'] != "" ? $opcion['ruta'] : "inicio" ?>'"><span><?= $opcion['nombre'] ?></span><span><?= $opcion['comando'] ?></span></li>
+                    <?php $optionUrl = $url.'/'.($opcion['ruta'] != "" ? $opcion['ruta'] : "inicio"); ?>
+                    <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span></li>
                     <?php } ?>
                     <?php foreach ($nivel['secciones']['data'] ?? [] as $seccion) { if (!$seccion['r']) { continue; } ?>
                     <div class="dropdown-container">
@@ -42,7 +43,8 @@ $arrModulo = \AMS\MenuModule::resolve(
                         <div class="dropdown-content-submenu d-none w-100">
                             <ul class="border-none p-0 ps-2 text-black-light no-column">
                                 <?php foreach ($seccion['opciones']['data'] ?? [] as $opcion) { if (!$opcion['r']) { continue; } ?>
-                                <li class="dropdown-item d-flex justify-between gap-2 hover-primary" onclick="location.href='<?= $url ?>/<?= $opcion['ruta'] != "" ? $opcion['ruta'] : "inicio" ?>'"><span><?= $opcion['nombre'] ?></span><span><?= $opcion['comando'] ?></span></li>
+                                <?php $optionUrl = $url.'/'.($opcion['ruta'] != "" ? $opcion['ruta'] : "inicio"); ?>
+                                <li class="dropdown-item d-flex justify-between gap-2 hover-primary" data-url="<?= htmlspecialchars($optionUrl, ENT_QUOTES, 'UTF-8') ?>" onclick="location.href='<?= $optionUrl ?>'"><span><?= $opcion['nombre'] ?></span></li>
                                 <?php } ?>
                             </ul>
                         </div>
@@ -55,3 +57,4 @@ $arrModulo = \AMS\MenuModule::resolve(
         <button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button>
     </div>
 </div>
+<?php require __DIR__.'/Components/sidebarState.php'; ?>

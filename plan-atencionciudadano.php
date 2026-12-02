@@ -18,8 +18,8 @@ $permitidas=  ["\\xe1","\\xe9","\\xed","\\xf3","\\xfa;","\\xc1","\\xc9","\\xcd",
         <meta http-equiv="X-UA-Compatible" content="IE=9" />
         <title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
         <link rel="shortcut icon" href="favicon.ico"/>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
+        <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+        <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
         <style>
         	.tablabuscardoc{ position: relative; display:none;}
         #bgventanamodal {

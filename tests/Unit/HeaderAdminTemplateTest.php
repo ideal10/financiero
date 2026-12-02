@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * headerAdmin.php reads the entity from the database, so these checks read
+ * the template source instead of rendering it.
+ */
+final class HeaderAdminTemplateTest extends TestCase
+{
+    public function test_v_cloak_hides_elements_over_layout_rules_that_set_display(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertMatchesRegularExpression('~\[v-cloak\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}~', $source);
+    }
+
+    public function test_the_content_box_and_toolbar_wait_for_vue_unless_the_page_opts_out(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertStringContainsString("\$cloak = (!isset(\$data['cloak']) || \$data['cloak']) ? ' v-cloak' : '';", $source);
+        $this->assertMatchesRegularExpression('~<div class="page-content[^"]*"<\?= \$cloak \?>>~', $source);
+        $this->assertStringContainsString("<div<?= \$cloak ?>><?php getTemplate('navButtons',\$data); ?></div>", $source);
+    }
+
+    public function test_the_home_modules_paint_with_the_header_and_only_the_news_modal_waits_for_vue(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $controller = (string) file_get_contents($root.'/Controladores/General/Inicio.php');
+        $view = (string) file_get_contents($root.'/Vistas/General/inicio.php');
+
+        preg_match('~public function inicio\(\).*?getView\(\$this,"inicio",\$data\);~s', $controller, $home);
+        $this->assertStringContainsString("\$data['cloak'] = false;", $home[0] ?? '');
+        $this->assertStringContainsString('<div v-show="isModalNoticia" class="modal" v-cloak>', $view);
+    }
+
+    public function test_the_vue_page_sidebar_options_carry_their_url_to_find_the_current_one(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Librerias/core/Helpers.php');
+        preg_match('~function menuOpciones\(.*?\n\s*function ~s', $source, $match);
+
+        $this->assertSame(2, substr_count($match[0] ?? '', '<li class="dropdown-item'));
+        $this->assertStringNotContainsString("\$opcion['comando']", $match[0] ?? '');
+        $this->assertSame(2, substr_count($match[0] ?? '', 'data-url="\'.htmlspecialchars(URL."/".$ruta, ENT_QUOTES, \'UTF-8\').\'"'));
+    }
+
+    public function test_pages_swap_with_a_view_transition_that_keeps_the_sidebar_still(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css');
+
+        $this->assertMatchesRegularExpression('~@view-transition\s*\{\s*navigation:\s*auto;\s*\}~', $css);
+        $this->assertMatchesRegularExpression('~\.menu-sidebar\s*\{\s*view-transition-name:\s*menu-sidebar;\s*\}~', $css);
+    }
+
+    public function test_a_click_outside_closes_dropdowns_but_not_the_sidebar_groups(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/css/programas.js');
+
+        $this->assertStringContainsString(
+            'document.querySelectorAll(".dropdown-container:not(.menu-sidebar .dropdown-container)")',
+            $script
+        );
+    }
+
+    public function test_the_module_cover_text_stays_under_the_fixed_header(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $view = (string) file_get_contents($root.'/Vistas/General/modulo.php');
+        $css = (string) file_get_contents($root.'/css/style.css');
+
+        $this->assertStringContainsString('class="position-absolute top-0 start-0 p-4 text-white module-cover-text"', $view);
+        $this->assertDoesNotMatchRegularExpression('~class="[^"]*\bz-1\b~', $view);
+        $this->assertMatchesRegularExpression('~\.module-cover \.module-cover-text\s*\{\s*z-index:\s*1;\s*\}~', $css);
+    }
+}

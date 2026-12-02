@@ -13,11 +13,27 @@
 
         public function inicio(){
             if(isset($_SESSION['login'])){
-                if (empty($_SESSION['navegacion'])) {
+                /* Rebuild the navigation when it is missing or its module links
+                   do not start at the app root: before getPermisos() used the
+                   app root, a controller in a subfolder could rebuild them under
+                   its own folder and leave every module link broken. */
+                $navegacion = $_SESSION['navegacion'] ?? [];
+                /* Module covers under their retired .png names (a DB not synced
+                   since the .webp icons, or a session started before it was):
+                   sync the menus as the login does, once per session, and
+                   rebuild the navigation from them. */
+                if (\App\Navigation\ModuleImages::hasRetired($navegacion) && empty($_SESSION['module_images_synced'])) {
+                    $_SESSION['module_images_synced'] = true;
+                    require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
+                    (new Navegacion(new Mysql()))->update();
+                    $navegacion = [];
+                }
+                $primerModulo = is_array($navegacion) ? (array_first($navegacion) ?? []) : [];
+                if (empty($navegacion) || !str_starts_with((string) ($primerModulo['full_ruta'] ?? ''), URL."/principal/modulo/")) {
                     getPermisos();
                 }
                 unset($_SESSION['modulo']);
-                unset($_SESSION['permisos']['modulo']);
+                unset($_SESSION['permisos']['modulo'], $_SESSION['permisos']['ruta_modulo']);
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -31,6 +47,7 @@
                 $data['js'] = "inicio.js";
                 $data['menu']= false;
                 $data['nav'] = true;
+                $data['cloak'] = false;
                 $this->view->getView($this,"inicio",$data);
             }else{
                 header("location: ".URL."/principal/inicio");
@@ -48,6 +65,7 @@
                     $arrModulo = array_first(is_array($_SESSION['navegacion']) ? array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id']) : []) ;
 
                     $_SESSION['permisos']['modulo'] = $id;
+                    $_SESSION['permisos']['ruta_modulo'] = $arrModulo['full_ruta'] ?? URL."/principal/modulo/$params";
                     $_SESSION['modulo'] = $arrModulo;
 
                     $data['botones'] = [

@@ -16,4 +16,17 @@ final class Html
     {
         return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     }
+
+    /**
+     * Version for the ?v= query of a script or stylesheet URL: the file's
+     * modification time, so the browser caches the file until it changes.
+     * A missing file gets "0" instead of a warning.
+     */
+    public static function assetVersion(string $file): string
+    {
+        clearstatcache(true, $file);
+        $modifiedAt = is_file($file) ? filemtime($file) : false;
+
+        return $modifiedAt === false ? '0' : (string) $modifiedAt;
+    }
 }
