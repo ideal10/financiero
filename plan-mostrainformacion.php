@@ -19,7 +19,9 @@
     <title>Planeación Estratégica - IDEAL 10</title>
 
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="node_modules/@fontsource/roboto/400.css" rel="stylesheet">
+    <link href="node_modules/@fontsource/roboto/500.css" rel="stylesheet">
+    <link href="node_modules/@fontsource/roboto/700.css" rel="stylesheet">
 
     <!-- Estilos Modernos -->
     <style>

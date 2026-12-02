@@ -18,12 +18,11 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+    <link rel="stylesheet" href="node_modules/bootstrap/dist/css/bootstrap.min.css">
 
-    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link href="node_modules/font-awesome/css/font-awesome.min.css" rel="stylesheet">
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <?php titlepag(); ?>
@@ -946,10 +945,10 @@ date_default_timezone_set("America/Bogota");
     </div>
 
     <!-- <script src="node_modules/vue/dist/vue.min.js"></script> -->
-    <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
+    <script src="node_modules/vue/dist/vue.js"></script>
     <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="vue/ccp-crearpresupuestoingresos.js"></script>
-    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <script src="node_modules/vue-multiselect/dist/vue-multiselect.min.js"></script>
     <link rel="stylesheet" href="multiselect.css">
     </div>
     </div>

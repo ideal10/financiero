@@ -31,7 +31,6 @@ if (!checkPermisoLegacy("r", "acti-reporteActivosFijos.php")) {
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
-	<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 	<script>

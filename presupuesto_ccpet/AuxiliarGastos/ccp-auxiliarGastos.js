@@ -1,4 +1,4 @@
-import { createApp } from '../../Librerias/vue3/dist/vue.esm-browser.js'
+import { createApp } from '../../node_modules/vue3/dist/vue.esm-browser.js'
 
 const DIR_ORIGIN = window.location.origin + '/';
 const DIR_PATHNAME = window.location.pathname.split("/", 2)[1] + '/';
