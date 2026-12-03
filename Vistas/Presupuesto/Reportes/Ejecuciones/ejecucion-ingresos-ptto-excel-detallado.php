@@ -150,8 +150,8 @@
         ->setCellValue("I$row", $arrData['resumen']['definitivo'])
         ->setCellValue("K$row", $arrData['resumen']['recaudo_anterior'])
         ->setCellValue("J$row", $arrData['resumen']['recaudo'])
-        ->setCellValue("L$row", $arrData['resumen']['saldo'])
-        ->setCellValue("M$row", $arrData['resumen']['porcentaje_ejecucion']);
+        ->setCellValue("L$row", $arrData['resumen']['saldo_total'])
+        ->setCellValue("M$row", $arrData['resumen']['porcentaje_ejecucion_total']);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:M$row")->applyFromArray($borders);
         $objPHPExcel-> getActiveSheet ()->getStyle ("A$row:M$row")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
         $objPHPExcel->getActiveSheet()->getStyle("D$row:M$row")->getNumberFormat()->setFormatCode($formato);
