@@ -276,77 +276,148 @@
 
         public function setTotalyPorcentajes($cuenta){
             $saldoPorRecaudar = 0;
+            $saldoPorRecaudarTotal = 0;
             $recaudo = $cuenta['recaudo'];
-            $totalRecaudo = $recaudo;
-            
-            $totalDisponibilidad = $cuenta['disponibilidad'];
-            $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados'];
+            $recaudoAnterior = $cuenta["recaudo_anterior"];
+            $recaudoTotal = $recaudo+$recaudoAnterior;
 
-            $totalCompromisos = $cuenta['compromisos'];
-            $totalCompromisosLiberados = $cuenta['compromisos_liberados'];
+            $inicial = $cuenta["inicial"];
 
-            $totalObligaciones =$cuenta['obligacion'];
-            $totalPagos = $cuenta['pagos'];
+            $adicion = $cuenta["adicion"];
+            $adicionAnterior = $cuenta["adicion_anterior"];
+            $adicionTotal = $adicion+$adicionAnterior;
 
-            $totalAdicion = $cuenta['adicion'];
-            $totalReduccion = $cuenta['reduccion'];
-            $totalCredito = $cuenta['credito'];
-            $totalContracredito = $cuenta['contracredito'];
+            $reduccion = $cuenta["reduccion"];
+            $reduccionAnterior = $cuenta["reduccion_anterior"];
+            $reduccionTotal = $reduccion+$reduccionAnterior;
 
-            $definitivo = $cuenta['inicial']+$totalAdicion-$totalReduccion+$totalCredito-$totalContracredito;
-            
-            $disponibilidadDefinitivo = $totalDisponibilidad-$totalDisponibilidadLiberados;
-            $compromisosDefinitivo = $totalCompromisos-$totalCompromisosLiberados;
+            $credito = $cuenta["credito"];
+            $creditoAnterior = $cuenta["credito_anterior"];
+            $creditoTotal = $credito+$creditoAnterior;
+
+            $contracredito = $cuenta["contracredito"];
+            $contracreditoAnterior = $cuenta["contracredito_anterior"];
+            $contracreditoTotal = $contracredito+$contracreditoAnterior;
+
+            $disponibilidad = $cuenta["disponibilidad"];
+            $disponibilidadAnterior = $cuenta["disponibilidad_anterior"];
+            $disponibilidadTotal = $disponibilidad+$disponibilidadAnterior;
+
+            $disponibilidadLiberada = $cuenta["disponibilidad_liberados"];
+            $disponibilidadLiberadaAnterior = $cuenta["disponibilidad_anterior"];
+            $disponibilidadLiberadaTotal = $disponibilidadLiberada+$disponibilidadLiberadaAnterior;
+            $disponibilidadDefinitivo = $disponibilidad-$disponibilidadLiberada;
+            $disponibilidadDefinitivoTotal = $disponibilidadTotal-$disponibilidadLiberadaTotal;
+
+            $compromisos = $cuenta["compromisos"];
+            $compromisosAnterior = $cuenta["compromisos_anterior"];
+            $compromisosTotal = $compromisos+$compromisosAnterior;
+
+            $compromisosLiberados = $cuenta["compromisos_liberados"];
+            $compromisosLiberadosAnterior = $cuenta["compromisos_liberados_anterior"];
+            $compromisosLiberadosTotal = $compromisosLiberados+$compromisosLiberadosAnterior;
+            $compromisosDefinitivo = $compromisos-$compromisosLiberados;
+            $compromisosDefinitivoTotal = $compromisosTotal-$compromisosLiberadosTotal;
+
+            $definitivo = $inicial+$adicion-$reduccion+$credito-$contracredito;
+            $definitivoTotal = $inicial+$adicionTotal-$reduccionTotal+$creditoTotal-$contracreditoTotal;
+
+            $obligacion = $cuenta["obligacion"];
+            $obligacionAnterior = $cuenta["obligacion_anterior"];
+            $obligacionTotal = $obligacion + $obligacionAnterior;
+
+            $pagos = $cuenta["pagos"];
+            $pagosAnterior = $cuenta["pagos_anterior"];
+            $pagosTotal = $pagos+$pagosAnterior;
 
             $saldoPorApropiar = $definitivo-$disponibilidadDefinitivo;
             $saldoPorComprometer = $definitivo-$compromisosDefinitivo;
-            $saldoPorObligar = $compromisosDefinitivo-$totalObligaciones;
-            $saldoPorPagar = $totalObligaciones-$totalPagos;
+            $saldoPorObligar = $compromisosDefinitivo-$obligacion;
+            $saldoPorPagar = $obligacion-$pagos;
+
+            $saldoPorApropiarTotal = $definitivoTotal-$disponibilidadDefinitivoTotal;
+            $saldoPorComprometerTotal = $definitivoTotal-$compromisosDefinitivoTotal;
+            $saldoPorObligarTotal = $compromisosDefinitivoTotal-$obligacionTotal;
+            $saldoPorPagarTotal = $obligacionTotal-$pagosTotal;
             
             $porcentajeApropiado = $definitivo > 0 ? (round(($disponibilidadDefinitivo/$definitivo),2)*100)."%" : "0%";
             $porcentajePorApropiar = $definitivo > 0 ? (round(($saldoPorApropiar/$definitivo),2)*100)."%" : "0%";
             $porcentajePorComprometer = $saldoPorComprometer > 0 ? (round(($compromisosDefinitivo/$saldoPorComprometer),2)*100)."%" : "0%";
             $porcentajeEjecucion = $definitivo > 0 ? (round(($compromisosDefinitivo/$definitivo),2)*100)."%" : "0%";
-            
+            $porcentajePagos = $definitivo > 0 ? (round(($pagos/$definitivo),2)*100)."%" : "0%";
+
+            $porcentajeApropiadoTotal = $definitivoTotal > 0 ? (round(($disponibilidadDefinitivoTotal/$definitivoTotal),2)*100)."%" : "0%";
+            $porcentajePorApropiarTotal = $definitivoTotal > 0 ? (round(($saldoPorApropiarTotal/$definitivoTotal),2)*100)."%" : "0%";
+            $porcentajePorComprometerTotal = $saldoPorComprometerTotal > 0 ? (round(($compromisosDefinitivoTotal/$saldoPorComprometer),2)*100)."%" : "0%";
+            $porcentajeEjecucionTotal = $definitivoTotal > 0 ? (round(($compromisosDefinitivoTotal/$definitivoTotal),2)*100)."%" : "0%";
+            $porcentajePagosTotal = $definitivo > 0 ? (round(($pagosTotal/$definitivo),2)*100)."%" : "0%";
+
             if($this->tipo=="ingresos"){
                 $porcentajeEjecucion =  $definitivo > 0 ? (round(($recaudo/$definitivo),2)*100)."%" : "0%";
                 $saldoPorRecaudar = $definitivo-$recaudo;
+                $saldoPorRecaudarTotal = $definitivoTotal-$recaudoTotal;
+                $porcentajeEjecucionTotal = $definitivoTotal > 0 ? (round(($recaudo/$definitivoTotal),2)*100)."%" : "0%";
             }
             
-            $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
-            
-            $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
-            $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+$recaudo;
+            $total = $inicial+
+            $adicionTotal+
+            $reduccionTotal+
+            $creditoTotal+
+            $contracreditoTotal+
+            $disponibilidadDefinitivoTotal+
+            $compromisosDefinitivoTotal+
+            $obligacionTotal+
+            $pagosTotal+
+            $recaudoTotal;
 
-            $cuenta['recaudo'] = $recaudo;
+            $cuenta['recaudo_total'] = $recaudoTotal;
+            $cuenta["saldo_total"] = $saldoPorRecaudarTotal;
             $cuenta['saldo'] = $saldoPorRecaudar;
-            $cuenta['total_recaudo'] = $totalRecaudo;
             
             $cuenta['total'] = $total;
-            $cuenta['total_adicion'] = $totalAdicion;
-            $cuenta['total_reduccion'] = $totalReduccion;
-            $cuenta['total_credito'] = $totalCredito;
-            $cuenta['total_contracredito'] = $totalContracredito;
+            $cuenta['adicion_total'] = $adicionTotal;
+            $cuenta['reduccion_total'] = $reduccionTotal;
+            $cuenta['credito_total'] = $creditoTotal;
+            $cuenta['contracredito_total'] = $contracreditoTotal;
+
             $cuenta['definitivo'] = $definitivo;
-            $cuenta['disponibilidad_actual'] = $cuenta['disponibilidad']-$cuenta['disponibilidad_liberados'];
-            $cuenta['compromisos_actual'] = $cuenta['compromisos']-$cuenta['compromisos_liberados'];
-            $cuenta['total_disponibilidad'] = $totalDisponibilidad;
-            $cuenta['total_disponibilidad_liberado'] = $totalDisponibilidadLiberados;
-            $cuenta['total_disponibilidad_definitivo'] = $disponibilidadDefinitivo;
+            $cuenta["definitivo_total"] = $definitivoTotal;
+
+            
+            $cuenta['disponibilidad_definitivo'] = $disponibilidadDefinitivo;
+            $cuenta["disponibilidad_definitivo_total"] = $disponibilidadDefinitivoTotal;
+            $cuenta['disponibilidad_total'] = $disponibilidadTotal;
+            $cuenta['disponibilidad_liberados_total'] = $disponibilidadLiberadaTotal;
+
+            $cuenta['compromisos_definitivo'] = $compromisosDefinitivo;
+            $cuenta["compromisos_definitivo_total"] = $compromisosDefinitivoTotal;
+            $cuenta['compromisos_total'] = $compromisosTotal;
+            $cuenta['compromisos_liberados_total'] = $compromisosLiberadosTotal;
+
+            $cuenta['pagos_total'] = $pagosTotal;
+            $cuenta["obligacion_total"] = $obligacionTotal;
+
             $cuenta['porcentaje_apropiado'] = $porcentajeApropiado;
-            $cuenta['saldo_por_apropiar'] = $saldoPorApropiar;
             $cuenta['porcentaje_por_apropiar'] = $porcentajePorApropiar;
-            $cuenta['total_compromisos'] = $totalCompromisos;
-            $cuenta['total_compromisos_liberado'] = $totalCompromisosLiberados;
-            $cuenta['total_compromisos_definitivo'] = $compromisosDefinitivo;
-            $cuenta['saldo_por_comprometer'] = $saldoPorComprometer;
             $cuenta['porcentaje_por_comprometer'] = $porcentajePorComprometer;
             $cuenta['porcentaje_ejecucion'] = $porcentajeEjecucion;
-            $cuenta['total_obligaciones'] = $totalObligaciones;
-            $cuenta['saldo_por_obligar'] = $saldoPorObligar;
-            $cuenta['total_pagos'] = $totalPagos;
             $cuenta['porcentaje_pagos'] = $porcentajePagos;
+
+            $cuenta['porcentaje_apropiado_total'] = $porcentajeApropiadoTotal;
+            $cuenta['porcentaje_por_apropiar_total'] = $porcentajePorApropiarTotal;
+            $cuenta['porcentaje_por_comprometer_total'] = $porcentajePorComprometerTotal;
+            $cuenta['porcentaje_ejecucion_total'] = $porcentajeEjecucionTotal;
+            $cuenta['porcentaje_pagos_total'] = $porcentajePagosTotal;
+            
+            $cuenta['saldo_por_apropiar'] = $saldoPorApropiar;
+            $cuenta['saldo_por_comprometer'] = $saldoPorComprometer;
+            $cuenta['saldo_por_obligar'] = $saldoPorObligar;
             $cuenta['saldo_por_pagar'] = $saldoPorPagar;
+
+            $cuenta['saldo_por_apropiar_total'] = $saldoPorApropiarTotal;
+            $cuenta['saldo_por_comprometer_total'] = $saldoPorComprometerTotal;
+            $cuenta['saldo_por_obligar_total'] = $saldoPorObligarTotal;
+            $cuenta['saldo_por_pagar_total'] = $saldoPorPagarTotal;
             return $cuenta;
         }
 
