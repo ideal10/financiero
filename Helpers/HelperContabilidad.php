@@ -230,5 +230,18 @@
             $request = $con->select($sql)["cuenta"];
             return $request;
         }
+
+        public static function getCentrosCostos(){
+
+            $con = getConexion();
+            
+            $sql = "SELECT id_cc FROM centrocostos_seccionpresupuestal";
+            $request = $con->select_all($sql);
+            $datos = [];
+
+            foreach($request as $req){$datos[] = $req["id_cc"];}
+
+            return $datos;
+        }
     }
 ?>
