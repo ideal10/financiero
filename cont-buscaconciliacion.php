@@ -256,11 +256,11 @@ date_default_timezone_set("America/Bogota");
 						$estado = "Conciliado";
 					}
 					if ($dif > 1) {
-						$estilo = 'background-color:#fdfd96';
+						$estilo = 'background-color:#fef3c7';
 						$estado = "En Proceso";
 					}
 					if (($dif > 1) and ($dif < 10000)) {
-						$estilo = 'background-color:#fdfd96';
+						$estilo = 'background-color:#fef3c7';
 						$estado = "En Proceso";
 					}
 					if ($row1[2] == '' || $num_cols == 0) {
