@@ -168,9 +168,11 @@
                 $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
                 $errores = is_array($errores) ? $errores : [];
 
-                if($data["iva"] == "" || $data["iva"] < 0){
+                if(($data["iva"] == "" || $data["iva"] < 0) && !$data["anticipo"]){
                     $errores["iva"][] = "El valor debe ser igual o mayor a cero";
                 }
+
+                $data["iva"] = doubleval($data["iva"]);
 
                 $this->model->setRp($data["rp"]);
                 $this->model->selectPagosAnteriores();

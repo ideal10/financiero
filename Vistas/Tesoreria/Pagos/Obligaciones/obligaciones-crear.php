@@ -364,6 +364,7 @@
                         <td class="w-50">
                             <div class="form-control">
                                 <select v-model="data.cuenta_destino.debito_seleccionada">
+                                    <option value="">Seleccione</option>
                                     <option v-for="(cuenta,j) in data.cuenta_destino.cuentas" :key="j" :value="cuenta.cuenta_debito">{{cuenta.cuenta_debito}}</option>
                                 </select>
                                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
@@ -374,6 +375,7 @@
                         <td class="w-50">
                             <div class="form-control">
                                 <select v-model="data.cuenta_destino.credito_seleccionada">
+                                    <option value="">Seleccione</option>
                                     <option v-for="(cuenta,j) in data.cuenta_destino.cuentas" :key="j" :value="cuenta.cuenta_credito">{{cuenta.cuenta_credito}}</option>
                                 </select>
                                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">

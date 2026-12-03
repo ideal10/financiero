@@ -242,9 +242,12 @@ class ObligacionesModel extends Mysql
             $rubro["errores"]["debito"] = [];
             $rubro["errores"]["credito"] = [];
 
+            $totalCuentas = count($cuentaDestino);
+            $flagCuentas = $totalCuentas > 1;
+
             $rubro["cuenta_destino"]["cuentas"] = $cuentaDestino;
-            $rubro["cuenta_destino"]["debito_seleccionada"] = $cuentaDestino[0]["cuenta_debito"];
-            $rubro["cuenta_destino"]["credito_seleccionada"] = $cuentaDestino[0]["cuenta_credito"];
+            $rubro["cuenta_destino"]["debito_seleccionada"] = $flagCuentas ? $cuentaDestino[0]["cuenta_debito"] : "";
+            $rubro["cuenta_destino"]["credito_seleccionada"] = $flagCuentas ? $cuentaDestino[0]["cuenta_credito"] : "";
 
             $rubro["saldo"] = $saldo;
             $rubro["saldo_formato"] = formatNum($saldo,2);
@@ -364,7 +367,10 @@ class ObligacionesModel extends Mysql
         foreach ($request as $r) {
             $arrTercero = getTercero($r["tercero"]);
 
-            $sqlBase = "SELECT COALESCE(SUM(valor),0) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ?";
+            $sqlBase = "SELECT COALESCE(SUM(valor),0) AS total 
+            FROM tesoordenpago_bases 
+            WHERE id_ordenbase = ?";
+
             $bases = $this->select($sqlBase,[$r["id_orden"]])["total"];
 
             $sqlPagos = "SELECT 
@@ -424,6 +430,7 @@ class ObligacionesModel extends Mysql
     }
 
     public function insertDatos(array $data){
+        
         $this->data = $data;
         $fecha = $data["fecha"];
         $objeto = $data["objeto_orden"];
@@ -516,26 +523,36 @@ class ObligacionesModel extends Mysql
         
         $this->insertDatosDet();
         $this->insertDescuentos();
+        $this->insertPagosAnteriores();
 
-        //Bases de retención (pagos anteriores seleccionados) y su amortización contable
-        /* if(!empty($data["pagosAnteriores"]) && !empty($detalle)){
-            $cc = $this->selectCentroCosto($detalle[0]["dseccion_presupuestal"]);
+        return $this->idOrden;
+    }
+
+    private function insertPagosAnteriores(){
+        if(!empty($this->data["pagos_anteriores"])){
+            $det = $this->data["detalle"][0];
+            $cc = getCentroCosto($det["dependencia"]["codigo"])["id_cc"];
             $cuentaAmortizacion = "190604001";
-            foreach ($data["pagosAnteriores"] as $p) {
+
+            foreach($this->data["pagos_anteriores"] as $p){
+
                 if(!$p["pagos"]){
                     continue;
                 }
+
+                $valor = floatval($p["valor"]);
                 $sql = "INSERT INTO tesoordenpago_bases (id_orden,id_ordenbase,valor,vigencia) VALUES(?,?,?,?)";
-                $this->insert($sql,[$idorden,$p["pcxp"],$p["pvalores"],$vigencia]);
+                $this->insert($sql,[$this->idOrden,$p["id"],$valor,$this->vigencia]);
 
-                $nombre = "Amortizacion ".$detalle[0]["dncuentas"];
-                $valor = floatval($p["pvalores"]);
-                $this->insertComprobanteDet($consec,$cuentaAmortizacion,$tercero,$cc,$nombre,0,$valor,$vigencia);
-                $this->insertComprobanteDet($consec,$detalle[0]["cuentaDebito"],$tercero,$cc,$nombre,$valor,0,$vigencia);
+                $nombre = "Amortizacion ".$det["cuenta"]["nombre"];
+
+                $this->insertLineaComprobante([
+                    ["debito"=>"S","cuenta"=>$det["cuenta_destino"]["debito_seleccionada"]],
+                    ["credito"=>"S","cuenta"=>$cuentaAmortizacion]
+                ],$cc,$valor,$nombre);
+
             }
-        } */
-
-        return $this->idOrden;
+        }
     }
 
     private function insertDatosDet(){
@@ -549,7 +566,6 @@ class ObligacionesModel extends Mysql
         $usuario = $_SESSION["nickusu"];
 
         $iva = $this->data["iva"];
-
         foreach ($detalle as $d) {
             $sql = "UPDATE ccpetrp_detalle 
             SET saldo = saldo - ?
@@ -574,11 +590,11 @@ class ObligacionesModel extends Mysql
             $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
             $valorDesc = 0;
 
-            if($iva != ""){
-                $valorDesc = round((floatval($d["valor"]) / floatval($total)) * floatval($iva),2);
+            if($iva > 0){
+                $valorDesc = round((floatval($d["saldo"]) / floatval($total)) * floatval($iva),2);
             }
             
-            $descripcion = "Causacion ".$d["nombre"];
+            $descripcion = "Causacion ".$d["cuenta"]["nombre"];
             HelperContabilidad::setComprobanteDet([
                 "conceptos"=>[
                     [
@@ -596,7 +612,8 @@ class ObligacionesModel extends Mysql
                 "descripcion"=>$descripcion,
                 "comprobante"=>$this->tipoComprobante,
                 "consecutivo"=>$this->idOrden,
-                "vigencia"=>$vigencia
+                "vigencia"=>$vigencia,
+                "con"=>$this
             ]);
 
             if($valorDesc > 0){
@@ -618,7 +635,8 @@ class ObligacionesModel extends Mysql
                     "detalle"=>$nombre,
                     "comprobante"=>$this->tipoComprobante,
                     "consecutivo"=>$this->idOrden,
-                    "vigencia"=>$vigencia
+                    "vigencia"=>$vigencia,
+                    "con"=>$this
                 ]);
             }
 
@@ -734,146 +752,170 @@ class ObligacionesModel extends Mysql
     private function contabilizarRetenciones(){
         $detalle = $this->data["detalle"];
         $descuentos = $this->data["descuentos"];
-        $vigencia = $this->data["vigencia"];
-        $tercero = $this->data["tercero"]["cedulanit"];
-        $medioPago = $this->data["medio_pago"];
-        dep($this->data);exit;
-        $valorTotal = floatval($this->data["saldo_rp"]);
+        $valorTotal = floatval($this->data["total_orden"]);
 
-        foreach ($detalle as $d) {
-            $cuentaDestino = $d["cuenta_destino"];
+        $rubros = array_values(array_filter($detalle, function($d){
+            return floatval($d["saldo"]) > 0;
+        }));
 
-            foreach ($descuentos as $desc) {
-                $arrRetenciones = HelperTesoreria::getRetencionDet($desc['id']);
+        if(empty($rubros) || empty($descuentos)){
+            return;
+        }
 
-                foreach ($arrRetenciones as $ret) {
+        $centrosCostos = array_values(array_unique(HelperContabilidad::getCentrosCostos()));
+        $tieneMultiplesCentros = count($centrosCostos) > 1;
 
-                    $valorPorcentaje = (floatval($ret["porcentaje"]) / 100);
-                    $valorDescuento = round((floatval($d["saldo"]) / $valorTotal) * ($valorPorcentaje) * floatval($desc["valor"]),0);
-                    $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
-                    $modulo = 4;
+        if($tieneMultiplesCentros){
+            //Varios centros de costo: cada retención se prorratea por rubro y se contabiliza con el centro de costo del rubro
+            foreach ($rubros as $d) {
+                $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
+                $contrapartidaBase = [
+                    "cuenta"=>$d["cuenta_destino"]["credito_seleccionada"],
+                    "descripcion"=>"Causacion ".$d["cuenta"]["nombre"]
+                ];
 
-                    $nombre = "Descuento ".$desc["nombre"];
-                    $causacionNombre = "Causacion ".$d["nombre"];
+                foreach ($descuentos as $desc) {
+                    $arrRetenciones = HelperTesoreria::getRetencionDet($desc['id']);
 
-                    $tipoCausa = substr($ret["tipoconce"],0,2);
-                    $arrConceptoCausa = getConceptoDet($ret['conceptocausa'],$modulo,$tipoCausa,$cc);
+                    foreach ($arrRetenciones as $ret) {
+                        $valorPorcentaje = floatval($ret["porcentaje"]) / 100;
+                        $valorDescuento = $valorTotal > 0
+                            ? round((floatval($d["saldo"]) / $valorTotal) * $valorPorcentaje * floatval($desc["valor"]),0)
+                            : 0;
 
-                    $tipoIngreso = substr($ret["tipoconce"],-2);
-                    $arrConceptoIngreso = getConceptoDet($ret['conceptoingreso'],$modulo,$tipoIngreso,$cc);
+                        $contrapartida = $contrapartidaBase;
+                        $contrapartida["valor"] = $valorDescuento;
 
-                    $arrConceptoSgr = getConceptoDet($ret['conceptosgr'],$modulo,"SR",$cc);
-
-                    if($medioPago != "1"){
-                        //Concepto de causación
-                        HelperContabilidad::setComprobanteDet([
-                            "conceptos"=>$arrConceptoCausa,
-                            "centro"=>$cc,
-                            "tercero"=>$tercero,
-                            "valor"=>$valorDescuento,
-                            "descripcion"=>$nombre,
-                            "comprobante"=>$this->tipoComprobante,
-                            "consecutivo"=>$this->idOrden,
-                            "vigencia"=>$vigencia
-                        ]);
-
-                        //Concepto de ingreso
-                        HelperContabilidad::setComprobanteDet([
-                            "conceptos"=>[
-                                [
-                                    "credito"=>"S",
-                                    "cuenta"=>$arrConceptoIngreso["cuenta"],
-                                ],
-                                [
-                                    "debito"=>"S",
-                                    "cuenta"=>$cuentaDestino["credito_seleccionada"],
-                                    "descripcion"=>$causacionNombre
-                                ]
-                            ],
-                            "centro"=>$cc,
-                            "tercero"=>$tercero,
-                            "valor"=>$valorDescuento,
-                            "descripcion"=>$nombre,
-                            "comprobante"=>$this->tipoComprobante,
-                            "consecutivo"=>$this->idOrden,
-                            "vigencia"=>$vigencia
-                        ]);
-
-                        //Concepto SGR
-                        HelperContabilidad::setComprobanteDet([
-                            "conceptos"=>$arrConceptoSgr,
-                            "centro"=>$cc,
-                            "tercero"=>$tercero,
-                            "valor"=>$valorDescuento,
-                            "descripcion"=>$nombre,
-                            "comprobante"=>$this->tipoComprobante,
-                            "consecutivo"=>$this->idOrden,
-                            "vigencia"=>$vigencia
-                        ]);
-                    }
-
-                    HelperContabilidad::setComprobanteDet([
-                        "conceptos"=>[
-                            [
-                                "credito"=>"S",
-                                "cuenta"=>$arrConceptoIngreso["cuenta"],
-                            ],
-                            [
-                                "debito"=>"S",
-                                "cuenta"=>$cuentaDestino["credito_seleccionada"],
-                                "descripcion"=>$causacionNombre
-                            ]
-                        ],
-                        "centro"=>$cc,
-                        "tercero"=>$tercero,
-                        "valor"=>$valorDescuento,
-                        "descripcion"=>$nombre,
-                        "comprobante"=>$this->tipoComprobante,
-                        "consecutivo"=>$this->idOrden,
-                        "vigencia"=>$vigencia
-                    ]);
-
-                    /* $cuenta = $this->selectCuentaConcepto($codigoRetencion,$modulo,$cc,$rest,$fecha);
-                    if($cuenta != "" && $valordes > 0){
-                        $this->insertComprobanteDet($consec,$cuenta,$tercero,$cc,$nombre,0,$valordes,$vigencia);
-                        if($valorPorcentaje <= 100){
-                            $this->insertComprobanteDet($consec,$d["cuentaCredito"],$tercero,$cc,$causacionNombre,$valordes,0,$vigencia);
-                        }
-                    } */
-
-                    $realizaCausacion = floatval($desc["terceros"]) != 1 || $desc["tipo"] == "C";
-                    if($ret["conceptocausa"] != "-1" && $realizaCausacion && !empty($arrConceptoCausa)){
-                        HelperContabilidad::setComprobanteDet([
-                            "conceptos"=>[
-                                [
-                                    "credito"=>"S",
-                                    "cuenta"=>$arrConceptoCausa["cuenta"],
-                                ],
-                                [
-                                    "debito"=>"S",
-                                    "cuenta"=>$arrConceptoCausa["cuenta"],
-                                ]
-                            ],
-                            "centro"=>$cc,
-                            "tercero"=>$tercero,
-                            "valor"=>$valorDescuento,
-                            "descripcion"=>$nombre,
-                            "comprobante"=>$this->tipoComprobante,
-                            "consecutivo"=>$this->idOrden,
-                            "vigencia"=>$vigencia
-                        ]);
-
-                        /* $rest = substr($rowdes["tipoconce"],0,2);
-                        $cuenta = $this->selectCuentaConcepto($rowdes["conceptocausa"],$modulo,$cc,$rest,$fecha);
-                        if($cuenta != "" && $valordes > 0){
-                            $this->insertComprobanteDet($consec,$cuenta,$tercero,$cc,$nombre,$valordes,0,$vigencia);
-                            if($valorPorcentaje <= 100){
-                                $this->insertComprobanteDet($consec,$cuenta,$tercero,$cc,$nombre,0,$valordes,$vigencia);
-                            }
-                        } */
+                        $this->contabilizarRetencionDet($ret,$desc,$cc,$valorDescuento,[$contrapartida]);
                     }
                 }
             }
+            return;
         }
+
+        //Centro de costo único: la retención se contabiliza por su valor exacto (sin porcentajes por rubro).
+        //La contrapartida débito se agrupa por cuenta crédito de los rubros. Si todos los rubros comparten la
+        //misma cuenta, va el valor completo; si hay cuentas distintas, se reparte entre ellas para que cada
+        //cuenta por pagar quede saldada, y la suma siempre es exactamente el valor de la retención.
+        $cc = $centrosCostos[0];
+
+        $cuentasCredito = [];
+        foreach ($rubros as $d) {
+            $cuenta = $d["cuenta_destino"]["credito_seleccionada"];
+            if(!isset($cuentasCredito[$cuenta])){
+                $cuentasCredito[$cuenta] = [
+                    "cuenta"=>$cuenta,
+                    "saldo"=>0,
+                    "descripcion"=>"Causacion ".$d["cuenta"]["nombre"]
+                ];
+            }
+            $cuentasCredito[$cuenta]["saldo"] += floatval($d["saldo"]);
+        }
+        $cuentasCredito = array_values($cuentasCredito);
+        $totalSaldo = array_sum(array_column($cuentasCredito,"saldo"));
+        $totalCuentas = count($cuentasCredito);
+
+        foreach ($descuentos as $desc) {
+            $arrRetenciones = HelperTesoreria::getRetencionDet($desc['id']);
+            $valorDescuento = floatval($desc["valor"]);
+
+            foreach ($arrRetenciones as $ret) {
+                $contrapartidas = [];
+                $acumulado = 0;
+
+                foreach ($cuentasCredito as $i => $c) {
+                    if($i == $totalCuentas - 1){
+                        //La última cuenta toma el residuo para evitar diferencias por redondeo
+                        $valor = $valorDescuento - $acumulado;
+                    }else{
+                        $valor = $totalSaldo > 0 ? round(($c["saldo"] / $totalSaldo) * $valorDescuento, 0) : 0;
+                        $acumulado += $valor;
+                    }
+
+                    $contrapartidas[] = [
+                        "cuenta"=>$c["cuenta"],
+                        "valor"=>$valor,
+                        "descripcion"=>$c["descripcion"]
+                    ];
+                }
+
+                $this->contabilizarRetencionDet($ret,$desc,$cc,$valorDescuento,$contrapartidas);
+            }
+        }
+    }
+
+    /**
+     * Registra los asientos de una retención (tesoretenciones_det).
+     * $contrapartidas: débitos a las cuentas crédito de los rubros [["cuenta","valor","descripcion"], ...]
+     */
+    private function contabilizarRetencionDet(array $ret, array $desc, $cc, float $valorDescuento, array $contrapartidas){
+        if($valorDescuento <= 0){
+            return;
+        }
+
+        $modulo = 4;
+        $nombre = "Descuento ".$desc["nombre"];
+        $medioPago = $this->data["medio_pago"];
+
+        $arrConceptoCausa = getConceptoDet($ret['conceptocausa'],$modulo,substr($ret["tipoconce"],0,2),$cc);
+        $arrConceptoIngreso = getConceptoDet($ret['conceptoingreso'],$modulo,substr($ret["tipoconce"],-2),$cc);
+        $cuentaIngreso = $arrConceptoIngreso[0]["cuenta"] ?? "";
+
+        if($medioPago != "1"){
+            //Concepto de causación
+            $this->insertLineaComprobante($arrConceptoCausa,$cc,$valorDescuento,$nombre);
+
+            //Concepto de ingreso + contrapartida a la cuenta crédito de los rubros
+            $this->insertLineaComprobante([["credito"=>"S","cuenta"=>$cuentaIngreso]],$cc,$valorDescuento,$nombre);
+            $this->insertContrapartidas($contrapartidas,$cc);
+
+            //Concepto SGR
+            $arrConceptoSgr = getConceptoDet($ret['conceptosgr'],$modulo,"SR",$cc);
+            $this->insertLineaComprobante($arrConceptoSgr,$cc,$valorDescuento,$nombre);
+            return;
+        }
+
+        //Concepto de ingreso + contrapartida a la cuenta crédito de los rubros
+        $this->insertLineaComprobante([["credito"=>"S","cuenta"=>$cuentaIngreso]],$cc,$valorDescuento,$nombre);
+        $this->insertContrapartidas($contrapartidas,$cc);
+
+        //Concepto de causación (débito y crédito)
+        $realizaCausacion = floatval($ret["terceros"]) != 1 || $ret["tipo"] == "C";
+        $cuentaCausa = $arrConceptoCausa[0]["cuenta"] ?? "";
+        if($ret["conceptocausa"] != "-1" && $realizaCausacion && $cuentaCausa != ""){
+            $this->insertLineaComprobante([
+                ["credito"=>"S","cuenta"=>$cuentaCausa],
+                ["debito"=>"S","cuenta"=>$cuentaCausa]
+            ],$cc,$valorDescuento,$nombre);
+        }
+    }
+
+    private function insertContrapartidas(array $contrapartidas, $cc){
+        foreach ($contrapartidas as $c) {
+            $this->insertLineaComprobante(
+                [["debito"=>"S","cuenta"=>$c["cuenta"]]],
+                $cc,
+                floatval($c["valor"]),
+                $c["descripcion"]
+            );
+        }
+    }
+
+    private function insertLineaComprobante(array $conceptos, $cc, float $valor, string $descripcion){
+        if(empty($conceptos) || $valor <= 0){
+            return;
+        }
+
+        HelperContabilidad::setComprobanteDet([
+            "conceptos"=>$conceptos,
+            "centro"=>$cc,
+            "tercero"=>$this->data["tercero"]["cedulanit"],
+            "valor"=>$valor,
+            "descripcion"=>$descripcion,
+            "comprobante"=>$this->tipoComprobante,
+            "consecutivo"=>$this->idOrden,
+            "vigencia"=>$this->data["vigencia"],
+            "con"=>$this
+        ]);
     }
 }
