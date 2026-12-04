@@ -50,6 +50,7 @@ var app = new Vue({
             strSecopUrl: "",
             isAdicion: false,
             isAdicionContrato: false,
+            isReserva: false,
             isModalContratos: false,
             codContratoAdicion: '',
             objContratoAdicion: {},
@@ -377,6 +378,7 @@ var app = new Vue({
             this.ingresaAlmacen = objData.arrCab.ingresa_almacen;
             this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
             this.isAdicionContrato = objData.arrCab.es_adicion == 0 ? false : true;
+            this.isReserva = objData.arrCab.es_reserva == 1 ? true : false;
             this.codContratoAdicion = objData.arrCab.codigo_principal || '';
             this.objContratoAdicion = {
                 id: objData.arrCab.registro_id_principal || 0,
@@ -769,7 +771,7 @@ var app = new Vue({
                 return false;
             }
 
-            if (this.tipoDocumento != 2) {
+            if (this.tipoDocumento != 2 && !this.isReserva) {
                 if (String(this.numeroContrato || "").trim() == "") {
                     Swal.fire("Atención", "El número de contrato no puede quedar vacío", "warning");
                     return false;
@@ -843,6 +845,7 @@ var app = new Vue({
             formData.append("cuentaBanco", this.numCuentaBanco);
             formData.append("es_adicion", this.isAdicion);
             formData.append("es_adicion_contrato", this.isAdicionContrato);
+            formData.append("es_reserva", this.isReserva);
             formData.append("contrato_principal", this.codContratoAdicion);
             formData.append("registro_id_principal", this.objContratoAdicion.id || 0);
             formData.append("ingresa_almacen", this.ingresaAlmacen);
