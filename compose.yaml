@@ -16,6 +16,8 @@ services:
             # point at the central tenant registry instead of the tenant DB,
             # so set DB_DATABASE to it too (e.g. financiero_central).
             TENANCY_ENABLED: '${TENANCY_ENABLED:-false}'
+            # Login and user store (App\Identity), `legacy` by default.
+            IDENTITY_MODE: '${IDENTITY_MODE:-legacy}'
             # Error logging to a file instead of the HTTP response
             # (App\Logging\ErrorLog), off by default; see .env.example.
             LOG_TO_FILE: '${LOG_TO_FILE:-false}'
