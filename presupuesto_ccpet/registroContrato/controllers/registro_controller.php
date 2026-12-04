@@ -253,6 +253,7 @@ class registroController extends cdpModel
             $secopCodigo = trim($_POST["secop_codigo"]);
             $tipoDocumento = $_POST["tipo_documento"];
             $esAdicionContrato = (isset($_POST['es_adicion_contrato']) && ($_POST['es_adicion_contrato'] === "true" || $_POST['es_adicion_contrato'] === "1")) ? 1 : 0;
+            $esReserva = (isset($_POST['es_reserva']) && ($_POST['es_reserva'] === "true" || $_POST['es_reserva'] === "1")) ? 1 : 0;
             $contratoPrincipal = isset($_POST['contrato_principal']) ? trim($_POST['contrato_principal']) : "";
             $registroIdPrincipal = isset($_POST['registro_id_principal']) ? intval($_POST['registro_id_principal']) : 0;
             $vigencia = !empty($_POST["fecha"]) ? date("Y", strtotime($_POST["fecha"])) : "";
@@ -262,7 +263,7 @@ class registroController extends cdpModel
                 die();
             }
 
-            if ($tipoDocumento != 2) {
+            if ($tipoDocumento != 2 && $esReserva == 0) {
                 if ($numContrato === "") {
                     echo json_encode(array("status" => false, "msg" => "El número de contrato no puede quedar vacío."), JSON_UNESCAPED_UNICODE);
                     die();
@@ -315,6 +316,7 @@ class registroController extends cdpModel
                 "secop_codigo" => $secopCodigo,
                 "es_adicion" => $esAdicionContrato,
                 "es_adicion_contrato" => $esAdicionContrato,
+                "es_reserva" => $esReserva,
                 "contrato_principal" => $contratoPrincipal,
                 "registro_id_principal" => $registroIdPrincipal,
                 "supervisor" => $_POST['supervisor'],
