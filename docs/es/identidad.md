@@ -1,0 +1,183 @@
+# Identidad del personal en financiero
+
+Esta guía explica cómo sabe financiero quién es un usuario del personal: la
+tabla heredada `usuarios`, que se está retirando; los servicios de
+`App\Identity`, que reemplazan todo acceso directo a ella; y el cambio entre el
+inicio de sesión con contraseña de hoy y el inicio de sesión a través de AMS
+(OpenID Connect, plan de AMS `docs/plans/ideal10-oauth-sso.md`). La versión en
+inglés es [../identity.md](../identity.md).
+
+## Estado
+
+| Fase | Qué | Estado |
+|---|---|---|
+| 0 | Inventario de cada consulta a `usuarios` y prueba que impide agregar nuevas | hecha |
+| 1 | Núcleo de `App\Identity` en modo heredado: `UserDirectory`, `LoginSession`, `IDENTITY_MODE` | hecha |
+| 2 | Los inicios de sesión pasan por los servicios | pendiente |
+| 3 | Traslado de las consultas módulo por módulo ([inventario](inventario-tabla-usuarios.md)) | pendiente |
+| 4 | Pantallas de administración de usuarios | pendiente |
+| 5 | La tabla `user_access` reemplaza a `usuarios` como almacén | pendiente |
+| 6 | Inicio de sesión a través de AMS (`IDENTITY_MODE=idp`) | pendiente |
+| 7 | `usuarios` se renombra a `usuarios_retired` y luego se elimina | pendiente |
+
+## Modos
+
+`IDENTITY_MODE` (en `.env` o en el entorno del contenedor, leído por
+`App\Identity\IdentityConfig`) define cómo inicia sesión el personal y de dónde
+se leen los usuarios:
+
+- `legacy` (por defecto si no está definido o está vacío): contraseña contra
+  `usuarios`, igual que antes.
+- `idp`: inicio de sesión a través del AMS del tenant. Aún no está
+  disponible: `Identity::users()` lanza una `LogicException` en este modo.
+
+Cualquier otro valor lanza una excepción en vez de usar un valor por defecto,
+para que un error de escritura no cambie en silencio cómo inicia sesión la
+gente.
+
+## Leer usuarios
+
+El código fuera de `App\Identity` nunca consulta `usuarios`. Las páginas
+heredadas usan el directorio de la petición:
+
+```php
+use App\Identity\Identity;
+
+$name = Identity::users()->byDocument($cedula)?->displayName ?? '';
+```
+
+Las clases nuevas reciben un `App\Identity\UserDirectory` en el constructor y
+la página les pasa `Identity::users()`, así las pruebas pueden darles uno falso.
+
+Una consulta que unía `usuarios` para mostrar nombres pasa a dos pasos:
+ejecutar la consulta sin la unión y resolver las claves en un solo lote.
+
+```php
+$rows = Query::select($db, 'SELECT id, usuario, fecha FROM adm_firma_det WHERE ...', [...]);
+$users = Identity::users()->manyByLocalIds(array_map(intval(...), array_column($rows, 'usuario')));
+foreach ($rows as &$row) {
+    $row['nombre_usuario'] = $users[(int) $row['usuario']]->displayName ?? '';
+}
+```
+
+`manyByDocuments()` y `manyByUsernames()` hacen lo mismo para las tablas que
+guardan `cc_usu` o `usu_usu`. Sus resultados usan como clave el valor tal como
+se pidió; los documentos numéricos quedan como claves enteras (así funciona
+PHP), y `$users[$cedula]` los sigue encontrando.
+
+### `User` y las columnas de `usuarios`
+
+| `User` | `usuarios` | Notas |
+|---|---|---|
+| `localId` | `id_usu` | Sigue siendo la clave en ambos modos: la guardan `usuarios_privilegios`, `modulo_rol.usuario_id`, `adm_firma_det.usuario` y `$_SESSION['idusuario']`. |
+| `sub` | — | Sujeto de AMS (ULID del usuario del tenant). Siempre null en modo heredado. |
+| `document` | `cc_usu` | No es único, ver abajo. |
+| `username` | `usu_usu` | Único. |
+| `displayName` | `nom_usu` | |
+| `email` | `correo` | Null si está vacío. |
+| `photo` | `foto_usu` | Nombre del archivo en el disco de cargas; null si está vacío. |
+| `roleId`, `roleName` | `id_rol`, `roles.nom_rol` | `roleName` es null si el rol fue eliminado. |
+| `active` | `est_usu` | Solo `'1'` es activo. |
+| — | `pass_usu` | Nunca sale del inicio de sesión. |
+
+## Contrato de la sesión
+
+`App\Identity\LoginSession::values()` devuelve las claves de `$_SESSION` que
+recibe un usuario con sesión iniciada: las mismas, con los mismos tipos de
+valor, que escribía `Modelos/Auth/LoginModel.php::sessionLogin()`, porque unos
+1.150 archivos heredados las leen. Los valores que venían de la base de datos
+son cadenas (PDO los convertía), salvo `idusuario`.
+
+| Clave | Valor | Tipo |
+|---|---|---|
+| `id` | `id_usu` | cadena |
+| `info` | `nombre`, `estado`, `id`, `id_rol`, `documento`, `usuario`, `foto` (`usuario_defecto.png` si no tiene), `correo`, `rol` | arreglo de cadenas |
+| `vigencia` | vigencia actual | entero |
+| `usuario` | `nom_usu` | cadena |
+| `perfil` | `roles.nom_rol` | cadena |
+| `idusuario` | `id_usu` | entero |
+| `nickusu` | `usu_usu` | cadena |
+| `cedulausu` | `cc_usu` | cadena |
+| `correousu` | `correo` | cadena |
+| `nivel` | `id_rol` | cadena |
+| `fotousuario` | URL de cargas de `informacion/fotos_usuarios/<foto>` | cadena |
+| `prcrear`, `preditar`, `prdesactivar`, `preliminar` | siempre `1` | entero |
+
+Quien llama sigue fijando `login`, las claves de formato numérico de
+`dominios` (`spdecimal`, `spmillares`, `ndecimales`), los permisos
+(`getPermisos()`) y el registro de acceso (`setLog()`).
+
+## Casos especiales
+
+Lo que hacen hoy el código y los datos, que los servicios conservan o hacen
+explícito:
+
+- **Los documentos no son únicos.** `cc_usu` no tiene clave única, y la base
+  de datos de desarrollo ya tiene dos usuarios con el mismo documento. Muchas
+  tablas heredadas guardan `cc_usu` como "quién lo hizo", así que
+  `byDocument()` debe elegir uno: el usuario activo con el menor `id_usu`, si
+  no, el inactivo con el menor `id_usu`. Las consultas heredadas tomaban la
+  primera fila que devolviera MariaDB.
+- **Los documentos se comparaban como números.** Algunas consultas heredadas
+  escriben `cc_usu = $cedula` sin comillas, lo que compara numéricamente
+  (`'0123'` es igual a `123`). Los servicios comparan como cadenas.
+- **Mayúsculas y espacios finales.** La tabla es latin1 con una intercalación
+  que no distingue mayúsculas, así que `JPerez` y `jperez ` encuentran a
+  `jperez`. El directorio heredado lo conserva.
+- **Estados.** `est_usu` es `'1'` (activo), `'0'` (inactivo) y, en la base de
+  datos de desarrollo, también `'2'`, cuyo significado no registra ningún
+  código; no puede iniciar sesión, así que se trata como inactivo.
+- **Los usuarios inactivos se siguen resolviendo.** Las búsquedas devuelven
+  usuarios inactivos para que los documentos firmados y las listas de
+  auditoría sigan mostrando nombres; revise `User::$active` antes de dejar que
+  uno actúe.
+- **Roles eliminados.** El inicio de sesión unía `roles` con INNER JOIN, así
+  que un usuario cuyo rol se eliminó no podía entrar y desaparecía de las
+  listas. El directorio sigue encontrando a esos usuarios, con `roleName` en
+  null. Eliminar un rol también eliminaba a sus usuarios (`DELETE FROM
+  usuarios WHERE id_rol = …` en `PerfilesModel`), y `UsuariosModel` elimina
+  usuarios directamente, lo que deja su `id_usu` huérfano en las columnas de
+  auditoría.
+- **El superadministrador.** `id_usu = 1` (la cuenta de soporte de Ideal 10,
+  documento `900633164`) está oculto para todos los demás en la lista de
+  usuarios, puede iniciar sesión aunque la entidad esté suspendida
+  (`configbasica.estado` distinto de `S`), y dos migraciones lo fuerzan
+  (`updateSuperAdmin()`, `2026_05_12_000018_update_usuario_ideal`).
+- **Contraseñas.** `pass_usu` guarda texto plano o un hash SHA-256: el inicio
+  de sesión MVC convierte a hash una contraseña en texto plano en el primer
+  inicio exitoso. Las credenciales se interpolaban en el SQL.
+- **Dos identificadores de sesión.** `$_SESSION['id']` (cadena, fijado por el
+  controlador de inicio de sesión) y `$_SESSION['idusuario']` (entero) tienen
+  el mismo `id_usu`.
+- **Foto por defecto.** Un usuario sin foto recibe `fotousuario` construido
+  con `usuario_defecto.png` bajo `informacion/fotos_usuarios/`, no
+  `imagenes/usuario_on.png` (la verificación de foto vacía se hacía después de
+  poner el valor por defecto). `principal.php` usaba `imagenes/usuario_on.png`.
+- **Privilegios desactivados.** El inicio de sesión antiguo de
+  `principal.php` todavía lee `usuarios_privilegios`, pero lo ignora: todo
+  usuario recibe los cuatro indicadores `pr*` en 1, y `modulo_rol` decide el
+  acceso.
+- **Multi-tenancy.** Con `TENANCY_ENABLED`, la sesión queda ligada al tenant
+  (`App\Tenancy::guardSession()`) y los usuarios se leen de la base de datos de
+  ese tenant.
+
+## Prueba de control e inventario
+
+`tests/Unit/Identity/UserTableGuardTest.php` falla cuando un archivo gana una
+consulta a `usuarios`, o pierde una sin que se regenere la lista permitida.
+Solo `app/Identity/Legacy/` puede consultar la tabla. Después de pasar una
+consulta a los servicios, ejecute
+
+```sh
+php tools/identity/user-table-inventory.php --allowlist --docs
+```
+
+y confirme la lista permitida y el [inventario](inventario-tabla-usuarios.md)
+actualizados. `php tools/identity/user-table-inventory.php` solo imprime cada
+consulta con su línea.
+
+## Pruebas
+
+`tests/Unit/Identity/`. `LegacyUserDirectoryDatabaseTest` crea una base de
+datos desechable en el servidor de `TEST_DB_HOST` (`_PORT`, `_USER`,
+`_PASSWORD`) y se omite si no está definido.
