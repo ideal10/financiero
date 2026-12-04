@@ -229,7 +229,7 @@
                         $fuente = array_values(array_filter($arrFuentes,function($e)use($det){return $det['fuente'] ==$e['codigo'];}))[0];
                         $fuente = $fuente['codigo']." - ".$fuente['nombre'];
                     }
-                    $resaltar = $data['objeto']->validarPresupuesto($det['definitivo']);
+                    $resaltar = $data['objeto']->validarPresupuesto($det['definitivo_total']);
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue("A$row", $det['rubro'])
                     ->setCellValue("B$row", $nombre)

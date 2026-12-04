@@ -480,7 +480,8 @@
             $strFechaInicial = $arrFiltros['fecha_inicial'];
             $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaInicial);
             $fechaAnterior->modify("-1 day");
-            $strFechaInicialAnterior = date('Y-01-01');
+            $anioInicial = explode("-",$strFechaInicial)[0];
+            $strFechaInicialAnterior = $anioInicial."-01-01";
             $strFechaFinalAnterior = $fechaAnterior->format("Y-m-d");
             $arrFiltros['fecha_inicial_anterior'] = $strFechaInicialAnterior;
             $arrFiltros['fecha_final_anterior'] = $strFechaFinalAnterior;
