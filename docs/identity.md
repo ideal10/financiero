@@ -1,0 +1,174 @@
+# Staff identity in financiero
+
+This guide covers how financiero knows who a staff user is: the legacy
+`usuarios` table being retired, the `App\Identity` services that replace every
+direct access to it, and the switch between today's password login and
+sign-in through AMS (OpenID Connect, AMS plan
+`docs/plans/ideal10-oauth-sso.md`). The Spanish version is
+[es/identidad.md](es/identidad.md).
+
+## Status
+
+| Phase | What | State |
+|---|---|---|
+| 0 | Inventory of every `usuarios` query and a guard test against new ones | done |
+| 1 | `App\Identity` core in legacy mode: `UserDirectory`, `LoginSession`, `IDENTITY_MODE` | done |
+| 2 | Login paths go through the services | pending |
+| 3 | Module-by-module move of the queries ([inventory](user-table-inventory.md)) | pending |
+| 4 | User administration screens | pending |
+| 5 | `user_access` table replaces `usuarios` as the store | pending |
+| 6 | Sign-in through AMS (`IDENTITY_MODE=idp`) | pending |
+| 7 | `usuarios` renamed to `usuarios_retired`, then dropped | pending |
+
+## Modes
+
+`IDENTITY_MODE` (`.env` or the container environment, read by
+`App\Identity\IdentityConfig`) picks how staff sign in and where users are read
+from:
+
+- `legacy` (the default when unset or empty): password login against
+  `usuarios`, exactly as before.
+- `idp`: sign-in through the tenant's AMS. Not available yet:
+  `Identity::users()` throws a `LogicException` in this mode.
+
+Any other value throws instead of falling back, so a typo cannot silently
+change how people log in.
+
+## Reading users
+
+Code outside `App\Identity` never queries `usuarios`. Legacy pages use the
+per-request directory:
+
+```php
+use App\Identity\Identity;
+
+$name = Identity::users()->byDocument($cedula)?->displayName ?? '';
+```
+
+New classes take an `App\Identity\UserDirectory` in their constructor and the
+page passes `Identity::users()`, so tests can hand them a fake.
+
+A query that joined `usuarios` to show names becomes two steps: run the query
+without the join, then resolve the keys in one batch.
+
+```php
+$rows = Query::select($db, 'SELECT id, usuario, fecha FROM adm_firma_det WHERE ...', [...]);
+$users = Identity::users()->manyByLocalIds(array_map(intval(...), array_column($rows, 'usuario')));
+foreach ($rows as &$row) {
+    $row['nombre_usuario'] = $users[(int) $row['usuario']]->displayName ?? '';
+}
+```
+
+`manyByDocuments()` and `manyByUsernames()` do the same for tables that store
+`cc_usu` or `usu_usu`. Their results are keyed by the value as requested;
+numeric documents become int keys (plain PHP), which `$users[$cedula]` still
+finds.
+
+### `User` and the `usuarios` columns
+
+| `User` | `usuarios` | Notes |
+|---|---|---|
+| `localId` | `id_usu` | Stays the key in both modes: `usuarios_privilegios`, `modulo_rol.usuario_id`, `adm_firma_det.usuario` and `$_SESSION['idusuario']` store it. |
+| `sub` | — | AMS subject (tenant user ULID). Always null in legacy mode. |
+| `document` | `cc_usu` | Not unique, see below. |
+| `username` | `usu_usu` | Unique. |
+| `displayName` | `nom_usu` | |
+| `email` | `correo` | Null when blank. |
+| `photo` | `foto_usu` | File name under the uploads disk; null when blank. |
+| `roleId`, `roleName` | `id_rol`, `roles.nom_rol` | `roleName` is null when the role was deleted. |
+| `active` | `est_usu` | Only `'1'` is active. |
+| — | `pass_usu` | Never leaves the login path. |
+
+## Session contract
+
+`App\Identity\LoginSession::values()` returns the `$_SESSION` keys a signed-in
+user gets, the same ones and with the same value types that
+`Modelos/Auth/LoginModel.php::sessionLogin()` wrote, because about 1,150 legacy
+files read them. Values that came from the database are strings (PDO
+stringified them), except `idusuario`.
+
+| Key | Value | Type |
+|---|---|---|
+| `id` | `id_usu` | string |
+| `info` | `nombre`, `estado`, `id`, `id_rol`, `documento`, `usuario`, `foto` (`usuario_defecto.png` when none), `correo`, `rol` | array of strings |
+| `vigencia` | current fiscal year | int |
+| `usuario` | `nom_usu` | string |
+| `perfil` | `roles.nom_rol` | string |
+| `idusuario` | `id_usu` | int |
+| `nickusu` | `usu_usu` | string |
+| `cedulausu` | `cc_usu` | string |
+| `correousu` | `correo` | string |
+| `nivel` | `id_rol` | string |
+| `fotousuario` | uploads URL of `informacion/fotos_usuarios/<photo>` | string |
+| `prcrear`, `preditar`, `prdesactivar`, `preliminar` | always `1` | int |
+
+The caller still sets `login`, the number format keys from `dominios`
+(`spdecimal`, `spmillares`, `ndecimales`), the permissions (`getPermisos()`)
+and the access log (`setLog()`).
+
+## Edge cases
+
+What the code and the data do today, which the services keep or make explicit:
+
+- **Documents are not unique.** `cc_usu` has no unique key, and the dev
+  database already has two users sharing a document. Many legacy
+  tables store `cc_usu` as "who did it", so `byDocument()` must pick one: the
+  active user with the lowest `id_usu`, else the inactive one with the lowest
+  `id_usu`. Legacy queries picked whichever row MariaDB returned first.
+- **Documents were compared as numbers.** Some legacy queries write
+  `cc_usu = $cedula` unquoted, which compares numerically (`'0123'` equals
+  `123`). The services compare as strings.
+- **Case and trailing spaces.** The table is latin1 with a case-insensitive
+  collation, so `JPerez` and `jperez ` find `jperez`. The legacy directory
+  keeps that.
+- **States.** `est_usu` is `'1'` (active), `'0'` (inactive) and, in the dev
+  database, also `'2'`, whose meaning no code records; it cannot log in, so
+  it is treated as inactive.
+- **Inactive users still resolve.** Lookups return inactive users so signed
+  documents and audit lists keep showing names; check `User::$active` before
+  letting one act.
+- **Deleted roles.** Login joined `roles` with an INNER JOIN, so a user whose
+  role was deleted could not log in and vanished from lists. The directory
+  still finds such users, with a null `roleName`. Deleting a role also
+  deleted its users (`DELETE FROM usuarios WHERE id_rol = …` in
+  `PerfilesModel`), and `UsuariosModel` deletes users outright, which leaves
+  their `id_usu` dangling in audit columns.
+- **The superadmin.** `id_usu = 1` (the Ideal 10 support account, document
+  `900633164`) is hidden from every other user in the users list, may log in
+  while the entity is suspended (`configbasica.estado` not `S`), and two
+  migrations force it (`updateSuperAdmin()`, `2026_05_12_000018_update_usuario_ideal`).
+- **Passwords.** `pass_usu` holds plain text or a SHA-256 hash: the MVC login
+  hashes a plain password on the first successful login. Credentials were
+  interpolated into SQL.
+- **Two session ids.** `$_SESSION['id']` (string, set by the login
+  controller) and `$_SESSION['idusuario']` (int) hold the same `id_usu`.
+- **Default photo.** A user with no photo gets `fotousuario` built from
+  `usuario_defecto.png` under `informacion/fotos_usuarios/`, not
+  `imagenes/usuario_on.png` (the check for an empty photo ran after the
+  default was filled in). `principal.php` used `imagenes/usuario_on.png`.
+- **Disabled privileges.** `usuarios_privilegios` is still read by the old
+  `principal.php` login but ignored: every user gets the four `pr*` flags set
+  to 1, and `modulo_rol` decides access.
+- **Tenancy.** With `TENANCY_ENABLED`, the session is bound to the tenant
+  (`App\Tenancy::guardSession()`), and users are read from that tenant's DB.
+
+## Guard and inventory
+
+`tests/Unit/Identity/UserTableGuardTest.php` fails when a file gains a query on
+`usuarios`, or loses one without the allowlist being regenerated. Only
+`app/Identity/Legacy/` may query the table. After moving a query behind the
+services, run
+
+```sh
+php tools/identity/user-table-inventory.php --allowlist --docs
+```
+
+and commit the updated allowlist and [inventory](user-table-inventory.md).
+`php tools/identity/user-table-inventory.php` alone prints each query with its
+line.
+
+## Tests
+
+`tests/Unit/Identity/`. `LegacyUserDirectoryDatabaseTest` creates a throwaway
+database on the server of `TEST_DB_HOST` (`_PORT`, `_USER`, `_PASSWORD`) and is
+skipped when it is not set.
