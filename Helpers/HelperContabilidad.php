@@ -188,16 +188,32 @@
             
 
             $request = $con->select_all($sql,[$vigencia, $idDestino]);
-            $add = $con->select_all("SELECT 
-                COUNT(*) AS total,
-                id_detalle 
-            FROM 
-                ccpetdc_cuentasadd 
-            WHERE 
-                id_detalle = ?
-            GROUP BY id_detalle",[$idDestino]);
 
-            foreach($add as $d){ $arrAdd[$d["id_detalle"]] = $d["total"];}
+            if(!empty($request)){
+                $idsDetalle = array_values(array_unique(array_filter(array_column($request, "id"), function($id){
+                    return $id !== "" && $id !== null;
+                })));
+
+                if(!empty($idsDetalle)){
+                    $placeholders = implode(",", array_fill(0, count($idsDetalle), "?"));
+                    $sqlAdd = "SELECT 
+                        id,
+                        id_detalle,
+                        cuenta_debito,
+                        cuenta_credito
+                    FROM 
+                        ccpetdc_cuentasadd 
+                    WHERE 
+                        id_detalle IN ($placeholders) AND
+                        (estado IS NULL OR estado <> 'N')
+                    ORDER BY id ASC";
+
+                    $add = $con->select_all($sqlAdd, $idsDetalle);
+                    foreach($add as $d){
+                        $arrAdd[$d["id_detalle"]][] = $d;
+                    }
+                }
+            }
 
             foreach($request as $req){
                 $req["detalle_sectorial"] = $req["detalle_sectorial"] == "" ? 0 :$req["detalle_sectorial"];
@@ -212,13 +228,26 @@
                 $req["bpim"].
                 $req["detalle_sectorial"];
 
+                $cuentasAdd = $arrAdd[$req["id"]] ?? [];
+                $tieneAdd = !empty($cuentasAdd);
+
                 $arrCuentas[$llave][] = [
                     "cuenta_debito"=>$req["cuenta_debito"],
                     "cuenta_credito"=>$req["cuenta_credito"],
                     "contabiliza"=>$req["contabiliza"] == "S",
-                    "tiene_add"=>$arrAdd[$req["id"]] > 0,
+                    "tiene_add"=>$tieneAdd,
                     "id"=>$req["id"],
                 ];
+
+                foreach($cuentasAdd as $addCuenta){
+                    $arrCuentas[$llave][] = [
+                        "cuenta_debito"=>$addCuenta["cuenta_debito"],
+                        "cuenta_credito"=>$addCuenta["cuenta_credito"],
+                        "contabiliza"=>$req["contabiliza"] == "S",
+                        "tiene_add"=>true,
+                        "id"=>$addCuenta["id"],
+                    ];
+                }
             }
 
             return $arrCuentas;

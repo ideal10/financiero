@@ -1,7 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
-import { formatNumber, cleanFormatNumber, parseDecimal } from "../../utils/generales.js?v=1.0.1";
+import { formatNumber, cleanFormatNumber, parseDecimal, exportarPost } from "../../utils/generales.js?v=1.0.1";
 const app = {
     components: {
         "multiselect": Multiselect,
@@ -34,6 +34,7 @@ const app = {
             intTotalBotones: 1,
             intTotalResultados: 0,
             selectPorPagina: 25,
+            arrBotones: [],
             arrData: [],
 
             //Filtros
@@ -42,7 +43,9 @@ const app = {
             strFechaInicial: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strCodigo: "",
             strCodigoCdp:"",
+            strRp: "",
             strTercero: "",
+            strEstado: "",
 
             //Variables
             selectRetencion: "",
@@ -98,6 +101,7 @@ const app = {
                 base: 0,
                 iva_descontable: "1",
                 iva_cuenta_descontable: "",
+                estado: "",
             },
         }
     },
@@ -116,6 +120,13 @@ const app = {
     methods: {
         save: async function () {
             const vue = this;
+
+            if (!vue.validarPagosAnteriores()) {
+                vue.showTab(3);
+                Swal.fire("Error", "Por favor, revise los montos en la pestaña de pagos anteriores.", "error");
+                return;
+            }
+
             Swal.fire({
                 title: "¿Estás segur@ de guardar?",
                 text: "",
@@ -141,8 +152,13 @@ const app = {
                             }, 1500); */
                         }
                     } else {
-                        vue.errores = objData.errores ? objData.errores : [];
-                        vue.objForm.detalle = objData.errores.orden_pago;
+                        vue.errores = objData.errores ? objData.errores : {};
+                        if (objData.errores && objData.errores.orden_pago) {
+                            vue.objForm.detalle = objData.errores.orden_pago;
+                        }
+                        if (objData.errores && objData.errores.pagos_anteriores_detalle) {
+                            vue.objForm.pagos_anteriores = objData.errores.pagos_anteriores_detalle;
+                        }
                         Swal.fire("Error", objData.msg, "error");
                     }
                 }
@@ -151,21 +167,20 @@ const app = {
 
         getDatos: async function () {
             const codigo = this.$refs.intConsecutivo.value;
-            let formData = new FormData();
+            const formData = new FormData();
             formData.append("codigo", codigo);
-            formData.append("tipo_egreso", this.intTipoEgreso);
             this.isLoading = true;
-            const response = await fetch(base_url + "/Tesoreria/Pagos/PagoTerceros/PagoTerceros/getDatos", { method: "POST", body: formData });
+            const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getDatos", { method: "POST", body: formData });
             const objData = await response.json();
             this.isLoading = false;
             if (objData.status) {
                 this.objForm = objData.data;
-                this.objForm.total_pago = this.objForm.valor;
-                this.objForm.ajustes = this.objForm.ajustes == 1 ? true : false;
-                this.arrMeses = objData.meses;
-                this.arrConsecutivos = objData.consecutivos;
+                this.alertas = objData.alertas || [];
+                this.arrConsecutivos = objData.consecutivos || [];
+            } else if (objData.consecutivo) {
+                window.location.href = base_url + "/tesoreria/pagos/obligaciones/ver/" + objData.consecutivo;
             } else {
-                window.location.href = base_url + "/tesoreria/pagos/terceros/ver/" + objData.consecutivo;
+                window.location.href = base_url + "/tesoreria/pagos/obligaciones/buscar";
             }
         },
 
@@ -245,26 +260,35 @@ const app = {
             formData.append("fecha_final", this.strFechaFinal);
             formData.append("codigo", this.strCodigo);
             formData.append("codigo_cdp", this.strCodigoCdp);
+            formData.append("rp", this.strRp);
+            formData.append("estado", this.strEstado);
             formData.append("tercero", this.strTercero);
             formData.append("tipo", tipoBusqueda);
             formData.append("buscar", strBuscar);
 
             this.isLoading = true;
-            const response = await fetch(
-                base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getBuscar", { 
-                method: "POST", 
-                body: formData,signal 
-            });
-            const objData = await response.json();
-            this.isLoading = false;
+            try {
+                const response = await fetch(
+                    base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getBuscar", { 
+                    method: "POST", 
+                    body: formData,
+                    signal 
+                });
+                const objData = await response.json();
+                this.isLoading = false;
 
-            this.arrData = objData.data;
-            this.intInicioPagina = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.intTotalResultados = objData.total_records;
+                this.arrData = objData.data || [];
+                this.intInicioPagina = objData.start_page || 1;
+                this.intTotalBotones = objData.limit_page || 1;
+                this.intTotalPaginas = objData.total_pages || 1;
+                this.intTotalResultados = objData.total_records || 0;
 
-            this.getBotones();
+                this.getBotones();
+            } catch (error) {
+                if (error.name !== "AbortError") {
+                    this.isLoading = false;
+                }
+            }
         },
 
         getBotones: function () {
@@ -387,6 +411,97 @@ const app = {
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
         },
 
+        puedeAmortizarPagoAnterior: function (data) {
+            if (!data) return false;
+            return !this.objForm.anticipo || Boolean(data.anticipo);
+        },
+
+        onChangeAnticipo: function () {
+            if (this.objForm.anticipo && Array.isArray(this.objForm.pagos_anteriores)) {
+                for (let i = 0; i < this.objForm.pagos_anteriores.length; i++) {
+                    const pago = this.objForm.pagos_anteriores[i];
+                    if (!pago.anticipo) {
+                        pago.pagos = false;
+                        pago.errores = [];
+                        if (pago.valor_maximo !== undefined) {
+                            pago.valor = pago.valor_maximo;
+                            pago.valor_formato = formatNumber(parseDecimal(pago.valor_maximo));
+                        }
+                    }
+                }
+                this.actualizarErroresPagosAnteriores();
+                this.updateBaseRete();
+            }
+        },
+
+        validarPagoAnterior: function (data) {
+            if (!data) return true;
+
+            if (!data.pagos) {
+                data.errores = [];
+                this.actualizarErroresPagosAnteriores();
+                return true;
+            }
+
+            if (!this.puedeAmortizarPagoAnterior(data)) {
+                data.errores = ["Solo se pueden amortizar pagos anteriores marcados como anticipo."];
+                this.actualizarErroresPagosAnteriores();
+                return false;
+            }
+
+            const errores = [];
+            const valor = parseFloat(parseDecimal(data.valor));
+            const valorMaximo = parseFloat(parseDecimal(
+                data.valor_maximo !== undefined ? data.valor_maximo : data.valor
+            ));
+
+            if (isNaN(valor) || valor <= 0) {
+                errores.push("El monto debe ser mayor a cero.");
+            }
+
+            if (!isNaN(valor) && !isNaN(valorMaximo) && valor > valorMaximo) {
+                errores.push(`El monto no puede superar el total de ${formatNumber(parseDecimal(valorMaximo))}.`);
+            }
+
+            data.errores = errores;
+            this.actualizarErroresPagosAnteriores();
+            return errores.length === 0;
+        },
+
+        actualizarErroresPagosAnteriores: function () {
+            const pagos = this.objForm.pagos_anteriores || [];
+            const tieneErrores = pagos.some(
+                (pago) => pago.pagos && Array.isArray(pago.errores) && pago.errores.length > 0
+            );
+
+            if (!tieneErrores && this.errores && this.errores.pagos_anteriores) {
+                this.errores.pagos_anteriores = [];
+            }
+        },
+
+        validarPagosAnteriores: function () {
+            const pagos = this.objForm.pagos_anteriores || [];
+            let esValido = true;
+
+            for (let i = 0; i < pagos.length; i++) {
+                const validoItem = this.validarPagoAnterior(pagos[i]);
+                if (!validoItem) {
+                    esValido = false;
+                }
+            }
+
+            if (!esValido) {
+                this.errores = {
+                    ...this.errores,
+                    pagos_anteriores: ["Algunos valores de pagos anteriores no son válidos."]
+                };
+            } else if (this.errores && this.errores.pagos_anteriores) {
+                this.errores.pagos_anteriores = [];
+            }
+
+            return esValido;
+        },
+
         showTab: function (tab) {
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -398,38 +513,61 @@ const app = {
             tabsContent[tab - 1].classList.add("active")
         },
 
-        nextItem: function (type,tipo="") {
+        nextItem: function (type = "") {
             let id = this.objForm.consecutivo;
             let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
-            if (type == "next" && this.arrConsecutivos[++index]) {
-                id = this.arrConsecutivos[index++].id;
-            } else if (type == "prev" && this.arrConsecutivos[--index]) {
-                id = this.arrConsecutivos[index--].id;
+            if (type == "next") {
+                if (index >= 0 && this.arrConsecutivos[index + 1]) {
+                    id = this.arrConsecutivos[index + 1].id;
+                } else {
+                    return;
+                }
+            } else if (type == "prev") {
+                if (index > 0 && this.arrConsecutivos[index - 1]) {
+                    id = this.arrConsecutivos[index - 1].id;
+                } else {
+                    return;
+                }
             }
 
-            if(tipo == "contabilidad"){
-                window.location.href = base_url + '/contabilidad/herramientas/pago-recaudo-terceros/ver/' + id;
-            }else{
-                window.location.href = base_url + '/tesoreria/pagos/terceros/ver/' + id;
+            if (!id) return;
+            window.location.href = base_url + '/tesoreria/pagos/obligaciones/ver/' + id;
+        },
+
+        exportData: function (tipo = "excel") {
+            if (this.intTotalResultados === 0 || this.arrData.length === 0) {
+                Swal.fire("Atención!", "No puede exportar sin datos.", "warning");
+                return false;
             }
+
+            const filtros = {
+                buscar: this.strBuscar,
+                rp: this.strRp,
+                tercero: this.strTercero,
+                fecha_inicial: this.strFechaInicial,
+                fecha_final: this.strFechaFinal,
+                estado: this.strEstado
+            };
+
+            const url = tipo === "pdf"
+                ? base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/pdfBuscar"
+                : base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/excelBuscar";
+
+            exportarPost(url, filtros);
         },
 
         pdf: function (id) {
-            window.open(base_url + "/tesoreria/pagos/terceros/pdf/" + id, '_blank');
+            window.open(base_url + "/tesoreria/pagos/obligaciones/pdf/" + id, '_blank');
         },
 
-        view: function (id,tipo="") {
-            if(tipo == "contabilidad"){
-                window.location.href = base_url + '/contabilidad/herramientas/pago-recaudo-terceros/ver/' + id;
-            }else{
-                window.location.href = base_url + '/tesoreria/pagos/terceros/ver/' + id;
-            }
+        view: function (id) {
+            window.location.href = base_url + '/tesoreria/pagos/obligaciones/ver/' + id;
         },
 
         del: function (id) {
             const vueObj = this;
             Swal.fire({
-                title: "¿Esta seguro de anular?",
+                title: "¿Estás segur@ de anular?",
                 text: "",
                 icon: 'warning',
                 showCancelButton: true,
@@ -442,12 +580,21 @@ const app = {
                     const formData = new FormData();
                     formData.append("id", id);
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url + "/Tesoreria/Pagos/PagoTerceros/PagoTerceros/delDatos", { method: "POST", body: formData });
+                    const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/delDatos", { method: "POST", body: formData });
                     const objData = await response.json();
                     vueObj.isLoading = false;
                     if (objData.status) {
-                        Swal.fire("Guardado", objData.msg, "success");
-                        vueObj.getSearch(vueObj.intPagina, "buscar");
+                        Swal.fire("Estado actualizado", objData.msg, "success");
+                        if (vueObj.$refs.pageType && vueObj.$refs.pageType.value == 2) {
+                            vueObj.objForm.estado = "N";
+                            setTimeout(function () {
+                                window.location.reload();
+                            }, 1200);
+                        } else {
+                            vueObj.getSearch(vueObj.intPagina, "buscar");
+                        }
+                    } else {
+                        Swal.fire("Error", objData.msg, "error");
                     }
                 }
             });

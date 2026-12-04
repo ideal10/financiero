@@ -17,7 +17,7 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
                 ];
                 $data['titulo_pagina'] = "Obligaciones";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -29,6 +29,87 @@
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function buscar(){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                ];
+                $data['titulo_pagina'] = "Obligaciones";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['vue'] = true;
+                $data['js'] = "/Tesoreria/Pagos/obligaciones.js";
+                $this->view->getView($this,"obligaciones-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function ver($params = ""){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                $arrParams = explode(",", (string) $params);
+                $intId = intval($arrParams[0] ?? 0);
+                $orden = $intId > 0 ? $this->model->selectOrden($intId) : [];
+
+                if(empty($orden)){
+                    $ultimoId = $this->model->selectUltimoConsecutivo();
+                    if($ultimoId > 0 && $ultimoId !== $intId){
+                        header("location: ".URL."/tesoreria/pagos/obligaciones/ver/".$ultimoId);
+                        die();
+                    }
+                }
+
+                $esActivo = !empty($orden) && $orden["estado"] == "S";
+
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/ver/$intId"],
+                    "anular" => ["mostrar"=>$esActivo && checkPermiso("d","tesoreria/pagos/terceros/buscar"),"funcion"=>"del($intId)"],
+                ];
+                $data['titulo_pagina'] = "Obligaciones";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['consecutivo'] = $intId;
+                $data['vue'] = true;
+                $data['js'] = "/Tesoreria/Pagos/obligaciones.js";
+                $this->view->getView($this,"obligaciones-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function getDatos(){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                if($_POST){
+                    $intId = intval($_POST["codigo"] ?? 0);
+                    $request = $this->model->selectObligacionCompleta($intId);
+
+                    if(!empty($request)){
+                        $arrResponse = [
+                            "status" => true,
+                            "data" => $request,
+                            "alertas" => $this->getAlertas($request["tercero"]["cedulanit"]),
+                            "consecutivos" => $this->model->selectConsecutivos(),
+                        ];
+                    }else{
+                        $arrResponse = [
+                            "status" => false,
+                            "consecutivo" => $this->model->selectUltimoConsecutivo(),
+                        ];
+                    }
+
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
         }
 
         /**
@@ -49,15 +130,17 @@
         public function getBuscar(){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
                 if($_POST){
-                    $intPaginas = intval($_POST['paginas']);
-                    $intPaginaNow = intval($_POST['pagina']);
-                    $strFechaInicial = strClean($_POST['fecha_inicial']);
-                    $strFechaFinal = strClean($_POST['fecha_final']);
-                    $strCodigo = intval($_POST['codigo']);
-                    $strCodigoCdp = intval($_POST['codigo_cdp']);
-                    $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
-                    $strBuscar = replaceChar(strClean($_POST['buscar']));
-                    $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                    $intPaginas = isset($_POST['paginas']) && $_POST['paginas'] !== "" ? intval($_POST['paginas']) : 0;
+                    $intPaginaNow = max(1, intval($_POST['pagina'] ?? 1));
+                    $strFechaInicial = trim(strClean($_POST['fecha_inicial'] ?? ""));
+                    $strFechaFinal = trim(strClean($_POST['fecha_final'] ?? ""));
+                    $strCodigo = intval($_POST['codigo'] ?? 0);
+                    $strCodigoCdp = intval($_POST['codigo_cdp'] ?? 0);
+                    $strRp = trim(strClean($_POST['rp'] ?? ""));
+                    $strEstado = strtoupper(trim(strClean($_POST['estado'] ?? "")));
+                    $strTercero = trim(strClean($_POST['tercero'] ?? ""));
+                    $strBuscar = trim(strClean($_POST['buscar'] ?? ""));
+                    $strTipo = strtolower(replaceChar(strClean($_POST['tipo'] ?? "")));
 
                     if($strTipo == "buscar"){
                         $request = $this->model->selectDatos(
@@ -66,19 +149,20 @@
                                 "pagina"=>$intPaginaNow,
                                 "fecha_inicial"=>$strFechaInicial,
                                 "fecha_final"=>$strFechaFinal,
-                                "codigo"=>$strCodigo,
+                                "rp"=>$strRp,
                                 "tercero"=>$strTercero,
-                                "buscar"=>$strBuscar
+                                "buscar"=>$strBuscar,
+                                "estado"=>$strEstado
                             ]
                         );
                     }else if($strTipo == "rps"){
                         $filtros["consvigencia"] = $strCodigo;
                         $filtros["cdp"] = $strCodigoCdp;
-                        $request = $this->model->selectRps($intPaginas,$intPaginaNow,$strBuscar,$filtros);
+                        $request = $this->model->selectRps($intPaginas,$intPaginaNow,replaceChar($strBuscar),$filtros);
                     }else if($strTipo == "terceros"){
-                        $request = HelperPaginacion::terceros($intPaginas,$intPaginaNow, $strBuscar);
+                        $request = HelperPaginacion::terceros($intPaginas,$intPaginaNow, replaceChar($strBuscar));
                     }else if($strTipo == "cuentas_contables"){
-                        $request = HelperPaginacion::cuentasContables($intPaginas,$intPaginaNow, $strBuscar);
+                        $request = HelperPaginacion::cuentasContables($intPaginas,$intPaginaNow, replaceChar($strBuscar));
                     }
 
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -175,7 +259,7 @@
                 $data["iva"] = doubleval($data["iva"]);
 
                 $this->model->setRp($data["rp"]);
-                $this->model->selectPagosAnteriores();
+                $pagosAnterioresDb = $this->model->selectPagosAnteriores();
                 $pagosAnteriores = $this->model->getPagosAnteriores();
 
                 foreach ($data["detalle"] as &$r) {
@@ -229,10 +313,22 @@
                         $r["errores"]["credito"][] = "La cuenta crédito está vacía";
                     }
                 }
+                unset($r);
 
-                
+                $validacionPagosAnteriores = $this->model->validarPagosAnteriores(
+                    $data["pagos_anteriores"] ?? [],
+                    $pagosAnterioresDb,
+                    !empty($data["anticipo"])
+                );
+                $data["pagos_anteriores"] = $validacionPagosAnteriores["pagos_anteriores"];
+
+                if(!$validacionPagosAnteriores["valido"]){
+                    $errores["pagos_anteriores"] = $validacionPagosAnteriores["errores_generales"];
+                }
+
                 if(!empty($errores)){
                     $errores["orden_pago"] = $data["detalle"];
+                    $errores["pagos_anteriores_detalle"] = $data["pagos_anteriores"];
                     $this->response(["status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores]);
                 }
 
@@ -264,6 +360,120 @@
                 $this->response($arrResponse);
             }
             die();
+        }
+
+        public function delDatos(){
+            if(checkPermiso("d","tesoreria/pagos/terceros/buscar")){
+                $id = intval($_POST["id"] ?? 0);
+                if($id <= 0){
+                    $this->response(["status"=>false,"msg"=>"Identificador no válido."]);
+                }
+
+                $orden = $this->model->selectOrden($id);
+                if(empty($orden)){
+                    $this->response(["status"=>false,"msg"=>"No existe la obligación."]);
+                }
+
+                if($orden["estado"] !== "S"){
+                    $this->response(["status"=>false,"msg"=>"Solo se pueden anular obligaciones en estado activo."]);
+                }
+
+                if(!checkBlock($_SESSION['cedulausu'], $orden['fecha'])){
+                    $this->response(["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."]);
+                }
+
+                try{
+                    $this->model->beginTransaction();
+                    $request = $this->model->anularOrden($id);
+                    if(!$request){
+                        $this->model->rollback();
+                        $this->response(["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."]);
+                    }
+                    insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Obligaciones","teso_funciones");
+                    $this->model->commit();
+                    $this->response(["status"=>true,"msg"=>"Se anuló correctamente."]);
+                }catch(\Throwable $th){
+                    $this->model->rollback();
+                    error_log("Error al anular obligación: ".$th->getMessage()."\nTrace: ".$th->getTraceAsString());
+                    $this->response(["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."]);
+                }
+            }
+            die();
+        }
+
+        private function parseFiltrosExportacion(): array{
+            $filtrosRaw = json_decode($_POST['data'] ?? '{}', true);
+            if(!is_array($filtrosRaw)){
+                $filtrosRaw = [];
+            }
+
+            return [
+                "paginas"       => 0,
+                "pagina"        => 1,
+                "buscar"        => trim(strClean($filtrosRaw["buscar"] ?? "")),
+                "rp"            => trim(strClean($filtrosRaw["rp"] ?? "")),
+                "tercero"       => trim(strClean($filtrosRaw["tercero"] ?? "")),
+                "fecha_inicial" => trim(strClean($filtrosRaw["fecha_inicial"] ?? "")),
+                "fecha_final"   => trim(strClean($filtrosRaw["fecha_final"] ?? "")),
+                "estado"        => strtoupper(trim(strClean($filtrosRaw["estado"] ?? ""))),
+            ];
+        }
+
+        public function excelBuscar(){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                $filtros = $this->parseFiltrosExportacion();
+                $resultado = $this->model->selectDatos($filtros);
+                $datos = $resultado["data"] ?? [];
+
+                $estadosMap = [
+                    "S" => "Activo",
+                    "N" => "Anulado",
+                    "P" => "Pagado",
+                    "R" => "Reversado",
+                ];
+
+                ExcelExportService::download([
+                    'archivo'  => 'listado_obligaciones',
+                    'modulo'   => 'TESORERIA',
+                    'titulo'   => 'Obligaciones',
+                    'hoja'     => 'Obligaciones',
+                    'columnas' => [
+                        ['label' => 'Obligación', 'key' => 'id_orden', 'align' => 'center'],
+                        ['label' => 'Vigencia',   'key' => 'vigencia', 'align' => 'center'],
+                        ['label' => 'Numero RP',  'key' => 'id_rp',    'align' => 'center'],
+                        ['label' => 'Tercero',    'key' => function ($item) {
+                            return trim(($item['tercero'] ?? '') . ' - ' . ($item['nombre'] ?? ''));
+                        }],
+                        ['label' => 'Detalle',    'key' => 'conceptorden', 'width' => 70],
+                        ['label' => 'Valor',      'key' => 'valorpagar', 'format' => 'currency', 'align' => 'right'],
+                        ['label' => 'Fecha',      'key' => 'fecha', 'align' => 'center'],
+                        ['label' => 'Estado',     'key' => function ($item) use ($estadosMap) {
+                            return $estadosMap[$item['estado'] ?? ''] ?? 'Desconocido';
+                        }, 'align' => 'center'],
+                    ],
+                    'datos' => $datos,
+                ]);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function pdfBuscar(){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                $filtros = $this->parseFiltrosExportacion();
+                $resultado = $this->model->selectDatos($filtros);
+
+                $data['titulo_pagina'] = "Obligaciones";
+                $data['modulo'] = "TESORERIA";
+                $data['nombre_archivo'] = "listado_obligaciones.pdf";
+                $data['datos'] = $resultado["data"] ?? [];
+
+                $this->view->getView($this,"obligaciones-pdf-buscar",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
         }
     }
 ?>

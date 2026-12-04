@@ -8,6 +8,17 @@
     <div class="d-flex">
         <div class="d-flex w-50">
             <div class="form-control">
+                <label class="form-label" for="">RP <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="text" class="bg-warning cursor-pointer" v-model="objForm.rp" @dblclick="isModalRps=true;getSearch(1,'rps')">
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
+            </div>
+            <div class="form-control">
+                <label class="form-label" for="">CDP:</label>
+                <input type="text" class="text-right" v-model="objForm.cdp" disabled>
+            </div>
+        </div>
+        <div class="d-flex w-50">
+            <div class="form-control">
                 <label class="form-label " for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
                 <input type="date" v-model="objForm.fecha">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
@@ -21,13 +32,11 @@
                 </select>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medio_pago" :key="index">{{data}}</li></ul>
             </div>
-        </div>
-        <div class="d-flex w-50">
             <div class="form-control w-50">
                 <div class="d-flex flex-column">
                     <label for="labelCheckAnticipo" class="mb-1">Anticipo: </label>
                     <label for="labelCheckAnticipo" class="form-switch">
-                        <input type="checkbox" id="labelCheckAnticipo" v-model="objForm.anticipo">
+                        <input type="checkbox" id="labelCheckAnticipo" v-model="objForm.anticipo" @change="onChangeAnticipo()">
                         <span></span>
                     </label>
                 </div>
@@ -43,22 +52,9 @@
             </div>
         </div>
     </div>
-    <div class="d-flex">
-        <div class="d-flex w-50">
-            <div class="form-control">
-                <label class="form-label" for="">RP <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="bg-warning cursor-pointer" v-model="objForm.rp" @dblclick="isModalRps=true;getSearch(1,'rps')">
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
-            </div>
-            <div class="form-control">
-                <label class="form-label" for="">CDP:</label>
-                <input type="text" class="text-right" v-model="objForm.cdp" disabled>
-            </div>
-        </div>
-        <div class="form-control w-50">
-            <label class="form-label" for="">Objeto RP:</label>
-            <input type="text" v-model="objForm.objeto" disabled>
-        </div>
+    <div class="form-control">
+        <label class="form-label" for="">Objeto RP:</label>
+        <input type="text" v-model="objForm.objeto" disabled>
     </div>
     <div class="form-control">
         <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
@@ -129,6 +125,7 @@
     </div>
 </div>
 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li></ul>
+<ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.pagos_anteriores" :key="index">{{data}}</li></ul>
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Orden de pago</div>
     <div class="nav-item" @click="showTab(2)">Retenciones</div>
@@ -305,15 +302,25 @@
                         <td>{{data.tercero+" - "+data.tercero_nombre}}</td>
                         <td>
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="data.valor_formato" @input="formatInputNumber(data,'valor_formato','valor')" @change="updateBaseRete();">
-                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(error,e) in data.errores" :key="e">{{error}}</li></ul>
+                                <input
+                                    type="text"
+                                    class="text-right"
+                                    v-model="data.valor_formato"
+                                    :disabled="!puedeAmortizarPagoAnterior(data)"
+                                    @input="formatInputNumber(data,'valor_formato','valor'); validarPagoAnterior(data);"
+                                    @change="validarPagoAnterior(data); updateBaseRete();"
+                                    :aria-invalid="data.errores && data.errores.length > 0 ? 'true' : 'false'"
+                                >
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold" role="alert" v-if="data.errores && data.errores.length > 0">
+                                    <li class="text-danger" v-for="(error,e) in data.errores" :key="e">{{error}}</li>
+                                </ul>
                             </div>
                         </td>
                         <td>
                             <div class="form-control w-50">
                                 <div class="d-flex flex-column">
                                     <label :for="'labelCheckPago'+index" class="form-switch">
-                                        <input type="checkbox" :id="'labelCheckPago'+index" v-model="data.pagos" @change="updateBaseRete()">
+                                        <input type="checkbox" :id="'labelCheckPago'+index" v-model="data.pagos" :disabled="!puedeAmortizarPagoAnterior(data)" @change="validarPagoAnterior(data); updateBaseRete();">
                                         <span></span>
                                     </label>
                                 </div>
@@ -374,10 +381,7 @@
                         </td>
                         <td class="w-50">
                             <div class="form-control">
-                                <select v-model="data.cuenta_destino.credito_seleccionada">
-                                    <option value="">Seleccione</option>
-                                    <option v-for="(cuenta,j) in data.cuenta_destino.cuentas" :key="j" :value="cuenta.cuenta_credito">{{cuenta.cuenta_credito}}</option>
-                                </select>
+                                <input type="text" :value="data.cuenta_destino.credito_seleccionada" disabled>
                                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
                                     <li class="text-danger" v-for="(data,index) in data.errores.credito" :key="index">{{data}}</li>
                                 </ul>
