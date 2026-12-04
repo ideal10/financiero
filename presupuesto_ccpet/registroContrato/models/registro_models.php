@@ -496,6 +496,7 @@ class cdpModel extends Mysql
                 cab.secop_codigo,
                 cab.secop_url,
                 cab.es_adicion,
+                IFNULL(cab.es_reserva, 0) AS es_reserva,
                 cab.vigencia,
                 cab.tipo_documento,
                 cab.tipo_contrato,
@@ -696,6 +697,7 @@ class cdpModel extends Mysql
         $vigencia = date("Y", strtotime($data["fecha"]));
         $consecutivo = $this->get_search_consecutivo($vigencia);
         $esAdicion = intval($data["es_adicion"] ?? 0);
+        $esReserva = intval($data["es_reserva"] ?? 0);
         $sql = "INSERT INTO ccp_registro_contrato (
             codigo, 
             contrato, 
@@ -716,6 +718,7 @@ class cdpModel extends Mysql
             secop_codigo,
             secop_url,
             es_adicion,
+            es_reserva,
             tipo_documento,
             tipo_contrato, 
             supervisor, 
@@ -723,7 +726,7 @@ class cdpModel extends Mysql
             tipo_contrato_gobernacion,
             tipo_secop,
             cesion_contrato
-            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         $cab = [
             $consecutivo + 1,
@@ -745,6 +748,7 @@ class cdpModel extends Mysql
             $data['secop_codigo'],
             $data['secop_url'],
             $esAdicion,
+            $esReserva,
             $data['tipo_documento'],
             $data['tipo_contrato'],
             $data['supervisor'],
@@ -802,6 +806,7 @@ class cdpModel extends Mysql
             secop_codigo=?,
             secop_url=?,
             es_adicion=?, 
+            es_reserva=?, 
             tipo_documento=?, 
             tipo_contrato=?, 
             supervisor=?, 
@@ -829,6 +834,7 @@ class cdpModel extends Mysql
             $data['secop_codigo'],
             $data['secop_url'],
             $data['es_adicion'],
+            intval($data['es_reserva'] ?? 0),
             $data['tipo_documento'],
             $data['tipo_contrato'],
             $data['supervisor'],

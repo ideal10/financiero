@@ -151,6 +151,15 @@ date_default_timezone_set("America/Bogota");
 									<input type="text" v-model="codContratoAdicion" class="colordobleclik text-center" @dblclick="deployModal('contratos')" readonly>
 								</div>
 								<div class="form-control">
+									<label for="checkEsReserva" class="me-2">¿Es reserva?</label>
+									<div class="d-flex">
+										<label for="checkEsReserva" class="form-switch">
+											<input type="checkbox" id="checkEsReserva" v-model="isReserva">
+											<span></span>
+										</label>
+									</div>
+								</div>
+								<div class="form-control">
 									<label class="form-label" for="">CDP</label>
 									<input type="text" v-model="codCdp" disabled>
 								</div>
@@ -185,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 								</div>
 	
 								<div class="form-control" v-show="tipoDocumento==1">
-									<label class="form-label" for="">Número contrato<span class="text-danger fw-bolder">*</span></label>
+									<label class="form-label" for="">Número contrato<span v-show="!isReserva" class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="numeroContrato" class="text-center">
 								</div>
 	
@@ -303,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 									<button type="button" @click="viewContrato()" class="btn btn-primary">Ver contrato</button>
 								</div>
 								<div class="form-control">
-									<label class="form-label" for="">Código SECOP<span v-show="tipoDocumento != 2" class="text-danger fw-bolder">*</span></label>
+									<label class="form-label" for="">Código SECOP<span v-show="tipoDocumento != 2 && !isReserva" class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="strSecopCodigo">
 								</div>
 								<div class="form-control">
