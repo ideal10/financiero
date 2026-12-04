@@ -491,7 +491,8 @@
             $strFechaFinal = $arrFiltros['fecha_final'];
             $fechaAnterior = DateTime::createFromFormat("Y-m-d",$strFechaInicial);
             $fechaAnterior->modify("-1 day");
-            $strFechaInicialAnterior = date('Y-01-01');
+            $anioInicial = explode("-",$strFechaInicial)[0];
+            $strFechaInicialAnterior = $anioInicial."-01-01";
             $strFechaFinalAnterior = $fechaAnterior->format("Y-m-d");
             $intVigenciaInicial = $arrFiltros['vigencia_inicial'];
             $intVigenciaFinal = $arrFiltros['vigencia_final'];

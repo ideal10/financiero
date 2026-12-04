@@ -304,7 +304,7 @@
             $disponibilidadTotal = $disponibilidad+$disponibilidadAnterior;
 
             $disponibilidadLiberada = $cuenta["disponibilidad_liberados"];
-            $disponibilidadLiberadaAnterior = $cuenta["disponibilidad_anterior"];
+            $disponibilidadLiberadaAnterior = $cuenta["disponibilidad_liberados_anterior"];
             $disponibilidadLiberadaTotal = $disponibilidadLiberada+$disponibilidadLiberadaAnterior;
             $disponibilidadDefinitivo = $disponibilidad-$disponibilidadLiberada;
             $disponibilidadDefinitivoTotal = $disponibilidadTotal-$disponibilidadLiberadaTotal;
@@ -348,15 +348,15 @@
 
             $porcentajeApropiadoTotal = $definitivoTotal > 0 ? (round(($disponibilidadDefinitivoTotal/$definitivoTotal),2)*100)."%" : "0%";
             $porcentajePorApropiarTotal = $definitivoTotal > 0 ? (round(($saldoPorApropiarTotal/$definitivoTotal),2)*100)."%" : "0%";
-            $porcentajePorComprometerTotal = $saldoPorComprometerTotal > 0 ? (round(($compromisosDefinitivoTotal/$saldoPorComprometer),2)*100)."%" : "0%";
+            $porcentajePorComprometerTotal = $saldoPorComprometerTotal > 0 ? (round(($compromisosDefinitivoTotal/$saldoPorComprometerTotal),2)*100)."%" : "0%";
             $porcentajeEjecucionTotal = $definitivoTotal > 0 ? (round(($compromisosDefinitivoTotal/$definitivoTotal),2)*100)."%" : "0%";
-            $porcentajePagosTotal = $definitivo > 0 ? (round(($pagosTotal/$definitivo),2)*100)."%" : "0%";
+            $porcentajePagosTotal = $definitivoTotal > 0 ? (round(($pagosTotal/$definitivoTotal),2)*100)."%" : "0%";
 
             if($this->tipo=="ingresos"){
                 $porcentajeEjecucion =  $definitivo > 0 ? (round(($recaudo/$definitivo),2)*100)."%" : "0%";
                 $saldoPorRecaudar = $definitivo-$recaudo;
                 $saldoPorRecaudarTotal = $definitivoTotal-$recaudoTotal;
-                $porcentajeEjecucionTotal = $definitivoTotal > 0 ? (round(($recaudo/$definitivoTotal),2)*100)."%" : "0%";
+                $porcentajeEjecucionTotal = $definitivoTotal > 0 ? (round(($recaudoTotal/$definitivoTotal),2)*100)."%" : "0%";
             }
             
             $total = $inicial+

@@ -389,12 +389,12 @@
                     }
 
                     $resaltar = $data['objeto']->validarPresupuesto(
-                        $det['definitivo'],
-                        $det['total_disponibilidad_definitivo'],
-                        $det['total_compromisos_definitivo'],
-                        $det['total_obligaciones'],
-                        $det['total_pagos'],
-                        $det['definitivo']-$det['total_disponibilidad_definitivo']
+                        $det['definitivo_total'],
+                        $det['disponibilidad_definitivo_total'],
+                        $det['compromisos_definitivo_total'],
+                        $det['obligacion_total'],
+                        $det['pagos_total'],
+                        $det['definitivo_total']-$det['disponibilidad_definitivo_total']
                     );
                     $objPHPExcel->setActiveSheetIndex(0)
                     ->setCellValue("A$row", $det['rubro'])

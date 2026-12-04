@@ -85,7 +85,7 @@
                         '<button type="button"  onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="btn btn-primary">copiar</button>' 
                         : "";
 
-                        if($this->validarPresupuesto($detalle['definitivo'],0,0,0,0,0)){$resaltar = 'bg-warning';}
+                        $resaltar = $this->validarPresupuesto($detalle['definitivo_total'],0,0,0,0,0) ? 'bg-warning' : '';
                         $htmlBody.='
                             <tr onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start" title="Rubro">
@@ -300,19 +300,19 @@
                         }
 
                         $resaltar = $this->validarPresupuesto(
-                            $detalle['definitivo'],
-                            $detalle['total_disponibilidad_definitivo'],
-                            $detalle['total_compromisos_definitivo'],
-                            $detalle['total_obligaciones'],
-                            $detalle['total_pagos'],
-                            $detalle['definitivo']-$detalle['total_disponibilidad_definitivo']
+                            $detalle['definitivo_total'],
+                            $detalle['disponibilidad_definitivo_total'],
+                            $detalle['compromisos_definitivo_total'],
+                            $detalle['obligacion_total'],
+                            $detalle['pagos_total'],
+                            $detalle['definitivo_total']-$detalle['disponibilidad_definitivo_total']
                         );
 
                         $copiar = $detalle['tipo']=="C" ? 
                         '<button type="button"  onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="btn btn-primary">copiar</button>' 
                         : "";
 
-                        if($resaltar){$resaltar = 'bg-warning';}
+                        $resaltar = $resaltar ? 'bg-warning' : '';
 
                         $htmlBody.='
                             <tr onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
