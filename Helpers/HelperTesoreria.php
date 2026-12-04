@@ -139,5 +139,21 @@
             $request = $con->select($sql);
             return $request;
         }
+
+        public static function getRetencionDet($id){
+            $con = getConexion();
+
+            $sql = "SELECT
+                det.*,
+                cab.terceros,
+                cab.tipo
+            FROM
+                tesoretenciones cab
+            INNER JOIN 
+                tesoretenciones_det det ON det.codigo = cab.codigo
+            WHERE cab.id =?";
+            $request = $con->select_all($sql,[$id]);
+            return $request;
+        }
     }
 ?>

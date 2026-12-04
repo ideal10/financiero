@@ -79,44 +79,46 @@
             $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
             $request = 0;
             foreach($arrConcepto as $concepto){
-
-                $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
-                $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
-                $sql="INSERT INTO comprobante_det (
-                    id_comp,
-                    cuenta,
-                    tercero,
-                    centrocosto,
-                    detalle,
-                    valdebito,
-                    valcredito,
-                    estado,
-                    vigencia,
-                    tipo_comp,
-                    numerotipo,
-                    bodega_ubicacion,
-                    cedula_catastral
-                )
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
-
-                $strIdComp = $intIdComp.' '.$intConsecutivo;
-                $arrValuesDet = [
-                    $strIdComp,
-                    $concepto['cuenta'],
-                    $strTercero,
-                    $strCentroCosto,
-                    $strDescripcion,
-                    $debito,
-                    $credito,
-                    $intEstado,
-                    $strVigencia,
-                    $intIdComp,
-                    $intConsecutivo,
-                    $orden,
-                    $empleado
-                ];
-
-                $request = $con->insert($sql,$arrValuesDet);
+                if($concepto["cuenta"] !=""){
+                    $strDescripcion = isset($concepto["descripcion"]) ? $concepto["descripcion"] : $strDescripcion;
+                    $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
+                    $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
+                    $sql="INSERT INTO comprobante_det (
+                        id_comp,
+                        cuenta,
+                        tercero,
+                        centrocosto,
+                        detalle,
+                        valdebito,
+                        valcredito,
+                        estado,
+                        vigencia,
+                        tipo_comp,
+                        numerotipo,
+                        bodega_ubicacion,
+                        cedula_catastral
+                    )
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+    
+                    $strIdComp = $intIdComp.' '.$intConsecutivo;
+                    $arrValuesDet = [
+                        $strIdComp,
+                        $concepto['cuenta'],
+                        $strTercero,
+                        $strCentroCosto,
+                        $strDescripcion,
+                        $debito,
+                        $credito,
+                        $intEstado,
+                        $strVigencia,
+                        $intIdComp,
+                        $intConsecutivo,
+                        $orden,
+                        $empleado
+                    ];
+    
+                    $request = $con->insert($sql,$arrValuesDet);
+                }
             }
             return $request;
         }
@@ -153,6 +155,122 @@
             $request = $con->select($sql);
             $cuenta = $request['valor_inicial'] ?? '';
             return $cuenta ?? '';
+        }
+
+        public static function getCuentasDestino($data){
+            $vigencia = $data["vigencia"];
+            $idDestino = $data["destino"];
+            $arrCuentas = [];
+            $arrAdd = [];
+
+            $con = getConexion();
+
+            $sql = "SELECT 
+                cuenta,
+                productoservicio,
+                fuente,
+                indicador_producto,
+                cod_vigenciag,
+                cuenta_debito, 
+                cuenta_credito, 
+                contabiliza, 
+                medio_pago,
+                seccion_presupuestal,
+                bpim,
+                detalle_sectorial,
+                id 
+            FROM 
+                ccpetdc_detalle
+            WHERE 
+                vigencia = ? AND 
+                consvigencia = ?
+            ";
+            
+
+            $request = $con->select_all($sql,[$vigencia, $idDestino]);
+
+            if(!empty($request)){
+                $idsDetalle = array_values(array_unique(array_filter(array_column($request, "id"), function($id){
+                    return $id !== "" && $id !== null;
+                })));
+
+                if(!empty($idsDetalle)){
+                    $placeholders = implode(",", array_fill(0, count($idsDetalle), "?"));
+                    $sqlAdd = "SELECT 
+                        id,
+                        id_detalle,
+                        cuenta_debito,
+                        cuenta_credito
+                    FROM 
+                        ccpetdc_cuentasadd 
+                    WHERE 
+                        id_detalle IN ($placeholders) AND
+                        (estado IS NULL OR estado <> 'N')
+                    ORDER BY id ASC";
+
+                    $add = $con->select_all($sqlAdd, $idsDetalle);
+                    foreach($add as $d){
+                        $arrAdd[$d["id_detalle"]][] = $d;
+                    }
+                }
+            }
+
+            foreach($request as $req){
+                $req["detalle_sectorial"] = $req["detalle_sectorial"] == "" ? 0 :$req["detalle_sectorial"];
+                
+                $llave = $req["cuenta"].
+                $req["fuente"].
+                $req["productoservicio"].
+                $req["indicador_producto"].
+                $req["cod_vigenciag"].
+                $req["medio_pago"].
+                $req["seccion_presupuestal"].
+                $req["bpim"].
+                $req["detalle_sectorial"];
+
+                $cuentasAdd = $arrAdd[$req["id"]] ?? [];
+                $tieneAdd = !empty($cuentasAdd);
+
+                $arrCuentas[$llave][] = [
+                    "cuenta_debito"=>$req["cuenta_debito"],
+                    "cuenta_credito"=>$req["cuenta_credito"],
+                    "contabiliza"=>$req["contabiliza"] == "S",
+                    "tiene_add"=>$tieneAdd,
+                    "id"=>$req["id"],
+                ];
+
+                foreach($cuentasAdd as $addCuenta){
+                    $arrCuentas[$llave][] = [
+                        "cuenta_debito"=>$addCuenta["cuenta_debito"],
+                        "cuenta_credito"=>$addCuenta["cuenta_credito"],
+                        "contabiliza"=>$req["contabiliza"] == "S",
+                        "tiene_add"=>true,
+                        "id"=>$addCuenta["id"],
+                    ];
+                }
+            }
+
+            return $arrCuentas;
+        }
+
+        public static function getCuentaPagar(){
+            $con = getConexion();
+            $sql = "SELECT cuenta FROM cuentapagar WHERE estado = 'S'";
+            $request = $con->select($sql)["cuenta"];
+            return $request;
+        }
+
+        public static function getCentrosCostos(){
+
+            $con = getConexion();
+            
+            $sql = "SELECT id_cc FROM centrocostos_seccionpresupuestal";
+            $request = $con->select_all($sql);
+            $datos = [];
+
+            foreach($request as $req){$datos[] = $req["id_cc"];}
+
+            return $datos;
         }
     }
 ?>
