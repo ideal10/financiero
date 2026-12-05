@@ -37,11 +37,11 @@ final readonly class ProcurementPlanList
                 'description' => (string) ($row['descripcion'] ?? ''),
                 'startDate' => self::date((string) ($row['fecha'] ?? '')),
                 'duration' => self::duration((int) ($row['duracion_estimada'] ?? 0), (int) ($row['dias'] ?? 0)),
-                'procurementMethod' => (string) ($row['nombre_modalidad'] ?? ''),
+                'procurementMethod' => ProcurementMethod::label((string) ($row['nombre_modalidad'] ?? '')),
                 'fundingSource' => (string) ($row['nombre_fuente'] ?? ''),
                 'estimatedValue' => (float) ($row['valor_estimado'] ?? 0),
                 'currentYearValue' => (float) ($row['valor_vigencia'] ?? 0),
-                'responsible' => (string) ($row['contacto_respon'] ?? ''),
+                'responsible' => trim((string) preg_replace('/\s+/u', ' ', (string) ($row['contacto_respon'] ?? ''))),
             ];
         }
 

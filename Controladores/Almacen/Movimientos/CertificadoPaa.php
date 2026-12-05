@@ -75,12 +75,7 @@ class CertificadoPaa extends Controllers{
 
     public function pdf() {
         if(checkPermiso("r", "almacen/movimientos/certificado-paa/buscar")) {
-            $dataCab = json_decode($_POST['data_cab'], true);
-            $data['titulo_pagina'] = "CERTIFICADO DE PLAN ANUAL DE ADQUISICIÓN";
-            $data['modulo'] = "ALMACEN";
-            $data['nombre_archivo'] ="certificado_plan_anual_adquisicion_" . $dataCab['codigo'];
-            $data['data_cab'] = $dataCab;
-            $data['data_productos'] = $_POST['data_productos'];
+            $data['id'] = (int) ($_POST['id'] ?? 0);
             $this->view->getView($this,"Almacen/Movimientos/CertificadoPaa/certificado-paa-pdf",$data,true);
         }else{
             header("location: ".URL);
