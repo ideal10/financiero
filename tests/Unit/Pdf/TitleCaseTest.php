@@ -27,4 +27,11 @@ final class TitleCaseTest extends TestCase
         $this->assertSame('Caja  General', TitleCase::convert(' CAJA  GENERAL '));
         $this->assertSame('', TitleCase::convert(''));
     }
+
+    public function test_only_text_written_mostly_in_upper_case_is_converted(): void
+    {
+        $this->assertSame('Impuesto Predial Unificado', TitleCase::fromUpperCase('IMPUESTO PREDIAL UNIFICADO'));
+        $this->assertSame('Mejoramiento de Vías Terciarias del Municipio -1.2.1-Ingresos Corrientes', TitleCase::fromUpperCase('MEJORAMIENTO DE VÍAS TERCIARIAS DEL MUNICIPIO -1.2.1-Ingresos corrientes'));
+        $this->assertSame('Aseguramiento al SGSSS del municipio', TitleCase::fromUpperCase(' Aseguramiento al SGSSS del municipio '));
+    }
 }

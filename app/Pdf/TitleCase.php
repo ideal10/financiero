@@ -32,4 +32,17 @@ final class TitleCase
 
         return implode('', $converted);
     }
+
+    /**
+     * convert() for text written mostly in upper case ("PROYECTO DE VÍAS
+     * -1.2.1-Ingresos corrientes"); text written mostly in lower case is left
+     * as it was, keeping its acronyms.
+     */
+    public static function fromUpperCase(string $text): string
+    {
+        $upper = preg_match_all('/\p{Lu}/u', $text);
+        $lower = preg_match_all('/\p{Ll}/u', $text);
+
+        return $upper > $lower ? self::convert($text) : trim($text);
+    }
 }
