@@ -28,9 +28,13 @@ abstract class DocumentPdf extends TCPDF
 
     private const float PANEL_WIDTH = 54.0;
 
-    private const float SIGNATURE_WIDTH = 85.0;
+    /** The size of a signature card; a document may print larger ones. */
+    protected const float SIGNATURE_WIDTH = 85.0;
 
-    private const float SIGNATURE_HEIGHT = 26.0;
+    protected const float SIGNATURE_HEIGHT = 26.0;
+
+    /** Whether the signature cards always sit at the foot of the last page. */
+    protected const bool SIGNATURES_AT_FOOT = false;
 
     private const float SIGNATURE_GAP = 10.0;
 
@@ -405,14 +409,15 @@ abstract class DocumentPdf extends TCPDF
     {
         $rows = (int) ceil(max(1, $count) / self::SIGNATURES_PER_ROW);
 
-        return 2.5 + self::SIGNATURE_TOP_GAP + $rows * self::SIGNATURE_HEIGHT + ($rows - 1) * self::SIGNATURE_ROW_GAP;
+        return 2.5 + self::SIGNATURE_TOP_GAP + $rows * static::SIGNATURE_HEIGHT + ($rows - 1) * self::SIGNATURE_ROW_GAP;
     }
 
     /**
      * The signature cards, two per row and kept together (a blank one to
      * sign by hand when there are no signers). On a page mostly filled by
      * the content they sit at its foot; on one the content barely uses (or
-     * a new page, when there is no room left), right after the content.
+     * a new page, when there is no room left), right after the content,
+     * unless the document keeps them at the foot (SIGNATURES_AT_FOOT).
      *
      * @param  list<Signatory>  $signatories
      */
@@ -420,7 +425,7 @@ abstract class DocumentPdf extends TCPDF
     {
         $signatories = $signatories !== [] ? $signatories : [new Signatory('', '')];
         $rows = array_chunk($signatories, self::SIGNATURES_PER_ROW);
-        $blockHeight = count($rows) * self::SIGNATURE_HEIGHT + (count($rows) - 1) * self::SIGNATURE_ROW_GAP;
+        $blockHeight = count($rows) * static::SIGNATURE_HEIGHT + (count($rows) - 1) * self::SIGNATURE_ROW_GAP;
         $bottom = $this->pageBottom();
 
         if ($this->GetY() + self::SIGNATURE_TOP_GAP + $blockHeight > $bottom) {
@@ -428,20 +433,20 @@ abstract class DocumentPdf extends TCPDF
         }
 
         $usedHeight = $this->GetY() - self::CONTENT_TOP;
-        $y = $usedHeight < ($bottom - self::CONTENT_TOP) / 2
+        $y = ! static::SIGNATURES_AT_FOOT && $usedHeight < ($bottom - self::CONTENT_TOP) / 2
             ? $this->GetY() + self::SIGNATURE_TOP_GAP
             : $bottom - $blockHeight;
 
         foreach ($rows as $row) {
-            $rowWidth = count($row) * self::SIGNATURE_WIDTH + (count($row) - 1) * self::SIGNATURE_GAP;
+            $rowWidth = count($row) * static::SIGNATURE_WIDTH + (count($row) - 1) * self::SIGNATURE_GAP;
             $x = self::MARGIN + ($this->contentWidth() - $rowWidth) / 2;
 
             foreach ($row as $signatory) {
                 $this->signatureCard($signatory, $band, $x, $y);
-                $x += self::SIGNATURE_WIDTH + self::SIGNATURE_GAP;
+                $x += static::SIGNATURE_WIDTH + self::SIGNATURE_GAP;
             }
 
-            $y += self::SIGNATURE_HEIGHT + self::SIGNATURE_ROW_GAP;
+            $y += static::SIGNATURE_HEIGHT + self::SIGNATURE_ROW_GAP;
         }
 
         $this->SetY($bottom);
@@ -455,8 +460,8 @@ abstract class DocumentPdf extends TCPDF
      */
     private function signatureCard(Signatory $signatory, string $band, float $x, float $y): void
     {
-        $width = self::SIGNATURE_WIDTH;
-        $height = self::SIGNATURE_HEIGHT;
+        $width = static::SIGNATURE_WIDTH;
+        $height = static::SIGNATURE_HEIGHT;
         $bandHeight = 5.0;
 
         $this->SetLineWidth(0.3);
