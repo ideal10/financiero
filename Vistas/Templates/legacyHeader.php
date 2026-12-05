@@ -29,7 +29,7 @@ $titulo = "IDEAL 10 SAS" . (!empty($arrModulo['nombre']) ? " - " . $arrModulo['n
 $foto = $_SESSION['info']['foto'] ?? '';
 ?>
 <?= App\Storage::urlScript() ?>
-<header class="header-content">
+<header class="header-content" id="app-top-bar">
     <div class="d-flex justify-between shadow bg-white">
         <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
             <button type="button" onclick="toggleMenu()" class="btn btn-primary btn-primary-hover d-flex justify-between align-items-center">

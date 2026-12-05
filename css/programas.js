@@ -1179,3 +1179,45 @@ window.addEventListener("load", function(){
 	}
 });
 
+
+/*
+ * Legacy pages of the new interface print the top bar (#app-top-bar, in
+ * Vistas/Templates/legacyHeader.php) after the sidebar, so the browser could
+ * paint the page without it and then add it. While the parser is still in
+ * the head, ask it to hold the first paint until the bar is parsed, with a
+ * render-blocking <link rel="expect">. A page uses the new interface when it
+ * loads css/style.css, which some pages link after this script, so it is
+ * also watched for. The MVC screens (which define base_url) print the link
+ * in headerAdmin.php, and windows opened inside an iframe have no bar.
+ */
+(function () {
+	if (document.body !== null || typeof base_url !== 'undefined' || window.self !== window.top) {
+		return;
+	}
+	const expectTopBar = function () {
+		if (document.body !== null || document.querySelector('link[rel="expect"]') !== null) {
+			return;
+		}
+		const link = document.createElement('link');
+		link.rel = 'expect';
+		link.href = '#app-top-bar';
+		link.setAttribute('blocking', 'render');
+		document.head.appendChild(link);
+	};
+	const usesNewInterface = function () {
+		return document.querySelector('link[href*="css/style.css"]') !== null;
+	};
+	if (usesNewInterface()) {
+		expectTopBar();
+		return;
+	}
+	const observer = new MutationObserver(function () {
+		if (document.body !== null) {
+			observer.disconnect();
+		} else if (usesNewInterface()) {
+			observer.disconnect();
+			expectTopBar();
+		}
+	});
+	observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
