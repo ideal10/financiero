@@ -445,8 +445,9 @@ abstract class DocumentPdf extends TCPDF
     }
 
     /**
-     * A bordered card: a pastel band, room to sign, the signature line and
-     * the signer's name and position under it ("Nombre" and "Cargo"
+     * A bordered card: a pastel band, room to sign (holding the scanned
+     * signature when there is one), the signature line and the signer's
+     * name and position under it ("Nombre" and "Cargo"
      * placeholders when nobody is set up to sign).
      */
     private function signatureCard(Signatory $signatory, string $band, float $x, float $y): void
@@ -467,6 +468,10 @@ abstract class DocumentPdf extends TCPDF
         $this->Cell($width, $bandHeight, $band, 0, 0, 'C', false, '', 0, false, 'T', 'M');
 
         $lineY = $y + $height - 10;
+        if ($signatory->signatureImage !== null && is_file($signatory->signatureImage)) {
+            $this->Image($signatory->signatureImage, $x + 15, $y + $bandHeight + 0.5, $width - 30, $lineY - $y - $bandHeight - 0.5, '', '', '', false, 300, '', false, false, 0, 'CB');
+        }
+
         $this->SetDrawColor(...Palette::MUTED);
         $this->Line($x + 8, $lineY, $x + $width - 8, $lineY);
 
