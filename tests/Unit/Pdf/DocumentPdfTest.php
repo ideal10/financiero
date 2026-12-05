@@ -35,18 +35,60 @@ final class DocumentPdfTest extends TestCase
         $pdf->renderTable(2, 1);
 
         $this->assertSame(1, $pdf->getNumPages());
+        $this->assertLessThan(120.0, $pdf->signatureCardTop);
+    }
+
+    public function test_a_document_can_keep_larger_signatures_at_the_foot(): void
+    {
+        $pdf = new FootSignedTablePdf(new Issuer('Municipio', '1'));
+
+        $pdf->renderTable(2, 1);
+
+        $this->assertSame(1, $pdf->getNumPages());
+        $this->assertEqualsWithDelta($pdf->getPageHeight() - $pdf->getBreakMargin() - 34.0, $pdf->signatureCardTop, 0.01);
+        $this->assertEqualsWithDelta(34.0, $pdf->signatureCardHeight, 0.01);
     }
 }
 
 /**
  * A table of rows with a totals row, followed by signatures, recording the
- * page each ended on.
+ * page each ended on and where the signature card was drawn.
  */
-final class SignedTablePdf extends DocumentPdf
+class SignedTablePdf extends DocumentPdf
 {
     public int $totalsPage = 0;
 
     public int $signaturesPage = 0;
+
+    public float $signatureCardTop = 0.0;
+
+    public float $signatureCardHeight = 0.0;
+
+    private bool $signing = false;
+
+    /**
+     * Records the card's outline, the tallest rounded rectangle drawn while
+     * signing.
+     *
+     * @param  float  $x
+     * @param  float  $y
+     * @param  float  $w
+     * @param  float  $h
+     * @param  float  $r
+     * @param  string  $round_corner
+     * @param  string  $style
+     * @param  array<mixed>  $border_style
+     * @param  array<mixed>  $fill_color
+     */
+    public function RoundedRect($x, $y, $w, $h, $r, $round_corner = '1111', $style = '', $border_style = [], $fill_color = []): void
+    {
+        if ($this->signing && $h > $this->signatureCardHeight) {
+            $this->signatureCardTop = (float) $y;
+            $this->signatureCardHeight = (float) $h;
+        }
+
+        parent::RoundedRect($x, $y, $w, $h, $r, $round_corner, $style, $border_style, $fill_color);
+    }
 
     public function renderTable(int $rowCount, int $signatoryCount): void
     {
@@ -65,7 +107,9 @@ final class SignedTablePdf extends DocumentPdf
         );
         $this->totalsPage = $this->getPage();
 
+        $this->signing = true;
         $this->signatures($signatories);
+        $this->signing = false;
         $this->signaturesPage = $this->getPage();
     }
 
@@ -78,4 +122,14 @@ final class SignedTablePdf extends DocumentPdf
     {
         return ['No.' => '1'];
     }
+}
+
+/**
+ * The same document with larger signature cards kept at the foot.
+ */
+final class FootSignedTablePdf extends SignedTablePdf
+{
+    protected const float SIGNATURE_HEIGHT = 34.0;
+
+    protected const bool SIGNATURES_AT_FOOT = true;
 }
