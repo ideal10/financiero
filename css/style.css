@@ -897,12 +897,15 @@ table.table.table-base{
 /*
  * The top bar runs edge to edge above the sidebar. Pages print it inside the
  * content column (sidebar, then .content-display > header), so it is fixed to
- * the top and the layout row starts below it.
+ * the top and the layout row starts below it. The row makes room for the bar
+ * as soon as the sidebar is there (every page with the sidebar has the bar):
+ * waiting for the bar itself, which arrives after the sidebar, painted the
+ * sidebar at the top and then pushed it down on every page load.
  */
 :root{
     --header-height: calc(30px + 1.5 * var(--spacer));
 }
-div:has(> .menu-sidebar ~ .content-display > header.header-content){
+div:has(> .menu-sidebar){
     padding-top: var(--header-height);
     box-sizing: border-box;
 }
