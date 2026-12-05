@@ -1868,7 +1868,13 @@
         return $arrModulos;
     }
     function checkPermiso($permiso,$ruta=""){
-        getPermisos();
+        /* getPermisos() rebuilds the whole menu with about a thousand queries:
+           once per request is enough. */
+        static $permissionsLoaded = false;
+        if(!$permissionsLoaded){
+            getPermisos();
+            $permissionsLoaded = true;
+        }
         $ruta = str_replace(".php","",$ruta);
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
