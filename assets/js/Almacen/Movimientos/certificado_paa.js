@@ -274,18 +274,7 @@ const app = ({
                 input.value = value;
                 form.appendChild(input);
             }
-            const data = {
-                codigo: this.codigo,
-                vigencia: this.vigencia,
-                fecha: this.fecha,
-                codigo_paa: parseInt(this.codigoPaa),
-                objeto: this.objeto,
-                valor_paa: parseFloat(this.valorVigenciaPaa),
-                valor_solicitado: parseFloat(this.valor),
-                estado: this.estado
-            };
-            addField("data_cab",JSON.stringify(data));
-            addField("data_productos",JSON.stringify(this.arrProductos));
+            addField("id",this.id);
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
