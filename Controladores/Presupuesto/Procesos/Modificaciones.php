@@ -145,6 +145,7 @@
                     }
 
                     $data['modulo'] = "PRESUPUESTO";
+                    $data['modificacion'] = $modificacion;
                     $data['data'] = $request;
                     $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-pdf",$data,true);
                 }else{
