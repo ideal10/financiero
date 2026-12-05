@@ -1187,37 +1187,70 @@ window.addEventListener("load", function(){
  * the head, ask it to hold the first paint until the bar is parsed, with a
  * render-blocking <link rel="expect">. A page uses the new interface when it
  * loads css/style.css, which some pages link after this script, so it is
- * also watched for. The MVC screens (which define base_url) print the link
- * in headerAdmin.php, and windows opened inside an iframe have no bar.
+ * also watched for. Pages with the bar open their body with the layout
+ * wrapper and the sidebar; when the body starts with anything else the page
+ * has no bar, and the link is removed so its first paint does not wait. The
+ * MVC screens (which define base_url) print the link in headerAdmin.php, and
+ * windows opened inside an iframe have no bar.
  */
 (function () {
 	if (document.body !== null || typeof base_url !== 'undefined' || window.self !== window.top) {
 		return;
 	}
+	let link = null;
+	const usesNewInterface = function () {
+		return document.querySelector('link[href*="css/style.css"]') !== null;
+	};
 	const expectTopBar = function () {
-		if (document.body !== null || document.querySelector('link[rel="expect"]') !== null) {
-			return;
+		if (document.querySelector('link[rel="expect"]') !== null) {
+			return false;
 		}
-		const link = document.createElement('link');
+		link = document.createElement('link');
 		link.rel = 'expect';
 		link.href = '#app-top-bar';
 		link.setAttribute('blocking', 'render');
 		document.head.appendChild(link);
+		return true;
 	};
-	const usesNewInterface = function () {
-		return document.querySelector('link[href*="css/style.css"]') !== null;
+	const ignored = ['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'TEMPLATE'];
+	const bodyStartsWithoutSidebar = function () {
+		const wrapper = Array.from(document.body.children).find(function (element) {
+			return !ignored.includes(element.tagName);
+		});
+		if (wrapper === undefined) {
+			return null;
+		}
+		if (!wrapper.matches('div.d-flex')) {
+			return true;
+		}
+		const first = Array.from(wrapper.children).find(function (element) {
+			return !ignored.includes(element.tagName);
+		});
+		return first === undefined ? null : !first.matches('.menu-sidebar');
 	};
-	if (usesNewInterface()) {
-		expectTopBar();
-		return;
-	}
 	const observer = new MutationObserver(function () {
-		if (document.body !== null) {
-			observer.disconnect();
-		} else if (usesNewInterface()) {
-			observer.disconnect();
-			expectTopBar();
+		if (link === null) {
+			if (document.body !== null) {
+				observer.disconnect();
+			} else if (usesNewInterface() && !expectTopBar()) {
+				observer.disconnect();
+			}
+			return;
+		}
+		if (document.body === null) {
+			return;
+		}
+		const withoutSidebar = bodyStartsWithoutSidebar();
+		if (withoutSidebar === null) {
+			return;
+		}
+		observer.disconnect();
+		if (withoutSidebar) {
+			link.remove();
 		}
 	});
+	if (usesNewInterface() && !expectTopBar()) {
+		return;
+	}
 	observer.observe(document.documentElement, { childList: true, subtree: true });
 })();
