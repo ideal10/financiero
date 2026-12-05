@@ -51,6 +51,17 @@ final readonly class Issuer
     }
 
     /**
+     * The same issuer with another email, e.g. a module's own address; an
+     * empty one keeps the current email.
+     */
+    public function withEmail(string $email): self
+    {
+        $email = trim($email);
+
+        return $email === '' ? $this : new self($this->name, $this->taxId, $this->address, $this->phone, $this->website, $email);
+    }
+
+    /**
      * The non-empty contact details, labelled for a footer.
      *
      * @return list<string>

@@ -37,4 +37,13 @@ final class IssuerTest extends TestCase
         $this->assertSame('', $issuer->taxId);
         $this->assertSame(['Teléfono: 123'], $issuer->contactLines());
     }
+
+    public function test_a_module_email_replaces_the_entity_email_unless_empty(): void
+    {
+        $issuer = new Issuer('Municipio', '1', 'Calle 1', '300', 'www.m.gov.co', 'general@m.gov.co');
+
+        $this->assertSame('presupuesto@m.gov.co', $issuer->withEmail(' presupuesto@m.gov.co ')->email);
+        $this->assertSame('Calle 1', $issuer->withEmail('presupuesto@m.gov.co')->address);
+        $this->assertSame($issuer, $issuer->withEmail(''));
+    }
 }
