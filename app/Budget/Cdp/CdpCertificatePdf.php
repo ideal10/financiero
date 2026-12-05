@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Budget\Cdp;
 
+use App\Budget\BudgetBreakdownTables;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
@@ -20,6 +21,8 @@ use App\Pdf\Palette;
  */
 final class CdpCertificatePdf extends DocumentPdf
 {
+    use BudgetBreakdownTables;
+
     /**
      * @param  list<string>  $watermarks  images laid faintly over every page
      *                                    (the reversed and voided stamps)
@@ -44,8 +47,8 @@ final class CdpCertificatePdf extends DocumentPdf
         $this->statement();
         $this->generalInformation();
         $this->imputation();
-        $this->operatingBreakdown();
-        $this->investmentBreakdown();
+        $this->operatingBreakdown($this->certificate->operatingLines);
+        $this->investmentBreakdown($this->certificate->investmentLines);
         $this->futureYears();
         $this->items();
         $this->sectoralCodes();
@@ -179,76 +182,6 @@ final class CdpCertificatePdf extends DocumentPdf
             ['label' => 'Dependencia', 'value' => $this->certificate->dependency, 'labelWidth' => 23.0, 'valueWidth' => $this->contentWidth() - 152.0],
         ]);
         $this->Ln(2);
-    }
-
-    private function operatingBreakdown(): void
-    {
-        if ($this->certificate->operatingLines === []) {
-            return;
-        }
-
-        $this->sectionTitle('Discriminación presupuestal');
-        $this->table(
-            [
-                ['label' => 'Tipo presupuesto', 'width' => 24.0, 'align' => 'L'],
-                ['label' => 'Tipo gasto', 'width' => 24.0, 'align' => 'L'],
-                ['label' => 'División gasto', 'width' => 24.0, 'align' => 'L'],
-                ['label' => 'Subdivisión gasto', 'width' => 24.0, 'align' => 'L'],
-                ['label' => 'CCPET', 'width' => 28.0, 'align' => 'L'],
-                ['label' => 'CPC', 'width' => 22.0, 'align' => 'L'],
-                ['label' => 'Fuente', 'width' => $this->contentWidth() - 170.0, 'align' => 'L'],
-                ['label' => 'Valor', 'width' => 24.0, 'align' => 'R'],
-            ],
-            array_map(fn (array $line): array => [
-                $line['budgetType'],
-                $line['expenseType'],
-                $line['expenseDivision'],
-                $line['expenseSubdivision'],
-                $line['account'],
-                $line['cpc'],
-                $line['source'],
-                $this->money($line['value']),
-            ], $this->certificate->operatingLines),
-            null,
-            6.5,
-        );
-    }
-
-    private function investmentBreakdown(): void
-    {
-        if ($this->certificate->investmentLines === []) {
-            return;
-        }
-
-        $this->sectionTitle('Discriminación presupuestal');
-        $this->table(
-            [
-                ['label' => 'Sector', 'width' => 18.0, 'align' => 'L'],
-                ['label' => 'Programa', 'width' => 18.0, 'align' => 'L'],
-                ['label' => 'Subprograma', 'width' => 18.0, 'align' => 'L'],
-                ['label' => 'Producto', 'width' => 17.0, 'align' => 'L'],
-                ['label' => 'Indicador', 'width' => 17.0, 'align' => 'L'],
-                ['label' => 'BPIN', 'width' => 40.0, 'align' => 'L'],
-                ['label' => 'Meta', 'width' => 12.0, 'align' => 'L'],
-                ['label' => 'Fuente', 'width' => 18.0, 'align' => 'L'],
-                ['label' => 'CCPET', 'width' => $this->contentWidth() - 178.0, 'align' => 'C'],
-                ['label' => 'Valor', 'width' => 20.0, 'align' => 'R'],
-            ],
-            array_map(fn (array $line): array => [
-                $line['sector'],
-                $line['program'],
-                $line['subprogram'],
-                $line['product'],
-                $line['indicator'],
-                $line['bpin'],
-                $line['goal'],
-                $line['source'],
-                $line['account'],
-                $this->money($line['value']),
-            ], $this->certificate->investmentLines),
-            null,
-            6.0,
-        );
     }
 
     private function futureYears(): void
