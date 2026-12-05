@@ -6417,7 +6417,13 @@
     }
 
 	function checkPermisoLegacy($permiso,$ruta=""){
-		getPermisosLegacy();
+		/* getPermisosLegacy() rebuilds the whole menu with about a thousand
+		   queries: once per request is enough. */
+		static $permissionsLoaded = false;
+		if(!$permissionsLoaded){
+			getPermisosLegacy();
+			$permissionsLoaded = true;
+		}
 		$ruta = str_replace(".php","",$ruta);
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
