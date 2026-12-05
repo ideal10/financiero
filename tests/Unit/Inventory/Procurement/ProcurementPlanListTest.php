@@ -12,13 +12,13 @@ final class ProcurementPlanListTest extends TestCase
     public function test_it_reads_the_screen_rows(): void
     {
         $list = ProcurementPlanList::fromScreen([
-            ['codigo' => '12', 'descripcion' => 'Compra de papelería', 'fecha' => '2026-02-01', 'duracion_estimada' => '3', 'dias' => '15', 'nombre_modalidad' => 'Mínima cuantía', 'nombre_fuente' => 'Recursos propios', 'valor_estimado' => '1500000', 'valor_vigencia' => '1000000', 'contacto_respon' => 'SECRETARIA DE GOBIERNO'],
+            ['codigo' => '12', 'descripcion' => 'Compra de papelería', 'fecha' => '2026-02-01', 'duracion_estimada' => '3', 'dias' => '15', 'nombre_modalidad' => 'CONTRATACION_MINIMA_CUANTIA', 'nombre_fuente' => 'Recursos propios', 'valor_estimado' => '1500000', 'valor_vigencia' => '1000000', 'contacto_respon' => ' DIANA DUQUE      SECRETARIA DE GOBIERNO '],
             ['codigo' => 13, 'fecha' => '01/03/2026', 'duracion_estimada' => 1, 'dias' => 1, 'valor_estimado' => 250000.5],
             'not a row',
         ]);
 
         $this->assertSame([
-            ['code' => '12', 'description' => 'Compra de papelería', 'startDate' => '01/02/2026', 'duration' => '3 meses y 15 días', 'procurementMethod' => 'Mínima cuantía', 'fundingSource' => 'Recursos propios', 'estimatedValue' => 1500000.0, 'currentYearValue' => 1000000.0, 'responsible' => 'SECRETARIA DE GOBIERNO'],
+            ['code' => '12', 'description' => 'Compra de papelería', 'startDate' => '01/02/2026', 'duration' => '3 meses y 15 días', 'procurementMethod' => 'Contratación de mínima cuantía', 'fundingSource' => 'Recursos propios', 'estimatedValue' => 1500000.0, 'currentYearValue' => 1000000.0, 'responsible' => 'DIANA DUQUE SECRETARIA DE GOBIERNO'],
             ['code' => '13', 'description' => '', 'startDate' => '01/03/2026', 'duration' => '1 mes y 1 día', 'procurementMethod' => '', 'fundingSource' => '', 'estimatedValue' => 250000.5, 'currentYearValue' => 0.0, 'responsible' => ''],
         ], $list->rows);
         $this->assertSame(1750000.5, $list->estimatedTotal());

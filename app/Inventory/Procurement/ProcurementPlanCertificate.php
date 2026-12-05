@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Inventory\Procurement;
+
+use App\Budget\Signatory;
+
+/**
+ * A certificate that an annual procurement plan entry (PAA) includes the
+ * products it lists, as printed by the warehouse.
+ */
+final readonly class ProcurementPlanCertificate
+{
+    public const string VOIDED = 'N';
+
+    /**
+     * @param  list<array{code: string, name: string, entersWarehouse: bool}>  $products
+     */
+    public function __construct(
+        public string $number,
+        public string $fiscalYear,
+        public string $date,
+        public string $status,
+        public string $planCode,
+        public string $planDescription,
+        public float $planValue,
+        public float $requestedValue,
+        public string $procurementMethod,
+        public string $fundingSource,
+        public string $contractingMonth,
+        public string $duration,
+        public string $responsible,
+        public array $products,
+        public Signatory $authorizer,
+    ) {
+    }
+
+    public function isVoided(): bool
+    {
+        return $this->status === self::VOIDED;
+    }
+
+    /**
+     * What the certificate attests, with the plan entry's description quoted
+     * as it was typed.
+     */
+    public function statement(): string
+    {
+        return 'Que en el plan anual de adquisiciones municipal con código '.$this->planCode
+            .', cuya descripción es "'.trim($this->planDescription).'"'
+            .', se encuentran incluidos los servicios y/o elementos que se detallan a continuación.';
+    }
+}
