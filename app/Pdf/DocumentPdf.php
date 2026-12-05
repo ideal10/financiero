@@ -23,6 +23,9 @@ abstract class DocumentPdf extends TCPDF
 
     protected const float TOTALS_HEIGHT = 6.0;
 
+    /** 'P' for portrait, 'L' for landscape (wide listings). */
+    protected const string ORIENTATION = 'P';
+
     private const float PANEL_WIDTH = 54.0;
 
     private const float SIGNATURE_WIDTH = 85.0;
@@ -43,7 +46,7 @@ abstract class DocumentPdf extends TCPDF
         private readonly string $printedBy = '',
         private readonly string $ipAddress = '',
     ) {
-        parent::__construct('P', 'mm', 'LETTER', true, 'UTF-8', false);
+        parent::__construct(static::ORIENTATION, 'mm', 'LETTER', true, 'UTF-8', false);
 
         $this->SetCreator('IDEAL.10');
         $this->SetAuthor($issuer->name);
