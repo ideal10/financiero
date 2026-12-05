@@ -158,14 +158,17 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         );
     }
 
-    public function test_the_first_paint_waits_for_the_top_bar_the_pages_print(): void
+    public function test_the_first_paint_waits_for_the_top_bar_only_on_pages_that_print_it(): void
     {
         $root = dirname(__DIR__, 2);
 
         $this->assertStringContainsString('<header class="header-content" id="app-top-bar">', (string) file_get_contents($root.'/Vistas/Templates/legacyHeader.php'));
         $this->assertStringContainsString('<header class="header-content" id="app-top-bar">', (string) file_get_contents($root.'/Vistas/Templates/headerAdmin.php'));
         $this->assertStringContainsString('<link rel="expect" href="#app-top-bar" blocking="render">', (string) file_get_contents($root.'/Vistas/Templates/headerAdmin.php'));
-        $this->assertStringContainsString("link.href = '#app-top-bar';", (string) file_get_contents($root.'/css/programas.js'));
+        $this->assertMatchesRegularExpression(
+            "~link\\.href = '#app-top-bar';.*matches\\('div\\.d-flex'\\).*matches\\('\\.menu-sidebar'\\).*if \\(withoutSidebar\\) \\{\\s*link\\.remove\\(\\);~s",
+            (string) file_get_contents($root.'/css/programas.js')
+        );
     }
 
     #[RunInSeparateProcess]
