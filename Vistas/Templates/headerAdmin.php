@@ -66,6 +66,8 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
         <?php /* !important: layout rules such as .page-content:has(> .home) set display and would show the raw template before Vue mounts. */ ?>
         <style> [v-cloak]{display : none !important;} </style>
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
+        <?php /* The first paint waits for the top bar, which comes after the sidebar, so it never shows without it. */ ?>
+        <?php if($isHeader){ ?><link rel="expect" href="#app-top-bar" blocking="render"><?php } ?>
 	</head>
     <body>
         <div class="d-flex" style="height:100vh">
@@ -79,7 +81,7 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
             <?php /* Only the parts Vue renders wait for it (v-cloak); the header is static and paints with the sidebar. */ ?>
             <div id="myapp" class ="w-100 content-display">
                 <?php if($isHeader){?>
-                <header class="header-content">
+                <header class="header-content" id="app-top-bar">
                     <div class = "d-flex justify-between shadow bg-white">
                         <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
                             <?php  if($isMenu){ ?>
