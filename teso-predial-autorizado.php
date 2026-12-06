@@ -4,4 +4,4 @@ require __DIR__ . '/vendor/autoload.php';
 
 use AMS\Embed;
 
-Embed::create('private/treasury/authorized_invoices', 'teso', ':: IDEAL 10 - Tesorería');
+Embed::create('office/treasury/authorized_invoices', 'teso', ':: IDEAL 10 - Tesorería');
