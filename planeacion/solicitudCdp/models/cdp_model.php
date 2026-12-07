@@ -509,6 +509,19 @@
             $this->update($sql,[$data["numero"],$data["objeto"],$total,$id]);
         }
 
+        /* Solicitudes anterior y siguiente (no anuladas) de la misma vigencia */
+        public function get_solicitudes_vecinas($id) {
+            $actual = $this->select("SELECT vigencia, consecutivo FROM plan_solicitud_cdp WHERE id = ?", [$id]);
+            if (!$actual) {
+                return ["anterior" => null, "siguiente" => null];
+            }
+
+            $anterior = $this->select("SELECT consecutivo, fecha_solicitud FROM plan_solicitud_cdp WHERE vigencia = ? AND consecutivo < ? AND estado != 'N' ORDER BY consecutivo DESC LIMIT 1", [$actual["vigencia"], $actual["consecutivo"]]);
+            $siguiente = $this->select("SELECT consecutivo, fecha_solicitud FROM plan_solicitud_cdp WHERE vigencia = ? AND consecutivo > ? AND estado != 'N' ORDER BY consecutivo ASC LIMIT 1", [$actual["vigencia"], $actual["consecutivo"]]);
+
+            return ["anterior" => $anterior ?: null, "siguiente" => $siguiente ?: null];
+        }
+
         /* Update data */
         public function update_cab($data) {
 
