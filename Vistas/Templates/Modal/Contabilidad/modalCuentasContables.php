@@ -3,7 +3,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Buscar cuentas contables</h5>
-                <button type="button" @click="isModalRps=false;" class="btn btn-close"><div></div><div></div></button>
+                <button type="button" @click="isModalCuentasContables=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
                 <div class="d-flex">

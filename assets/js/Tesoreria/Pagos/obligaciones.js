@@ -121,6 +121,12 @@ const app = {
         save: async function () {
             const vue = this;
 
+            if (!vue.validarRubrosDetalle()) {
+                vue.showTab(1);
+                Swal.fire("Error", "Por favor, revise los valores de los rubros en la pestaña de orden de pago.", "error");
+                return;
+            }
+
             if (!vue.validarPagosAnteriores()) {
                 vue.showTab(3);
                 Swal.fire("Error", "Por favor, revise los montos en la pestaña de pagos anteriores.", "error");
@@ -147,9 +153,9 @@ const app = {
                     if (objData.status) {
                         Swal.fire("Guardado", objData.msg, "success");
                         if(objData.id){
-                            /* setTimeout(function () {
-                                window.location.reload();
-                            }, 1500); */
+                            setTimeout(function () {
+                                window.location.href = base_url + "/tesoreria/pagos/obligaciones/ver/" + objData.id;
+                            }, 1500);
                         }
                     } else {
                         vue.errores = objData.errores ? objData.errores : {};
@@ -317,6 +323,24 @@ const app = {
             this.objForm.descuentos.push({...this.objRetencion});
         },
 
+        aplicaBaseIva: function (retencion) {
+            if (!retencion) return false;
+            if (retencion.iva !== undefined && retencion.iva !== null && retencion.iva !== "") {
+                return String(retencion.iva) === "1" || retencion.iva === true;
+            }
+            const encontrada = (this.arrRetenciones || []).find(
+                (e) => String(e.id) === String(retencion.id)
+            );
+            return encontrada ? String(encontrada.iva) === "1" : false;
+        },
+
+        getBaseRetencion: function (retencion) {
+            if (this.aplicaBaseIva(retencion)) {
+                return parseFloat(parseDecimal(this.objForm.iva)) || 0;
+            }
+            return parseFloat(parseDecimal(this.totalBase)) || 0;
+        },
+
         onSelectRetencion:function(){
             const codigo = this.selectRetencion;
             if (!codigo) {
@@ -324,13 +348,13 @@ const app = {
                 return;
             }
 
-            const encontrada = this.arrRetenciones.find((e) => e.id === codigo);
+            const encontrada = this.arrRetenciones.find((e) => String(e.id) === String(codigo));
             if (!encontrada) return;
 
             this.objRetencion = {
                 ...encontrada,
                 nombre: `${encontrada.codigo} - ${encontrada.nombre}`,
-                base: this.totalBase,
+                base: this.getBaseRetencion(encontrada),
                 valor: 0
             };
 
@@ -342,11 +366,11 @@ const app = {
 
             const porcentaje = (parseFloat(data.porcentaje) || 0) / 100;
 
-            let base = parseDecimal(data.base) || 0;
-            let valor = parseDecimal(data.valor) || 0;
+            let base = parseFloat(parseDecimal(data.base)) || 0;
+            let valor = parseFloat(parseDecimal(data.valor)) || 0;
 
             if (tipo === "base") {
-                base = parseDecimal(data.base_formato) || 0;
+                base = parseFloat(parseDecimal(data.base_formato)) || 0;
                 valor = porcentaje * base;
                 valor = valor > 0 ? Math.round(valor / 1000) * 1000 : 0;
 
@@ -355,7 +379,7 @@ const app = {
                 data.valor_formato = formatNumber(valor);
             } 
             else if (tipo === "valor") {
-                valor = parseDecimal(data.valor_formato) || 0;
+                valor = parseFloat(parseDecimal(data.valor_formato)) || 0;
                 base = porcentaje > 0 ? valor / porcentaje : 0;
 
                 data.valor = valor;
@@ -364,11 +388,11 @@ const app = {
             } 
             else if (tipo === "auto") {
                 if (data.auto) {
-                    base = this.totalBase;
+                    base = this.getBaseRetencion(data);
                     valor = porcentaje * base;
                     valor = valor > 0 ? Math.round(valor / 1000) * 1000 : 0;
                 } else {
-                    valor = parseDecimal(data.valor) || 0;
+                    valor = parseFloat(parseDecimal(data.valor)) || 0;
                     base = porcentaje > 0 ? valor / porcentaje : 0;
                 }
 
@@ -380,12 +404,12 @@ const app = {
         },
 
         updateBaseRete:function(){
-            const descuentos = this.objForm.descuentos;
-            let base = this.totalBase;
+            const descuentos = this.objForm.descuentos || [];
 
             for(let i=0;i < descuentos.length;i++){
                 const data = descuentos[i];
                 if(data["auto"]){
+                    const base = this.getBaseRetencion(data);
                     const porcentaje = (parseFloat(data.porcentaje) || 0) / 100;
                     let valor = porcentaje * base;
                     valor = valor > 0 ? Math.round(valor / 1000) * 1000 : 0;
@@ -398,7 +422,9 @@ const app = {
                 }
             }
 
-            this.objForm.descuentos;
+            if (this.objRetencion && this.objRetencion.id && this.objRetencion.auto) {
+                this.calcularRetencion("auto", this.objRetencion);
+            }
         },
 
         delItem: function (id) {
@@ -409,6 +435,84 @@ const app = {
         formatInputNumber:function(data,conFormato, sinFormato) {
             data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
+        },
+
+        validarRubroSaldo: function (data) {
+            if (!data) return true;
+
+            if (!data.errores || typeof data.errores !== "object") {
+                data.errores = { debito: [], credito: [], saldo: [] };
+            }
+
+            const errores = [];
+            const valor = parseFloat(parseDecimal(data.saldo));
+            const saldoActual = parseFloat(parseDecimal(
+                data.saldo_actual !== undefined ? data.saldo_actual : data.saldo
+            ));
+            const esUnicoRubro = Array.isArray(this.objForm.detalle) && this.objForm.detalle.length === 1;
+
+            if (isNaN(valor) || valor < 0) {
+                errores.push("El valor no puede ser menor a cero.");
+            } else if (esUnicoRubro && valor <= 0) {
+                errores.push("El valor debe ser mayor a cero.");
+            } else if (!isNaN(saldoActual) && valor > saldoActual) {
+                errores.push(`El valor debe ser menor o igual al saldo actual (${formatNumber(parseDecimal(saldoActual))}).`);
+            }
+
+            data.errores.saldo = errores;
+            this.actualizarErroresDetalle();
+            return errores.length === 0;
+        },
+
+        actualizarErroresDetalle: function () {
+            const detalle = this.objForm.detalle || [];
+            const tieneErroresSaldo = detalle.some(
+                (item) => item && item.errores && Array.isArray(item.errores.saldo) && item.errores.saldo.length > 0
+            );
+            const totalInvalido = detalle.length > 0 && parseFloat(parseDecimal(this.totalOrden)) <= 0;
+
+            const mensajesExistentes = this.errores && this.errores.detalle
+                ? Object.values(this.errores.detalle).filter(
+                    (msg) =>
+                        msg &&
+                        msg !== "Algunos valores de los rubros son mayores a su saldo." &&
+                        msg !== "Algunos valores de los rubros no son válidos." &&
+                        msg !== "Algunos valores de los rubros superan el saldo actual o no son válidos." &&
+                        msg !== "El valor total de la orden de pago debe ser mayor a cero."
+                )
+                : [];
+
+            if (tieneErroresSaldo) {
+                mensajesExistentes.push("Algunos valores de los rubros superan el saldo actual o no son válidos.");
+            }
+            if (totalInvalido) {
+                mensajesExistentes.push("El valor total de la orden de pago debe ser mayor a cero.");
+            }
+
+            if (mensajesExistentes.length > 0 || (this.errores && this.errores.detalle)) {
+                this.errores = {
+                    ...this.errores,
+                    detalle: mensajesExistentes
+                };
+            }
+        },
+
+        validarRubrosDetalle: function () {
+            const detalle = this.objForm.detalle || [];
+            let esValido = true;
+
+            for (let i = 0; i < detalle.length; i++) {
+                if (!this.validarRubroSaldo(detalle[i])) {
+                    esValido = false;
+                }
+            }
+
+            if (detalle.length > 0 && parseFloat(parseDecimal(this.totalOrden)) <= 0) {
+                esValido = false;
+            }
+
+            this.actualizarErroresDetalle();
+            return esValido;
         },
 
         puedeAmortizarPagoAnterior: function (data) {
@@ -587,9 +691,6 @@ const app = {
                         Swal.fire("Estado actualizado", objData.msg, "success");
                         if (vueObj.$refs.pageType && vueObj.$refs.pageType.value == 2) {
                             vueObj.objForm.estado = "N";
-                            setTimeout(function () {
-                                window.location.reload();
-                            }, 1200);
                         } else {
                             vueObj.getSearch(vueObj.intPagina, "buscar");
                         }
@@ -614,13 +715,26 @@ const app = {
             return total;
         },
 
+        totalSaldoActual:function(){
+            let total = 0;
+            const datos = this.objForm.detalle || [];
+
+            for(let i=0; i < datos.length; i++){
+                let e = datos[i];
+                const saldoActual = e.saldo_actual !== undefined ? e.saldo_actual : e.saldo;
+                total += parseFloat(parseDecimal(saldoActual)) || 0;
+            }
+
+            return total;
+        },
+
         totalOrden:function(){
             let total = 0;
-            const datos = this.objForm.detalle;
+            const datos = this.objForm.detalle || [];
             
             for(let i=0; i < datos.length;i++){
                 let e = datos[i];
-                total += parseFloat(e.saldo);
+                total += parseFloat(parseDecimal(e.saldo)) || 0;
             }
 
             return total;
@@ -628,10 +742,10 @@ const app = {
 
         totalBase:function(){
             let total = 
-            (parseFloat(this.totalPagosAnteriores)+
-            parseFloat(this.totalOrden)+
-            parseFloat(this.objForm.pagos_vigencia)) - 
-            parseFloat(this.objForm.iva);
+            ((parseFloat(parseDecimal(this.totalPagosAnteriores)) || 0) +
+            (parseFloat(parseDecimal(this.totalOrden)) || 0) +
+            (parseFloat(parseDecimal(this.objForm.pagos_vigencia)) || 0)) - 
+            (parseFloat(parseDecimal(this.objForm.iva)) || 0);
             return total;
         },
 

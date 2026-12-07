@@ -267,6 +267,8 @@ class ObligacionesModel extends Mysql
             ];
             $rubro["saldo"] = floatval($r["valor"]);
             $rubro["saldo_formato"] = formatNum($r["valor"], 2);
+            $rubro["saldo_actual"] = floatval($r["valor"]);
+            $rubro["saldo_actual_formato"] = formatNum($r["valor"], 2);
             $rubro["errores"] = ["debito" => [], "credito" => [], "saldo" => []];
 
             $detalle[] = $rubro;
@@ -278,6 +280,7 @@ class ObligacionesModel extends Mysql
                 r.id_retencion AS id,
                 ret.codigo,
                 ret.nombre,
+                COALESCE(ret.iva, '0') AS iva,
                 r.porcentaje,
                 r.base,
                 r.valor,
@@ -298,6 +301,7 @@ class ObligacionesModel extends Mysql
                 "codigo" => $ret["codigo"] ?? "",
                 "nombre" => trim(($ret["codigo"] ?? "")." - ".($ret["nombre"] ?? "")),
                 "porcentaje" => floatval($ret["porcentaje"]),
+                "iva" => (string) ($ret["iva"] ?? "0"),
                 "valor" => $valorRet,
                 "valor_formato" => formatNum($valorRet, 2),
                 "base" => $baseRet,
@@ -507,8 +511,8 @@ class ObligacionesModel extends Mysql
             $limit = " LIMIT $intInicio,$intPaginas";
         }
 
-        $filtros["consvigencia"] = $filtros["consvigencia"] != "" ? "AND DC.consvigencia = {$filtros['consvigencia']}" : "";
-        $filtros["cdp"] = $filtros["cdp"] != "" ? "AND RP.idcdp = {$filtros['cdp']}" : "";
+        $filtros["consvigencia"] = $filtros["consvigencia"] != "" && $filtros["consvigencia"] > 0 ? "AND DC.consvigencia = {$filtros['consvigencia']}" : "";
+        $filtros["cdp"] = $filtros["cdp"] != ""  && $filtros["cdp"] > 0 ? "AND RP.idcdp = {$filtros['cdp']}" : "";
 
         $condicionSaldoDisponible = "(
             RP.valor
@@ -641,7 +645,7 @@ class ObligacionesModel extends Mysql
             "rp"=>$this->data["rp"],
             "cdp"=>$this->data["cdp"],
             "objeto"=>$this->data["objeto"],
-            "objeto_orden"=>"",
+            "objeto_orden"=>$this->data["objeto"],
             "detalle"=>$this->selectRpDetalle(),
             "pagos_anteriores"=>$this->selectPagosAnteriores(),
             "valor_rp"=>$this->data["valor"],
@@ -732,8 +736,8 @@ class ObligacionesModel extends Mysql
                 "divipola"=>$r["divipola"]
             ]);
             
-            $pagoAnterior = $this->pagosAnteriores[$llaveDestino];
-            $saldo = $saldo-$pagoAnterior;
+            $pagoAnterior = $this->pagosAnteriores[$llaveDestino] ?? 0;
+            $saldo = round(floatval($saldo) - floatval($pagoAnterior), 2);
 
             if(isset($cuentasDestino[$llaveDestino])){
                 $cuentaDestino = $cuentasDestino[$llaveDestino];
@@ -747,8 +751,11 @@ class ObligacionesModel extends Mysql
                 ]];
             }
 
-            $rubro["errores"]["debito"] = [];
-            $rubro["errores"]["credito"] = [];
+            $rubro["errores"] = [
+                "debito" => [],
+                "credito" => [],
+                "saldo" => [],
+            ];
 
             $totalCuentas = count($cuentaDestino);
             $flagCuentas = $totalCuentas === 1;
@@ -758,7 +765,9 @@ class ObligacionesModel extends Mysql
             $rubro["cuenta_destino"]["credito_seleccionada"] = $cuentaDestino[0]["cuenta_credito"] ?? "";
 
             $rubro["saldo"] = $saldo;
-            $rubro["saldo_formato"] = formatNum($saldo,2);
+            $rubro["saldo_formato"] = formatNum($saldo, 2);
+            $rubro["saldo_actual"] = $saldo;
+            $rubro["saldo_actual_formato"] = formatNum($saldo, 2);
 
             $arrData[] = $rubro;
         }
@@ -774,13 +783,12 @@ class ObligacionesModel extends Mysql
         $request = $this->select_all($sql);
         $arrData = [];
         foreach ($request as $r) {
-            $v = array_values($r);
             $arrData[] = [
                 "id"=>$r["id"],
                 "codigo"=>$r["codigo"],
                 "nombre"=>$r["nombre"],
-                "porcentaje"=>$v[5],
-                "iva"=>$v[7],
+                "porcentaje"=>$r["retencion"],
+                "iva"=>$r["iva"],
                 "auto"=>true,
             ];
         }
@@ -830,7 +838,8 @@ class ObligacionesModel extends Mysql
             if(empty($ret)){
                 continue;
             }
-            $baseCalculo = $ret["iva"] == 1 ? $iva : $base;
+            $aplicaIva = (string) ($ret["iva"] ?? "0") === "1";
+            $baseCalculo = $aplicaIva ? floatval($iva) : floatval($base);
             $valor = round(($baseCalculo * floatval($r["porcentaje"])) / 100);
             $valor = $redondeoMiles ? round($valor,-3) : round($valor,0);
 
@@ -839,6 +848,7 @@ class ObligacionesModel extends Mysql
                 "codigo"=>$ret["codigo"],
                 "nombre"=>$ret["codigo"]." - ".$ret["nombre"],
                 "porcentaje"=>floatval($r["porcentaje"]),
+                "iva"=>(string) ($ret["iva"] ?? "0"),
                 "valor"=>$valor,
                 "valor_formato"=>formatNum($valor,2),
                 "base"=>$baseCalculo,
@@ -1281,7 +1291,7 @@ class ObligacionesModel extends Mysql
                     "centro"=>$cc,
                     "tercero"=>$tercero,
                     "valor"=>$valorDesc,
-                    "detalle"=>$nombre,
+                    "descripcion"=>$nombre,
                     "comprobante"=>$this->tipoComprobante,
                     "consecutivo"=>$this->idOrden,
                     "vigencia"=>$vigencia,
