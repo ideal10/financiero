@@ -153,6 +153,7 @@ trait ObligacionesRpTrait
             "valor_rp" => $this->data["valor"],
             "saldo_rp" => $this->data["saldo"],
             "iva" => "",
+            "iva_descontable" => "1",
             "iva_cuenta_descontable" => "",
             "pagos_vigencia" => 0,
             "iva_formato" => "",
