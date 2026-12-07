@@ -149,6 +149,7 @@ trait ObligacionesRegistroTrait
         $detalle = $this->data["detalle"];
         $vigencia = $this->data["vigencia"];
         $total = floatval($this->data["total_pago"]);
+        $aplicaIva = $this->data["iva"] > 0 && $this->data["iva_descontable"] == "2";
         $usuario = $_SESSION["nickusu"];
         $iva = $this->data["iva"];
 
@@ -173,7 +174,7 @@ trait ObligacionesRegistroTrait
                 ["credito" => "S", "cuenta" => $cuentaDestino["credito_seleccionada"]],
             ], $cc, floatval($d["saldo"]) - $valorDesc, "Causacion " . $d["cuenta"]["nombre"]);
 
-            if($valorDesc > 0){
+            if($valorDesc > 0 && $aplicaIva){
                 $this->insertLineaComprobante([
                     ["debito" => "S", "cuenta" => $this->data["iva_cuenta_descontable"]],
                     ["credito" => "S", "cuenta" => $cuentaDestino["credito_seleccionada"]],

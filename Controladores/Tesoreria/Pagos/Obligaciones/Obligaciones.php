@@ -242,7 +242,7 @@
                     "medio_pago"=>$data["medio_pago"]
                 ];
 
-                if($data["iva"] > 0){
+                if($data["iva"] > 0 && $data["iva_descontable"] == "2"){
                     $arrValidaciones["iva_cuenta_descontable"] = "required;Cuenta IVA descontable";
                     $arrValidaciones["iva_descontable"] = "required;IVA descontable";
                     $arrCampos["iva_descontable"] = $data["iva_descontable"];
