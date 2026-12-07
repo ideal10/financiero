@@ -128,7 +128,7 @@ const app = {
             }
 
             if (!vue.validarPagosAnteriores()) {
-                vue.showTab(3);
+                vue.showTab(2);
                 Swal.fire("Error", "Por favor, revise los montos en la pestaña de pagos anteriores.", "error");
                 return;
             }

@@ -128,8 +128,8 @@
 
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Orden de pago</div>
-    <div class="nav-item" @click="showTab(2)">Retenciones</div>
-    <div class="nav-item" @click="showTab(3)">Pagos anteriores</div>
+    <div class="nav-item" @click="showTab(2)">Pagos anteriores</div>
+    <div class="nav-item" @click="showTab(3)">Retenciones</div>
     <div class="nav-item" @click="showTab(4)">Contabilidad</div>
 </div>
 
@@ -182,6 +182,51 @@
             <table class="table table-hover fw-normal">
                 <thead>
                     <tr class="text-center">
+                        <th>No. orden</th>
+                        <th>Fecha</th>
+                        <th>RP</th>
+                        <th>Tercero</th>
+                        <th>Valor</th>
+                        <th>Opciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(data,index) in objForm.pagos_anteriores" :key="index" v-if="objForm.pagos_anteriores.length > 0">
+                        <td>{{data.id}}</td>
+                        <td>{{data.fecha}}</td>
+                        <td>{{data.rp}}</td>
+                        <td>{{data.tercero+" - "+data.tercero_nombre}}</td>
+                        <td>
+                            <div class="form-control">
+                                <input type="text" class="text-right" v-model="data.valor_formato" disabled>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="form-control w-50">
+                                <div class="d-flex flex-column">
+                                    <label :for="'labelCheckPago'+index" class="form-switch">
+                                        <input type="checkbox" :id="'labelCheckPago'+index" v-model="data.pagos" disabled>
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr v-else><td colspan="6" class="text-center fw-bold">No hay datos</td></tr>
+                    <tr class="text-right fw-bold">
+                        <td colspan="4">Total base</td>
+                        <td>{{$formatNumber($parseDecimal(totalPagosAnteriores))}}</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="nav-content">
+        <div class="table-responsive" style="height:55vh">
+            <table class="table table-hover fw-normal">
+                <thead>
+                    <tr class="text-center">
                         <th>Descuento</th>
                         <th>Automático</th>
                         <th>%</th>
@@ -218,51 +263,6 @@
                     <tr class="text-right fw-bold">
                         <td colspan="4">Total</td>
                         <td>{{$formatNumber($parseDecimal(totalRetenciones))}}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <div class="nav-content">
-        <div class="table-responsive" style="height:55vh">
-            <table class="table table-hover fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th>No. orden</th>
-                        <th>Fecha</th>
-                        <th>RP</th>
-                        <th>Tercero</th>
-                        <th>Valor</th>
-                        <th>Opciones</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(data,index) in objForm.pagos_anteriores" :key="index" v-if="objForm.pagos_anteriores.length > 0">
-                        <td>{{data.id}}</td>
-                        <td>{{data.fecha}}</td>
-                        <td>{{data.rp}}</td>
-                        <td>{{data.tercero+" - "+data.tercero_nombre}}</td>
-                        <td>
-                            <div class="form-control">
-                                <input type="text" class="text-right" v-model="data.valor_formato" disabled>
-                            </div>
-                        </td>
-                        <td>
-                            <div class="form-control w-50">
-                                <div class="d-flex flex-column">
-                                    <label :for="'labelCheckPago'+index" class="form-switch">
-                                        <input type="checkbox" :id="'labelCheckPago'+index" v-model="data.pagos" disabled>
-                                        <span></span>
-                                    </label>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr v-else><td colspan="6" class="text-center fw-bold">No hay datos</td></tr>
-                    <tr class="text-right fw-bold">
-                        <td colspan="4">Total base</td>
-                        <td>{{$formatNumber($parseDecimal(totalPagosAnteriores))}}</td>
-                        <td></td>
                     </tr>
                 </tbody>
             </table>
