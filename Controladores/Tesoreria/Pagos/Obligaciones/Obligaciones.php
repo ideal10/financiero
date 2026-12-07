@@ -70,6 +70,7 @@
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/ver/$intId"],
+                    "pdf" => ["mostrar"=>!empty($orden),"funcion"=>"pdf($intId)"],
                     "anular" => ["mostrar"=>$esActivo && checkPermiso("d","tesoreria/pagos/terceros/buscar"),"funcion"=>"del($intId)"],
                 ];
                 $data['titulo_pagina'] = "Obligaciones";
@@ -367,9 +368,10 @@
                 $data["total_pago"] = $totalPago;
 
                 try{
-
                     $this->model->beginTransaction();
                     $id = $this->model->insertDatos($data);
+                    $infoAuditoria = $this->buildAuditoriaInfo(intval($id), $data);
+                    HelperVarios::auditoria($id, "crear", "", $infoAuditoria);
                     $this->model->commit();
 
                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$id];
@@ -405,13 +407,15 @@
                 }
 
                 try{
+                    $datosAuditoria = $this->model->selectObligacionCompleta($id);
                     $this->model->beginTransaction();
                     $request = $this->model->anularOrden($id);
                     if(!$request){
                         $this->model->rollback();
                         $this->response(["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."]);
                     }
-                    insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Obligaciones","teso_funciones");
+                    $infoAuditoria = $this->buildAuditoriaInfo($id, $datosAuditoria);
+                    HelperVarios::auditoria($id, "anular", "", $infoAuditoria);
                     $this->model->commit();
                     $this->response(["status"=>true,"msg"=>"Se anuló correctamente."]);
                 }catch(\Throwable $th){
@@ -421,6 +425,110 @@
                 }
             }
             die();
+        }
+
+        private function buildAuditoriaInfo(int $id, array $datos): array{
+            $limpiar = fn($texto) => str_replace("|", "-", trim((string) ($texto ?? "")));
+
+            $medioPagoMap = ["1" => "CSF", "2" => "SSF"];
+            $medioPago = $medioPagoMap[(string) ($datos["medio_pago"] ?? "")] ?? (string) ($datos["medio_pago"] ?? "");
+            $fechaFormato = !empty($datos["fecha"])
+                ? HelperVarios::setFecha(["formato" => "d/m/Y", "fecha" => $datos["fecha"]])
+                : "";
+
+            $detalle = $datos["detalle"] ?? [];
+            $descuentos = $datos["descuentos"] ?? [];
+            $pagosAnteriores = $datos["pagos_anteriores"] ?? [];
+
+            $totalOrden = isset($datos["total_orden"])
+                ? floatval($datos["total_orden"])
+                : array_sum(array_map(fn($r) => floatval($r["saldo"] ?? 0), $detalle));
+            $totalDescuentos = isset($datos["total_descuentos"])
+                ? floatval($datos["total_descuentos"])
+                : array_sum(array_map(fn($d) => floatval($d["valor"] ?? 0), $descuentos));
+            $totalPago = isset($datos["total_pago"])
+                ? floatval($datos["total_pago"])
+                : ($totalOrden - $totalDescuentos);
+            $iva = floatval($datos["iva"] ?? 0);
+
+            $terceroDoc = $limpiar($datos["tercero"]["cedulanit"] ?? "");
+            $terceroNom = $limpiar($datos["tercero"]["nombre"] ?? "");
+
+            $cabecera = [
+                "Consecutivo|" . $id,
+                "Fecha|" . $fechaFormato,
+                "Vigencia|" . $limpiar($datos["vigencia"] ?? ""),
+                "Registro Presupuestal (RP)|" . $limpiar($datos["rp"] ?? ""),
+                "CDP|" . $limpiar($datos["cdp"] ?? ""),
+                "Medio de pago|" . $limpiar($medioPago),
+                "Anticipo|" . (!empty($datos["anticipo"]) ? "Sí" : "No"),
+                "Comisión|" . (!empty($datos["comision"]) ? "Sí" : "No"),
+                "Tercero|" . trim("$terceroDoc - $terceroNom", " -"),
+                "Objeto RP|" . $limpiar($datos["objeto"] ?? ""),
+                "Detalle orden|" . $limpiar($datos["objeto_orden"] ?? ""),
+                "Valor RP|" . formatNum(floatval($datos["valor_rp"] ?? 0), 2),
+                "Saldo RP|" . formatNum(floatval($datos["saldo_rp"] ?? 0), 2),
+                "Pago vig. anterior|" . formatNum(floatval($datos["pagos_vigencia"] ?? 0), 2),
+                "Base|" . formatNum(floatval($datos["total_base"] ?? ($datos["base"] ?? 0)), 2),
+                "IVA|" . formatNum($iva, 2),
+            ];
+
+            if($iva > 0){
+                $ivaDescTexto = (string) ($datos["iva_descontable"] ?? "1") === "2" ? "Sí aplica" : "No aplica";
+                $cabecera[] = "IVA descontable|" . $ivaDescTexto;
+                $cabecera[] = "Cuenta IVA descontable|" . $limpiar($datos["iva_cuenta_descontable"] ?? "");
+            }
+
+            $cabecera[] = "Total orden|" . formatNum($totalOrden, 2);
+            $cabecera[] = "Total retenciones|" . formatNum($totalDescuentos, 2);
+            $cabecera[] = "Valor a pagar|" . formatNum($totalPago, 2);
+
+            $contenido = [];
+
+            // Orden de pago + Contabilidad por rubro
+            foreach($detalle as $r){
+                $valorRubro = floatval($r["saldo"] ?? 0);
+                if($valorRubro <= 0){
+                    continue;
+                }
+                $codigoRubro = $limpiar($r["codigo"] ?? ($r["cuenta"]["codigo"] ?? ""));
+                $descCuenta = $limpiar(($r["cuenta"]["codigo"] ?? "") . " - " . ($r["cuenta"]["nombre"] ?? ""));
+                $fuente = $limpiar($r["fuente"]["codigo"] ?? "");
+                $debito = $limpiar($r["cuenta_destino"]["debito_seleccionada"] ?? "");
+                $credito = $limpiar($r["cuenta_destino"]["credito_seleccionada"] ?? "");
+
+                $contenido[] = "Orden de pago / Contabilidad|$codigoRubro|$descCuenta|Fuente: $fuente / Déb: $debito / Créd: $credito|" . formatNum($valorRubro, 2);
+            }
+
+            // Pagos anteriores amortizados
+            foreach($pagosAnteriores as $p){
+                if(empty($p["pagos"])){
+                    continue;
+                }
+                $refPago = $limpiar("Orden #" . ($p["id"] ?? "") . " (RP " . ($p["rp"] ?? "") . ")");
+                $terPago = $limpiar(($p["tercero"] ?? "") . " - " . ($p["tercero_nombre"] ?? ""));
+                $extraPago = $limpiar("Fecha: " . ($p["fecha"] ?? "") . " / Anticipo: " . (!empty($p["anticipo"]) ? "Sí" : "No"));
+
+                $contenido[] = "Pagos anteriores|$refPago|$terPago|$extraPago|" . formatNum(floatval($p["valor"] ?? 0), 2);
+            }
+
+            // Retenciones aplicadas
+            foreach($descuentos as $d){
+                $codRet = $limpiar($d["codigo"] ?? ($d["id"] ?? ""));
+                $nomRet = $limpiar($d["nombre"] ?? "");
+                $modoRet = !empty($d["auto"]) ? "Automático" : "Manual";
+                $extraRet = floatval($d["porcentaje"] ?? 0) . "% sobre base " . formatNum(floatval($d["base"] ?? 0), 2) . " ($modoRet)";
+
+                $contenido[] = "Retenciones|$codRet|$nomRet|$extraRet|" . formatNum(floatval($d["valor"] ?? 0), 2);
+            }
+
+            return [
+                "cabecera" => $cabecera,
+                "detalle" => [
+                    "columnas" => ["Sección", "Código / Referencia", "Descripción", "Detalle adicional", "Valor"],
+                    "contenido" => $contenido,
+                ],
+            ];
         }
 
         private function parseFiltrosExportacion(): array{
@@ -475,6 +583,27 @@
                     ],
                     'datos' => $datos,
                 ]);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function pdf($params = ""){
+            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+                $arrParams = explode(",", (string) $params);
+                $intId = intval($arrParams[0] ?? 0);
+                $request = $intId > 0 ? $this->model->selectDatosPdf($intId) : [];
+
+                if(!empty($request)){
+                    $data['titulo_pagina'] = "OBLIGACIÓN";
+                    $data['modulo'] = "TESORERIA";
+                    $data['nombre_archivo'] = "obligacion_$intId";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"obligaciones-pdf",$data);
+                }else{
+                    echo "Error de datos";
+                }
             }else{
                 header("location: ".URL);
                 die();

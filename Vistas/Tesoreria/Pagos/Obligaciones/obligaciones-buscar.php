@@ -99,8 +99,9 @@
                         </span>
                     </td>
                     <td>
-                        <div class="d-flex justify-center gap-2" v-if="data.estado == 'S'">
-                            <app-button btn="eliminar" size="sm" title="Anular" @click.stop="del(data.id_orden)"></app-button>
+                        <div class="d-flex justify-center gap-2">
+                            <app-button btn="pdf" size="sm" title="Exportar PDF" @click.stop="pdf(data.id_orden)"></app-button>
+                            <app-button v-if="data.estado == 'S'" btn="eliminar" size="sm" title="Anular" @click.stop="del(data.id_orden)"></app-button>
                         </div>
                     </td>
                 </tr>
