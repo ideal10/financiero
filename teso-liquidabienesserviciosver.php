@@ -467,43 +467,43 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlrdet = "SELECT * FROM tesobienesservicios_det WHERE id_recaudo = '$idrecaudo'";
 							$resdet = mysqli_query($linkbd, $sqlrdet);
+							$x = 0;
 							while ($rowdet = ($resdet ? mysqli_fetch_array($resdet) : null)) {
 								$idrec = $rowdet[2];
 								$ni = $ningreso;
 								$cc = $rowdet[5] . ' - ' . $row[1];
 								$fuente = $rowdet[6];
-								for ($x = 0; $x < count(is_array($fuente ?? null) ? $fuente : []); $x++) {
-									$valor = $rowdet[3];
-									$valiva = $rowdet[7];
-									$totalgr = $valor + $valiva;
-									$total = $total + $totalgr;
-									$sqlr = "SELECT * FROM centrocosto WHERE estado='S' and id_cc = '$rowdet[5]'";
-									$res = mysqli_query($linkbd, $sqlr);
-									$row = ($res ? mysqli_fetch_row($res) : null);
+								$valor = $rowdet[3];
+								$valiva = $rowdet[7];
+								$totalgr = $valor + $valiva;
+								$total = $total + $totalgr;
+								$sqlr = "SELECT * FROM centrocosto WHERE estado='S' and id_cc = '$rowdet[5]'";
+								$res = mysqli_query($linkbd, $sqlr);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 
-									echo '
-											<input type="hidden" name="detalle[' . $x . '][codigo]" value="' . $idrec . '">
-											<input type="hidden" name="detalle[' . $x . '][ingreso]" value="' . $ni . '">
-											<input type="hidden" name="detalle[' . $x . '][centro_costo]" value="' . $cc . '">
-											<input type="hidden" name="detalle[' . $x . '][fuente]" value="' . $fuente . '">
-											<input type="hidden" name="detalle[' . $x . '][valor]" value="' . $valor . '">
-											<input type="hidden" name="detalle[' . $x . '][valiva]" value="' . $valiva . '">
-											<input type="hidden" name="detalle[' . $x . '][totalgr]" value="' . $totalgr . '">
-											<tr class=' . $iter . '>
-												<td>' . $idrec . '</td>
-												<td>' . $ni . '</td>
-												<td>' . $cc . '</td>
-												<td>' . $fuente . '</td>
-												<td style="text-align:right;">$' . number_format((float) ($valor ?? 0), 2, ".", ",") . '</td>
-												<td style="text-align:right;">$' . number_format((float) ($valiva ?? 0), 2, ".", ",") . '</td>
-												<td style="text-align:right;">$' . number_format((float) ($totalgr ?? 0), 2, ".", ",") . '</td>
-											</tr>';
+								echo '
+										<input type="hidden" name="detalle[' . $x . '][codigo]" value="' . $idrec . '">
+										<input type="hidden" name="detalle[' . $x . '][ingreso]" value="' . $ni . '">
+										<input type="hidden" name="detalle[' . $x . '][centro_costo]" value="' . $cc . '">
+										<input type="hidden" name="detalle[' . $x . '][fuente]" value="' . $fuente . '">
+										<input type="hidden" name="detalle[' . $x . '][valor]" value="' . $valor . '">
+										<input type="hidden" name="detalle[' . $x . '][valiva]" value="' . $valiva . '">
+										<input type="hidden" name="detalle[' . $x . '][totalgr]" value="' . $totalgr . '">
+										<tr class=' . $iter . '>
+											<td>' . $idrec . '</td>
+											<td>' . $ni . '</td>
+											<td>' . $cc . '</td>
+											<td>' . $fuente . '</td>
+											<td style="text-align:right;">$' . number_format((float) ($valor ?? 0), 2, ".", ",") . '</td>
+											<td style="text-align:right;">$' . number_format((float) ($valiva ?? 0), 2, ".", ",") . '</td>
+											<td style="text-align:right;">$' . number_format((float) ($totalgr ?? 0), 2, ".", ",") . '</td>
+										</tr>';
 
-									$aux = $iter;
-									$iter = $iter2;
-									$iter2 = $aux;
-									$_POST['totalc'] = $_POST['totalc'] + $totalgr;
-								}
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
+								$_POST['totalc'] = $_POST['totalc'] + $totalgr;
+								$x++;
 							}
 							$resultado = convertir($_POST['totalc']);
 							$totalf = number_format((float) ($total ?? 0), 2, ".", ",");
