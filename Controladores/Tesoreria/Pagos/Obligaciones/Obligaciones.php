@@ -36,7 +36,6 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                 ];
                 $data['titulo_pagina'] = "Obligaciones";
@@ -262,7 +261,14 @@
                 $pagosAnterioresDb = $this->model->selectPagosAnteriores();
                 $pagosAnteriores = $this->model->getPagosAnteriores();
 
+                $totalRubrosOrden = 0.0;
                 foreach ($data["detalle"] as &$r) {
+                    $r["errores"] = [
+                        "debito" => [],
+                        "credito" => [],
+                        "saldo" => [],
+                    ];
+
                     $cuentaDestino = $r["cuenta_destino"];
                     $debito = $cuentaDestino["debito_seleccionada"];
                     $credito = $cuentaDestino["credito_seleccionada"];
@@ -277,7 +283,7 @@
                     $r["bpim"]["codigo"].
                     $r["detalle_sectorial"]["codigo"];
 
-                    $pagoAnterior = $pagosAnteriores[$llaveDestino];
+                    $pagoAnterior = $pagosAnteriores[$llaveDestino] ?? 0;
 
                     $saldo = HelperPresupuesto::getSaldoRp([
                         "rp"=>$data["rp"],
@@ -294,11 +300,23 @@
                         "producto_servicio"=>$r["producto_servicio"]["codigo"]
                     ]);
 
-                    $saldo = $saldo-$pagoAnterior;  
+                    $saldoDisponible = round(floatval($saldo) - floatval($pagoAnterior), 2);
+                    $valorDigitado = round(floatval($r["saldo"] ?? 0), 2);
 
-                    if($r["saldo"] > $saldo){
+                    $r["saldo_actual"] = $saldoDisponible;
+                    $r["saldo_actual_formato"] = formatNum($saldoDisponible, 2);
+                    $totalRubrosOrden += $valorDigitado;
+
+                    $esUnicoRubro = count($data["detalle"]) === 1;
+                    if($valorDigitado < 0){
+                        $errores["detalle"][1] = "Algunos valores de los rubros no son válidos.";
+                        $r["errores"]["saldo"][] = "El valor no puede ser menor a cero.";
+                    }else if($esUnicoRubro && $valorDigitado <= 0){
+                        $errores["detalle"][1] = "Algunos valores de los rubros no son válidos.";
+                        $r["errores"]["saldo"][] = "El valor debe ser mayor a cero.";
+                    }else if($valorDigitado > $saldoDisponible){
                         $errores["detalle"][1] = "Algunos valores de los rubros son mayores a su saldo.";
-                        $r["errores"]["saldo"][] = "El valor debe ser menor o igual a ".formatNum($saldo);
+                        $r["errores"]["saldo"][] = "El valor debe ser menor o igual al saldo actual (".formatNum($saldoDisponible, 2).").";
                     }
 
                     if($debito == "" || $credito == ""){
@@ -314,6 +332,10 @@
                     }
                 }
                 unset($r);
+
+                if(!empty($data["detalle"]) && round($totalRubrosOrden, 2) <= 0){
+                    $errores["detalle"][2] = "El valor total de la orden de pago debe ser mayor a cero.";
+                }
 
                 $validacionPagosAnteriores = $this->model->validarPagosAnteriores(
                     $data["pagos_anteriores"] ?? [],

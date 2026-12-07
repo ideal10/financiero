@@ -95,7 +95,7 @@
         </div>
         <div class="form-control">
             <label class="form-label " for="">Iva:</label>
-            <input type="text" class="text-right" v-model="objForm.iva_formato" @input="formatInputNumber(objForm,'iva_formato','iva')" @change="updateBaseRete();">
+            <input type="text" class="text-right" v-model="objForm.iva_formato" @input="formatInputNumber(objForm,'iva_formato','iva'); updateBaseRete();" @change="updateBaseRete();">
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.iva" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
@@ -148,6 +148,7 @@
                         <th>Indicador</th>
                         <th>BPIM</th>
                         <th>Meta</th>
+                        <th>Saldo actual</th>
                         <th>Valor</th>
                     </tr>
                 </thead>
@@ -162,16 +163,27 @@
                         <td>{{data.indicador.codigo+"-"+data.indicador.nombre}}</td>
                         <td>{{data.bpim.codigo+"-"+data.bpim.nombre}}</td>
                         <td>{{data.meta.codigo+"-"+data.meta.nombre}}</td>
+                        <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_actual !== undefined ? data.saldo_actual : data.saldo))}}</td>
                         <td class="text-right w-25">
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="data.saldo_formato" @input="formatInputNumber(data,'saldo_formato','saldo')" @change="updateBaseRete();">
-                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(error,e) in data.errores.saldo" :key="e">{{error}}</li></ul>
+                                <input
+                                    type="text"
+                                    class="text-right"
+                                    v-model="data.saldo_formato"
+                                    @input="formatInputNumber(data,'saldo_formato','saldo'); validarRubroSaldo(data);"
+                                    @change="validarRubroSaldo(data); updateBaseRete();"
+                                    :aria-invalid="data.errores && data.errores.saldo && data.errores.saldo.length > 0 ? 'true' : 'false'"
+                                >
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold" role="alert" v-if="data.errores && data.errores.saldo && data.errores.saldo.length > 0">
+                                    <li class="text-danger" v-for="(error,e) in data.errores.saldo" :key="e">{{error}}</li>
+                                </ul>
                             </div>
                         </td>
                     </tr>
-                    <tr v-else><td colspan="10" class="text-center fw-bold">No hay datos</td></tr>
+                    <tr v-else><td colspan="11" class="text-center fw-bold">No hay datos</td></tr>
                     <tr class="text-right fw-bold">
                         <td colspan="9">Total</td>
+                        <td>{{$formatNumber($parseDecimal(totalSaldoActual))}}</td>
                         <td>{{$formatNumber($parseDecimal(totalOrden))}}</td>
                     </tr>
                 </tbody>
