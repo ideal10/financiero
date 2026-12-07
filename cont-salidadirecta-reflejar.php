@@ -1,17 +1,19 @@
 <?php
-header("Cache-control: no-cache, no-store, must-revalidate");
-header("Content-Type: text/html;charset=utf8");
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
 
-require "comun.inc";
-require "funciones.inc";
-require "conversor.php";
-require "validaciones.inc";
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+	require 'Helpers/HelperVarios.php';
+	require 'Librerias/core/Helpers.php';
 
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
 
-session_start();
-date_default_timezone_set("America/Bogota");
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -199,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 				<a class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
 					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" />
-						<a href="cont-reflejardocs.php" class="mgbt"><img src="imagenes/iratras.png" alt="atras" title="Atr&aacute;s"></a>
+				<img src="imagenes/iratras.png" alt="atras" title="Atr&aacute;s" onclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/menu'">
 			</td>
 		</tr>
 	</table>

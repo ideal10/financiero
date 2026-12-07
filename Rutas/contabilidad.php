@@ -50,4 +50,5 @@
     $router->setRoute("contabilidad/herramientas/pago-recaudo-terceros/buscar/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/buscarReflejar");
     $router->setRoute("contabilidad/herramientas/pago-recaudo-terceros/ver/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/verReflejar");
     
+    $router->setRoute("contabilidad/herramientas/reflejar/menu/", "Contabilidad/Herramientas/Reflejar/MenuReflejar/menu");
 ?>
