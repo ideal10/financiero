@@ -139,6 +139,38 @@ trait ObligacionesConsultasTrait
         return intval($this->select($sql)["ultimo"] ?? 0);
     }
 
+    public function tieneEgresos(int $id): bool{
+        $row = $this->select(
+            "SELECT COUNT(*) AS total FROM tesoegresos WHERE id_orden = ? AND estado = 'S'",
+            [$id]
+        );
+        return intval($row["total"] ?? 0) > 0;
+    }
+
+    public function selectFechasAdyacentes(int $id): array{
+        $anterior = $this->select(
+            "SELECT id_orden, fecha
+             FROM tesoordenpago
+             WHERE tipo_mov = '201' AND id_orden < ?
+             ORDER BY id_orden DESC
+             LIMIT 1",
+            [$id]
+        );
+        $siguiente = $this->select(
+            "SELECT id_orden, fecha
+             FROM tesoordenpago
+             WHERE tipo_mov = '201' AND id_orden > ?
+             ORDER BY id_orden ASC
+             LIMIT 1",
+            [$id]
+        );
+
+        return [
+            "anterior" => !empty($anterior) ? $anterior : null,
+            "siguiente" => !empty($siguiente) ? $siguiente : null,
+        ];
+    }
+
     /**
      * Recupera toda la información de una obligación con la misma estructura de objForm usada en crear.
      */
@@ -183,6 +215,18 @@ trait ObligacionesConsultasTrait
 
         $arrTercero = getTercero($orden["tercero"]);
 
+        $destinoCompra = $this->selectDestinoCompraPorRp($orden["id_rp"], $orden["vigencia"]);
+        $cuentasDestino = !empty($destinoCompra)
+            ? HelperContabilidad::getCuentasDestino([
+                "vigencia" => $orden["vigencia"],
+                "destino" => $destinoCompra
+            ])
+            : [];
+
+        $this->setRp($orden["id_rp"]);
+        $pagosDisponiblesRp = $this->selectPagosAnteriores($id, $orden["vigencia"]);
+        $pagosAnterioresPorLlave = $this->getPagosAnteriores() ?? [];
+
         // Detalle presupuestal (Tab 1) y cuentas contables (Tab 4)
         $cuentasRows = $this->select_all(
             "SELECT cuenta_deb, cuenta_cred, rubro, fuente, productoservicio, indicador_producto, codigo_vigenciag, medio_pago, seccion_presupuestal, bpim
@@ -212,13 +256,15 @@ trait ObligacionesConsultasTrait
             [$id]
         );
         $detalle = [];
+        $totalSaldoActual = 0.0;
         foreach($detalleRows as $r){
+            $detSec = ($r["detalle_sectorial"] ?? "") == "" ? 0 : $r["detalle_sectorial"];
             $r["cuenta"] = $r["cuentap"];
             $r["codigo_vigencia"] = $r["codigo_vigenciag"];
             $r["vigencia_gasto"] = $r["codigo_vigenciag"];
             $r["dependencia"] = $r["seccion_presupuestal"];
             $r["indicador"] = $r["indicador_producto"];
-            $r["detalle_sectorial"] = ($r["detalle_sectorial"] ?? "") == "" ? 0 : $r["detalle_sectorial"];
+            $r["detalle_sectorial"] = $detSec;
 
             $rubro = $this->rubro->getRubro($r);
 
@@ -230,29 +276,71 @@ trait ObligacionesConsultasTrait
                 ($r["medio_pago"] ?? "").
                 ($r["seccion_presupuestal"] ?? "").
                 ($r["bpim"] ?? "");
+            $llaveDestino = $llave . $detSec;
 
             $cuentaRow = $mapaCuentas[$llave] ?? ($mapaCuentasPorRubro[$r["cuentap"]] ?? []);
             $cuentaDeb = $cuentaRow["cuenta_deb"] ?? "";
             $cuentaCred = $cuentaRow["cuenta_cred"] ?? "";
 
-            $rubro["cuenta_destino"] = [
-                "cuentas" => [[
+            $cuentasOpciones = $cuentasDestino[$llaveDestino] ?? [];
+            if($cuentaDeb !== ""){
+                $existeDeb = false;
+                foreach($cuentasOpciones as $opt){
+                    if(($opt["cuenta_debito"] ?? "") === $cuentaDeb){
+                        $existeDeb = true;
+                        break;
+                    }
+                }
+                if(!$existeDeb){
+                    array_unshift($cuentasOpciones, [
+                        "cuenta_debito" => $cuentaDeb,
+                        "cuenta_credito" => $cuentaCred,
+                    ]);
+                }
+            }
+            if(empty($cuentasOpciones)){
+                $cuentasOpciones = [[
                     "cuenta_debito" => $cuentaDeb,
                     "cuenta_credito" => $cuentaCred,
-                ]],
+                ]];
+            }
+
+            $saldoRpRubro = HelperPresupuesto::getSaldoRp([
+                "rp" => $orden["id_rp"],
+                "vigencia" => $orden["vigencia"],
+                "cuenta" => $r["cuentap"],
+                "fuente" => $r["fuente"],
+                "indicador" => $r["indicador_producto"],
+                "bpim" => $r["bpim"],
+                "vigencia_gasto" => $r["codigo_vigenciag"],
+                "dependencia" => $r["seccion_presupuestal"],
+                "detalle_sectorial" => $detSec,
+                "meta" => $r["meta"],
+                "medio_pago" => $r["medio_pago"],
+                "producto_servicio" => $r["productoservicio"],
+            ]);
+            $pagoAnteriorRubro = $pagosAnterioresPorLlave[$llaveDestino] ?? 0;
+            $saldoActual = round(floatval($saldoRpRubro) - floatval($pagoAnteriorRubro), 2);
+            if($saldoActual < floatval($r["valor"])){
+                $saldoActual = round(floatval($r["valor"]), 2);
+            }
+            $totalSaldoActual += $saldoActual;
+
+            $rubro["cuenta_destino"] = [
+                "cuentas" => $cuentasOpciones,
                 "debito_seleccionada" => $cuentaDeb,
                 "credito_seleccionada" => $cuentaCred,
             ];
             $rubro["saldo"] = floatval($r["valor"]);
             $rubro["saldo_formato"] = formatNum($r["valor"], 2);
-            $rubro["saldo_actual"] = floatval($r["valor"]);
-            $rubro["saldo_actual_formato"] = formatNum($r["valor"], 2);
+            $rubro["saldo_actual"] = $saldoActual;
+            $rubro["saldo_actual_formato"] = formatNum($saldoActual, 2);
             $rubro["errores"] = ["debito" => [], "credito" => [], "saldo" => []];
 
             $detalle[] = $rubro;
         }
 
-        // Retenciones / descuentos (Tab 2)
+        // Retenciones / descuentos (Tab 3)
         $retRows = $this->select_all(
             "SELECT
                 r.id_retencion AS id,
@@ -289,8 +377,8 @@ trait ObligacionesConsultasTrait
             ];
         }
 
-        // Pagos anteriores amortizados (Tab 3)
-        $pagosRows = $this->select_all(
+        // Pagos anteriores amortizados y disponibles para edición (Tab 2)
+        $pagosGuardadosRows = $this->select_all(
             "SELECT
                 b.id_ordenbase AS id,
                 b.valor,
@@ -303,8 +391,29 @@ trait ObligacionesConsultasTrait
              WHERE b.id_orden = ?",
             [$id]
         );
+        $mapaGuardados = [];
+        foreach($pagosGuardadosRows as $pg){
+            $mapaGuardados[$pg["id"]] = $pg;
+        }
+
         $pagosAnteriores = [];
-        foreach($pagosRows as $p){
+        $idsAgregados = [];
+        foreach($pagosDisponiblesRp as $pagoDisp){
+            $idPago = $pagoDisp["id"];
+            $idsAgregados[$idPago] = true;
+            if(isset($mapaGuardados[$idPago])){
+                $valorAmortizado = floatval($mapaGuardados[$idPago]["valor"]);
+                $pagoDisp["valor"] = $valorAmortizado;
+                $pagoDisp["valor_formato"] = formatNum($valorAmortizado, 2);
+                $pagoDisp["pagos"] = true;
+            }
+            $pagosAnteriores[] = $pagoDisp;
+        }
+
+        foreach($pagosGuardadosRows as $p){
+            if(isset($idsAgregados[$p["id"]])){
+                continue;
+            }
             $terceroPago = getTercero($p["tercero"]);
             $valorPago = floatval($p["valor"]);
             $pagosAnteriores[] = [
@@ -340,7 +449,7 @@ trait ObligacionesConsultasTrait
             "objeto" => $rpInfo["objeto"] ?? "",
             "objeto_orden" => $orden["conceptorden"] ?? "",
             "valor_rp" => floatval($orden["valorrp"]),
-            "saldo_rp" => floatval($orden["saldo"]),
+            "saldo_rp" => $orden["estado"] === "S" ? round($totalSaldoActual, 2) : floatval($orden["saldo"]),
             "pagos_vigencia" => 0,
             "pagos_vigencia_formato" => "$0",
             "iva" => $iva,
@@ -360,35 +469,10 @@ trait ObligacionesConsultasTrait
         ];
     }
 
-    public function anularOrden(int $id){
-        $orden = $this->selectOrden($id);
-        if(empty($orden)){
-            return false;
-        }
-
-        $detalles = $this->select_all(
-            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, valor
-             FROM tesoordenpago_det
-             WHERE id_orden = ? AND tipo_mov = '201'",
-            [$id]
-        );
-
-        $updated = $this->update(
-            "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'",
-            ["N", $id]
-        );
-        if(!$updated){
-            return false;
-        }
-
-        $this->update("UPDATE tesoordenpago_det SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'", ["N", $id]);
-        $this->update("UPDATE tesoordenpago_cuenta SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'", ["N", $id]);
-        $this->update("UPDATE tesoordenpago_retenciones SET estado = ? WHERE id_orden = ?", ["N", $id]);
-        $this->delete("DELETE FROM tesoordenpago_bases WHERE id_orden = ?", [$id]);
-
-        $this->update("UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->tipoComprobante]);
-        $this->update("UPDATE comprobante_det SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->tipoComprobante]);
-
+    /**
+     * Restaura el saldo en ccpetrp_detalle y ccpetrp correspondiente a una obligación.
+     */
+    protected function restaurarSaldoRpOrden(array $orden, array $detalles): void{
         $totalRestaurar = 0.0;
         foreach($detalles as $det){
             $valorDet = floatval($det["valor"]);
@@ -468,7 +552,7 @@ trait ObligacionesConsultasTrait
         }
 
         if($totalRestaurar <= 0){
-            $totalRestaurar = floatval($orden["valorpagar"]) + floatval($orden["valorretenciones"]);
+            $totalRestaurar = floatval($orden["valorpagar"] ?? 0) + floatval($orden["valorretenciones"] ?? 0);
         }
 
         if($totalRestaurar > 0){
@@ -481,6 +565,38 @@ trait ObligacionesConsultasTrait
                 [$totalRestaurar, $orden["id_rp"], $orden["vigencia"]]
             );
         }
+    }
+
+    public function anularOrden(int $id){
+        $orden = $this->selectOrden($id);
+        if(empty($orden)){
+            return false;
+        }
+
+        $detalles = $this->select_all(
+            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, valor
+             FROM tesoordenpago_det
+             WHERE id_orden = ? AND tipo_mov = '201'",
+            [$id]
+        );
+
+        $updated = $this->update(
+            "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'",
+            ["N", $id]
+        );
+        if(!$updated){
+            return false;
+        }
+
+        $this->update("UPDATE tesoordenpago_det SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'", ["N", $id]);
+        $this->update("UPDATE tesoordenpago_cuenta SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'", ["N", $id]);
+        $this->update("UPDATE tesoordenpago_retenciones SET estado = ? WHERE id_orden = ?", ["N", $id]);
+        $this->delete("DELETE FROM tesoordenpago_bases WHERE id_orden = ?", [$id]);
+
+        $this->update("UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->tipoComprobante]);
+        $this->update("UPDATE comprobante_det SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->tipoComprobante]);
+
+        $this->restaurarSaldoRpOrden($orden, $detalles);
 
         return true;
     }

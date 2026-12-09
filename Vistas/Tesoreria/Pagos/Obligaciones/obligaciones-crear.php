@@ -6,49 +6,52 @@
 ?>
 <div>
     <div class="d-flex">
-        <div class="d-flex w-50">
-            <div class="form-control">
-                <label class="form-label" for="">RP <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" class="bg-warning cursor-pointer" v-model="objForm.rp" @dblclick="isModalRps=true;getSearch(1,'rps')">
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
-            </div>
-            <div class="form-control">
-                <label class="form-label" for="">CDP:</label>
-                <input type="text" class="text-right" v-model="objForm.cdp" disabled>
+        <div class="form-control w-25">
+            <label class="form-label" for="">RP <span class="text-danger fw-bolder">*</span>:</label>
+            <input
+                type="text"
+                class="bg-warning cursor-pointer"
+                v-model="objForm.rp"
+                @dblclick="isModalRps=true;getSearch(1,'rps')"
+                @change="buscarRp()"
+                @keyup.enter="buscarRp()"
+            >
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control w-25">
+            <label class="form-label" for="">CDP:</label>
+            <input type="text" class="text-right" v-model="objForm.cdp" disabled>
+        </div>
+        <div class="form-control">
+            <label class="form-label " for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="date" v-model="objForm.fecha">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control">
+            <label class="form-label" for="">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="objForm.medio_pago">
+                <option value="">Seleccione</option>
+                <option value="1">CSF</option>
+                <option value="2">SSF</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medio_pago" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control w-50">
+            <div class="d-flex flex-column">
+                <label for="labelCheckAnticipo" class="mb-1">Anticipo: </label>
+                <label for="labelCheckAnticipo" class="form-switch">
+                    <input type="checkbox" id="labelCheckAnticipo" v-model="objForm.anticipo" @change="onChangeAnticipo()">
+                    <span></span>
+                </label>
             </div>
         </div>
-        <div class="d-flex w-50">
-            <div class="form-control">
-                <label class="form-label " for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="date" v-model="objForm.fecha">
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
-            </div>
-            <div class="form-control">
-                <label class="form-label" for="">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="objForm.medio_pago">
-                    <option value="">Seleccione</option>
-                    <option value="1">CSF</option>
-                    <option value="2">SSF</option>
-                </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.medio_pago" :key="index">{{data}}</li></ul>
-            </div>
-            <div class="form-control w-50">
-                <div class="d-flex flex-column">
-                    <label for="labelCheckAnticipo" class="mb-1">Anticipo: </label>
-                    <label for="labelCheckAnticipo" class="form-switch">
-                        <input type="checkbox" id="labelCheckAnticipo" v-model="objForm.anticipo" @change="onChangeAnticipo()">
-                        <span></span>
-                    </label>
-                </div>
-            </div>
-            <div class="form-control w-50">
-                <div class="d-flex flex-column">
-                    <label for="labelCheckComision" class="mb-1">Comisión: </label>
-                    <label for="labelCheckComision" class="form-switch">
-                        <input type="checkbox" id="labelCheckComision" v-model="objForm.comision">
-                        <span></span>
-                    </label>
-                </div>
+        <div class="form-control w-50">
+            <div class="d-flex flex-column">
+                <label for="labelCheckComision" class="mb-1">Comisión: </label>
+                <label for="labelCheckComision" class="form-switch">
+                    <input type="checkbox" id="labelCheckComision" v-model="objForm.comision">
+                    <span></span>
+                </label>
             </div>
         </div>
     </div>

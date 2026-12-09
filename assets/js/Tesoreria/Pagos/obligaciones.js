@@ -57,7 +57,7 @@ const app = {
             redondeoMiles: false,
             arrConsecutivos: [],
             alertas:[],
-            currentController:null,
+            rpCargado: "",
             indexCuenta:"",
             objRetencion:{
                 codigo:"",
@@ -133,14 +133,15 @@ const app = {
                 return;
             }
 
+            const esEdicion = Boolean(vue.objForm.consecutivo);
             Swal.fire({
-                title: "¿Estás segur@ de guardar?",
+                title: esEdicion ? "¿Estás segur@ de actualizar?" : "¿Estás segur@ de guardar?",
                 text: "",
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#3085d6',
                 cancelButtonColor: '#d33',
-                confirmButtonText: "Sí, guardar",
+                confirmButtonText: esEdicion ? "Sí, actualizar" : "Sí, guardar",
                 cancelButtonText: "No, cancelar"
             }).then(async function (result) {
                 if (result.isConfirmed) {
@@ -151,8 +152,11 @@ const app = {
                     vue.isLoading = false;
 
                     if (objData.status) {
-                        Swal.fire("Guardado", objData.msg, "success");
-                        if(objData.id){
+                        vue.errores = {};
+                        Swal.fire(esEdicion ? "Actualizado" : "Guardado", objData.msg, "success");
+                        if (esEdicion) {
+                            vue.getDatos();
+                        } else if (objData.id) {
                             setTimeout(function () {
                                 window.location.href = base_url + "/tesoreria/pagos/obligaciones/ver/" + objData.id;
                             }, 1500);
@@ -181,6 +185,8 @@ const app = {
             this.isLoading = false;
             if (objData.status) {
                 this.objForm = objData.data;
+                this.rpCargado = String(objData.data.rp || "");
+                this.arrRetenciones = objData.retenciones || [];
                 this.alertas = objData.alertas || [];
                 this.arrConsecutivos = objData.consecutivos || [];
             } else if (objData.consecutivo) {
@@ -207,6 +213,66 @@ const app = {
             }
         },
 
+        cargarRp: async function (rpValor) {
+            const rpStr = String(rpValor || "").trim();
+            if (!rpStr) return;
+
+            const formData = new FormData();
+            formData.append("rp", rpStr);
+            if (this.objForm.consecutivo) {
+                formData.append("id_orden", this.objForm.consecutivo);
+            }
+
+            this.isLoading = true;
+            const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getRp", { method: "POST", body: formData });
+            const objData = await response.json();
+            this.isLoading = false;
+
+            if (!objData.status) {
+                this.objForm.rp = this.rpCargado;
+                Swal.fire("Atención!", objData.msg || "No se encontró el RP.", "warning");
+                return;
+            }
+
+            this.errores = {};
+            this.alertas = objData.alertas || [];
+            this.rpCargado = String(objData.data.rp || rpStr);
+
+            if (this.objForm.consecutivo) {
+                this.objForm = {
+                    ...objData.data,
+                    consecutivo: this.objForm.consecutivo,
+                    fecha: this.objForm.fecha,
+                    estado: this.objForm.estado,
+                    medio_pago: this.objForm.medio_pago,
+                    anticipo: this.objForm.anticipo,
+                    comision: this.objForm.comision,
+                    objeto_orden: this.objForm.objeto_orden || objData.data.objeto_orden,
+                };
+            } else {
+                this.objForm = {
+                    ...objData.data,
+                    consecutivo: "",
+                    fecha: this.objForm.fecha || objData.data.fecha,
+                    medio_pago: this.objForm.medio_pago || "",
+                    anticipo: Boolean(this.objForm.anticipo),
+                    comision: Boolean(this.objForm.comision),
+                    estado: "",
+                };
+            }
+        },
+
+        buscarRp: async function () {
+            if (this.isLoading) {
+                return;
+            }
+            const rpStr = String(this.objForm.rp || "").trim();
+            if (!rpStr || rpStr === this.rpCargado) {
+                return;
+            }
+            await this.cargarRp(rpStr);
+        },
+
         selectItem: async function (data, type = "") {
             if (type == "tercero") {
                 this.objForm.tercero = data;
@@ -223,15 +289,7 @@ const app = {
 
                 this.isModalTercero = false;
             } else if (type == "rps") {
-                const formData = new FormData();
-                formData.append("rp",data.rp);
-
-                this.isLoading = true;
-                const response = await fetch(base_url + "/Tesoreria/Pagos/Obligaciones/Obligaciones/getRp", { method: "POST", body: formData });
-                const objData = await response.json();
-                this.isLoading = false;
-                this.alertas = objData.alertas;
-                this.objForm = objData.data;
+                await this.cargarRp(data.rp);
                 this.isModalRps = false;
             } else if(type == "cuentas_contables"){
                 this.isModalCuentasContables = false;
