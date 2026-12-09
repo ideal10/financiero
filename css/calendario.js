@@ -8,6 +8,34 @@ var fc_months = Array('Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'S
 var fc_openCal;
 var fc_calCount = 0;
 
+/**
+ * Loads the calendar's own stylesheet (css/calendario.css) once, next to this script,
+ * so every page that includes the calendar gets its look whatever css2*.css it uses.
+ */
+(function fc_loadStylesheet() {
+	if (document.getElementById('fc-stylesheet')) { return; }
+	var script = document.currentScript;
+	var base = script && script.src ? script.src.replace(/[^\/]*$/, '') : 'css/';
+	var link = document.createElement('link');
+	link.id = 'fc-stylesheet';
+	link.rel = 'stylesheet';
+	link.type = 'text/css';
+	link.href = base + 'calendario.css?v=20261209';
+	(document.head || document.getElementsByTagName('head')[0]).appendChild(link);
+})();
+
+/**
+ * Closes the open calendar when the user clicks anywhere outside it. A click on the
+ * field that opened it is left alone, so its double click still toggles the calendar.
+ */
+document.addEventListener('mousedown', function fc_closeOnOutsideClick(event) {
+	var cal = fc_openCal;
+	if (typeof(cal) == 'undefined' || !cal.shown || !cal.div) { return; }
+	if (cal.div.contains(event.target)) { return; }
+	if (cal.element && cal.element.contains(event.target)) { return; }
+	cal.hide();
+}, true);
+
 function getCalendar(fieldId)
 {
 	return calendars[fieldId];
@@ -223,58 +251,53 @@ function fc_show()
 		document.body.appendChild(this.div);
 	}
 	this.div.style.display =  'block';
-	this.div.style.height = '200px';
-	this.div.style.width = '310px';
 	this.shown = true;
 	fc_openCal = this;
 }
 
+/**
+ * Builds the calendar markup: header with close button, the year/month navigation row
+ * (<< < [month][year] > >>), the weekday names and the days of the month shown.
+ */
 function fc_generateHTML()
 {
 	var my;
 	var actual = new Date();
-	var html = '<TABLE style="width:97%; margin: 0 auto;"><tr><td colspan="6" height="10px"></td></tr><TR><TD CLASS="fc_head" COLSPAN="4"><DIV STYLE="float: right"></DIV><i class="fa fa-calendar fa-lg"></i> Calendario:</TD><td colspan="2"><div id="imgcal" align="center"><img src="imagenes/ideal10_cal.png" width="80px" height="25px"></div></td><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').hide();"><B>X</B></TD></TR>';
-	html += '<TR><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(-12);"><B><<</B></TD><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(-1);"><B><</B></TD>';
-	html+='<TD COLSPAN="3" CLASS="fc_wk"><select id="cal_months'+ this.id +'" class="sl_date" onchange="getCalendar(\'' + this.id + '\').selMonth(cal_months'+ this.id +')">'; 
-	for(my=0;my<this.showDate.getMonth();my++){
-		html+='<option value="'+ my +'">' + fc_months[my] +'</option>'; 
-	} 
-	html+='<option value="'+ this.showDate.getMonth() +'" selected="selected">' + fc_months[this.showDate.getMonth()] + '</option>';
-	for(my=(this.showDate.getMonth()+1);my<fc_months.length;my++){ 
-		html+='<option value="'+ my +'">' + fc_months[my] +'</option>'; 
-	} 
-	html+='</select><select id="cal_years'+ this.id +'" class="sl_date" onchange="getCalendar(\'' + this.id + '\').selYear(cal_years'+ this.id +')">'; 
-	for(my=(actual.getFullYear()+10);my>1940;my--){
-		if(my==fc_getYear(this.showDate)){
-			var selected='selected="selected"';
-		}
-		else{
-			var selected='';
-		}
-		html+='<option value="'+ my +'" '+ selected +'>' + my +'</option>'; 
-	} 
-	html+='<option value="'+ fc_getYear(this.showDate) +'" selected="selected">' + fc_getYear(this.showDate) +'</option>'; 
-	html+='</select></TD><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(1);"><B>></B></TD><TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').moveMonth(12);"><B>>></B></TD></TR>';
-	html += '<TR><TD WIDTH="14%" CLASS="fc_wk">Lu</TD><TD WIDTH="14%" CLASS="fc_wk">Ma</TD><TD WIDTH="14%" CLASS="fc_wk">Mi</TD><TD WIDTH="14%" CLASS="fc_wk">Ju</TD><TD WIDTH="14%" CLASS="fc_wk">Vi</TD><TD class="fc_wknd" WIDTH="14%">Sa</TD><TD class="fc_wknd" WIDTH="14%">Do</TD></TR>';
+	var call = 'getCalendar(\'' + this.id + '\')';
+	var shownYear = fc_getYear(this.showDate);
+	var html = '<TABLE class="fc_table"><TR><TD CLASS="fc_head" COLSPAN="4"><i class="fa fa-calendar"></i> Calendario</TD><td colspan="2" class="fc_logo"><img src="imagenes/ideal10_nombre.svg" alt="IDEAL10"></td><TD CLASS="fc_close" title="Cerrar" onClick="' + call + '.hide();">&times;</TD></TR>';
+	html += '<TR class="fc_navrow"><TD CLASS="fc_nav" title="Año anterior" onClick="' + call + '.moveMonth(-12);">&laquo;</TD><TD CLASS="fc_nav" title="Mes anterior" onClick="' + call + '.moveMonth(-1);">&lsaquo;</TD>';
+	html += '<TD COLSPAN="3" CLASS="fc_selects"><select id="cal_months' + this.id + '" class="sl_date" onchange="' + call + '.selMonth(cal_months' + this.id + ')">';
+	for (my = 0; my < fc_months.length; my++) {
+		html += '<option value="' + my + '"' + (my == this.showDate.getMonth() ? ' selected="selected"' : '') + '>' + fc_months[my] + '</option>';
+	}
+	html += '</select><select id="cal_years' + this.id + '" class="sl_date" onchange="' + call + '.selYear(cal_years' + this.id + ')">';
+	var lastYear = actual.getFullYear() + 10;
+	if (shownYear > lastYear || shownYear <= 1940) {
+		html += '<option value="' + shownYear + '" selected="selected">' + shownYear + '</option>';
+	}
+	for (my = lastYear; my > 1940; my--) {
+		html += '<option value="' + my + '"' + (my == shownYear ? ' selected="selected"' : '') + '>' + my + '</option>';
+	}
+	html += '</select></TD><TD CLASS="fc_nav" title="Mes siguiente" onClick="' + call + '.moveMonth(1);">&rsaquo;</TD><TD CLASS="fc_nav" title="Año siguiente" onClick="' + call + '.moveMonth(12);">&raquo;</TD></TR>';
+	html += '<TR><TD CLASS="fc_wk">Lu</TD><TD CLASS="fc_wk">Ma</TD><TD CLASS="fc_wk">Mi</TD><TD CLASS="fc_wk">Ju</TD><TD CLASS="fc_wk">Vi</TD><TD class="fc_wknd">Sa</TD><TD class="fc_wknd">Do</TD></TR>';
 	html += '<TR>';
 	var dow = 0;
-	var i, style;
+	var i, classes;
 	var totald = fc_monthLength(this.showDate);
+	var mes = this.showDate.getMonth();
+	var isSelectedMonth = mes == this.date.getMonth() && shownYear == fc_getYear(this.date);
+	var isCurrentMonth = mes == actual.getMonth() && shownYear == actual.getFullYear();
 	for (i = 0; i < fc_firstDOW(this.showDate); i++) {
 		dow++;
-		html += '<TD> </TD>';
+		html += '<TD class="fc_empty"></TD>';
 	}
 	for (i = 1; i <= totald; i++) {
-
 		if (dow == 0) { html += '<TR>'; }
-		if (this.showDate.getMonth() == this.date.getMonth() && this.showDate.getYear() == this.date.getYear() && this.date.getDate() == i) { 
-			style = ' style="font-weight: bold;"';
-		} else {
-			style = '';
-		}
-		var mes = this.showDate.getMonth();
-
-		html += '<TD CLASS="fc_date" onMouseover="this.className = \'fc_dateHover\';" onMouseout="this.className=\'fc_date\';" onClick="getCalendar(\'' + this.id + '\').setDate(' + i + ', ' + mes + ', ' + this.showDate.getFullYear() + ');" ' + style + '>' + i + '</TD>';
+		classes = 'fc_date';
+		if (isSelectedMonth && this.date.getDate() == i) { classes += ' fc_selected'; }
+		if (isCurrentMonth && actual.getDate() == i) { classes += ' fc_today'; }
+		html += '<TD CLASS="' + classes + '" onClick="' + call + '.setDate(' + i + ', ' + mes + ', ' + shownYear + ');">' + i + '</TD>';
 		dow++;
 		if (dow == 7) {
 			html += '</TR>';
@@ -283,7 +306,7 @@ function fc_generateHTML()
 	}
 	if (dow != 0) {
 		for (i = dow; i < 7; i++) {
-			html += '<TD> </TD>';
+			html += '<TD class="fc_empty"></TD>';
 		}
 	}
 	html +='</TR>';
