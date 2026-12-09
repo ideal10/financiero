@@ -1,16 +1,21 @@
 <?php
     header("Cache-control: no-cache, no-store, must-revalidate");
     header("Content-Type: text/html;charset=uft8");
+
     require "comun.inc";
     require "funciones.inc";
-    require "funcionesSP.inc.php";
-    //require 'Librerias/core/Helpers.php';
-    session_start();
+    require_once 'Helpers/HelperVarios.php';
+	require_once 'Librerias/core/Helpers.php';
+	require_once "funcionesSP.inc.php";
+    
     $linkbd = conectar_v7();
     $linkbd->set_charset("utf8");
+
+    session_start();
     date_default_timezone_set("America/Bogota");
+
 ?>
-<!DOCTYPE html>
+<!DOCTYPE>
 <html lang="en">
 
 <head>
@@ -19,15 +24,15 @@
 	<meta name="viewport" content="user-scalable=no">
     <title>IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
-    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
-    <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="jquery-1.11.0.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 
     <script>
         function buscaOrden() {
@@ -126,17 +131,17 @@
 
     switch ($rowCabActivo['estado']) {
         case 'S':
-            $estado = "ACTIVO";
+            $_POST['estadoc'] = $estado = "ACTIVO";
             $estilo = "background-color:#0CD02A; color:white; text-align:center;";
             break;
 
         case 'N':
-            $estado = "ANULADO";
+            $_POST['estadoc'] = $estado = "ANULADO";
             $estilo = "background-color:#FF0000; color:white; text-align:center;";
             break;
 
         case 'R':
-            $estado = "REVERSADO";
+            $_POST['estadoc'] = $estado = "REVERSADO";
             $estilo = "background-color:#FF0000; color:white; text-align:center;";
             break;
     }
@@ -192,6 +197,7 @@
                 <td style="width:2.5cm" class="tamano01">Estado: </td>
                 <td>
                     <input type="text" id="estado" name="estado" value="<?php echo $_POST['estado'] ?>" style="<?php echo $estilo ?>" readonly>
+                    <input type="hidden" id="estadoc" name="estadoc" value="<?php echo $_POST['estadoc'] ?>">
                 </td>
             </tr>
         </table>
@@ -218,67 +224,71 @@
                 </thead>
 
                 <?php
-                $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '$_POST[consecutivo]'";
-                $resDetalles = mysqli_query($linkbd, $sqlDetalles);
-                while ($rowDetalles = mysqli_fetch_assoc($resDetalles)) {
+                    $infoDetalle = [];
+                    $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '$_POST[consecutivo]'";
+                    $resDetalles = mysqli_query($linkbd, $sqlDetalles);
+                    while ($rowDetalles = mysqli_fetch_assoc($resDetalles)) {
 
-                    /* Buscamos cuenta debito que es la que esta programada para cada activo - programacion activos fijos
-                    Para encontrar la columna cuenta activo debemos tomar los primeros 6 digitos de la placa, disposicion y cc */
-                    $tipo = substr($rowDetalles['placa'], 0, 6);
+                        /* Buscamos cuenta debito que es la que esta programada para cada activo - programacion activos fijos
+                        Para encontrar la columna cuenta activo debemos tomar los primeros 6 digitos de la placa, disposicion y cc */
+                        $tipo = substr($rowDetalles['placa'], 0, 6);
 
-                    $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$tipo' AND disposicion_activos = '$rowDetalles[dispoact]' AND centro_costos LIKE '$rowDetalles[cc]'";
-                    $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
+                        $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$tipo' AND disposicion_activos = '$rowDetalles[dispoact]' AND centro_costos LIKE '$rowDetalles[cc]'";
+                        $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
 
-                    /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
-                    se busca por origen de activos*/
+                        /* Buscamos la cuenta credito que depende del origen del 1 - 4 van por registro presupuestral y de 5 en adelante
+                        se busca por origen de activos*/
 
-                    if ($_POST['origen'] < 4) {
-                        $vigencia = $rowDetalles['YEAR(fechact)'];
+                        if ($_POST['origen'] < 4) {
+                            $vigencia = $rowDetalles['YEAR(fechact)'];
 
-                        $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
-                        $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+                            $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[rp]' AND vigencia = '$vigencia'";
+                            $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
 
-                        $cuentaCredito = $rowCredito['cuenta_debito'];
-                    } else if ($_POST['origen'] == 4) {
+                            $cuentaCredito = $rowCredito['cuenta_debito'];
+                        } else if ($_POST['origen'] == 4) {
 
-                        $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
-                        $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+                            $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'CT' AND CCD.tipo = 'CT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
+                            $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
 
-                        $cuentaCredito = $rowConceptosContables[2];
-                    } else if ($_POST['origen'] > 4) {
+                            $cuentaCredito = $rowConceptosContables[2];
+                        } else if ($_POST['origen'] > 4) {
 
-                        $codigo = $_POST['origen'] - 4;
+                            $codigo = $_POST['origen'] - 4;
 
-                        if ($codigo <= 9) {
-                            $codigo = '0' . $codigo;
+                            if ($codigo <= 9) {
+                                $codigo = '0' . $codigo;
+                            }
+
+                            $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
+                            $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+
+                            $cuentaCredito = $rowCredito['cuenta'];
                         }
+                        $numeroFormateado = "$ " . number_format($rowDetalles['valor'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]);
 
-                        $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
-                        $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
-
-                        $cuentaCredito = $rowCredito['cuenta'];
+                        echo <<<HTML
+                        <tbody>
+                            <tr class="saludo1a">
+                                <td style="width:5%; text-align:center;">{$rowDetalles['placa']}</td>
+                                <td style="text-align:center;">{$rowDetalles['nombre']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['clasificacion']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['grupo']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['tipo']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['prototipo']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['area']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['ubicacion']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['dispoact']}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['cc']}</td>
+                                <td style="width:10%; text-align:center;">{$numeroFormateado}</td>
+                                <td style="width:10%; text-align:center;">{$rowDebito['cuenta_activo']}</td>
+                                <td style="width:10%; text-align:center;">{$cuentaCredito}</td>
+                                <td style="width:5%; text-align:center;">{$rowDetalles['estadoactivo']}</td>
+                            </tr>
+                        </tbody>
+                        HTML;
+                        $infoDetalle[] = "{$rowDetalles['placa']}|{$rowDetalles['nombre']}|{$rowDetalles['clasificacion']}|{$rowDetalles['grupo']}|{$rowDetalles['tipo']}|{$rowDetalles['prototipo']}|{$rowDetalles['area']}|{$rowDetalles['ubicacion']}|{$rowDetalles['dispoact']}|{$rowDetalles['cc']}|{$numeroFormateado}|{$rowDebito['cuenta_activo']}|{$cuentaCredito}|{$rowDetalles['estadoactivo']}";
                     }
-                ?>
-                    <tbody>
-                        <tr class="saludo1a">
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['placa'] ?></td>
-                            <td style="text-align:center;"><?php echo $rowDetalles['nombre'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['clasificacion'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['grupo'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['tipo'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['prototipo'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['area'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['ubicacion'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['dispoact'] ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['cc'] ?></td>
-                            <td style="width:10%; text-align:center; "><?php echo "$ " . number_format($rowDetalles['valor'], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) ?></td>
-                            <td style="width:10%; text-align:center;"><?php echo $rowDebito['cuenta_activo'] ?></td>
-                            <td style="width:10%; text-align:center;"><?php echo $cuentaCredito ?></td>
-                            <td style="width:5%; text-align:center;"><?php echo $rowDetalles['estadoactivo'] ?></td>
-                        </tr>
-                    </tbody>
-                <?php
-                }
                 ?>
             </table>
         </div>
@@ -301,7 +311,7 @@
         $updateCab = "UPDATE comprobante_cab SET concepto = 'Orden de activacion numero $_POST[consecutivo]' WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo'";
         mysqli_query($linkbd, $updateCab);
 
-        $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '$_POST[consecutivo]'";
+        $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '{$_POST['consecutivo']}'";
         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
         while ($rowDetalles = mysqli_fetch_assoc($resDetalles)) {
 
@@ -340,15 +350,39 @@
                 $cuentaCredito = $rowCredito['cuenta'];
             }
 
-
             //Debito
-            $queryCompDebito = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $consecutivo', '$cuentaDebito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','','$rowDetalles[valor]',0,'1','$vigencia','$rowDetalles[placa]')";
+            $queryCompDebito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','','$rowDetalles[valor]',0,'1','$vigencia','$rowDetalles[placa]')";
             mysqli_query($linkbd, $queryCompDebito);
 
             //Credito
-            $queryCompCredito = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $consecutivo', '$cuentaCredito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','',0,'$rowDetalles[valor]','1','$vigencia','$rowDetalles[placa]')";
+            $queryCompCredito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','',0,'$rowDetalles[valor]','1','$vigencia','$rowDetalles[placa]')";
             mysqli_query($linkbd, $queryCompCredito);
         }
+
+        $ordenActivacion = $_POST['consecutivo'];
+        $fechaActivacion = $_POST['fecha'];
+        $origenActivacion = $_POST['origen'];
+        $registroActivacion = $_POST['rp'];
+        $valorActivacion = $_POST['valorTotal'];
+        $estadoActivacion =$_POST['estadoc'];
+
+
+        $info = [
+            "cabecera" => [
+                "Orden|$ordenActivacion",
+                "Fecha |$fechaActivacion",
+                "Origen|$origenActivacion",
+                "Registro|$registroActivacion",
+                "Valor|$valorActivacion",
+                "Estado|$estadoActivacion",
+            ],
+            "detalle" => [
+                "columnas"  => ["Placa","Nombre","Clase","Grupo","Tipo","Prototipo","Dependencia","Ubicación","Disposición","CC","Valor","Cuenta debito","Cuenta credito","Estado"],
+                "contenido" => $infoDetalle,
+            ]
+        ];
+
+        HelperVarios::auditoria($ordenActivacion, 'reflejar',"reflejar orden de activación",$info);
 
         echo "
         <script>
