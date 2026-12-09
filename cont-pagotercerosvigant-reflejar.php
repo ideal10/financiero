@@ -193,8 +193,8 @@
 					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 					<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 					<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-						<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/reflejar1.png" alt="Reflejar" style="width:24px;" title="Reflejar" /></a>
-						<a href="cont-reflejardocs.php" class="mgbt"><img src="imagenes/iratras.png" alt="atr&aacute;s" title="Atr&aacute;s"></a>
+					<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/reflejar1.png" alt="Reflejar" style="width:24px;" title="Reflejar" /></a>
+					<img src="imagenes/iratras.png" alt="atr&aacute;s" title="Atr&aacute;s" onclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/menu'">
 				</td>
 			</tr>
 		</table>

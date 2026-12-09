@@ -1,16 +1,16 @@
 <?php
-header("Cache-control: no-cache, no-store, must-revalidate");
-header("Content-Type: text/html;charset=utf8");
-require "comun.inc";
-require "funciones.inc";
-require "conversor.php";
-require "validaciones.inc";
-require 'Helpers/HelperVarios.php';
-require 'Librerias/core/Helpers.php';
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
-session_start();
-date_default_timezone_set("America/Bogota");
+	header("Cache-control: no-cache, no-store, must-revalidate");
+	header("Content-Type: text/html;charset=utf8");
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "validaciones.inc";
+	require 'Helpers/HelperVarios.php';
+	require 'Librerias/core/Helpers.php';
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
+	session_start();
+	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -120,7 +120,7 @@ date_default_timezone_set("America/Bogota");
 				<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt" />
 				<img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt" />
 				<img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" onClick="guardar()" class="mgbt" />
-				<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='cont-reflejardocs.php'" class="mgbt" />
+				<img src="imagenes/iratras.png" title="Atr&aacute;s" onclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/menu'" class="mgbt" />
 			</td>
 		</tr>
 	</table>

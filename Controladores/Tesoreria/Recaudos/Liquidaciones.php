@@ -172,10 +172,10 @@ class Liquidaciones extends Controllers{
     }
 
     public function buscarReflejar(){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-ingresos-internos/buscar"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['titulo_pagina'] = "Reflejar liquidacion de ingresos internos";
@@ -194,7 +194,7 @@ class Liquidaciones extends Controllers{
     }
 
     public function verReflejar($params){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $intId = $params;
             $request = $this->model->selectDato($intId,"liquidacion_ingresos");
 
@@ -204,7 +204,7 @@ class Liquidaciones extends Controllers{
                 "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-ingresos-internos/buscar"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-ingresos-internos/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -223,10 +223,10 @@ class Liquidaciones extends Controllers{
     }
 
     public function buscarTransferenciaReflejar(){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-transferencia/buscar"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['titulo_pagina'] = "Reflejar liquidacion de transferencia";
@@ -245,7 +245,7 @@ class Liquidaciones extends Controllers{
     }
 
     public function verTransferenciaReflejar($params){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $intId = $params;
             $request = $this->model->selectDato($intId,"liquidacion_transferencia");
 
@@ -255,7 +255,7 @@ class Liquidaciones extends Controllers{
                 "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-transferencia/buscar"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-transferencia/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -277,7 +277,7 @@ class Liquidaciones extends Controllers{
         $arrParams = explode(",",$params);
         $intId = intval($arrParams[0]);
         $tipoLiquidacion = strClean($arrParams[1]);
-        if(checkPermiso("r",$this->rutas[$tipoLiquidacion]) || checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r",$this->rutas[$tipoLiquidacion]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $request = $this->model->selectDato($intId,$tipoLiquidacion);
 
             if(!empty($request)){
@@ -436,8 +436,8 @@ class Liquidaciones extends Controllers{
         $request = $this->model->selectDato($id,$strTipoLiquidacion);
         if(!empty($request)){
             if(checkBlock($_SESSION['cedulausu'],$request["fecha"])){
-                if(checkPermiso("w","cont-reflejardocs")
-                    || checkPermiso("u","cont-reflejardocs")){
+                if(checkPermiso("w","contabilidad/herramientas/reflejar/menu")
+                    || checkPermiso("u","contabilidad/herramientas/reflejar/menu")){
                     try {
                         $this->model->beginTransaction();
                         if($request["estado"] != "N"){
@@ -530,7 +530,7 @@ class Liquidaciones extends Controllers{
                 $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
 
                 if(checkPermiso("r",$this->rutas[$strTipoLiquidacion]) || 
-                    checkPermiso("r","cont-reflejardocs")){
+                    checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                     if($strTipo=="terceros"){
                         $request = HelperPaginacion::terceros($intPaginas,$intPaginaActual, $strBuscar);
                     }else{
@@ -570,7 +570,7 @@ class Liquidaciones extends Controllers{
             $id = intval($_POST['codigo']);
             $strTipoLiquidacion = strtolower(strClean($_POST['tipo_liquidacion']));
 
-            if(checkPermiso("r",$this->rutas[$strTipoLiquidacion]) || checkPermiso("r","cont-reflejardocs")){
+            if(checkPermiso("r",$this->rutas[$strTipoLiquidacion]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                 $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
                 $request = $this->model->selectDato($id,$strTipoLiquidacion);
                 if(isset($request["id_recaudo"])){

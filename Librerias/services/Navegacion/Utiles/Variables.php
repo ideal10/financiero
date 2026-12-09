@@ -488,7 +488,7 @@
 						"comando"=>"CHC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"cont-reflejardocs",
+						"ruta"=>"contabilidad/herramientas/reflejar/menu",
 					],
 					[
 						"llave"=>"opciones.legacy.52",

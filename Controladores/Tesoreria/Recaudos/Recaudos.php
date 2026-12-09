@@ -167,10 +167,10 @@ class Recaudos extends Controllers{
     }
 
     public function buscarReflejar(){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/comprobante-ingresos-internos/buscar"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['titulo_pagina'] = "Reflejar comprobante de ingresos internos";
@@ -189,7 +189,7 @@ class Recaudos extends Controllers{
     }
 
     public function verReflejar($params){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $intId = $params;
             $request = $this->model->selectDato($intId,"ingresos");
 
@@ -199,7 +199,7 @@ class Recaudos extends Controllers{
                 "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/comprobante-ingresos-internos/buscar"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/comprobante-ingresos-internos/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -218,10 +218,10 @@ class Recaudos extends Controllers{
     }
 
     public function buscarTransferenciaReflejar(){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/comprobante-transferencia/buscar"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['titulo_pagina'] = "Reflejar comprobante de transferencia";
@@ -240,7 +240,7 @@ class Recaudos extends Controllers{
     }
 
     public function verTransferenciaReflejar($params){
-        if(checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $intId = $params;
             $request = $this->model->selectDato($intId,"transferencia");
 
@@ -250,7 +250,7 @@ class Recaudos extends Controllers{
                 "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/comprobante-transferencia/buscar"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/comprobante-transferencia/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -272,7 +272,7 @@ class Recaudos extends Controllers{
         $arrParams = explode(",",$params);
         $intId = intval($arrParams[0]);
         $tipoLiquidacion = strClean($arrParams[1]);
-        if(checkPermiso("r",$this->rutas[$tipoLiquidacion]) || checkPermiso("r","cont-reflejardocs")){
+        if(checkPermiso("r",$this->rutas[$tipoLiquidacion]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
             $request = $this->model->selectDato($intId,$tipoLiquidacion);
             if(!empty($request)){
                 $cuentaContable = "";
@@ -449,8 +449,8 @@ class Recaudos extends Controllers{
         $request = $this->getDatosOrdenados($id,$strTipoRecaudo);
         if(!empty($request)){
             if(checkBlock($_SESSION['cedulausu'],$request["fecha"])){
-                if(checkPermiso("w","cont-reflejardocs") || 
-                checkPermiso("u","cont-reflejardocs")){
+                if(checkPermiso("w","contabilidad/herramientas/reflejar/menu") || 
+                checkPermiso("u","contabilidad/herramientas/reflejar/menu")){
                     try {
                         $this->model->beginTransaction();
                         if($request["estado"] != "N"){
@@ -525,7 +525,7 @@ class Recaudos extends Controllers{
             $strTipo = strClean($_POST['tipo']);
             $strTipoRecaudo = strtolower(strClean($_POST["tipo_recaudo"]));
 
-            if(checkPermiso("r",$this->rutas[$strTipoRecaudo]) || checkPermiso("r","cont-reflejardocs")){
+            if(checkPermiso("r",$this->rutas[$strTipoRecaudo]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                 if($strTipo == "bancos"){
                     $request = HelperPaginacion::cuentasBancarias($intPaginas,$intPaginaActual,$strBuscar);
                 }else if($strTipo == "medios_pago"){
@@ -568,7 +568,7 @@ class Recaudos extends Controllers{
         if($_POST){
             $id = intval($_POST['codigo']);
             $strTipoRecaudo = strtolower(strClean($_POST["tipo_recaudo"]));
-            if(checkPermiso("r",$this->rutas[$strTipoRecaudo]) || checkPermiso("r","cont-reflejardocs")){
+            if(checkPermiso("r",$this->rutas[$strTipoRecaudo]) || checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                 $request = $this->getDatosOrdenados($id,$strTipoRecaudo);
                 if(!empty($request)){
                     $arrResponse = array(
