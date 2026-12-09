@@ -118,7 +118,7 @@ trait ObligacionesRpTrait
         ];
     }
 
-    public function selectRp($rp){
+    public function selectRp($rp, int $excluirOrdenId = 0){
         $sql = "SELECT
             rp.consvigencia as rp,
             rp.detalle as objeto,
@@ -128,18 +128,26 @@ trait ObligacionesRpTrait
             rp.saldo,
             co.cesion_contrato
         FROM ccpetrp rp
-        LEFT JOIN ccpetcdp cdp ON rp.idcdp = cdp.consvigencia AND rp.vigencia = cdp.vigencia
+        LEFT JOIN ccpetcdp cdp ON rp.idcdp = cdp.consvigencia AND rp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
         LEFT JOIN ccp_registro_contrato co ON co.contrato = rp.contrato
         WHERE rp.consvigencia = ?
         AND rp.vigencia = ?
         AND rp.tipo_mov = '201'
-        AND cdp.tipo_mov = '201'
-        ORDER BY rp.vigencia, rp.consvigencia, cdp.objeto, rp.estado";
+        AND rp.estado <> 'N'
+        ORDER BY rp.vigencia, rp.consvigencia, cdp.objeto, rp.estado
+        LIMIT 1";
         $this->data = $this->select($sql, [$rp, $this->vigencia]);
 
-        $tercero = $this->data["cesion_contrato"] != "" ? $this->data["cesion_contrato"] : $this->data["tercero"];
-        $this->data["destino_compra"] = $this->selectDestinoCompra();
+        if(empty($this->data)){
+            return ["error" => "No se encontró el RP #{$rp} para la vigencia {$this->vigencia}."];
+        }
 
+        $this->data["destino_compra"] = $this->selectDestinoCompra();
+        if(empty($this->data["destino_compra"])){
+            return ["error" => "El RP #{$rp} no tiene radicado destino de compra activo."];
+        }
+
+        $tercero = $this->data["cesion_contrato"] != "" ? $this->data["cesion_contrato"] : $this->data["tercero"];
         $arrTercero = getTercero($tercero);
 
         return [
@@ -148,8 +156,8 @@ trait ObligacionesRpTrait
             "cdp" => $this->data["cdp"],
             "objeto" => $this->data["objeto"],
             "objeto_orden" => $this->data["objeto"],
-            "detalle" => $this->selectRpDetalle(),
-            "pagos_anteriores" => $this->selectPagosAnteriores(),
+            "detalle" => $this->selectRpDetalle($excluirOrdenId),
+            "pagos_anteriores" => $this->selectPagosAnteriores($excluirOrdenId),
             "valor_rp" => $this->data["valor"],
             "saldo_rp" => $this->data["saldo"],
             "iva" => "",
@@ -167,15 +175,21 @@ trait ObligacionesRpTrait
         ];
     }
 
-    private function selectDestinoCompra(){
+    private function selectDestinoCompraPorRp($rp, string $vigencia = ""){
+        $vig = $vigencia !== "" ? $vigencia : $this->vigencia;
         $sql = "SELECT id
         FROM ccpetdc
-        WHERE vigencia = ? AND consvigencia = ? AND estado = 'S'";
-        return $this->select($sql, [$this->vigencia, $this->data["rp"]])["id"] ?? "";
+        WHERE vigencia = ? AND consvigencia = ? AND estado = 'S'
+        LIMIT 1";
+        return $this->select($sql, [$vig, $rp])["id"] ?? "";
     }
 
-    private function selectRpDetalle(){
-        $this->selectPagosAnteriores();
+    private function selectDestinoCompra(){
+        return $this->selectDestinoCompraPorRp($this->data["rp"], $this->vigencia);
+    }
+
+    private function selectRpDetalle(int $excluirOrdenId = 0){
+        $this->selectPagosAnteriores($excluirOrdenId);
 
         $cuentasDestino = HelperContabilidad::getCuentasDestino([
             "vigencia" => $this->vigencia,
@@ -342,9 +356,10 @@ trait ObligacionesRpTrait
         return $arrData;
     }
 
-    public function selectPagosAnteriores(){
+    public function selectPagosAnteriores(int $excluirOrdenId = 0, string $vigencia = ""){
+        $this->pagosAnteriores = [];
         $rp = $this->data["rp"];
-        $vigencia = $this->vigencia;
+        $vigencia = $vigencia !== "" ? $vigencia : $this->vigencia;
 
         $sql = "SELECT
             id_orden,
@@ -359,17 +374,30 @@ trait ObligacionesRpTrait
           AND vigencia = ?
           AND id_rp = ?
           AND tipo_mov = '201'";
+        $params = [$vigencia, $rp];
 
-        $request = $this->select_all($sql, [$vigencia, $rp]);
+        if($excluirOrdenId > 0){
+            $sql .= " AND id_orden <> ?";
+            $params[] = $excluirOrdenId;
+        }
+
+        $request = $this->select_all($sql, $params);
         $arrData = [];
 
         foreach ($request as $r) {
             $arrTercero = getTercero($r["tercero"]);
 
-            $bases = $this->select(
-                "SELECT COALESCE(SUM(valor),0) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ?",
-                [$r["id_orden"]]
-            )["total"];
+            if($excluirOrdenId > 0){
+                $bases = $this->select(
+                    "SELECT COALESCE(SUM(valor),0) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ? AND id_orden <> ?",
+                    [$r["id_orden"], $excluirOrdenId]
+                )["total"];
+            }else{
+                $bases = $this->select(
+                    "SELECT COALESCE(SUM(valor),0) AS total FROM tesoordenpago_bases WHERE id_ordenbase = ?",
+                    [$r["id_orden"]]
+                )["total"];
+            }
 
             $pagos = $this->select_all(
                 "SELECT cuentap as cuenta, seccion_presupuestal, fuente, productoservicio,
@@ -434,9 +462,9 @@ trait ObligacionesRpTrait
         return $errores;
     }
 
-    public function validarPagosAnteriores(array $pagosAnteriores, ?array $pagosAnterioresDb = null, bool $esAnticipo = false): array{
+    public function validarPagosAnteriores(array $pagosAnteriores, ?array $pagosAnterioresDb = null, bool $esAnticipo = false, int $excluirOrdenId = 0): array{
         if($pagosAnterioresDb === null){
-            $pagosAnterioresDb = $this->selectPagosAnteriores();
+            $pagosAnterioresDb = $this->selectPagosAnteriores($excluirOrdenId);
         }
 
         $mapaDb = [];

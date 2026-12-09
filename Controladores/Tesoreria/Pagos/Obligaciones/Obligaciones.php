@@ -68,6 +68,7 @@
 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
+                    "guardar" => ["mostrar"=>$esActivo && checkPermiso("u","tesoreria/pagos/terceros/buscar"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/ver/$intId"],
                     "pdf" => ["mostrar"=>!empty($orden),"funcion"=>"pdf($intId)"],
@@ -96,6 +97,7 @@
                         $arrResponse = [
                             "status" => true,
                             "data" => $request,
+                            "retenciones" => $this->model->selectRetenciones(),
                             "alertas" => $this->getAlertas($request["tercero"]["cedulanit"]),
                             "consecutivos" => $this->model->selectConsecutivos(),
                         ];
@@ -173,17 +175,30 @@
 
         public function getRp(){
             if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
-                $rp = intval($_POST["rp"]);
-                $iva = floatval($data["iva"] ?? 0);
+                $rp = intval($_POST["rp"] ?? 0);
+                $excluirOrdenId = intval($_POST["id_orden"] ?? 0);
+                $iva = floatval($_POST["iva"] ?? 0);
 
-                $request = $this->model->selectRp($rp);
+                if($rp <= 0){
+                    echo json_encode(["status"=>false,"msg"=>"Debe ingresar un número de RP válido."],JSON_UNESCAPED_UNICODE);
+                    die();
+                }
 
-                $totalValor = array_sum(array_column($request["detalle"],"saldo"));
+                $request = $this->model->selectRp($rp, $excluirOrdenId);
+
+                if(isset($request["error"])){
+                    echo json_encode(["status"=>false,"msg"=>$request["error"]],JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                $totalValor = round(array_sum(array_column($request["detalle"],"saldo")), 2);
+                if($totalValor <= 0){
+                    echo json_encode(["status"=>false,"msg"=>"El RP #{$rp} no tiene saldo disponible."],JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
                 $base = $totalValor - $iva;
-
-
                 $descuentos = $this->model->selectRetencionesDestino($request["destino_compra"],$base,$iva);
-
                 $alertas = $this->getAlertas($request["tercero"]["cedulanit"]);
 
                 $request["saldo_rp"] = $totalValor;
@@ -220,9 +235,33 @@
         }
 
         public function guardar(){
-            if(checkPermiso("w","tesoreria/pagos/terceros/buscar")){
-                $data = json_decode(file_get_contents("php://input"),true);
-                $data["vigencia"] = explode("-",$data["fecha"])[0];
+            $data = json_decode(file_get_contents("php://input"),true);
+            $idOrden = intval($data["consecutivo"] ?? 0);
+            $esEdicion = $idOrden > 0;
+            $permisoRequerido = $esEdicion ? "u" : "w";
+
+            if(!checkBlock($_SESSION['cedulausu'], $data["fecha"])){
+                $this->response(["status"=>false,"msg"=>"No es posible actualizar, la fecha de la obligación está bloqueada."]);
+            }
+
+            if(checkPermiso($permisoRequerido,"tesoreria/pagos/terceros/buscar")){
+                $ordenActual = [];
+                if($esEdicion){
+                    $ordenActual = $this->model->selectOrden($idOrden);
+                    if(empty($ordenActual)){
+                        $this->response(["status"=>false,"msg"=>"No existe la obligación."]);
+                    }
+                    if($ordenActual["estado"] !== "S"){
+                        $this->response(["status"=>false,"msg"=>"No es posible actualizar, la obligación no está en estado activo."]);
+                    }
+                    if($this->model->tieneEgresos($idOrden)){
+                        $this->response(["status"=>false,"msg"=>"No es posible actualizar la obligación porque ya tiene egresos asociados."]);
+                    }
+                }
+
+                
+
+                $data["vigencia"] = !empty($data["fecha"]) ? explode("-",$data["fecha"])[0] : date("Y");
 
                 $arrValidaciones = [
                     "fecha"=>"required",
@@ -234,15 +273,15 @@
                 ];
 
                 $arrCampos = [
-                    "fecha"=>$data["fecha"],
-                    "tercero"=>$data["tercero"]["cedulanit"],
-                    "detalle"=>$data["detalle"],
-                    "objeto_orden"=>$data["objeto_orden"],
-                    "rp"=>$data["rp"],
-                    "medio_pago"=>$data["medio_pago"]
+                    "fecha"=>$data["fecha"] ?? "",
+                    "tercero"=>$data["tercero"]["cedulanit"] ?? "",
+                    "detalle"=>$data["detalle"] ?? [],
+                    "objeto_orden"=>$data["objeto_orden"] ?? "",
+                    "rp"=>$data["rp"] ?? "",
+                    "medio_pago"=>$data["medio_pago"] ?? ""
                 ];
 
-                if($data["iva"] > 0 && $data["iva_descontable"] == "2"){
+                if(floatval($data["iva"] ?? 0) > 0 && ($data["iva_descontable"] ?? "1") == "2"){
                     $arrValidaciones["iva_cuenta_descontable"] = "required;Cuenta IVA descontable";
                     $arrValidaciones["iva_descontable"] = "required;IVA descontable";
                     $arrCampos["iva_descontable"] = $data["iva_descontable"];
@@ -252,14 +291,28 @@
                 $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
                 $errores = is_array($errores) ? $errores : [];
 
-                if(($data["iva"] == "" || $data["iva"] < 0) && !$data["anticipo"]){
+                if($esEdicion && !empty($data["fecha"]) && HelperVarios::compararFechas($data["fecha"], $ordenActual["fecha"], "!=")){
+                    $adyacentes = $this->model->selectFechasAdyacentes($idOrden);
+
+                    if(!empty($adyacentes["anterior"]) && HelperVarios::compararFechas($data["fecha"], $adyacentes["anterior"]["fecha"], "<")){
+                        $fechaAntFmt = HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$adyacentes["anterior"]["fecha"]]);
+                        $errores["fecha"][] = "La fecha no puede ser menor a la de la obligación anterior (#{$adyacentes['anterior']['id_orden']} - {$fechaAntFmt}).";
+                    }
+
+                    if(!empty($adyacentes["siguiente"]) && HelperVarios::compararFechas($data["fecha"], $adyacentes["siguiente"]["fecha"], ">")){
+                        $fechaSigFmt = HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$adyacentes["siguiente"]["fecha"]]);
+                        $errores["fecha"][] = "La fecha no puede ser mayor a la de la obligación siguiente (#{$adyacentes['siguiente']['id_orden']} - {$fechaSigFmt}).";
+                    }
+                }
+
+                if(($data["iva"] === "" || $data["iva"] < 0) && empty($data["anticipo"])){
                     $errores["iva"][] = "El valor debe ser igual o mayor a cero";
                 }
 
-                $data["iva"] = doubleval($data["iva"]);
+                $data["iva"] = doubleval($data["iva"] ?? 0);
 
                 $this->model->setRp($data["rp"]);
-                $pagosAnterioresDb = $this->model->selectPagosAnteriores();
+                $pagosAnterioresDb = $this->model->selectPagosAnteriores($idOrden, $data["vigencia"]);
                 $pagosAnteriores = $this->model->getPagosAnteriores();
 
                 $totalRubrosOrden = 0.0;
@@ -341,7 +394,8 @@
                 $validacionPagosAnteriores = $this->model->validarPagosAnteriores(
                     $data["pagos_anteriores"] ?? [],
                     $pagosAnterioresDb,
-                    !empty($data["anticipo"])
+                    !empty($data["anticipo"]),
+                    $idOrden
                 );
                 $data["pagos_anteriores"] = $validacionPagosAnteriores["pagos_anteriores"];
 
@@ -352,11 +406,15 @@
                 if(!empty($errores)){
                     $errores["orden_pago"] = $data["detalle"];
                     $errores["pagos_anteriores_detalle"] = $data["pagos_anteriores"];
-                    $this->response(["status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores]);
+                    $msgError = !empty($errores["fecha"]) ? $errores["fecha"][0] : "Por favor, revise los campos obligatorios";
+                    $this->response(["status"=>false,"msg"=>$msgError,"errores"=>$errores]);
                 }
 
                 if(!checkBlock($_SESSION['cedulausu'],$data['fecha'])){
-                    $this->response(["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."]);
+                    $msgBloqueo = $esEdicion
+                        ? "No es posible actualizar, la fecha está bloqueada."
+                        : "No es posible guardar, la fecha está bloqueada.";
+                    $this->response(["status"=>false,"msg"=>$msgBloqueo]);
                 }
 
                 $totalDescuentos= array_sum(array_column($data["descuentos"],"valor"));
@@ -369,12 +427,19 @@
 
                 try{
                     $this->model->beginTransaction();
-                    $id = $this->model->insertDatos($data);
-                    $infoAuditoria = $this->buildAuditoriaInfo(intval($id), $data);
-                    HelperVarios::auditoria($id, "crear", "", $infoAuditoria);
-                    $this->model->commit();
-
-                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$id];
+                    if($esEdicion){
+                        $id = $this->model->updateDatos($idOrden, $data);
+                        $infoAuditoria = $this->buildAuditoriaInfo(intval($id), $data);
+                        HelperVarios::auditoria($id, "editar", "", $infoAuditoria);
+                        $this->model->commit();
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados.","id"=>$id];
+                    }else{
+                        $id = $this->model->insertDatos($data);
+                        $infoAuditoria = $this->buildAuditoriaInfo(intval($id), $data);
+                        HelperVarios::auditoria($id, "crear", "", $infoAuditoria);
+                        $this->model->commit();
+                        $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$id];
+                    }
                 }catch(\Throwable $th){
                     $this->model->rollback();
                     error_log("Error al guardar obligación: ".$th->getMessage()."\nTrace: ".$th->getTraceAsString());
@@ -604,23 +669,6 @@
                 }else{
                     echo "Error de datos";
                 }
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        }
-
-        public function pdfBuscar(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
-                $filtros = $this->parseFiltrosExportacion();
-                $resultado = $this->model->selectDatos($filtros);
-
-                $data['titulo_pagina'] = "Obligaciones";
-                $data['modulo'] = "TESORERIA";
-                $data['nombre_archivo'] = "listado_obligaciones.pdf";
-                $data['datos'] = $resultado["data"] ?? [];
-
-                $this->view->getView($this,"obligaciones-pdf-buscar",$data);
             }else{
                 header("location: ".URL);
                 die();

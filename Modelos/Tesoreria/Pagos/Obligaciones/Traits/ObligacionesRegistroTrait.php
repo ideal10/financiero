@@ -89,6 +89,167 @@ trait ObligacionesRegistroTrait
         return $this->idOrden;
     }
 
+    public function updateDatos(int $id, array $data){
+        $ordenActual = $this->selectOrden($id);
+        if(empty($ordenActual) || ($ordenActual["estado"] ?? "") !== "S"){
+            throw new \RuntimeException("La obligación no existe o no está en estado activo.");
+        }
+
+        if($this->tieneEgresos($id)){
+            throw new \RuntimeException("No es posible actualizar la obligación porque ya tiene egresos asociados.");
+        }
+
+        $this->data = $data;
+        $fecha = $data["fecha"];
+        $objeto = $data["objeto_orden"];
+        $vigencia = explode("-", $data["fecha"])[0];
+        $tercero = $data["tercero"]["cedulanit"];
+
+        $this->data["vigencia"] = $vigencia;
+        $this->vigencia = $vigencia;
+
+        if(!empty($data["pagos_anteriores"])){
+            $validacionPagos = $this->validarPagosAnteriores($data["pagos_anteriores"], null, !empty($data["anticipo"]), $id);
+            if(!$validacionPagos["valido"]){
+                throw new \InvalidArgumentException("Existen pagos anteriores con montos inválidos para amortizar.");
+            }
+        }
+
+        // 1. Restaurar saldo presupuestal del RP anterior antes de descontar el nuevo valor
+        $detallesAnteriores = $this->select_all(
+            "SELECT cuentap, fuente, productoservicio, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, valor
+             FROM tesoordenpago_det
+             WHERE id_orden = ? AND tipo_mov = '201'",
+            [$id]
+        );
+        $this->restaurarSaldoRpOrden($ordenActual, $detallesAnteriores);
+
+        $total = floatval($data["total_pago"]);
+        $totalOrden = floatval($data["total_orden"] ?? $total);
+        $cuentaPago = HelperContabilidad::getCuentaPagar();
+        $iva = $data["iva"];
+        $this->idOrden = $id;
+
+        // 2. Descontar nuevo saldo en ccpetrp
+        $this->update(
+            "UPDATE ccpetrp SET saldo = GREATEST(0, saldo - ?) WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",
+            [$totalOrden, $data["rp"], $vigencia]
+        );
+        $rp = $this->select(
+            "SELECT saldo FROM ccpetrp WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",
+            [$data["rp"], $vigencia]
+        );
+        if(!empty($rp) && $rp["saldo"] == 0){
+            $this->update(
+                "UPDATE ccpetrp SET estado = 'S' WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'",
+                [$data["rp"], $vigencia]
+            );
+        }
+
+        // 3. Limpiar registros dependientes y asientos contables previos
+        $this->delete("DELETE FROM tesoordenpagoivadescontable WHERE id_orden = ?", [$id]);
+        $this->delete("DELETE FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = '201'", [$id]);
+        $this->delete("DELETE FROM tesoordenpago_cuenta WHERE id_orden = ? AND tipo_mov = '201'", [$id]);
+        $this->delete("DELETE FROM tesoordenpago_retenciones WHERE id_orden = ?", [$id]);
+        $this->delete("DELETE FROM tesoordenpago_retenciones_manual_automatico WHERE id_orden = ?", [$id]);
+        $this->delete("DELETE FROM tesoordenpago_bases WHERE id_orden = ?", [$id]);
+        $this->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp = ?", [$id, $this->tipoComprobante]);
+
+        // 4. Actualizar cabecera contable
+        $compCab = $this->select(
+            "SELECT id_comp FROM comprobante_cab WHERE numerotipo = ? AND tipo_comp = ? LIMIT 1",
+            [$id, $this->tipoComprobante]
+        );
+        if(!empty($compCab)){
+            $this->update(
+                "UPDATE comprobante_cab
+                 SET fecha = ?, concepto = ?, total_debito = ?, total_credito = ?, estado = 1
+                 WHERE numerotipo = ? AND tipo_comp = ?",
+                [$fecha, $objeto, $total, $total, $id, $this->tipoComprobante]
+            );
+            $this->comprobante = $compCab["id_comp"];
+        }else{
+            $this->comprobante = HelperContabilidad::setComprobanteCab([
+                "consecutivo" => $this->idOrden,
+                "fecha" => $fecha,
+                "concepto" => $objeto,
+                "total" => $total,
+                "comprobante" => $this->tipoComprobante,
+                "con" => $this
+            ]);
+        }
+
+        // 5. Actualizar cabecera de la orden de pago y comisión
+        $this->update(
+            "UPDATE tesoordenpago SET
+                id_comp = ?,
+                fecha = ?,
+                vigencia = ?,
+                id_rp = ?,
+                tercero = ?,
+                conceptorden = ?,
+                valorrp = ?,
+                saldo = ?,
+                valorpagar = ?,
+                cuentapagar = ?,
+                valorretenciones = ?,
+                base = ?,
+                iva = ?,
+                anticipo = ?,
+                medio_pago = ?
+             WHERE id_orden = ? AND tipo_mov = '201'",
+            [
+                $this->comprobante,
+                $fecha,
+                $vigencia,
+                $data["rp"],
+                $tercero,
+                $data["objeto_orden"],
+                $data["valor_rp"],
+                $data["saldo_rp"],
+                $total,
+                $cuentaPago,
+                $data["total_descuentos"],
+                $data["base"],
+                $data["iva"],
+                !empty($data["anticipo"]) ? "S" : "",
+                $data["medio_pago"],
+                $id
+            ]
+        );
+
+        $comisionVal = !empty($data["comision"]) ? "S" : "N";
+        $comisionExiste = $this->select(
+            "SELECT orden_id FROM tesoordenpago_comision WHERE orden_id = ? LIMIT 1",
+            [$id]
+        );
+        if(!empty($comisionExiste)){
+            $this->update(
+                "UPDATE tesoordenpago_comision SET comision = ? WHERE orden_id = ?",
+                [$comisionVal, $id]
+            );
+        }else{
+            $this->insert(
+                "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES(?,?)",
+                [$id, $comisionVal]
+            );
+        }
+
+        if(($data["iva_descontable"] ?? "1") == "2" && $data["iva"] != "" && floatval($data["iva"]) > 0){
+            $this->insert(
+                "INSERT INTO tesoordenpagoivadescontable (id_orden, valor) VALUES(?,?)",
+                [$id, $iva]
+            );
+        }
+
+        // 6. Reinsertar detalles, descuentos, pagos anteriores y asientos contables
+        $this->insertDatosDet();
+        $this->insertDescuentos();
+        $this->insertPagosAnteriores();
+
+        return $this->idOrden;
+    }
+
     private function selectCuentaDebitoOrden($idOrden, string $rubro = ""): string{
         if($rubro !== ""){
             $rowRubro = $this->select(
@@ -167,7 +328,7 @@ trait ObligacionesRegistroTrait
             }
 
             $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
-            $valorDesc = $iva > 0 ? round((floatval($d["saldo"]) / floatval($total)) * floatval($iva), 2) : 0;
+            $valorDesc = $iva > 0 && $total > 0 ? round((floatval($d["saldo"]) / floatval($total)) * floatval($iva), 2) : 0;
 
             $this->insertLineaComprobante([
                 ["debito" => "S", "cuenta" => $cuentaDestino["debito_seleccionada"]],
@@ -178,7 +339,7 @@ trait ObligacionesRegistroTrait
                 $this->insertLineaComprobante([
                     ["debito" => "S", "cuenta" => $this->data["iva_cuenta_descontable"]],
                     ["credito" => "S", "cuenta" => $cuentaDestino["credito_seleccionada"]],
-                ], $cc, $valorDesc, "Iva descontable " . $d["nombre"]);
+                ], $cc, $valorDesc, "Iva descontable " . ($d["cuenta"]["nombre"] ?? ""));
             }
 
             $this->insert(
