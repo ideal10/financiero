@@ -1,6 +1,7 @@
 <?php
 
 use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
 use App\Database;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
@@ -135,9 +136,17 @@ class CambioBancoEgreso extends Controllers
 
         $connection = Database::mysqli();
         $recorder = new BankChangeRecorder(new BankChangeRepository($connection, static::BOOK), new ClosedPeriod($connection));
+        $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
+        $option = $_SESSION['opciones_permisos'][static::OPTION] ?? [];
+        $audit = new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            $now->format('Y-m-d H:i:s'),
+        );
         try {
-            $today = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d');
-            $recorder->record($_POST, (string) ($_SESSION['cedulausu'] ?? ''), (string) ($_SESSION['nickusu'] ?? ''), $today);
+            $recorder->record($_POST, (string) ($_SESSION['cedulausu'] ?? ''), (string) ($_SESSION['nickusu'] ?? ''), $now->format('Y-m-d'), $audit);
         } catch (InvalidBankChange $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
