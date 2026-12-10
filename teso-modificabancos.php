@@ -54,7 +54,7 @@ date_default_timezone_set("America/Bogota");
 					<ol id="lista2">
 						<li class='mgbt3' onClick="location.href='tesoreria/cambio-banco/egresos/buscar'">Modificar Banco Egreso</li>
 						<li class='mgbt3' onClick="location.href='tesoreria/cambio-banco/egresos-nomina/buscar'">Modificar Banco Egreso Nomina</li>
-						<li class='mgbt3' onClick="location.href='teso-modificarBancoReciboCajaBuscar.php'">Modificar Banco Recibo Caja</li>
+						<li class='mgbt3' onClick="location.href='tesoreria/cambio-banco/recibos-caja/buscar'">Modificar Banco Recibo Caja</li>
 						<li class='mgbt3' onClick="location.href='teso-modificarBancoRecaudoBuscar.php'" style="cursor:pointer;">Modificar Banco Recaudo Transferencia</li>
 						<li class='mgbt3' onClick="location.href='teso-modificarBancoIngresosBuscar.php'">Modificar Banco Ingresos Internos</li>
 					</ol>
