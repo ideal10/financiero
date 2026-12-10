@@ -5,12 +5,6 @@ class MYPDF extends TCPDF {
     private $strTitulo;
     private $strModulo;
     private $estado;
-    protected $last_page_flag = false;
-
-    public function Close() {
-        $this->last_page_flag = true;
-        parent::Close();
-    }
 
     public function Header()
     {
@@ -75,41 +69,6 @@ class MYPDF extends TCPDF {
         $strFecha = date("d/m/Y H:i:s");
         $strIp = $_SERVER['REMOTE_ADDR'];
 
-        if ($this->last_page_flag) {
-            $con = new Mysql();      
-
-            $sql_firma = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
-            $row_firma = $con->select($sql_firma);
-
-            $nombre = strtoupper($row_firma["funcionario"]);
-            $cargo = strtoupper($row_firma["nomcargo"]);
-
-            $this->setY(240);
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
-            $this->cell(70,4,'DATOS DE AUTORIZANTE','LRTB',0,'C',1);
-            $this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,6," NOMBRE: " . $nombre,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(255,255,255);
-            $this->MultiCell(70,6," CARGO: " . $cargo,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $this->ln();
-            $this->setX(70);
-            $this->SetFont('helvetica','',6);
-            $this->SetFillColor(255,255,255);
-            $this->cell(70,20,'Firma','LRTB',0,'C',1);
-        } else {
-        // ... footer for the normal page ...
-        }
-
-       
-        
         $this->setY(280);
 		$this->SetFont('helvetica', 'I', 8);
         $txt = <<<EOD
@@ -262,15 +221,18 @@ $pdf->ln();
 $pdf->SetFont('helvetica','',8);
 $pdf->SetFillColor(255,255,255);
 $fill = true;
-$lastIndex = count($dataProductos) - 1;
+
+setFirmaPdf(["firma" => 6, "consecutivo" => $codigo, "fecha" => $fecha]);
+$firmas = getFirmaPdf(["firma" => 6, "consecutivo" => $codigo, "fecha" => $fecha]);
+$firmas = is_array($firmas) ? $firmas : [];
+$filasFirma = (int) ceil(count($firmas) / 2);
+$altoReservaFirmas = $filasFirma > 0 ? 42 + (($filasFirma - 1) * 50) : 0;
+
 foreach ($dataProductos as $key => $item) {
-    $getY = $pdf->getY();
-    $threshold = ($key === $lastIndex) ? 220 : 260;
-    if ($getY > $threshold) {
+    $height = $pdf->getNumLines($item['nombre'])*5;
+    if ($pdf->GetY() + $height > $pdf->getPageHeight() - 20) {
         $pdf->AddPage();
     }
-
-    $height = $pdf->getNumLines($item['nombre'])*5;
 
     $pdf->MultiCell(20,$height,$key+1,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(40,$height,$item['codigo_aprobado'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -278,6 +240,24 @@ foreach ($dataProductos as $key => $item) {
     $pdf->MultiCell(20,$height,$item['ingresa_almacen'] == '1' ? 'Si' : 'No',"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $fill = !$fill;
+}
+
+if (!empty($firmas)) {
+    if ($pdf->GetY() + 10 + $altoReservaFirmas > $pdf->getPageHeight() - 20) {
+        $pdf->AddPage();
+    }
+
+    $valorX = count($firmas) > 1 ? 25 : 65;
+
+    HelperVarios::setFirmasPdf([
+        "pdf" => $pdf,
+        "firmas" => $firmas,
+        "ancho" => 80,
+        "alto" => 25,
+        "separacion" => 5,
+        "ancho_hoja" => 190,
+        "x" => $valorX
+    ]);
 }
     
 $pdf->Output($strFileName.'.pdf', 'I');
