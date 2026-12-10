@@ -9,12 +9,11 @@ use mysqli;
 
 /**
  * Finds accounts of the NICSP chart (`cuentasnicsp`) by the start of their
- * code or a word of their name, for the account pickers of the reports.
+ * code or a word of their name, for the account pickers of the reports. An
+ * empty term lists the whole chart, as the legacy pickers did.
  */
 final class AccountSearch
 {
-    private const int LIMIT = 100;
-
     public function __construct(private readonly mysqli $connection)
     {
     }
@@ -34,7 +33,7 @@ final class AccountSearch
                 $this->connection,
                 "SELECT cuenta, nombre, tipo FROM cuentasnicsp
                   WHERE estado = 'S' {$auxiliary} AND (cuenta LIKE ? OR nombre LIKE ?)
-                  ORDER BY cuenta LIMIT ".self::LIMIT,
+                  ORDER BY cuenta",
                 [$term.'%', '%'.$term.'%'],
             ),
         );
