@@ -1,3 +1,10 @@
+<?php
+/**
+ * RETIRED: nothing links or posts here; cont-auxiliartercerocuenta.php used
+ * cont-auxiliartercerocuentaexcel_new.php, and both are now replaced by
+ * App\Accounting\ThirdPartyLedger\ThirdPartyLedgerSpreadsheet.
+ */
+?>
 <?php 
 	use PhpOffice\PhpSpreadsheet\IOFactory;
 	use PhpOffice\PhpSpreadsheet\Spreadsheet;

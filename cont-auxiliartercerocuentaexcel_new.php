@@ -1,4 +1,12 @@
 <?php
+/**
+ * RETIRED: the Excel of Auxiliar por tercero y cuenta is built by
+ * App\Accounting\ThirdPartyLedger\ThirdPartyLedgerSpreadsheet from the new
+ * screen (contabilidad/reportes/auxiliar-tercero-cuenta); nothing posts here
+ * any more.
+ */
+?>
+<?php
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
