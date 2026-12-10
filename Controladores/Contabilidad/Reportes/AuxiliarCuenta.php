@@ -1,0 +1,189 @@
+<?php
+
+use App\Accounting\AccountLedger\AccountLedgerCalculator;
+use App\Accounting\AccountLedger\AccountLedgerRequest;
+use App\Accounting\AccountLedger\AccountLedgerResult;
+use App\Accounting\AccountLedger\AccountLedgerSpreadsheet;
+use App\Accounting\AccountSearch;
+use App\Accounting\CostCenterRepository;
+use App\Database;
+use App\Pdf\Issuer;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Contabilidad > Auxiliares > Auxiliar por cuenta. Replaces
+ * cont-auxiliarcuenta.php, which now forwards here keeping its link contract
+ * (`?cod=&fec=&fec1=`); the numbers come from App\Accounting\AccountLedger,
+ * which reproduces the legacy screen. This controller only reads the request
+ * and answers.
+ */
+class AuxiliarCuenta extends Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = 'cont-auxiliarescontabilidad';
+
+    private const string URL_PATH = '/contabilidad/reportes/auxiliar-cuenta';
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function reporte(): void
+    {
+        $this->requirePermission();
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
+            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
+            'otros_botones' => [[
+                'titulo' => 'Exportar Excel Ant',
+                'evento' => '@click',
+                'funcion' => "exportar('excel_detallado')",
+                'icono' => '',
+            ]],
+            'atras' => ['mostrar' => true, 'url' => URL.'/cont-auxiliarescontabilidad.php'],
+        ];
+        $data['titulo_pagina'] = 'Auxiliar por cuenta';
+        $data['nombre_tipo_pagina'] = 'Reporte';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = 'Contabilidad/Reportes/auxiliar_cuenta.js';
+        $this->view->getView($this, 'Contabilidad/Reportes/AuxiliarCuenta/reporte', $data, true);
+    }
+
+    /**
+     * The cost centers and, with POST cuenta, the account's name.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $connection = Database::mysqli();
+        $account = trim((string) ($_POST['cuenta'] ?? ''));
+        $this->respond([
+            'status' => true,
+            'centros' => (new CostCenterRepository($connection))->active(),
+            'nombre_cuenta' => $account === '' ? '' : (new AccountLedgerCalculator($connection))->accountName($account),
+        ]);
+    }
+
+    /**
+     * POST the filters (see AccountLedgerRequest).
+     */
+    public function getReporte(): void
+    {
+        $this->requirePermission(json: true);
+
+        try {
+            $ledger = $this->calculate($_POST);
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $report = $ledger->toArray();
+        $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, ['balance_before', 'debit', 'credit', 'balance_after']), $report['entries']);
+        $this->respond([
+            'status' => true,
+            ...$this->withFormatted($report, ['opening_balance', 'total_debits', 'total_credits', 'closing_balance']),
+            'exported_totals' => $ledger->exportedTotals(),
+        ]);
+    }
+
+    /**
+     * POST the filters and formato (excel or excel_detallado). The PDF is
+     * pdfauxiliarcuentacon.php, which every auxiliary screen posts to.
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        try {
+            $ledger = $this->calculate($_POST);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        $connection = Database::mysqli();
+        $period = trim((string) ($_POST['fecha'] ?? '')).' - '.trim((string) ($_POST['fecha2'] ?? ''));
+        $format = (string) ($_POST['formato'] ?? '');
+        $spreadsheet = new AccountLedgerSpreadsheet(Issuer::current($connection), $ledger, $period);
+        $detailed = $format === 'excel_detallado';
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="'.($detailed ? AccountLedgerSpreadsheet::DETAILED_FILE_NAME : AccountLedgerSpreadsheet::FILE_NAME).'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($detailed ? $spreadsheet->buildDetailed() : $spreadsheet->build(), 'Xls')->save('php://output');
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function calculate(array $input): AccountLedgerResult
+    {
+        return (new AccountLedgerCalculator(Database::mysqli()))->calculate(AccountLedgerRequest::criteria($input));
+    }
+
+    /**
+     * POST buscar: the accounts whose code starts with it or whose name has it.
+     */
+    public function getCuentas(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''), auxiliaryOnly: true)]);
+    }
+
+    /**
+     * Adds "{key}_formato" with each amount as the legacy screen showed it
+     * (number_format: two decimals, comma thousands), so the half cents round
+     * as PHP rounds them.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    private function withFormatted(array $row, array $keys): array
+    {
+        foreach ($keys as $key) {
+            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
+        }
+
+        return $row;
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('w', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

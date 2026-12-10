@@ -1,0 +1,176 @@
+/**
+ * Contabilidad > Reportes > Balance de prueba. The numbers come from
+ * Controladores/Contabilidad/Reportes/BalancePrueba.php, which computes them
+ * through App\Accounting\TrialBalance like the legacy cont-balancepruebanicsp.php.
+ * A double click on an account of the report's level opens its ledger with
+ * the same period and the filters the ledger has.
+ */
+const urlControlador = base_url + "/Contabilidad/Reportes/BalancePrueba";
+const urlReporte = base_url + "/contabilidad/reportes/balance-prueba";
+const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
+
+/** Y-m-d of a Date, in local time. */
+const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+
+const app = {
+    data() {
+        const params = new URLSearchParams(window.location.search);
+        const hoy = new Date();
+        return {
+            isLoading: false,
+            isGenerado: false,
+            arrNiveles: [],
+            arrCentros: [],
+            arrExternos: [],
+            arrCentrosElegidos: (params.get("centros") ?? "").split(",").filter((centro) => centro !== ""),
+            objFiltros: {
+                nivel: params.get("nivel") ?? "1",
+                fecha: params.get("fecha") ?? hoy.getFullYear() + "-01-01",
+                fecha2: params.get("fecha2") ?? ymd(hoy),
+                cuenta1: params.get("cuenta1") ?? "",
+                cuenta2: params.get("cuenta2") ?? "",
+                origen: params.get("origen") ?? "entidad",
+                externo: params.get("externo") ?? "",
+                cierre: params.get("cierre") === "1",
+                sin_reversion: params.get("sin_reversion") === "1",
+            },
+            objGenerado: null,
+            arrLineas: [],
+            objTotales: null,
+
+            isModalCuentas: false,
+            strCampoCuenta: "",
+            strBuscarCuenta: "",
+            arrCuentas: [],
+        };
+    },
+    async mounted() {
+        await this.getDatos();
+        if (new URLSearchParams(window.location.search).has("fecha")) {
+            this.generar();
+        }
+    },
+    methods: {
+        async getDatos() {
+            const objData = await this.post("/getDatos", new FormData());
+            if (objData?.status) {
+                this.arrNiveles = objData.niveles;
+                this.arrCentros = objData.centros;
+                this.arrExternos = objData.externos;
+            }
+        },
+
+        /** The filters as the controller reads them (see App\Accounting\TrialBalance\TrialBalanceRequest). */
+        filtros() {
+            return {
+                ...this.objFiltros,
+                cierre: this.objFiltros.cierre ? "1" : "0",
+                sin_reversion: this.objFiltros.sin_reversion ? "1" : "0",
+                centros: this.objFiltros.origen === "entidad" ? this.arrCentrosElegidos.join(",") : "",
+                externo: this.objFiltros.origen === "externo" ? this.objFiltros.externo : "",
+            };
+        },
+
+        async generar() {
+            const filtros = this.filtros();
+            const formData = new FormData();
+            Object.entries(filtros).forEach(([clave, valor]) => formData.append(clave, valor));
+
+            this.isLoading = true;
+            const objData = await this.post("/getReporte", formData);
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Atención!", objData.msg, "warning");
+                return;
+            }
+            this.isGenerado = true;
+            this.objGenerado = filtros;
+            this.arrLineas = objData.lines;
+            this.objTotales = objData.totals;
+            const params = new URLSearchParams(Object.entries(filtros).filter(([, valor]) => valor !== "" && valor !== "0"));
+            window.history.replaceState(null, "", urlReporte + "?" + params.toString());
+        },
+
+        /** The PDF, the Excel or the CSV of the report on screen. */
+        exportar(formato) {
+            if (!this.objGenerado) {
+                Swal.fire("Atención!", "Genere el balance primero.", "warning");
+                return;
+            }
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlControlador + "/exportar";
+            Object.entries({ ...this.objGenerado, formato }).forEach(([clave, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = clave;
+                input.value = valor;
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        /**
+         * Opens the account's ledger with the report's period, Cierre and Sin
+         * reversión, and its cost center when exactly one was chosen.
+         */
+        abrirAuxiliar(linea) {
+            if (!linea.detail || !this.objGenerado) {
+                return;
+            }
+            const filtros = this.objGenerado;
+            const params = new URLSearchParams({
+                cuenta: linea.code,
+                fecha: filtros.fecha,
+                fecha2: filtros.fecha2,
+                cierre: filtros.cierre,
+                sin_reversion: filtros.sin_reversion,
+            });
+            const centros = filtros.centros.split(",").filter((centro) => centro !== "");
+            if (centros.length === 1) {
+                params.set("cc", centros[0]);
+            }
+            window.open(urlAuxiliar + "?" + params.toString());
+        },
+
+        abrirCuentas(campo) {
+            this.strCampoCuenta = campo;
+            this.isModalCuentas = true;
+            this.buscarCuentas();
+        },
+
+        async buscarCuentas() {
+            const formData = new FormData();
+            formData.append("buscar", this.strBuscarCuenta);
+            const objData = await this.post("/getCuentas", formData);
+            this.arrCuentas = objData?.status ? objData.data : [];
+        },
+
+        elegirCuenta(cuenta) {
+            this.objFiltros[this.strCampoCuenta] = cuenta.code;
+            this.isModalCuentas = false;
+        },
+
+        soloNumeros(valor) {
+            return String(valor ?? "").replace(/\D/g, "");
+        },
+
+        async post(ruta, formData) {
+            try {
+                const response = await fetch(urlControlador + ruta, { method: "POST", body: formData });
+                return await response.json();
+            } catch (error) {
+                Swal.fire("Error", "No se pudo consultar el balance.", "error");
+                return null;
+            }
+        },
+    },
+};
+
+Vue.createApp(app).mount("#myapp");
