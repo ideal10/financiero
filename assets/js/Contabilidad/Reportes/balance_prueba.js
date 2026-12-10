@@ -5,6 +5,9 @@
  * A double click on an account of the report's level opens its ledger with
  * the same period and the filters the ledger has.
  */
+import Multiselect from "../../Components/multiselect/multiselect.js";
+import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
+
 const urlControlador = base_url + "/Contabilidad/Reportes/BalancePrueba";
 const urlReporte = base_url + "/contabilidad/reportes/balance-prueba";
 const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
@@ -13,6 +16,10 @@ const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
 const app = {
+    components: {
+        multiselect: Multiselect,
+        "multiselect-option": MultiselectOption,
+    },
     data() {
         const params = new URLSearchParams(window.location.search);
         const hoy = new Date();
