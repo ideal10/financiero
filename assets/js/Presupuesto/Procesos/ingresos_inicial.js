@@ -337,6 +337,10 @@ const app = ({
         },
 
         exportPdf: function() {
+            if(!this.vigencia){
+                Swal.fire("Atención", "Primero debe seleccionar la vigencia y generar el presupuesto para poder exportarlo.", "info");
+                return false;
+            }
             let urlExport = base_url + "/Presupuesto/Procesos/IngresosInicial/pdf";
             const form = document.createElement("form");
             form.method = "post";

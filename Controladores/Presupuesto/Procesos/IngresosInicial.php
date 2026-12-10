@@ -209,6 +209,50 @@ class IngresosInicial extends Controllers{
                 error("Error al guardar atributos");
             }
 
+            $consecutivo= $cuenta  ."-". $fuente ."-". $dependencia ."-". $situacionFondo ."-".  $vigenciaGasto;
+            $info=[
+                "cabecera" => [
+                    "Consecutivo|" . $consecutivo,
+                    "Cuenta|" . $cuenta,
+                    "Fuente|" . $fuente,
+                    "Dependencia|" . $dependencia,
+                    "Situación de fondo|" . $situacionFondo,
+                    "Vigencia de gasto|" . $vigenciaGasto,
+                    "Vigencia|" . $vigencia,
+                    "Valor|" . $valor,
+                    "Destinación específica|" . $destinacionEspecifica,
+                    "Tipo de norma|" . $tipoNorma,
+                    "Número de norma|" . $numeroNorma,
+                    "Fecha de norma|" . $fechaNorma,
+                    "Detalle sectorial|" . $detalleSectoria,
+                    "Política pública|" . $politicaPublica,
+                    "Entidad|" . $idEntidad
+                ],
+                "detalle" => [
+                    "columnas" => [
+                        "Cuenta",
+                        "Fuente",
+                        "Dependencia",
+                        "Situación/Fondo",
+                        "vigencia de gasto",
+                        "Vigencia",
+                        "Valor"
+                    ],
+                    "contenido" => [
+                        $cuenta . "|" .
+                        $fuente . "|" .
+                        $dependencia . "|" .
+                        $situacionFondo . "|" .
+                        $vigenciaGasto . "|" .
+                        $vigencia . "|" .
+                        $valorPresupuesto
+                    ]
+                ]
+            ];
+
+            
+            HelperVarios::auditoria($consecutivo,"editar", "", $info);
+
             $arrResponse = ["status" => true, "msg" => "Guardado con exito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }

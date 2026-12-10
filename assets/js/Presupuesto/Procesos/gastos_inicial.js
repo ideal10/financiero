@@ -262,6 +262,32 @@ const app = ({
         actualizarFiltroCuentas() {
             this.debounceSearch( 'timerFiltroCuentas',() => this.getValoresCuentas(), 600);
         },
+
+        exportPdf: function() {
+            if (!this.vigencia) {
+                Swal.fire("Atención", "Primero debe seleccionar la vigencia y generar el presupuesto para poder exportarlo.", "info");
+                return false;
+            }
+            let urlExport = base_url + "/Presupuesto/Procesos/GastosInicial/pdf";
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlExport;
+            function addField(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("codigo_vigencia_gasto", this.codigoVigenciaGasto);
+            addField("vigencia", this.vigencia);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
     
 })

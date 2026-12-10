@@ -42,16 +42,47 @@ class InversionInicialModel extends Mysql {
         return $row;
     }
 
-    public function getEstructuraPresupuestalPoai($pdtId, $vigencia, $seccionPresupuestal, $dependencia) {
+    public function getEstructuraPresupuestalPoai($pdtId, $vigencia, $seccionPresupuestal, $dependencia, $sectores = [], $programas = [], $productos = [], $indicadores = []) {
+
         $arrData = [];
-        $filtroSeccion = $filtroDependencia = "";
+
+        $filtroSeccion = "";
+        $filtroDependencia = "";
+        $filtroSector = "";
+        $filtroPrograma = "";
+
         $this->pdtId = $pdtId;
         $this->vigencia = $vigencia;
         $this->seccionPresupuestal = $seccionPresupuestal;
         $this->dependencia = $dependencia;
 
-        if ($this->seccionPresupuestal != "")   $filtroSeccion = " AND banco_proyecto.seccion = '$this->seccionPresupuestal'";
-        if ($this->dependencia != "")   $filtroDependencia = " AND banco_proyecto.dependencia = '$this->dependencia'";
+
+        if ($this->seccionPresupuestal != "") {
+            $filtroSeccion = " AND banco_proyecto.seccion = '$this->seccionPresupuestal'";
+        }
+
+  
+        if ($this->dependencia != "") {
+            $filtroDependencia = " AND banco_proyecto.dependencia = '$this->dependencia'";
+        }
+
+
+        if (!empty($sectores)) {
+            $valores = array_map(function($valor) {
+                return "'" . addslashes($valor) . "'";
+            }, $sectores);
+
+            $filtroSector = " AND indicativo_cab.sector IN (" . implode(",", $valores) . ")";
+        }
+
+
+        if (!empty($programas)) {
+            $valores = array_map(function($valor) {
+                return "'" . addslashes($valor) . "'";
+            }, $programas);
+
+            $filtroPrograma = " AND indicativo_cab.programa IN (" . implode(",", $valores) . ")";
+        }
 
         $sqlLineas = "
             SELECT
@@ -76,12 +107,18 @@ class InversionInicialModel extends Mysql {
                 ccpetprogramas AS programas ON indicativo_cab.programa = programas.codigo
             WHERE
                 indicativo_cab.pdt_id = $this->pdtId
+                $filtroSector
+                $filtroPrograma
             ORDER BY
-                indicativo_lineas.linea_id ASC, indicativo_cab.sector ASC, indicativo_cab.programa ASC  
+                indicativo_lineas.linea_id ASC,
+                indicativo_cab.sector ASC,
+                indicativo_cab.programa ASC
         ";
+
         $rowLineas = $this->select_all($sqlLineas);
 
         foreach ($rowLineas as $key => $linea) {
+
             $sqlMetas = "
                 SELECT
                     codigo,
@@ -96,9 +133,20 @@ class InversionInicialModel extends Mysql {
             ";
 
             $rowMetas = $this->select_all($sqlMetas);
-            
+
             foreach ($rowMetas as $key => $meta) {
+
                 $codigoProducto = substr($meta['indicador'], 0, 7);
+
+             
+                if (!empty($productos) && !in_array((string)$codigoProducto, array_map('strval', $productos), true)) {
+                    continue;
+                }
+
+
+                if (!empty($indicadores) && !in_array((string)$meta['indicador'], array_map('strval', $indicadores), true)) {
+                    continue;
+                }
 
                 $sqlProducto = "
                     SELECT DISTINCT
@@ -106,8 +154,9 @@ class InversionInicialModel extends Mysql {
                     FROM
                         ccpetproductos
                     WHERE
-                        cod_producto = $codigoProducto
+                        cod_producto = '$codigoProducto'
                 ";
+
                 $rowProducto = $this->select($sqlProducto);
 
                 $sqlIndicador = "
@@ -118,6 +167,7 @@ class InversionInicialModel extends Mysql {
                     WHERE
                         codigo_indicador = '$meta[indicador]'
                 ";
+
                 $rowIndicador = $this->select($sqlIndicador);
 
                 $sqlBancoProyectos = "
@@ -141,7 +191,9 @@ class InversionInicialModel extends Mysql {
                 $arrBancoProyectos = $this->select_all($sqlBancoProyectos);
 
                 foreach ($arrBancoProyectos as $rowBancoProyectos) {
+
                     if ($rowBancoProyectos != false) {
+
                         $sqlFuentes = "
                             SELECT
                                 bpd.fuente AS codigo_fuente,
@@ -153,21 +205,23 @@ class InversionInicialModel extends Mysql {
                                 ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
                             WHERE
                                 bpd.banco_proyecto_id = $rowBancoProyectos[id]
-                                AND bpd.vigencia = $this->vigencia 
+                                AND bpd.vigencia = $this->vigencia
                                 AND bpd.indicador = $meta[indicador]
                                 AND bpd.meta = '$meta[codigo]'
                             ORDER BY
                                 bpd.fuente ASC
                         ";
+
                         $rowFuentes = $this->select_all($sqlFuentes);
-    
+
                         foreach ($rowFuentes as $fuente) {
+
                             $sqlPresupuesto = "
                                 SELECT
                                     SUM(valorcsf + valorssf) AS valor_presupuesto
                                 FROM
                                     ccpproyectospresupuesto AS cab
-                                INNER JOIN 
+                                INNER JOIN
                                     ccpproyectospresupuesto_presupuesto AS det ON cab.id = det.codproyecto
                                 WHERE
                                     cab.codigo = '$rowBancoProyectos[bpin]'
@@ -179,11 +233,13 @@ class InversionInicialModel extends Mysql {
                             ";
 
                             $rowPresupuesto = $this->select($sqlPresupuesto);
+
                             $estado = 0;
-                            if(is_numeric($rowPresupuesto['valor_presupuesto'])){
+
+                            if (is_numeric($rowPresupuesto['valor_presupuesto'])) {
                                 $estado = 1;
                             }
-    
+
                             $arrTemp = [
                                 "plan_indicativo_id" => $linea['plan_indicativo_id'],
                                 "linea_id" => $linea['linea_id'],
@@ -207,14 +263,13 @@ class InversionInicialModel extends Mysql {
                                 "valor_fuente" => $fuente['valor_fuente'],
                                 "valor_presupuesto" => $rowPresupuesto['valor_presupuesto'],
                                 "dependencia" => $rowBancoProyectos['dependencia'],
-                                "estado"=>$estado,
+                                "estado" => $estado,
                             ];
-    
+
                             array_push($arrData, $arrTemp);
                         }
                     }
                 }
-                
             }
         }
 
@@ -231,7 +286,10 @@ class InversionInicialModel extends Mysql {
 
             $sqlPresupuesto = "
                 SELECT
-                    SUM(valorcsf + valorssf) AS valor_presupuesto
+                    SUM(valorcsf + valorssf) AS valor_presupuesto,
+                    SUM(valorcsf) AS valor_csf,
+                    SUM(valorssf) AS valor_ssf,
+                    MAX(det.vigencia_gasto) AS vigencia_gasto
                 FROM
                     ccpproyectospresupuesto AS cab
                 INNER JOIN 
@@ -247,6 +305,9 @@ class InversionInicialModel extends Mysql {
             $rowPresupuesto = $this->select($sqlPresupuesto);
 
             $arrEstructuraPresupuestal[$key]['valor_presupuesto'] = $rowPresupuesto['valor_presupuesto'];
+            $arrEstructuraPresupuestal[$key]['vigencia_gasto'] = $rowPresupuesto['vigencia_gasto'];
+            $arrEstructuraPresupuestal[$key]['valor_csf'] = $rowPresupuesto['valor_csf'];
+            $arrEstructuraPresupuestal[$key]['valor_ssf'] = $rowPresupuesto['valor_ssf'];
         }
 
         return $arrEstructuraPresupuestal;
@@ -436,4 +497,256 @@ class InversionInicialModel extends Mysql {
 
         return $request;
     }
+
+    
+    public function getDetallePdf($pdtId, $vigencia, $seccionPresupuestal = '') {
+        $arrSecciones = getAllSeccionesPresupuestales();
+        $arrData = [];
+
+        foreach ($arrSecciones as $seccion) {
+
+            $codigoSeccion = $seccion['id_cc'];
+
+            if ($seccionPresupuestal != '' && (string)$codigoSeccion != (string)$seccionPresupuestal) {
+                continue;
+            }
+
+            $arrDetalle = $this->getEstructuraPresupuestalPoai( $pdtId, $vigencia, $codigoSeccion,'',[], [],  [], []);
+
+            $arrDetalle = $this->getAllValoresPresupuestales( "true",  "true", $arrDetalle,  $vigencia);
+
+            foreach ($arrDetalle as $detalle) {
+
+                $valor = (float)($detalle['valor_presupuesto'] ?? 0);
+
+                if ($valor == 0) {
+                    continue;
+                }
+
+                $detalle['seccion_presupuestal'] = $codigoSeccion;
+                $detalle['nombre_seccion'] = $seccion['nombre'];
+
+                $arrData[] = $detalle;
+            }
+        }
+
+        return $arrData;
+    }
+    
+    public function getDatosPdf($pdtId, $vigencia, $secciones = []) {
+
+        $arrDetalle = $this->getDetallePdf($pdtId, $vigencia, $secciones);
+
+        $objRubro = new Rubros();
+        $arrData = [];
+
+        
+        $arrDependencias = getAllDependencias();
+        $dependencias = [];
+
+        foreach ($arrDependencias as $dependencia) {
+            $dependencias[(string)$dependencia['id']] = $dependencia;
+            $dependencias[(string)$dependencia['codigo']] = $dependencia;
+        }
+
+        foreach ($arrDetalle as $detalle) {
+
+            $valor = (float)$detalle['valor_presupuesto'];
+
+            $codigoSeccion = $detalle['seccion_presupuestal'];
+            $codigoDependencia = $detalle['dependencia'];
+
+            $codigoSector = $detalle['sector'];
+            $codigoPrograma = $detalle['programa'];
+            $codigoSubprograma = $detalle['sub_programa'];
+            $codigoProducto = $detalle['producto'];
+            $codigoIndicador = $detalle['indicador_producto'];
+
+            
+            $datosDependencia = $dependencias[(string)$codigoDependencia] ?? [];
+
+            $codigoDependenciaMostrar = $datosDependencia['codigo'] ?? $codigoDependencia;
+            $nombreDependencia = $datosDependencia['nombre'] ?? $codigoDependencia;
+
+            if (!isset($arrData[$codigoSeccion])) {
+                $arrData[$codigoSeccion] = [
+                    'codigo' => $codigoSeccion,
+                    'nombre' => $detalle['nombre_seccion'],
+                    'dependencias' => []
+                ];
+            }
+
+            if (!isset($arrData[$codigoSeccion]['dependencias'][$codigoDependencia])) {
+                $arrData[$codigoSeccion]['dependencias'][$codigoDependencia] = [
+                    'codigo' => $codigoDependenciaMostrar,
+                    'nombre' => $nombreDependencia,
+                    'sectores' => []
+                ];
+            }
+
+            if (!isset($arrData[$codigoSeccion]['dependencias'][$codigoDependencia]['sectores'][$codigoSector])) {
+                $arrData[$codigoSeccion]['dependencias'][$codigoDependencia]['sectores'][$codigoSector] = [
+                    'codigo' => $codigoSector,
+                    'nombre' => $detalle['nombre_sector'],
+                    'tipo' => 'sector',
+                    'valor' => 0,
+                    'programas' => []
+                ];
+            }
+
+            $sector = &$arrData[$codigoSeccion]['dependencias'][$codigoDependencia]['sectores'][$codigoSector];
+            $sector['valor'] += $valor;
+
+            if (!isset($sector['programas'][$codigoPrograma])) {
+                $sector['programas'][$codigoPrograma] = [
+                    'codigo' => $codigoPrograma,
+                    'nombre' => $detalle['nombre_programa'],
+                    'tipo' => 'programa',
+                    'valor' => 0,
+                    'subprogramas' => []
+                ];
+            }
+
+            $programa = &$sector['programas'][$codigoPrograma];
+            $programa['valor'] += $valor;
+
+            if (!isset($programa['subprogramas'][$codigoSubprograma])) {
+                $programa['subprogramas'][$codigoSubprograma] = [
+                    'codigo' => $codigoSubprograma,
+                    'nombre' => $detalle['nombre_sub_programa'],
+                    'tipo' => 'subprograma',
+                    'valor' => 0,
+                    'productos' => []
+                ];
+            }
+
+            $subprograma = &$programa['subprogramas'][$codigoSubprograma];
+            $subprograma['valor'] += $valor;
+
+            if (!isset($subprograma['productos'][$codigoProducto])) {
+                $subprograma['productos'][$codigoProducto] = [
+                    'codigo' => $codigoProducto,
+                    'nombre' => $detalle['nombre_producto'],
+                    'tipo' => 'producto',
+                    'valor' => 0,
+                    'indicadores' => []
+                ];
+            }
+
+            $producto = &$subprograma['productos'][$codigoProducto];
+            $producto['valor'] += $valor;
+
+            if (!isset($producto['indicadores'][$codigoIndicador])) {
+                $producto['indicadores'][$codigoIndicador] = [
+                    'codigo' => $codigoIndicador,
+                    'nombre' => $detalle['nombre_indicador_producto'],
+                    'tipo' => 'indicador',
+                    'valor' => 0,
+                    'rubros' => []
+                ];
+            }
+
+            $indicador = &$producto['indicadores'][$codigoIndicador];
+            $indicador['valor'] += $valor;
+
+            $vigenciaGasto = $detalle['vigencia_gasto'] ?? '';
+
+            foreach (['CSF' => 'valor_csf', 'SSF' => 'valor_ssf'] as $medioPago => $campoValor) {
+
+                $valorMedioPago = (float)($detalle[$campoValor] ?? 0);
+
+                if ($valorMedioPago == 0) {
+                    continue;
+                }
+
+                $claveRubro = $detalle['bpin_proyecto'] . '-' . $detalle['codigo_fuente'] . '-' . $medioPago;
+
+                if (!isset($indicador['rubros'][$claveRubro])) {
+
+                    $arrRubro = [
+                        'cuenta' => '',
+                        'fuente' => $detalle['codigo_fuente'],
+                        'dependencia' => $codigoDependencia,
+                        'codigo_vigencia' => $vigenciaGasto,
+                        'vigencia_gasto' => $vigenciaGasto,
+                        'medio_pago' => $medioPago,
+                        'bpim' => $detalle['bpin_proyecto'],
+                        'indicador' => $codigoIndicador,
+                        'meta' => $detalle['codigo_meta']
+                    ];
+
+                    $rubro = $objRubro->getRubro($arrRubro);
+
+                    $indicador['rubros'][$claveRubro] = [
+                        'codigo' => $rubro['codigo'] ?? '',
+                        'nombre' => $rubro['nombre'] ?? '',
+                        'codigo_meta' => $detalle['codigo_meta'],
+                        'bpin' => $detalle['bpin_proyecto'],
+                        'codigo_fuente' => $detalle['codigo_fuente'],
+                        'nombre_proyecto' => $detalle['nombre_proyecto'],
+                        'nombre_fuente' => $detalle['nombre_fuente'],
+                        'dependencia' => $codigoDependencia,
+                        'vigencia_gasto' => $vigenciaGasto,
+                        'medio_pago' => $medioPago,
+                        'valor' => 0
+                    ];
+                }
+
+                $indicador['rubros'][$claveRubro]['valor'] += $valorMedioPago;
+            }
+
+            unset($sector, $programa, $subprograma, $producto, $indicador);
+        }
+
+        foreach ($arrData as &$seccion) {
+
+            $seccion['dependencias'] = array_values($seccion['dependencias']);
+
+            foreach ($seccion['dependencias'] as &$dependencia) {
+                ksort($dependencia['sectores'], SORT_NUMERIC);
+                $dependencia['sectores'] = array_values($dependencia['sectores']);
+
+                foreach ($dependencia['sectores'] as &$sector) {
+
+                    $sector['programas'] = array_values($sector['programas']);
+
+                    foreach ($sector['programas'] as &$programa) {
+
+                        $programa['subprogramas'] = array_values($programa['subprogramas']);
+
+                        foreach ($programa['subprogramas'] as &$subprograma) {
+
+                            $subprograma['productos'] = array_values($subprograma['productos']);
+
+                            foreach ($subprograma['productos'] as &$producto) {
+
+                                $producto['indicadores'] = array_values($producto['indicadores']);
+
+                                foreach ($producto['indicadores'] as &$indicador) {
+                                    $indicador['rubros'] = array_values($indicador['rubros']);
+                                }
+
+                                unset($indicador);
+                            }
+
+                            unset($producto);
+                        }
+
+                        unset($subprograma);
+                    }
+
+                    unset($programa);
+                }
+
+                unset($sector);
+            }
+
+            unset($dependencia);
+        }
+
+        unset($seccion);
+
+        return array_values($arrData);
+    }
+
 }

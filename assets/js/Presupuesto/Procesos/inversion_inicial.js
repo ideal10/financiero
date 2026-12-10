@@ -1,7 +1,13 @@
 import { viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
+import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../../Components/multiselect/multiselect.js";
 const app = ({
-    components: {"boton": Button},
+    components: {
+        "boton": Button,
+        "multiselect":Multiselect,
+        "multiselect-option":MultiselectOption
+    },
     data() {
         return {
             /* General */
@@ -12,6 +18,14 @@ const app = ({
             intTotalBotones:1,
             selectPorPagina:25,
             errores:[],
+            selectSectores:[],
+            selectProgramas:[],
+            selectProductos:[],
+            selectIndicadores:[],
+            arrSectores:[],
+            arrProgramas:[],
+            arrProductos:[],
+            arrIndicadores:[],
             
             pdtId: '',
             arrPdts: [],
@@ -61,6 +75,10 @@ const app = ({
             const objData = await response.json();
             this.arrPdts = objData.pdts;
             this.arrVigencias = objData.vigencias;
+            this.arrSectores = objData.sectores;
+            this.arrProgramas = objData.programas;
+            this.arrProductos = objData.productos;
+            this.arrIndicadores = objData.indicadores;
             this.arrSeccionesPresupuestales = objData.secciones_presupuestales;
             this.arrDependencias = objData.dependencias;
             this.arrPoliticasPublicas = objData.politicas_publicas;
@@ -76,11 +94,19 @@ const app = ({
             }
 
             this.isLoading = true;
+            let arrSectoresOpciones = this.selectSectores.map(e => e.split("-")[0].trim());
+            let arrProgramasOpciones = this.selectProgramas.map(e => e.split("-")[0].trim());
+            let arrProductosOpciones = this.selectProductos.map(e => e.split("-")[0].trim());
+            let arrIndicadoresOpciones = this.selectIndicadores.map(e => e.split("-")[0].trim());
             let formData = new FormData();
             formData.append("pdt_id", this.pdtId);
             formData.append("vigencia", this.vigencia);
             formData.append("seccion_presupuestal", this.codigoSeccionPresupuestal);
             formData.append("dependencia", this.codigoDependencia);
+            formData.append("sectores",JSON.stringify(arrSectoresOpciones));
+            formData.append("programas",JSON.stringify(arrProgramasOpciones));
+            formData.append("productos",JSON.stringify(arrProductosOpciones));
+            formData.append("indicadores",JSON.stringify(arrIndicadoresOpciones));
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getEstructuraPresupuestalPoai",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrEstructuraPresupuestal = objData.estructura_presupuestal;
@@ -243,8 +269,95 @@ const app = ({
             }
 
             return resultado.join(separador);
-        }
+        },
+
+        cleanFiltroInversion:function(tipo="sector"){
+            if(tipo=="sector"){
+                this.selectProgramas = [];
+                this.selectProductos = [];
+                this.selectIndicadores = [];
+                this.selectMetas=[];
+            }else if(tipo=="programas"){
+                this.selectProductos = [];
+                this.selectIndicadores = [];
+                this.selectMetas=[];
+            }else if(tipo=="productos"){
+                this.selectIndicadores = [];
+                this.selectMetas=[];
+            }else if(tipo=="indicadores"){
+                this.selectMetas=[];
+            }
+        },
+
+        exportPdf: function() {
+            if (!this.vigencia) {
+                Swal.fire("Atención", "Primero debe seleccionar la vigencia y generar el presupuesto para poder exportarlo.", "info");
+                return false;
+            }
+
+            let urlExport = base_url + "/Presupuesto/Procesos/InversionInicial/pdf";
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlExport;
+
+            function addField(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("vigencia", this.vigencia);
+            addField("pdt_id", this.pdtId);
+            addField("seccion_presupuestal", this.codigoSeccionPresupuestal);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
+
+    computed:{
+        filterProgramas:function(){
+            const selected = this.selectSectores;
+            const arrData = this.arrProgramas;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.sector){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
+        filterProductos:function(){
+            const selected = this.selectProgramas;
+            const arrData = this.arrProductos;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.programa){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
+        filterIndicadores:function(){
+            const selected = this.selectProductos;
+            const arrData = this.arrIndicadores;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.producto){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
+        
+    }
 })
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = viewFormatNumber;
