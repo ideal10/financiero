@@ -58,6 +58,9 @@ function allowlist(array $references): string
 {
     $lines = '';
     foreach (UserTableScanner::countByPath($references) as $path => $count) {
+        if (UserTableScanner::isExempt($path)) {
+            continue;
+        }
         $lines .= '    '.var_export($path, true)." => {$count},\n";
     }
 

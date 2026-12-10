@@ -187,4 +187,12 @@ final class UserTableScannerTest extends TestCase
             UserTableScanner::countByPath($references),
         );
     }
+
+    public function test_only_the_legacy_directory_is_exempt(): void
+    {
+        $this->assertTrue(UserTableScanner::isExempt('app/Identity/Legacy/LegacyUserDirectory.php'));
+        $this->assertFalse(UserTableScanner::isExempt('app/Identity/UserDirectory.php'));
+        $this->assertFalse(UserTableScanner::isExempt('app/Treasury/Disbursement/DisbursementRepository.php'));
+        $this->assertFalse(UserTableScanner::isExempt('adm-verusuario.php'));
+    }
 }
