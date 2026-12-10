@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Accounting\TrialBalance;
 
 /**
- * One account of the trial balance.
+ * One account of the trial balance. $isAuxiliary tells an account that takes
+ * vouchers (`cuentasnicsp.tipo = 'Auxiliar'`), the only kind with a ledger.
  */
 final readonly class TrialBalanceLine
 {
@@ -16,6 +17,7 @@ final readonly class TrialBalanceLine
         public float $debits,
         public float $credits,
         public float $closingBalance,
+        public bool $isAuxiliary = false,
     ) {
     }
 }

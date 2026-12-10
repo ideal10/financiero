@@ -108,7 +108,6 @@
         </div>
     </div>
     <h2 class="titulos m-0">Balance de prueba<span v-if="arrLineas.length">: {{ arrLineas.length }} cuentas</span></h2>
-    <p v-if="arrLineas.length" class="fw-normal m-0 ps-2">Doble clic en una cuenta del nivel para abrir su auxiliar.</p>
     <div class="table-responsive overflow-auto">
         <table class="table table-hover fw-normal">
             <thead>
@@ -122,7 +121,7 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="linea in arrLineas" :key="linea.code" :class="linea.detail ? 'cursor-pointer' : 'fw-bold'" @dblclick="abrirAuxiliar(linea)">
+                <tr v-for="linea in arrLineas" :key="linea.code" :class="{ 'fw-bold': !linea.detail, 'cursor-pointer': linea.auxiliary }" @dblclick="abrirAuxiliar(linea)">
                     <td>{{ linea.code }}</td>
                     <td>{{ linea.name }}</td>
                     <td class="text-right">{{ linea.opening_balance_formato }}</td>

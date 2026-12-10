@@ -190,17 +190,18 @@ final class TrialBalanceCalculator
     private function result(array $balances, int $digits): TrialBalanceResult
     {
         $balances = array_filter($balances, fn (AccountBalance $balance): bool => $balance->isShown());
-        $names = $this->accountNames(array_map(fn (AccountBalance $balance): string => $balance->code, array_values($balances)));
+        $accounts = $this->accounts(array_map(fn (AccountBalance $balance): string => $balance->code, array_values($balances)));
 
         $lines = [];
         foreach ($balances as $balance) {
             $lines[] = new TrialBalanceLine(
                 $balance->code,
-                mb_substr($names[$balance->code] ?? '', 0, self::NAME_LENGTH),
+                mb_substr($accounts[$balance->code]['name'] ?? '', 0, self::NAME_LENGTH),
                 $balance->opening->stored(),
                 $balance->debits->stored(),
                 $balance->credits->stored(),
                 Amount::computed($balance->opening->value() + $balance->debits->value() - $balance->credits->value())->stored(),
+                $accounts[$balance->code]['auxiliary'] ?? false,
             );
         }
         usort($lines, fn (TrialBalanceLine $a, TrialBalanceLine $b): int => strcmp($a->accountCode, $b->accountCode));
@@ -228,27 +229,30 @@ final class TrialBalanceCalculator
 
     /**
      * @param  list<string>  $codes
-     * @return array<string, string>
+     * @return array<string, array{name: string, auxiliary: bool}>
      */
-    private function accountNames(array $codes): array
+    private function accounts(array $codes): array
     {
         if ($codes === []) {
             return [];
         }
 
-        $names = [];
+        $accounts = [];
         foreach (array_chunk($codes, 500) as $chunk) {
             $rows = Query::select(
                 $this->entity,
-                'SELECT cuenta, nombre FROM cuentasnicsp WHERE cuenta IN ('.implode(', ', array_fill(0, count($chunk), '?')).')',
+                'SELECT cuenta, nombre, tipo FROM cuentasnicsp WHERE cuenta IN ('.implode(', ', array_fill(0, count($chunk), '?')).')',
                 $chunk,
             );
             foreach ($rows as $row) {
-                $names[(string) $row['cuenta']] = (string) $row['nombre'];
+                $accounts[(string) $row['cuenta']] = [
+                    'name' => (string) $row['nombre'],
+                    'auxiliary' => strcasecmp(trim((string) $row['tipo']), 'Auxiliar') === 0,
+                ];
             }
         }
 
-        return $names;
+        return $accounts;
     }
 
     /**
