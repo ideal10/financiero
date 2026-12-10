@@ -1,0 +1,174 @@
+# Auxiliar por cuenta y tercero
+
+Esta guía describe la pantalla **Auxiliar por cuenta y tercero**
+(`/contabilidad/reportes/auxiliar-cuenta-tercero`), que reemplaza a
+`cont-auxiliarcuentatercero.php`. Sigue el mismo camino que el balance de
+prueba y el auxiliar por cuenta (ver `balance-prueba.md`).
+
+La regla de esta migración fue **no cambiar los números**. El cálculo nuevo usa
+las mismas consultas que la página legacy, rarezas incluidas. Las rarezas quedan
+listadas abajo para decidir con contabilidad cuáles corregir, y cada una tiene
+su propio test, así que corregirla es un cambio deliberado.
+
+## Qué hace
+
+Para un rango de cuentas muestra una línea por cada pareja cuenta–tercero con
+movimientos en el periodo: saldo anterior, débitos, créditos y nuevo saldo.
+Antes de las líneas de cada cuenta va una fila con la cuenta y su nombre.
+Al final van los totales de todas las líneas.
+El auxiliar llega completo del servidor, pero la tabla pinta las filas de 100
+en 100 y agrega las siguientes a medida que se baja, como el auxiliar por
+cuenta. Debajo de las filas pintadas deja un espacio del alto estimado de las
+que faltan, para que la barra de desplazamiento tenga su tamaño final desde el
+principio. Los totales y las exportaciones usan siempre todas las líneas.
+
+**Filtros:**
+
+- fecha inicial y final (obligatorias);
+- centro de costo;
+- tercero, que se escribe o se busca con doble clic en el campo, con su nombre
+  al lado;
+- cuenta inicial y final, que se escriben o se buscan con doble clic en el
+  campo, cada una con su nombre al lado. Como en la página legacy:
+  - una cuenta sin nombre de cuenta auxiliar muestra "Cuenta incorrecta";
+  - al salir de la cuenta final con una cuenta válida y las fechas puestas, el
+    auxiliar se genera solo;
+- **Consolidado:** incluye los comprobantes de consolidación (tipo 19).
+
+**Exportaciones:**
+
+- PDF: `pdfauxiliarcuentacon.php`, el que comparten las pantallas de
+  auxiliares, con los mismos campos que le mandaba la página legacy;
+- Excel, con las columnas del Excel legacy (`cont-auxiliarcuentaterceroexcel.php`);
+- CSV, con el formato del que la página legacy escribía en cada consulta.
+
+El Excel y el CSV recalculan el auxiliar con los filtros del último
+**Generar**.
+
+**Doble clic** sobre una línea: abre `cont-auxiliartercerocuenta.php` (Auxiliar
+por tercero y cuenta, legacy) con la cuenta, el tercero y el periodo.
+
+**Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
+`fecha`. El botón **Auxiliar por cuenta y tercero** del auxiliar por cuenta
+abre esta pantalla con la cuenta en las dos puntas del rango.
+
+## Las páginas legacy
+
+| Página | Ahora |
+|---|---|
+| `cont-auxiliarcuentatercero.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cod=&fec=&fec1=` (lo usa `cont-auxiliarcuentas.php`). La cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
+| `cont-auxiliarcuentaterceroexcel.php` | Retirado: ya nadie lo llama. |
+| `pdfauxiliarcuentacon.php`, `cont-auxiliartercerocuenta.php` | Siguen igual. |
+
+La opción del menú de auxiliares (`cont-auxiliarescontabilidad.php`) apunta a la
+pantalla nueva. El permiso es el de esa opción (`w` en
+`cont-auxiliarescontabilidad`).
+
+## Cómo calcula
+
+Lo calcula `App\Accounting\ThirdPartyBalance\ThirdPartyBalanceCalculator`.
+
+**Líneas.** Una por cuenta y tercero con movimientos en el periodo, en orden de
+cuenta. En el periodo:
+
+- no cuentan los tipos 7 y 100 a 104;
+- el 19 cuenta solo con **Consolidado**;
+- el 13 (cierre) siempre cuenta;
+- cuentan también los valores negativos o en cero;
+- el tercero y el centro de costo se buscan en cualquier parte del código
+  (`LIKE '%…%'`).
+
+**Saldo anterior de cada línea.** Es la suma de dos partes, para ese tercero
+exacto y esa cuenta:
+
+- todos los movimientos antes del periodo, desde el primero, sin el tipo 7
+  (y sin el 19 si no es consolidado);
+- los comprobantes de apertura del año de la fecha inicial, solo si el periodo
+  empieza el **1 de enero** y termina después: tipo **102** si la cuenta
+  inicial del filtro tiene más de 8 dígitos, tipo **7** si no.
+
+El resultado se redondea a centavos. El nuevo saldo es saldo anterior + débitos
+− créditos.
+
+## Rarezas que se conservaron
+
+1. **El saldo anterior depende del día en que empieza el periodo.** Los
+   comprobantes de apertura del año solo se suman si el periodo empieza el 1 de
+   enero y termina después:
+   - un periodo que empieza el 2 de enero nunca suma el tipo 7 de ese año;
+   - un periodo de solo el 1 de enero no suma ninguno.
+2. **El tipo de apertura (102 o 7) lo decide la cuenta inicial del filtro, no
+   la cuenta de cada línea.** Con un rango que empieza en una cuenta corta
+   (por ejemplo, de 1 a 2), todas las cuentas toman el tipo 7. En ese caso el
+   102 fechado en el año no entra en ninguna parte.
+3. **El tipo 7 nunca entra en el saldo anterior**, de ningún año, salvo por la
+   regla anterior.
+4. **El saldo anterior incluye los tipos 100 a 104 y el 13**, que el periodo
+   (100 a 104) o el auxiliar por cuenta (100 a 104) excluyen. Con los mismos
+   filtros, este reporte puede no cuadrar con el auxiliar por cuenta ni con el
+   balance.
+5. **Un tercero sin movimientos en el periodo no sale**, aunque tenga saldo.
+   Por eso el total de saldo anterior no es el saldo de la cuenta.
+6. **No hay opciones de Cierre ni Sin reversión:** el cierre (13) y los
+   documentos reversados siempre cuentan.
+7. **No se excluyen los centros de costo de otras entidades**
+   (`centrocosto.entidad = 'N'`), ni siquiera sin Consolidado. Solo se excluye
+   el tipo 19.
+8. **El tercero y el centro de costo se comparan por contenido:** el tercero
+   `100` trae también al `21005`, y el centro `1` trae `01`, `10` y `11`.
+9. **El orden de las líneas dentro de una cuenta lo escoge la base de datos:**
+   la consulta agrupa por cuenta y tercero pero ordena por fecha, y la fecha de
+   cada grupo es una cualquiera de sus filas. Se usa la misma consulta, así que
+   sale en el mismo orden que en la página legacy.
+10. **Los totales suman todas las cuentas del rango**, aunque sean de
+    naturaleza distinta.
+11. **CSV:** la cuarta columna se llama `CREDITO`, pero trae el nombre del
+    tercero.
+12. **PDF:** es el del auxiliar por cuenta, así que:
+    - dice "AUXILIAR CUENTA CONTABLE";
+    - solo muestra la cuenta inicial;
+    - las líneas no muestran su cuenta, solo el tercero;
+    - las columnas de fecha, comprobante y centro de costo van vacías.
+13. **Una cuenta Mayor muestra "Cuenta incorrecta"**, porque el nombre solo se
+    busca entre las auxiliares, aunque el rango funciona igual.
+14. **El Excel no trae totales.**
+
+## Qué cambió
+
+Los números son los mismos. Cambió lo siguiente:
+
+- **Consultas:** son preparadas. La página legacy metía los filtros en el SQL
+  tal cual, y una comilla en un campo rompía la consulta (o la alteraba).
+- **Cuentas:** se validan como números.
+- **Excel:** es un `.xls` real, no una tabla HTML con extensión `.xls`.
+- **CSV:** se genera al exportarlo con los filtros del último Generar. La página
+  legacy lo escribía en `archivos/` en cada consulta, y el botón bajaba el de
+  la última consulta del usuario, aunque los filtros hubieran cambiado.
+- **Enlace `?cod=`:** acepta también fechas dd/mm/aaaa. La página legacy las
+  pasaba al SQL sin convertir y no traía nada.
+
+## Cómo se comprobó
+
+Se comparó la lógica legacy con la clase nueva en 66 casos sobre las bases
+locales de cubarral, san_juan y santa_rosalia. Incluyó:
+
+- cuentas de 8 y 9 dígitos y rangos de cuentas cortas, hasta de 7.789 líneas;
+- periodos desde el 1 de enero, desde otro día y de un solo día;
+- años con apertura tipo 7 (2013) y 102 (2018, 2022, 2025);
+- filtros de tercero parcial y exacto, centro de costo y Consolidado.
+
+Dio **igual en todos los casos**: líneas, orden, nombres, montos en pantalla y
+los valores que van al PDF.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Cálculo | `app/Accounting/ThirdPartyBalance/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
+| Filtros y Excel | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet` |
+| Compartido | `App\Accounting\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `App\Accounting\ThirdPartySearch`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
+| Controlador | `Controladores/Contabilidad/Reportes/AuxiliarCuentaTercero.php` |
+| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |
+| Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentaTercero/reporte.php` |
+| Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuenta_tercero.js` |
+| Tests | `tests/Unit/Accounting/ThirdPartyBalance/`, `LegacyNamesTest`, `ThirdPartySearchTest` |
