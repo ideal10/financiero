@@ -194,20 +194,23 @@ const app = {
             formData.append("egreso", this.objEgreso.number);
             Object.entries(this.objForm).forEach(([campo, valor]) => formData.append(campo, valor));
 
+            // The loader sits above SweetAlert (z-index), so it is hidden before any alert shows.
             this.isLoading = true;
+            let objData;
             try {
                 const response = await fetch(urlControlador + "/guardar", { method: "POST", body: formData });
-                const objData = await response.json();
-                if (objData.status) {
-                    await Swal.fire("Guardado", objData.msg, "success");
-                    window.location.reload();
-                } else {
-                    Swal.fire("Atención!", objData.msg, "warning");
-                }
+                objData = await response.json();
             } catch (error) {
-                Swal.fire("Error", "No se pudo guardar el cambio.", "error");
+                objData = { status: false, msg: "No se pudo guardar el cambio." };
             } finally {
                 this.isLoading = false;
+            }
+
+            if (objData.status) {
+                await Swal.fire("Guardado", objData.msg, "success");
+                window.location.reload();
+            } else {
+                Swal.fire("Atención!", objData.msg, "warning");
             }
         },
 
