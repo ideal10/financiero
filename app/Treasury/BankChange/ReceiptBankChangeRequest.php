@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\BankChange;
+
+/**
+ * The bank account a user asks to move a cash receipt to, and why.
+ */
+final readonly class ReceiptBankChangeRequest
+{
+    public function __construct(
+        public int $receipt,
+        public BankAccount $account,
+        public string $reason,
+    ) {
+    }
+
+    /**
+     * Validates the form of the view against the entity's active bank
+     * accounts.
+     *
+     * @param  array<string, mixed>  $input  recibo, cuenta, causa
+     * @param  list<BankAccount>  $accounts
+     *
+     * @throws InvalidBankChange
+     */
+    public static function fromInput(array $input, array $accounts): self
+    {
+        $receipt = (int) ($input['recibo'] ?? 0);
+        if ($receipt <= 0) {
+            throw new InvalidBankChange('El recibo no es válido.');
+        }
+
+        $code = (string) ($input['cuenta'] ?? '');
+        $account = null;
+        foreach ($accounts as $candidate) {
+            if ($candidate->account === $code) {
+                $account = $candidate;
+                break;
+            }
+        }
+        if ($account === null) {
+            throw new InvalidBankChange('Seleccione una cuenta bancaria activa.');
+        }
+
+        $reason = trim((string) ($input['causa'] ?? ''));
+        if ($reason === '') {
+            throw new InvalidBankChange('Falta la causa del cambio.');
+        }
+
+        return new self($receipt, $account, $reason);
+    }
+
+    /**
+     * Whether the request moves the receipt to another account.
+     */
+    public function changes(ReceiptBankDetails $current): bool
+    {
+        return $this->account->account !== $current->account;
+    }
+}

@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\BankChange;
+
+use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
+
+/**
+ * Saves the bank change of a cash receipt, with the rules of the legacy
+ * teso-modificarBancoReciboCajaEditar.php plus the ones it lacked: only an
+ * active receipt deposited in a bank, only in an open period of the user,
+ * and only when the account changes. A receipt may be changed more than
+ * once. Every change is also written to the audit log, in the same
+ * transaction.
+ */
+final class ReceiptBankChangeRecorder
+{
+    public function __construct(
+        private readonly ReceiptBankChangeRepository $repository,
+        private readonly ClosedPeriod $closedPeriod,
+        private readonly BankAccountDirectory $accounts,
+    ) {
+    }
+
+    /**
+     * @param  array<string, mixed>  $input  the view's form (see ReceiptBankChangeRequest::fromInput())
+     * @param  string  $userId  the user's ID document, which the closed period is set for and the change log keeps
+     * @param  AuditContext  $audit  who makes the change, from where and when (its moment is the change's too)
+     *
+     * @throws InvalidBankChange
+     */
+    public function record(array $input, string $userId, AuditContext $audit): void
+    {
+        $request = ReceiptBankChangeRequest::fromInput($input, $this->accounts->active());
+
+        $current = $this->repository->receipt($request->receipt);
+        if ($current === null) {
+            throw new InvalidBankChange('El recibo no existe.');
+        }
+
+        $blocker = $current->changeBlocker();
+        if ($blocker !== null) {
+            throw new InvalidBankChange($blocker);
+        }
+
+        if (! $this->closedPeriod->isOpenFor($userId, $current->date)) {
+            throw new InvalidBankChange('El periodo del recibo está cerrado para su usuario: no puede modificar documentos con fecha '.$current->date.'.');
+        }
+
+        if (! $request->changes($current)) {
+            throw new InvalidBankChange('El recibo ya está en esa cuenta bancaria.');
+        }
+
+        $entry = ReceiptBankChangeAudit::entry($audit, $current, $request, $this->accounts->find($current->account));
+        $this->repository->record($request, $current, $userId, $audit->recordedAt, $entry);
+    }
+}
