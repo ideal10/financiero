@@ -47,9 +47,10 @@ los débitos y créditos del periodo y el saldo final.
 
 Las tres recalculan el balance con los filtros del último **Generar**.
 
-**Doble clic:** sobre una cuenta del nivel abre su auxiliar en otra pestaña. Le
-pasa el periodo, Cierre, Sin reversión y el centro de costo, si se eligió solo
-uno. La página legacy solo pasaba la cuenta y las fechas.
+**Doble clic:** sobre una cuenta auxiliar abre su auxiliar en otra pestaña; las
+demás cuentas no lo abren. Le pasa el periodo, Cierre, Sin reversión y el
+centro de costo, si se eligió solo uno. La página legacy solo pasaba la cuenta
+y las fechas.
 
 ### Auxiliar por cuenta (`/contabilidad/reportes/auxiliar-cuenta`)
 

@@ -48,7 +48,7 @@ final readonly class TrialBalanceResult
     }
 
     /**
-     * @return array{lines: list<array{code: string, name: string, opening_balance: float, debits: float, credits: float, closing_balance: float, detail: bool}>, totals: array{opening_balance: float, debits: float, credits: float, closing_balance: float}}
+     * @return array{lines: list<array{code: string, name: string, opening_balance: float, debits: float, credits: float, closing_balance: float, detail: bool, auxiliary: bool}>, totals: array{opening_balance: float, debits: float, credits: float, closing_balance: float}}
      */
     public function toArray(): array
     {
@@ -61,6 +61,7 @@ final readonly class TrialBalanceResult
                 'credits' => $line->credits,
                 'closing_balance' => $line->closingBalance,
                 'detail' => $this->isDetail($line),
+                'auxiliary' => $line->isAuxiliary,
             ], $this->lines),
             'totals' => [
                 'opening_balance' => $this->totalOpeningBalance,

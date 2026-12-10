@@ -53,6 +53,15 @@ final class TrialBalanceCalculatorTest extends TestCase
         $this->assertSame(400.0, $result->totalDebits);
     }
 
+    public function test_only_the_auxiliary_accounts_are_marked_as_having_a_ledger(): void
+    {
+        $result = $this->calculate(new TrialBalanceCriteria(5, '2026-03-01', '2026-03-31'));
+
+        $auxiliary = array_column(array_filter($result->toArray()['lines'], fn (array $line): bool => $line['auxiliary']), 'code');
+
+        $this->assertSame(['111005001', '410507001'], array_values($auxiliary));
+    }
+
     public function test_the_opening_balance_counts_movements_only_from_2018(): void
     {
         $con = $this->database();

@@ -2,8 +2,8 @@
  * Contabilidad > Reportes > Balance de prueba. The numbers come from
  * Controladores/Contabilidad/Reportes/BalancePrueba.php, which computes them
  * through App\Accounting\TrialBalance like the legacy cont-balancepruebanicsp.php.
- * A double click on an account of the report's level opens its ledger with
- * the same period and the filters the ledger has.
+ * A double click on an auxiliary account (the only kind with a ledger)
+ * opens its ledger with the same period and the filters the ledger has.
  */
 import Multiselect from "../../Components/multiselect/multiselect.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
@@ -138,11 +138,11 @@ const app = {
         },
 
         /**
-         * Opens the account's ledger with the report's period, Cierre and Sin
+         * Opens an auxiliary account's ledger with the report's period, Cierre and Sin
          * reversión, and its cost center when exactly one was chosen.
          */
         abrirAuxiliar(linea) {
-            if (!linea.detail || !this.objGenerado) {
+            if (!linea.auxiliary || !this.objGenerado) {
                 return;
             }
             const filtros = this.objGenerado;
