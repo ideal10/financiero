@@ -134,16 +134,7 @@ final class BankChangeRepository
      */
     public function bankAccounts(): array
     {
-        $rows = Query::select(
-            $this->connection,
-            "SELECT b.cuenta, b.ncuentaban, b.tipo, t.razonsocial
-               FROM tesobancosctas AS b
-              INNER JOIN terceros AS t ON b.tercero = t.cedulanit
-              WHERE b.estado = 'S'
-              ORDER BY t.razonsocial, b.ncuentaban",
-        );
-
-        return array_map(BankAccount::fromRow(...), $rows);
+        return (new BankAccountDirectory($this->connection))->active();
     }
 
     /**
