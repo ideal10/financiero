@@ -230,8 +230,10 @@ formato del detalle y la escritura).
 
 ## Para las otras opciones de Cambio de Banco
 
-Recibo de caja, recaudo transferencia e ingresos internos pueden seguir el mismo
-camino dentro de `App\Treasury\BankChange`. Si su documento se guarda como los
-egresos, basta un caso nuevo en `DisbursementBook`; si no, su propio
-repositorio. `Pagination`, `ClosedPeriod`, `BankAccount` y `PaymentMethod` ya
-sirven tal cual.
+El recibo de caja ya sigue este camino: ver
+[Cambio de banco de recibos de caja](cambio-banco-recibos-caja.md). Recaudo
+transferencia e ingresos internos pueden hacer lo mismo dentro de
+`App\Treasury\BankChange`. Si su documento se guarda como los egresos, basta un
+caso nuevo en `DisbursementBook`; si no, su propio repositorio, como el de
+recibos. `BankChangeSearch`, `BankAccountDirectory`, `Pagination`,
+`ClosedPeriod` y `BankAccount` ya sirven tal cual.

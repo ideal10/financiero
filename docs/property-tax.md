@@ -432,8 +432,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-recibocajaverult.php` | no active menu | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `tesoreria/modificarbanco_ingresos/buscar/teso-ingresosBuscar.php` | live | `tesoliquidapredial` | — |
 | `tesoreria/modificarbanco_ingresos/editar/teso-ingresosEditar.php` | live | `tesoliquidapredial` | `comprobante_det` |
-| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | live | `tesoliquidapredial` | — |
-| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | live | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
+| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | retired | `tesoliquidapredial` | — |
+| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | retired | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
 
 ### Accounting, accrual and re-post
 
