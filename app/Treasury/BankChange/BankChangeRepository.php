@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
+use App\Audit\AuditEntry;
+use App\Audit\AuditLog;
 use App\Pagination;
 use App\Query;
 use mysqli;
@@ -29,6 +31,11 @@ final class BankChangeRepository
         private readonly mysqli $connection,
         private readonly DisbursementBook $book = DisbursementBook::Regular,
     ) {
+    }
+
+    public function book(): DisbursementBook
+    {
+        return $this->book;
     }
 
     /**
@@ -141,12 +148,12 @@ final class BankChangeRepository
 
     /**
      * Moves the disbursement and the bank lines of its voucher to the
-     * requested account, reference and method, and logs the change, all or
-     * nothing.
+     * requested account, reference and method, and logs the change (and its
+     * audit entry, when given), all or nothing.
      *
      * @throws InvalidBankChange when the disbursement got a change meanwhile
      */
-    public function record(BankChangeRequest $request, DisbursementBankDetails $current, string $user, string $changedOn): void
+    public function record(BankChangeRequest $request, DisbursementBankDetails $current, string $user, string $changedOn, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
@@ -176,6 +183,9 @@ final class BankChangeRepository
                     $current->bankAccountNumber, $request->account->number,
                 ],
             );
+            if ($audit !== null) {
+                (new AuditLog($this->connection))->record($audit);
+            }
 
             $this->connection->commit();
         } catch (Throwable $e) {

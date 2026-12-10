@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\BankChange;
 
 use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
 use App\Treasury\BankChange\DisbursementBook;
@@ -100,7 +101,7 @@ final class BankChangeRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10');
+        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
 
         $this->assertSame(
             [['banco' => '111005', 'cheque' => 'TR-77', 'cuentabanco' => '7788-99', 'pago' => 'transferencia']],
@@ -123,7 +124,7 @@ final class BankChangeRepositoryTest extends TestCase
     public function test_the_change_history_lists_the_logged_changes(): void
     {
         $con = $this->database();
-        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10');
+        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
 
         $repository = new BankChangeRepository($con);
         $all = $repository->changes(new DisbursementSearch());
@@ -139,11 +140,11 @@ final class BankChangeRepositoryTest extends TestCase
     public function test_a_disbursement_is_changed_only_once(): void
     {
         $con = $this->database();
-        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10');
+        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
 
         $this->expectExceptionObject(new InvalidBankChange('Ya existe un comprobante de cambio para este egreso.'));
 
-        $this->recorder($con)->record($this->form(['cuenta' => '111001', 'forma_pago' => 'cheque']), '1098', 'tesorero', '2026-12-11');
+        $this->recorder($con)->record($this->form(['cuenta' => '111001', 'forma_pago' => 'cheque']), '1098', 'tesorero', '2026-12-11', $this->audit());
     }
 
     public function test_nothing_is_saved_in_a_closed_period(): void
@@ -151,7 +152,7 @@ final class BankChangeRepositoryTest extends TestCase
         $con = $this->database();
 
         try {
-            $this->recorder($con)->record($this->form(), '5555', 'auxiliar', '2026-12-10');
+            $this->recorder($con)->record($this->form(), '5555', 'auxiliar', '2026-12-10', $this->audit());
             $this->fail('The change was saved in a closed period.');
         } catch (InvalidBankChange $e) {
             $this->assertStringContainsString('cerrado', $e->getMessage());
@@ -165,14 +166,14 @@ final class BankChangeRepositoryTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidBankChange('No hay ningún cambio en el comprobante.'));
 
-        $this->recorder($this->database())->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '554']), '1098', 'tesorero', '2026-12-10');
+        $this->recorder($this->database())->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '554']), '1098', 'tesorero', '2026-12-10', $this->audit());
     }
 
     public function test_an_annulled_disbursement_is_refused(): void
     {
         $this->expectExceptionObject(new InvalidBankChange('Solo se puede cambiar el banco de un egreso activo.'));
 
-        $this->recorder($this->database())->record($this->form(['egreso' => '1521']), '1098', 'tesorero', '2026-12-10');
+        $this->recorder($this->database())->record($this->form(['egreso' => '1521']), '1098', 'tesorero', '2026-12-10', $this->audit());
     }
 
     public function test_it_lists_the_active_payroll_disbursements(): void
@@ -203,7 +204,7 @@ final class BankChangeRepositoryTest extends TestCase
     {
         $con = $this->database();
 
-        $this->payrollRecorder($con)->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '901']), '1098', 'tesorero', '2026-12-10');
+        $this->payrollRecorder($con)->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '901']), '1098', 'tesorero', '2026-12-10', $this->audit());
 
         $this->assertSame(
             [['banco' => '111001', 'cheque' => '901', 'cuentabanco' => '0011-22', 'pago' => 'cheque']],
@@ -232,7 +233,80 @@ final class BankChangeRepositoryTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidBankChange('Solo se puede cambiar el banco de un egreso activo.'));
 
-        $this->payrollRecorder($this->database())->record($this->form(['egreso' => '1530']), '1098', 'tesorero', '2026-12-10');
+        $this->payrollRecorder($this->database())->record($this->form(['egreso' => '1530']), '1098', 'tesorero', '2026-12-10', $this->audit());
+    }
+
+    public function test_a_change_is_written_to_the_audit_log_with_the_payment_before_and_after(): void
+    {
+        $con = $this->database();
+
+        $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
+
+        $row = $con->query('SELECT modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo, detalle FROM auditoria')->fetch_all(MYSQLI_ASSOC);
+        $this->assertCount(1, $row);
+        $this->assertSame(
+            ['4', '120', '7', 'editar', '10.0.0.1', 'Cambio banco egreso', '2026-12-10 09:30:00', '1520'],
+            array_values(array_slice($row[0], 0, 8)),
+        );
+        $this->assertSame([
+            'cabecera' => ['Egreso|1520', 'Fecha egreso|10/03/2026', 'Orden de pago|88', 'Tercero|10203040 - JUAN PEREZ', 'Causa|Cuenta embargada'],
+            'detalle' => [
+                'columnas' => ['Dato', 'Anterior', 'Nuevo'],
+                'contenido' => [
+                    'Forma de pago|Cheque|Transferencia',
+                    'Banco|BANCO DE BOGOTA|BANCOLOMBIA',
+                    'Cuenta contable|111001|111005',
+                    'No. cuenta bancaria|0011-22|7788-99',
+                    'No. cheque / transferencia|554|TR-77',
+                ],
+            ],
+        ], json_decode($row[0]['detalle'], true));
+    }
+
+    public function test_a_payroll_change_is_audited_under_its_own_function(): void
+    {
+        $con = $this->database();
+
+        $this->payrollRecorder($con)->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '901']), '1098', 'tesorero', '2026-12-10', $this->audit());
+
+        $this->assertSame(
+            [['nombre_funcion' => 'Cambio banco egreso nómina', 'consecutivo' => '1520']],
+            $con->query('SELECT nombre_funcion, consecutivo FROM auditoria')->fetch_all(MYSQLI_ASSOC),
+        );
+        $this->assertStringContainsString('"Nómina|195"', $con->query('SELECT detalle FROM auditoria')->fetch_row()[0]);
+    }
+
+    public function test_a_refused_change_leaves_no_audit_entry(): void
+    {
+        $con = $this->database();
+
+        foreach ([
+            fn () => $this->recorder($con)->record($this->form(), '5555', 'auxiliar', '2026-12-10', $this->audit()),
+            fn () => $this->recorder($con)->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '554']), '1098', 'tesorero', '2026-12-10', $this->audit()),
+        ] as $refused) {
+            try {
+                $refused();
+                $this->fail('The change was saved.');
+            } catch (InvalidBankChange) {
+            }
+        }
+
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM auditoria')->fetch_row()[0]);
+    }
+
+    public function test_the_change_is_undone_when_the_audit_entry_cannot_be_written(): void
+    {
+        $con = $this->database();
+        $con->query('DROP TABLE auditoria');
+
+        try {
+            $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
+            $this->fail('The change was saved without its audit entry.');
+        } catch (\Throwable) {
+        }
+
+        $this->assertSame('111001', $con->query("SELECT banco FROM tesoegresos WHERE id_egreso = 1520 AND tipo_mov = '201'")->fetch_row()[0]);
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM tesoegresos_banco')->fetch_row()[0]);
     }
 
     /**
@@ -247,6 +321,11 @@ final class BankChangeRepositoryTest extends TestCase
     private function recorder(mysqli $con): BankChangeRecorder
     {
         return new BankChangeRecorder(new BankChangeRepository($con), new ClosedPeriod($con));
+    }
+
+    private function audit(): AuditContext
+    {
+        return new AuditContext(4, 120, 7, '10.0.0.1', '2026-12-10 09:30:00');
     }
 
     private function payroll(mysqli $con): BankChangeRepository
@@ -333,6 +412,11 @@ final class BankChangeRepositoryTest extends TestCase
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1098', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '5555', '2026-06-30', '2026')");
+
+        $con->query("CREATE TABLE auditoria (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY, modulo_id INT NOT NULL, opcion_id INT NOT NULL, usuario_id INT NOT NULL,
+            accion ENUM('crear','editar','anular','eliminar','reversar','reflejar','exportar'), ip VARCHAR(100) NOT NULL, nombre_funcion VARCHAR(300),
+            fecha DATETIME NOT NULL, consecutivo TEXT NOT NULL, detalle TEXT NOT NULL) ENGINE=InnoDB");
 
         return $con;
     }
