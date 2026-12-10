@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Inventory\Procurement;
 
+use App\Budget\Signatory;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
@@ -11,11 +12,11 @@ use App\Pdf\Palette;
 /**
  * Lays out the procurement plan certificate in the order of the legacy one:
  * the authorizer's statement band, the plan entry's data, what is
- * certified, the products it includes and the authorizer's signature card,
- * taller than the usual one and at the foot of the last page.
- * A voided certificate carries the voided stamp.
+ * certified, the products it includes and the signers' cards, taller than
+ * the usual ones and at the foot of the last page (one blank card when
+ * nobody is set up to sign). A voided certificate carries the voided stamp.
  *
- *     $pdf = new ProcurementPlanCertificatePdf($issuer, $certificate, Branding::logoPath(), 'jdoe', '10.0.0.1', 'Carlos Vega', 'assets/img/anulado.png');
+ *     $pdf = new ProcurementPlanCertificatePdf($issuer, $certificate, Branding::logoPath(), 'jdoe', '10.0.0.1', 'Carlos Vega', 'assets/img/anulado.png', [new Signatory('JOSE RICARDO MORALES', 'ALMACENISTA MUNICIPAL')]);
  *     $pdf->render()->Output('certificado_plan_anual_adquisicion_12.pdf', 'I');
  */
 final class ProcurementPlanCertificatePdf extends DocumentPdf
@@ -24,6 +25,9 @@ final class ProcurementPlanCertificatePdf extends DocumentPdf
 
     protected const bool SIGNATURES_AT_FOOT = true;
 
+    /**
+     * @param  list<Signatory>  $signatories  who signs it, in order
+     */
     public function __construct(
         Issuer $issuer,
         private readonly ProcurementPlanCertificate $certificate,
@@ -32,6 +36,7 @@ final class ProcurementPlanCertificatePdf extends DocumentPdf
         string $ipAddress = '',
         private readonly string $madeBy = '',
         private readonly ?string $voidedStamp = null,
+        private readonly array $signatories = [],
     ) {
         parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
 
@@ -46,7 +51,7 @@ final class ProcurementPlanCertificatePdf extends DocumentPdf
         $this->planData();
         $this->certifies();
         $this->products();
-        $this->signatures([$this->certificate->authorizer], 'DATOS DE AUTORIZANTE');
+        $this->signatures($this->signatories, 'DATOS DE AUTORIZANTE');
 
         return $this;
     }
@@ -151,7 +156,7 @@ final class ProcurementPlanCertificatePdf extends DocumentPdf
                 $product['name'],
                 $product['entersWarehouse'] ? 'Sí' : 'No',
             ], array_keys($this->certificate->products), $this->certificate->products),
-            keepAfter: $this->signaturesHeight(1),
+            keepAfter: $this->signaturesHeight(count($this->signatories)),
         );
     }
 }
