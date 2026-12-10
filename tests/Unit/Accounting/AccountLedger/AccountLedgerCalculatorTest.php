@@ -159,6 +159,17 @@ final class AccountLedgerCalculatorTest extends TestCase
         ));
     }
 
+    public function test_each_entry_carries_the_voucher_type_code_and_category_the_voucher_screen_opens_it_by(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 8, 1, '2026-03-12', [[self::BANK, 'Sin tipo', 1, 0]]);
+
+        $this->assertSame([['2', '05', '2'], ['2', '05', '3'], ['', '8', '1']], array_map(
+            fn (AccountLedgerEntry $e): array => [$e->voucherCategory, $e->voucherTypeCode, $e->voucherNumber],
+            $this->calculate(new AccountLedgerCriteria(self::BANK, '2026-03-10', '2026-03-12'), $con)->entries,
+        ));
+    }
+
     public function test_the_exported_totals_keep_14_significant_digits(): void
     {
         $result = new AccountLedgerResult(self::BANK, '', 45703413.38499999, [], 0.0, 0.0, 45703413.38499999);
@@ -238,8 +249,8 @@ final class AccountLedgerCalculatorTest extends TestCase
         $con->query('CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(400), tipo VARCHAR(10))');
         $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(400), tipo VARCHAR(10))');
         $con->query("INSERT INTO cuentasnicsp VALUES ('".self::BANK."', 'BANCO UNO', 'Auxiliar'), ('111005', 'CUENTA CORRIENTE', 'Mayor')");
-        $con->query('CREATE TABLE tipo_comprobante (nombre VARCHAR(50), codigo VARCHAR(4))');
-        $con->query("INSERT INTO tipo_comprobante VALUES ('Recibo', '5'), ('Egreso', '6'), ('Cierre', '13')");
+        $con->query('CREATE TABLE tipo_comprobante (nombre VARCHAR(50), codigo VARCHAR(4), id_cat VARCHAR(4))');
+        $con->query("INSERT INTO tipo_comprobante VALUES ('Recibo', '05', '2'), ('Egreso', '6', '3'), ('Cierre', '13', '1')");
         $con->query('CREATE TABLE centrocosto (id_cc VARCHAR(2), nombre VARCHAR(50), estado VARCHAR(1), entidad VARCHAR(1))');
         $con->query("INSERT INTO centrocosto VALUES ('01', 'Central', 'S', 'S'), ('02', 'Salud', 'S', 'S'), ('05', 'Concejo', 'S', 'N')");
         $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
