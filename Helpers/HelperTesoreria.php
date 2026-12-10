@@ -139,5 +139,12 @@
             $request = $con->select($sql);
             return $request;
         }
+
+        public static function getContabilizaPago(){
+            $con = getConexion();
+            $sql = "SELECT conta_pago FROM tesoparametros";
+            $request = $con->select($sql)["conta_pago"];
+            return $request == 2;
+        }
     }
 ?>
