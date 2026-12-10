@@ -1,4 +1,37 @@
 <?php headerAdmin($data); ?>
+    <div v-show="isModalCuentas" class="modal">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cuentas contables</h5>
+                    <button type="button" @click="isModalCuentas = false" class="btn btn-close"><div></div><div></div></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-control">
+                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
+                    </div>
+                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
+                                    <td>{{ cuenta.code }}</td>
+                                    <td>{{ cuenta.name }}</td>
+                                    <td class="text-center">{{ cuenta.type }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Nivel:</label>
@@ -82,7 +115,7 @@
     </div>
     <h2 class="titulos m-0">Balance de prueba<span v-if="arrLineas.length">: {{ arrLineas.length }} cuentas</span></h2>
     <p v-if="arrLineas.length" class="fw-normal m-0 ps-2">Doble clic en una cuenta del nivel para abrir su auxiliar.</p>
-    <div class="table-responsive overflow-auto" style="height:58vh">
+    <div class="table-responsive overflow-auto">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
@@ -113,39 +146,5 @@
             </tbody>
         </table>
         <p v-if="isGenerado && !isLoading && arrLineas.length == 0" class="text-center fw-normal">No hay cuentas con saldo o movimientos en el periodo.</p>
-    </div>
-
-    <div v-show="isModalCuentas" class="modal">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Cuentas contables</h5>
-                    <button type="button" @click="isModalCuentas = false" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-control">
-                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
-                    </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Código</th>
-                                    <th>Nombre</th>
-                                    <th>Tipo</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
-                                    <td>{{ cuenta.code }}</td>
-                                    <td>{{ cuenta.name }}</td>
-                                    <td class="text-center">{{ cuenta.type }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 <?php footerAdmin($data); ?>
