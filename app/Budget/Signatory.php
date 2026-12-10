@@ -17,4 +17,16 @@ final readonly class Signatory
         public ?string $signatureImage = null,
     ) {
     }
+
+    /**
+     * A signer as the document signatures record them for a printed
+     * document (`adm_documentos_firmados_det`, as getFirmaPdf() returns its
+     * rows), in capitals.
+     *
+     * @param  array{nombre?: ?string, cargo?: ?string}  $row
+     */
+    public static function fromSignedDocumentRow(array $row): self
+    {
+        return new self(mb_strtoupper(trim((string) ($row['nombre'] ?? ''))), mb_strtoupper(trim((string) ($row['cargo'] ?? ''))));
+    }
 }
