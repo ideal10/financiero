@@ -7,6 +7,7 @@ namespace Tests\Unit\Treasury\BankChange;
 use App\Accounting\ClosedPeriod;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
+use App\Treasury\BankChange\DisbursementBook;
 use App\Treasury\BankChange\DisbursementSearch;
 use App\Treasury\BankChange\InvalidBankChange;
 use mysqli;
@@ -174,6 +175,66 @@ final class BankChangeRepositoryTest extends TestCase
         $this->recorder($this->database())->record($this->form(['egreso' => '1521']), '1098', 'tesorero', '2026-12-10');
     }
 
+    public function test_it_lists_the_active_payroll_disbursements(): void
+    {
+        $result = $this->payroll($this->database())->disbursements(new DisbursementSearch());
+
+        $this->assertSame([1520], array_map(fn ($row) => $row->number, $result['rows']));
+        $this->assertSame(['NOMINA MARZO 2026', 'JUAN PEREZ', 2900.0], [$result['rows'][0]->concept, $result['rows'][0]->thirdPartyName, $result['rows'][0]->value]);
+    }
+
+    public function test_it_reads_a_payroll_disbursement_with_its_active_lines(): void
+    {
+        $disbursement = $this->payroll($this->database())->disbursement(1520);
+
+        $this->assertNotNull($disbursement);
+        $this->assertSame([195, 'transferencia', '111005', 'TR-9', '7788-99'], [
+            $disbursement->paymentOrder, $disbursement->method, $disbursement->account, $disbursement->reference, $disbursement->bankAccountNumber,
+        ]);
+        $this->assertSame([2900.0, 0.0, 2900.0, ''], [$disbursement->orderValue, $disbursement->withholdings, $disbursement->payable(), $disbursement->thirdPartyBankAccount]);
+        $this->assertSame([
+            ['type' => '01', 'third_party' => '10203040', 'third_party_name' => 'JUAN PEREZ', 'account' => '2.1.2.02', 'name' => 'Adquisición de servicios', 'cost_center' => '02', 'value' => 2600.0],
+            ['type' => '05', 'third_party' => '777', 'third_party_name' => 'FONDO 777', 'account' => '2.1.1.05', 'name' => '', 'cost_center' => '02', 'value' => 300.0],
+        ], $disbursement->items);
+        $this->assertSame(2900.0, $disbursement->itemsTotal());
+    }
+
+    public function test_a_payroll_change_moves_only_the_payroll_disbursement_and_its_voucher(): void
+    {
+        $con = $this->database();
+
+        $this->payrollRecorder($con)->record($this->form(['forma_pago' => 'cheque', 'cuenta' => '111001', 'referencia' => '901']), '1098', 'tesorero', '2026-12-10');
+
+        $this->assertSame(
+            [['banco' => '111001', 'cheque' => '901', 'cuentabanco' => '0011-22', 'pago' => 'cheque']],
+            $con->query("SELECT banco, cheque, cuentabanco, pago FROM tesoegresosnomina WHERE id_egreso = 1520 AND tipo_mov = '201'")->fetch_all(MYSQLI_ASSOC),
+        );
+        $this->assertSame(
+            [['cuenta' => '111001', 'cheque' => '901'], ['cuenta' => '111001', 'cheque' => '901'], ['cuenta' => '250501', 'cheque' => '']],
+            $con->query('SELECT cuenta, cheque FROM comprobante_det WHERE tipo_comp = 17 AND numerotipo = 1520 ORDER BY id_det')->fetch_all(MYSQLI_ASSOC),
+        );
+        $this->assertSame(
+            ['111001', '554', '111001', '554'],
+            [
+                ...$con->query("SELECT banco, cheque FROM tesoegresos WHERE id_egreso = 1520 AND tipo_mov = '201'")->fetch_row(),
+                ...$con->query('SELECT cuenta, cheque FROM comprobante_det WHERE tipo_comp = 6 AND numerotipo = 1520 ORDER BY id_det LIMIT 1')->fetch_row(),
+            ],
+            'The regular disbursement with the same number was changed too.',
+        );
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM tesoegresos_banco')->fetch_row()[0]);
+
+        $history = $this->payroll($con)->changes(new DisbursementSearch());
+        $this->assertSame([1520], array_map(fn ($row) => $row->disbursement, $history['rows']));
+        $this->assertSame(['transferencia', 'cheque', 'Cuenta embargada'], [$history['rows'][0]->previousMethod, $history['rows'][0]->newMethod, $history['rows'][0]->reason]);
+    }
+
+    public function test_an_annulled_payroll_disbursement_is_refused(): void
+    {
+        $this->expectExceptionObject(new InvalidBankChange('Solo se puede cambiar el banco de un egreso activo.'));
+
+        $this->payrollRecorder($this->database())->record($this->form(['egreso' => '1530']), '1098', 'tesorero', '2026-12-10');
+    }
+
     /**
      * @param  array<string, string>  $overrides
      * @return array<string, string>
@@ -186,6 +247,16 @@ final class BankChangeRepositoryTest extends TestCase
     private function recorder(mysqli $con): BankChangeRecorder
     {
         return new BankChangeRecorder(new BankChangeRepository($con), new ClosedPeriod($con));
+    }
+
+    private function payroll(mysqli $con): BankChangeRepository
+    {
+        return new BankChangeRepository($con, DisbursementBook::Payroll);
+    }
+
+    private function payrollRecorder(mysqli $con): BankChangeRecorder
+    {
+        return new BankChangeRecorder($this->payroll($con), new ClosedPeriod($con));
     }
 
     /**
@@ -211,6 +282,18 @@ final class BankChangeRepositoryTest extends TestCase
             fecha_mod VARCHAR(100) NOT NULL, usuario VARCHAR(50) NOT NULL, objeto VARCHAR(400) NOT NULL, cheque_ant VARCHAR(40) NOT NULL,
             cheque_nu VARCHAR(40) NOT NULL, tipo_ant VARCHAR(40) NOT NULL, tipo_nu VARCHAR(40) NOT NULL DEFAULT '', cuentabanco_ant VARCHAR(50) NOT NULL,
             cuentanbanco_nu VARCHAR(50) NOT NULL) ENGINE=InnoDB");
+
+        $con->query('CREATE TABLE tesoegresosnomina LIKE tesoegresos');
+        $con->query("INSERT INTO tesoegresosnomina (id_egreso, id_orden, fecha, vigencia, valorpago, concepto, banco, cheque, tercero, cuentabanco, estado, pago, tipo_mov) VALUES
+            (1520, 195, '2026-03-31', '2026', 2900, 'NOMINA MARZO 2026', '111005', 'TR-9', '10203040', '7788-99', 'S', 'transferencia', '201'),
+            (1530, 196, '2026-04-30', '2026', 100, 'NOMINA ABRIL 2026', '111005', 'TR-10', '10203040', '7788-99', 'N', 'transferencia', '201')");
+        $con->query('CREATE TABLE tesoegresosnomina_banco LIKE tesoegresos_banco');
+        $con->query('CREATE TABLE tesoegresosnomina_det (id_det INT AUTO_INCREMENT PRIMARY KEY, id_egreso INT, tipo VARCHAR(2), tercero VARCHAR(20), ntercero_det VARCHAR(70),
+            cuentap VARCHAR(40), cc VARCHAR(4), valor DOUBLE, estado VARCHAR(1), tipo_mov VARCHAR(3))');
+        $con->query("INSERT INTO tesoegresosnomina_det (id_egreso, tipo, tercero, ntercero_det, cuentap, cc, valor, estado, tipo_mov) VALUES
+            (1520, '01', '10203040', '10203040', '2.1.2.02', '02', 2600, 'S', '201'),
+            (1520, '05', '777', 'FONDO 777', '2.1.1.05', '02', 300, 'S', '201'),
+            (1520, '01', '10203040', '10203040', '2.1.2.02', '02', 999, 'N', '201')");
 
         $con->query('CREATE TABLE terceros (cedulanit VARCHAR(30), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(200))');
         $con->query("INSERT INTO terceros VALUES
@@ -243,7 +326,10 @@ final class BankChangeRepositoryTest extends TestCase
         $con->query("INSERT INTO comprobante_det (cuenta, detalle, cheque, tipo_comp, numerotipo) VALUES
             ('111001', 'Pago Banco egreso 1520', '554', 6, 1520),
             ('240101', 'Cuenta por pagar', '', 6, 1520),
-            ('111001', 'Pago Banco egreso 1522', 'TR-5', 6, 1522)");
+            ('111001', 'Pago Banco egreso 1522', 'TR-5', 6, 1522),
+            ('111005', 'Pago Banco ', 'TR-9', 17, 1520),
+            ('111005', 'Banco SALUD EMPLEADO', 'TR-9', 17, 1520),
+            ('250501', 'Nomina por pagar', '', 17, 1520)");
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1098', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '5555', '2026-06-30', '2026')");
