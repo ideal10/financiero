@@ -17,7 +17,7 @@ namespace App\Identity;
 final readonly class User
 {
     /**
-     * @param  string|null  $sub  the AMS subject (tenant user ULID); null while the user has not signed in through AMS
+     * @param  string|null  $sub  the AMS subject (central AMS account ULID); null while the user has not signed in through AMS
      * @param  string|null  $photo  file name of the profile photo under the uploads disk, null when none
      */
     public function __construct(

@@ -9,6 +9,12 @@ sign-in through AMS (OpenID Connect, AMS plan
 
 ## Status
 
+This work lives on `feature/ideal10-oauth-sso`, the financiero companion of
+the AMS branch of the same name. It is stacked on financiero's
+`feature/entity-portals` (which calls AMS under `/office`), itself based on
+`main`, mirroring the AMS stack described in the AMS roadmap
+`docs/plans/ideal10-ecosystem.md`. Both repositories are rebased together.
+
 | Phase | What | State |
 |---|---|---|
 | 0 | Inventory of every `usuarios` query and a guard test against new ones | done |
@@ -28,7 +34,9 @@ from:
 
 - `legacy` (the default when unset or empty): password login against
   `usuarios`, exactly as before.
-- `idp`: sign-in through the tenant's AMS. Not available yet:
+- `idp`: sign-in through AMS's central identity provider (one OpenID Connect
+  issuer for the whole IDEAL.10 ecosystem, not one per tenant). The ID token's
+  `entity` claim must name this deployment's entity. Not available yet:
   `Identity::users()` throws a `LogicException` in this mode.
 
 Any other value throws instead of falling back, so a typo cannot silently
@@ -69,7 +77,7 @@ finds.
 | `User` | `usuarios` | Notes |
 |---|---|---|
 | `localId` | `id_usu` | Stays the key in both modes: `usuarios_privilegios`, `modulo_rol.usuario_id`, `adm_firma_det.usuario` and `$_SESSION['idusuario']` store it. |
-| `sub` | — | AMS subject (tenant user ULID). Always null in legacy mode. |
+| `sub` | — | AMS subject: the ULID of the user's central AMS account (not a tenant user id). Always null in legacy mode. |
 | `document` | `cc_usu` | Not unique, see below. |
 | `username` | `usu_usu` | Unique. |
 | `displayName` | `nom_usu` | |
