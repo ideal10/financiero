@@ -8,7 +8,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-control">
-                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
+                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @input="buscarCuentasAlEscribir()" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table class="table table-hover fw-normal">
@@ -41,10 +41,7 @@
         </div>
         <div class="form-control w-15">
             <label class="form-label">Cuenta:</label>
-            <div class="d-flex">
-                <input type="text" v-model="objFiltros.cuenta" inputmode="numeric" @input="objFiltros.cuenta = soloNumeros(objFiltros.cuenta)" @change="buscarNombreCuenta()">
-                <button type="button" class="btn btn-primary" title="Buscar cuenta" @click="abrirCuentas()">...</button>
-            </div>
+            <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta" inputmode="numeric" @input="objFiltros.cuenta = soloNumeros(objFiltros.cuenta)" @change="buscarNombreCuenta()" @dblclick="abrirCuentas()">
         </div>
         <div class="form-control w-30">
             <label class="form-label">Nombre de la cuenta:</label>

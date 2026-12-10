@@ -45,6 +45,7 @@ const app = {
             isModalCuentas: false,
             strBuscarCuenta: "",
             arrCuentas: [],
+            intBusquedaCuentas: 0,
         };
     },
     computed: {
@@ -248,10 +249,22 @@ const app = {
             this.buscarCuentas();
         },
 
+        /** Searches as the user types, once they pause for a moment. */
+        buscarCuentasAlEscribir() {
+            clearTimeout(this.idEsperaBusqueda);
+            this.idEsperaBusqueda = setTimeout(() => this.buscarCuentas(), 300);
+        },
+
+        /** Lists the accounts matching the search; an answer to an older search is dropped. */
         async buscarCuentas() {
+            clearTimeout(this.idEsperaBusqueda);
+            const intBusqueda = ++this.intBusquedaCuentas;
             const formData = new FormData();
             formData.append("buscar", this.strBuscarCuenta);
             const objData = await this.post("/getCuentas", formData);
+            if (intBusqueda !== this.intBusquedaCuentas) {
+                return;
+            }
             this.arrCuentas = objData?.status ? objData.data : [];
         },
 

@@ -65,7 +65,8 @@ exportaciones usan siempre todos los movimientos.
 **Filtros:**
 
 - fecha inicial y final;
-- cuenta (con su nombre al lado);
+- cuenta, que se escribe o se busca con doble clic en el campo (la búsqueda
+  filtra mientras se escribe), con su nombre al lado;
 - un centro de costo;
 - **Resumido** (un renglón por comprobante), **Sin reversión**, **Consolidado**
   y **Cierre**. Resumido y Sin reversión vienen marcados, como en la página
