@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Treasury\BankChange;
 
 /**
- * An active bank account of the entity (`tesobancosctas`): the accounting
- * account it posts to, its number at the bank, its type and the bank.
+ * A bank account of the entity (`tesobancosctas`): the accounting account
+ * it posts to, its number at the bank, its type, and the bank's name and
+ * ID document.
  */
 final readonly class BankAccount
 {
@@ -18,11 +19,12 @@ final readonly class BankAccount
         public string $number,
         public string $type,
         public string $bank,
+        public string $bankDocument = '',
     ) {
     }
 
     /**
-     * @param  array<string, mixed>  $row  cuenta, ncuentaban, tipo, razonsocial
+     * @param  array<string, mixed>  $row  cuenta, ncuentaban, tipo, razonsocial and, optionally, tercero
      */
     public static function fromRow(array $row): self
     {
@@ -31,6 +33,7 @@ final readonly class BankAccount
             (string) $row['ncuentaban'],
             (string) $row['tipo'],
             (string) ($row['razonsocial'] ?? ''),
+            (string) ($row['tercero'] ?? ''),
         );
     }
 

@@ -19,6 +19,8 @@ use Throwable;
  */
 final class ReceiptBankChangeRepository
 {
+    use BankChangeQueries;
+
     /** The `comprobante_det.tipo_comp` of a cash receipt's voucher. */
     private const string VOUCHER_TYPE = '5';
 
@@ -44,7 +46,7 @@ final class ReceiptBankChangeRepository
      */
     public function receipts(BankChangeSearch $search): array
     {
-        [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', r.id_recibos, r.descripcion)");
+        [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', r.id_recibos, r.descripcion)", self::THIRD_PARTY);
         $from = "FROM tesoreciboscaja AS r WHERE r.estado <> ''{$where}";
 
         $pagination = new Pagination($this->count($from, $parameters), $search->page, $search->perPage);
@@ -68,7 +70,7 @@ final class ReceiptBankChangeRepository
      */
     public function changes(BankChangeSearch $search): array
     {
-        [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', r.id_recibos, r.id_recaudo, r.descripcion)");
+        [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', r.id_recibos, r.id_recaudo, r.descripcion)", self::THIRD_PARTY);
         $from = "FROM tesoreciboscaja_banco AS b INNER JOIN tesoreciboscaja AS r ON r.id_recibos = b.id_recibos WHERE 1 = 1{$where}";
 
         $pagination = new Pagination($this->count($from, $parameters), $search->page, $search->perPage);
@@ -272,56 +274,5 @@ final class ReceiptBankChangeRepository
         );
 
         return array_map(ReceiptBankChangeRecord::fromRow(...), $rows);
-    }
-
-    /**
-     * The full name of the third party in $column, as buscatercero() builds it.
-     */
-    private function thirdPartyName(string $column): string
-    {
-        return "(SELECT CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))
-                   FROM terceros AS t WHERE t.cedulanit = {$column} LIMIT 1)";
-    }
-
-    /**
-     * The search filters as SQL to append to a WHERE, and their values.
-     *
-     * @return array{0: string, 1: list<string>}
-     */
-    private function filters(BankChangeSearch $search, string $termColumns): array
-    {
-        $where = '';
-        $parameters = [];
-
-        if ($search->term !== '') {
-            $where .= " AND {$termColumns} LIKE ?";
-            $parameters[] = BankChangeSearch::contains($search->term);
-        }
-
-        if ($search->thirdParty !== '') {
-            $where .= ' AND EXISTS (SELECT 1 FROM terceros AS f
-                                     WHERE f.cedulanit = '.self::THIRD_PARTY."
-                                       AND CONCAT_WS(' ', f.nombre1, f.nombre2, f.apellido1, f.apellido2, f.razonsocial, f.cedulanit) LIKE ?)";
-            $parameters[] = BankChangeSearch::contains($search->thirdParty);
-        }
-
-        return [$where, $parameters];
-    }
-
-    /**
-     * @param  list<scalar>  $parameters
-     */
-    private function count(string $from, array $parameters): int
-    {
-        return (int) (Query::select($this->connection, "SELECT COUNT(*) AS total {$from}", $parameters)[0]['total'] ?? 0);
-    }
-
-    /**
-     * LIMIT takes the page's integers directly: a bound string is not a
-     * valid LIMIT argument.
-     */
-    private function limit(Pagination $pagination): string
-    {
-        return $pagination->perPage === null ? '' : " LIMIT {$pagination->offset()}, {$pagination->perPage}";
     }
 }
