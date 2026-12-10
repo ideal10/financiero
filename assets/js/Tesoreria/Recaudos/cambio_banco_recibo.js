@@ -166,7 +166,7 @@ const app = {
             const confirmacion = await Swal.fire({
                 title: "¿Está seguro de actualizar la información?",
                 text: esCaja
-                    ? "El recibo " + this.objRecibo.number + " y su comprobante contable pasarán de caja a la cuenta bancaria seleccionada."
+                    ? "El recibo " + this.objRecibo.number + " y su comprobante contable pasarán de caja a la cuenta bancaria seleccionada. Si ya se registró una consignación con este dinero, el valor quedará duplicado en el banco."
                     : "Se cambiará el banco del recibo " + this.objRecibo.number + " y de su comprobante contable.",
                 icon: "question",
                 showCancelButton: true,

@@ -128,6 +128,12 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   `cuentacaja`. Ahora el recibo también pasa a banco, y la pantalla avisa que
   está registrado por caja. Los recibos de caja sin `cuentacaja` (hay algunos
   antiguos) no se cambian.
+
+  La pantalla advierte que esto solo se usa cuando el dinero se consignó
+  directamente en el banco. Si ya se registró una consignación de caja a banco
+  (`teso-consignaciones.php`, comprobante tipo `8`), el valor queda dos veces en
+  el banco y la caja queda descargada sin ese ingreso. El sistema no lo puede
+  revisar, porque la consignación no dice qué recibos incluye.
 - **Periodo cerrado:** la página legacy no lo revisaba.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.
 - **Historial:** se perdían los cambios de usuarios que ya no existen en
