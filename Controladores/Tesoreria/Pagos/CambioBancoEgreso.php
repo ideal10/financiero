@@ -6,7 +6,7 @@ use App\Database;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
 use App\Treasury\BankChange\DisbursementBook;
-use App\Treasury\BankChange\DisbursementSearch;
+use App\Treasury\BankChange\BankChangeSearch;
 use App\Treasury\BankChange\InvalidBankChange;
 
 /**
@@ -92,7 +92,7 @@ class CambioBancoEgreso extends Controllers
     {
         $this->requirePermission('r', json: true);
 
-        $search = DisbursementSearch::fromInput($_POST);
+        $search = BankChangeSearch::fromInput($_POST);
         $repository = $this->repository();
         $result = ($_POST['tipo'] ?? '') === 'cambios' ? $repository->changes($search) : $repository->disbursements($search);
 

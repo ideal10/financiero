@@ -71,7 +71,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 
 Las clases de `App\Treasury\BankChange`:
 
-- `DisbursementSearch`: los filtros de la búsqueda (`buscar`, `tercero`,
+- `BankChangeSearch`: los filtros de la búsqueda (`buscar`, `tercero`,
   `pagina`, `por_pagina`).
 - `BankChangeRepository`: todo el SQL, con sentencias preparadas. Los nombres de
   tablas y columnas legacy solo aparecen aquí y en los `fromRow()`.
