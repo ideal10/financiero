@@ -38,6 +38,9 @@ final class UserTableScanner
     /** Directories never scanned: dependencies, tests and documentation. */
     public const array EXCLUDED_DIRECTORIES = ['.git', '.phpunit.cache', 'docs', 'node_modules', 'tests', 'vendor'];
 
+    /** Paths that may query `usuarios` without being allowlisted: the legacy directory behind App\Identity. */
+    public const array EXEMPT_PREFIXES = ['app/Identity/Legacy'];
+
     private const string TABLE = '`?usuarios`?(?![\w.])';
 
     /**
@@ -84,6 +87,20 @@ final class UserTableScanner
         }
 
         return $references;
+    }
+
+    /**
+     * Whether a file is exempt from the guard test and its allowlist.
+     */
+    public static function isExempt(string $path): bool
+    {
+        foreach (self::EXEMPT_PREFIXES as $prefix) {
+            if (str_starts_with($path, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

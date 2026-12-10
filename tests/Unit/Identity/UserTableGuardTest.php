@@ -24,8 +24,6 @@ final class UserTableGuardTest extends TestCase
     private const string REGENERATE = 'php tools/identity/user-table-inventory.php --allowlist --docs';
 
     /** Path prefixes allowed to query `usuarios` without being listed. */
-    private const array EXEMPT_PREFIXES = ['app/Identity/Legacy'];
-
     /** @var array<string, int> */
     private static array $counts;
 
@@ -33,7 +31,7 @@ final class UserTableGuardTest extends TestCase
     {
         $references = array_values(array_filter(
             (new UserTableScanner())->scanTree(self::ROOT),
-            static fn (UserTableReference $reference): bool => ! self::isExempt($reference->path),
+            static fn (UserTableReference $reference): bool => ! UserTableScanner::isExempt($reference->path),
         ));
         self::$counts = UserTableScanner::countByPath($references);
     }
@@ -80,7 +78,7 @@ final class UserTableGuardTest extends TestCase
 
         $this->assertSame(array_keys($sorted), array_keys($allowed), 'Regenerate the allowlist with `'.self::REGENERATE.'`.');
         foreach ($allowed as $path => $count) {
-            $this->assertFalse(self::isExempt($path), "{$path} is exempt and must not be listed.");
+            $this->assertFalse(UserTableScanner::isExempt($path), "{$path} is exempt and must not be listed.");
             $this->assertGreaterThan(0, $count, "{$path} must list at least one statement.");
         }
     }
@@ -93,14 +91,4 @@ final class UserTableGuardTest extends TestCase
         return require __DIR__.'/user-table-allowlist.php';
     }
 
-    private static function isExempt(string $path): bool
-    {
-        foreach (self::EXEMPT_PREFIXES as $prefix) {
-            if (str_starts_with($path, $prefix)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 }
