@@ -18,6 +18,8 @@
     $router->setRoute("contabilidad/procesos/comprobantes/crear/","Contabilidad/Procesos/Comprobante/crear");
 
     /* Reportes */
+    $router->setRoute("contabilidad/reportes/balance-prueba/","Contabilidad/Reportes/BalancePrueba/reporte");
+    $router->setRoute("contabilidad/reportes/auxiliar-cuenta/","Contabilidad/Reportes/AuxiliarCuenta/reporte");
     $router->setRoute("contabilidad/reportes/estados-financieros/menu/","Contabilidad/Reportes/EstadosFinancieros/menu");
     $router->setRoute("contabilidad/reportes/estados-financieros/situacion-financiera/","Contabilidad/Reportes/EstadosFinancieros/situacionFinanciera");
     $router->setRoute("contabilidad/reportes/estados-financieros/resultados/","Contabilidad/Reportes/EstadosFinancieros/resultados");
