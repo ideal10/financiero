@@ -8,7 +8,7 @@
                 </div>
                 <div class="modal-body">
                     <div class="form-control">
-                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
+                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @input="buscarCuentasAlEscribir()" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
                     </div>
                     <div class="overflow-auto max-vh-50 overflow-x-hidden">
                         <table class="table table-hover fw-normal">
