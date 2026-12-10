@@ -34,6 +34,28 @@ enum DisbursementBook: string
     }
 
     /**
+     * The function its bank changes are listed under in the audit report.
+     */
+    public function auditName(): string
+    {
+        return match ($this) {
+            self::Regular => 'Cambio banco egreso',
+            self::Payroll => 'Cambio banco egreso nómina',
+        };
+    }
+
+    /**
+     * What its `id_orden` is.
+     */
+    public function orderLabel(): string
+    {
+        return match ($this) {
+            self::Regular => 'Orden de pago',
+            self::Payroll => 'Nómina',
+        };
+    }
+
+    /**
      * The `comprobante_det.tipo_comp` of the disbursement's voucher.
      */
     public function voucherType(): string
