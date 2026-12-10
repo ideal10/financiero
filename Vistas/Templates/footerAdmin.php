@@ -16,6 +16,10 @@
 		
         <script src="<?=media()."/js/funciones_generales.js?v=".App\Html::assetVersion(BASE_URL."/assets/js/funciones_generales.js")?>"></script>
 
+        <?php /* The shared date picker (css/calendario.js) for screens whose date fields open it, e.g. the trial balance. */ ?>
+        <?php if(!empty($data['calendario'])) {?>
+        <script src="<?=URL?>/css/calendario.js?v=<?= App\Html::assetVersion(BASE_URL.'/css/calendario.js') ?>"></script>
+        <?php }?>
         <?php if(!empty($data['js'])) {?>
         <script type="module" src="<?=media()."/js/".$data['js']."?v=".App\Html::assetVersion(BASE_URL."/assets/js/".$data['js'])?>"></script>
         <?php }?>
