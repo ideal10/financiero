@@ -155,11 +155,16 @@ function fc_setElements(monthElement, dayElement, yearElement)
 	this.mode = 2;
 }
 
+/**
+ * Reads the field's date with its format. The year, month and day are read first and the
+ * date is built at the end, so a day of today's month never pushes the month over.
+ */
 function fc_parseDate()
 {
 	if (this.element.value) 
 	{
-		this.date = new Date();
+		var today = new Date();
+		var parts = { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
 		var out = '';
 		var token = '';
 		var lastCh, ch;
@@ -171,14 +176,14 @@ function fc_parseDate()
 			if (ch == lastCh) { token += ch;}
 			else
 			{
-				fc_parseToken(this.date, token, this.element.value, start);
+				fc_parseToken(parts, token, this.element.value, start);
 				start += token.length;
 				token = ch;
 			}
 			lastCh = ch;
 		}
-		fc_parseToken(this.date, token, this.element.value, start);
-
+		fc_parseToken(parts, token, this.element.value, start);
+		this.date = fc_buildDate(parts.year, parts.month, parts.day);
 	}
 	else {this.date = new Date();}
 	if ('' + this.date.getMonth() == 'NaN') 
@@ -189,10 +194,12 @@ function fc_parseDate()
 
 function fc_parseDateFields()
 {
-	this.date = new Date();
-	if (this.mElement.value) this.date.setMonth(fc_getFieldValue(this.mElement) - 1);
-	if (this.dElement.value) this.date.setDate(fc_getFieldValue(this.dElement));
-	if (this.yElement.value) this.date.setFullYear(fc_getFieldValue(this.yElement));
+	var today = new Date();
+	this.date = fc_buildDate(
+		this.yElement.value ? parseInt(fc_getFieldValue(this.yElement), 10) : today.getFullYear(),
+		this.mElement.value ? parseInt(fc_getFieldValue(this.mElement), 10) - 1 : today.getMonth(),
+		this.dElement.value ? parseInt(fc_getFieldValue(this.dElement), 10) : today.getDate()
+	);
 	if ('' + this.date.getMonth() == 'NaN') {this.date = new Date();}
 }
 /**
@@ -203,13 +210,7 @@ function fc_parseDateFields()
 
 function fc_setDate(d, m, y) 
 {
-	this.date.setYear(y);
-	this.date.setMonth(m);
-	this.date.setDate(d);
-	if (this.date.setMonth(m)==5)
-	{
-		this.date.setMonth(5);
-	}
+	this.date = new Date(y, m, d);
 	if (this.mode == 1) 
 	{
 		this.element.value = this.formatDate();
@@ -266,7 +267,7 @@ function fc_show()
 
 	if (this.mode == 1){this.parseDate();}
 	else {this.parseDateFields();}
-	this.showDate = new Date(this.date.getTime());
+	this.showDate = new Date(this.date.getFullYear(), this.date.getMonth(), 1);
 	if (typeof(this.div) != 'undefined') {this.div.innerHTML = this.generateHTML();}
 
 	if (typeof(this.div) == 'undefined') 
@@ -479,29 +480,42 @@ function fc_absoluteOffsetTop(obj) {
     return token;
  }
 
- function fc_parseToken(date, token, value, start) {
+ /**
+  * Reads one token of the format (YYYY, MM, DD...) from the value into parts
+  * ({year, month, day}, month counted from 0).
+  */
+ function fc_parseToken(parts, token, value, start) {
     var command = token.substring(0, 1);
     var v;
     if (command == 'y' || command == 'Y') {
         if (token.length == 2) { 
-            v = value.substring(start, start + 2);
-            if (v < 70) { date.setFullYear(2000 + parseInt(v)); } else { date.setFullYear(1900 + parseInt(v)); } 
+            v = parseInt(value.substring(start, start + 2), 10);
+            parts.year = v < 70 ? 2000 + v : 1900 + v;
         }
-        if (token.length == 4) { v = value.substring(start, start + 4); date.setFullYear(v);} 
+        if (token.length == 4) { parts.year = parseInt(value.substring(start, start + 4), 10); }
     }
     if (command == 'd' || command == 'D') {
-        if (token.length == 2) { v = value.substring(start, start + 2); date.setDate(v); }
+        if (token.length == 2) { parts.day = parseInt(value.substring(start, start + 2), 10); }
     }
     if (command == 'm' || command == 'M') {
-        if (token.length == 2) { v = value.substring(start, start + 2); date.setMonth(v - 1); }
+        if (token.length == 2) { parts.month = parseInt(value.substring(start, start + 2), 10) - 1; }
         if (token.length == 3) { 
             v = value.substring(start, start + 3);
             var i;
             for (i = 0; i < fc_months.length; i++) {
-                if (fc_months[i].toUpperCase() == v.toUpperCase()) { date.setMonth(i); }
+                if (fc_months[i].toUpperCase() == v.toUpperCase()) { parts.month = i; }
             }
         } 
     }
+ }
+
+ /**
+  * The date of year, month (from 0) and day, with the day kept inside the month (a 31
+  * read for a 30-day month gives its last day instead of the 1st of the next).
+  */
+ function fc_buildDate(year, month, day) {
+    var lastDay = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, Math.min(day, lastDay));
  }
 
  function fc_zeroPad(num) {
