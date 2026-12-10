@@ -94,12 +94,12 @@ if(!empty($arrData)){
     $pdf->AddPage();
 
     
-    $pdf->SetFillColor(51, 153, 204);
-    $pdf->SetTextColor(255,255,255);
+    $pdf->SetFillColor(164,244,207);
+    $pdf->SetTextColor(0,96,69);
     $pdf->SetFont('helvetica','B',8);
 
    
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetTextColor(0,0,0);
     $pdf->MultiCell(30,4,"Modulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

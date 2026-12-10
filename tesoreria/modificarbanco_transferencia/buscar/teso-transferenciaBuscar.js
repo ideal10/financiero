@@ -1,3 +1,8 @@
+/**
+ * RETIRED: the script of the legacy teso-modificarBancoRecaudoBuscar.php,
+ * replaced by assets/js/Tesoreria/Recaudos/cambio_banco_recaudo_transferencia.js
+ * (see docs/es/cambio-banco-recaudos-transferencia.md). No page loads it anymore.
+ */
 const URL ='tesoreria/modificarbanco_transferencia/buscar/teso-transferenciaBuscar.php';
 
 var app = new Vue({

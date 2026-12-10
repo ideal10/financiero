@@ -98,7 +98,7 @@
                     $pdf->SetFillColor(255,255,255);
                     $pdf->AddPage();
                     $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(190,10,"LA SECRETARIA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(255,255,255);
@@ -114,7 +114,7 @@
                     $pdf->MultiCell(35,5,$intValor,"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(190,5,"INFORMACIÓN GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFont('Helvetica','',8);
@@ -165,7 +165,7 @@
                     }
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(190,5,"DATOS BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFont('helvetica','',8);
                     $pdf->SetFillColor(245,245,245);
@@ -182,7 +182,7 @@
                     $pdf->MultiCell(160,16,"$formaPago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(190,5,"ALCANCE OBJETO CONTRACTUAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                 
@@ -205,7 +205,7 @@
                     }
 
                     $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
 
                     if (!empty($cuentasFun)) {
                         $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
@@ -213,7 +213,7 @@
                         $versionCuentas = $row_version_cuentas["version"];
                 
                         $pdf->SetFont('helvetica','B',8);
-                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFillColor(208,250,229);
                         $pdf->MultiCell(190,5,"DESCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         
@@ -271,7 +271,7 @@
                     
                     if (!empty($cuentasInv)) {
                         $pdf->SetFont('helvetica','B',8);
-                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFillColor(208,250,229);
                         $pdf->MultiCell(190,5,"DESCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         
@@ -339,7 +339,7 @@
                     }
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(190,6,"CUMPLIMIENTO DE LOS REQUISITOS ESTABLEDICOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->SetFillColor(245,245,245);
@@ -442,7 +442,7 @@
             $this->setY(240);
             $this->setX(30);
             $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
+            $this->SetFillColor(208,250,229);
             $this->setX(80);
             $this->cell(70,4,'DATOS QUIEN CERTIFICA','LRTB',0,'C',1);
             $this->ln();

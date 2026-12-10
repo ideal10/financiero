@@ -237,8 +237,8 @@
                 }
 
                 $pdf->AddPage();
-                $pdf->SetFillColor(51, 153, 204);
-                $pdf->SetTextColor(255,255,255);
+                $pdf->SetFillColor(164,244,207);
+                $pdf->SetTextColor(0,96,69);
                 $pdf->SetFont('Helvetica','b',9);
                 $pdf->MultiCell(35,4,"Fecha","LRBT",'P',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFillColor(255,255,255);
@@ -246,8 +246,8 @@
                 $pdf->SetFont('Helvetica','',9);
                 $pdf->MultiCell(155,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBTL",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
-                $pdf->SetFillColor(51, 153, 204);
-                $pdf->SetTextColor(255,255,255);
+                $pdf->SetFillColor(164,244,207);
+                $pdf->SetTextColor(0,96,69);
                 $pdf->SetFont('Helvetica','b',9);
                 $pdf->MultiCell(35,4,"Cuentas","LRBT",'P',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->SetFillColor(255,255,255);
@@ -256,8 +256,8 @@
                 $pdf->MultiCell(155,4,"Desde ".$strCuentaInicial." Hasta ".$strCuentaFinal,"RBTL",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $pdf->ln();
-                $pdf->SetFillColor(51, 153, 204);
-                $pdf->SetTextColor(255,255,255);
+                $pdf->SetFillColor(164,244,207);
+                $pdf->SetTextColor(0,96,69);
                 $pdf->SetFont('helvetica','B',7);
 
                 $pdf->MultiCell(31.6,6,"Codigo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -276,7 +276,7 @@
                     $pdf->SetFont('helvetica','',7);
                     if(strlen($data['comprobante']) < $arrData['nivel']){
                         $pdf->SetFont('helvetica','B',7);
-                        $pdf->SetFillColor(153,221,255);
+                        $pdf->SetFillColor(208,250,229);
                         $fill = true;
                     }
                     $pdf->MultiCell(31.6,$height,$data['comprobante'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -292,7 +292,7 @@
                     $fill = !$fill;
                 }
                 $pdf->SetFont('helvetica','B',7);
-                $pdf->SetFillColor(153,221,255);
+                $pdf->SetFillColor(208,250,229);
                 $pdf->MultiCell(94,$height,"TOTAL","",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(24.1,$height,formatNum($arrData['saldo']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(24.1,$height,formatNum($arrData['debito']),"",'R',true,0,'','',true,0,false,true,0,'M',true);

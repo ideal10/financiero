@@ -445,7 +445,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-buscarecibocajaexcel1.php` | live | `tesoliquidapredial_det` | — |
 | `teso-cierrecaja.php` | live | `tesoabono`, `tesoliquidapredial_det` | — |
 | `teso-cierrecajaver.php` | live | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
-| `teso-modificabancos.php` | live | `tesoliquidapredial` | — |
+| `teso-modificabancos.php` | retired | `tesoliquidapredial` | — |
 | `teso-planos.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-planosmasivo.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-recibocaja-regrabarppto.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
@@ -459,8 +459,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-recibocajaverult.php` | no active menu | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `tesoreria/modificarbanco_ingresos/buscar/teso-ingresosBuscar.php` | live | `tesoliquidapredial` | — |
 | `tesoreria/modificarbanco_ingresos/editar/teso-ingresosEditar.php` | live | `tesoliquidapredial` | `comprobante_det` |
-| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | live | `tesoliquidapredial` | — |
-| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | live | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
+| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | retired | `tesoliquidapredial` | — |
+| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | retired | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
 
 ### Accounting, accrual and re-post
 

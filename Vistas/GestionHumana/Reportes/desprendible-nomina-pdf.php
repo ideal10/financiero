@@ -135,8 +135,8 @@
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(40,4,"Periodos laborados","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -144,8 +144,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(150,4,"Desde $strFechaInicial hasta $strFechaFinal","RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(40,4,"Empleado","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -153,8 +153,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(150,4,$arrTercero['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(40,4,"CC o NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -162,8 +162,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(150,4,$arrTercero['nombre'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(40,4,"Cargo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -171,8 +171,8 @@
         $pdf->SetFont('Helvetica','',9);
         $pdf->MultiCell(150,4,$arrTercero['cargo'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor(51, 153, 204);
-        $pdf->SetTextColor(255,255,255);
+        $pdf->SetFillColor(164,244,207);
+        $pdf->SetTextColor(0,96,69);
         $pdf->SetFont('Helvetica','b',9);
         $pdf->MultiCell(40,4,"Dias laborados","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor(255,255,255);
@@ -185,8 +185,8 @@
 
         if(!empty($arrData)){
             foreach ($arrData as $cab) {
-                $pdf->SetFillColor(51, 153, 204);
-                $pdf->SetTextColor(255,255,255);
+                $pdf->SetFillColor(164,244,207);
+                $pdf->SetTextColor(0,96,69);
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->MultiCell(190,4,$cab['titulo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
@@ -196,7 +196,7 @@
                 $pdf->MultiCell(190,4,$cab['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
 
-                $pdf->SetFillColor(153,221,255);
+                $pdf->SetFillColor(208,250,229);
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->SetTextColor(0,0,0);
                 $pdf->MultiCell(100,4,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -249,8 +249,8 @@
                 $pdf->ln();
             }
 
-            $pdf->SetFillColor(51, 153, 204);
-            $pdf->SetTextColor(255,255,255);
+            $pdf->SetFillColor(164,244,207);
+            $pdf->SetTextColor(0,96,69);
             $pdf->SetFont('helvetica','B',9);
             $pdf->MultiCell(190,4,"TOTAL GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
@@ -274,7 +274,7 @@
 
         $pdf->setX(60);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFillColor($colores['pastel']['rgb']['r'],$colores['pastel']['rgb']['g'],$colores['pastel']['rgb']['b']);
         $pdf->cell(90,4,"Firma",'LRTB',0,'C',1);
         $pdf->ln();
         $pdf->setX(60);
