@@ -49,17 +49,11 @@
         </div>
         <div class="form-control w-15">
             <label class="form-label">Cuenta inicial:</label>
-            <div class="d-flex">
-                <input type="text" v-model="objFiltros.cuenta1" inputmode="numeric" @input="objFiltros.cuenta1 = soloNumeros(objFiltros.cuenta1)">
-                <button type="button" class="btn btn-primary" title="Buscar cuenta" @click="abrirCuentas('cuenta1')">...</button>
-            </div>
+            <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta1" inputmode="numeric" @input="objFiltros.cuenta1 = soloNumeros(objFiltros.cuenta1)" @dblclick="abrirCuentas('cuenta1')">
         </div>
         <div class="form-control w-15">
             <label class="form-label">Cuenta final:</label>
-            <div class="d-flex">
-                <input type="text" v-model="objFiltros.cuenta2" inputmode="numeric" @input="objFiltros.cuenta2 = soloNumeros(objFiltros.cuenta2)">
-                <button type="button" class="btn btn-primary" title="Buscar cuenta" @click="abrirCuentas('cuenta2')">...</button>
-            </div>
+            <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta2" inputmode="numeric" @input="objFiltros.cuenta2 = soloNumeros(objFiltros.cuenta2)" @dblclick="abrirCuentas('cuenta2')">
         </div>
     </div>
     <div class="d-flex flex-wrap">
