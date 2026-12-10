@@ -27,7 +27,7 @@ los débitos y créditos del periodo y el saldo final.
 - fecha inicial y final (desde 2018, como la página legacy), cuyo ícono de
   calendario abre el calendario compartido (`css/calendario.js`) en lugar del
   del navegador;
-- cuenta inicial y final;
+- cuenta inicial y final, que se escriben o se buscan con doble clic en el campo;
 - **Agregado** y **Externo**, interruptores como en la página legacy; al
   marcar uno se desmarca el otro:
   - sin ninguno, el balance es de la base de la entidad. Es el único caso que
