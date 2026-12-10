@@ -41,11 +41,11 @@
         </div>
         <div class="form-control w-15">
             <label class="form-label">Fecha inicial:</label>
-            <input type="date" v-model="objFiltros.fecha">
+            <input type="date" v-model="objFiltros.fecha" data-calendario>
         </div>
         <div class="form-control w-15">
             <label class="form-label">Fecha final:</label>
-            <input type="date" v-model="objFiltros.fecha2">
+            <input type="date" v-model="objFiltros.fecha2" data-calendario>
         </div>
         <div class="form-control w-15">
             <label class="form-label">Cuenta inicial:</label>

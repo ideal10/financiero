@@ -24,7 +24,9 @@ los débitos y créditos del periodo y el saldo final.
 **Filtros:**
 
 - nivel;
-- fecha inicial y final (desde 2018, como la página legacy);
+- fecha inicial y final (desde 2018, como la página legacy), cuyo ícono de
+  calendario abre el calendario compartido (`css/calendario.js`) en lugar del
+  del navegador;
 - cuenta inicial y final;
 - **Agregado** y **Externo**, interruptores como en la página legacy; al
   marcar uno se desmarca el otro:
