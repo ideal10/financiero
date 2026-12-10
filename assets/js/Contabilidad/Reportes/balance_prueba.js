@@ -39,7 +39,7 @@ const app = {
                 origen: params.get("origen") ?? "entidad",
                 externo: params.get("externo") ?? "",
                 cierre: params.get("cierre") === "1",
-                sin_reversion: params.get("sin_reversion") === "1",
+                sin_reversion: params.get("sin_reversion") !== "0",
             },
             objGenerado: null,
             arrLineas: [],
