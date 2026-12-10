@@ -48,7 +48,8 @@ Son las de la página legacy, ahora en `App\Treasury\BankChange`:
 | La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), y para **cheque**, una cuenta **corriente**. | `PaymentMethod::accepts()`, `BankChangeRequest::fromInput()` |
 | El **periodo** del egreso debe estar abierto para el usuario (la misma consulta de `bloqueos()`: `dominios` `PERMISO_MODIFICA_DOC`). | `App\Accounting\ClosedPeriod` |
 | Si no cambia ni la cuenta, ni la referencia, ni la forma de pago, no se guarda nada. | `BankChangeRequest::changes()` |
-| Las tres escrituras (egreso, comprobante y registro) se hacen **todas o ninguna**. | `BankChangeRepository::record()` (transacción) |
+| Las escrituras (egreso, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `BankChangeRepository::record()` (transacción) |
+| Todo cambio queda en la **auditoría** (Administración › Reportes › Auditoría). | `BankChangeAudit`, `App\Audit\AuditLog` |
 
 Los permisos son los de la opción del menú **Cambio de Banco**
 (`teso-modificabancos`): `r` para buscar y ver, `u` para guardar. El botón
@@ -82,11 +83,33 @@ Las clases de `App\Treasury\BankChange`:
 - `DisbursementBook`: egreso o egreso de nómina. Dice qué tablas y qué tipo de
   comprobante usa el repositorio.
 - `InvalidBankChange`: un error que se le muestra al usuario tal cual (en español).
+- `BankChangeAudit`: arma la entrada de auditoría del cambio.
 
 El patrón es el mismo de `Parametrización › Presupuesto › Plantillas de
 contratos` (`PlantillasContrato`). El controlador MVC solo pone la ruta, los
 permisos y la vista, y la lógica queda en `app/`, donde se prueba sin servidor
 ni sesión.
+
+## Auditoría
+
+Cada cambio guardado deja una fila en `auditoria`, la tabla que lee
+**Administración › Reportes › Auditoría**. Se escribe dentro de la misma
+transacción del cambio: si la auditoría falla, el cambio no se guarda.
+
+| Campo | Valor |
+|---|---|
+| Módulo y opción | Los de la opción del menú **Cambio de Banco** (`teso-modificabancos`) |
+| Usuario, IP y fecha | Quien guarda, desde dónde y cuándo (hora de Bogotá) |
+| Acción | `editar` |
+| Función | "Cambio banco egreso" o "Cambio banco egreso nómina" |
+| Consecutivo | El número del egreso |
+| Detalle | Cabecera con egreso, fecha, orden de pago o nómina, tercero y causa; tabla **Dato / Anterior / Nuevo** con forma de pago, banco, cuenta contable, número de cuenta y cheque o transferencia |
+
+La escritura vive en `App\Audit` (`AuditLog`, `AuditEntry`, `AuditContext`,
+`AuditDetail`, `AuditAction`), con consulta preparada y sin leer la sesión: el
+controlador le pasa el módulo, la opción, el usuario y la IP. Cualquier otra
+pantalla nueva puede usarla igual. `teso_auditoria` no se escribe: solo la leen
+algunos PDF legacy para saber quién creó ciertos documentos.
 
 ## Endpoints
 
@@ -200,7 +223,10 @@ salta si no están las variables `PROPERTY_TAX_TEST_DB_HOST`, `_PORT`, `_USER` y
 texto), la lectura del egreso, el guardado completo, el cambio único, el periodo
 cerrado, el egreso anulado y la petición sin cambios. Para nómina cubre la
 búsqueda, la lectura con sus líneas activas y que el guardado no toca el egreso
-normal ni el comprobante tipo `6` que tengan el mismo número.
+normal ni el comprobante tipo `6` que tengan el mismo número. Para la auditoría
+cubre la fila y su detalle, que un cambio rechazado no deja fila y que si la
+auditoría no se puede escribir el cambio se deshace (`tests/Unit/Audit` cubre el
+formato del detalle y la escritura).
 
 ## Para las otras opciones de Cambio de Banco
 
