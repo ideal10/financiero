@@ -142,7 +142,7 @@ class AuxiliarCuenta extends Controllers
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''), auxiliaryOnly: true)]);
+        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

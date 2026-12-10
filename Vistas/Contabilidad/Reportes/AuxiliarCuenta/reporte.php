@@ -3,7 +3,7 @@
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Cuentas auxiliares</h5>
+                    <h5 class="modal-title">Cuentas contables</h5>
                     <button type="button" @click="isModalCuentas = false" class="btn btn-close"><div></div><div></div></button>
                 </div>
                 <div class="modal-body">
@@ -19,10 +19,16 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
-                                    <td>{{ cuenta.code }}</td>
-                                    <td>{{ cuenta.name }}</td>
-                                </tr>
+                                <template v-for="cuenta in arrCuentas" :key="cuenta.code">
+                                    <tr v-if="cuenta.type === 'Auxiliar'" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
+                                        <td>{{ cuenta.code }}</td>
+                                        <td>{{ cuenta.name }}</td>
+                                    </tr>
+                                    <tr v-else class="fw-bold bg-gray" title="Cuenta mayor: elija una de sus auxiliares">
+                                        <td>{{ cuenta.code }}</td>
+                                        <td>{{ cuenta.name }}</td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
