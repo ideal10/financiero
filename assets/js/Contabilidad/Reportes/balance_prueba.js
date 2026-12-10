@@ -60,6 +60,10 @@ const app = {
         }
     },
     methods: {
+        /** Shared text formatters (funciones_generales.js), so the tables do not show everything in capitals. */
+        textoOracion,
+        textoNombrePropio,
+
         async getDatos() {
             const objData = await this.post("/getDatos", new FormData());
             if (objData?.status) {
