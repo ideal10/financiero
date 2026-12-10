@@ -26,9 +26,9 @@ joined table also show up; `*` marks a `SELECT *`.
 | `update` | changes a user (password, role, state, photo) | 12 | 7 |
 | `delete` | removes users | 2 | 2 |
 | `credentials` | reads `pass_usu`: a login or password check | 14 | 12 |
-| `join` | reads `usuarios` together with other tables | 49 | 38 |
-| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 73 | 59 |
-| **Total** | | **152** | **107** |
+| `join` | reads `usuarios` together with other tables | 52 | 41 |
+| `lookup` | reads `usuarios` alone, usually one user by document or nickname | 76 | 60 |
+| **Total** | | **158** | **111** |
 
 ## By module
 
@@ -36,20 +36,15 @@ joined table also show up; `*` marks a `SELECT *`.
 
 | File | Access | Columns |
 |---|---|---|
-| `cdpPdf.php` | lookup | `nom_usu`, `usu_usu` |
 | `comun.inc` | credentials | `nom_usu`, `usu_usu`, `pass_usu`, `est_usu`, `id_rol` |
-| `egresoPdf.php` | lookup ×2 | `nom_usu`, `usu_usu` |
 | `generaEgresosPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `generaObligacionesPdf.php` | lookup ×2 | `*`, `nom_usu`, `usu_usu`, `cc_usu` |
 | `generaOtrosEgresosPdf.php` | lookup ×2 | `nom_usu`, `cc_usu` |
-| `obligacionPdf.php` | lookup | `nom_usu`, `usu_usu` |
 | `pdfcxp.php` | lookup | `usu_usu`, `cc_usu` |
 | `pdfegreso.php` | lookup | `usu_usu`, `cc_usu` |
 | `principal - copia.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
 | `principal.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
 | `principalw.php` | credentials | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu` |
-| `rpPdf.php` | lookup | `nom_usu`, `usu_usu` |
-| `solicitudCdpPdf.php` | lookup | `*`, `cc_usu` |
 | `usuarios.php` | lookup | `*`, `id_usu`, `nom_usu` |
 | `verusuario.php` | update, lookup | `*`, `id_usu`, `nom_usu`, `cc_usu`, `est_usu`, `id_rol` |
 
@@ -78,6 +73,20 @@ joined table also show up; `*` marks a `SELECT *`.
 | File | Access | Columns |
 |---|---|---|
 | `api/payroll-sheet-audit.php` | lookup | `usu_usu`, `cc_usu` |
+
+### `app/`
+
+| File | Access | Columns |
+|---|---|---|
+| `app/Budget/Cdp/CdpCertificateRepository.php` | join | `nom_usu`, `usu_usu` |
+| `app/Budget/Rp/RpCertificateRepository.php` | join | `nom_usu`, `usu_usu` |
+| `app/Identity/Legacy/LegacyUserDirectory.php` | join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
+| `app/Treasury/BankChange/InternalIncomeBankChangeRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
+| `app/Treasury/BankChange/ReceiptBankChangeRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
+| `app/Treasury/BankChange/TransferCollectionBankChangeRepository.php` | lookup ×2 | `*`, `nom_usu`, `cc_usu` |
+| `app/Treasury/Disbursement/DisbursementRepository.php` | lookup | `nom_usu`, `usu_usu` |
+| `app/Treasury/PaymentOrder/PaymentOrderRepository.php` | lookup | `nom_usu`, `usu_usu` |
+| `app/Users/UserRepository.php` | lookup | `nom_usu`, `cc_usu` |
 
 ### `ccp-*`
 
