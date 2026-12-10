@@ -53,10 +53,11 @@ final readonly class ReceiptBankChangeRequest
     }
 
     /**
-     * Whether the request moves the receipt to another account.
+     * Whether the request moves the receipt to another account: always, for
+     * a receipt collected in cash, which moves to a bank.
      */
     public function changes(ReceiptBankDetails $current): bool
     {
-        return $this->account->account !== $current->account;
+        return $current->isCollectedInCash() || $this->account->account !== $current->account;
     }
 }

@@ -10,14 +10,19 @@ y `teso-modificarBancoReciboCajaEditar.php`, con su AJAX en
 ## Qué hace
 
 Un recibo de caja (`tesoreciboscaja`) recaudado por banco queda consignado en una
-cuenta bancaria de la entidad (`cuentabanco`). Si se consignó en otra cuenta, esta
-pantalla:
+cuenta bancaria de la entidad (`cuentabanco`); uno recaudado por caja queda en la
+cuenta de caja (`cuentacaja`). Si se consignó en otra cuenta, o el dinero de caja
+se llevó al banco, esta pantalla:
 
-1. cambia la cuenta del recibo;
-2. cambia esa misma cuenta en las líneas de su comprobante contable
-   (`comprobante_det`, tipo de comprobante `5`);
-3. deja el cambio registrado en `tesoreciboscaja_banco`: los números de cuenta
-   anterior y nuevo, quién lo hizo, cuándo y por qué;
+1. cambia la cuenta del recibo. Un recibo de caja pasa a `recaudado = 'banco'`,
+   con la cuenta nueva en `cuentabanco` y `cuentacaja` vacía, como se guardan los
+   recibos recaudados por banco;
+2. pasa a la cuenta nueva las líneas de su comprobante contable
+   (`comprobante_det`, tipo de comprobante `5`) que están en la cuenta del banco
+   anterior o, si era de caja, en la cuenta de caja;
+3. deja el cambio registrado en `tesoreciboscaja_banco`: el número de cuenta
+   anterior (o la cuenta de caja) y el nuevo, si estaba en banco o en caja
+   (`recaudo_ant`), quién lo hizo, cuándo y por qué;
 4. escribe la entrada de **auditoría**.
 
 Tiene dos pantallas:
@@ -46,11 +51,11 @@ El tercero y el detalle dependen del tipo de recibo, como en la página legacy:
 | Regla | Dónde |
 |---|---|
 | Solo se cambia un recibo **activo** (`estado = 'S'`). | `ReceiptBankDetails::changeBlocker()` |
-| Solo se cambia un recibo **recaudado por banco** (`recaudado = 'banco'`) que tenga cuenta bancaria. | `ReceiptBankDetails::changeBlocker()` |
+| Un recibo **recaudado por banco** necesita su cuenta bancaria, y uno **recaudado por caja**, su cuenta de caja: sin ella no se sabe qué líneas del comprobante mover. | `ReceiptBankDetails::changeBlocker()` |
 | La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `ReceiptBankChangeRequest::fromInput()` |
 | La **causa** del cambio es obligatoria. | `ReceiptBankChangeRequest::fromInput()` |
 | El **periodo** del recibo debe estar abierto para el usuario. | `App\Accounting\ClosedPeriod` |
-| Si la cuenta es la misma, no se guarda nada. | `ReceiptBankChangeRequest::changes()` |
+| Si la cuenta es la misma, no se guarda nada. Un recibo de caja siempre cambia, porque pasa a banco. | `ReceiptBankChangeRequest::changes()` |
 | Un recibo se puede cambiar **varias veces**, como en la página legacy. | — |
 | Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `ReceiptBankChangeRepository::record()` |
 | Las escrituras (recibo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `ReceiptBankChangeRepository::record()` (transacción) |
@@ -82,7 +87,7 @@ Auditoría), en la misma transacción del cambio:
 | Acción | `editar` |
 | Función | "Cambio banco recibo de caja" |
 | Consecutivo | El número del recibo |
-| Detalle | Cabecera con recibo, fecha, liquidación, tipo, tercero y causa; tabla **Dato / Anterior / Nuevo** con banco, cuenta contable y número de cuenta |
+| Detalle | Cabecera con recibo, fecha, liquidación, tipo, tercero y causa; tabla **Dato / Anterior / Nuevo** con recaudado (caja o banco), banco, cuenta contable y número de cuenta |
 
 ## Endpoints
 
@@ -119,8 +124,10 @@ La funcionalidad es la misma. Estos cambios son correcciones:
 - **Recibos anulados o reversados:** antes se podían cambiar. Ahora solo se
   cambian los activos.
 - **Recibos recaudados por caja:** antes, al cambiarlos, la línea de caja del
-  comprobante pasaba al banco pero el recibo seguía diciendo `caja`. Ahora la
-  pantalla los muestra con el aviso y no los cambia.
+  comprobante pasaba al banco pero el recibo seguía diciendo `caja` con su
+  `cuentacaja`. Ahora el recibo también pasa a banco, y la pantalla avisa que
+  está registrado por caja. Los recibos de caja sin `cuentacaja` (hay algunos
+  antiguos) no se cambian.
 - **Periodo cerrado:** la página legacy no lo revisaba.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.
 - **Historial:** se perdían los cambios de usuarios que ya no existen en

@@ -6,8 +6,9 @@ namespace App\Treasury\BankChange;
 
 /**
  * What the "Modificar banco recibo de caja" view shows of a cash receipt:
- * the bank account it was deposited in, its settlement, third party and
- * income lines, and the bank changes it already had.
+ * the bank account it was deposited in (or the cash account, for one
+ * collected in cash), its settlement, third party and income lines, and the
+ * bank changes it already had.
  */
 final readonly class ReceiptBankDetails
 {
@@ -17,9 +18,13 @@ final readonly class ReceiptBankDetails
     /** The `tesoreciboscaja.recaudado` of a receipt deposited in a bank. */
     public const string COLLECTED_BY_BANK = 'banco';
 
+    /** The `tesoreciboscaja.recaudado` of a receipt kept in cash. */
+    public const string COLLECTED_IN_CASH = 'caja';
+
     /**
      * @param  string  $collectedBy  `recaudado`: banco or caja
-     * @param  string  $account  the accounting account of its bank (`cuentabanco`)
+     * @param  string  $account  the accounting account of its bank (`cuentabanco`), '' for one collected in cash
+     * @param  string  $cashAccount  the accounting account of its cash (`cuentacaja`), '' for one deposited in a bank
      * @param  string  $bankAccountNumber  that account's number at the bank, or '' when it is no longer registered
      * @param  list<array{code: string, name: string, value: float}>  $items  the income lines
      * @param  list<ReceiptBankChangeRecord>  $changes  oldest first
@@ -35,6 +40,7 @@ final readonly class ReceiptBankDetails
         public string $concept,
         public float $value,
         public string $account,
+        public string $cashAccount,
         public string $bankAccountNumber,
         public string $thirdParty,
         public string $thirdPartyName,
@@ -57,6 +63,20 @@ final readonly class ReceiptBankDetails
         return $this->status === self::ACTIVE;
     }
 
+    public function isCollectedInCash(): bool
+    {
+        return $this->collectedBy === self::COLLECTED_IN_CASH;
+    }
+
+    /**
+     * The account its voucher's collection lines are on now: the bank, or
+     * the cash for a receipt collected in cash.
+     */
+    public function voucherAccount(): string
+    {
+        return $this->isCollectedInCash() ? $this->cashAccount : $this->account;
+    }
+
     public function itemsTotal(): float
     {
         return array_sum(array_column($this->items, 'value'));
@@ -71,8 +91,12 @@ final readonly class ReceiptBankDetails
             return 'Solo se puede cambiar el banco de un recibo activo.';
         }
 
+        if ($this->isCollectedInCash()) {
+            return $this->cashAccount === '' ? 'El recibo se recaudó por caja y no tiene cuenta de caja registrada.' : null;
+        }
+
         if ($this->collectedBy !== self::COLLECTED_BY_BANK) {
-            return 'Este recibo se recaudó por caja: solo se cambia el banco de los recibos recaudados por banco.';
+            return 'El recibo no dice si se recaudó por banco o por caja.';
         }
 
         if ($this->account === '') {
@@ -99,6 +123,7 @@ final readonly class ReceiptBankDetails
             'concept' => $this->concept,
             'value' => $this->value,
             'account' => $this->account,
+            'cash_account' => $this->cashAccount,
             'bank_account_number' => $this->bankAccountNumber,
             'third_party' => $this->thirdParty,
             'third_party_name' => $this->thirdPartyName,

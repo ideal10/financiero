@@ -201,11 +201,41 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
         $this->recorder($this->database())->record($this->form(['recibo' => '702']), '1098', $this->audit());
     }
 
-    public function test_a_receipt_collected_in_cash_is_refused(): void
+    public function test_a_receipt_collected_in_cash_moves_to_the_bank_with_its_cash_lines(): void
     {
-        $this->expectExceptionObject(new InvalidBankChange('Este recibo se recaudó por caja: solo se cambia el banco de los recibos recaudados por banco.'));
+        $con = $this->database();
 
-        $this->recorder($this->database())->record($this->form(['recibo' => '703']), '1098', $this->audit());
+        $this->recorder($con)->record($this->form(['recibo' => '703']), '1098', $this->audit());
+
+        $this->assertSame(
+            [['recaudado' => 'banco', 'cuentacaja' => '', 'cuentabanco' => '111005']],
+            $con->query('SELECT recaudado, cuentacaja, cuentabanco FROM tesoreciboscaja WHERE id_recibos = 703')->fetch_all(MYSQLI_ASSOC),
+        );
+        $this->assertSame(
+            [['cuenta' => '111005'], ['cuenta' => '111005'], ['cuenta' => '410507']],
+            $con->query('SELECT cuenta FROM comprobante_det WHERE tipo_comp = 5 AND numerotipo = 703 ORDER BY id_det')->fetch_all(MYSQLI_ASSOC),
+        );
+        $this->assertSame(
+            [['cuentabanco_ant' => '110505', 'cuentabanco_nu' => '7788-99', 'recaudo_ant' => 'caja']],
+            $con->query('SELECT cuentabanco_ant, cuentabanco_nu, recaudo_ant FROM tesoreciboscaja_banco')->fetch_all(MYSQLI_ASSOC),
+        );
+        $this->assertStringContainsString(
+            '"Recaudado|Caja|Banco","Banco||BANCOLOMBIA","Cuenta contable|110505|111005"',
+            $con->query('SELECT detalle FROM auditoria')->fetch_row()[0],
+        );
+
+        $receipt = (new ReceiptBankChangeRepository($con))->receipt(703);
+        $this->assertSame(['banco', '7788-99', null], [$receipt?->collectedBy, $receipt->bankAccountNumber, $receipt->changeBlocker()]);
+    }
+
+    public function test_a_cash_receipt_shows_its_cash_account_and_no_bank(): void
+    {
+        $receipt = (new ReceiptBankChangeRepository($this->database()))->receipt(703);
+
+        $this->assertSame(['caja', '110505', '', '', '110505'], [
+            $receipt?->collectedBy, $receipt->cashAccount, $receipt->account, $receipt->bankAccountNumber, $receipt->voucherAccount(),
+        ]);
+        $this->assertNull($receipt->changeBlocker());
     }
 
     public function test_a_receipt_whose_bank_changed_meanwhile_is_refused(): void
@@ -243,6 +273,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
             'detalle' => [
                 'columnas' => ['Dato', 'Anterior', 'Nuevo'],
                 'contenido' => [
+                    'Recaudado|Banco|Banco',
                     'Banco|BANCO DE BOGOTA|BANCOLOMBIA',
                     'Cuenta contable|111001|111005',
                     'No. cuenta bancaria|0011-22|7788-99',
@@ -344,6 +375,9 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
             ('111001', 'Ingreso sobretasa ambiental', 5, 700),
             ('410507', 'Impuesto predial', 5, 700),
             ('111001', 'Ingreso certificado', 5, 702),
+            ('110505', 'Ingreso certificado', 5, 703),
+            ('110505', 'Ingreso costo impresión', 5, 703),
+            ('410507', 'Certificados', 5, 703),
             ('111001', 'Pago Banco egreso 700', 6, 700)");
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
