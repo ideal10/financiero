@@ -16,14 +16,12 @@
                                 <tr class="text-center">
                                     <th>Código</th>
                                     <th>Nombre</th>
-                                    <th>Tipo</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
+                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" :class="{ 'fw-bold bg-gray': cuenta.type !== 'Auxiliar' }" @dblclick="elegirCuenta(cuenta)">
                                     <td>{{ cuenta.code }}</td>
                                     <td>{{ cuenta.name }}</td>
-                                    <td class="text-center">{{ cuenta.type }}</td>
                                 </tr>
                             </tbody>
                         </table>

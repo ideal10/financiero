@@ -29,7 +29,11 @@ principio. Los totales y las exportaciones usan siempre todas las líneas.
 - tercero, que se escribe o se busca con doble clic en el campo, con su nombre
   al lado;
 - cuenta inicial y final, que se escriben o se buscan con doble clic en el
-  campo, cada una con su nombre al lado. Como en la página legacy:
+  campo, cada una con su nombre al lado.
+  El buscador muestra las cuentas auxiliares y, encima de cada una, en
+  negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares
+  debajo no salen. Como las cuentas son un rango, también se puede elegir una
+  Mayor. Como en la página legacy:
   - una cuenta sin nombre de cuenta auxiliar muestra "Cuenta incorrecta";
   - al salir de la cuenta final con una cuenta válida y las fechas puestas, el
     auxiliar se genera solo;
