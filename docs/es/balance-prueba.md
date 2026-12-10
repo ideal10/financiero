@@ -1,0 +1,208 @@
+# Balance de prueba y auxiliar por cuenta
+
+Esta guía describe dos pantallas de Contabilidad:
+
+- **Balance de prueba**, que reemplaza a `cont-balancepruebanicsp.php`;
+- **Auxiliar por cuenta**, que reemplaza a `cont-auxiliarcuenta.php`.
+
+Cubre qué hacen, dónde vive su código, cómo se comprobó que dan los mismos
+números que las páginas legacy y qué rarezas de esas páginas se conservaron a
+propósito.
+
+La regla de esta migración fue **no cambiar los números**. El cálculo nuevo
+reproduce el de las páginas legacy, rarezas incluidas. Las rarezas quedan
+listadas abajo para decidir con contabilidad cuáles corregir, y cada una tiene
+su propio test, así que corregirla es un cambio deliberado.
+
+## Qué hacen
+
+### Balance de prueba (`/contabilidad/reportes/balance-prueba`)
+
+Muestra, por cuenta del nivel elegido y sus cuentas padre, el saldo anterior,
+los débitos y créditos del periodo y el saldo final.
+
+**Filtros:**
+
+- nivel;
+- fecha inicial y final (desde 2018, como la página legacy);
+- cuenta inicial y final;
+- origen:
+  - **Entidad:** la base de la entidad. Es la única que admite filtrar por centros
+    de costo (uno o varios).
+  - **Agregado:** suma las bases de la red de entidades marcadas para la
+    consolidación contable.
+  - **Externo:** la base de una entidad externa de esa red.
+- **Cierre:** incluye los comprobantes de cierre (tipo 13).
+- **Sin reversión:** quita los documentos reversados en el periodo y sus
+  reversiones.
+
+**Exportaciones:**
+
+- PDF (`TrialBalancePdf`, el mismo de `pdfbalance.php`);
+- Excel, con el formato del Excel legacy;
+- CSV, con el formato del que la página legacy escribía en cada consulta.
+
+Las tres recalculan el balance con los filtros del último **Generar**.
+
+**Doble clic:** sobre una cuenta del nivel abre su auxiliar en otra pestaña. Le
+pasa el periodo, Cierre, Sin reversión y el centro de costo, si se eligió solo
+uno. La página legacy solo pasaba la cuenta y las fechas.
+
+### Auxiliar por cuenta (`/contabilidad/reportes/auxiliar-cuenta`)
+
+Lista los movimientos de una cuenta en el periodo, con el saldo antes y después
+de cada uno.
+
+**Filtros:**
+
+- cuenta;
+- fecha inicial y final;
+- un centro de costo;
+- **Consolidado**, **Cierre**, **Resumido** (un renglón por comprobante) y **Sin
+  reversión**. Resumido y Sin reversión vienen marcados, como en la página
+  legacy.
+
+**Exportaciones:**
+
+- PDF: `pdfauxiliarcuentacon.php`, el que comparten las demás pantallas de
+  auxiliares;
+- "Exportar Excel" y "Exportar Excel Ant", con las columnas de los dos Excel
+  legacy.
+
+**Otras opciones:**
+
+- el botón **Auxiliar por cuenta y tercero** abre `cont-auxiliarcuentatercero.php`,
+  que sigue siendo legacy;
+- **Atrás** vuelve a `cont-auxiliarescontabilidad.php`.
+
+**Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
+`cuenta` y `fecha`.
+
+## Las páginas legacy
+
+| Página | Ahora |
+|---|---|
+| `cont-balancepruebanicsp.php` | Redirige al balance nuevo. La opción del menú sigue apuntando a ella. |
+| `cont-auxiliarcuenta.php` | Redirige al auxiliar nuevo y **conserva su contrato** `?cod=&fec=dd/mm/aaaa&fec1=dd/mm/aaaa`, que usan unas 20 pantallas. Acepta además `cc`, `consolidado`, `cierre`, `resumido` y `sin_reversion`. |
+| `cont-balancepruebanicspexcel.php`, `cont-auxiliarcuentaexcel_new.php` | Retirados: ya nadie los llama. |
+| `cont-auxiliarcuentaexcel.php`, `pdfauxiliarcuentacon.php`, `pdfbalance.php` | Siguen igual: otras pantallas los usan. |
+
+Las dos páginas conservan su código debajo del `exit`, solo como registro.
+
+Los permisos son los de las opciones legacy (permiso `w`):
+
+- `cont-balancepruebanicsp` para el balance;
+- `cont-auxiliarescontabilidad` para el auxiliar.
+
+## Cómo calcula el balance
+
+Lo calcula `App\Accounting\TrialBalance\TrialBalanceCalculator`.
+
+**Saldo anterior.** Es la suma de dos partes:
+
+- los comprobantes de saldo inicial (tipo 102, o 7 si no existe el 102), sin
+  filtro de fecha;
+- los movimientos desde el **2018-01-01** hasta el día antes del periodo, sin los
+  tipos 7, 19 y 100 a 104.
+
+En las dos partes se excluyen los centros de costo de otras entidades
+(`centrocosto.entidad = 'N'`).
+
+**Periodo.** Los tipos 7, 19 y 100 a 104 nunca cuentan. El 13 cuenta solo con
+**Cierre**.
+
+**En todo el cálculo:**
+
+- solo cuentan las líneas con débito o crédito **mayor que cero**;
+- cada cuenta suma en sus cuentas padre, nivel por nivel;
+- los totales suman solo las cuentas del nivel elegido.
+
+## Cómo calcula el auxiliar
+
+Lo calcula `App\Accounting\AccountLedger\AccountLedgerCalculator`.
+
+**Saldo anterior.** Toma **toda la historia** antes del periodo, sin los tipos
+100 a 104. Incluye el 7 y el 13. Si la cuenta tiene **más de 8 dígitos**, suma
+además todos sus comprobantes de saldo inicial (tipo 102).
+
+**Periodo.**
+
+- Excluye los tipos 101 a 103, y el 7 desde 2018.
+- Suma también los valores negativos o en cero.
+- Sin **Consolidado**, excluye el tipo 19 y los centros de costo de otras
+  entidades.
+- Sin **Cierre**, excluye el tipo 13.
+
+**Saldo por movimiento:** cada movimiento parte del saldo del anterior.
+
+**Orden:** por fecha y, dentro del mismo día, por tipo y número de comprobante.
+
+## Rarezas que se conservaron
+
+Detalle y ejemplos en el documento de preguntas para la empresa
+(`preguntas-balance-prueba.md`).
+
+1. **Balance:** los centros de costo de otras entidades se excluyen del saldo
+   anterior, pero no del periodo.
+2. **Balance:** Sin reversión solo se aplica al periodo, nunca al saldo anterior.
+3. **Balance:** el saldo anterior arranca fijo en 2018-01-01 y suma todos los
+   saldos iniciales, aunque sean posteriores al periodo.
+4. **Balance:** las líneas negativas no suman.
+5. **Balance:** una cuenta fuera del catálogo (`cuentasnicsp`) solo sale como fila
+   si tiene a la vez saldo anterior y movimientos. Aun así siempre suma en sus
+   cuentas padre.
+6. **Balance:** los valores calculados se guardan con 14 dígitos significativos,
+   como hacía la tabla temporal legacy. Por eso a veces medio centavo redondea
+   distinto. El PDF y el Excel reciben los totales con 14 dígitos; la pantalla
+   muestra los totales completos.
+7. **Balance:** los nombres de cuenta se cortan a 100 caracteres.
+8. **Balance:** el rango de cuentas se compara con el código completo. En nivel 5,
+   "de 4 a 4" no muestra nada.
+9. **Auxiliar:** sus reglas no son las del balance (ver arriba). Con los mismos
+   filtros, el auxiliar puede no cuadrar con la línea del balance.
+10. **Auxiliar:** las líneas sin referencia de documento (`id_comp` vacío) se
+    ocultan, salvo cuando Sin reversión encuentra documentos reversados en el
+    periodo.
+
+**Lo único que cambió del cálculo es el orden del auxiliar dentro del mismo
+día.** La página legacy ordenaba solo por fecha, y la base de datos devolvía las
+filas del mismo día en distinto orden cada vez. El saldo al final de cada día
+es el mismo.
+
+## Cómo se comprobó
+
+Se compararon las páginas legacy con las clases nuevas sobre las bases locales
+de cubarral, santa_rosalia y san_juan:
+
+- **Balance:** 60 casos, con los 5 niveles, varios años y meses, Cierre, Sin
+  reversión, centros de costo, rangos de cuentas y Agregado.
+- **Auxiliar:** 33 casos, con cuentas de 8 y 9 dígitos, años antes y después de
+  2018, Resumido, Sin reversión, Cierre, Consolidado y centros de costo.
+
+En todos los casos dio **igual al centavo**: filas, nombres, totales y los
+valores que van al PDF. En el auxiliar se comparó además el saldo al cierre de
+cada día.
+
+No se pudo comparar localmente Agregado con varias bases reales ni Externo,
+porque las bases locales no tienen esa red. Esos casos quedan cubiertos por los
+tests.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Cálculo del balance | `app/Accounting/TrialBalance/`: `TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceResult`, `AccountBalance`, `Amount` |
+| Filtros y origen del balance | `TrialBalanceRequest`, `TrialBalanceSource` |
+| Exportaciones del balance | `TrialBalanceReport`, `TrialBalancePdf`, `TrialBalanceSpreadsheet` |
+| Cálculo del auxiliar | `app/Accounting/AccountLedger/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
+| Filtros y Excel del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet` |
+| Compartido | `App\Accounting\AccountSearch` (buscador de cuentas), `App\Accounting\CostCenterRepository` |
+| Controladores | `Controladores/Contabilidad/Reportes/BalancePrueba.php` y `AuxiliarCuenta.php` |
+| Rutas | `Rutas/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
+| Vistas | `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` y `AuxiliarCuenta/reporte.php` |
+| Vue | `assets/js/Contabilidad/Reportes/balance_prueba.js` y `auxiliar_cuenta.js` |
+| Tests | `tests/Unit/Accounting/TrialBalance/` y `tests/Unit/Accounting/AccountLedger/` |
+
+**Montos en pantalla:** se formatean en el servidor con `number_format`. Así los
+medios centavos redondean igual que en la página legacy; en JavaScript a veces
+daban un centavo distinto.
