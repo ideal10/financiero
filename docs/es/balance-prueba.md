@@ -56,6 +56,11 @@ y las fechas.
 
 Lista los movimientos de una cuenta en el periodo, con el saldo antes y después
 de cada uno.
+El auxiliar llega completo del servidor, pero la tabla pinta los movimientos de
+100 en 100 y agrega los siguientes a medida que se baja. Debajo de las filas
+pintadas deja un espacio del alto estimado de las que faltan, para que la barra
+de desplazamiento tenga su tamaño final desde el principio. Los totales y las
+exportaciones usan siempre todos los movimientos.
 
 **Filtros:**
 

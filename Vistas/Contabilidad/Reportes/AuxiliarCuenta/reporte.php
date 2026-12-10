@@ -97,7 +97,7 @@
     <h2 class="titulos m-0">
         Auxiliar por cuenta<span v-if="objReporte">: {{ objReporte.account }} - {{ objReporte.account_name }}</span>
     </h2>
-    <div class="table-responsive overflow-auto">
+    <div class="table-responsive overflow-auto" ref="contenedor" @scroll.passive="programarAjuste()">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
@@ -114,7 +114,7 @@
                 </tr>
             </thead>
             <tbody v-if="objReporte">
-                <tr v-for="(movimiento, index) in objReporte.entries" :key="index">
+                <tr v-for="(movimiento, index) in arrMovimientosVisibles" :key="index" class="fila-movimiento">
                     <td class="text-center text-nowrap">{{ movimiento.date }}</td>
                     <td>{{ movimiento.voucher_type_name }}</td>
                     <td class="text-center">{{ movimiento.voucher_number }}</td>
@@ -125,6 +125,9 @@
                     <td class="text-right">{{ movimiento.debit_formato }}</td>
                     <td class="text-right">{{ movimiento.credit_formato }}</td>
                     <td class="text-right">{{ movimiento.balance_after_formato }}</td>
+                </tr>
+                <tr v-if="hayMasMovimientos" ref="pendiente" :style="{ height: altoPendiente + 'px' }">
+                    <td colspan="10" class="text-center" style="vertical-align: top; background-color: transparent; cursor: default;">Mostrando {{ arrMovimientosVisibles.length }} de {{ objReporte.entries.length }} movimientos…</td>
                 </tr>
                 <tr class="fw-bold bg-gray">
                     <td colspan="6" class="text-right">Totales:</td>
