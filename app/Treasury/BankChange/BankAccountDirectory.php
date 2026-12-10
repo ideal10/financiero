@@ -26,7 +26,7 @@ final class BankAccountDirectory
     {
         $rows = Query::select(
             $this->connection,
-            "SELECT b.cuenta, b.ncuentaban, b.tipo, t.razonsocial
+            "SELECT b.cuenta, b.ncuentaban, b.tipo, b.tercero, t.razonsocial
                FROM tesobancosctas AS b
               INNER JOIN terceros AS t ON b.tercero = t.cedulanit
               WHERE b.estado = 'S'
@@ -44,13 +44,33 @@ final class BankAccountDirectory
     {
         $row = Query::select(
             $this->connection,
-            'SELECT b.cuenta, b.ncuentaban, b.tipo, t.razonsocial
+            'SELECT b.cuenta, b.ncuentaban, b.tipo, b.tercero, t.razonsocial
                FROM tesobancosctas AS b
                LEFT JOIN terceros AS t ON b.tercero = t.cedulanit
               WHERE b.cuenta = ?
               ORDER BY b.estado DESC
               LIMIT 1',
             [$account],
+        )[0] ?? null;
+
+        return $row === null ? null : BankAccount::fromRow($row);
+    }
+
+    /**
+     * The account with this number at the bank, active or not, or null when
+     * none has it.
+     */
+    public function findByNumber(string $number): ?BankAccount
+    {
+        $row = Query::select(
+            $this->connection,
+            'SELECT b.cuenta, b.ncuentaban, b.tipo, b.tercero, t.razonsocial
+               FROM tesobancosctas AS b
+               LEFT JOIN terceros AS t ON b.tercero = t.cedulanit
+              WHERE TRIM(b.ncuentaban) = ?
+              ORDER BY b.estado DESC
+              LIMIT 1',
+            [trim($number)],
         )[0] ?? null;
 
         return $row === null ? null : BankAccount::fromRow($row);
