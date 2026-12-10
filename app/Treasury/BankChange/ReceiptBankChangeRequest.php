@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Treasury\BankChange;
 
 /**
- * The bank account a user asks to move a cash receipt to, and why.
+ * The bank account a user asks to move a cash receipt or an internal income
+ * receipt to, and why.
  */
 final readonly class ReceiptBankChangeRequest
 {
