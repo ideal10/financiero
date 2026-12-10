@@ -9,7 +9,8 @@ use App\Accounting\ClosedPeriod;
 /**
  * Saves the bank change of a disbursement, with the rules of the legacy
  * teso-egresobancover.php: one change per disbursement, only in an open
- * period of the user, and only when something changes.
+ * period of the user, and only when something changes. The repository's
+ * book says whether it is a disbursement or a payroll disbursement.
  */
 final class BankChangeRecorder
 {
