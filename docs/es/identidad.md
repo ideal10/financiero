@@ -9,6 +9,13 @@ inglés es [../identity.md](../identity.md).
 
 ## Estado
 
+Este trabajo vive en `feature/ideal10-oauth-sso`, la rama compañera en
+financiero de la rama de AMS del mismo nombre. Está apilada sobre
+`feature/entity-portals` de financiero (que llama a AMS bajo `/office`),
+basada a su vez en `main`, igual que la pila de AMS descrita en la hoja de
+ruta de AMS `docs/plans/ideal10-ecosystem.md`. Ambos repositorios se rebasan
+juntos.
+
 | Fase | Qué | Estado |
 |---|---|---|
 | 0 | Inventario de cada consulta a `usuarios` y prueba que impide agregar nuevas | hecha |
@@ -28,8 +35,11 @@ se leen los usuarios:
 
 - `legacy` (por defecto si no está definido o está vacío): contraseña contra
   `usuarios`, igual que antes.
-- `idp`: inicio de sesión a través del AMS del tenant. Aún no está
-  disponible: `Identity::users()` lanza una `LogicException` en este modo.
+- `idp`: inicio de sesión a través del proveedor de identidad central de AMS
+  (un solo emisor OpenID Connect para todo el ecosistema IDEAL.10, no uno por
+  tenant). La reclamación `entity` del ID token debe nombrar la entidad de este
+  despliegue. Aún no está disponible: `Identity::users()` lanza una
+  `LogicException` en este modo.
 
 Cualquier otro valor lanza una excepción en vez de usar un valor por defecto,
 para que un error de escritura no cambie en silencio cómo inicia sesión la
@@ -70,7 +80,7 @@ PHP), y `$users[$cedula]` los sigue encontrando.
 | `User` | `usuarios` | Notas |
 |---|---|---|
 | `localId` | `id_usu` | Sigue siendo la clave en ambos modos: la guardan `usuarios_privilegios`, `modulo_rol.usuario_id`, `adm_firma_det.usuario` y `$_SESSION['idusuario']`. |
-| `sub` | — | Sujeto de AMS (ULID del usuario del tenant). Siempre null en modo heredado. |
+| `sub` | — | Sujeto de AMS: el ULID de la cuenta central del usuario en AMS (no el id de un usuario del tenant). Siempre null en modo heredado. |
 | `document` | `cc_usu` | No es único, ver abajo. |
 | `username` | `usu_usu` | Único. |
 | `displayName` | `nom_usu` | |
