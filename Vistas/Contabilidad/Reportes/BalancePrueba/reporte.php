@@ -123,7 +123,7 @@
             <tbody>
                 <tr v-for="linea in arrLineas" :key="linea.code" :class="{ 'fw-bold': !linea.detail, 'cursor-pointer': linea.auxiliary }" @dblclick="abrirAuxiliar(linea)">
                     <td>{{ linea.code }}</td>
-                    <td>{{ linea.name }}</td>
+                    <td>{{ textoOracion(linea.name) }}</td>
                     <td class="text-right">{{ linea.opening_balance_formato }}</td>
                     <td class="text-right">{{ linea.debits_formato }}</td>
                     <td class="text-right">{{ linea.credits_formato }}</td>

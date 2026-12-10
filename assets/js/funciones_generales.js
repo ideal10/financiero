@@ -213,3 +213,67 @@ const checkOnlineStatus = async () => {
         previousStatus = result;
     }
 }, 3000); */
+
+/**
+ * Siglas que se muestran siempre en mayúscula al pasar un texto a minúsculas
+ * con textoOracion() o textoNombrePropio().
+ */
+const SIGLAS_TEXTO = new Set([
+    "SAS", "SA", "ESP", "EPS", "IPS", "ESE", "EAT", "IVA", "ICA", "SGP", "CDT", "NIT", "RUT", "DIAN", "ICBF",
+    "SENA", "ESAP", "FONPET", "SOAT", "PAE", "JAC", "CAR", "ARL", "AFP", "UGPP", "FOSYGA", "ADRES", "SGR",
+    "NICSP", "CGN", "SECOP", "CHIP", "FUT", "POT", "PGIRS", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII",
+]);
+
+/** Palabras de enlace que textoNombrePropio() deja en minúscula, salvo al comienzo. */
+const ENLACES_NOMBRE = new Set(["de", "del", "la", "las", "los", "el", "y", "e", "en"]);
+
+/**
+ * Devuelve la palabra en minúscula, salvo las siglas (SIGLAS_TEXTO) y las
+ * abreviaturas con punto (S.A.S., E.S.P.), que quedan en mayúscula.
+ */
+function palabraEnMinuscula(palabra) {
+    const limpia = palabra.replace(/[^\p{L}\d.]/gu, "").toLocaleUpperCase("es");
+    if (SIGLAS_TEXTO.has(limpia.replace(/\./g, "")) || /^(\p{L}\.){2,}\p{L}?\.?$/u.test(limpia)) {
+        return palabra.toLocaleUpperCase("es");
+    }
+    return palabra.toLocaleLowerCase("es");
+}
+
+/** Pone en mayúscula la primera letra de la palabra. */
+function primeraLetraMayuscula(palabra) {
+    return palabra.replace(/\p{L}/u, (letra) => letra.toLocaleUpperCase("es"));
+}
+
+/**
+ * Texto en forma de oración, para mostrar en tablas lo que la base guarda en
+ * mayúscula: "DEPÓSITOS EN INSTITUCIONES FINANCIERAS" → "Depósitos en
+ * instituciones financieras". Las siglas quedan en mayúscula.
+ */
+function textoOracion(texto) {
+    const palabras = String(texto ?? "").split(/(\s+)/).map(palabraEnMinuscula);
+    const indice = palabras.findIndex((palabra) => /\p{L}/u.test(palabra));
+    if (indice >= 0 && palabras[indice] === palabras[indice].toLocaleLowerCase("es")) {
+        palabras[indice] = primeraLetraMayuscula(palabras[indice]);
+    }
+    return palabras.join("");
+}
+
+/**
+ * Texto como nombre propio, para terceros: "ANA MARIA DE LA CRUZ" → "Ana
+ * Maria de la Cruz". Las palabras de enlace van en minúscula salvo al
+ * comienzo, y las siglas quedan en mayúscula ("Ferreteria El Sol SAS").
+ */
+function textoNombrePropio(texto) {
+    let esPrimera = true;
+    return String(texto ?? "").split(/(\s+)/).map((palabra) => {
+        if (!/\p{L}/u.test(palabra)) {
+            return palabra;
+        }
+        const minuscula = palabraEnMinuscula(palabra);
+        const resultado = minuscula !== minuscula.toLocaleLowerCase("es") || (!esPrimera && ENLACES_NOMBRE.has(minuscula))
+            ? minuscula
+            : primeraLetraMayuscula(minuscula);
+        esPrimera = false;
+        return resultado;
+    }).join("");
+}
