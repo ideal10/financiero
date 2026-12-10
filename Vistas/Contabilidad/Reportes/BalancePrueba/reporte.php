@@ -63,6 +63,16 @@
         </div>
     </div>
     <div class="d-flex flex-wrap">
+        <div v-if="objFiltros.origen == 'entidad'" class="w-25">
+            <multiselect tag="centros" title="Centros de costo" placeholder="Todos" all="true" search="true" :values="['code']" :showup="['code']"
+                :options="arrCentros" v-model="arrCentrosElegidos">
+                <template v-slot="{options}">
+                    <multiselect-option v-for="centro in options" :key="centro.code" :checked="centro.is_checked" :tag="'centros' + centro.code" :data="centro">
+                        {{ centro.code }} - {{ centro.name }}
+                    </multiselect-option>
+                </template>
+            </multiselect>
+        </div>
         <div class="form-control w-15">
             <label class="form-label">Agregado:</label>
             <label for="checkAgregado" class="form-switch">
@@ -83,16 +93,6 @@
                 <option value="">Seleccione...</option>
                 <option v-for="externo in arrExternos" :key="externo.code" :value="externo.code">{{ externo.code }} - {{ externo.name }}</option>
             </select>
-        </div>
-        <div v-if="objFiltros.origen == 'entidad'" class="w-25">
-            <multiselect tag="centros" title="Centros de costo" placeholder="Todos" all="true" search="true" :values="['code']" :showup="['code']"
-                :options="arrCentros" v-model="arrCentrosElegidos">
-                <template v-slot="{options}">
-                    <multiselect-option v-for="centro in options" :key="centro.code" :checked="centro.is_checked" :tag="'centros' + centro.code" :data="centro">
-                        {{ centro.code }} - {{ centro.name }}
-                    </multiselect-option>
-                </template>
-            </multiselect>
         </div>
         <div class="form-control w-15">
             <label class="form-label">Cierre:</label>
