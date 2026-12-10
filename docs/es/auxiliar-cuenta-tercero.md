@@ -45,8 +45,9 @@ principio. Los totales y las exportaciones usan siempre todas las líneas.
 El Excel y el CSV recalculan el auxiliar con los filtros del último
 **Generar**.
 
-**Doble clic** sobre una línea: abre `cont-auxiliartercerocuenta.php` (Auxiliar
-por tercero y cuenta, legacy) con la cuenta, el tercero y el periodo.
+**Doble clic** sobre una línea: abre el Auxiliar por tercero y cuenta
+(`/contabilidad/reportes/auxiliar-tercero-cuenta`, ver
+`auxiliar-tercero-cuenta.md`) con la cuenta, el tercero y el periodo.
 
 **Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
 `fecha`. El botón **Auxiliar por cuenta y tercero** del auxiliar por cuenta
@@ -58,7 +59,7 @@ abre esta pantalla con la cuenta en las dos puntas del rango.
 |---|---|
 | `cont-auxiliarcuentatercero.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cod=&fec=&fec1=` (lo usa `cont-auxiliarcuentas.php`). La cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
 | `cont-auxiliarcuentaterceroexcel.php` | Retirado: ya nadie lo llama. |
-| `pdfauxiliarcuentacon.php`, `cont-auxiliartercerocuenta.php` | Siguen igual. |
+| `pdfauxiliarcuentacon.php` | Sigue igual. |
 
 La opción del menú de auxiliares (`cont-auxiliarescontabilidad.php`) apunta a la
 pantalla nueva. El permiso es el de esa opción (`w` en
