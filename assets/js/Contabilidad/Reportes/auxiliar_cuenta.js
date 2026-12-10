@@ -8,6 +8,12 @@
 const urlControlador = base_url + "/Contabilidad/Reportes/AuxiliarCuenta";
 const urlReporte = base_url + "/contabilidad/reportes/auxiliar-cuenta";
 
+/** Rows rendered at first, and at least as many more each time the table needs them. */
+const filasPorTanda = 100;
+
+/** How far below the visible part of the table rows are rendered ahead, in pixels. */
+const margenPrevio = 600;
+
 /** Y-m-d of a Date, in local time. */
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
 
@@ -33,19 +39,89 @@ const app = {
             },
             objGenerado: null,
             objReporte: null,
+            intFilasVisibles: filasPorTanda,
+            floatAltoFila: 0,
 
             isModalCuentas: false,
             strBuscarCuenta: "",
             arrCuentas: [],
         };
     },
+    computed: {
+        /** The entries rendered so far: the whole ledger is loaded, but long ones are drawn in batches. */
+        arrMovimientosVisibles() {
+            return this.objReporte ? this.objReporte.entries.slice(0, this.intFilasVisibles) : [];
+        },
+        hayMasMovimientos() {
+            return this.objReporte !== null && this.intFilasVisibles < this.objReporte.entries.length;
+        },
+        /**
+         * Height of the empty row standing in for the entries not rendered yet,
+         * so the scrollbar has its final size from the start and does not jump
+         * back each time a batch is added.
+         */
+        altoPendiente() {
+            return this.hayMasMovimientos ? (this.objReporte.entries.length - this.intFilasVisibles) * this.floatAltoFila : 0;
+        },
+    },
     async mounted() {
+        this.alRedimensionar = () => this.programarAjuste();
+        window.addEventListener("resize", this.alRedimensionar);
         await this.getDatos();
         if (this.objFiltros.cuenta !== "" && new URLSearchParams(window.location.search).has("fecha")) {
             this.generar();
         }
     },
+    beforeUnmount() {
+        window.removeEventListener("resize", this.alRedimensionar);
+    },
     methods: {
+        /** Runs ajustarFilas() once per frame at most, as the table scrolls. */
+        programarAjuste() {
+            if (this.isAjustePendiente) {
+                return;
+            }
+            this.isAjustePendiente = true;
+            requestAnimationFrame(() => {
+                this.isAjustePendiente = false;
+                this.ajustarFilas();
+            });
+        },
+
+        /**
+         * Renders the entries down to the visible part of the table, plus a
+         * margin. The rows already rendered stay, so a jump with the
+         * scrollbar renders everything above the new position at once.
+         */
+        ajustarFilas() {
+            const contenedor = this.$refs.contenedor;
+            const pendiente = this.$refs.pendiente;
+            if (!contenedor || !pendiente || !this.hayMasMovimientos) {
+                return;
+            }
+            this.medirAltoFila();
+            const inicioPendiente = pendiente.getBoundingClientRect().top - contenedor.getBoundingClientRect().top;
+            const faltante = contenedor.clientHeight + margenPrevio - inicioPendiente;
+            if (faltante <= 0) {
+                return;
+            }
+            const filas = Math.max(filasPorTanda, Math.ceil(faltante / this.floatAltoFila));
+            this.intFilasVisibles = Math.min(this.intFilasVisibles + filas, this.objReporte.entries.length);
+            this.$nextTick(() => this.ajustarFilas());
+        },
+
+        /** The average height of the rendered entries, used to size the empty row. */
+        medirAltoFila() {
+            const filas = this.$refs.contenedor.querySelectorAll("tr.fila-movimiento");
+            if (filas.length === 0) {
+                return;
+            }
+            const alto = (filas[filas.length - 1].getBoundingClientRect().bottom - filas[0].getBoundingClientRect().top) / filas.length;
+            if (alto > 0) {
+                this.floatAltoFila = alto;
+            }
+        },
+
         async getDatos() {
             const formData = new FormData();
             formData.append("cuenta", this.objFiltros.cuenta);
@@ -96,6 +172,9 @@ const app = {
             }
             this.objGenerado = filtros;
             this.objReporte = objData;
+            this.intFilasVisibles = filasPorTanda;
+            this.$refs.contenedor.scrollTop = 0;
+            this.$nextTick(() => this.ajustarFilas());
             this.strNombreCuenta = objData.account_name;
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
         },
