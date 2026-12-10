@@ -28,6 +28,8 @@
     //Cambio de banco de egresos
     $router->setRoute("tesoreria/cambio-banco/egresos/buscar/","Tesoreria/Pagos/CambioBancoEgreso/buscar");
     $router->setRoute("tesoreria/cambio-banco/egresos/ver/","Tesoreria/Pagos/CambioBancoEgreso/ver");
+    $router->setRoute("tesoreria/cambio-banco/egresos-nomina/buscar/","Tesoreria/Pagos/CambioBancoEgresoNomina/buscar");
+    $router->setRoute("tesoreria/cambio-banco/egresos-nomina/ver/","Tesoreria/Pagos/CambioBancoEgresoNomina/ver");
 
     //$router->setRoute("tesoreria/informes/egresos/","Tesoreria/Informes/InformeEgresos/informe");
 

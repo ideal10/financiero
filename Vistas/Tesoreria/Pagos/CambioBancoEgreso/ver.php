@@ -1,4 +1,7 @@
-<?php headerAdmin($data); ?>
+<?php
+$isPayroll = ! empty($data['nomina']);
+headerAdmin($data);
+?>
     <div v-if="objEgreso">
         <div class="d-flex">
             <div class="form-control w-25">
@@ -18,7 +21,7 @@
                 <input type="text" :value="formatDate(objEgreso.date)" readonly>
             </div>
             <div class="form-control w-15">
-                <label class="form-label">Orden de pago:</label>
+                <label class="form-label"><?= $isPayroll ? 'Nómina' : 'Orden de pago' ?>:</label>
                 <input type="text" :value="objEgreso.payment_order" readonly>
             </div>
             <div class="form-control w-15">
@@ -35,10 +38,12 @@
                 <label class="form-label">Nombre:</label>
                 <input type="text" :value="objEgreso.third_party_name" readonly>
             </div>
+            <?php if (! $isPayroll) { ?>
             <div class="form-control w-25">
                 <label class="form-label">Cuenta del tercero:</label>
                 <input type="text" :value="objEgreso.third_party_bank_account" readonly>
             </div>
+            <?php } ?>
         </div>
 
         <h2 class="titulos m-0">{{ objEgreso.change ? 'Pago actual' : 'Pago' }}</h2>
@@ -103,6 +108,48 @@
             </div>
         </template>
 
+        <?php if ($isPayroll) { ?>
+        <div class="d-flex">
+            <div class="form-control w-25">
+                <label class="form-label">Valor a pagar:</label>
+                <input type="text" class="text-right" :value="$formatNumber(objEgreso.payable)" readonly>
+            </div>
+        </div>
+
+        <h2 class="titulos m-0">Detalle egreso nómina</h2>
+        <div class="table-responsive">
+            <table class="table fw-normal">
+                <thead>
+                    <tr class="text-center">
+                        <th>Tipo</th>
+                        <th>Tercero</th>
+                        <th>Cuenta</th>
+                        <th>Nombre cuenta</th>
+                        <th>CC</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(item, index) in objEgreso.items" :key="index">
+                        <td class="text-center">{{ item.type }}</td>
+                        <td>{{ item.third_party }} - {{ item.third_party_name }}</td>
+                        <td>{{ item.account }}</td>
+                        <td>{{ item.name }}</td>
+                        <td class="text-center">{{ item.cost_center }}</td>
+                        <td class="text-right">{{ $formatNumber(item.value) }}</td>
+                    </tr>
+                    <tr class="fw-bold">
+                        <td colspan="5" class="text-right">Total:</td>
+                        <td class="text-right">{{ $formatNumber(objEgreso.items_total) }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold">Son:</td>
+                        <td colspan="5">{{ strValorLetras }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <?php } else { ?>
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Valor orden:</label>
@@ -147,6 +194,7 @@
                 </tbody>
             </table>
         </div>
+        <?php } ?>
     </div>
     <p v-else-if="strError" class="text-danger fw-bold">{{ strError }}</p>
 <?php footerAdmin($data); ?>
