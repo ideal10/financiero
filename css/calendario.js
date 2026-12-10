@@ -9,18 +9,24 @@ var fc_openCal;
 var fc_calCount = 0;
 
 /**
+ * Folder this script is served from (css/), so the calendar finds its stylesheet and the
+ * logo from any URL, including the routed screens of the new interface.
+ */
+var fc_baseUrl = document.currentScript && document.currentScript.src
+	? document.currentScript.src.replace(/[^\/]*$/, '')
+	: 'css/';
+
+/**
  * Loads the calendar's own stylesheet (css/calendario.css) once, next to this script,
  * so every page that includes the calendar gets its look whatever css2*.css it uses.
  */
 (function fc_loadStylesheet() {
 	if (document.getElementById('fc-stylesheet')) { return; }
-	var script = document.currentScript;
-	var base = script && script.src ? script.src.replace(/[^\/]*$/, '') : 'css/';
 	var link = document.createElement('link');
 	link.id = 'fc-stylesheet';
 	link.rel = 'stylesheet';
 	link.type = 'text/css';
-	link.href = base + 'calendario.css?v=20261209';
+	link.href = fc_baseUrl + 'calendario.css?v=20261209';
 	(document.head || document.getElementsByTagName('head')[0]).appendChild(link);
 })();
 
@@ -194,13 +200,24 @@ function fc_setDate(d, m, y)
 	if (this.mode == 1) 
 	{
 		this.element.value = this.formatDate();
-		this.element.onchange();
+		fc_notifyChange(this.element);
 	}
 	else
 	{
 		this.setDateFields();
 	}
 	this.hide();
+}
+
+/**
+ * Tells the page the field changed, as a user edit would: an input event, which Vue's
+ * v-model listens to, then a change event, which runs the field's onchange attribute
+ * (legacy pages such as ccp-cdpbasico.php use it to set the fiscal year).
+ */
+function fc_notifyChange(field)
+{
+	field.dispatchEvent(new Event('input', { bubbles: true }));
+	field.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 function fc_setDateFields()
@@ -246,10 +263,11 @@ function fc_show()
 		this.div.style.display = 'none';
 		this.div.className = 'fc_main';
 		this.div.innerHTML = this.generateHTML();
-		this.div.style.left = fc_absoluteOffsetLeft(this.element);
-		this.div.style.top = fc_absoluteOffsetTop(this.element) + this.element.offsetHeight + 1;
 		document.body.appendChild(this.div);
 	}
+	var rect = this.element.getBoundingClientRect();
+	this.div.style.left = (rect.left + window.pageXOffset) + 'px';
+	this.div.style.top = (rect.bottom + window.pageYOffset + 1) + 'px';
 	this.div.style.display =  'block';
 	this.shown = true;
 	fc_openCal = this;
@@ -265,7 +283,7 @@ function fc_generateHTML()
 	var actual = new Date();
 	var call = 'getCalendar(\'' + this.id + '\')';
 	var shownYear = fc_getYear(this.showDate);
-	var html = '<TABLE class="fc_table"><TR><TD CLASS="fc_head" COLSPAN="4"><i class="fa fa-calendar"></i> Calendario</TD><td colspan="2" class="fc_logo"><img src="imagenes/ideal10_nombre.svg" alt="IDEAL10"></td><TD CLASS="fc_close" title="Cerrar" onClick="' + call + '.hide();">&times;</TD></TR>';
+	var html = '<TABLE class="fc_table"><TR><TD CLASS="fc_head" COLSPAN="4"><i class="fa fa-calendar"></i> Calendario</TD><td colspan="2" class="fc_logo"><img src="' + fc_baseUrl + '../imagenes/ideal10_nombre.svg" alt="IDEAL10"></td><TD CLASS="fc_close" title="Cerrar" onClick="' + call + '.hide();">&times;</TD></TR>';
 	html += '<TR class="fc_navrow"><TD CLASS="fc_nav" title="Año anterior" onClick="' + call + '.moveMonth(-12);">&laquo;</TD><TD CLASS="fc_nav" title="Mes anterior" onClick="' + call + '.moveMonth(-1);">&lsaquo;</TD>';
 	html += '<TD COLSPAN="3" CLASS="fc_selects"><select id="cal_months' + this.id + '" class="sl_date" onchange="' + call + '.selMonth(cal_months' + this.id + ')">';
 	for (my = 0; my < fc_months.length; my++) {
