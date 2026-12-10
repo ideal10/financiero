@@ -16,6 +16,7 @@ class InversionInicial extends Controllers{
                 "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar"],
                 "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
             $data['titulo_pagina'] = "Captura inicial del presupuesto de inversión";
@@ -30,6 +31,25 @@ class InversionInicial extends Controllers{
             die();
         }
     }
+
+    public function pdf(){
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
+            $vigencia = strClean($_POST['vigencia']);
+            $pdtId = strClean($_POST['pdt_id']);
+            $seccionPresupuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
+            $data['arrData'] = $this->model->getDatosPdf($pdtId, $vigencia, $seccionPresuestal);
+            $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INVERSION";
+            $data['modulo'] = "PRESUPUESTO";
+            $data['nombre_archivo'] = "presupuesto_inicial_inversion_" . rand() * 1000;
+            $data['vigencia'] = $vigencia;
+            
+
+            $this->view->getView($this, "Presupuesto/Procesos/InversionInicial/inversion-inicial-pdf", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
+    }
  
     public function getDatosIniciales() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
@@ -37,6 +57,10 @@ class InversionInicial extends Controllers{
                 "pdts" => $this->model->getAllPdtActivos(),
                 "vigencias" => getVigencias("N"),
                 "dependencias" => getAllDependencias(),
+                "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
+                "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
+                "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
+                "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
@@ -52,8 +76,12 @@ class InversionInicial extends Controllers{
             $vigencia = isset($_POST['vigencia']) ? $_POST['vigencia'] : '';
             $seccionPresuestal = isset($_POST['seccion_presupuestal']) ? $_POST['seccion_presupuestal'] : '';
             $dependencia = isset($_POST['dependencia']) ? $_POST['dependencia'] : '';
-            
-            $request = $this->model->getEstructuraPresupuestalPoai($pdtId, $vigencia, $seccionPresuestal, $dependencia);
+            $sectores = isset($_POST['sectores']) ? json_decode($_POST['sectores'], true) : [];
+            $programas = isset($_POST['programas']) ? json_decode($_POST['programas'], true) : [];
+            $productos = isset($_POST['productos']) ? json_decode($_POST['productos'], true) : [];
+            $indicadores = isset($_POST['indicadores']) ? json_decode($_POST['indicadores'], true) : [];
+    
+            $request = $this->model->getEstructuraPresupuestalPoai($pdtId, $vigencia, $seccionPresuestal, $dependencia, $sectores, $programas, $productos, $indicadores);
             $arrResponse = array(
                 "estructura_presupuestal" => $request
             );
@@ -155,6 +183,61 @@ class InversionInicial extends Controllers{
             if ($requestProducto == 0) {
                 $this->model->insertProductoEnProyecto($requestIdProyecto, $arrItem);
             }
+            $consecutivo= $arrItem['rubro'] ."-". $arrItem['dependencia'] ."-". $medioPago ."-".  $vigenciaGasto;
+
+            $info = [
+                "cabecera" => [
+                    "Consecutivo|" . $consecutivo,
+                    "Código del proyecto|" . $arrItem['bpin_proyecto'],
+                    "Nombre del proyecto|" . $arrItem['nombre_proyecto'],
+                    "Dependencia|" . $arrItem['dependencia'],
+                    "Vigencia|" . $vigencia,
+                    "Fuente|" . $arrItem['codigo_fuente'],
+                    "Medio de pago|" . $medioPago,
+                    "Valor|" . $valor,
+                    "Producto|" . $arrItem['producto'],
+                    "Indicador de producto|" . $arrItem['indicador_producto'],
+                    "Meta|" . $arrItem['codigo_meta'],
+                    "Indicador|" . $checkIndicador,
+                    "Check meta|" . $checkMeta,
+                    "Política pública|" . $politicaPublica,
+                    "Vigencia de gasto|" . $vigenciaGasto,
+                    "Detalle sectorial|" . $detalleSectorial,
+                    "Gasto sectorial|" . $gastoSectorial
+                ],
+                "detalle" => [
+                    "columnas" => [
+                        "Línea estratégica",
+                        "Sector",
+                        "Programa",
+                        "Subprograma",
+                        "Proyecto",
+                        "Producto",
+                        "Indicador producto",
+                        "Fuente",
+                        "Rubro",
+                        "Valor planeación",
+                        "Valor presupuesto"
+                    ],
+                    "contenido" => [
+                        $arrItem['nombre_linea_estrategica'] . "|" .
+                        $arrItem['sector'] . " - " . $arrItem['nombre_sector'] . "|" .
+                        substr($arrItem['programa'], 0, 2) . "." . substr($arrItem['programa'], 2, 2) . " - " . $arrItem['nombre_programa'] . "|" .
+                        $arrItem['sub_programa'] . " - " . $arrItem['nombre_sub_programa'] . "|" .
+                        $arrItem['bpin_proyecto'] . " - " . $arrItem['nombre_proyecto'] . "|" .
+                        substr($arrItem['producto'], 0, 2) . "." . substr($arrItem['producto'], 2, 2) . "." . substr($arrItem['producto'], 4, 3) . " - " . $arrItem['nombre_producto'] . "|" .
+                        substr($arrItem['indicador_producto'], 0, 2) . "." . substr($arrItem['indicador_producto'], 2, 2) . "." . substr($arrItem['indicador_producto'], 4, 3) . "." . substr($arrItem['indicador_producto'], 7, 2) . " - " . $arrItem['nombre_indicador_producto'] . "|" .
+                        $arrItem['codigo_fuente'] . " - " . $arrItem['nombre_fuente'] . "|" .
+                        $arrItem['rubro'] . "|" .
+                        $arrItem['valor_fuente'] . "|" .
+                        $valor
+                    ]
+                ]
+            ];
+
+           
+
+            HelperVarios::auditoria($consecutivo, "editar", "", $info);
 
             $arrResponse = array(
                 "status" => true

@@ -16,6 +16,7 @@ class GastosInicial extends Controllers{
                 "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-gastos-gastos/buscar"],
                 "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
             $data['titulo_pagina'] = "Captura inicial del presupuesto de gastos";
@@ -25,6 +26,24 @@ class GastosInicial extends Controllers{
             $data['vue'] = true;
             $data['js'] = "/Presupuesto/Procesos/gastos_inicial.js";
             $this->view->getView($this,"Presupuesto/Procesos/GastosInicial/gastos-inicial",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function pdf(){
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
+            $codigoVigenciaGasto = strClean($_POST['codigo_vigencia_gasto']);
+            $vigencia = strClean($_POST['vigencia']);
+            $data['arrData'] = $this->model->getDatosPdf($codigoVigenciaGasto, $vigencia);
+            $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE GASTOS";
+            $data['modulo'] = "PRESUPUESTO";
+            $data['nombre_archivo'] = "presupuesto_inicial_gastos_".rand()*1000;
+            $data['vigencia'] = $vigencia;
+            $data['codigo_vigencia_gasto'] = $codigoVigenciaGasto;
+
+            $this->view->getView($this, "Presupuesto/Procesos/GastosInicial/gastos-inicial-pdf", $data, true);
         }else{
             header("location: ".URL);
             die();
@@ -159,7 +178,44 @@ class GastosInicial extends Controllers{
             if ($requestIngreso < 0) {
                 error("Error al guardar presupuesto inicial");
             }
+            
+            $consecutivo= $cuenta  ."-". $fuente ."-". $dependencia ."-". $situacionFondo ."-".  $vigenciaGasto;
+            $info = [
+                "cabecera" => [
+                    "Consecutivo|" . $consecutivo,
+                    "Cuenta|" . $cuenta,
+                    "Fuente|" . $fuente,
+                    "Dependencia|" . $dependencia,
+                    "Vigencia de gasto|" . $vigenciaGasto,
+                    "Situación de fondo|" . $situacionFondo,
+                    "Vigencia|" . $vigencia,
+                    "Valor del presupuesto|" . $valorPresupuesto
+                ],
+                "detalle" => [
+                    "columnas" => [
+                        "Rubro",
+                        "Fuente",
+                        "Dependencia",
+                        "Situación/Fondo",
+                        "Vigencia de gasto",
+                        "Vigencia",
+                        "Valor presupuesto"
+                    ],
+                    "contenido" => [
+                        $cuenta . "|" .
+                        $fuente . "|" .
+                        $dependencia . "|" .
+                        $situacionFondo . "|" .
+                        $vigenciaGasto . "|" .
+                        $vigencia . "|" .
+                        $valorPresupuesto
+                    ]
+                ]
+            ];
 
+            
+
+            HelperVarios::auditoria($consecutivo, "editar", "", $info);
             $arrResponse = ["status" => true, "msg" => "Guardado con exito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }

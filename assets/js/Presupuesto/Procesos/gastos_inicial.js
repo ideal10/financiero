@@ -12,6 +12,7 @@ const app = ({
             intTotalBotones:1,
             selectPorPagina:25,
             errores:[],
+            timerFiltroCuentas: null,
 
             /* Cabecera */
             arrDependencias: [],
@@ -25,6 +26,7 @@ const app = ({
             /* Detalle */
             arrCatalogo: [],
             arrCuentas: [],
+            arrCuentasCompletas: [],
 
             /* Modal fuentes */
             arrFuentes: [],
@@ -37,11 +39,27 @@ const app = ({
             valorPresupuesto: '0',
             valorPresupuestoFormat: '0',
 
+            /* Modal cuentas */
+            isModalFiltroCuentas: false,
+            searchCuenta:'',
+            arrCuentasFiltro:[],
+            isCheckAll: true,
+
             /* Informacion de rubro */
             informacionRubro: '',
             codigoCuenta: '',
             codigoFuente: '',
         }
+    },
+    computed: {
+        arrCuentasFiltroFiltradas() {
+            const buscar = this.searchCuenta.toLowerCase().trim();
+
+            return this.arrCuentasFiltro.filter(item =>
+                String(item.codigo).toLowerCase().includes(buscar) ||
+                String(item.nombre).toLowerCase().includes(buscar)
+            );
+        },
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
@@ -68,6 +86,10 @@ const app = ({
 
         cambioSeleccion: function() {
             this.arrCuentas = this.arrCatalogo = this.arrFuentes = this.arrFuentesCopy = [];
+            this.arrCuentasCompletas = [];
+            this.arrCuentasFiltro = [];
+            this.isCheckAll = true;
+            this.searchCuenta = '';
         },
 
         getCatalogoCuentas: async function() {
@@ -95,7 +117,19 @@ const app = ({
             formData.append("arr_cuentas", JSON.stringify(this.arrCatalogo));
             const response = await fetch(base_url+"/Presupuesto/Procesos/GastosInicial/getPresupuestoInicialIngresos",{method:"POST",body:formData});
             const objData = await response.json();
-            this.arrCuentas = objData.arr_cuentas;
+            this.arrCuentasCompletas = objData.arr_cuentas;
+            const cuentas = this.arrCuentasFiltro.filter(e => e.is_checked);
+            if (cuentas.length === 0 || cuentas.length === this.arrCuentasFiltro.length) {
+                this.arrCuentas = this.arrCuentasCompletas;
+            } else {
+                this.arrCuentas = this.arrCuentasCompletas.filter(item =>
+                    cuentas.some(e =>
+                        item.codigo === e.codigo ||
+                        e.codigo.startsWith(item.codigo + '.') ||
+                        item.codigo.startsWith(e.codigo + '.')
+                    )
+                );
+            }
         },
 
         getFuentesPorRubro: async function(cuenta) {
@@ -169,7 +203,93 @@ const app = ({
             this[conFormato] = formatNumber(this[conFormato]);
             this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
         },
+
+        changeStatus: function(codigo) {
+            const index = this.arrCuentasFiltro.findIndex(e => e.codigo == codigo);
+
+            this.arrCuentasFiltro[index].is_checked = !this.arrCuentasFiltro[index].is_checked;
+
+            this.isCheckAll = this.arrCuentasFiltro.every(e => e.is_checked);
+
+            this.actualizarFiltroCuentas();
+        },
+
+        changeAll: function() {
+            this.arrCuentasFiltro.forEach(e => {
+                e.is_checked = this.isCheckAll;
+            });
+
+            this.actualizarFiltroCuentas();
+        },
+
+        getCuentasFiltro: async function() {
+            if (this.arrCuentas.length == 0) {
+                Swal.fire("Atención", "Debe generar primero el presupuesto para poder filtrar las cuentas.", "info");
+                return false;
+            }
+
+            if (this.arrCuentasFiltro.length == 0) {
+                let formData = new FormData();
+                formData.append("codigo_dependencia", this.codigoDependencia);
+                formData.append("situacion_fondo", this.situacionFondos);
+                formData.append("codigo_vigencia_gasto", this.codigoVigenciaGasto);
+                formData.append("vigencia", this.vigencia);
+                formData.append("arr_cuentas", JSON.stringify(this.arrCatalogo));
+
+                const response = await fetch(base_url+"/Presupuesto/Procesos/GastosInicial/getPresupuestoInicialIngresos", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const objData = await response.json();
+
+                this.arrCuentasFiltro = objData.arr_cuentas
+                    .filter(item => item.tipo === "C")
+                    .map(item => ({ ...item, is_checked: true }));
+
+                this.isCheckAll = true;
+            }
+
+            this.searchCuenta = '';
+            this.isModalFiltroCuentas = true;
+        },
+
+        debounceSearch(timerProp, callback, delay = 600) {
+            clearTimeout(this[timerProp]);
+            this[timerProp] = setTimeout(() => { callback();}, delay);
+        },
+
+        actualizarFiltroCuentas() {
+            this.debounceSearch( 'timerFiltroCuentas',() => this.getValoresCuentas(), 600);
+        },
+
+        exportPdf: function() {
+            if (!this.vigencia) {
+                Swal.fire("Atención", "Primero debe seleccionar la vigencia y generar el presupuesto para poder exportarlo.", "info");
+                return false;
+            }
+            let urlExport = base_url + "/Presupuesto/Procesos/GastosInicial/pdf";
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlExport;
+            function addField(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("codigo_vigencia_gasto", this.codigoVigenciaGasto);
+            addField("vigencia", this.vigencia);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
+    
 })
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = viewFormatNumber;

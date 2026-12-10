@@ -252,4 +252,138 @@ class IngresosInicialModel extends Mysql {
 
         return $request;
     }
+
+    public function getDetallePdf(string $codigoDependencia, string $codigoVigenciaGasto, string $vigencia){
+        $sql = " SELECT i.cuenta,
+        i.fuente,
+        f.nombre AS nombre_fuente,
+        i.medio_pago,
+        i.vigencia_gasto,
+        SUM(i.valor) AS valor
+        FROM ccpetinicialing i
+        LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = i.fuente
+        WHERE
+        i.seccion_presupuestal = '$codigoDependencia'
+        AND i.vigencia_gasto='$codigoVigenciaGasto'
+        AND i.vigencia = '$vigencia'
+        GROUP BY i.cuenta,
+        i.fuente,
+        f.nombre,
+        i.medio_pago,
+        i.vigencia_gasto
+        HAVING SUM(i.valor) <> 0  
+        ORDER BY i.cuenta ASC,
+        i.fuente ASC
+        ";
+        return $this->select_all($sql);
+
+    }
+
+    public function getDatosPdf(string $codigoVigenciaGasto, string $vigencia) {
+        $arrDependencias = getSeccionesPresupuestales();
+
+        usort($arrDependencias, function($a, $b) {
+            return (int)$a['codigo'] <=> (int)$b['codigo'];
+        });
+
+        $objRubro = new Rubros();
+        $arrData = [];
+
+        foreach ($arrDependencias as $dependencia) {
+            $codigoDependencia = $dependencia['codigo'];
+
+            $arrMayores = getCuentasMayores('Ingresos');
+            $arrAuxiliares = getCuentasAuxiliaresSeleccionadas('Ingresos', $codigoDependencia);
+            $arrDetalle = $this->getDetallePdf($codigoDependencia, $codigoVigenciaGasto, $vigencia);
+
+            if (empty($arrDetalle)) {
+                continue;
+            }
+
+            $arrCatalogo = array_merge($arrMayores, $arrAuxiliares);
+
+            usort($arrCatalogo, function($a, $b) {
+                return strcmp($a['codigo'], $b['codigo']);
+            });
+
+            $arrCuentas = [];
+
+            foreach ($arrCatalogo as $cuenta) {
+                if ($cuenta['tipo'] == 'A') {
+                    $tieneValores = false;
+
+                    foreach ($arrDetalle as $detalle) {
+                        if (strpos($detalle['cuenta'], $cuenta['codigo']) === 0) {
+                            $tieneValores = true;
+                            break;
+                        }
+                    }
+
+                    if ($tieneValores) {
+                        $arrCuentas[] = [
+                            'codigo' => $cuenta['codigo'],
+                            'nombre' => $cuenta['nombre'],
+                            'tipo' => 'A'
+                        ];
+                    }
+                } else if ($cuenta['tipo'] == 'C') {
+                    foreach ($arrDetalle as $detalle) {
+                        if ($detalle['cuenta'] != $cuenta['codigo']) {
+                            continue;
+                        }
+
+                        $arrRubro = [
+                            'cuenta' => $detalle['cuenta'],
+                            'fuente' => $detalle['fuente'],
+                            'dependencia' => $codigoDependencia,
+                            'codigo_vigencia' => $detalle['vigencia_gasto'],
+                            'vigencia_gasto' => $detalle['vigencia_gasto'],
+                            'medio_pago' => $detalle['medio_pago'],
+                            'bpim' => '',
+                            'indicador' => '',
+                            'meta' => ''
+                        ];
+
+                        $rubro = $objRubro->getRubro($arrRubro);
+
+                        $arrCuentas[] = [
+                            'codigo' => $cuenta['codigo'],
+                            'nombre' => $cuenta['nombre'],
+                            'tipo' => 'C',
+                            'rubro' => $rubro['codigo'] ?? '',
+                            'nombre_rubro' => $rubro['nombre'] ?? '',
+                            'fuente' => $detalle['fuente'],
+                            'nombre_fuente' => $detalle['nombre_fuente'],
+                            'valor' => $detalle['valor']
+                        ];
+                    }
+                }
+            }
+
+            foreach($arrCuentas as &$cuenta){
+                if($cuenta['tipo'] =='A'){
+                    $total=0;
+                    foreach($arrCuentas as $hija){
+                        if($hija['tipo'] == 'C' &&
+                        strpos($hija['codigo'], $cuenta['codigo'].'.') === 0)
+                        {
+                            $total +=(float)$hija['valor'];
+                        }
+                    }
+                    $cuenta['valor']= $total;
+                }
+            }
+            unset($cuenta);
+
+            if (!empty($arrCuentas)) {
+                $arrData[] = [
+                    'codigo' => $codigoDependencia,
+                    'nombre' => $dependencia['nombre'],
+                    'cuentas' => $arrCuentas
+                ];
+            }
+        }
+
+        return $arrData;
+    }
 }
