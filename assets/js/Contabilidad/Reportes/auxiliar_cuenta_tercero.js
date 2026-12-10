@@ -259,15 +259,16 @@ const app = {
             document.body.removeChild(form);
         },
 
-        /** The legacy Auxiliar por tercero y cuenta of the line's account and third party, with the report's period. */
+        /** The Auxiliar por tercero y cuenta of the line's account and third party, with the report's period. */
         abrirAuxiliarTercero(linea) {
             const params = new URLSearchParams({
-                cuenta: linea.account,
                 tercero: linea.third_party,
-                fini: this.objGenerado.fecha,
-                ffin: this.objGenerado.fecha2,
+                cuenta: linea.account,
+                cuenta2: linea.account,
+                fecha: this.objGenerado.fecha,
+                fecha2: this.objGenerado.fecha2,
             });
-            window.open(base_url + "/cont-auxiliartercerocuenta.php?" + params.toString());
+            window.open(base_url + "/contabilidad/reportes/auxiliar-tercero-cuenta?" + params.toString());
         },
 
         abrirCuentas(campo) {

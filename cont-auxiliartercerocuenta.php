@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Auxiliar por tercero y cuenta now lives at
+ * contabilidad/reportes/auxiliar-tercero-cuenta
+ * (Controladores/Contabilidad/Reportes/AuxiliarTerceroCuenta.php,
+ * App\Accounting\ThirdPartyLedger), which gives the same numbers. Links
+ * with ?cuenta=&tercero=&fini=&ffin= are forwarded with the same filters.
+ * The code below is kept only as a record. See
+ * docs/es/auxiliar-tercero-cuenta.md.
+ */
+require __DIR__.'/vendor/autoload.php';
+$filters = App\Accounting\ThirdPartyLedger\ThirdPartyLedgerRequest::fromLegacyLink($_GET);
+header('Location: contabilidad/reportes/auxiliar-tercero-cuenta'.($filters === [] ? '' : '?'.http_build_query($filters)));
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
