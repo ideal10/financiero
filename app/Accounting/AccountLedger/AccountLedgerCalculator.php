@@ -33,8 +33,8 @@ final class AccountLedgerCalculator
     /** The year from which the period leaves out the opening vouchers of type 7. */
     private const int LAST_YEAR_WITH_TYPE_7 = 2017;
 
-    /** @var array<string, string> */
-    private array $voucherTypeNames = [];
+    /** @var array<string, array{name: string, code: string, category: string}> */
+    private array $voucherTypes = [];
 
     private readonly LegacyNames $names;
 
@@ -123,10 +123,11 @@ final class AccountLedgerCalculator
             $balanceAfter = $balance + $debit - $credit;
             $account = (string) $row['cuenta'];
             $thirdParty = (string) ($row['tercero'] ?? '');
+            $voucherType = $this->voucherType((string) $row['tipo_comp']);
             $entries[] = new AccountLedgerEntry(
                 date: (string) $row['fecha'],
                 voucherType: (int) $row['tipo_comp'],
-                voucherTypeName: $this->voucherTypeName((string) $row['tipo_comp']),
+                voucherTypeName: $voucherType['name'],
                 voucherNumber: (string) $row['numerotipo'],
                 account: $account,
                 accountName: $this->accountName($account),
@@ -138,6 +139,8 @@ final class AccountLedgerCalculator
                 debit: $debit,
                 credit: $credit,
                 balanceAfter: $balanceAfter,
+                voucherTypeCode: $voucherType['code'],
+                voucherCategory: $voucherType['category'],
             );
             $totalDebits += $debit;
             $totalCredits += $credit;
@@ -163,13 +166,25 @@ final class AccountLedgerCalculator
         return $this->names->account($account);
     }
 
-    private function voucherTypeName(string $type): string
+    /**
+     * The voucher type's name, code and category (what the voucher screen
+     * opens it by), compared as a number as the legacy `codigo=$tipo` did.
+     * A type with no row keeps the voucher's own code.
+     *
+     * @return array{name: string, code: string, category: string}
+     */
+    private function voucherType(string $type): array
     {
-        return $this->voucherTypeNames[$type] ??= (string) (Query::select(
-            $this->entity,
-            'SELECT nombre FROM tipo_comprobante WHERE codigo = ? + 0',
-            [$type],
-        )[0]['nombre'] ?? '');
+        if (! isset($this->voucherTypes[$type])) {
+            $row = Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null;
+            $this->voucherTypes[$type] = [
+                'name' => (string) ($row['nombre'] ?? ''),
+                'code' => (string) ($row['codigo'] ?? $type),
+                'category' => (string) ($row['id_cat'] ?? ''),
+            ];
+        }
+
+        return $this->voucherTypes[$type];
     }
 
     /**
