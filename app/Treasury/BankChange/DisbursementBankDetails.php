@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Treasury\BankChange;
 
 /**
- * What the "Modificar banco egreso" view shows of a disbursement: how it is
- * paid now, its payment order and budget items, and its bank change if it
- * already has one.
+ * What the "Modificar banco egreso" views show of a disbursement or a
+ * payroll disbursement: how it is paid now, its payment order (or payroll)
+ * and items, and its bank change if it already has one.
  */
 final readonly class DisbursementBankDetails
 {
@@ -15,8 +15,11 @@ final readonly class DisbursementBankDetails
     public const string ACTIVE = 'S';
 
     /**
-     * @param  string  $method  `tesoegresos.pago` as stored
-     * @param  list<array{account: string, name: string, source: string, source_name: string, value: float}>  $items
+     * @param  int  $paymentOrder  the payment order, or the payroll of a payroll disbursement
+     * @param  string  $method  `pago` as stored
+     * @param  list<array<string, string|float>>  $items  each with a float `value`: the order's budget items
+     *                                                    (account, name, source, source_name) or the payroll
+     *                                                    lines (type, third_party, third_party_name, account, name, cost_center)
      */
     public function __construct(
         public int $number,

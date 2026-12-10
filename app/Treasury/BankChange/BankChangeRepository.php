@@ -10,25 +10,25 @@ use mysqli;
 use Throwable;
 
 /**
- * Reads and writes the bank changes of disbursements: the payment
- * (`tesoegresos`, movement 201), its accounting voucher
- * (`comprobante_det`, voucher type 6) and the change log
- * (`tesoegresos_banco`). Every query is a prepared statement.
+ * Reads and writes the bank changes of one book of disbursements: the
+ * payment (`tesoegresos` or `tesoegresosnomina`, movement 201), its
+ * accounting voucher (`comprobante_det`) and the change log
+ * (`tesoegresos_banco` or `tesoegresosnomina_banco`). Table names come only
+ * from DisbursementBook; every value is a bound parameter.
  */
 final class BankChangeRepository
 {
     /** The `tipo_mov` of a disbursement (401 is its reversal). */
     private const string MOVEMENT = '201';
 
-    /** The `comprobante_det.tipo_comp` of disbursements. */
-    private const string VOUCHER_TYPE = '6';
-
     /** The third party's full name, as buscatercero() builds it. */
     private const string THIRD_PARTY_NAME = "(SELECT CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))
            FROM terceros AS t WHERE t.cedulanit = e.tercero LIMIT 1)";
 
-    public function __construct(private readonly mysqli $connection)
-    {
+    public function __construct(
+        private readonly mysqli $connection,
+        private readonly DisbursementBook $book = DisbursementBook::Regular,
+    ) {
     }
 
     /**
@@ -42,11 +42,11 @@ final class BankChangeRepository
         $where = "e.tipo_mov = ? AND e.estado = 'S'".$where;
         array_unshift($parameters, self::MOVEMENT);
 
-        $pagination = new Pagination($this->count("FROM tesoegresos AS e WHERE {$where}", $parameters), $search->page, $search->perPage);
+        $pagination = new Pagination($this->count("FROM {$this->book->table()} AS e WHERE {$where}", $parameters), $search->page, $search->perPage);
         $rows = Query::select(
             $this->connection,
             'SELECT e.id_egreso, e.id_orden, e.fecha, e.tercero, e.valorpago, e.concepto, e.estado, '.self::THIRD_PARTY_NAME." AS nombre_tercero
-               FROM tesoegresos AS e
+               FROM {$this->book->table()} AS e
               WHERE {$where}
               ORDER BY e.id_egreso DESC".$this->limit($pagination),
             $parameters,
@@ -63,7 +63,7 @@ final class BankChangeRepository
     public function changes(DisbursementSearch $search): array
     {
         [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', e.id_egreso, e.id_orden, e.concepto)");
-        $from = 'FROM tesoegresos_banco AS b INNER JOIN tesoegresos AS e ON e.id_egreso = b.id_egreso AND e.tipo_mov = ?';
+        $from = "FROM {$this->book->changeTable()} AS b INNER JOIN {$this->book->table()} AS e ON e.id_egreso = b.id_egreso AND e.tipo_mov = ?";
         array_unshift($parameters, self::MOVEMENT);
 
         $pagination = new Pagination($this->count("{$from} WHERE 1 = 1{$where}", $parameters), $search->page, $search->perPage);
@@ -87,39 +87,17 @@ final class BankChangeRepository
     {
         $row = Query::select(
             $this->connection,
-            'SELECT e.*, '.self::THIRD_PARTY_NAME.' AS nombre_tercero FROM tesoegresos AS e WHERE e.id_egreso = ? AND e.tipo_mov = ?',
+            'SELECT e.*, '.self::THIRD_PARTY_NAME." AS nombre_tercero FROM {$this->book->table()} AS e WHERE e.id_egreso = ? AND e.tipo_mov = ?",
             [$number, self::MOVEMENT],
         )[0] ?? null;
         if ($row === null) {
             return null;
         }
 
-        $paymentOrder = (int) $row['id_orden'];
-        $order = Query::select(
-            $this->connection,
-            'SELECT tercero, valorpagar, valorretenciones FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = ?',
-            [$paymentOrder, self::MOVEMENT],
-        )[0] ?? [];
-        $thirdParty = (string) ($order['tercero'] ?? $row['tercero']);
-
-        return new DisbursementBankDetails(
-            number: (int) $row['id_egreso'],
-            fiscalYear: (string) $row['vigencia'],
-            date: (string) $row['fecha'],
-            status: (string) $row['estado'],
-            paymentOrder: $paymentOrder,
-            method: (string) $row['pago'],
-            account: (string) $row['banco'],
-            reference: (string) $row['cheque'],
-            bankAccountNumber: (string) $row['cuentabanco'],
-            thirdParty: $thirdParty,
-            thirdPartyName: $thirdParty === (string) $row['tercero'] ? (string) $row['nombre_tercero'] : $this->thirdPartyName($thirdParty),
-            thirdPartyBankAccount: $this->thirdPartyBankAccount($thirdParty),
-            orderValue: (float) ($order['valorpagar'] ?? 0),
-            withholdings: (float) ($order['valorretenciones'] ?? 0),
-            items: $this->items($paymentOrder),
-            change: $this->change($number),
-        );
+        return match ($this->book) {
+            DisbursementBook::Regular => $this->regularDisbursement($row),
+            DisbursementBook::Payroll => $this->payrollDisbursement($row),
+        };
     }
 
     /**
@@ -131,8 +109,8 @@ final class BankChangeRepository
     {
         $row = Query::select(
             $this->connection,
-            'SELECT (SELECT MAX(id_egreso) FROM tesoegresos WHERE tipo_mov = ? AND id_egreso < ?) AS previous,
-                    (SELECT MIN(id_egreso) FROM tesoegresos WHERE tipo_mov = ? AND id_egreso > ?) AS next',
+            "SELECT (SELECT MAX(id_egreso) FROM {$this->book->table()} WHERE tipo_mov = ? AND id_egreso < ?) AS previous,
+                    (SELECT MIN(id_egreso) FROM {$this->book->table()} WHERE tipo_mov = ? AND id_egreso > ?) AS next",
             [self::MOVEMENT, $number, self::MOVEMENT, $number],
         )[0];
 
@@ -172,26 +150,26 @@ final class BankChangeRepository
     {
         $this->connection->begin_transaction();
         try {
-            $logged = Query::select($this->connection, 'SELECT id FROM tesoegresos_banco WHERE id_egreso = ? FOR UPDATE', [$current->number]);
+            $logged = Query::select($this->connection, "SELECT id FROM {$this->book->changeTable()} WHERE id_egreso = ? FOR UPDATE", [$current->number]);
             if ($logged !== []) {
                 throw new InvalidBankChange('Ya existe un comprobante de cambio para este egreso.');
             }
 
             Query::execute(
                 $this->connection,
-                'UPDATE tesoegresos SET banco = ?, cheque = ?, cuentabanco = ?, pago = ? WHERE id_egreso = ? AND tipo_mov = ?',
+                "UPDATE {$this->book->table()} SET banco = ?, cheque = ?, cuentabanco = ?, pago = ? WHERE id_egreso = ? AND tipo_mov = ?",
                 [$request->account->account, $request->reference, $request->account->number, $request->method->value, $current->number, self::MOVEMENT],
             );
             Query::execute(
                 $this->connection,
                 "UPDATE comprobante_det SET cheque = ?, cuenta = ?
                   WHERE tipo_comp = ? AND numerotipo = ? AND (detalle LIKE '%banco%' OR detalle LIKE '%Banco%')",
-                [$request->reference, $request->account->account, self::VOUCHER_TYPE, $current->number],
+                [$request->reference, $request->account->account, $this->book->voucherType(), $current->number],
             );
             Query::execute(
                 $this->connection,
-                'INSERT INTO tesoegresos_banco (id_egreso, banco_ant, banco_nu, fecha_mod, usuario, objeto, cheque_ant, cheque_nu, tipo_ant, tipo_nu, cuentabanco_ant, cuentanbanco_nu)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                "INSERT INTO {$this->book->changeTable()} (id_egreso, banco_ant, banco_nu, fecha_mod, usuario, objeto, cheque_ant, cheque_nu, tipo_ant, tipo_nu, cuentabanco_ant, cuentanbanco_nu)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $current->number, $current->account, $request->account->account, $changedOn, $user, $request->reason,
                     $current->reference, $request->reference, $current->method, $request->method->value,
@@ -208,6 +186,102 @@ final class BankChangeRepository
     }
 
     /**
+     * A disbursement of a payment order: the third party, values and items
+     * come from the order.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function regularDisbursement(array $row): DisbursementBankDetails
+    {
+        $number = (int) $row['id_egreso'];
+        $paymentOrder = (int) $row['id_orden'];
+        $order = Query::select(
+            $this->connection,
+            'SELECT tercero, valorpagar, valorretenciones FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = ?',
+            [$paymentOrder, self::MOVEMENT],
+        )[0] ?? [];
+        $thirdParty = (string) ($order['tercero'] ?? $row['tercero']);
+
+        return new DisbursementBankDetails(
+            number: $number,
+            fiscalYear: (string) $row['vigencia'],
+            date: (string) $row['fecha'],
+            status: (string) $row['estado'],
+            paymentOrder: $paymentOrder,
+            method: (string) $row['pago'],
+            account: (string) $row['banco'],
+            reference: (string) $row['cheque'],
+            bankAccountNumber: (string) $row['cuentabanco'],
+            thirdParty: $thirdParty,
+            thirdPartyName: $thirdParty === (string) $row['tercero'] ? (string) $row['nombre_tercero'] : $this->thirdPartyName($thirdParty),
+            thirdPartyBankAccount: $this->thirdPartyBankAccount($thirdParty),
+            orderValue: (float) ($order['valorpagar'] ?? 0),
+            withholdings: (float) ($order['valorretenciones'] ?? 0),
+            items: $this->items($paymentOrder),
+            change: $this->change($number),
+        );
+    }
+
+    /**
+     * A payroll disbursement carries its own third party and value; it has
+     * no withholdings (the legacy screen showed 0) and its items are the
+     * lines of `tesoegresosnomina_det`. Its `id_orden` is the payroll.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function payrollDisbursement(array $row): DisbursementBankDetails
+    {
+        $number = (int) $row['id_egreso'];
+
+        return new DisbursementBankDetails(
+            number: $number,
+            fiscalYear: (string) $row['vigencia'],
+            date: (string) $row['fecha'],
+            status: (string) $row['estado'],
+            paymentOrder: (int) $row['id_orden'],
+            method: (string) $row['pago'],
+            account: (string) $row['banco'],
+            reference: (string) $row['cheque'],
+            bankAccountNumber: (string) $row['cuentabanco'],
+            thirdParty: (string) $row['tercero'],
+            thirdPartyName: (string) $row['nombre_tercero'],
+            thirdPartyBankAccount: '',
+            orderValue: (float) $row['valorpago'],
+            withholdings: 0.0,
+            items: $this->payrollItems($number),
+            change: $this->change($number),
+        );
+    }
+
+    /**
+     * @return list<array{type: string, third_party: string, third_party_name: string, account: string, name: string, cost_center: string, value: float}>
+     */
+    private function payrollItems(int $number): array
+    {
+        $lines = Query::select(
+            $this->connection,
+            "SELECT d.tipo, d.tercero, d.ntercero_det, d.cuentap, d.cc, d.valor,
+                    (SELECT CONCAT_WS(' ', NULLIF(t.nombre1, ''), NULLIF(t.nombre2, ''), NULLIF(t.apellido1, ''), NULLIF(t.apellido2, ''), NULLIF(t.razonsocial, ''))
+                       FROM terceros AS t WHERE t.cedulanit = d.tercero LIMIT 1) AS nombre_tercero
+               FROM tesoegresosnomina_det AS d
+              WHERE d.id_egreso = ? AND d.tipo_mov = ? AND d.estado = 'S'
+              ORDER BY d.id_det",
+            [$number, self::MOVEMENT],
+        );
+        $version = $lines === [] ? null : $this->budgetVersion();
+
+        return array_map(fn (array $line): array => [
+            'type' => (string) $line['tipo'],
+            'third_party' => (string) $line['tercero'],
+            'third_party_name' => (string) ($line['nombre_tercero'] ?? '') !== '' ? (string) $line['nombre_tercero'] : (string) $line['ntercero_det'],
+            'account' => (string) $line['cuentap'],
+            'name' => $this->accountName((string) $line['cuentap'], $version),
+            'cost_center' => (string) $line['cc'],
+            'value' => (float) $line['valor'],
+        ], $lines);
+    }
+
+    /**
      * @return list<array{account: string, name: string, source: string, source_name: string, value: float}>
      */
     private function items(int $paymentOrder): array
@@ -221,7 +295,7 @@ final class BankChangeRepository
             return [];
         }
 
-        $version = Query::select($this->connection, 'SELECT MAX(version) AS version FROM cuentasccpet')[0]['version'] ?? null;
+        $version = $this->budgetVersion();
 
         return array_map(function (array $line) use ($version): array {
             $account = (string) $line['cuentap'];
@@ -229,12 +303,27 @@ final class BankChangeRepository
 
             return [
                 'account' => $account,
-                'name' => $version === null ? '' : $this->firstValue('SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version = ?', [$account, (string) $version]),
+                'name' => $this->accountName($account, $version),
                 'source' => $source,
                 'source_name' => $this->sourceName($source),
                 'value' => (float) $line['valor'],
             ];
         }, $lines);
+    }
+
+    /**
+     * The latest version of the CCPET budget chart, or null when it is empty.
+     */
+    private function budgetVersion(): ?string
+    {
+        $version = Query::select($this->connection, 'SELECT MAX(version) AS version FROM cuentasccpet')[0]['version'] ?? null;
+
+        return $version === null ? null : (string) $version;
+    }
+
+    private function accountName(string $account, ?string $version): string
+    {
+        return $version === null ? '' : $this->firstValue('SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version = ?', [$account, $version]);
     }
 
     /**
@@ -249,7 +338,7 @@ final class BankChangeRepository
 
     private function change(int $number): ?BankChangeRecord
     {
-        $row = Query::select($this->connection, 'SELECT * FROM tesoegresos_banco WHERE id_egreso = ? ORDER BY id LIMIT 1', [$number])[0] ?? null;
+        $row = Query::select($this->connection, "SELECT * FROM {$this->book->changeTable()} WHERE id_egreso = ? ORDER BY id LIMIT 1", [$number])[0] ?? null;
 
         return $row === null ? null : BankChangeRecord::fromRow($row);
     }
