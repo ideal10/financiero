@@ -42,6 +42,19 @@ document.addEventListener('mousedown', function fc_closeOnOutsideClick(event) {
 	cal.hide();
 }, true);
 
+/**
+ * Date fields of the new interface marked data-calendario (<input type="date">) keep the
+ * browser's field, but its calendar icon opens this calendar instead of the browser's.
+ */
+var fc_iconWidth = 32;
+document.addEventListener('click', function fc_openForDateFields(event) {
+	var field = event.target;
+	if (!field.matches || !field.matches('input[type="date"][data-calendario]')) { return; }
+	if (event.clientX < field.getBoundingClientRect().right - fc_iconWidth) { return; }
+	event.preventDefault();
+	displayCalendar(field);
+}, true);
+
 function getCalendar(fieldId)
 {
 	return calendars[fieldId];
@@ -106,7 +119,7 @@ function floobleCalendar()
 function fc_setElement(formElement)
 {
 	this.element = formElement;
-	this.format = this.element.title;
+	this.format = this.element.type == 'date' ? 'YYYY-MM-DD' : this.element.title;
 	this.value = this.element.value;
 	this.id = this.element.id;
 	this.mode = 1;
