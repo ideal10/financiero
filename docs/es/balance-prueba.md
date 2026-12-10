@@ -35,7 +35,7 @@ los débitos y créditos del periodo y el saldo final.
   - **Externo** lee la base de la entidad externa que se elija de esa red.
 - **Cierre:** incluye los comprobantes de cierre (tipo 13).
 - **Sin reversión:** quita los documentos reversados en el periodo y sus
-  reversiones.
+  reversiones. Viene marcado por defecto.
 
 **Exportaciones:**
 
