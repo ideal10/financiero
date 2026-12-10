@@ -251,8 +251,13 @@ tbody, td, tfoot, th, thead, tr {
     text-align: left;
     padding: 0.5rem;
 }
+/*
+ * The header stays on top while the table scrolls. It sticks 3px above the
+ * edge so its 3px white top border, which Chrome does not paint over the
+ * scrolled rows, leaves the view instead of letting them show above the titles.
+ */
 table thead{
-    position: sticky; top: 0; z-index: 2;
+    position: sticky; top: -3px; z-index: 2;
 }
 .table thead tr,.table tbody tr{
     min-height: 1.5rem;
