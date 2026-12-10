@@ -56,7 +56,7 @@
         $pdf->SetFont('helvetica','B',6);
 
 
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','b',9);
 

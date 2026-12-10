@@ -268,8 +268,8 @@
                     $pdf->SetFooterMargin(17);// set margins
                     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
                     $pdf->AddPage();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(53,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -277,8 +277,8 @@
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(224,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(53,4,"Nro Egreso","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -286,8 +286,8 @@
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(224,4,$strEgreso,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(53,4,"Tercero","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -295,8 +295,8 @@
                     $pdf->SetFont('Helvetica','',9);
                     $pdf->MultiCell(224,4,$strTercero,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(53,4,"Fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -305,7 +305,7 @@
                     $pdf->MultiCell(224,4,$strFuente,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->ln();
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetFont('helvetica','B',6);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->MultiCell(8,$intAltoHead,"Nro Egreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

@@ -251,8 +251,13 @@ tbody, td, tfoot, th, thead, tr {
     text-align: left;
     padding: 0.5rem;
 }
+/*
+ * The header stays on top while the table scrolls. It sticks 3px above the
+ * edge so its 3px white top border, which Chrome does not paint over the
+ * scrolled rows, leaves the view instead of letting them show above the titles.
+ */
 table thead{
-    position: sticky; top: 0; z-index: 2;
+    position: sticky; top: -3px; z-index: 2;
 }
 .table thead tr,.table tbody tr{
     min-height: 1.5rem;
@@ -897,16 +902,23 @@ table.table.table-base{
 /*
  * The top bar runs edge to edge above the sidebar. Pages print it inside the
  * content column (sidebar, then .content-display > header), so it is fixed to
- * the top and the layout row starts below it.
+ * the top and the layout row starts below it. The row makes room for the bar
+ * as soon as the sidebar is there (every page with the sidebar has the bar):
+ * waiting for the bar itself, which arrives after the sidebar, painted the
+ * sidebar at the top and then pushed it down on every page load. Like the
+ * sidebar, the bar is its own still layer between pages, and the first paint
+ * waits for it (a render-blocking <link rel="expect"> to #app-top-bar: in
+ * headerAdmin.php, and added by css/programas.js on legacy pages).
  */
 :root{
     --header-height: calc(30px + 1.5 * var(--spacer));
 }
-div:has(> .menu-sidebar ~ .content-display > header.header-content){
+div:has(> .menu-sidebar){
     padding-top: var(--header-height);
     box-sizing: border-box;
 }
 .menu-sidebar ~ .content-display > header.header-content{
+    view-transition-name: top-bar;
     position: fixed;
     top: 0;
     left: 0;

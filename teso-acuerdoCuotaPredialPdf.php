@@ -140,7 +140,7 @@
         $pdf->AddPage();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,8,"INFORMACIÓN DE ACUERDO DE PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -158,7 +158,7 @@
         $pdf->ln();
 
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,8,"INFORMACIÓN PREDIAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 

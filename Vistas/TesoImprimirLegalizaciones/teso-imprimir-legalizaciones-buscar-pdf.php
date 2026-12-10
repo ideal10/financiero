@@ -170,7 +170,7 @@
 
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"INFORMACIÓN GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
@@ -197,7 +197,7 @@
         if (!empty($arr_detalle)) {
             $pdf->ln();
             $pdf->SetFont('helvetica','B',9);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->MultiCell(190,5,"DESAGREACIÓN","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->MultiCell(70,8,"Tercero","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -225,7 +225,7 @@
 
         if (!empty($row_comprobantes)) {
             $pdf->SetFont('helvetica','B',8);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -310,7 +310,7 @@
         }
 
         $pdf->SetFont('helvetica','B',6);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
 
         if ($cantidadFirmas == 1) {
             $pdf->setX(60);

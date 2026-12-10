@@ -89,8 +89,8 @@
             $this->setY(230);
             $this->setX(60);
             $this->SetFont('helvetica','B',9);
-            $this->SetFillColor(51, 153, 204);
-            $this->SetTextColor(255,255,255);
+            $this->SetFillColor(164,244,207);
+            $this->SetTextColor(0,96,69);
             $this->cell(85,4,'Recibido y sello','LRTB',0,'C',1);
             $this->ln();
             $this->setX(60);
@@ -157,13 +157,13 @@
                     $intAlturaTexto = 12;
                     $intAlturaCelda = 5;
                     $pdf->AddPage();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(190,$intAlturaCelda,"Información","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(30,$intAlturaCelda,"Nombre","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -172,7 +172,7 @@
                     $pdf->SetFont('Helvetica','',$intAlturaTexto);
                     $pdf->MultiCell(160,$intAlturaCelda,$arrData['nombre_propietario'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(30,$intAlturaCelda,"Placa","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -181,7 +181,7 @@
                     $pdf->SetFont('Helvetica','',$intAlturaTexto);
                     $pdf->MultiCell(160,$intAlturaCelda,$arrData['placa'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(30,$intAlturaCelda,"CC/NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -191,7 +191,7 @@
                     $pdf->MultiCell(160,$intAlturaCelda,$arrData['propietario'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(30,$intAlturaCelda,"Medio de pago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -200,7 +200,7 @@
                     $pdf->SetFont('Helvetica','',$intAlturaTexto);
                     $pdf->MultiCell(160,$intAlturaCelda,$arrData['medio_pago'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(30,$intAlturaCelda,"Cuenta bancaria","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -210,7 +210,7 @@
                     $pdf->MultiCell(160,$intAlturaCelda,$arrData['cuenta_bancaria'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
 
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->SetTextColor(0,0,0);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(30,$intAlturaCelda,"Valor","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -221,8 +221,8 @@
                     $pdf->ln();
                     $pdf->ln();
                     $pdf->ln();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',$intAlturaTexto);
                     $pdf->MultiCell(190,$intAlturaCelda,"Detalle","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();

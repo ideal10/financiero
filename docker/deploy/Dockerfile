@@ -22,7 +22,7 @@ RUN composer dump-autoload --optimize --no-dev
 
 RUN apk add --no-cache nodejs npm
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev
+RUN npm ci --omit=dev --no-audit --no-fund
 
 FROM dunglas/frankenphp:1.13-php8.5-trixie
 

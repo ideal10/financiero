@@ -1069,62 +1069,6 @@ input[type=range]:focus::-ms-fill-upper {
 	/*filter:alpha(opacity=80);*/
 }
 
- /* ********** ESTILOS DEL CALENDARIO ***************** */
-.fc_main {
-	/*background: #b9d0c3; */
-	background: #B3F1B2;
-	border: 1px solid #558254;
-	box-shadow: 5px 10px 7px rgba(0,0,0,0.5);
-	border-radius: 20px;
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	font-size: 10px;
-	z-index:30;
-}
-
-.sl_date {
-	width:55px;
-}
-
-.fc_date {
-	border: 1px solid #558254;
-	cursor:pointer;
-	font-size: 10px;
-	text-align: center;
-}
-
-.fc_dateHover, TD.fc_date:hover {
-	cursor:pointer;
-	border-top: 2px solid #FFFFFF;
-	border-left: 2px solid #FFFFFF;
-	border-right: 2px solid #999999;
-	border-bottom: 2px solid #999999;
-	background: #fceb8f;
-	font-size: 14px;
-	text-align: center;
-}
-
-.fc_wk {
-	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-	font-size: 10px;
-	text-align: center;
-	font-weight: bold;
-}
-
-.fc_wknd {
-	color: #FF0000;
-	font-weight: bold;
-	font-size: 10px;
-	text-align: center;
-}
-
-.fc_head {
-	background:#8FD68D;
-	color:#333333;
-	font-weight:bold;
-	text-align: left;
-	font-size: 11px;
-}
-
 .cerrar {
 	text-align:center;
 	background: #d0fae5;

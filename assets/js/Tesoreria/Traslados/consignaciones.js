@@ -64,12 +64,11 @@ const app = ({
         if (intPageVal == 3) {
             this.getSearch();
         } else if (intPageVal == 2) {
-
+            this.getDatos();
         } else {
             this.iterar()
             this.getCentroCostos();
         }
-        this.getDatos();
     },
     methods: {
         iterar: function () {

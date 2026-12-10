@@ -1,0 +1,158 @@
+/*
+ * Shared date picker (css/calendario.js). This file is the only place that styles it;
+ * calendario.js loads it on every page that includes the calendar.
+ * Colours follow the Vue screens (css/style.css): primary #00bc7d, secondary #d0fae5.
+ */
+
+.fc_main {
+	z-index: 1000;
+	box-sizing: border-box;
+	width: 300px;
+	padding: 8px;
+	background: #fff;
+	border: 1px solid #d1d5db;
+	border-radius: 10px;
+	box-shadow: 0 10px 25px rgba(15, 23, 42, 0.15), 0 2px 6px rgba(15, 23, 42, 0.08);
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+	font-size: 12px;
+	color: #1f2937;
+}
+
+.fc_main .fc_table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 2px;
+	table-layout: fixed;
+}
+
+.fc_main td {
+	padding: 0;
+	text-align: center;
+	vertical-align: middle;
+}
+
+/* Header: title, logo and close button */
+.fc_main .fc_head {
+	padding: 2px 4px 6px;
+	text-align: left;
+	font-size: 13px;
+	font-weight: 600;
+	color: #006045;
+}
+
+.fc_main .fc_head .fa {
+	margin-right: 4px;
+	color: #00bc7d;
+}
+
+.fc_main .fc_logo {
+	padding-bottom: 4px;
+}
+
+.fc_main .fc_logo img {
+	display: block;
+	width: 78px;
+	height: auto;
+	margin: 0 auto;
+}
+
+.fc_main .fc_close {
+	height: 26px;
+	border-radius: 50%;
+	font-size: 18px;
+	line-height: 1;
+	color: #6b7280;
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.fc_main .fc_close:hover {
+	background: #fde2e4;
+	color: #dc3545;
+}
+
+/* Navigation row: << < [month][year] > >> */
+.fc_main .fc_nav {
+	height: 28px;
+	border-radius: 6px;
+	background: #d0fae5;
+	color: #006045;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	user-select: none;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.fc_main .fc_nav:hover {
+	background: #00bc7d;
+	color: #fff;
+}
+
+.fc_main .fc_selects {
+	white-space: nowrap;
+}
+
+.fc_main .sl_date {
+	box-sizing: border-box;
+	width: 48%;
+	height: 28px;
+	margin: 0 1%;
+	padding: 0 4px;
+	border: 1px solid #d1d5db;
+	border-radius: 5px;
+	background: #fff;
+	font-family: inherit;
+	font-size: 12px;
+	color: #1f2937;
+	cursor: pointer;
+}
+
+.fc_main .sl_date:focus {
+	outline: none;
+	border-color: #00bc7d;
+	box-shadow: 0 0 0 2px rgba(0, 188, 125, 0.2);
+}
+
+/* Weekday names */
+.fc_main .fc_wk,
+.fc_main .fc_wknd {
+	height: 26px;
+	padding-top: 4px;
+	font-size: 11px;
+	font-weight: 600;
+	color: #45556c;
+}
+
+.fc_main .fc_wknd {
+	color: #e0727c;
+}
+
+/* Days */
+.fc_main .fc_date {
+	height: 30px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 400;
+	cursor: pointer;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.fc_main .fc_date:hover {
+	background: #d0fae5;
+	color: #006045;
+}
+
+.fc_main .fc_today {
+	box-shadow: inset 0 0 0 1px #00bc7d;
+	font-weight: 600;
+	color: #006045;
+}
+
+.fc_main .fc_selected,
+.fc_main .fc_selected:hover {
+	background: #00bc7d;
+	color: #fff;
+	font-weight: 600;
+}

@@ -39,7 +39,7 @@
             
 
                 $pdf->SetFont('helvetica','B',9);
-                $pdf->SetFillColor(153,221,255);
+                $pdf->SetFillColor(208,250,229);
                 $pdf->MultiCell(190,6,"INFORMACIÓN CERTIFICADO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $pdf->SetFillColor(255,255,255);
@@ -57,7 +57,7 @@
                 if (!empty($arr_det)) {
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
-                    $pdf->SetFillColor(153,221,255);
+                    $pdf->SetFillColor(208,250,229);
                     $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE BIENES EN SERVICIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->MultiCell(9,10,"Item","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -165,7 +165,7 @@
                 $this->setY(240);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(153,221,255);
+                $this->SetFillColor(208,250,229);
                 $this->cell(70,4,'DATOS DE JEFE DE ALMACEN','LRTB',0,'C',1);
                 $this->setX(110);
                 $this->cell(70,4,'DATOS DE RESPONSABLE','LRTB',0,'C',1);

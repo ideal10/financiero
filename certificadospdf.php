@@ -186,7 +186,7 @@
     $pdf->ln(2);
     $pdf->Cell(157,5,'Total','T',0,'R');
     $pdf->SetX(167);
-	$pdf->Cell(33,5,'$'.number_format((float) ($total ?? 0),2,".",","),'T','C',0);
+	$pdf->Cell(33,5,'$'.number_format((float) ($total ?? 0),2,".",","),'T',0,0);
     $pdf->SetFont('helvetica','',8);
     $pdf->ln(10);
     $v=$pdf->gety();

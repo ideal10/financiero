@@ -33,7 +33,7 @@ if(!empty($arrData)){
     $pdf->AddPage();
 
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,10,"LA ".$arrFirmas[0]['cargo']. " \n SOLICITA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
@@ -52,7 +52,7 @@ if(!empty($arrData)){
     $pdf->MultiCell(170,10,$arrData['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"DETALLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->MultiCell(35,5,"Código","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -69,7 +69,7 @@ if(!empty($arrData)){
         $pdf->ln();
         if($pdf->GetY() > 190){$pdf->AddPage();}
     }
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->SetFont('helvetica','B',8);
     $pdf->MultiCell(155,$altura,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(35,$altura,formatNum($arrData['total']),"LRBT",'R',false,0,'','',true,0,false,true,0,'M',true);
@@ -129,7 +129,7 @@ class MYPDF extends TCPDF {
             $this->setY(240);
             $this->setX(30);
             $this->SetFont('helvetica','B',6);
-            $this->SetFillColor(153,221,255);
+            $this->SetFillColor(208,250,229);
             $this->cell(70,4,'DATOS SOLICITANTE','LRTB',0,'C',1);
             $this->setX(110);
             $this->cell(70,4,'DATOS QUIEN RECIBE','LRTB',0,'C',1);

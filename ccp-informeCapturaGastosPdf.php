@@ -103,7 +103,7 @@
             $total = 0;
 
             $this->SetFont('helvetica','B', 9);
-            $this->SetFillColor(153, 221, 255);
+            $this->SetFillColor(208,250,229);
             $this->SetTextColor(000);
             $this->SetDrawColor(128, 0, 0);
             $this->SetLineWidth(0.3);
@@ -112,7 +112,7 @@
 			foreach ($data as $d) {
                 if ($d["tipo"] == "T") {
                     $this->SetFont('helvetica','B', 8);
-                    $this->SetFillColor(153, 221, 255);
+                    $this->SetFillColor(208,250,229);
                     $this->SetTextColor(000);
                     $this->SetDrawColor(128, 0, 0);
                     $this->SetLineWidth(0.3);

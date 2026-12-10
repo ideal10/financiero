@@ -62,7 +62,7 @@
 			$this->Cell(58, 5, 'Hasta: ' . ($_POST['fecha2'] ?? ''), 0, 0, 'C');
 
 			//Cabecera de la tabla
-			$this->SetFillColor(153, 221, 255);
+			$this->SetFillColor(208,250,229);
 			$this->SetFont('helvetica', 'B', 8);
 			$this->SetXY(10, 42);
 			$this->Cell(20, 10, 'Fecha', 1, 0, 'C', true);
@@ -154,7 +154,7 @@
 		if ($con % 2 == 0) {
 			$pdf->SetFillColor(255, 255, 255);
 		} else {
-			$pdf->SetFillColor(240, 247, 255);
+			$pdf->SetFillColor(240,253,244);
 		}
 		$comprobante = implode('-', array_filter([(string) ($_POST['tipocomps'][$con] ?? ''), (string) ($_POST['ncomps'][$con] ?? '')], 'strlen'));
 		$tercero = implode(' - ', array_filter([(string) ($_POST['terceros'][$con] ?? ''), (string) ($_POST['nterceros'][$con] ?? '')], 'strlen'));
@@ -170,7 +170,7 @@
 
 	//Totales
 	$pdf->SetDrawColor(0, 0, 0);
-	$pdf->SetFillColor(153, 221, 255);
+	$pdf->SetFillColor(208,250,229);
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->Cell(136, 6, 'TOTAL', 1, 0, 'R', true);
 	$pdf->Cell(31, 6, number_format((float) valorNumericoPdf($_POST['totiniciales'] ?? 0), 2, ".", ","), 1, 0, 'R', true);

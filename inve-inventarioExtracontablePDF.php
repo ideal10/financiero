@@ -136,7 +136,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',9);
         $pdf->SetFont('Helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,4,"Descripción","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('Helvetica','',20);
@@ -148,7 +148,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 
         $pdf->MultiCell(190,4,"Activos retirados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',6);
         $pdf->MultiCell(7,10,"Item","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(18,10,"Cod articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -195,12 +195,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $getY = $pdf->getY();
         $pdf->setX(10);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->cell(90,4,'Entrega','LRTB',0,'L',1);
 
 		$pdf->setX(110);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->cell(90,4,'Recibio','LRTB',0,'L',1);
 
 		$pdf->ln();

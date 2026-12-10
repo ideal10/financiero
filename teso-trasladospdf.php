@@ -202,7 +202,7 @@
 
 	if (!empty($row_comp)) {
 		$pdf->SetFont('helvetica','B',8);
-		$pdf->SetFillColor(153,221,255);
+		$pdf->SetFillColor(208,250,229);
 		$pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->ln();
 		$pdf->MultiCell(30,10,"Cuenta","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

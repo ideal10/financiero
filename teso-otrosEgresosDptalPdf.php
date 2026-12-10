@@ -158,7 +158,7 @@
                 }
 
                 $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(153,221,255);
+                $this->SetFillColor(208,250,229);
 
                 if ($cantidadFirmas == 1) {
                     $this->setX(60);
@@ -211,7 +211,7 @@
                 /* $this->setY(240);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(153,221,255);
+                $this->SetFillColor(208,250,229);
                 $this->cell(70,4,'DATOS PERSONALES','LRTB',0,'C',1);
                 $this->ln();
                 $this->setX(70);
@@ -291,7 +291,7 @@
 	$arrValorDescuentos = $_POST["dfvalores"];
 
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,10,"EGRESO NO PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
@@ -305,7 +305,7 @@
     $pdf->MultiCell(45,5,"$".number_format((float) ($valorAPagar ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"INFORMACIÓN PAGO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 	$pdf->SetFillColor(255,255,255);
@@ -317,7 +317,7 @@
     $pdf->MultiCell(40,5,$formaPago,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"INFORMACIÓN BENEFICIARIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFillColor(255,255,255);
@@ -341,7 +341,7 @@
     $pdf->ln();
     if (!empty($arrNombreDescuentos)) {
         $pdf->SetFont('helvetica','B',8);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(190,5,"RETENCIONES E INGRESOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(130,10,"Nombre retención","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -379,7 +379,7 @@
     $pdf->ln();
     if (!empty($row_comprobantes)) {
         $pdf->SetFont('helvetica','B',8);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetTextColor(0,0,0);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN CONTABLE","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();

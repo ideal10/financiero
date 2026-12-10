@@ -152,7 +152,7 @@
         $pdf->AddPage();
 
         $pdf->ln(2);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',9);
         //Información general
         $pdf->cell(190,4,'Información general','LRTB',0,'L',1);
@@ -178,7 +178,7 @@
         $pdf->cell(60,4,TIPOMATRICULA[CABECERA['tipo_matricula']],'LRB',0,'L',1);
         $pdf->cell(70,4,CABECERA['matricula'],'LRB',0,'L',1);
         $pdf->ln(4);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',9);
         //Información contribuyente
         $pdf->cell(190,4,'Información del contribuyente','LRTB',0,'L',1);
@@ -218,7 +218,7 @@
         //Representantes legales
         if(!empty(REPRESENTANTES)){
             $pdf->ln(4);
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->SetFont('helvetica','B',9);
             $pdf->cell(190,4,'Representantes legales','LRTB',0,'L',1);
             $pdf->ln(4);
@@ -245,7 +245,7 @@
             $pdf->ln(4);
         }
         //Información del revisor
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',9);
         $pdf->cell(190,4,'Información del contador o revisor fiscal','LRTB',0,'L',1);
         $pdf->ln(4);
@@ -262,7 +262,7 @@
 
         //Información notificación jurídica
         $pdf->ln(4);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',9);
         $pdf->cell(190,4,'Información de notificación jurídica','LRTB',0,'L',1);
         $pdf->ln(4);
@@ -282,7 +282,7 @@
         $pdf->cell(90,4,CONTRIBUYENTE['correo'],'LBR',0,'L',1);
         //Actividades económicas
         $pdf->ln(4);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->SetFont('helvetica','B',9);
         $pdf->cell(190,4,'Actividades económicas','LRTB',0,'L',1);
         $pdf->ln(4);
@@ -308,7 +308,7 @@
         //Representantes legales
         if(!empty(ESTABLECIMIENTOS)){
 
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->SetFont('helvetica','B',9);
             $pdf->cell(190,4,'Establecimientos de comercio','LRTB',0,'L',1);
             $pdf->ln(4);
@@ -354,7 +354,7 @@
         //Firma funcionario
         $getY = $pdf->getY();
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->cell(95,4,'Espacio para recibido y firma de funcionario','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->SetFont('helvetica','',7);
@@ -369,7 +369,7 @@
         $pdf->setY($getY);
         $pdf->setX(105);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->cell(95,4,'Firma de representante Legal o contribuyente','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->SetFont('helvetica','',7);

@@ -290,7 +290,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 	$pdf->Cell(60,5.5,$nombre,'T',1,'C');
 	$pdf->Cell(70);
 	$pdf->SetFont('arial','',10);
-	$pdf->Cell(60,5.5,$cargo,0,'C');
+	$pdf->Cell(60,5.5,$cargo,0,0);
 	$cod=$_POST['codigot'];
 	$filename=App\Storage::uploads()->put("informacion/proyectos/temp/solicitudbanco".basename($cod).".pdf", $pdf->Output('', 'S'));
 	$host=$_SERVER['REQUEST_URI'];

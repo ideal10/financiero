@@ -132,7 +132,7 @@
 
 				$this->setX(30);
 				$this->SetFont('helvetica','B',6);
-				$this->SetFillColor(153,221,255);
+				$this->SetFillColor(208,250,229);
 				$this->cell(70,4,'DATOS DE CONTRATISTA','LRTB',0,'C',1);
 				$this->cell(70,4,'DATOS DE SUPERVISOR','LRTB',0,'C',1);
 				$this->ln();
@@ -158,7 +158,7 @@
 					$this->setY(250);
 					$this->setX(65);
 					$this->SetFont('helvetica','B',6);
-					$this->SetFillColor(153,221,255);
+					$this->SetFillColor(208,250,229);
 					$this->cell(70,4,'DATOS DE ALMACENISTA','LRTB',0,'C',1);
 					$this->ln();
 					$this->setX(65);
@@ -313,7 +313,7 @@
 	$pdf->ln();
 
 	
-	$pdf->SetFillColor(153,221,255);
+	$pdf->SetFillColor(208,250,229);
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->SetTextColor(0,0,0);
 	$pdf->MultiCell(30,5,"Código articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

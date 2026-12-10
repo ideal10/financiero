@@ -109,7 +109,7 @@
                 $this->setY(240);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',6);
-                $this->SetFillColor(153,221,255);
+                $this->SetFillColor(208,250,229);
                 $this->cell(70,4,'DATOS DE AUTORIZANTE','LRTB',0,'C',1);
                 $this->ln();
                 $this->setX(70);
@@ -204,7 +204,7 @@
 	$objeto = "QUE EL PLAN ANUAL DE ADQUSICIÓN MUNICIPAL CON CÓDIGO " . CODPAA . " CUYO OBJETO ES " . $descripcion . ", SE ENCUENTRAN INCLUIDOS LOS SERVICIOS Y/O ELEMENTOS QUE SE DETALLAN A CONTINUACIÓN";
 
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,8,"EL FUNCIONARIO AUTORIZANTE HACE CONSTAR","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 	$pdf->SetFillColor(255,255,255);
@@ -236,7 +236,7 @@
     $pdf->MultiCell(155, 25, $objeto, "LRBT", 'J', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 	$pdf->ln();
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(190,5,"PRODUCTOS INCLUIDOS EN EL PLAN ANUAL DE ADQUISICIÓN MUNICIPAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->SetFont('Helvetica','',8);
     $pdf->SetFillColor(255,255,255);

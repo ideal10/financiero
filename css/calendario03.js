@@ -1,3 +1,9 @@
+/**
+ * RETIRED - duplicate of the shared date picker. Dead code, kept for reference only.
+ * Reason: copy of css/calendario.js whose only change capped the popup's top at 420px;
+ * its only page, adm-bloqueos.php, now loads css/calendario.js and its stylesheet.
+ * Do not extend, reuse or link to this file.
+ */
 // JavaScript Document
 // ************** ESTE ES EL CALENDARIO **********
 var fc_ie = false;

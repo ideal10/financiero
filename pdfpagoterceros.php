@@ -177,7 +177,7 @@ $pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
 	$pdf->cell(125);
 	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-	$pdf->cell(45,8,'$'.number_format((float) ($_POST['valorpagarmil'] ?? 0),2),0,'C');
+	$pdf->cell(45,8,'$'.number_format((float) ($_POST['valorpagarmil'] ?? 0),2),0,0);
 	$pdf->ln(10);
 	$pdf->SetFillColor(245,245,245);
 	$pdf->cell(0.2);

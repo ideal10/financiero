@@ -161,9 +161,9 @@
                 $pdf->SetXY($x, $yInicial);
                 $pdf->SetFont('helvetica', 'B', 9);
                 $pdf->SetFillColor(
-                    $colores['blue_light']['rgb']['r'],
-                    $colores['blue_light']['rgb']['g'],
-                    $colores['blue_light']['rgb']['b']
+                    $colores['pastel']['rgb']['r'],
+                    $colores['pastel']['rgb']['g'],
+                    $colores['pastel']['rgb']['b']
                 );
 
                 $pdf->Cell($anchoFirma, 4, 'Firma', 1, 0, 'C', 1);

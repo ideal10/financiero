@@ -42,4 +42,4 @@ jobs:
 
       - name: Notify Deployment Webhook
         run: |
-          curl --request GET "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=financiero-$IMAGE_TAG" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"
+          curl --request POST "${{ secrets.COOLIFY_URL }}/api/v1/deploy?force=false&tag=financiero-$IMAGE_TAG" --header "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}"

@@ -1,3 +1,8 @@
+/**
+ * RETIRED: the script of the legacy teso-modificarBancoIngresosBuscar.php,
+ * replaced by assets/js/Tesoreria/Recaudos/cambio_banco_ingreso_interno.js
+ * (see docs/es/cambio-banco-ingresos-internos.md). No page loads it anymore.
+ */
 const URL ='tesoreria/modificarbanco_ingresos/buscar/teso-ingresosBuscar.php';
 
 var app = new Vue({

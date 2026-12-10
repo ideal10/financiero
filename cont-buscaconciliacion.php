@@ -252,15 +252,15 @@ date_default_timezone_set("America/Bogota");
 					$saldoperant = round($saldoperant, 2);
 
 					if ($dif < 1 && $val != 0 && $num_cols > 0) {
-						$estilo = 'background-color:#73c79c';
+						$estilo = 'background-color:#e2e8f0';
 						$estado = "Conciliado";
 					}
 					if ($dif > 1) {
-						$estilo = 'background-color:#fdfd96';
+						$estilo = 'background-color:#fef3c7';
 						$estado = "En Proceso";
 					}
 					if (($dif > 1) and ($dif < 10000)) {
-						$estilo = 'background-color:#fdfd96';
+						$estilo = 'background-color:#fef3c7';
 						$estado = "En Proceso";
 					}
 					if ($row1[2] == '' || $num_cols == 0) {
@@ -269,7 +269,7 @@ date_default_timezone_set("America/Bogota");
 						$row1[2] = 0;
 					}
 					if ($dif < 1 && $val == 0 && $row1[2] == 0 && $saldoperant == 0 && $num_filas > 0) {
-						$estilo = 'background-color:#73c79c';
+						$estilo = 'background-color:#e2e8f0';
 						$estado = "Conciliado";
 					}
 

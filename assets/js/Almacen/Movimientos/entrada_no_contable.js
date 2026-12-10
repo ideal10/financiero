@@ -86,9 +86,9 @@ const app = ({
             this.selectVigencia = new Date().getFullYear();
             this.getDataCreate();
         }else if(this.intPageVal == 2){
-            this.getDataSearch();
-        }else if(this.intPageVal == 3){
             this.getDataView();
+        }else if(this.intPageVal == 3){
+            this.getDataSearch();
         }
     },
     methods: {

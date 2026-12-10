@@ -1714,224 +1714,28 @@
            a controller in a subfolder (checkPermiso()) rebuilds them. */
         $appUrl = \App\Request::appBaseUrl(BASE_URL);
         if(isset($_SESSION['info'])){
-            $intConsecutivo = $_SESSION['info']['id_rol'];
-            $idUsuario = $_SESSION['id'];
-            $con = getConexion();
-            $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
-            $arrModulos = $con->select_all($sql);
-            $arrSesionOpciones = [];
-            $arrOpcionesPermisos = [];
-            $arrUrlPermisos=[];
-
-            foreach ($arrModulos as &$modulo) {
-                $modulo['etiqueta'] = str_replace(" ","",$modulo['nombre']);
-                $modulo['ruta'] = str_replace(" ","-",strtolower(replaceChar($modulo['nombre'])));
-                $modulo['full_ruta'] = $appUrl."/principal/modulo/".$modulo['ruta'];
-                $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
-                $request = $con->select($sql);
-
-                if(empty($request)){
-                    $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
-                    $request = $con->select($sql);
-                }
-
-                if(!empty($request)){
-                    $modulo["r"] = boolval($request["r"]);
-                    $modulo["w"] = boolval($request["w"]);
-                    $modulo["u"] = boolval($request["u"]);
-                    $modulo["d"] = boolval($request["d"]);
-                }
-
-                $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
-                $arrNiveles = $con->select_all($sql);
-
-                foreach ($arrNiveles as &$nivel) {
-                    $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
-                    $request = $con->select($sql);
-                    $nivel['etiqueta'] = str_replace(" ","",$nivel['nombre']);
-
-                    if(empty($request)){
-                        $sql = "SELECT r,w,u,d FROM modulos_niveles_permisos WHERE nivel_id = $nivel[id] AND rol_id = $intConsecutivo";
-                        $request = $con->select($sql);
-                    }
-
-                    if(!empty($request)){
-                        $nivel["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
-                        $nivel["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
-                        $nivel["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
-                        $nivel["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
-                    }else{
-                        $nivel["r"] = $_SESSION["id"]==1 ? true : false;
-                        $nivel["w"] = $_SESSION["id"]==1 ? true : false;
-                        $nivel["u"] = $_SESSION["id"]==1 ? true : false;
-                        $nivel["d"] = $_SESSION["id"]==1 ? true : false;
-                    }
-
-                    $sql = "SELECT id_opcion as id, nom_opcion as nombre
-                    FROM opciones
-                    WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY nom_opcion";
-
-                    $arrSecciones = $con->select_all($sql);
-
-                    foreach ($arrSecciones as &$seccion) {
-                        $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo AND usuario_id = $idUsuario";
-                        $request = $con->select($sql);
-                        $seccion['etiqueta'] = str_replace(" ","",$seccion['nombre']);
-
-                        if(empty($request)){
-                            $sql = "SELECT r,w,u,d FROM modulos_secciones_permisos WHERE seccion_id = $seccion[id] AND rol_id = $intConsecutivo";
-                            $request = $con->select($sql);
-                        }
-
-                        if(!empty($request)){
-                            $seccion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
-                            $seccion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
-                            $seccion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
-                            $seccion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
-                        }else{
-                            $seccion["r"] = $_SESSION["id"]==1 ? true : false;
-                            $seccion["w"] = $_SESSION["id"]==1 ? true : false;
-                            $seccion["u"] = $_SESSION["id"]==1 ? true : false;
-                            $seccion["d"] = $_SESSION["id"]==1 ? true : false;
-                        }
-
-                        $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id
-                        FROM opciones
-                        WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY nom_opcion";
-                        $arrOpciones = $con->select_all($sql);
-
-                        foreach ($arrOpciones as &$opcion) {
-                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
-                            $request = $con->select($sql);
-                            $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
-                            $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
-                            $opcion["modulo"] = $modulo["id"];
-
-                            if(empty($request)){
-                                $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
-                                $request = $con->select($sql);
-                            }
-
-                            if(!empty($request)){
-                                $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
-                                $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
-                                $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
-                                $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
-                            }else{
-                                $opcion["r"] = $_SESSION["id"]==1 ? true : false;
-                                $opcion["w"] = $_SESSION["id"]==1 ? true : false;
-                                $opcion["u"] = $_SESSION["id"]==1 ? true : false;
-                                $opcion["d"] = $_SESSION["id"]==1 ? true : false;
-                            }
-
-                            $opcion['url'] = $appUrl."/".$opcion['ruta'];
-                            $opcion['ruta_modulo'] = $modulo['full_ruta'];
-                            $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
-                            $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
-                            $arrUrlPermisos[$opcion['url']] = $opcion;
-                            array_push($arrSesionOpciones,$opcion);
-                        }
-
-                        unset($opcion);
-                        $seccion['opciones']['data'] = $arrOpciones;
-                        $seccion["r"]=array_any($arrOpciones,fn($e) => $e['r']);
-                        $seccion["w"]=array_any($arrOpciones,fn($e) => $e['w']);
-                        $seccion["u"]=array_any($arrOpciones,fn($e) => $e['u']);
-                        $seccion["d"]=array_any($arrOpciones,fn($e) => $e['d']);
-                    }
-
-                    $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id
-                    FROM opciones
-                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1
-                    AND orden_sub_menu = 0 AND tipo = 1
-                    ORDER BY nom_opcion";
-                    $arrOpciones = $con->select_all($sql);
-                    foreach ($arrOpciones as &$opcion) {
-                        $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
-                        $request = $con->select($sql);
-                        $opcion['ruta'] = str_replace(" ","",$opcion['ruta']);
-                        $opcion['etiqueta'] = str_replace(" ","",$opcion['nombre']);
-                        $opcion["modulo"] = $modulo["id"];
-
-                        if(empty($request)){
-                            $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
-                            $request = $con->select($sql);
-                        }
-
-                        if(!empty($request)){
-                            $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
-                            $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
-                            $opcion["u"] = $_SESSION["id"]==1 ? true : boolval($request["u"]);
-                            $opcion["d"] = $_SESSION["id"]==1 ? true : boolval($request["d"]);
-                        }else{
-                            $opcion["r"] = $_SESSION["id"]==1 ? true : false;
-                            $opcion["w"] = $_SESSION["id"]==1 ? true : false;
-                            $opcion["u"] = $_SESSION["id"]==1 ? true : false;
-                            $opcion["d"] = $_SESSION["id"]==1 ? true : false;
-                        }
-                        $opcion['url'] = $appUrl."/".$opcion['ruta'];
-                        $opcion['ruta_modulo'] = $modulo['full_ruta'];
-                        $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
-                        $arrOpcionesPermisos[$opcion['ruta']] = $opcion;
-                        $arrUrlPermisos[$opcion['url']] = $opcion;
-                        array_push($arrSesionOpciones,$opcion);
-                    }
-
-                    unset($opcion);
-
-                    $nivel['secciones']['data'] = $arrSecciones;
-                    $nivel['secciones']["r"]=array_any($arrSecciones,fn($e) => $e['r']);
-                    $nivel['secciones']["w"]=array_any($arrSecciones,fn($e) => $e['w']);
-                    $nivel['secciones']["u"]=array_any($arrSecciones,fn($e) => $e['u']);
-                    $nivel['secciones']["d"]=array_any($arrSecciones,fn($e) => $e['d']);
-
-                    $nivel['opciones']['data'] = $arrOpciones;
-                    $nivel['opciones']["r"]=array_any($arrOpciones,fn($e) => $e['r']);
-                    $nivel['opciones']["w"]=array_any($arrOpciones,fn($e) => $e['w']);
-                    $nivel['opciones']["u"]=array_any($arrOpciones,fn($e) => $e['u']);
-                    $nivel['opciones']["d"]=array_any($arrOpciones,fn($e) => $e['d']);
-
-                    if(!empty($arrSecciones)){
-                        $nivel["r"]=array_any($arrSecciones,fn($e) => $e['r']);
-                        $nivel["w"]=array_any($arrSecciones,fn($e) => $e['w']);
-                        $nivel["u"]=array_any($arrSecciones,fn($e) => $e['u']);
-                        $nivel["d"]=array_any($arrSecciones,fn($e) => $e['d']);
-                    }else{
-                        $nivel["r"]=array_any($arrOpciones,fn($e) => $e['r']);
-                        $nivel["w"]=array_any($arrOpciones,fn($e) => $e['w']);
-                        $nivel["u"]=array_any($arrOpciones,fn($e) => $e['u']);
-                        $nivel["d"]=array_any($arrOpciones,fn($e) => $e['d']);
-                    }
-
-                }
-                $modulo['niveles']['data'] = $arrNiveles;
-                $modulo['niveles']["r"]=array_any($arrNiveles,fn($e) => $e['r']);
-                $modulo['niveles']["w"]=array_any($arrNiveles,fn($e) => $e['w']);
-                $modulo['niveles']["u"]=array_any($arrNiveles,fn($e) => $e['u']);
-                $modulo['niveles']["d"]=array_any($arrNiveles,fn($e) => $e['d']);
-                $modulo["r"] = $modulo['niveles']["r"];
-                $modulo["w"] = $modulo['niveles']["w"];
-                $modulo["u"] = $modulo['niveles']["u"];
-                $modulo["d"] = $modulo['niveles']["d"];
-
-                $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
-                $modulo['url'] = $appUrl."/modulo/".$modulo['ruta'];
-                $modulo['url_temp'] = $appUrl."/".$modulo['ruta_temp'];
-                $arrUrlPermisos[$modulo['url']] = $modulo;
-                $arrUrlPermisos[$modulo['url_temp']] = $modulo;
-                $arrUrlPermisos[$modulo['full_ruta']] = $modulo;
-
-            }
-
+            $menu = \App\Navigation\PermissionMenu::forMvcScreens()->build(
+                (new \App\Navigation\PermissionMenuRepository(\App\Database::mysqli()))->rows((string) $_SESSION['info']['id_rol']),
+                $_SESSION['id'],
+                $_SESSION['id'] == 1,
+                $appUrl
+            );
+            $arrModulos = $menu['navigation'];
             $_SESSION['navegacion'] = $arrModulos;
-            $_SESSION['opciones'] = $arrSesionOpciones;
-            $_SESSION['opciones_permisos'] = $arrOpcionesPermisos;
-            $_SESSION['url_permisos'] = $arrUrlPermisos;
+            $_SESSION['opciones'] = $menu['options'];
+            $_SESSION['opciones_permisos'] = $menu['optionPermissions'];
+            $_SESSION['url_permisos'] = $menu['urlPermissions'];
         }
         return $arrModulos;
     }
     function checkPermiso($permiso,$ruta=""){
-        getPermisos();
+        /* getPermisos() rebuilds the whole menu with about a thousand queries:
+           once per request is enough. */
+        static $permissionsLoaded = false;
+        if(!$permissionsLoaded){
+            getPermisos();
+            $permissionsLoaded = true;
+        }
         $ruta = str_replace(".php","",$ruta);
         if($ruta != ""){
             $_SESSION['permisos'] = $_SESSION['opciones_permisos'][$ruta];
@@ -2006,6 +1810,8 @@
             "warning"=>["hex"=>"f8ba00","rgb"=>["r"=>248, "g"=>186, "b"=>0]],
             "blue_light"=>["hex"=>"dbeafe","rgb"=>["r"=>219, "g"=>234, "b"=>254]],
             "blue_water"=>["hex"=>"d1f0ff","rgb"=>["r"=>209, "g"=>240, "b"=>255]],
+            "pastel"=>["hex"=>"d0fae5","rgb"=>["r"=>208, "g"=>250, "b"=>229]],
+            "pastel_light"=>["hex"=>"f0fdf4","rgb"=>["r"=>240, "g"=>253, "b"=>244]],
             "black"=>["hex"=>"000000","rgb"=>["r"=>0, "g"=>0, "b"=>0]],
             "white"=>["hex"=>"ffffff","rgb"=>["r"=>255, "g"=>255, "b"=>255]],
             "gray_light"=>["hex"=>"eeeeee","rgb"=>["r"=>238, "g"=>238, "b"=>238]],
