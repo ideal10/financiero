@@ -69,7 +69,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/BankChange/`: `ReceiptBankChangeRepository`, `ReceiptBankChangeRecorder`, `ReceiptBankChangeRequest`, `ReceiptBankDetails`, `ReceiptSummary`, `ReceiptBankChangeRecord`, `ReceiptType`, `ReceiptBankChangeAudit` |
-| Compartido con egresos | `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `App\Accounting\ClosedPeriod`, `App\Audit` |
+| Compartido | `BankChangeQueries` (búsqueda, también de recaudos por transferencia), `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `App\Accounting\ClosedPeriod`, `App\Audit` |
 | Controlador | `Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php` |
 | Rutas | `Rutas/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecibo/buscar.php` y `ver.php` |
