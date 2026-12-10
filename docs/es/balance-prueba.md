@@ -26,12 +26,13 @@ los débitos y créditos del periodo y el saldo final.
 - nivel;
 - fecha inicial y final (desde 2018, como la página legacy);
 - cuenta inicial y final;
-- origen:
-  - **Entidad:** la base de la entidad. Es la única que admite filtrar por centros
-    de costo (uno o varios).
-  - **Agregado:** suma las bases de la red de entidades marcadas para la
-    consolidación contable.
-  - **Externo:** la base de una entidad externa de esa red.
+- **Agregado** y **Externo**, interruptores como en la página legacy; al
+  marcar uno se desmarca el otro:
+  - sin ninguno, el balance es de la base de la entidad. Es el único caso que
+    admite filtrar por centros de costo (uno o varios);
+  - **Agregado** suma las bases de la red de entidades marcadas para la
+    consolidación contable;
+  - **Externo** lee la base de la entidad externa que se elija de esa red.
 - **Cierre:** incluye los comprobantes de cierre (tipo 13).
 - **Sin reversión:** quita los documentos reversados en el periodo y sus
   reversiones.
