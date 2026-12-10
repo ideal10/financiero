@@ -43,7 +43,7 @@ final class BankChangeRepository
      *
      * @return array{rows: list<DisbursementSummary>, pagination: Pagination}
      */
-    public function disbursements(DisbursementSearch $search): array
+    public function disbursements(BankChangeSearch $search): array
     {
         [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', e.id_egreso, e.concepto)");
         $where = "e.tipo_mov = ? AND e.estado = 'S'".$where;
@@ -67,7 +67,7 @@ final class BankChangeRepository
      *
      * @return array{rows: list<BankChangeRecord>, pagination: Pagination}
      */
-    public function changes(DisbursementSearch $search): array
+    public function changes(BankChangeSearch $search): array
     {
         [$where, $parameters] = $this->filters($search, "CONCAT_WS(' ', e.id_egreso, e.id_orden, e.concepto)");
         $from = "FROM {$this->book->changeTable()} AS b INNER JOIN {$this->book->table()} AS e ON e.id_egreso = b.id_egreso AND e.tipo_mov = ?";
@@ -377,21 +377,21 @@ final class BankChangeRepository
      *
      * @return array{0: string, 1: list<string>}
      */
-    private function filters(DisbursementSearch $search, string $termColumns): array
+    private function filters(BankChangeSearch $search, string $termColumns): array
     {
         $where = '';
         $parameters = [];
 
         if ($search->term !== '') {
             $where .= " AND {$termColumns} LIKE ?";
-            $parameters[] = DisbursementSearch::contains($search->term);
+            $parameters[] = BankChangeSearch::contains($search->term);
         }
 
         if ($search->thirdParty !== '') {
             $where .= " AND EXISTS (SELECT 1 FROM terceros AS f
                                      WHERE f.cedulanit = e.tercero
                                        AND CONCAT_WS(' ', f.nombre1, f.nombre2, f.apellido1, f.apellido2, f.razonsocial, f.cedulanit) LIKE ?)";
-            $parameters[] = DisbursementSearch::contains($search->thirdParty);
+            $parameters[] = BankChangeSearch::contains($search->thirdParty);
         }
 
         return [$where, $parameters];
