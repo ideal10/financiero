@@ -66,7 +66,11 @@ exportaciones usan siempre todos los movimientos.
 
 - fecha inicial y final;
 - cuenta, que se escribe o se busca con doble clic en el campo (la búsqueda
-  filtra mientras se escribe), con su nombre al lado;
+  filtra mientras se escribe), con su nombre al lado. El buscador muestra las
+  cuentas auxiliares y, encima de cada una, en negrilla, las cuentas Mayor de
+  las que dependen. Las Mayor no se pueden elegir, y las que no tienen
+  auxiliares debajo no salen. Al buscar el nombre o el código de una Mayor
+  salen también sus auxiliares;
 - un centro de costo;
 - **Resumido** (un renglón por comprobante), **Sin reversión**, **Consolidado**
   y **Cierre**. Resumido y Sin reversión vienen marcados, como en la página
