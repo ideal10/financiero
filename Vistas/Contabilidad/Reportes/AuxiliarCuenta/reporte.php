@@ -30,18 +30,7 @@
             </div>
         </div>
     </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
-            <label class="form-label">Cuenta:</label>
-            <div class="d-flex">
-                <input type="text" v-model="objFiltros.cuenta" inputmode="numeric" @input="objFiltros.cuenta = soloNumeros(objFiltros.cuenta)" @change="buscarNombreCuenta()">
-                <button type="button" class="btn btn-primary" title="Buscar cuenta" @click="abrirCuentas()">...</button>
-            </div>
-        </div>
-        <div class="form-control">
-            <label class="form-label">Nombre de la cuenta:</label>
-            <input type="text" :value="strNombreCuenta" readonly>
-        </div>
+    <div class="d-flex flex-wrap mb-2">
         <div class="form-control w-15">
             <label class="form-label">Fecha inicial:</label>
             <input type="date" v-model="objFiltros.fecha">
@@ -50,14 +39,39 @@
             <label class="form-label">Fecha final:</label>
             <input type="date" v-model="objFiltros.fecha2">
         </div>
-    </div>
-    <div class="d-flex flex-wrap">
+        <div class="form-control w-15">
+            <label class="form-label">Cuenta:</label>
+            <div class="d-flex">
+                <input type="text" v-model="objFiltros.cuenta" inputmode="numeric" @input="objFiltros.cuenta = soloNumeros(objFiltros.cuenta)" @change="buscarNombreCuenta()">
+                <button type="button" class="btn btn-primary" title="Buscar cuenta" @click="abrirCuentas()">...</button>
+            </div>
+        </div>
+        <div class="form-control w-30">
+            <label class="form-label">Nombre de la cuenta:</label>
+            <input type="text" :value="strNombreCuenta" readonly>
+        </div>
         <div class="form-control w-25">
             <label class="form-label">Centro de costo:</label>
             <select v-model="objFiltros.cc">
                 <option value="">Todos</option>
                 <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ centro.name }}</option>
             </select>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap mb-3">
+        <div class="form-control w-15">
+            <label class="form-label">Resumido:</label>
+            <label for="checkResumido" class="form-switch">
+                <input type="checkbox" id="checkResumido" v-model="objFiltros.resumido">
+                <span></span>
+            </label>
+        </div>
+        <div class="form-control w-15">
+            <label class="form-label">Sin reversión:</label>
+            <label for="checkSinReversion" class="form-switch">
+                <input type="checkbox" id="checkSinReversion" v-model="objFiltros.sin_reversion">
+                <span></span>
+            </label>
         </div>
         <div class="form-control w-15">
             <label class="form-label">Consolidado:</label>
@@ -73,25 +87,10 @@
                 <span></span>
             </label>
         </div>
-        <div class="form-control w-15">
-            <label class="form-label">Resumido:</label>
-            <label for="checkResumido" class="form-switch">
-                <input type="checkbox" id="checkResumido" v-model="objFiltros.resumido">
-                <span></span>
-            </label>
-        </div>
-        <div class="form-control w-15">
-            <label class="form-label">Sin reversión:</label>
-            <label for="checkSinReversion" class="form-switch">
-                <input type="checkbox" id="checkSinReversion" v-model="objFiltros.sin_reversion">
-                <span></span>
-            </label>
-        </div>
-        <div class="form-control justify-between">
-            <div></div>
-            <div class="d-flex gap-1">
-                <button type="button" @click="generar()" class="btn btn-primary">Generar</button>
+        <div class="form-control w-40 justify-end">
+            <div class="d-flex gap-2 justify-end">
                 <button type="button" @click="abrirCuentaTercero()" class="btn btn-primary">Auxiliar por cuenta y tercero</button>
+                <button type="button" @click="generar()" class="btn btn-primary">Generar</button>
             </div>
         </div>
     </div>
