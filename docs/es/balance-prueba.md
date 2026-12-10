@@ -81,6 +81,10 @@ exportaciones usan siempre todos los movimientos.
 
 **Otras opciones:**
 
+- doble clic sobre el número de comprobante: abre el comprobante en otra
+  pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
+  con la categoría (`id_cat`) y el código de su tipo de comprobante. Un tipo
+  sin fila en `tipo_comprobante` no tiene categoría, y su número no abre nada;
 - el botón **Auxiliar por cuenta y tercero** abre esa pantalla con la cuenta y
   el periodo (ver `auxiliar-cuenta-tercero.md`);
 - **Atrás** vuelve a `cont-auxiliarescontabilidad.php`.

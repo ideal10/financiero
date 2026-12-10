@@ -244,6 +244,12 @@ const app = {
             window.open(base_url + "/contabilidad/reportes/auxiliar-cuenta-tercero?" + params.toString());
         },
 
+        /** The voucher of the line in the voucher screen (contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{número}), in another tab. */
+        abrirComprobante(movimiento) {
+            const ruta = [movimiento.voucher_category, movimiento.voucher_type_code, movimiento.voucher_number].map(encodeURIComponent).join("/");
+            window.open(base_url + "/contabilidad/procesos/comprobantes/buscar/" + ruta);
+        },
+
         abrirCuentas() {
             this.isModalCuentas = true;
             this.buscarCuentas();
