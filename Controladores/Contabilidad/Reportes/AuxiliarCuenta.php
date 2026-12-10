@@ -136,7 +136,8 @@ class AuxiliarCuenta extends Controllers
     }
 
     /**
-     * POST buscar: the accounts whose code starts with it or whose name has it.
+     * POST buscar: the auxiliary accounts whose code starts with it or whose name
+     * has it, each under the Mayor accounts above it (AccountSearch).
      */
     public function getCuentas(): void
     {

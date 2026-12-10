@@ -27,6 +27,10 @@ auxiliar por cuenta; los totales y las exportaciones usan siempre todas.
 - centro de costo;
 - cuenta inicial y final, que se escriben o se buscan con doble clic, cada una
   con su nombre al lado.
+  El buscador muestra las cuentas auxiliares y, encima de cada una, en
+  negrilla, las cuentas Mayor de las que dependen; las Mayor sin auxiliares
+  debajo no salen. Como las cuentas son un rango, también se puede elegir una
+  Mayor.
 
 Como en la página legacy:
 

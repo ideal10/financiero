@@ -136,13 +136,14 @@ class AuxiliarCuentaTercero extends Controllers
     }
 
     /**
-     * POST buscar: the accounts whose code starts with it or whose name has it.
+     * POST buscar: the auxiliary accounts whose code starts with it or whose name
+     * has it, each under the Mayor accounts above it (AccountSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
