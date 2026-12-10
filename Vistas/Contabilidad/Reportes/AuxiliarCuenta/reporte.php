@@ -1,4 +1,35 @@
 <?php headerAdmin($data); ?>
+    <div v-show="isModalCuentas" class="modal">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cuentas auxiliares</h5>
+                    <button type="button" @click="isModalCuentas = false" class="btn btn-close"><div></div><div></div></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-control">
+                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
+                    </div>
+                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Código</th>
+                                    <th>Nombre</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
+                                    <td>{{ cuenta.code }}</td>
+                                    <td>{{ cuenta.name }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Cuenta:</label>
@@ -67,7 +98,7 @@
     <h2 class="titulos m-0">
         Auxiliar por cuenta<span v-if="objReporte">: {{ objReporte.account }} - {{ objReporte.account_name }}</span>
     </h2>
-    <div class="table-responsive overflow-auto" style="height:58vh">
+    <div class="table-responsive overflow-auto">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
@@ -106,37 +137,5 @@
             </tbody>
         </table>
         <p v-if="objReporte && objReporte.entries.length == 0" class="text-center fw-normal">No hay movimientos de la cuenta en el periodo.</p>
-    </div>
-
-    <div v-show="isModalCuentas" class="modal">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Cuentas auxiliares</h5>
-                    <button type="button" @click="isModalCuentas = false" class="btn btn-close"><div></div><div></div></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-control">
-                        <input type="search" placeholder="Código o nombre" v-model="strBuscarCuenta" @keyup.enter="buscarCuentas()" @search="buscarCuentas()">
-                    </div>
-                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Código</th>
-                                    <th>Nombre</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr v-for="cuenta in arrCuentas" :key="cuenta.code" class="cursor-pointer" @dblclick="elegirCuenta(cuenta)">
-                                    <td>{{ cuenta.code }}</td>
-                                    <td>{{ cuenta.name }}</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 <?php footerAdmin($data); ?>
