@@ -59,11 +59,11 @@ de cada uno.
 
 **Filtros:**
 
-- cuenta;
 - fecha inicial y final;
+- cuenta (con su nombre al lado);
 - un centro de costo;
-- **Consolidado**, **Cierre**, **Resumido** (un renglón por comprobante) y **Sin
-  reversión**. Resumido y Sin reversión vienen marcados, como en la página
+- **Resumido** (un renglón por comprobante), **Sin reversión**, **Consolidado**
+  y **Cierre**. Resumido y Sin reversión vienen marcados, como en la página
   legacy.
 
 **Exportaciones:**
