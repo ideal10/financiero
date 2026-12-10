@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inventory\Procurement;
 
-use App\Budget\Signatory;
 use App\Query;
 use mysqli;
 use mysqli_sql_exception;
@@ -12,15 +11,11 @@ use RuntimeException;
 
 /**
  * Reads a procurement plan certificate (`inve_certificado_paa`) with its
- * plan entry (`contraplancompras`), products and the authorizer configured
- * for it in the PDF signatures (`firmaspdf_det`). Every query is a prepared
+ * plan entry (`contraplancompras`) and products. Every query is a prepared
  * statement; a query that fails reads as no rows.
  */
 final class ProcurementPlanCertificateRepository
 {
-    /** The `firmaspdf_det.idfirmas` of the PAA certificate's authorizer. */
-    private const int AUTHORIZER_SIGNATURE = 6;
-
     private const array MONTHS = [
         1 => 'Enero', 2 => 'Febrero', 3 => 'Marzo', 4 => 'Abril', 5 => 'Mayo', 6 => 'Junio',
         7 => 'Julio', 8 => 'Agosto', 9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
@@ -54,6 +49,7 @@ final class ProcurementPlanCertificateRepository
             number: (string) $row['codigo'],
             fiscalYear: (string) $row['vigencia'],
             date: self::date((string) $row['fecha']),
+            issuedOn: (string) $row['fecha'],
             status: (string) $row['estado'],
             planCode: (string) $row['codigo_paa'],
             planDescription: (string) ($row['descripcion'] ?? ''),
@@ -65,7 +61,6 @@ final class ProcurementPlanCertificateRepository
             duration: ProcurementPlanList::duration((int) ($row['duracionest'] ?? 0), (int) ($row['dias'] ?? 0)),
             responsible: trim((string) preg_replace('/\s+/u', ' ', (string) ($row['contacto_respon'] ?? ''))),
             products: $this->products($id),
-            authorizer: $this->authorizer(),
         );
     }
 
@@ -82,19 +77,6 @@ final class ProcurementPlanCertificateRepository
             'SELECT codigo_aprobado, nombre, ingresa_almacen FROM inve_certificado_paa_det WHERE certificado_id = ? ORDER BY id',
             [$id],
         ));
-    }
-
-    /**
-     * The active authorizer most recently configured.
-     */
-    private function authorizer(): Signatory
-    {
-        $row = $this->first(
-            "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = ? AND estado = 'S' ORDER BY fecha DESC LIMIT 1",
-            [self::AUTHORIZER_SIGNATURE],
-        );
-
-        return new Signatory(mb_strtoupper((string) ($row['funcionario'] ?? '')), mb_strtoupper((string) ($row['nomcargo'] ?? '')));
     }
 
     /**
