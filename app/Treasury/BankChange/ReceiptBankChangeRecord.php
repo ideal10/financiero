@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Treasury\BankChange;
 
 /**
- * A saved bank change of a cash receipt (`tesoreciboscaja_banco`): the bank
- * account numbers before and after, who made it, when and why. A receipt
- * may have several.
+ * A saved bank change of a cash receipt (`tesoreciboscaja_banco`) or of an
+ * internal income receipt (`tesosinreciboscaja_banco`, same columns): the
+ * bank account numbers before and after, who made it, when and why. A
+ * receipt may have several.
  */
 final readonly class ReceiptBankChangeRecord
 {
