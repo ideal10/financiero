@@ -60,6 +60,18 @@ const app = {
             }
         },
 
+        /**
+         * Agregado and Externo are switches, as on the legacy screen, and
+         * turning one on turns the other off; with both off the balance is
+         * the entity's own.
+         */
+        elegirOrigen(origen, activo) {
+            this.objFiltros.origen = activo ? origen : "entidad";
+            if (activo && origen === "externo" && this.arrExternos.length === 0) {
+                Swal.fire("Atención!", "No hay entidades externas configuradas en la red de entidades.", "warning");
+            }
+        },
+
         /** The filters as the controller reads them (see App\Accounting\TrialBalance\TrialBalanceRequest). */
         filtros() {
             return {

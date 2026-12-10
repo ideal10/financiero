@@ -31,12 +31,18 @@
     </div>
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
-            <label class="form-label">Origen:</label>
-            <select v-model="objFiltros.origen">
-                <option value="entidad">Entidad</option>
-                <option value="agregado">Agregado</option>
-                <option v-if="arrExternos.length" value="externo">Externo</option>
-            </select>
+            <label class="form-label">Agregado:</label>
+            <label for="checkAgregado" class="form-switch">
+                <input type="checkbox" id="checkAgregado" :checked="objFiltros.origen == 'agregado'" @change="elegirOrigen('agregado', $event.target.checked)">
+                <span></span>
+            </label>
+        </div>
+        <div class="form-control w-15">
+            <label class="form-label">Externo:</label>
+            <label for="checkExterno" class="form-switch">
+                <input type="checkbox" id="checkExterno" :checked="objFiltros.origen == 'externo'" @change="elegirOrigen('externo', $event.target.checked)">
+                <span></span>
+            </label>
         </div>
         <div v-if="objFiltros.origen == 'externo'" class="form-control w-25">
             <label class="form-label">Entidad externa:</label>
