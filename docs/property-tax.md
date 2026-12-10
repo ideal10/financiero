@@ -418,7 +418,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `teso-buscarecibocajaexcel1.php` | live | `tesoliquidapredial_det` | — |
 | `teso-cierrecaja.php` | live | `tesoabono`, `tesoliquidapredial_det` | — |
 | `teso-cierrecajaver.php` | live | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
-| `teso-modificabancos.php` | live | `tesoliquidapredial` | — |
+| `teso-modificabancos.php` | retired | `tesoliquidapredial` | — |
 | `teso-planos.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-planosmasivo.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-recibocaja-regrabarppto.php` | retired | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

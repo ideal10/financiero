@@ -31,7 +31,8 @@
     $router->setRoute("tesoreria/pagos/obligaciones/ver/","Tesoreria/Pagos/Obligaciones/Obligaciones/ver");
     $router->setRoute("tesoreria/pagos/obligaciones/pdf/","Tesoreria/Pagos/Obligaciones/Obligaciones/pdf");
 
-    //Cambio de banco de egresos
+    //Cambio de banco
+    $router->setRoute("tesoreria/cambio-banco/menu/","Tesoreria/Herramientas/CambioBancoMenu/menu");
     $router->setRoute("tesoreria/cambio-banco/egresos/buscar/","Tesoreria/Pagos/CambioBancoEgreso/buscar");
     $router->setRoute("tesoreria/cambio-banco/egresos/ver/","Tesoreria/Pagos/CambioBancoEgreso/ver");
     $router->setRoute("tesoreria/cambio-banco/egresos-nomina/buscar/","Tesoreria/Pagos/CambioBancoEgresoNomina/buscar");
