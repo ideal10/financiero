@@ -576,11 +576,11 @@ class PagoTercerosModel extends Mysql
                 tr.valor,
                 tp.base,
                 tp.iva,
-                tp.id_orden
+                te.id_egreso as id_orden
                 FROM tesoordenpago AS tp
-                INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
                 INNER JOIN tesoegresos te ON tp.id_orden = te.id_orden
-                WHERE tp.estado!='N' AND tp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+                INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
+                WHERE tp.estado!='N' AND te.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
                 AND tr.id_retencion='$d[id]' 
                 AND tp.tipo_mov='201'
                 AND te.estado='S'
