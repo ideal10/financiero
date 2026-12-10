@@ -43,13 +43,18 @@ document.addEventListener('mousedown', function fc_closeOnOutsideClick(event) {
 }, true);
 
 /**
- * Date fields of the new interface marked data-calendario (<input type="date">) keep the
- * browser's field, but its calendar icon opens this calendar instead of the browser's.
+ * Date fields (<input type="date">) inside an element marked data-calendario, as the whole
+ * new interface is (#myapp in Vistas/Templates/headerAdmin.php), keep the browser's field,
+ * but its calendar icon opens this calendar instead of the browser's. A field marked
+ * data-calendario="no" keeps the browser's calendar; disabled and read-only fields are left
+ * alone.
  */
 var fc_iconWidth = 32;
 document.addEventListener('click', function fc_openForDateFields(event) {
 	var field = event.target;
-	if (!field.matches || !field.matches('input[type="date"][data-calendario]')) { return; }
+	if (!field.matches || !field.matches('input[type="date"]') || field.disabled || field.readOnly) { return; }
+	var marked = field.closest('[data-calendario]');
+	if (!marked || marked.getAttribute('data-calendario') == 'no') { return; }
 	if (event.clientX < field.getBoundingClientRect().right - fc_iconWidth) { return; }
 	event.preventDefault();
 	displayCalendar(field);
