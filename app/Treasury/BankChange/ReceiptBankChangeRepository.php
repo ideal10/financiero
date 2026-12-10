@@ -103,6 +103,7 @@ final class ReceiptBankChangeRepository
         }
 
         $account = (string) $row['cuentabanco'];
+        $collectedBy = (string) $row['recaudado'];
         $type = (string) $row['tipo'];
         $settlement = (int) $row['id_recaudo'];
 
@@ -111,13 +112,16 @@ final class ReceiptBankChangeRepository
             fiscalYear: (string) $row['vigencia'],
             date: (string) $row['fecha'],
             status: (string) $row['estado'],
-            collectedBy: (string) $row['recaudado'],
+            collectedBy: $collectedBy,
             settlement: $settlement,
             type: $type,
             concept: trim((string) $row['descripcion']),
             value: (float) $row['valor'],
             account: $account,
-            bankAccountNumber: $account === '' ? '' : ((new BankAccountDirectory($this->connection))->find($account)->number ?? ''),
+            cashAccount: (string) $row['cuentacaja'],
+            bankAccountNumber: $account === '' || $collectedBy === ReceiptBankDetails::COLLECTED_IN_CASH
+                ? ''
+                : ((new BankAccountDirectory($this->connection))->find($account)->number ?? ''),
             thirdParty: (string) ($row['tercero_recibo'] ?? ''),
             thirdPartyName: (string) ($row['nombre_tercero'] ?? ''),
             items: $this->items(ReceiptType::tryFrom($type), $number, $settlement),
@@ -156,33 +160,36 @@ final class ReceiptBankChangeRepository
     }
 
     /**
-     * Moves the receipt and the bank lines of its voucher to the requested
-     * account, and logs the change (and its audit entry, when given), all
-     * or nothing.
+     * Moves the receipt and the collection lines of its voucher to the
+     * requested bank account, and logs the change (and its audit entry, when
+     * given), all or nothing. A receipt collected in cash becomes one
+     * collected by bank: its cash lines move to the bank and it keeps no
+     * cash account, as a receipt deposited in a bank is stored.
      *
      * @param  string  $user  the user's ID document, as the change log keeps it
      * @param  string  $changedAt  Y-m-d H:i:s
      *
-     * @throws InvalidBankChange when the receipt got another account meanwhile
+     * @throws InvalidBankChange when the receipt got another bank or cash account meanwhile
      */
     public function record(ReceiptBankChangeRequest $request, ReceiptBankDetails $current, string $user, string $changedAt, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
-            $stored = Query::select($this->connection, 'SELECT cuentabanco FROM tesoreciboscaja WHERE id_recibos = ? FOR UPDATE', [$current->number])[0] ?? null;
-            if ($stored === null || (string) $stored['cuentabanco'] !== $current->account) {
+            $stored = Query::select($this->connection, 'SELECT cuentabanco, cuentacaja, recaudado FROM tesoreciboscaja WHERE id_recibos = ? FOR UPDATE', [$current->number])[0] ?? null;
+            if ($stored === null
+                || [(string) $stored['cuentabanco'], (string) $stored['cuentacaja'], (string) $stored['recaudado']] !== [$current->account, $current->cashAccount, $current->collectedBy]) {
                 throw new InvalidBankChange('El banco del recibo cambió mientras lo editaba. Vuelva a cargarlo.');
             }
 
             Query::execute(
                 $this->connection,
-                'UPDATE tesoreciboscaja SET cuentabanco = ? WHERE id_recibos = ?',
-                [$request->account->account, $current->number],
+                "UPDATE tesoreciboscaja SET cuentabanco = ?, cuentacaja = '', recaudado = ? WHERE id_recibos = ?",
+                [$request->account->account, ReceiptBankDetails::COLLECTED_BY_BANK, $current->number],
             );
             Query::execute(
                 $this->connection,
                 'UPDATE comprobante_det SET cuenta = ? WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
-                [$request->account->account, self::VOUCHER_TYPE, $current->number, $current->account],
+                [$request->account->account, self::VOUCHER_TYPE, $current->number, $current->voucherAccount()],
             );
             Query::execute(
                 $this->connection,
@@ -190,7 +197,7 @@ final class ReceiptBankChangeRepository
                  VALUES (?, ?, ?, ?, ?, ?, ?, 0)',
                 [
                     $current->number, $changedAt, $user,
-                    $current->bankAccountNumber !== '' ? $current->bankAccountNumber : $current->account,
+                    $current->bankAccountNumber !== '' ? $current->bankAccountNumber : $current->voucherAccount(),
                     $request->account->number, $request->reason, $current->collectedBy,
                 ],
             );

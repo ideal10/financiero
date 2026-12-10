@@ -134,7 +134,8 @@ const app = {
                 this.objVecinos = objData.vecinos;
                 this.arrCuentas = objData.cuentas;
                 this.isEditable = objData.puede_guardar;
-                this.objForm = { cuenta: objData.recibo.account, causa: "" };
+                // A receipt collected in cash has no bank yet: the user picks one.
+                this.objForm = { cuenta: objData.recibo.collected_by === "caja" ? "" : objData.recibo.account, causa: "" };
             } catch (error) {
                 this.strError = "No se pudo cargar el recibo.";
             } finally {
@@ -153,7 +154,8 @@ const app = {
                 Swal.fire("Atención!", "Seleccione la cuenta bancaria.", "warning");
                 return;
             }
-            if (this.objForm.cuenta === this.objRecibo.account) {
+            const esCaja = this.objRecibo.collected_by === "caja";
+            if (!esCaja && this.objForm.cuenta === this.objRecibo.account) {
                 Swal.fire("Atención!", "El recibo ya está en esa cuenta bancaria.", "warning");
                 return;
             }
@@ -163,7 +165,9 @@ const app = {
             }
             const confirmacion = await Swal.fire({
                 title: "¿Está seguro de actualizar la información?",
-                text: "Se cambiará el banco del recibo " + this.objRecibo.number + " y de su comprobante contable.",
+                text: esCaja
+                    ? "El recibo " + this.objRecibo.number + " y su comprobante contable pasarán de caja a la cuenta bancaria seleccionada."
+                    : "Se cambiará el banco del recibo " + this.objRecibo.number + " y de su comprobante contable.",
                 icon: "question",
                 showCancelButton: true,
                 confirmButtonText: "Sí, guardar",
