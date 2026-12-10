@@ -96,6 +96,10 @@ const app = {
         window.removeEventListener("resize", this.alRedimensionar);
     },
     methods: {
+        /** Shared text formatters (funciones_generales.js), so the tables do not show everything in capitals. */
+        textoOracion,
+        textoNombrePropio,
+
         /** Runs ajustarFilas() once per frame at most, as the table scrolls. */
         programarAjuste() {
             if (this.isAjustePendiente) {

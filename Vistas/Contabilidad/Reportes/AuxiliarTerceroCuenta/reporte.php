@@ -133,14 +133,14 @@
             <tbody v-if="objReporte">
                 <tr v-for="(movimiento, index) in arrMovimientosVisibles" :key="index" class="fila-movimiento">
                     <td class="text-center text-nowrap">{{ movimiento.date }}</td>
-                    <td>{{ movimiento.voucher_type_name }}</td>
+                    <td>{{ textoOracion(movimiento.voucher_type_name) }}</td>
                     <td v-if="movimiento.voucher_category !== ''" class="text-center cursor-pointer text-primary" title="Doble clic para ver el comprobante" @dblclick="abrirComprobante(movimiento)">{{ movimiento.voucher_number }}</td>
                     <td v-else class="text-center">{{ movimiento.voucher_number }}</td>
                     <td class="text-center">{{ movimiento.cost_center }}</td>
                     <td>{{ movimiento.account }}</td>
-                    <td>{{ movimiento.account_name }}</td>
-                    <td>{{ movimiento.third_party_name }}</td>
-                    <td>{{ movimiento.detail }}</td>
+                    <td>{{ textoOracion(movimiento.account_name) }}</td>
+                    <td>{{ textoNombrePropio(movimiento.third_party_name) }}</td>
+                    <td>{{ textoOracion(movimiento.detail) }}</td>
                     <td class="text-right">{{ movimiento.balance_before_formato }}</td>
                     <td class="text-right">{{ movimiento.debit_formato }}</td>
                     <td class="text-right">{{ movimiento.credit_formato }}</td>

@@ -137,13 +137,13 @@
                 <template v-for="(fila, index) in arrFilasVisibles" :key="index">
                     <tr v-if="fila.esCuenta" class="fw-bold bg-gray fila-movimiento">
                         <td>{{ fila.account }}</td>
-                        <td colspan="7">{{ fila.account_name }}</td>
+                        <td colspan="7">{{ textoOracion(fila.account_name) }}</td>
                     </tr>
                     <tr v-else class="cursor-pointer fila-movimiento" title="Doble clic para ver el auxiliar de la cuenta y el tercero" @dblclick="abrirAuxiliarTercero(fila)">
                         <td>{{ fila.account }}</td>
-                        <td>{{ fila.account_name }}</td>
+                        <td>{{ textoOracion(fila.account_name) }}</td>
                         <td>{{ fila.third_party }}</td>
-                        <td>{{ fila.third_party_name }}</td>
+                        <td>{{ textoNombrePropio(fila.third_party_name) }}</td>
                         <td class="text-right">{{ fila.opening_balance_formato }}</td>
                         <td class="text-right">{{ fila.debits_formato }}</td>
                         <td class="text-right">{{ fila.credits_formato }}</td>
