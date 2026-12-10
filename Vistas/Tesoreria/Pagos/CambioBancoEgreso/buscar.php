@@ -1,11 +1,14 @@
-<?php headerAdmin($data); ?>
+<?php
+$order = empty($data['nomina']) ? 'orden de pago' : 'nómina';
+headerAdmin($data);
+?>
     <div class="nav-tabs p-1">
         <div class="nav-item" :class="{ active: strTipo == 'egresos' }" @click="changeTab('egresos')">Pagos general</div>
         <div class="nav-item" :class="{ active: strTipo == 'cambios' }" @click="changeTab('cambios')">Pagos modificados</div>
     </div>
     <div class="d-flex">
         <div class="form-control">
-            <label class="form-label">{{ strTipo == 'cambios' ? 'No. egreso, orden de pago o concepto' : 'No. egreso o concepto' }}:</label>
+            <label class="form-label">{{ strTipo == 'cambios' ? 'No. egreso, <?= $order ?> o concepto' : 'No. egreso o concepto' }}:</label>
             <input type="search" v-model="strBuscar" @keyup.enter="getSearch(1)">
         </div>
         <div class="form-control">
@@ -34,7 +37,7 @@
             <thead>
                 <tr class="text-center">
                     <th>Egreso</th>
-                    <th>Orden de pago</th>
+                    <th><?= ucfirst($order) ?></th>
                     <th>Tercero</th>
                     <th>Fecha</th>
                     <th>Valor</th>
@@ -58,7 +61,7 @@
             <thead>
                 <tr class="text-center">
                     <th>Egreso</th>
-                    <th>Orden de pago</th>
+                    <th><?= ucfirst($order) ?></th>
                     <th>Tercero</th>
                     <th>Fecha egreso</th>
                     <th>Fecha cambio</th>

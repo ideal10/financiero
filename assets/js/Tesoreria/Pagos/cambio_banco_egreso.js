@@ -1,15 +1,23 @@
 /**
- * Tesorería > Cambio de banco > Modificar banco egreso: the search
- * (tipo_pagina 3) and the view (tipo_pagina 2). The data comes from
- * Controladores/Tesoreria/Pagos/CambioBancoEgreso.php, which reads it
- * through App\Treasury\BankChange.
+ * Tesorería > Cambio de banco > Modificar banco egreso and Modificar banco
+ * egreso nómina: the search (tipo_pagina 3) and the view (tipo_pagina 2).
+ * The data comes from Controladores/Tesoreria/Pagos/CambioBancoEgreso.php
+ * (or CambioBancoEgresoNomina.php), which reads it through
+ * App\Treasury\BankChange.
  */
 import { formatNumber } from "../../utils/generales.js";
 
-const urlControlador = base_url + "/Tesoreria/Pagos/CambioBancoEgreso";
-const urlBuscar = base_url + "/tesoreria/cambio-banco/egresos/buscar";
-const urlVer = base_url + "/tesoreria/cambio-banco/egresos/ver/";
-const claveBusqueda = "cambioBancoEgresoBuscar";
+/** The screens this file serves, by the path segment of their routes. */
+const pantallas = {
+    egresos: { controlador: "CambioBancoEgreso", claveBusqueda: "cambioBancoEgresoBuscar" },
+    "egresos-nomina": { controlador: "CambioBancoEgresoNomina", claveBusqueda: "cambioBancoEgresoNominaBuscar" },
+};
+const segmento = window.location.pathname.match(/\/cambio-banco\/([^/]+)\//)?.[1];
+const ruta = segmento in pantallas ? segmento : "egresos";
+const urlControlador = base_url + "/Tesoreria/Pagos/" + pantallas[ruta].controlador;
+const urlBuscar = base_url + "/tesoreria/cambio-banco/" + ruta + "/buscar";
+const urlVer = base_url + "/tesoreria/cambio-banco/" + ruta + "/ver/";
+const claveBusqueda = pantallas[ruta].claveBusqueda;
 
 const app = {
     data() {
