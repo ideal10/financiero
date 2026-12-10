@@ -29,7 +29,10 @@ final readonly class AccountLedgerEntry
     }
 
     /**
-     * @return array{date: string, voucher_type: int, voucher_type_name: string, voucher_number: string, account: string, account_name: string, cost_center: string, third_party: string, third_party_name: string, detail: string, balance_before: float, debit: float, credit: float, balance_after: float}
+     * The running balances also go as the legacy screen handed them to its
+     * exports (AccountLedgerResult::exported()).
+     *
+     * @return array{date: string, voucher_type: int, voucher_type_name: string, voucher_number: string, account: string, account_name: string, cost_center: string, third_party: string, third_party_name: string, detail: string, balance_before: float, debit: float, credit: float, balance_after: float, exported_balance_before: float, exported_balance_after: float}
      */
     public function toArray(): array
     {
@@ -48,6 +51,8 @@ final readonly class AccountLedgerEntry
             'debit' => $this->debit,
             'credit' => $this->credit,
             'balance_after' => $this->balanceAfter,
+            'exported_balance_before' => AccountLedgerResult::exported($this->balanceBefore),
+            'exported_balance_after' => AccountLedgerResult::exported($this->balanceAfter),
         ];
     }
 }
