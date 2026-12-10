@@ -1,5 +1,6 @@
 <?php
 
+use App\Budget\Signatory;
 use App\Inventory\Procurement\ProcurementPlanCertificatePdf;
 use App\Inventory\Procurement\ProcurementPlanCertificateRepository;
 use App\Pdf\Issuer;
@@ -13,6 +14,10 @@ if ($certificate === null) {
     die();
 }
 
+$signature = ['firma' => $certificate::SIGNATURE, 'consecutivo' => $certificate->number, 'fecha' => $certificate->issuedOn];
+setFirmaPdf($signature);
+$signatories = array_map(Signatory::fromSignedDocumentRow(...), getFirmaPdf($signature));
+
 $pdf = new ProcurementPlanCertificatePdf(
     Issuer::current($linkbd),
     $certificate,
@@ -21,5 +26,6 @@ $pdf = new ProcurementPlanCertificatePdf(
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
     (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? '')),
     'assets/img/anulado.png',
+    $signatories,
 );
 $pdf->render()->Output('certificado_plan_anual_adquisicion_'.$certificate->number.'.pdf', 'I');

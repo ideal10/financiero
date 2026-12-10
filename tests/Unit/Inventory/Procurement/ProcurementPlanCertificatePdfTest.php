@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Inventory\Procurement;
 
+use App\Budget\Signatory;
 use App\Inventory\Procurement\ProcurementPlanCertificatePdf;
 use App\Pdf\Issuer;
 use PHPUnit\Framework\TestCase;
@@ -19,6 +20,26 @@ final class ProcurementPlanCertificatePdfTest extends TestCase
 
         $this->assertGreaterThan(1, $pdf->getNumPages());
         $this->assertStringStartsWith('%PDF-', $pdf->Output('', 'S'));
+    }
+
+    public function test_it_prints_a_card_for_every_signer(): void
+    {
+        $signatories = [
+            new Signatory('JOSE RICARDO MORALES', 'ALMACENISTA MUNICIPAL'),
+            new Signatory('DIANA DUQUE', 'SECRETARIA DE GOBIERNO'),
+            new Signatory('CARLOS VEGA', 'ALCALDE MUNICIPAL'),
+        ];
+        $pdf = new ProcurementPlanCertificatePdf(new Issuer('Municipio', '1'), ProcurementPlanCertificateTest::certificate(), signatories: $signatories);
+        $pdf->setCompression(false);
+
+        $pdf->render();
+        $this->assertSame(1, $pdf->getNumPages());
+        $output = $pdf->Output('', 'S');
+
+        foreach ($signatories as $signatory) {
+            $this->assertStringContainsString($signatory->name, $output);
+            $this->assertStringContainsString($signatory->position, $output);
+        }
     }
 
     public function test_it_renders_a_voided_certificate_without_products(): void
