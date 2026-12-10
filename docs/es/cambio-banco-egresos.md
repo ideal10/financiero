@@ -1,10 +1,15 @@
 # Cambio de banco de egresos
 
-Esta guía describe la pantalla **Tesorería › Cambio de Banco › Modificar Banco
-Egreso**: qué hace, dónde vive su código, qué reglas aplica y qué cambió respecto
-a las páginas legacy `teso-buscaegresobanco.php` y `teso-egresobancover.php`, que
-reemplaza. Sirve también de ejemplo de cómo modernizar una pantalla legacy de
-financiero con Vue y con la lógica en `app/`.
+Esta guía describe las pantallas **Tesorería › Cambio de Banco › Modificar Banco
+Egreso** y **Modificar Banco Egreso Nómina**: qué hacen, dónde vive su código,
+qué reglas aplican y qué cambió respecto a las páginas legacy que reemplazan
+(`teso-buscaegresobanco.php` y `teso-egresobancover.php`;
+`teso-buscaegresonominabanco.php` y `teso-egresonominabancover.php`). Sirve
+también de ejemplo de cómo modernizar una pantalla legacy de financiero con Vue
+y con la lógica en `app/`.
+
+Las dos pantallas son la misma con distintas tablas. Lo que sigue describe la
+de egresos; las diferencias de nómina están en [Egresos de nómina](#egresos-de-nómina).
 
 ## Qué hace
 
@@ -56,10 +61,10 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 | Dominio | `app/Treasury/BankChange/` | Reglas, validación, consultas y escritura. Sin `$_POST` ni `$_SESSION`. |
 | Paginación | `app/Pagination.php` | Calcula el `LIMIT` y los botones que dibuja el componente compartido `paginacion`. Sirve para cualquier búsqueda. |
 | Periodo cerrado | `app/Accounting/ClosedPeriod.php` | La versión con consulta preparada de `bloqueos()`. |
-| Controlador | `Controladores/Tesoreria/Pagos/CambioBancoEgreso.php` | Delgado: lee la petición, llama a `App\` y responde HTML o JSON. |
-| Rutas | `Rutas/tesoreria.php` | `tesoreria/cambio-banco/egresos/buscar` y `.../ver`. |
-| Vistas | `Vistas/Tesoreria/Pagos/CambioBancoEgreso/` | `buscar.php` y `ver.php`, con `headerAdmin` y `footerAdmin`. |
-| Vue | `assets/js/Tesoreria/Pagos/cambio_banco_egreso.js` | Vue 3. Llama a `getBuscar`, `getDatos` y `guardar`. |
+| Controladores | `Controladores/Tesoreria/Pagos/CambioBancoEgreso.php` y `CambioBancoEgresoNomina.php` | Delgados: leen la petición, llaman a `App\` y responden HTML o JSON. El de nómina hereda del de egresos y solo cambia el libro, las URLs y el título. |
+| Rutas | `Rutas/tesoreria.php` | `tesoreria/cambio-banco/egresos/...` y `tesoreria/cambio-banco/egresos-nomina/...` (`buscar` y `ver`). |
+| Vistas | `Vistas/Tesoreria/Pagos/CambioBancoEgreso/` | `buscar.php` y `ver.php`, con `headerAdmin` y `footerAdmin`, para las dos pantallas (`$data['nomina']`). |
+| Vue | `assets/js/Tesoreria/Pagos/cambio_banco_egreso.js` | Vue 3, para las dos pantallas: deduce cuál es de la URL. Llama a `getBuscar`, `getDatos` y `guardar`. |
 | Migración | `Database/Migraciones/2026_12_10_000068_alter_tesoegresos_banco_tipo_nu.php` | Ver abajo. |
 | Tests | `tests/Unit/PaginationTest.php`, `tests/Unit/Treasury/BankChange/` | Puros y con base de datos desechable. |
 
@@ -74,6 +79,8 @@ Las clases de `App\Treasury\BankChange`:
 - `BankChangeRequest`: el formulario validado.
 - `BankChangeRecorder`: aplica las reglas en orden y guarda.
 - `PaymentMethod`: cheque o transferencia.
+- `DisbursementBook`: egreso o egreso de nómina. Dice qué tablas y qué tipo de
+  comprobante usa el repositorio.
 - `InvalidBankChange`: un error que se le muestra al usuario tal cual (en español).
 
 El patrón es el mismo de `Parametrización › Presupuesto › Plantillas de
@@ -83,7 +90,8 @@ ni sesión.
 
 ## Endpoints
 
-Todos son `POST` a `/Tesoreria/Pagos/CambioBancoEgreso/<método>` y responden JSON.
+Todos son `POST` a `/Tesoreria/Pagos/CambioBancoEgreso/<método>` (o
+`/Tesoreria/Pagos/CambioBancoEgresoNomina/<método>`) y responden JSON.
 Los campos que solo lee el código nuevo tienen nombres en inglés.
 
 | Método | Recibe | Responde |
@@ -101,7 +109,8 @@ redirecciones (marcadas `RETIRED`), para no romper enlaces ni marcadores:
   (resalta el egreso N);
 - `teso-egresobancover.php?idegre=N` → `/tesoreria/cambio-banco/egresos/ver/N`.
 
-El menú `teso-modificabancos.php` ya enlaza directo a la ruta nueva.
+Las de nómina hacen lo mismo hacia `tesoreria/cambio-banco/egresos-nomina/...`.
+El menú `teso-modificabancos.php` ya enlaza directo a las rutas nuevas.
 
 ## Migración: `tesoegresos_banco.tipo_nu`
 
@@ -143,6 +152,42 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   funciones JS sin uso (`eliminar`, `agregardetalle`, `pdf` hacia
   `pdfegresocambio.php`, `despliegamodalm`…) y los campos ocultos que nadie leía.
 
+## Egresos de nómina
+
+`tesoreria/cambio-banco/egresos-nomina/buscar` y `.../ver/{egreso}` funcionan
+igual que las de egresos, con las mismas reglas, sobre otras tablas:
+
+| | Egresos | Nómina |
+|---|---|---|
+| Documento | `tesoegresos` (201) | `tesoegresosnomina` (201) |
+| Comprobante | `comprobante_det` tipo `6` | `comprobante_det` tipo `17` (líneas "Pago Banco" y "Banco SALUD/PENSION…") |
+| Historial | `tesoegresos_banco` | `tesoegresosnomina_banco` (`tipo_nu` ya era texto: no necesita migración) |
+| `id_orden` | Orden de pago | Nómina |
+| Tercero y valor | De la orden de pago | Del egreso (`valorpago`), sin retenciones |
+| Detalle | Rubros de la orden de pago | Líneas activas de `tesoegresosnomina_det`: tipo, tercero, cuenta, CC y valor |
+
+Además de las correcciones de egresos, respecto a las páginas legacy de nómina:
+
+- **Cheque:** el número de cheque no se podía escribir (el campo era de solo
+  lectura) y la página le anteponía "123" al número anterior. Ahora se escribe.
+- **JavaScript roto:** cambiar la cuenta en modo cheque (`documento` por
+  `document`) y la flecha "siguiente" (`arseFloat`) daban error.
+- **Periodo cerrado:** la página de nómina no lo revisaba. Ahora sí, como en
+  egresos.
+- **Búsqueda:** el filtro "Número de pago" buscaba por número en una pestaña y
+  por tercero en la otra, y el total de "Pagos modificados" contaba solo la
+  vigencia del usuario mientras la lista traía todas.
+- **El `UPDATE` del egreso** no filtraba `tipo_mov`. Ahora solo cambia el 201.
+- **Anular no se trasladó.** La búsqueda legacy tenía un ícono "Anular" que,
+  además del egreso de nómina, anulaba el egreso normal (`tesoegresos`) con el
+  mismo número, reabría su orden de pago y dejaba en cero el comprobante, sin
+  transacción, sin periodo cerrado y sin auditoría. Los egresos de nómina se
+  anulan en **Tesorería › Pagos › Nómina**, que revisa el permiso `d` de su
+  opción y el periodo, libera los descuentos y deja auditoría.
+- **Botones que no se trasladaron:** "Nuevo" (creaba un pago de nómina, no un
+  cambio de banco) y "Exportar PDF" (apuntaba a `pdfegresonominacambio.php`,
+  que no existe).
+
 ## Pruebas
 
 ```bash
@@ -153,11 +198,14 @@ vendor/bin/phpunit tests/Unit/PaginationTest.php tests/Unit/Treasury/BankChange
 salta si no están las variables `PROPERTY_TAX_TEST_DB_HOST`, `_PORT`, `_USER` y
 `_PASSWORD`. Cubre la búsqueda (filtros, paginación, comillas y comodines como
 texto), la lectura del egreso, el guardado completo, el cambio único, el periodo
-cerrado, el egreso anulado y la petición sin cambios.
+cerrado, el egreso anulado y la petición sin cambios. Para nómina cubre la
+búsqueda, la lectura con sus líneas activas y que el guardado no toca el egreso
+normal ni el comprobante tipo `6` que tengan el mismo número.
 
 ## Para las otras opciones de Cambio de Banco
 
-Egreso nómina, recibo de caja, recaudo transferencia e ingresos internos pueden
-seguir el mismo camino dentro de `App\Treasury\BankChange`, con un repositorio por
-documento. `Pagination`, `ClosedPeriod`, `BankAccount` y `PaymentMethod` ya
+Recibo de caja, recaudo transferencia e ingresos internos pueden seguir el mismo
+camino dentro de `App\Treasury\BankChange`. Si su documento se guarda como los
+egresos, basta un caso nuevo en `DisbursementBook`; si no, su propio
+repositorio. `Pagination`, `ClosedPeriod`, `BankAccount` y `PaymentMethod` ya
 sirven tal cual.
