@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Inventory\Procurement;
 
-use App\Budget\Signatory;
-
 /**
  * A certificate that an annual procurement plan entry (PAA) includes the
  * products it lists, as printed by the warehouse.
@@ -14,13 +12,20 @@ final readonly class ProcurementPlanCertificate
 {
     public const string VOIDED = 'N';
 
+    /** The `adm_firma.id` of the document signatures that sign it. */
+    public const int SIGNATURE = 6;
+
     /**
+     * @param  string  $date  d/m/Y, as printed
+     * @param  string  $issuedOn  Y-m-d, as stored: the date its signers are
+     *                            looked up and recorded for
      * @param  list<array{code: string, name: string, entersWarehouse: bool}>  $products
      */
     public function __construct(
         public string $number,
         public string $fiscalYear,
         public string $date,
+        public string $issuedOn,
         public string $status,
         public string $planCode,
         public string $planDescription,
@@ -32,7 +37,6 @@ final readonly class ProcurementPlanCertificate
         public string $duration,
         public string $responsible,
         public array $products,
-        public Signatory $authorizer,
     ) {
     }
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Inventory\Procurement;
 
-use App\Budget\Signatory;
 use App\Inventory\Procurement\ProcurementPlanCertificate;
 use PHPUnit\Framework\TestCase;
 
@@ -33,6 +32,7 @@ final class ProcurementPlanCertificateTest extends TestCase
             number: '12',
             fiscalYear: '2026',
             date: '14/01/2026',
+            issuedOn: '2026-01-14',
             status: $status,
             planCode: '4',
             planDescription: 'ASESORÍA PRESUPUESTAL',
@@ -44,7 +44,6 @@ final class ProcurementPlanCertificateTest extends TestCase
             duration: '3 meses y 15 días',
             responsible: 'SECRETARÍA DE HACIENDA',
             products: $products,
-            authorizer: new Signatory('JOSE RICARDO MORALES', 'ALMACENISTA MUNICIPAL'),
         );
     }
 }
