@@ -6,6 +6,7 @@ namespace Tests\Unit\Accounting\TrialBalance;
 
 use App\Accounting\TrialBalance\TrialBalanceLine;
 use App\Accounting\TrialBalance\TrialBalanceReport;
+use App\Accounting\TrialBalance\TrialBalanceResult;
 use PHPUnit\Framework\TestCase;
 
 final class TrialBalanceReportTest extends TestCase
@@ -70,5 +71,17 @@ final class TrialBalanceReportTest extends TestCase
         $this->assertSame('Todas', TrialBalanceReport::fromRequest([])->accountRange());
         $this->assertSame('11', TrialBalanceReport::fromRequest(['cuenta1' => '11'])->accountRange());
         $this->assertSame('11', TrialBalanceReport::fromRequest(['cuenta1' => '11', 'cuenta2' => '11'])->accountRange());
+    }
+
+    public function test_a_computed_balance_reports_its_lines_and_the_exported_totals(): void
+    {
+        $line = new TrialBalanceLine('11', 'EFECTIVO', 1.0, 2.0, 3.0, 0.0);
+        $result = new TrialBalanceResult([$line], 2, 45703413.38499999, 2.0, 3.0, 0.0);
+
+        $report = TrialBalanceReport::fromResult($result, ' 1 ', '', '01/01/2026', '31/12/2026', 'CENTRAL');
+
+        $this->assertSame([$line], $report->lines);
+        $this->assertSame(['1', '', '01/01/2026', '31/12/2026', 'CENTRAL'], [$report->accountFrom, $report->accountTo, $report->dateFrom, $report->dateTo, $report->costCenter]);
+        $this->assertSame(45703413.385, $report->totalOpeningBalance);
     }
 }
