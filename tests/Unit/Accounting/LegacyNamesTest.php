@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Accounting;
+
+use App\Accounting\LegacyNames;
+use PHPUnit\Framework\TestCase;
+use Tests\Unit\ThrowawayDatabase;
+
+final class LegacyNamesTest extends TestCase
+{
+    use ThrowawayDatabase;
+
+    public function test_an_account_takes_the_old_chart_name_first_and_only_auxiliary_accounts_have_one(): void
+    {
+        $con = $this->throwawayDatabase();
+        $con->query('CREATE TABLE cuentas (cuenta VARCHAR(20), nombre VARCHAR(400), tipo VARCHAR(10))');
+        $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(400), tipo VARCHAR(10))');
+        $con->query("INSERT INTO cuentas VALUES ('111005001', 'PLAN ANTERIOR', 'Auxiliar')");
+        $con->query("INSERT INTO cuentasnicsp VALUES ('111005001', 'BANCO UNO', 'Auxiliar'), ('111005002', 'BANCO DOS', 'Auxiliar'), ('1110', 'DEPOSITOS', 'Mayor')");
+
+        $names = new LegacyNames($con);
+
+        $this->assertSame(['PLAN ANTERIOR', 'BANCO DOS', '', ''], [$names->account('111005001'), $names->account('111005002'), $names->account('1110'), $names->account('9')]);
+    }
+
+    public function test_a_third_party_joins_its_non_empty_name_parts(): void
+    {
+        $con = $this->throwawayDatabase();
+        $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
+        $con->query("INSERT INTO terceros VALUES ('1001', 'ANA', '', 'PEREZ', NULL, ''), ('2002', '', '', '', '', 'EMPRESA SAS')");
+
+        $names = new LegacyNames($con);
+
+        $this->assertSame(['ANA PEREZ', 'EMPRESA SAS', ''], [$names->thirdParty('1001'), $names->thirdParty('2002'), $names->thirdParty('3003')]);
+    }
+}
