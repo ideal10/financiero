@@ -117,7 +117,7 @@ headerAdmin($data);
         </div>
 
         <h2 class="titulos m-0">Detalle egreso nómina</h2>
-        <div class="table-responsive">
+        <div class="table-responsive" style="height: auto">
             <table class="table fw-normal">
                 <thead>
                     <tr class="text-center">
@@ -166,7 +166,7 @@ headerAdmin($data);
         </div>
 
         <h2 class="titulos m-0">Detalle orden de pago</h2>
-        <div class="table-responsive">
+        <div class="table-responsive" style="height: auto">
             <table class="table fw-normal">
                 <thead>
                     <tr class="text-center">
