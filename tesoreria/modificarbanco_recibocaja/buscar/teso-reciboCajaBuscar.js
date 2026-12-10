@@ -1,3 +1,8 @@
+/**
+ * RETIRED: the script of the legacy teso-modificarBancoReciboCajaBuscar.php,
+ * replaced by assets/js/Tesoreria/Recaudos/cambio_banco_recibo.js (see
+ * docs/es/cambio-banco-recibos-caja.md). No page loads it anymore.
+ */
 const URL ='tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php';
 
 var app = new Vue({
