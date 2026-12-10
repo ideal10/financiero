@@ -10,10 +10,10 @@ use App\Audit\AuditContext;
 /**
  * Saves the bank change of a cash receipt, with the rules of the legacy
  * teso-modificarBancoReciboCajaEditar.php plus the ones it lacked: only an
- * active receipt deposited in a bank, only in an open period of the user,
- * and only when the account changes. A receipt may be changed more than
- * once. Every change is also written to the audit log, in the same
- * transaction.
+ * active receipt, only in an open period of the user, and only when the
+ * account changes. A receipt collected in cash moves to a bank. A receipt
+ * may be changed more than once. Every change is also written to the audit
+ * log, in the same transaction.
  */
 final class ReceiptBankChangeRecorder
 {

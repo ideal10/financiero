@@ -49,12 +49,15 @@
 
         <h2 class="titulos m-0">Banco</h2>
         <p v-if="objRecibo.change_blocker" class="text-danger fw-bold m-0 mb-2">{{ objRecibo.change_blocker }}</p>
+        <p v-else-if="objRecibo.collected_by == 'caja'" class="fw-bold m-0 mb-2">
+            Este recibo está registrado como recaudado por caja (cuenta {{ objRecibo.cash_account }}). Seleccione la cuenta bancaria a la que se cambia: el recibo y su comprobante pasarán a banco.
+        </p>
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Cuenta bancaria<span v-if="isEditable" class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="objForm.cuenta" :disabled="!isEditable">
                     <option value="">Seleccione...</option>
-                    <option v-if="objRecibo.account && !arrCuentas.some((cuenta) => cuenta.account === objRecibo.account)" :value="objRecibo.account">
+                    <option v-if="objRecibo.collected_by != 'caja' && objRecibo.account && !arrCuentas.some((cuenta) => cuenta.account === objRecibo.account)" :value="objRecibo.account">
                         {{ objRecibo.bank_account_number || objRecibo.account }} - Cuenta {{ objRecibo.account }} (inactiva)
                     </option>
                     <option v-for="cuenta in arrCuentas" :key="cuenta.account" :value="cuenta.account">

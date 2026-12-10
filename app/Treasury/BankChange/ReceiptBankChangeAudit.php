@@ -12,7 +12,8 @@ use App\Audit\AuditEntry;
 /**
  * The audit entry of a cash receipt bank change: an edit of the receipt,
  * with the receipt and the reason as its header and the bank before and
- * after as its table.
+ * after as its table (the cash account before, for a receipt collected in
+ * cash).
  */
 final class ReceiptBankChangeAudit
 {
@@ -44,8 +45,9 @@ final class ReceiptBankChangeAudit
                 ],
                 ['Dato', 'Anterior', 'Nuevo'],
                 [
-                    ['Banco', $previous->bank ?? '', $request->account->bank],
-                    ['Cuenta contable', $current->account, $request->account->account],
+                    ['Recaudado', $current->isCollectedInCash() ? 'Caja' : 'Banco', 'Banco'],
+                    ['Banco', $current->isCollectedInCash() ? '' : ($previous->bank ?? ''), $request->account->bank],
+                    ['Cuenta contable', $current->voucherAccount(), $request->account->account],
                     ['No. cuenta bancaria', $current->bankAccountNumber, $request->account->number],
                 ],
             ),
