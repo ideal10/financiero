@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounting\AccountLedger;
 
+use App\Accounting\LegacyNames;
 use App\Query;
 use mysqli;
 
@@ -35,14 +36,11 @@ final class AccountLedgerCalculator
     /** @var array<string, string> */
     private array $voucherTypeNames = [];
 
-    /** @var array<string, string> */
-    private array $thirdPartyNames = [];
-
-    /** @var array<string, string> */
-    private array $accountNames = [];
+    private readonly LegacyNames $names;
 
     public function __construct(private readonly mysqli $entity)
     {
+        $this->names = new LegacyNames($entity);
     }
 
     public function calculate(AccountLedgerCriteria $criteria): AccountLedgerResult
@@ -134,7 +132,7 @@ final class AccountLedgerCalculator
                 accountName: $this->accountName($account),
                 costCenter: (string) ($row['centrocosto'] ?? ''),
                 thirdParty: $thirdParty,
-                thirdPartyName: $this->thirdPartyName($thirdParty),
+                thirdPartyName: $this->names->thirdParty($thirdParty),
                 detail: (string) ($row['detalle'] ?? ''),
                 balanceBefore: $balance,
                 debit: $debit,
@@ -158,27 +156,11 @@ final class AccountLedgerCalculator
     }
 
     /**
-     * The account's name as the legacy `buscacuenta()` gave it: from the old
-     * chart (`cuentas`) when it has one there, otherwise from the NICSP chart,
-     * the last matching auxiliary account in each.
+     * The account's name as the legacy `buscacuenta()` gave it (LegacyNames).
      */
     public function accountName(string $account): string
     {
-        if (! isset($this->accountNames[$account])) {
-            $name = '';
-            foreach (['cuentas', 'cuentasnicsp'] as $chart) {
-                $rows = Query::select($this->entity, "SELECT nombre FROM {$chart} WHERE cuenta = ? AND tipo = 'Auxiliar'", [$account]);
-                if ($rows !== []) {
-                    $name = (string) $rows[array_key_last($rows)]['nombre'];
-                }
-                if ($name !== '') {
-                    break;
-                }
-            }
-            $this->accountNames[$account] = $name;
-        }
-
-        return $this->accountNames[$account];
+        return $this->names->account($account);
     }
 
     private function voucherTypeName(string $type): string
@@ -188,26 +170,6 @@ final class AccountLedgerCalculator
             'SELECT nombre FROM tipo_comprobante WHERE codigo = ? + 0',
             [$type],
         )[0]['nombre'] ?? '');
-    }
-
-    /**
-     * The third party's name as the legacy `buscatercero()` gave it: the
-     * non-empty name parts and the company name, joined by spaces.
-     */
-    private function thirdPartyName(string $document): string
-    {
-        if (! isset($this->thirdPartyNames[$document])) {
-            $row = Query::select(
-                $this->entity,
-                'SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ?',
-                [$document],
-            )[0] ?? [];
-            $this->thirdPartyNames[$document] = implode(' ', array_filter(
-                [$row['nombre1'] ?? null, $row['nombre2'] ?? null, $row['apellido1'] ?? null, $row['apellido2'] ?? null, $row['razonsocial'] ?? null],
-            ));
-        }
-
-        return $this->thirdPartyNames[$document];
     }
 
     /**
