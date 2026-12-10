@@ -238,10 +238,10 @@ const app = {
             document.body.removeChild(form);
         },
 
-        /** The legacy Auxiliar por cuenta y tercero, with the account and the period. */
+        /** The Auxiliar por cuenta y tercero of the account, with the period. */
         abrirCuentaTercero() {
-            const params = new URLSearchParams({ cod: this.objFiltros.cuenta, fec: this.objFiltros.fecha, fec1: this.objFiltros.fecha2 });
-            window.open(base_url + "/cont-auxiliarcuentatercero.php?" + params.toString());
+            const params = new URLSearchParams({ cuenta: this.objFiltros.cuenta, cuenta2: this.objFiltros.cuenta, fecha: this.objFiltros.fecha, fecha2: this.objFiltros.fecha2 });
+            window.open(base_url + "/contabilidad/reportes/auxiliar-cuenta-tercero?" + params.toString());
         },
 
         abrirCuentas() {

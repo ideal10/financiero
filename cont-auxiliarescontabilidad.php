@@ -75,7 +75,7 @@ if (!checkPermisoLegacy("r", "cont-auxiliarescontabilidad")) {
 				<ol id="lista2">
 					<li onClick="location.href='contabilidad/reportes/auxiliar-cuenta'" style="cursor:pointer;">Auxiliar por cuenta</li>
 					<li onClick="location.href='cont-auxiliartercero.php'" style="cursor:pointer;">Auxiliar por tercero</li>
-					<li onClick="location.href='cont-auxiliarcuentatercero.php'" style="cursor:pointer;">Auxiliar por cuenta y tercero</li>
+					<li onClick="location.href='contabilidad/reportes/auxiliar-cuenta-tercero'" style="cursor:pointer;">Auxiliar por cuenta y tercero</li>
 					<li onClick="location.href='cont-auxiliartercerocuenta.php'" style="cursor:pointer;">Auxiliar por tercero y cuenta</li>
 					<li onClick="location.href='cont-auxiliarmovimientos.php'" style="cursor:pointer;">Movimientos por periodos</li>
 					<li onClick="location.href='cont-auxiliarcuentas.php'" style="cursor:pointer;">Auxiliar de varias cuentas</li>
