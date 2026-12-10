@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Balance de prueba NICSP now lives at
+ * contabilidad/reportes/balance-prueba (Controladores/Contabilidad/Reportes/BalancePrueba.php,
+ * App\Accounting\TrialBalance), which gives the same numbers. This page only
+ * forwards the menu option, old links and bookmarks there; the code below is
+ * kept only as a record. See docs/es/balance-prueba.md.
+ */
+header('Location: contabilidad/reportes/balance-prueba');
+exit;
+?>
+<?php
 ini_set('max_execution_time', 3600);
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
