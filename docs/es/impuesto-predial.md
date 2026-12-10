@@ -449,8 +449,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-recibocajaverult.php` | sin menú activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `tesoreria/modificarbanco_ingresos/buscar/teso-ingresosBuscar.php` | activo | `tesoliquidapredial` | — |
 | `tesoreria/modificarbanco_ingresos/editar/teso-ingresosEditar.php` | activo | `tesoliquidapredial` | `comprobante_det` |
-| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | activo | `tesoliquidapredial` | — |
-| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | activo | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
+| `tesoreria/modificarbanco_recibocaja/buscar/teso-reciboCajaBuscar.php` | retirado | `tesoliquidapredial` | — |
+| `tesoreria/modificarbanco_recibocaja/editar/teso-reciboCajaEditar.php` | retirado | `tesoingresos_predial`, `tesoliquidapredial` | `comprobante_det`, `tesoreciboscaja` |
 
 ### Contabilidad, causación y reflejar
 

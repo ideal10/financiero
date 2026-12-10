@@ -1,0 +1,135 @@
+# Cambio de banco de recibos de caja
+
+Esta guía describe la pantalla **Tesorería › Cambio de Banco › Modificar Banco
+Recibo Caja**: qué hace, dónde vive su código, qué reglas aplica y qué cambió
+respecto a las páginas legacy que reemplaza (`teso-modificarBancoReciboCajaBuscar.php`
+y `teso-modificarBancoReciboCajaEditar.php`, con su AJAX en
+`tesoreria/modificarbanco_recibocaja/`). Sigue el mismo patrón que el
+[cambio de banco de egresos](cambio-banco-egresos.md) y reutiliza sus piezas.
+
+## Qué hace
+
+Un recibo de caja (`tesoreciboscaja`) recaudado por banco queda consignado en una
+cuenta bancaria de la entidad (`cuentabanco`). Si se consignó en otra cuenta, esta
+pantalla:
+
+1. cambia la cuenta del recibo;
+2. cambia esa misma cuenta en las líneas de su comprobante contable
+   (`comprobante_det`, tipo de comprobante `5`);
+3. deja el cambio registrado en `tesoreciboscaja_banco`: los números de cuenta
+   anterior y nuevo, quién lo hizo, cuándo y por qué;
+4. escribe la entrada de **auditoría**.
+
+Tiene dos pantallas:
+
+- **Buscar** (`/tesoreria/cambio-banco/recibos-caja/buscar`), con dos pestañas:
+  - *Recibos general*: todos los recibos con su estado, filtrando por número o
+    concepto y por tercero (nombre o documento);
+  - *Recibos modificados*: el historial de cambios, filtrando además por
+    liquidación.
+
+  Doble clic en una fila abre el recibo.
+- **Ver** (`/tesoreria/cambio-banco/recibos-caja/ver/{recibo}`): los datos del
+  recibo, la cuenta bancaria, la causa del cambio, los cambios anteriores y el
+  detalle de ingresos. Las flechas pasan al recibo anterior o siguiente.
+
+El tercero y el detalle dependen del tipo de recibo, como en la página legacy:
+
+| Tipo | Liquidación (tercero) | Detalle |
+|---|---|---|
+| `1` Predial | `tesoliquidapredial` | `tesoreciboscaja_det` con los nombres de `tesoingresos_predial` |
+| `2` Industria y Comercio | `tesoindustria` | El ingreso `02` por el valor de una cuota (`valortotal / ncuotas`) |
+| `3` Otros Recaudos | `tesorecaudos` | `tesorecaudos_det` con los nombres de `tesoingresos` |
+
+## Reglas
+
+| Regla | Dónde |
+|---|---|
+| Solo se cambia un recibo **activo** (`estado = 'S'`). | `ReceiptBankDetails::changeBlocker()` |
+| Solo se cambia un recibo **recaudado por banco** (`recaudado = 'banco'`) que tenga cuenta bancaria. | `ReceiptBankDetails::changeBlocker()` |
+| La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `ReceiptBankChangeRequest::fromInput()` |
+| La **causa** del cambio es obligatoria. | `ReceiptBankChangeRequest::fromInput()` |
+| El **periodo** del recibo debe estar abierto para el usuario. | `App\Accounting\ClosedPeriod` |
+| Si la cuenta es la misma, no se guarda nada. | `ReceiptBankChangeRequest::changes()` |
+| Un recibo se puede cambiar **varias veces**, como en la página legacy. | — |
+| Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `ReceiptBankChangeRepository::record()` |
+| Las escrituras (recibo, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `ReceiptBankChangeRepository::record()` (transacción) |
+
+Los permisos son los de la opción del menú **Cambio de Banco**
+(`teso-modificabancos`): `r` para buscar y ver, `u` para guardar. El botón
+Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Dominio | `app/Treasury/BankChange/`: `ReceiptBankChangeRepository`, `ReceiptBankChangeRecorder`, `ReceiptBankChangeRequest`, `ReceiptBankDetails`, `ReceiptSummary`, `ReceiptBankChangeRecord`, `ReceiptType`, `ReceiptBankChangeAudit` |
+| Compartido con egresos | `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `App\Accounting\ClosedPeriod`, `App\Audit` |
+| Controlador | `Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php` |
+| Rutas | `Rutas/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
+| Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecibo/buscar.php` y `ver.php` |
+| Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_recibo.js` |
+| Tests | `tests/Unit/Treasury/BankChange/ReceiptBankChangeRepositoryTest.php` y `ReceiptBankChangeRequestTest.php` |
+
+## Auditoría
+
+Cada cambio deja una fila en `auditoria` (Administración › Reportes ›
+Auditoría), en la misma transacción del cambio:
+
+| Campo | Valor |
+|---|---|
+| Módulo y opción | Los de la opción **Cambio de Banco** (`teso-modificabancos`) |
+| Acción | `editar` |
+| Función | "Cambio banco recibo de caja" |
+| Consecutivo | El número del recibo |
+| Detalle | Cabecera con recibo, fecha, liquidación, tipo, tercero y causa; tabla **Dato / Anterior / Nuevo** con banco, cuenta contable y número de cuenta |
+
+## Endpoints
+
+Todos son `POST` a `/Tesoreria/Recaudos/CambioBancoRecibo/<método>` y responden
+JSON.
+
+| Método | Recibe | Responde |
+|---|---|---|
+| `getBuscar` | `tipo` (`recibos` o `cambios`), `buscar`, `tercero`, `pagina`, `por_pagina` | `data` y la paginación |
+| `getDatos` | `recibo` | `recibo`, `vecinos`, `cuentas`, `puede_guardar` |
+| `guardar` | `recibo`, `cuenta`, `causa` | `status` y `msg` |
+
+## Enlaces viejos
+
+`teso-modificarBancoReciboCajaBuscar.php` y `teso-modificarBancoReciboCajaEditar.php`
+quedan como redirecciones (marcadas `RETIRED`): `...Editar.php?id=N` lleva a
+`/tesoreria/cambio-banco/recibos-caja/ver/N`. Los archivos de
+`tesoreria/modificarbanco_recibocaja/` también quedan marcados `RETIRED`. Los PHP
+responden `410` sin ejecutar nada, porque armaban su SQL con lo que llegaba en la
+petición. El menú `teso-modificabancos.php` enlaza directo a la ruta nueva.
+
+## Qué cambió respecto a la página legacy
+
+La funcionalidad es la misma. Estos cambios son correcciones:
+
+- **Seguridad:** el SQL usa sentencias preparadas. Antes la búsqueda, el recibo,
+  la cuenta y la causa se interpolaban en las consultas.
+- **Transacción y auditoría:** antes, si fallaba el `INSERT` del historial, el
+  recibo y el comprobante quedaban cambiados sin rastro, y nada iba a la
+  auditoría.
+- **Comprobante:** antes se cambiaban todas las líneas con cuenta `1110…` o
+  `1105…` del comprobante, incluida la caja. Ahora solo las que están en la
+  cuenta bancaria del recibo.
+- **Recibos anulados o reversados:** antes se podían cambiar. Ahora solo se
+  cambian los activos.
+- **Recibos recaudados por caja:** antes, al cambiarlos, la línea de caja del
+  comprobante pasaba al banco pero el recibo seguía diciendo `caja`. Ahora la
+  pantalla los muestra con el aviso y no los cambia.
+- **Periodo cerrado:** la página legacy no lo revisaba.
+- **Misma cuenta:** antes se guardaba un "cambio" sin cambio.
+- **Historial:** se perdían los cambios de usuarios que ya no existen en
+  `usuarios` (`INNER JOIN`). Ahora se muestran con su documento.
+- **Búsqueda:** buscaba solo por el comienzo del número, de 200 en 200, y la
+  pestaña del historial tenía el mismo problema. Ahora busca por número o
+  concepto y por tercero, con el tamaño de página que se elija. Recuerda los
+  filtros al volver desde el ver.
+- **Navegación:** las flechas pasan al recibo anterior o siguiente que existe, no
+  al número ±1.
+- **Código muerto que no se trasladó:** el botón "Agenda" y las librerías de
+  Excel que la página cargaba sin usar.
