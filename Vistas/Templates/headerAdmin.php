@@ -79,7 +79,8 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
             <?php } ?>
 
             <?php /* Only the parts Vue renders wait for it (v-cloak); the header is static and paints with the sidebar. */ ?>
-            <div id="myapp" class ="w-100 content-display">
+            <?php /* data-calendario: the date fields open the shared date picker (css/calendario.js) instead of the browser's. */ ?>
+            <div id="myapp" class ="w-100 content-display" data-calendario>
                 <?php if($isHeader){?>
                 <header class="header-content" id="app-top-bar">
                     <div class = "d-flex justify-between shadow bg-white">
