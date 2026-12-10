@@ -107,7 +107,7 @@ quedan como redirecciones (marcadas `RETIRED`): `...Editar.php?id=N` lleva a
 `/tesoreria/cambio-banco/recibos-caja/ver/N`. Los archivos de
 `tesoreria/modificarbanco_recibocaja/` también quedan marcados `RETIRED`. Los PHP
 responden `410` sin ejecutar nada, porque armaban su SQL con lo que llegaba en la
-petición. El menú `teso-modificabancos.php` enlaza directo a la ruta nueva.
+petición. El menú **Cambio de Banco** (`/tesoreria/cambio-banco/menu`) enlaza directo a la ruta nueva.
 
 ## Qué cambió respecto a la página legacy
 

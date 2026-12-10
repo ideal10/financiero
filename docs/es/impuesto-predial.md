@@ -435,7 +435,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-buscarecibocajaexcel1.php` | activo | `tesoliquidapredial_det` | — |
 | `teso-cierrecaja.php` | activo | `tesoabono`, `tesoliquidapredial_det` | — |
 | `teso-cierrecajaver.php` | activo | `tesoabono`, `tesoliquidapredial_det`, `tesoreciboscaja` | — |
-| `teso-modificabancos.php` | activo | `tesoliquidapredial` | — |
+| `teso-modificabancos.php` | retirado | `tesoliquidapredial` | — |
 | `teso-planos.php` | retirado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-planosmasivo.php` | retirado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `teso-recibocaja-regrabarppto.php` | retirado | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

@@ -48,7 +48,7 @@ class CambioBancoRecibo extends Controllers
 
         $data['botones'] = [
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
-            'atras' => ['mostrar' => true, 'url' => URL.'/teso-modificabancos.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/tesoreria/cambio-banco/menu'],
         ];
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = 'Buscar';

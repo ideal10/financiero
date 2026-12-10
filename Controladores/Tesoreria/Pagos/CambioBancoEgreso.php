@@ -48,7 +48,7 @@ class CambioBancoEgreso extends Controllers
 
         $data['botones'] = [
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.static::SEARCH_URL],
-            'atras' => ['mostrar' => true, 'url' => URL.'/teso-modificabancos.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/tesoreria/cambio-banco/menu'],
         ];
         $data['titulo_pagina'] = static::TITLE;
         $data['nombre_tipo_pagina'] = 'Buscar';
