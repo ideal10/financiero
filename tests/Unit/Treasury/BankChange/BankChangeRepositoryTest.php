@@ -9,7 +9,7 @@ use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
 use App\Treasury\BankChange\DisbursementBook;
-use App\Treasury\BankChange\DisbursementSearch;
+use App\Treasury\BankChange\BankChangeSearch;
 use App\Treasury\BankChange\InvalidBankChange;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -21,7 +21,7 @@ final class BankChangeRepositoryTest extends TestCase
 
     public function test_it_lists_the_active_disbursements_newest_first_with_the_third_party_name(): void
     {
-        $result = (new BankChangeRepository($this->database()))->disbursements(new DisbursementSearch());
+        $result = (new BankChangeRepository($this->database()))->disbursements(new BankChangeSearch());
 
         $this->assertSame([1522, 1520], array_map(fn ($row) => $row->number, $result['rows']));
         $this->assertSame('JUAN PEREZ', $result['rows'][1]->thirdPartyName);
@@ -33,9 +33,9 @@ final class BankChangeRepositoryTest extends TestCase
     {
         $repository = new BankChangeRepository($this->database());
 
-        $byConcept = $repository->disbursements(new DisbursementSearch(term: 'papelería'));
-        $byThirdParty = $repository->disbursements(new DisbursementSearch(thirdParty: 'perez'));
-        $byDocument = $repository->disbursements(new DisbursementSearch(thirdParty: '900123'));
+        $byConcept = $repository->disbursements(new BankChangeSearch(term: 'papelería'));
+        $byThirdParty = $repository->disbursements(new BankChangeSearch(thirdParty: 'perez'));
+        $byDocument = $repository->disbursements(new BankChangeSearch(thirdParty: '900123'));
 
         $this->assertSame([1522], array_map(fn ($row) => $row->number, $byConcept['rows']));
         $this->assertSame([1520], array_map(fn ($row) => $row->number, $byThirdParty['rows']));
@@ -46,13 +46,13 @@ final class BankChangeRepositoryTest extends TestCase
     {
         $repository = new BankChangeRepository($this->database());
 
-        $this->assertSame([], $repository->disbursements(new DisbursementSearch(term: "' OR '1'='1"))['rows']);
-        $this->assertSame([], $repository->disbursements(new DisbursementSearch(term: '%'))['rows']);
+        $this->assertSame([], $repository->disbursements(new BankChangeSearch(term: "' OR '1'='1"))['rows']);
+        $this->assertSame([], $repository->disbursements(new BankChangeSearch(term: '%'))['rows']);
     }
 
     public function test_it_pages_the_results(): void
     {
-        $result = (new BankChangeRepository($this->database()))->disbursements(new DisbursementSearch(page: 2, perPage: 1));
+        $result = (new BankChangeRepository($this->database()))->disbursements(new BankChangeSearch(page: 2, perPage: 1));
 
         $this->assertSame([1520], array_map(fn ($row) => $row->number, $result['rows']));
         $this->assertSame(2, $result['pagination']->totalPages());
@@ -127,9 +127,9 @@ final class BankChangeRepositoryTest extends TestCase
         $this->recorder($con)->record($this->form(), '1098', 'tesorero', '2026-12-10', $this->audit());
 
         $repository = new BankChangeRepository($con);
-        $all = $repository->changes(new DisbursementSearch());
-        $byOrder = $repository->changes(new DisbursementSearch(term: '88'));
-        $other = $repository->changes(new DisbursementSearch(thirdParty: 'suministros'));
+        $all = $repository->changes(new BankChangeSearch());
+        $byOrder = $repository->changes(new BankChangeSearch(term: '88'));
+        $other = $repository->changes(new BankChangeSearch(thirdParty: 'suministros'));
 
         $this->assertSame([1520], array_map(fn ($row) => $row->disbursement, $all['rows']));
         $this->assertSame('JUAN PEREZ', $all['rows'][0]->thirdPartyName);
@@ -178,7 +178,7 @@ final class BankChangeRepositoryTest extends TestCase
 
     public function test_it_lists_the_active_payroll_disbursements(): void
     {
-        $result = $this->payroll($this->database())->disbursements(new DisbursementSearch());
+        $result = $this->payroll($this->database())->disbursements(new BankChangeSearch());
 
         $this->assertSame([1520], array_map(fn ($row) => $row->number, $result['rows']));
         $this->assertSame(['NOMINA MARZO 2026', 'JUAN PEREZ', 2900.0], [$result['rows'][0]->concept, $result['rows'][0]->thirdPartyName, $result['rows'][0]->value]);
@@ -224,7 +224,7 @@ final class BankChangeRepositoryTest extends TestCase
         );
         $this->assertSame('0', $con->query('SELECT COUNT(*) FROM tesoegresos_banco')->fetch_row()[0]);
 
-        $history = $this->payroll($con)->changes(new DisbursementSearch());
+        $history = $this->payroll($con)->changes(new BankChangeSearch());
         $this->assertSame([1520], array_map(fn ($row) => $row->disbursement, $history['rows']));
         $this->assertSame(['transferencia', 'cheque', 'Cuenta embargada'], [$history['rows'][0]->previousMethod, $history['rows'][0]->newMethod, $history['rows'][0]->reason]);
     }

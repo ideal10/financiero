@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Treasury\BankChange;
 
 /**
- * The filters of the "Modificar banco egreso" search: free text over the
- * number and concept (and, for the change history, the payment order), the
- * third party's name or ID, and the page.
+ * The filters of the bank change searches (disbursements and cash
+ * receipts): free text over the number and concept (and, for the change
+ * history, the payment order or settlement), the third party's name or ID,
+ * and the page.
  */
-final readonly class DisbursementSearch
+final readonly class BankChangeSearch
 {
     /** The page sizes the screen offers; anything else shows every row. */
     public const array PAGE_SIZES = [10, 20, 30, 50, 100];
