@@ -52,6 +52,9 @@
         <p v-else-if="objRecibo.collected_by == 'caja'" class="fw-bold m-0 mb-2">
             Este recibo está registrado como recaudado por caja (cuenta {{ objRecibo.cash_account }}). Seleccione la cuenta bancaria a la que se cambia: el recibo y su comprobante pasarán a banco.
         </p>
+        <p v-if="!objRecibo.change_blocker && objRecibo.collected_by == 'caja'" class="text-danger fw-bold m-0 mb-2">
+            Use esta opción solo si el dinero se consignó directamente en el banco. Si ya se registró una consignación de caja a banco con este dinero, el valor quedará duplicado en el banco.
+        </p>
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Cuenta bancaria<span v-if="isEditable" class="text-danger fw-bolder">*</span>:</label>
