@@ -6,7 +6,7 @@
             <li onclick="window.location.href='<?= URL ?>/tesoreria/cambio-banco/egresos-nomina/buscar'">Modificar banco egreso nómina</li>
             <li onclick="window.location.href='<?= URL ?>/tesoreria/cambio-banco/recibos-caja/buscar'">Modificar banco recibo de caja</li>
             <li onclick="window.location.href='<?= URL ?>/tesoreria/cambio-banco/recaudos-transferencia/buscar'">Modificar banco recaudo transferencia</li>
-            <li onclick="window.location.href='<?= URL ?>/teso-modificarBancoIngresosBuscar.php'">Modificar banco ingresos internos</li>
+            <li onclick="window.location.href='<?= URL ?>/tesoreria/cambio-banco/ingresos-internos/buscar'">Modificar banco ingresos internos</li>
         </ol>
     </div>
 </div>
