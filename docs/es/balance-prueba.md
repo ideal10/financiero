@@ -81,8 +81,8 @@ exportaciones usan siempre todos los movimientos.
 
 **Otras opciones:**
 
-- el botón **Auxiliar por cuenta y tercero** abre `cont-auxiliarcuentatercero.php`,
-  que sigue siendo legacy;
+- el botón **Auxiliar por cuenta y tercero** abre esa pantalla con la cuenta y
+  el periodo (ver `auxiliar-cuenta-tercero.md`);
 - **Atrás** vuelve a `cont-auxiliarescontabilidad.php`.
 
 **Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
