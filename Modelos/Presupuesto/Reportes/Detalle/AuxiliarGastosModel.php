@@ -31,7 +31,7 @@
                 AND TB2.id_fuente = '$filtros[fuente]' 
                 AND TB2.medio_pago = '$filtros[medio_pago]' 
                 AND TB2.indicador_producto = '{$filtros['proyecto']['indicador']}' 
-                AND (TB2.metas = '{$filtros['proyecto']['meta']}'  OR TB2.metas = '0') 
+                AND TB2.metas = '{$filtros['proyecto']['meta']}' 
                 AND TB2.vigencia_gasto = '$filtros[vigencia_gasto]' 
                 GROUP BY TB1.codigo, TB1.vigencia, TB2.id_fuente, TB2.medio_pago, TB2.vigencia_gasto, TB2.indicador_producto,TB2.metas";
             }
@@ -90,7 +90,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($e['tipo_acto_adm'] == 2) {
@@ -154,7 +154,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($e['tipo_acto_adm'] == 2) {
@@ -217,7 +217,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($e['tipo_acto_adm'] == 2) {
