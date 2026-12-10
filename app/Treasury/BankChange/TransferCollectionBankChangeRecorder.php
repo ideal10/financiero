@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\BankChange;
+
+use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
+
+/**
+ * Saves the bank change of a transfer collection, with the rules of the
+ * legacy teso-modificarBancoRecaudoEditar.php plus the ones it lacked: only
+ * an active collection with funds (CSF) whose voucher has one bank account,
+ * only in an open period of the user, and only when the account changes. A
+ * collection may be changed more than once. Every change is also written to
+ * the audit log, in the same transaction.
+ */
+final class TransferCollectionBankChangeRecorder
+{
+    public function __construct(
+        private readonly TransferCollectionBankChangeRepository $repository,
+        private readonly ClosedPeriod $closedPeriod,
+        private readonly BankAccountDirectory $accounts,
+    ) {
+    }
+
+    /**
+     * @param  array<string, mixed>  $input  the view's form (see TransferCollectionBankChangeRequest::fromInput())
+     * @param  string  $userId  the user's ID document, which the closed period is set for and the change log keeps
+     * @param  AuditContext  $audit  who makes the change, from where and when (its moment is the change's too)
+     *
+     * @throws InvalidBankChange
+     */
+    public function record(array $input, string $userId, AuditContext $audit): void
+    {
+        $request = TransferCollectionBankChangeRequest::fromInput($input, $this->accounts->active());
+
+        $current = $this->repository->collection($request->collection);
+        if ($current === null) {
+            throw new InvalidBankChange('El recaudo no existe.');
+        }
+
+        $blocker = $current->changeBlocker();
+        if ($blocker !== null) {
+            throw new InvalidBankChange($blocker);
+        }
+
+        if (! $this->closedPeriod->isOpenFor($userId, $current->date)) {
+            throw new InvalidBankChange('El periodo del recaudo está cerrado para su usuario: no puede modificar documentos con fecha '.$current->date.'.');
+        }
+
+        if (! $request->changes($current)) {
+            throw new InvalidBankChange('El recaudo ya está en esa cuenta bancaria.');
+        }
+
+        $entry = TransferCollectionBankChangeAudit::entry($audit, $current, $request);
+        $this->repository->record($request, $current, $userId, $audit->recordedAt, $entry);
+    }
+}

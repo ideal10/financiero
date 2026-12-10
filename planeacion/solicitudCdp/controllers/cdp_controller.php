@@ -153,6 +153,21 @@
                     "objeto" => strClean(replaceChar($_POST["objeto"])),
                     "vigencias_futuras"=>json_decode($_POST["vigencias_futuras"],true)
                 ];
+
+                $vecinas = $this->get_solicitudes_vecinas($dataCab["id"]);
+                $anterior = $vecinas["anterior"];
+                $siguiente = $vecinas["siguiente"];
+                if ($anterior && $dataCab["fechaSolicitud"] < $anterior["fecha_solicitud"]) {
+                    $arrResponse = ["status" => false, "msg" => "La fecha de solicitud no puede ser anterior a la de la solicitud Nº " . $anterior["consecutivo"] . " (" . $anterior["fecha_solicitud"] . ")"];
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+                if ($siguiente && $dataCab["fechaSolicitud"] > $siguiente["fecha_solicitud"]) {
+                    $arrResponse = ["status" => false, "msg" => "La fecha de solicitud no puede ser posterior a la de la solicitud Nº " . $siguiente["consecutivo"] . " (" . $siguiente["fecha_solicitud"] . ")"];
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
                 $resp = $this->update_cab($dataCab);
                 if ($resp > 0) {
                     /* $detalles = json_decode($_POST['detalles'],true);

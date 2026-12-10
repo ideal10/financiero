@@ -125,8 +125,8 @@ if (@file_exists(__DIR__.'/lang/spa.php'))
 }
 $pdf->AddPage();
 
-$pdf->SetFillColor(51, 153, 204);
-$pdf->SetTextColor(255,255,255);
+$pdf->SetFillColor(164,244,207);
+$pdf->SetTextColor(0,96,69);
 $pdf->SetFont('Helvetica','b',9);
 $pdf->MultiCell(30,5,"Consecutivo:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->SetFillColor(255,255,255);
@@ -134,8 +134,8 @@ $pdf->SetTextColor(0,0,0);
 $pdf->SetFont('Helvetica','',9);
 $pdf->MultiCell(30,5,$consecutivo,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
-$pdf->SetFillColor(51, 153, 204);
-$pdf->SetTextColor(255,255,255);
+$pdf->SetFillColor(164,244,207);
+$pdf->SetTextColor(0,96,69);
 $pdf->SetFont('Helvetica','b',9);
 $pdf->MultiCell(30,5,"Fecha:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->SetFillColor(255,255,255);
@@ -143,8 +143,8 @@ $pdf->SetTextColor(0,0,0);
 $pdf->SetFont('Helvetica','',9);
 $pdf->MultiCell(35,5,$strFecha,"RBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
-$pdf->SetFillColor(51, 153, 204);
-$pdf->SetTextColor(255,255,255);
+$pdf->SetFillColor(164,244,207);
+$pdf->SetTextColor(0,96,69);
 $pdf->SetFont('Helvetica','b',9);
 $pdf->MultiCell(30,5,"Estado:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->SetFillColor(255,255,255);
@@ -154,8 +154,8 @@ $pdf->MultiCell(35,5,$estado == '1' ? "Activo" : "Anulado","RBT",'C',true,0,'','
 
 $pdf->ln();
 
-$pdf->SetFillColor(51, 153, 204);
-$pdf->SetTextColor(255,255,255);
+$pdf->SetFillColor(164,244,207);
+$pdf->SetTextColor(0,96,69);
 $pdf->SetFont('Helvetica','b',9);
 $pdf->MultiCell(30,12,"Concepto:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->SetFillColor(255,255,255);
@@ -166,7 +166,7 @@ $pdf->MultiCell(160,12,$concepto,"RBT",'L',true,0,'','',true,0,false,true,0,'M',
 $pdf->ln();
 
 if(!empty($items)) {
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetTextColor(0,0,0);
     $pdf->MultiCell(41,4,"Cuenta contable","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);

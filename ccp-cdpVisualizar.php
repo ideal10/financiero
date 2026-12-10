@@ -706,7 +706,28 @@ date_default_timezone_set("America/Bogota");
                                             <td class='saludo1'>Son:</td>
                                             <td class='saludo1' colspan= '11'>$resultado</td>
                                         </tr>";
-                        if ($_POST['oculto'] == '2') {
+                        $errorFecha = '';
+                        if ($_POST['oculto'] == '2' && $_POST['tipomov'] == '201') {
+                            $sqlrAnt = "SELECT consvigencia, fecha FROM ccpetcdp WHERE vigencia = '" . $_POST['vigencia'] . "' AND tipo_mov = '201' AND estado != 'N' AND consvigencia < '" . $_POST['idcomp'] . "' ORDER BY consvigencia DESC LIMIT 1";
+                            $resAnt = mysqli_query($linkbd, $sqlrAnt);
+                            $rowAnt = $resAnt ? mysqli_fetch_row($resAnt) : null;
+
+                            $sqlrSig = "SELECT consvigencia, fecha FROM ccpetcdp WHERE vigencia = '" . $_POST['vigencia'] . "' AND tipo_mov = '201' AND estado != 'N' AND consvigencia > '" . $_POST['idcomp'] . "' ORDER BY consvigencia ASC LIMIT 1";
+                            $resSig = mysqli_query($linkbd, $sqlrSig);
+                            $rowSig = $resSig ? mysqli_fetch_row($resSig) : null;
+
+                            if ($rowAnt && $_POST['fecha'] < $rowAnt[1]) {
+                                $errorFecha = "La fecha del CDP no puede ser anterior a la del CDP Nº " . $rowAnt[0] . " (" . $rowAnt[1] . ")";
+                            } elseif ($rowSig && $_POST['fecha'] > $rowSig[1]) {
+                                $errorFecha = "La fecha del CDP no puede ser posterior a la del CDP Nº " . $rowSig[0] . " (" . $rowSig[1] . ")";
+                            }
+                        }
+                        if ($errorFecha != '') {
+                            echo "
+                                                <script>
+                                                    Swal.fire('Error!', '$errorFecha', 'error');
+                                                </script>";
+                        } elseif ($_POST['oculto'] == '2') {
                             //echo $_POST['fecha'];
                             //$fechaNuevo = date('Y-m-d', strtotime($_POST['fecha']));
                             $sqlrVDel = "DELETE FROM ccpetcdp_vigencias_futuras WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "'";

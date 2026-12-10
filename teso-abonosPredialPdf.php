@@ -164,7 +164,7 @@
             $pdf->ln();
         }
         $pdf->SetFont('Helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(95,4,"Descripción","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(95,4,"Valor","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
@@ -177,7 +177,7 @@
         if(!empty($arrDetalle)){
             $pdf->MultiCell(190,4,"Vigencias liberadas","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $pdf->SetFillColor(153,221,255);
+            $pdf->SetFillColor(208,250,229);
             $pdf->SetFont('helvetica','B',6);
             $pdf->MultiCell(11,10,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(13,10,"Avaluo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -226,7 +226,7 @@
         $getY = $pdf->getY();
         $pdf->setX(60);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->cell(95,4,'Recibido y sello','LRTB',0,'C',1);
         $pdf->ln();
         $pdf->setX(60);

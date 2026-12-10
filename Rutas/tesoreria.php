@@ -31,6 +31,19 @@
     $router->setRoute("tesoreria/pagos/obligaciones/ver/","Tesoreria/Pagos/Obligaciones/Obligaciones/ver");
     $router->setRoute("tesoreria/pagos/obligaciones/pdf/","Tesoreria/Pagos/Obligaciones/Obligaciones/pdf");
 
+    //Cambio de banco
+    $router->setRoute("tesoreria/cambio-banco/menu/","Tesoreria/Herramientas/CambioBancoMenu/menu");
+    $router->setRoute("tesoreria/cambio-banco/egresos/buscar/","Tesoreria/Pagos/CambioBancoEgreso/buscar");
+    $router->setRoute("tesoreria/cambio-banco/egresos/ver/","Tesoreria/Pagos/CambioBancoEgreso/ver");
+    $router->setRoute("tesoreria/cambio-banco/egresos-nomina/buscar/","Tesoreria/Pagos/CambioBancoEgresoNomina/buscar");
+    $router->setRoute("tesoreria/cambio-banco/egresos-nomina/ver/","Tesoreria/Pagos/CambioBancoEgresoNomina/ver");
+    $router->setRoute("tesoreria/cambio-banco/recibos-caja/buscar/","Tesoreria/Recaudos/CambioBancoRecibo/buscar");
+    $router->setRoute("tesoreria/cambio-banco/recibos-caja/ver/","Tesoreria/Recaudos/CambioBancoRecibo/ver");
+    $router->setRoute("tesoreria/cambio-banco/recaudos-transferencia/buscar/","Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/buscar");
+    $router->setRoute("tesoreria/cambio-banco/recaudos-transferencia/ver/","Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/ver");
+    $router->setRoute("tesoreria/cambio-banco/ingresos-internos/buscar/","Tesoreria/Recaudos/CambioBancoIngresoInterno/buscar");
+    $router->setRoute("tesoreria/cambio-banco/ingresos-internos/ver/","Tesoreria/Recaudos/CambioBancoIngresoInterno/ver");
+
     //Predial
     $router->setRoute("tesoreria/predial/reconocimiento/","Tesoreria/Predial/ReconocimientoLiquidacion/reconocimiento");
 

@@ -186,7 +186,7 @@
 	$pdf->SetFont('times','',10);
 	$pdf->Cell(252,5,''.$_POST['tercero'],0,1,'L');
 	$pdf->SetFont('times','B',10);
-	$pdf->Cell(18,5,'OBJETO: ',0,'L');
+	$pdf->Cell(18,5,'OBJETO: ',0,0);
 	$pdf->SetFont('times','',10);
 	$pdf->MultiCell(252,5,''.$_POST['objeto'],0,'L',false,1,38,'',true,4,false,true,60,'T',false);
     

@@ -159,7 +159,7 @@
     $pdf->AddPage();
     
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Consecutivo Acuerdo","LRT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -168,7 +168,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Fecha:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -177,7 +177,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Codigo Usuario:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -186,7 +186,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Documento / Nit:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -195,7 +195,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Nombre / Razón social:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -204,7 +204,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Dirección:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -213,7 +213,7 @@
     
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Número Factura","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -222,7 +222,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Valor Factura:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -231,7 +231,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Valor de Abono:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -240,7 +240,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Valor Acuerdo:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -249,7 +249,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Número de cuotas:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -258,7 +258,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Valor Cuota:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -267,7 +267,7 @@
 
     $pdf->ln();
     $pdf->SetFont('Helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->MultiCell(40,6,"Medio de Pago:","LRB",'L',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->SetFont('Helvetica','',9);
@@ -286,7 +286,7 @@
         $cuentaBanco = $rowPago['ncuentaban'] . " - " . $rowPago['tipo'];
         $pdf->ln();
         $pdf->SetFont('Helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
+        $pdf->SetFillColor(208,250,229);
         $pdf->MultiCell(40,6,"Banco:","LRB",'L',true,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->SetFont('Helvetica','',9);
@@ -300,7 +300,7 @@
     $getY = $pdf->getY();
     $pdf->setX(60);
     $pdf->SetFont('helvetica','B',9);
-    $pdf->SetFillColor(153,221,255);
+    $pdf->SetFillColor(208,250,229);
     $pdf->cell(95,6,'Recibido y sello','LRTB',0,'C',1);
     $pdf->ln();
     $pdf->setX(60);

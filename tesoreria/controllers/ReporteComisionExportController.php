@@ -225,8 +225,8 @@
                         $pdf->setLanguageArray($l);
                     }
                     $pdf->AddPage();
-                    $pdf->SetFillColor(51, 153, 204);
-                    $pdf->SetTextColor(255,255,255);
+                    $pdf->SetFillColor(164,244,207);
+                    $pdf->SetTextColor(0,96,69);
                     $pdf->SetFont('Helvetica','b',9);
                     $pdf->MultiCell(40,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor(255,255,255);
@@ -237,8 +237,8 @@
                     $pdf->ln();
                     foreach ($arrData as $data) {
                         $arrDet = $data['detalle'];
-                        $pdf->SetFillColor(51, 153, 204);
-                        $pdf->SetTextColor(255,255,255);
+                        $pdf->SetFillColor(164,244,207);
+                        $pdf->SetTextColor(0,96,69);
                         $pdf->SetFont('Helvetica','b',9);
                         $pdf->MultiCell(20,4,"No.obligacion","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(80,4,"Concepto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -260,7 +260,7 @@
                         $pdf->MultiCell(30,$intHeight,formatNum($data['valor_obligacion']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
 
-                        $pdf->SetFillColor(209, 240, 255);
+                        $pdf->SetFillColor(208,250,229);
                         $pdf->SetTextColor(0,0,0);
                         $pdf->SetFont('Helvetica','b',9);
                         $pdf->MultiCell(20,4,"Consecutivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -287,7 +287,7 @@
                             }
                             $pdf->ln();
                         }
-                        $pdf->SetFillColor(219, 234, 254);
+                        $pdf->SetFillColor(208,250,229);
                         $pdf->SetTextColor(0,0,0);
                         $pdf->SetFont('Helvetica','b',9);
                         $pdf->MultiCell(140,5,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
