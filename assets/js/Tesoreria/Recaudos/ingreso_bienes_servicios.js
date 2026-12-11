@@ -1,5 +1,6 @@
 /**
- * Tesorería > Ingresos bienes y servicios: crear. The data comes from
+ * Tesorería > Ingresos bienes y servicios: crear (tipo_pagina 1), ver
+ * (tipo_pagina 2) and buscar (tipo_pagina 3). The data comes from
  * Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php, which reads
  * and saves it through App\Treasury\GoodsAndServices (Receipt*) like the
  * legacy teso-ingresoBienesServicios.php. The screen keeps the legacy rules
@@ -10,6 +11,11 @@
  */
 const urlControlador = base_url + "/Tesoreria/Recaudos/IngresoBienesServicios";
 const urlCrear = base_url + "/tesoreria/recaudos/bienes-servicios/crear";
+const urlBuscar = base_url + "/tesoreria/recaudos/bienes-servicios/buscar";
+const urlVer = base_url + "/tesoreria/recaudos/bienes-servicios/ver/";
+/** The legacy export the search posted its rows to, shared with other searches. */
+const urlExcel = base_url + "/teso-ingresosinternosexcel.php";
+const claveBusqueda = "ingresoBienesServiciosBuscar";
 
 /** Y-m-d of a Date, in local time. */
 const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
@@ -30,6 +36,8 @@ const liquidacionVacia = () => ({
 
 const app = {
     data() {
+        const params = new URLSearchParams(window.location.search);
+        const filtros = params.has("fecha_inicial") ? params : new URLSearchParams(params.has("recibo") ? sessionStorage.getItem(claveBusqueda) ?? "" : "");
         const hoy = new Date();
         return {
             isLoading: false,
@@ -53,6 +61,22 @@ const app = {
             strModal: "",
             strBuscarModal: "",
             arrModal: [],
+
+            // Buscar: the legacy screen proposed the current month.
+            objBuscar: {
+                numero: filtros.get("numero") ?? "",
+                concepto: filtros.get("concepto") ?? "",
+                documento: filtros.get("documento") ?? "",
+                fecha_inicial: filtros.get("fecha_inicial") ?? ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
+                fecha_final: filtros.get("fecha_final") ?? ymd(hoy),
+            },
+            isBuscado: false,
+            intResaltado: Number(params.get("recibo") ?? 0),
+            arrData: [],
+
+            // Ver
+            objRecibo: null,
+            strError: "",
         };
     },
     computed: {
@@ -67,7 +91,15 @@ const app = {
         },
     },
     mounted() {
-        this.getDatosIniciales();
+        const pageType = Number(this.$refs.pageType.value);
+        if (pageType === 1) {
+            this.getDatosIniciales();
+        } else if (pageType === 2) {
+            this.getDatos(this.$refs.intConsecutivo.value);
+        } else if (pageType === 3) {
+            // The legacy screen searched the current month as soon as it opened.
+            this.getBuscar();
+        }
     },
     methods: {
         async post(metodo, datos = {}) {
@@ -246,6 +278,95 @@ const app = {
             // As on the legacy screen, a saved receipt opens a new one.
             await Swal.fire({ icon: "success", title: objData.msg, text: "Recibo No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
             window.location.href = urlCrear;
+        },
+
+        // ---------- Buscar ----------
+
+        async getBuscar() {
+            if (this.objBuscar.fecha_inicial === "" && this.objBuscar.fecha_final === "") {
+                this.alerta("Faltan ingresar fechas");
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("getBuscar", this.objBuscar);
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.isBuscado = true;
+            this.arrData = objData.data;
+            const params = new URLSearchParams(this.objBuscar);
+            sessionStorage.setItem(claveBusqueda, params.toString());
+            if (this.intResaltado) {
+                params.set("recibo", this.intResaltado);
+            }
+            window.history.replaceState(null, "", urlBuscar + "?" + params.toString());
+        },
+
+        verRecibo(recibo) {
+            window.location.href = urlVer + recibo;
+        },
+
+        /**
+         * Posts the rows found to the legacy export with the fields the legacy
+         * search filled: the concept and the type went empty, the value as
+         * 0.00, the taxpayer after " - " and the document as the settlement.
+         */
+        excel() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlExcel;
+            this.arrData.forEach((data) => {
+                Object.entries({
+                    "nreciboE[]": data.number,
+                    "conceptoE[]": "",
+                    "fechaE[]": data.date,
+                    "nomContribuyenteE[]": " - " + data.third_party_name,
+                    "valorE[]": "0.00",
+                    "nliquiE[]": data.third_party,
+                    "tipoE[]": "",
+                }).forEach(([clave, valor]) => {
+                    const input = document.createElement("input");
+                    input.type = "hidden";
+                    input.name = clave;
+                    input.value = valor;
+                    form.appendChild(input);
+                });
+            });
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        // ---------- Ver ----------
+
+        async getDatos(recibo) {
+            this.isLoading = true;
+            const objData = await this.post("getDatos", { recibo });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.strError = objData.msg;
+                return;
+            }
+            this.objRecibo = objData.recibo;
+            this.strLetras = objData.letras;
+        },
+
+        pdf() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlControlador + "/pdf";
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "recibo";
+            input.value = this.objRecibo.number;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
 };

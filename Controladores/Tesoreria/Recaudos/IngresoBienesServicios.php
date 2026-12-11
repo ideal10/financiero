@@ -1,18 +1,25 @@
 <?php
 
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use App\Treasury\GoodsAndServices\InvalidReceipt;
 use App\Treasury\GoodsAndServices\Receipt;
 use App\Treasury\GoodsAndServices\ReceiptCatalog;
 use App\Treasury\GoodsAndServices\ReceiptLine;
+use App\Treasury\GoodsAndServices\ReceiptPdf;
 use App\Treasury\GoodsAndServices\ReceiptRecorder;
+use App\Treasury\GoodsAndServices\ReceiptRepository;
+use App\Treasury\GoodsAndServices\ReceiptSearch;
 use App\Treasury\GoodsAndServices\ReceiptWithholding;
 use App\Treasury\GoodsAndServices\SettlementCatalog;
 
 /**
- * Tesorería > Ingresos bienes y servicios: crear. Replaces
- * teso-ingresoBienesServicios.php; the logic lives in
- * App\Treasury\GoodsAndServices (Receipt*), which reproduces the legacy page.
+ * Tesorería > Ingresos bienes y servicios: crear, buscar and ver. Replaces
+ * teso-ingresoBienesServicios.php, teso-buscarIngresosBienesServicios.php,
+ * teso-visualizarIngresosBienesServicios.php and
+ * teso-pdfIngresoBienesServicios.php; the logic lives in
+ * App\Treasury\GoodsAndServices (Receipt*), which reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
 class IngresoBienesServicios extends Controllers
@@ -22,8 +29,9 @@ class IngresoBienesServicios extends Controllers
 
     private const string CREATE_URL = '/tesoreria/recaudos/bienes-servicios/crear';
 
-    /** The search is still the legacy page. */
-    private const string SEARCH_URL = '/teso-buscarIngresosBienesServicios.php';
+    private const string SEARCH_URL = '/tesoreria/recaudos/bienes-servicios/buscar';
+
+    private const string VIEW_URL = '/tesoreria/recaudos/bienes-servicios/ver/';
 
     private const string TITLE = 'Ingresos bienes y servicios';
 
@@ -57,6 +65,47 @@ class IngresoBienesServicios extends Controllers
         $data['vue'] = true;
         $data['js'] = self::SCRIPT;
         $this->view->getView($this, 'Tesoreria/Recaudos/IngresoBienesServicios/crear', $data, true);
+    }
+
+    public function buscar(): void
+    {
+        $this->requirePermission('r');
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = 'Buscar';
+        $data['tipo_pagina'] = 3;
+        $data['vue'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, 'Tesoreria/Recaudos/IngresoBienesServicios/buscar', $data, true);
+    }
+
+    /**
+     * @param  string  $params  the receipt number
+     */
+    public function ver($params): void
+    {
+        $this->requirePermission('r');
+
+        $number = (int) explode(',', (string) $params)[0];
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?recibo={$number}"],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = 'Ver';
+        $data['tipo_pagina'] = 2;
+        $data['consecutivo'] = $number;
+        $data['vue'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, 'Tesoreria/Recaudos/IngresoBienesServicios/ver', $data, true);
     }
 
     /**
@@ -131,6 +180,59 @@ class IngresoBienesServicios extends Controllers
     }
 
     /**
+     * POST numero, concepto, documento, fecha_inicial, fecha_final.
+     */
+    public function getBuscar(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond(['status' => true, 'data' => $this->repository()->search(ReceiptSearch::fromInput($_POST))]);
+    }
+
+    /**
+     * POST recibo: the receipt as Ver shows it.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $number = $this->input('recibo');
+        $receipt = $this->repository()->find($number);
+        if ($receipt === null) {
+            $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe."]);
+        }
+
+        $this->respond(['status' => true, 'recibo' => $receipt->toArray(), 'letras' => $this->inWords($receipt->netValue)]);
+    }
+
+    /**
+     * POST recibo.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $connection = Database::mysqli();
+        $receipt = (new ReceiptRepository($connection))->find($this->input('recibo'));
+        if ($receipt === null) {
+            http_response_code(404);
+            die();
+        }
+
+        date_default_timezone_set('America/Bogota');
+        $pdf = new ReceiptPdf(
+            Issuer::current($connection),
+            $receipt,
+            $this->inWords($receipt->netValue),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+        );
+        $pdf->render()->Output('ingreso_bienes_servicios_'.$receipt->number.'.pdf', 'I');
+        die();
+    }
+
+    /**
      * The legacy convertir() (conversor.php) followed by "PESOS M/CTE".
      */
     private function inWords(float $amount): string
@@ -146,6 +248,11 @@ class IngresoBienesServicios extends Controllers
     private function catalog(): ReceiptCatalog
     {
         return new ReceiptCatalog(Database::mysqli());
+    }
+
+    private function repository(): ReceiptRepository
+    {
+        return new ReceiptRepository(Database::mysqli());
     }
 
     private function requirePermission(string $permission, bool $json = false): void
