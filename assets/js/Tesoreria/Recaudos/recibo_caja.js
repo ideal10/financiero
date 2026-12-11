@@ -66,6 +66,9 @@ const app = {
             strTipo: "",
             strLiquidacion: "",
             strModo: "",
+            /** The active cash boxes, the primary one first, and the one chosen. */
+            arrCajas: [],
+            intCaja: null,
             objCuenta: { numero: "", nombre: "" },
             strConcepto: "",
             strNota: "",
@@ -179,6 +182,7 @@ const app = {
                 return;
             }
             this.intConsecutivo = objData.consecutivo;
+            this.arrCajas = objData.cajas;
         },
 
         /**
@@ -197,10 +201,15 @@ const app = {
             this.getLiquidacion();
         },
 
-        /** The bank account only stays while Banco is chosen. */
+        /** The bank account only stays while Banco is chosen; Caja proposes the primary box. */
         cambiarModo() {
             if (this.strModo !== "banco") {
                 this.objCuenta = { numero: "", nombre: "" };
+            }
+            if (this.strModo !== "caja") {
+                this.intCaja = null;
+            } else if (this.intCaja === null) {
+                this.intCaja = this.arrCajas.find((caja) => caja.is_primary)?.id ?? null;
             }
         },
 
@@ -293,7 +302,7 @@ const app = {
         },
 
         async save() {
-            if (this.strFecha === "" || this.strModo === "" || this.strTipo === "" || (this.strModo === "banco" && this.objCuenta.numero.trim() === "")) {
+            if (this.strFecha === "" || this.strModo === "" || this.strTipo === "" || (this.strModo === "banco" && this.objCuenta.numero.trim() === "") || (this.strModo === "caja" && this.intCaja === null)) {
                 this.alerta("Faltan datos para completar el registro");
                 return;
             }
@@ -310,6 +319,7 @@ const app = {
                 numero: this.intConsecutivo,
                 modo: this.strModo,
                 cuenta: this.objCuenta.numero,
+                cash_box: this.intCaja ?? "",
                 concepto: this.strConcepto,
                 nota: this.strNota,
             });

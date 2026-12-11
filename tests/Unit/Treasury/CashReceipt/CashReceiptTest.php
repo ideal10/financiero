@@ -35,9 +35,17 @@ final class CashReceiptTest extends TestCase
         $this->assertSame(' 9 ', $receipt->bankAccountNumber);
     }
 
-    public function test_a_cash_receipt_has_no_bank_account(): void
+    public function test_a_cash_receipt_has_no_bank_account_and_takes_the_cash_box_chosen(): void
     {
-        $this->assertSame('', CashReceipt::fromInput($this->input(['modo' => 'caja']))->bankAccountNumber);
+        $receipt = CashReceipt::fromInput($this->input(['modo' => 'caja', 'cash_box' => ' 3 ']));
+
+        $this->assertSame('', $receipt->bankAccountNumber);
+        $this->assertSame(3, $receipt->cashBox);
+    }
+
+    public function test_a_bank_receipt_has_no_cash_box(): void
+    {
+        $this->assertNull(CashReceipt::fromInput($this->input(['cash_box' => '3']))->cashBox);
     }
 
     /**
@@ -64,6 +72,8 @@ final class CashReceiptTest extends TestCase
             'bad date' => [['fecha' => '2026-02-30']],
             'no mode' => [['modo' => '']],
             'bank without account' => [['cuenta' => '  ']],
+            'cash without box' => [['modo' => 'caja', 'cash_box' => '']],
+            'cash with a box that is not an id' => [['modo' => 'caja', 'cash_box' => '0']],
         ];
     }
 

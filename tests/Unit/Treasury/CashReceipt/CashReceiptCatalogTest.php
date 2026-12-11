@@ -9,6 +9,7 @@ use App\Treasury\CashReceipt\CashReceiptCatalog;
 use App\Treasury\CashReceipt\CashReceiptLine;
 use App\Treasury\CashReceipt\InvalidCashReceipt;
 use App\Treasury\CashReceipt\ReceiptFee;
+use App\Treasury\Settings\CashBox;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
@@ -74,7 +75,29 @@ final class CashReceiptCatalogTest extends TestCase
         $catalog = $this->catalog();
 
         $this->assertSame(1, $catalog->nextNumber());
-        $this->assertSame(['110505', true, '07'], [$catalog->cashAccount(), $catalog->chargesEnvironmentalSurcharge(), $catalog->defaultBudgetSection()]);
+        $this->assertSame([true, '07'], [$catalog->chargesEnvironmentalSurcharge(), $catalog->defaultBudgetSection()]);
+    }
+
+    public function test_the_active_cash_boxes_list_the_primary_first(): void
+    {
+        $catalog = $this->catalog();
+
+        $this->assertSame(['Caja principal', 'Caja norte'], array_map(fn (CashBox $cashBox): string => $cashBox->name, $catalog->cashBoxes()));
+        $this->assertSame('110510', $catalog->cashBox(3)->account);
+    }
+
+    public function test_an_inactive_or_missing_cash_box_is_refused(): void
+    {
+        $catalog = $this->catalog();
+
+        foreach ([2, 9, null] as $id) {
+            try {
+                $catalog->cashBox($id);
+                $this->fail("Cash box {$id} was accepted.");
+            } catch (InvalidCashReceipt $e) {
+                $this->assertSame('La caja elegida no existe o está inactiva; elija otra.', $e->getMessage());
+            }
+        }
     }
 
     private function catalog(): CashReceiptCatalog
@@ -88,6 +111,9 @@ final class CashReceiptCatalogTest extends TestCase
         $this->insert($con, 'tesoparametros', ['cuentacaja' => '0', 'cobro_ambiental' => 'N']);
         $this->insert($con, 'tesoparametros', ['cuentacaja' => '110505', 'cobro_ambiental' => 'S']);
         $this->insert($con, 'centrocostos_seccionpresupuestal', ['id_sp' => '7']);
+        $this->insert($con, 'teso_cajas', ['id' => 1, 'nombre' => 'Caja principal', 'cuenta' => '110505', 'principal' => 1, 'estado' => 'S']);
+        $this->insert($con, 'teso_cajas', ['id' => 2, 'nombre' => 'Caja cerrada', 'cuenta' => '110520', 'principal' => 0, 'estado' => 'N']);
+        $this->insert($con, 'teso_cajas', ['id' => 3, 'nombre' => 'Caja norte', 'cuenta' => '110510', 'principal' => 0, 'estado' => 'S']);
         $this->insert($con, 'dominios', ['nombre_dominio' => 'COBRO_RECIBOS', 'valor_inicial' => '99', 'valor_final' => '2000', 'descripcion_valor' => '2026', 'tipo' => 'S']);
         $this->insert($con, 'dominios', ['nombre_dominio' => 'COBRO_RECIBOS', 'valor_inicial' => '99', 'valor_final' => '2500', 'descripcion_valor' => '2026', 'tipo' => 'S']);
         $this->insert($con, 'terceros', ['cedulanit' => '900', 'razonsocial' => 'ANA PEREZ']);

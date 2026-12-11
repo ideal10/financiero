@@ -8,12 +8,15 @@ use App\Accounting\LegacyNames;
 use App\Query;
 use App\Treasury\BankChange\ReceiptType;
 use App\Treasury\GoodsAndServices\ReceiptCatalog;
+use App\Treasury\Settings\CashBox;
+use App\Treasury\Settings\CashBoxRepository;
 use mysqli;
 
 /**
  * What the Recibo de Caja screen (teso-recibocaja.php) looks up: the next
  * number, the treasury parameters, the charge per receipt, the bank accounts
- * of its picker and the settlement a receipt collects, with its lines.
+ * of its picker, the cash boxes and the settlement a receipt collects, with
+ * its lines.
  *
  * The settlement is read as typing its number filled the screen, quirks
  * included: the property tax lines take the current or previous year income
@@ -57,12 +60,30 @@ final class CashReceiptCatalog
     }
 
     /**
-     * The cash account of the treasury parameters: the last row's, as the
-     * screen read it.
+     * The active cash boxes a receipt collected in cash can go into, the
+     * primary one first.
+     *
+     * @return list<CashBox>
      */
-    public function cashAccount(): string
+    public function cashBoxes(): array
     {
-        return (string) ($this->lastParameters()['cuentacaja'] ?? '');
+        return (new CashBoxRepository($this->connection))->active();
+    }
+
+    /**
+     * The active cash box chosen on the screen, whose account the receipt
+     * debits.
+     *
+     * @throws InvalidCashReceipt when there is no such active box
+     */
+    public function cashBox(?int $id): CashBox
+    {
+        $cashBox = $id === null ? null : (new CashBoxRepository($this->connection))->findActive($id);
+        if ($cashBox === null) {
+            throw new InvalidCashReceipt('La caja elegida no existe o está inactiva; elija otra.');
+        }
+
+        return $cashBox;
     }
 
     /**
@@ -340,7 +361,7 @@ final class CashReceiptCatalog
      */
     private function lastParameters(): array
     {
-        $rows = Query::select($this->connection, 'SELECT cuentacaja, cobro_ambiental FROM tesoparametros');
+        $rows = Query::select($this->connection, 'SELECT cobro_ambiental FROM tesoparametros');
 
         return $rows === [] ? [] : $rows[array_key_last($rows)];
     }

@@ -79,6 +79,34 @@ final class CashReceiptRecorderTest extends TestCase
         $this->assertSame('111005', $this->rows($con, 'SELECT cuenta FROM comprobante_det ORDER BY id_det')[1][0]);
     }
 
+    public function test_a_cash_receipt_debits_the_account_of_the_cash_box_chosen(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'teso_cajas', ['id' => 2, 'nombre' => 'Caja sede norte', 'cuenta' => '110510', 'principal' => 0, 'estado' => 'S']);
+
+        $this->record($con, $this->receipt('3', '40', cashBox: '2'), audit: new AuditContext(4, 63, 7, '10.0.0.1', '2026-03-10 09:00:00'));
+
+        $this->assertSame([['110510', '']], $this->rows($con, 'SELECT cuentacaja, cuentabanco FROM tesoreciboscaja WHERE id_recibos = 8'));
+        $this->assertSame('110510', $this->rows($con, 'SELECT cuenta FROM comprobante_det ORDER BY id_det')[1][0]);
+        $this->assertStringContainsString('Recaudado en|Caja Caja sede norte', $this->rows($con, 'SELECT detalle FROM auditoria')[0][0]);
+    }
+
+    public function test_an_inactive_cash_box_is_refused(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'teso_cajas', ['id' => 2, 'nombre' => 'Caja cerrada', 'cuenta' => '110510', 'principal' => 0, 'estado' => 'N']);
+
+        try {
+            $this->record($con, $this->receipt('3', '40', cashBox: '2'));
+            $this->fail('An inactive cash box was accepted.');
+        } catch (InvalidCashReceipt $e) {
+            $this->assertSame('La caja elegida no existe o está inactiva; elija otra.', $e->getMessage());
+        }
+        $this->assertSame([], $this->rows($con, 'SELECT id_recibos FROM tesoreciboscaja WHERE id_recibos = 8'));
+    }
+
     public function test_the_note_is_saved_with_an_empty_value(): void
     {
         $con = $this->database();
@@ -224,6 +252,7 @@ final class CashReceiptRecorderTest extends TestCase
     {
         $con = $this->cashReceiptDatabase();
         $this->insert($con, 'tesoparametros', ['cuentacaja' => '110505', 'cobro_ambiental' => 'N']);
+        $this->insert($con, 'teso_cajas', ['id' => 1, 'nombre' => 'Caja principal', 'cuenta' => '110505', 'principal' => 1, 'estado' => 'S']);
         $this->insert($con, 'centrocostos_seccionpresupuestal', ['id_sp' => '16']);
         $this->insert($con, 'dominios', ['nombre_dominio' => 'PERMISO_MODIFICA_DOC', 'valor_inicial' => 'zz', 'valor_final' => '2020-01-01', 'tipo' => '2026']);
         $this->insert($con, 'terceros', ['cedulanit' => '900', 'razonsocial' => 'ANA PEREZ']);
@@ -273,11 +302,11 @@ final class CashReceiptRecorderTest extends TestCase
         ]);
     }
 
-    private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8'): CashReceipt
+    private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8', string $cashBox = '1'): CashReceipt
     {
         return CashReceipt::fromInput([
             'tipo' => $type, 'liquidacion' => $settlement, 'fecha' => $date, 'vigencia' => '2026', 'numero' => $screenNumber,
-            'modo' => $mode, 'cuenta' => $bankAccount, 'concepto' => '', 'nota' => $note,
+            'modo' => $mode, 'cuenta' => $bankAccount, 'cash_box' => $cashBox, 'concepto' => '', 'nota' => $note,
         ]);
     }
 

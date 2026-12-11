@@ -21,8 +21,9 @@ final class CashReceiptAudit
 
     /**
      * @param  list<CashReceiptLine>  $lines  the detail lines as saved
+     * @param  string  $cashBoxName  the cash box a cash receipt went into, '' for a bank one
      */
-    public static function created(AuditContext $context, int $number, CashReceipt $receipt, CashReceiptSettlement $settlement, string $concept, string $account, array $lines): AuditEntry
+    public static function created(AuditContext $context, int $number, CashReceipt $receipt, CashReceiptSettlement $settlement, string $concept, string $account, array $lines, string $cashBoxName = ''): AuditEntry
     {
         return new AuditEntry(
             $context,
@@ -36,7 +37,7 @@ final class CashReceiptAudit
                     'Vigencia' => $receipt->fiscalYear,
                     'Recaudo' => $receipt->type->label(),
                     'Liquidación' => $settlement->number,
-                    'Recaudado en' => $receipt->mode === CashReceipt::BANK ? 'Banco' : 'Caja',
+                    'Recaudado en' => $receipt->mode === CashReceipt::BANK ? 'Banco' : trim('Caja '.$cashBoxName),
                     'Cuenta' => $account,
                     'Contribuyente' => trim($settlement->thirdParty.' - '.$settlement->thirdPartyName, ' -'),
                     'Concepto' => $concept,

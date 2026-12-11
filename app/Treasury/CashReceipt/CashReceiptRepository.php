@@ -8,6 +8,7 @@ use App\Accounting\LegacyNames;
 use App\Pagination;
 use App\Query;
 use App\Treasury\BankChange\ReceiptType;
+use App\Treasury\Settings\CashBoxRepository;
 use mysqli;
 
 /**
@@ -185,6 +186,7 @@ final class CashReceiptRepository
             (string) $receipt['usuario'],
             $lines,
             $this->budget($number, substr($header['date'], 0, 4)),
+            (string) $receipt['recaudado'] === CashReceipt::CASH ? (new CashBoxRepository($this->connection))->nameByAccount((string) $receipt['cuentacaja']) : '',
         );
     }
 
