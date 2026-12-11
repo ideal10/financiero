@@ -393,7 +393,7 @@ const app = {
             }
         },
 
-        abrirNota() {
+        abrirNotaRecibo() {
             this.strNotaModal = this.objRecibo.note;
             this.strModal = "nota";
         },
