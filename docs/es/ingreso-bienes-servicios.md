@@ -68,11 +68,21 @@ ningún recibo.
 Los permisos son los de la opción del menú (`teso-ingresoBienesServicios`):
 `r` para buscar, ver y el PDF, `w` para crear y guardar.
 
+### Auditoría
+
+Guardar queda en **Administración › Reportes › Auditoría** (`auditoria`),
+con la función "Ingreso bienes y servicios", el número del recibo, el
+usuario, la IP y la hora. El detalle trae fecha, vigencia, si se recaudó en
+caja o banco y la cuenta, la liquidación, el contribuyente, el concepto, el
+valor, las retenciones, el IVA y el neto; en la tabla, cada ingreso, cada
+retención (de la liquidación o agregada) y cada fila de IVA, como se
+guardaron. Las páginas legacy no auditaban.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/GoodsAndServices/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `InvalidReceipt` |
+| Dominio | `app/Treasury/GoodsAndServices/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `InvalidReceipt` |
 | Controlador | `Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php` |
 | Rutas | `Rutas/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` |

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
+use App\Audit\AuditContext;
 use App\Treasury\GoodsAndServices\Receipt;
 use App\Treasury\GoodsAndServices\ReceiptCatalog;
 use App\Treasury\GoodsAndServices\ReceiptLine;
@@ -133,6 +134,26 @@ final class ReceiptRecorderTest extends TestCase
         $this->assertSame([['5', '1969-12-31', '1969', '0', '0']], $this->rows($con, 'SELECT id_recibos, fecha, vigencia, id_recaudo, neto_pagar FROM teso_ingreso_bienes_servicios WHERE id_recibos = 5'));
         $this->assertSame([], $this->voucherLines($con));
         $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+    }
+
+    public function test_saving_writes_the_audit_log(): void
+    {
+        $con = $this->database();
+
+        (new ReceiptRecorder($con, new ReceiptCatalog($con)))
+            ->record($this->receipt([$this->line('01', 1000.0)]), new AuditContext(4, 1930, 1, '10.0.0.1', '2026-03-10 09:30:00'));
+
+        $this->assertSame([['4', '1930', '1', 'crear', '10.0.0.1', 'Ingreso bienes y servicios', '2026-03-10 09:30:00', '5']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo FROM auditoria'));
+        $this->assertStringContainsString('Cuenta|110505', $this->rows($con, 'SELECT detalle FROM auditoria')[0][0]);
+    }
+
+    public function test_without_an_audit_context_nothing_is_logged(): void
+    {
+        $con = $this->database();
+
+        $this->record($con, $this->receipt([$this->line('01', 1000.0)]));
+
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM auditoria'));
     }
 
     private function database(): mysqli
