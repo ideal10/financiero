@@ -13,7 +13,7 @@
         
 
         public function crear(){
-            if(checkPermiso("w","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("w","tesoreria/pagos/obligaciones/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
@@ -32,9 +32,9 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/obligaciones/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
                     "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                 ];
@@ -51,7 +51,7 @@
         }
 
         public function ver($params = ""){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 $arrParams = explode(",", (string) $params);
                 $intId = intval($arrParams[0] ?? 0);
                 $orden = $intId > 0 ? $this->model->selectOrden($intId) : [];
@@ -67,12 +67,12 @@
                 $esActivo = !empty($orden) && $orden["estado"] == "S";
 
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/terceros/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
-                    "guardar" => ["mostrar"=>$esActivo && checkPermiso("u","tesoreria/pagos/terceros/buscar"),"funcion"=>"save()"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/pagos/obligaciones/buscar"),"url"=>URL."/tesoreria/pagos/obligaciones/crear"],
+                    "guardar" => ["mostrar"=>$esActivo && checkPermiso("u","tesoreria/pagos/obligaciones/buscar"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/pagos/obligaciones/ver/$intId"],
                     "pdf" => ["mostrar"=>!empty($orden),"funcion"=>"pdf($intId)"],
-                    "anular" => ["mostrar"=>$esActivo && checkPermiso("d","tesoreria/pagos/terceros/buscar"),"funcion"=>"del($intId)"],
+                    "anular" => ["mostrar"=>$esActivo && checkPermiso("d","tesoreria/pagos/obligaciones/buscar"),"funcion"=>"del($intId)"],
                 ];
                 $data['titulo_pagina'] = "Obligaciones";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -88,7 +88,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 if($_POST){
                     $intId = intval($_POST["codigo"] ?? 0);
                     $request = $this->model->selectObligacionCompleta($intId);
@@ -119,7 +119,7 @@
          * Catálogos y valores por defecto del formulario (tipos de movimiento, retenciones, cuenta por pagar, etc.).
          */
         public function getDatosIniciales(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 echo json_encode([
                     "status"=>true,
                     "retenciones"=>$this->model->selectRetenciones(),
@@ -132,7 +132,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 if($_POST){
                     $intPaginas = isset($_POST['paginas']) && $_POST['paginas'] !== "" ? intval($_POST['paginas']) : 0;
                     $intPaginaNow = max(1, intval($_POST['pagina'] ?? 1));
@@ -176,7 +176,7 @@
         }
 
         public function getRp(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 $rp = intval($_POST["rp"] ?? 0);
                 $excluirOrdenId = intval($_POST["id_orden"] ?? 0);
                 $iva = floatval($_POST["iva"] ?? 0);
@@ -213,7 +213,7 @@
         }
 
         public function getAlertas($tercero =""){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 $cedula = $tercero == "" ? strClean($_POST["tercero"]) : $tercero;
                 $embargo = $this->model->selectNotificacionEmbargo($cedula);
                 $alertas = [];
@@ -246,7 +246,7 @@
                 $this->response(["status"=>false,"msg"=>"No es posible actualizar, la fecha de la obligación está bloqueada."]);
             }
 
-            if(checkPermiso($permisoRequerido,"tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso($permisoRequerido,"tesoreria/pagos/obligaciones/buscar")){
                 $ordenActual = [];
                 if($esEdicion){
                     $ordenActual = $this->model->selectOrden($idOrden);
@@ -458,7 +458,7 @@
         }
 
         public function delDatos(){
-            if(checkPermiso("d","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("d","tesoreria/pagos/obligaciones/buscar")){
                 $id = intval($_POST["id"] ?? 0);
                 if($id <= 0){
                     $this->response(["status"=>false,"msg"=>"Identificador no válido."]);
@@ -621,7 +621,7 @@
         }
 
         public function excelBuscar(){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 $filtros = $this->parseFiltrosExportacion();
                 $resultado = $this->model->selectDatos($filtros);
                 $datos = $resultado["data"] ?? [];
@@ -661,7 +661,7 @@
         }
 
         public function pdf($params = ""){
-            if(checkPermiso("r","tesoreria/pagos/terceros/buscar")){
+            if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
                 $arrParams = explode(",", (string) $params);
                 $intId = intval($arrParams[0] ?? 0);
                 $request = $intId > 0 ? $this->model->selectDatosPdf($intId) : [];
