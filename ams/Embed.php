@@ -6,22 +6,25 @@ class Embed
 {
     private static function queryParams(array $data): string
     {
-        $parameters = '';
-
-        foreach ($data as $key => $value) {
-            $parameters .= '&' . $key . '=' . urlencode($value);
-        }
-
-        return substr_replace($parameters, '?', 0, 1);
+        return $data === [] ? '' : '?' . http_build_query($data);
     }
 
     /**
      * The app root (native login), computed like the MVC core's URL constant
      * (Librerias/core/Helpers.php), which embed pages don't load.
      */
-    private static function appUrl(): string
+    public static function appUrl(): string
     {
         return rtrim(request_scheme() . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+    }
+
+    /**
+     * financiero's own origin. AMS sends its messages only to it, and only
+     * accepts the parent's messages from it (see the AMS embed bridge).
+     */
+    private static function origin(): string
+    {
+        return request_scheme() . '://' . $_SERVER['HTTP_HOST'];
     }
 
     /**
@@ -65,7 +68,7 @@ class Embed
             isset($_SESSION['cedulausu']) ? (string) $_SESSION['cedulausu'] : null,
             isset($_SESSION['correousu']) ? (string) $_SESSION['correousu'] : null,
         );
-        $redirect = '/' . ltrim($path, '/') . static::queryParams(array_merge($data, ['embedded' => 1]));
+        $redirect = '/' . ltrim($path, '/') . static::queryParams(array_merge($data, ['embedded' => static::origin()]));
 
         return ams_embed_base_url() . '/office/embed/login' . static::queryParams([
             'token' => $token,
@@ -86,7 +89,37 @@ class Embed
         return null;
     }
 
-    public static function create(string $path, string $modulo, string $titulo): void
+    /**
+     * Render the host page of an AMS module (`/ams-{module}/<sub-path>`): the
+     * AMS page the URL stands for, in an iframe that mirrors its address and
+     * title back into this page. See `Modules`.
+     */
+    public static function module(string $key): void
+    {
+        $module = Modules::find($key);
+        $appPath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+        $path = $module === null
+            ? null
+            : Modules::amsPath($key, Modules::subPath($key, $_SERVER['REQUEST_URI'] ?? '', $appPath));
+
+        if ($module === null || $path === null) {
+            http_response_code(404);
+            exit;
+        }
+
+        parse_str((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY), $query);
+
+        static::create($path, $module['code'], $module['title'], $key, $query);
+    }
+
+    /**
+     * Render a page that embeds one AMS page. `$module` is set for the module
+     * host pages, which mirror the AMS URL; without it the page keeps its own
+     * URL (the older per-page wrappers).
+     *
+     * @param  array<string, mixed>  $query  Query string of the AMS page.
+     */
+    public static function create(string $path, string $modulo, string $titulo, ?string $module = null, array $query = []): void
     {
         // Check the session before anything that can fail or print: comun.inc prints a
         // notice on a fresh session, which would make the redirect fail with "headers
@@ -123,7 +156,7 @@ class Embed
         }
 
         try {
-            $iframe = static::iframe($path, [], true);
+            $iframe = static::iframe($path, $query, true);
         } catch (ApiException $e) {
             error_log('AMS embed failed for path "' . $path . '": ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
 
@@ -144,42 +177,38 @@ class Embed
         {$iframe}
 EOF;
 
-        $script = <<<EOF
-<script>
-            $(document).ready(() => {
-                $('#loading-container').show();
-                $('#laravel-iframe').hide();
-
-                $('#laravel-iframe').ready(() => {
-                    $('#loading-container').hide();
-                    $('#laravel-iframe').show();
-                });
-
-                window.addEventListener('message', (e) => {
-                    switch (e.data?.action) {
-                        case 'newWindow':
-                            window.open('{$modulo}-principal', '_blank').focus();
-                            break;
-                        case 'duplicateWindow':
-                            window.open(window.location, '_blank').focus();
-                            break;
-                        case 'open':
-                            window.open(e.data.url, e.data.target ?? '_blank').focus();
-                            break;
-                        case 'goToModuleIndex':
-                            window.location.href = '{$modulo}-principal';
-                            break;
-                        default:
-                            break;
-                    }
-                });
-            });
-        </script>
-EOF;
+        $script = static::hostScript($modulo, $baseUrl, $module);
 
         static::renderPage($modulo, $titulo, $content, $script);
 
         exit;
+    }
+
+    /**
+     * The script that keeps this page and the AMS iframe in step (it handles
+     * the messages of the AMS embed bridge) and its configuration.
+     */
+    private static function hostScript(string $modulo, string $amsOrigin, ?string $module): string
+    {
+        $appUrl = static::appUrl();
+        $hostBases = [];
+
+        foreach (Modules::keys() as $key) {
+            $hostBases[$key] = $appUrl . '/ams-' . $key;
+        }
+
+        $config = json_encode([
+            'amsOrigin' => $amsOrigin,
+            'module' => $module,
+            'hostBases' => $hostBases,
+            'principal' => $appUrl . '/' . $modulo . '-principal',
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $version = (int) @filemtime(__DIR__ . '/embed-host.js');
+
+        return <<<EOF
+<script>window.AMS_EMBED = {$config};</script>
+        <script src="ams/embed-host.js?{$version}"></script>
+EOF;
     }
 
     /**
@@ -218,6 +247,7 @@ EOF;
     private static function renderPage(string $modulo, string $titulo, string $content, string $script = ''): void
     {
         $date = date('d_m_Y_h_i_s');
+        $base = htmlspecialchars(static::appUrl() . '/', ENT_QUOTES, 'UTF-8');
 
         echo <<<EOF
 <!DOCTYPE html>
@@ -226,6 +256,7 @@ EOF;
         <meta charset="utf-8"/>
         <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
         <meta name="viewport" content="user-scalable=no">
+        <base href="{$base}">
         <title>{$titulo}</title>
         <link href="favicon.ico" rel="shortcut icon"/>
         <link href="css/css2.css?{$date}" rel="stylesheet" type="text/css" />
