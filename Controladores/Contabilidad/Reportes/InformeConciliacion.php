@@ -122,15 +122,23 @@ class InformeConciliacion extends Controllers
     }
 
     /**
-     * POST filas (JSON, the rows on the screen), as the legacy screen posted
-     * them.
+     * POST fechai, fechaf (the date filters, for the header) and filas (JSON,
+     * the rows on the screen), as the legacy screen posted them.
      */
     public function excel(): void
     {
         $this->requirePermission();
 
-        $spreadsheet = (new BankReconciliationSpreadsheet($this->postedLines()))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new BankReconciliationSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $this->postedLines(),
+            $this->input('fechai'),
+            $this->input('fechaf'),
+            date('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.BankReconciliationSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
