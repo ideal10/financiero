@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\GoodsAndServices;
+
+use App\Query;
+use mysqli;
+
+/**
+ * Saves a goods and services receipt as the Guardar button of
+ * teso-ingresoBienesServicios.php did: the receipt
+ * (`teso_ingreso_bienes_servicios`, movement 201), its lines (D incomes, I
+ * VAT, RL the settlement's withholdings, RN the added ones) and its voucher
+ * (type 42).
+ *
+ * It writes the same rows as the legacy screen, including what the legacy
+ * screen got wrong, so a fix is a deliberate change: there is no closed
+ * period check and no transaction; the voucher header has zero totals; every
+ * causation line takes off all the added withholdings and all the
+ * settlement's non-VAT withholdings; the causation credit goes to the oldest
+ * parametrization's debit account, which the VAT and the added withholdings
+ * are then credited to (the last line's); the VAT is paired with the lines
+ * by its own position, skipping lines without VAT, and takes off all the
+ * settlement's VAT withholdings each time; and the debit of an added
+ * withholding is described with the income in the withholding's position.
+ */
+final class ReceiptRecorder
+{
+    public const int VOUCHER_TYPE = 42;
+
+    public const string MOVEMENT = '201';
+
+    public function __construct(
+        private readonly mysqli $connection,
+        private readonly ReceiptCatalog $catalog,
+    ) {
+    }
+
+    /**
+     * @return int the receipt's number
+     */
+    public function record(Receipt $receipt): int
+    {
+        $number = $this->catalog->nextNumber();
+        $year = $receipt->fiscalYear();
+        if ($receipt->mode === Receipt::BANK) {
+            $bankAccount = $this->catalog->bankAccount($receipt->bankAccountNumber);
+            $cashAccount = '';
+        } else {
+            $bankAccount = '';
+            $cashAccount = $this->catalog->cashAccount();
+        }
+        $debitAccount = $bankAccount !== '' ? $bankAccount : $cashAccount;
+        $vat = $this->catalog->vat($receipt->lines);
+        $withheld = $receipt->withheldTotal();
+
+        Query::execute(
+            $this->connection,
+            "INSERT INTO teso_ingreso_bienes_servicios (id_recibos, fecha, vigencia, id_recaudo, cuentacaja, cuentabanco, concepto, tercero, valor, retencion, iva, neto_pagar, estado, tipo_mov)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'S', ?)",
+            [$number, $receipt->date, $year, $receipt->settlement, $cashAccount, $bankAccount, $receipt->concept, $receipt->thirdParty, $receipt->value, $withheld, $vat['total'], $receipt->netValue($vat['total']), self::MOVEMENT],
+        );
+        Query::execute(
+            $this->connection,
+            "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
+             VALUES (?, ?, ?, ?, 0, 0, 0, 0, '1')",
+            [$number, self::VOUCHER_TYPE, $receipt->date, strtoupper($receipt->concept)],
+        );
+
+        // The causation's debit account of the last line: the VAT and the added withholdings are credited to it.
+        $causationAccount = '';
+        foreach ($receipt->lines as $line) {
+            $this->receiptLine($number, $line->incomeCode, $line->incomeName, 'D', '0', $line->total, $line->costCenter, $line->source);
+
+            $value = $line->value - abs($receipt->addedWithheld()) - $receipt->generalWithheld;
+            $detail = 'Causación '.strtoupper($line->incomeName);
+            $this->voucherLine($receipt, $number, $debitAccount, $line->costCenter, $detail, $value, 0.0);
+
+            $concept = (string) (Query::select($this->connection, 'SELECT concepto FROM tesoingresos_ventas_det WHERE codigo = ? LIMIT 1', [$line->incomeCode])[0]['concepto'] ?? '');
+            $causationAccount = $this->oldestDebitAccount('C', $receipt->date, $line->costCenter, $concept);
+            $this->voucherLine($receipt, $number, $causationAccount, $line->costCenter, $detail, 0.0, $value);
+        }
+
+        $firstLine = $receipt->lines[0] ?? null;
+        $costCenter = $firstLine->costCenter ?? '';
+        $source = $firstLine->source ?? '';
+        foreach ($vat['rows'] as $index => $row) {
+            $line = $receipt->lines[$index] ?? null;
+            $lineVat = $line->vat ?? 0.0;
+            $this->receiptLine($number, $row['code'], $row['name'], 'I', $row['percentage'], $lineVat, $costCenter, $source);
+
+            $value = $lineVat - $receipt->vatWithheld;
+            $this->voucherLine($receipt, $number, $debitAccount, $costCenter, 'Iva '.strtoupper($row['name']), $value, 0.0);
+            $this->voucherLine($receipt, $number, $causationAccount, $costCenter, 'IG '.strtoupper($line->incomeName ?? ''), 0.0, $value);
+        }
+
+        foreach ($receipt->withholdings as $index => $withholding) {
+            if ($withholding->isFromSettlement()) {
+                $this->receiptLine($number, $withholding->code, $withholding->name, 'RL', $withholding->percentage, $withholding->value, $costCenter, $source);
+
+                continue;
+            }
+
+            $this->receiptLine($number, $withholding->code, $withholding->name, 'RN', $withholding->percentage, $withholding->value, $costCenter, $source);
+            $incomeConcept = (string) (Query::select(
+                $this->connection,
+                "SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = ? AND tipoconce = 'RE-RI' LIMIT 1",
+                [$withholding->code],
+            )[0]['conceptoingreso'] ?? '');
+            $withholdingAccount = $this->oldestDebitAccount('RI', $receipt->date, $costCenter, $incomeConcept);
+            $this->voucherLine($receipt, $number, $causationAccount, $costCenter, 'Retención '.strtoupper($withholding->name), 0.0, $withholding->value);
+            $this->voucherLine($receipt, $number, $withholdingAccount, $costCenter, 'Retención '.strtoupper($receipt->lines[$index]->incomeName ?? ''), $withholding->value, 0.0);
+        }
+
+        return $number;
+    }
+
+    /**
+     * The debit account of the oldest parametrization of the concept dated
+     * before the receipt, as the legacy screen picked it (ORDER BY
+     * fechainicial ASC, first row).
+     */
+    private function oldestDebitAccount(string $type, string $date, string $costCenter, string $concept): string
+    {
+        return (string) (Query::select(
+            $this->connection,
+            "SELECT cuenta FROM conceptoscontables_det
+              WHERE modulo = '4' AND tipo = ? AND fechainicial < ? AND cc = ? AND codigo = ? AND cuenta != '' AND debito = 'S'
+              ORDER BY fechainicial ASC LIMIT 1",
+            [$type, $date, $costCenter, $concept],
+        )[0]['cuenta'] ?? '');
+    }
+
+    private function receiptLine(int $number, string $code, string $name, string $type, string $percentage, float $value, string $costCenter, string $source): void
+    {
+        Query::execute(
+            $this->connection,
+            "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'S')",
+            [$this->catalog->nextLineId(), $number, $code, $name, $type, $percentage, $value, $costCenter, $source],
+        );
+    }
+
+    private function voucherLine(Receipt $receipt, int $number, string $account, string $costCenter, string $detail, float $debit, float $credit): void
+    {
+        Query::execute(
+            $this->connection,
+            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)
+             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?)",
+            [self::VOUCHER_TYPE.' '.$number, $account, $receipt->thirdParty, $costCenter, $detail, $debit, $credit, $receipt->fiscalYear()],
+        );
+    }
+}
