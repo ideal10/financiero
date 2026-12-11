@@ -195,14 +195,14 @@ las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
 `createAgreement`, `getAgreement`, `annulAgreement` y `createAuthorizedInvoice`
 ya no tienen quién los llame en financiero.
 
-`ams/Embed.php` (`Embed::create()`) incrusta páginas de AMS en financiero,
-inicia sesión por `/office/embed/login` de AMS; las páginas anfitrionas son `teso-ams-propertytax`, `teso-ams-facturapredials`,
-`teso-ams-estadocuentas`, `teso-ams-cartera_predials`, `teso-ams-facturasmasivas`,
-`teso-ams-facturaspersuasivas`, `teso-ams-prescripcion`, `teso-ams-updateigac`,
-`teso-ams-uploadigac`, `teso-amd-updateigac`, `teso-ams-estatutos`,
-`teso-gestionclasificacionpredial`, `teso-paz-y-salvo`, `teso-predial-autorizado`
-y `teso-reporteacuerdosdepago`. Durante el retiro no se mueven opciones del menú
-ni se agregan páginas incrustadas.
+Las páginas de Office de AMS se alojan en financiero como módulos, no página
+por página: el enlace "Predial" del menú abre `/ams-treasury`, que incrusta el
+módulo de tesorería de AMS y refleja su dirección, título y navegación (ver
+`docs/es/modulos-ams.md`). `teso-reporteacuerdosdepago` es la única página
+incrustada antigua que queda en predial. Los parámetros, estatutos y las
+páginas incrustadas retiradas (`teso-ams-*`, `teso-paz-y-salvo`,
+`teso-predial-autorizado`, `teso-gestionclasificacionpredial`) se alcanzan
+desde ese módulo.
 
 ## Flujos heredados
 
@@ -404,21 +404,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 
 | Archivo | Estado | Tablas | Escribe |
 |---|---|---|---|
-| `teso-amd-updateigac.php` | sin menú activo | — | — |
-| `teso-ams-cartera_predials.php` | sin menú activo | — | — |
-| `teso-ams-estadocuentas.php` | sin menú activo | — | — |
-| `teso-ams-estatutos.php` | sin menú activo | — | — |
-| `teso-ams-facturapredials.php` | activo | — | — |
-| `teso-ams-facturasmasivas.php` | sin menú activo | — | — |
-| `teso-ams-facturaspersuasivas.php` | sin menú activo | — | — |
 | `teso-ams-pdf_factura_masivas.php` | sin menú activo | `predio_informacions`, `predio_propietarios` | — |
-| `teso-ams-prescripcion.php` | sin menú activo | — | — |
-| `teso-ams-propertytax.php` | activo | — | — |
-| `teso-ams-updateigac.php` | sin menú activo | — | — |
-| `teso-ams-uploadigac.php` | sin menú activo | — | — |
-| `teso-gestionclasificacionpredial.php` | sin menú activo | — | — |
-| `teso-paz-y-salvo.php` | sin menú activo | — | — |
-| `teso-predial-autorizado.php` | sin menú activo | — | — |
 | `teso-reporteacuerdosdepago.php` | activo | — | — |
 
 ### Caja

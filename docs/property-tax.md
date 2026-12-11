@@ -185,14 +185,13 @@ The mirror payload names each year's amounts after the AMS detail types
 `createAgreement`, `getAgreement`, `annulAgreement` and
 `createAuthorizedInvoice` have no caller left in financiero.
 
-`ams/Embed.php` (`Embed::create()`) hosts AMS pages inside financiero, signing
-in through AMS's `/office/embed/login`; the hosts are `teso-ams-propertytax`, `teso-ams-facturapredials`,
-`teso-ams-estadocuentas`, `teso-ams-cartera_predials`, `teso-ams-facturasmasivas`,
-`teso-ams-facturaspersuasivas`, `teso-ams-prescripcion`, `teso-ams-updateigac`,
-`teso-ams-uploadigac`, `teso-amd-updateigac`, `teso-ams-estatutos`,
-`teso-gestionclasificacionpredial`, `teso-paz-y-salvo`, `teso-predial-autorizado`
-and `teso-reporteacuerdosdepago`. Menu options are not moved and no new embeds
-are added during the retirement.
+AMS's Office pages are hosted in financiero as modules, not page by page: the
+"Predial" menu link opens `/ams-treasury`, which embeds AMS's treasury module
+and mirrors its address, title and navigation (see `docs/ams-modules.md`).
+`teso-reporteacuerdosdepago` is the only older per-page embed left in the
+property tax area. Property tax settings, statutes and the retired per-page
+embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
+`teso-gestionclasificacionpredial`) are reached from that module.
 
 ## Legacy flows
 
