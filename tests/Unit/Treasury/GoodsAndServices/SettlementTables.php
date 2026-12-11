@@ -36,6 +36,7 @@ trait SettlementTables
             'CREATE TABLE centrocosto (id_cc VARCHAR(2) NOT NULL, nombre VARCHAR(100) NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50) DEFAULT '', nombre2 VARCHAR(50) DEFAULT '', apellido1 VARCHAR(50) DEFAULT '', apellido2 VARCHAR(50) DEFAULT '', razonsocial VARCHAR(200) DEFAULT '')",
             'CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))',
+            "CREATE TABLE auditoria (id BIGINT AUTO_INCREMENT PRIMARY KEY, modulo_id INT NOT NULL, opcion_id INT NOT NULL, usuario_id INT NOT NULL, accion ENUM('crear','editar','anular','eliminar','reversar','reflejar','exportar'), ip VARCHAR(100) NOT NULL, nombre_funcion VARCHAR(300), fecha DATETIME NOT NULL, consecutivo TEXT NOT NULL, detalle TEXT NOT NULL)",
         ] as $sql) {
             $con->query($sql);
         }

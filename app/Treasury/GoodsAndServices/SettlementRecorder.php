@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Treasury\GoodsAndServices;
 
 use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
+use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
 
@@ -38,7 +40,7 @@ final class SettlementRecorder
      *
      * @throws InvalidSettlement when the date is in a period closed to the user
      */
-    public function record(Settlement $settlement, string $user): int
+    public function record(Settlement $settlement, string $user, ?AuditContext $audit = null): int
     {
         if (! $this->closedPeriod->isOpenFor($user, $settlement->date)) {
             throw new InvalidSettlement('No Tiene los Permisos para Modificar este Documento');
@@ -82,6 +84,9 @@ final class SettlementRecorder
                  VALUES (?, ?, ?, ?, 'S', '', '')",
                 [$withholding->id, $number, $withholding->percentage, $withholding->value],
             );
+        }
+        if ($audit !== null) {
+            (new AuditLog($this->connection))->record(SettlementAudit::created($audit, $number, $settlement));
         }
 
         return $number;

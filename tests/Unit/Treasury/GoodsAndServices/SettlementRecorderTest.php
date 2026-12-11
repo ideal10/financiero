@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
 use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
 use App\Query;
 use App\Treasury\GoodsAndServices\InvalidSettlement;
 use App\Treasury\GoodsAndServices\Settlement;
@@ -132,6 +133,31 @@ final class SettlementRecorderTest extends TestCase
         }
 
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+    }
+
+    public function test_saving_writes_the_audit_log(): void
+    {
+        $con = $this->database();
+
+        (new SettlementRecorder($con, new ClosedPeriod($con), new SettlementCatalog($con)))
+            ->record($this->settlement([$this->line('1000')]), 'jdoe', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-10 09:30:00'));
+
+        $this->assertSame([['4', '1922', '1', 'crear', '10.0.0.1', 'Liquidación bienes y servicios', '2026-03-10 09:30:00', '8']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo FROM auditoria'));
+        $this->assertStringContainsString('Concepto|VENTA', $this->rows($con, 'SELECT detalle FROM auditoria')[0][0]);
+    }
+
+    public function test_a_closed_period_writes_no_audit_log(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE dominios SET valor_final = '2026-04-01'");
+
+        try {
+            (new SettlementRecorder($con, new ClosedPeriod($con), new SettlementCatalog($con)))
+                ->record($this->settlement([$this->line('1000')]), 'jdoe', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-10 09:30:00'));
+        } catch (InvalidSettlement) {
+        }
+
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM auditoria'));
     }
 
     private function database(): mysqli
