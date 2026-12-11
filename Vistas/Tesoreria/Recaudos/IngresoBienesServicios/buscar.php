@@ -1,7 +1,7 @@
 <?php headerAdmin($data); ?>
     <div class="d-flex">
         <div class="form-control w-15">
-            <label class="form-label">Número recibo:</label>
+            <label class="form-label text-nowrap">No recibo:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBuscar()">
         </div>
         <div class="form-control">
@@ -9,15 +9,15 @@
             <input type="search" v-model="objBuscar.concepto" @keyup.enter="getBuscar()">
         </div>
         <div class="form-control w-15">
-            <label class="form-label">Documento:</label>
+            <label class="form-label text-nowrap">Documento:</label>
             <input type="search" v-model="objBuscar.documento" @keyup.enter="getBuscar()">
         </div>
         <div class="form-control w-15">
-            <label class="form-label">Fecha inicial:</label>
+            <label class="form-label text-nowrap">Fecha inicial:</label>
             <input type="date" v-model="objBuscar.fecha_inicial">
         </div>
         <div class="form-control w-15">
-            <label class="form-label">Fecha final:</label>
+            <label class="form-label text-nowrap">Fecha final:</label>
             <input type="date" v-model="objBuscar.fecha_final">
         </div>
         <div class="form-control justify-end" style="width: auto;">
@@ -29,8 +29,8 @@
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>No recibo</th>
-                    <th>No liquidación</th>
+                    <th class="text-nowrap">No recibo</th>
+                    <th class="text-nowrap">No liquidación</th>
                     <th>Fecha</th>
                     <th>Concepto</th>
                     <th>Contribuyente</th>
@@ -42,7 +42,7 @@
                 <tr v-for="data in arrData" :key="data.number" @dblclick="verRecibo(data.number)" :class="{ 'fw-bold': data.number == intResaltado }" class="cursor-pointer">
                     <td class="text-center">{{ data.number }}</td>
                     <td class="text-center">{{ data.settlement }}</td>
-                    <td class="text-center">{{ data.date }}</td>
+                    <td class="text-center text-nowrap">{{ data.date }}</td>
                     <td>{{ data.concept }}</td>
                     <td>{{ data.third_party_name }}</td>
                     <td class="text-right text-nowrap">${{ $formatNumber(data.value) }}</td>
