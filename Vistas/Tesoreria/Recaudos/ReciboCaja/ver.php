@@ -32,12 +32,6 @@
                 <input type="text" class="text-center" :value="objRecibo.date" disabled>
             </div>
             <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <div class="d-flex align-items-center" style="height: 1.8rem;">
-                    <span class="badge" :class="objRecibo.status == 'ACTIVO' ? 'badge-success' : 'badge-danger'">{{ objRecibo.status }}</span>
-                </div>
-            </div>
-            <div class="form-control w-15">
                 <label class="form-label">Vigencia:</label>
                 <input type="text" class="text-center" :value="objRecibo.fiscal_year" disabled>
             </div>
@@ -45,52 +39,58 @@
                 <label class="form-label">Recaudo:</label>
                 <input type="text" :value="tipos[objRecibo.type] ?? ''" disabled>
             </div>
+            <div class="form-control" :class="objRecibo.type == '1' ? 'w-15' : 'w-30'">
+                <label class="form-label text-nowrap">{{ objRecibo.is_agreement ? 'No. acuerdo' : 'No liquidación' }}:</label>
+                <input type="text" class="text-center colordobleclik" :value="objRecibo.settlement" title="Doble clic para ver la liquidación" @dblclick="verLiquidacion()" readonly>
+            </div>
             <div v-if="objRecibo.type == '1'" class="form-control w-15">
                 <label class="form-label">Tipo:</label>
                 <input type="text" :value="objRecibo.is_agreement ? 'Por Acuerdo' : 'Por Liquidacion'" disabled>
             </div>
         </div>
         <div class="d-flex flex-wrap">
-            <div class="form-control w-25">
-                <label class="form-label text-nowrap">{{ objRecibo.is_agreement ? 'No. acuerdo' : 'No liquidación' }}:</label>
-                <input type="text" class="text-center colordobleclik" :value="objRecibo.settlement" title="Doble clic para ver la liquidación" @dblclick="verLiquidacion()" readonly>
+            <div class="form-control w-15">
+                <label class="form-label">Estado:</label>
+                <div class="d-flex align-items-center" style="height: 1.8rem;">
+                    <span class="badge" :class="objRecibo.status == 'ACTIVO' ? 'badge-success' : 'badge-danger'">{{ objRecibo.status }}</span>
+                </div>
             </div>
-            <div class="form-control w-25">
+            <div class="form-control w-15">
                 <label class="form-label text-nowrap">Recaudado en:</label>
                 <input type="text" class="text-center" :value="objRecibo.mode == 'banco' ? 'Banco' : 'Caja'" disabled>
             </div>
-            <div v-if="objRecibo.mode == 'banco'" class="form-control w-50">
-                <label class="form-label">Cuenta:</label>
+            <div v-if="objRecibo.mode == 'banco'" class="form-control w-70">
+                <label class="form-label">Cuenta bancaria:</label>
                 <div class="d-flex">
-                    <input type="text" class="w-50 me-1" :value="objRecibo.bank_account_label" :title="'Cuenta contable ' + objRecibo.bank_account" disabled>
+                    <input type="text" class="w-30 me-1" :value="objRecibo.bank_account_label" :title="'Cuenta contable ' + objRecibo.bank_account" disabled>
                     <input type="text" :value="objRecibo.bank_name" :title="objRecibo.bank_name" disabled>
                 </div>
             </div>
         </div>
         <div class="d-flex flex-wrap">
-            <div class="form-control" :class="objRecibo.type == '1' || objRecibo.type == '2' ? 'w-75' : ''">
-                <label class="form-label">Concepto:</label>
-                <div class="d-flex">
-                    <input type="text" :value="objRecibo.concept" :title="objRecibo.concept" disabled>
-                    <button type="button" class="btn ms-1" :class="objRecibo.note ? 'btn-success' : 'btn-primary'" title="Notas para revelaciones" @click="abrirNota()">Notas</button>
-                </div>
-            </div>
-            <div v-if="objRecibo.type == '1' || objRecibo.type == '2'" class="form-control w-25">
-                <label class="form-label">No cuota:</label>
-                <input type="text" class="text-center" :value="objRecibo.installment + ' / ' + objRecibo.installments" disabled>
-            </div>
-        </div>
-        <div class="d-flex flex-wrap">
-            <div class="form-control w-75">
+            <div class="form-control" :class="objRecibo.type == '1' || objRecibo.type == '2' ? 'w-50' : 'w-75'">
                 <label class="form-label">Contribuyente:</label>
                 <div class="d-flex">
                     <input type="text" class="w-30 me-1" :value="objRecibo.third_party" title="Documento" disabled>
                     <input type="text" :value="objRecibo.third_party_name" :title="objRecibo.third_party_name" disabled>
                 </div>
             </div>
+            <div v-if="objRecibo.type == '1' || objRecibo.type == '2'" class="form-control w-25">
+                <label class="form-label">No cuota:</label>
+                <input type="text" class="text-center" :value="objRecibo.installment + ' / ' + objRecibo.installments" disabled>
+            </div>
             <div class="form-control w-25">
                 <label class="form-label">Valor:</label>
-                <input type="text" class="text-right" :value="objRecibo.value" disabled>
+                <input type="text" class="text-right fw-bold" :value="objRecibo.value !== '' ? '$' + $formatNumber(objRecibo.value) : ''" disabled>
+            </div>
+        </div>
+        <div class="d-flex">
+            <div class="form-control">
+                <label class="form-label">Concepto:</label>
+                <div class="d-flex">
+                    <input type="text" :value="objRecibo.concept" :title="objRecibo.concept" disabled>
+                    <button type="button" class="btn ms-1 text-nowrap" :class="objRecibo.note ? 'btn-success' : 'btn-primary'" :title="objRecibo.note ? 'Editar la nota para revelaciones' : 'Agregar una nota para revelaciones'" @click="abrirNota()">Notas</button>
+                </div>
             </div>
         </div>
         <div class="nav-tabs p-1 mt-2">
