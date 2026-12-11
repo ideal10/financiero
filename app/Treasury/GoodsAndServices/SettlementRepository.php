@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\GoodsAndServices;
+
+use App\Accounting\LegacyNames;
+use App\Query;
+use mysqli;
+
+/**
+ * Reads and annuls goods and services settlements (`tesobienesservicios`) as
+ * teso-liquidabienesserviciosbuscar.php and teso-liquidabienesserviciosver.php
+ * did.
+ */
+final class SettlementRepository
+{
+    private readonly LegacyNames $names;
+
+    public function __construct(private readonly mysqli $connection)
+    {
+        $this->names = new LegacyNames($connection);
+    }
+
+    /**
+     * The settlements that match, newest first, with the receipt that
+     * collected each (`teso_ingreso_bienes_servicios`) and whether it can be
+     * annulled.
+     *
+     * @return list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, receipt: string, status: string, annulment: string}>
+     */
+    public function search(SettlementSearch $search): array
+    {
+        if ($search->number !== '' && $search->concept !== '') {
+            // The legacy screen joined both conditions without AND: the query failed and listed nothing.
+            return [];
+        }
+
+        $rows = match (true) {
+            $search->number !== '' => Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE id_recaudo LIKE ? ORDER BY id_recaudo DESC', [$search->number]),
+            $search->concept !== '' => Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE concepto LIKE ? ORDER BY id_recaudo DESC', [$search->concept]),
+            default => Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE fecha BETWEEN ? AND ? ORDER BY id_recaudo DESC', [$search->dateFrom, $search->dateTo]),
+        };
+
+        return array_map(function (array $row): array {
+            $number = $this->number($row['id_recaudo']);
+            $receipt = Query::select($this->connection, 'SELECT id_recibos, estado FROM teso_ingreso_bienes_servicios WHERE id_recaudo = ? LIMIT 1', [$number])[0] ?? null;
+            $receiptNumber = $receipt === null ? '0' : $this->number($receipt['id_recibos']);
+            $isActive = $row['estado'] === 'S';
+
+            return [
+                'number' => $number,
+                'third_party' => (string) $row['tercero'],
+                'third_party_name' => $this->names->thirdParty((string) $row['tercero']),
+                'date' => (string) $row['fecha'],
+                'concept' => (string) $row['concepto'],
+                'receipt' => $receiptNumber,
+                'status' => (string) $row['estado'],
+                'annulment' => match (true) {
+                    $receipt !== null && $receipt['estado'] === 'S' => 'collected',
+                    $isActive => 'allowed',
+                    default => 'annulled',
+                },
+            ];
+        }, $rows);
+    }
+
+    /**
+     * Marks the settlement annulled.
+     *
+     * The legacy screen also meant to annul its voucher, but that UPDATE
+     * separated its conditions with a comma and never ran, so the voucher
+     * stays active, as it did.
+     */
+    public function annul(string $number): void
+    {
+        Query::execute($this->connection, "UPDATE tesobienesservicios SET estado = 'N' WHERE id_recaudo = ?", [$number]);
+    }
+
+    /**
+     * The settlement as the Ver screen showed it, or null when it does not
+     * exist.
+     *
+     * The legacy screen named every line after the first line's income,
+     * labelled each line's cost center with the name of the previous line's
+     * cost center (the first one with the income's name), showed Causación
+     * contable from whether that income is taxed, and looked the withholding
+     * names up by code with the withholding's id. All of that is kept.
+     *
+     * @param  list<SettlementWithholding>  $defaultWithholdings  added after the saved ones, as the screen did
+     */
+    public function find(string $number, array $defaultWithholdings = []): ?SettlementDetail
+    {
+        $header = Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE id_recaudo = ?', [$number])[0] ?? null;
+        if ($header === null) {
+            return null;
+        }
+
+        // The amounts are read as text, as the legacy screen read them (15 significant digits), so the totals and the words match.
+        $details = Query::select($this->connection, 'SELECT ingreso, CAST(valor AS CHAR) AS valor, cc, fuente, CAST(iva AS CHAR) AS iva FROM tesobienesservicios_det WHERE id_recaudo = ? ORDER BY id_det', [$number]);
+        $income = isset($details[0])
+            ? Query::select($this->connection, "SELECT nombre, gravado FROM tesoingresos_ventas WHERE codigo = ? AND estado = 'S' ORDER BY codigo LIMIT 1", [(string) $details[0]['ingreso']])[0] ?? null
+            : null;
+        $incomeName = (string) ($income['nombre'] ?? '');
+
+        $lines = [];
+        $previousName = $incomeName;
+        foreach ($details as $detail) {
+            $value = (float) $detail['valor'];
+            $vat = (float) $detail['iva'];
+            $lines[] = [
+                'income_code' => (string) $detail['ingreso'],
+                'income_name' => $incomeName,
+                'cost_center' => $detail['cc'].' - '.$previousName,
+                'source' => (string) $detail['fuente'],
+                'value' => $value,
+                'vat' => $vat,
+                'total' => $value + $vat,
+            ];
+            $previousName = (string) (Query::select($this->connection, "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = ? LIMIT 1", [(string) $detail['cc']])[0]['nombre'] ?? '');
+        }
+
+        $withholdings = [];
+        foreach (Query::select($this->connection, 'SELECT id_retencion, porcentaje, CAST(valor AS CHAR) AS valor FROM tesobienesservicios_retenciones WHERE id_orden = ?', [$number]) as $row) {
+            $code = strlen((string) $row['id_retencion']) > 1 ? (string) $row['id_retencion'] : '0'.$row['id_retencion'];
+            $name = Query::select($this->connection, 'SELECT nombre FROM tesoretenciones WHERE codigo = ? LIMIT 1', [$code])[0]['nombre'] ?? '';
+            $withholdings[] = new SettlementWithholding($code, (string) $name, (string) $row['porcentaje'], (float) $row['valor']);
+        }
+
+        return new SettlementDetail(
+            $this->number($header['id_recaudo']),
+            (string) $header['fecha'],
+            (string) $header['vigencia'],
+            $income !== null && $income['gravado'] !== 'N',
+            (string) $header['concepto'],
+            (string) $header['tercero'],
+            $this->names->thirdParty((string) $header['tercero']),
+            (string) $header['estado'],
+            $lines,
+            [...$withholdings, ...$defaultWithholdings],
+        );
+    }
+
+    /**
+     * The FLOAT ids as the legacy screens printed them (1 rather than 1.0).
+     */
+    private function number(mixed $value): string
+    {
+        return (string) (int) round((float) $value);
+    }
+}
