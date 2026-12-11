@@ -76,6 +76,8 @@ const app = {
 
             // Ver
             objRecibo: null,
+            objVecinos: { previous: null, next: null },
+            strNumero: "",
             strError: "",
         };
     },
@@ -352,6 +354,18 @@ const app = {
             }
             this.objRecibo = objData.recibo;
             this.strLetras = objData.letras;
+            this.objVecinos = objData.vecinos;
+            this.strNumero = objData.recibo.number;
+        },
+
+        /** Opens another receipt: the arrows go to the one before or after, Enter to the number typed. */
+        irA(recibo) {
+            const numero = String(recibo ?? "").trim();
+            if (numero === "" || numero === String(this.objRecibo.number)) {
+                this.strNumero = this.objRecibo.number;
+                return;
+            }
+            window.location.href = urlVer + encodeURIComponent(numero);
         },
 
         pdf() {

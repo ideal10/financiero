@@ -86,6 +86,15 @@ final class ReceiptRepositoryTest extends TestCase
         $this->assertNull((new ReceiptRepository($this->database()))->find('99'));
     }
 
+    public function test_it_tells_the_receipts_before_and_after_a_number(): void
+    {
+        $repository = new ReceiptRepository($this->database());
+
+        $this->assertSame(['previous' => '5', 'next' => '7'], $repository->neighbors('6'));
+        $this->assertSame(['previous' => null, 'next' => '6'], $repository->neighbors('5'));
+        $this->assertSame(['previous' => '6', 'next' => null], $repository->neighbors('7'));
+    }
+
     private function database(): mysqli
     {
         $con = $this->receiptDatabase();
