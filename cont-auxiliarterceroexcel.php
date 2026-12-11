@@ -1,3 +1,10 @@
+<?php
+/**
+ * RETIRED: only cont-auxiliartercero.php posted here, and it now forwards to
+ * contabilidad/reportes/auxiliar-tercero, whose Excel is
+ * App\Accounting\ThirdPartyMovements\ThirdPartyMovementsSpreadsheet.
+ */
+?>
 <?php 
 	header("content-disposition: attachment;filename=auxiliartercero.xls");
 	header("Content-Type: application/vnd.ms-excel");

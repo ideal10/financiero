@@ -1,3 +1,11 @@
+<?php
+/**
+ * RETIRED: the Excel of Auxiliar por cuenta y tercero is built by
+ * App\Accounting\ThirdPartyBalance\ThirdPartyBalanceSpreadsheet from the new
+ * screen (contabilidad/reportes/auxiliar-cuenta-tercero); nothing posts here
+ * any more.
+ */
+?>
 <?php 
 	header("content-disposition: attachment;filename=contabilidadcuentatercero.xls");
 	header("Content-Type: application/vnd.ms-excel");

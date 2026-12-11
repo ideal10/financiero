@@ -1,4 +1,14 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación frente a documento origen now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparacion
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu.php).
+ * About thirty legacy screens link back here, so this page forwards them. The code below is kept only as a record.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparacion');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

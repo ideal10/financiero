@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Cierre de Costos now lives at
+ * contabilidad/procesos/cierre-costos (Controladores/Contabilidad/Procesos/CierreCostos.php,
+ * App\Accounting\CostClosing), which computes and saves the same vouchers.
+ * This page only forwards the menu option, old links and bookmarks there;
+ * the code below is kept only as a record. See docs/es/cierre-costos.md.
+ */
+header('Location: contabilidad/procesos/cierre-costos');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Auxiliar por cuenta y tercero now lives at
+ * contabilidad/reportes/auxiliar-cuenta-tercero
+ * (Controladores/Contabilidad/Reportes/AuxiliarCuentaTercero.php,
+ * App\Accounting\ThirdPartyBalance), which gives the same numbers. The menu
+ * and cont-auxiliarcuentas.php link here, some with ?cod=&fec=&fec1=; this
+ * page forwards them with the same filters. The code below is kept only as a
+ * record. See docs/es/auxiliar-cuenta-tercero.md.
+ */
+require __DIR__.'/vendor/autoload.php';
+$filters = App\Accounting\ThirdPartyBalance\ThirdPartyBalanceRequest::fromLegacyLink($_GET);
+header('Location: contabilidad/reportes/auxiliar-cuenta-tercero'.($filters === [] ? '' : '?'.http_build_query($filters)));
+exit;
+?>
+<?php
 ini_set('max_execution_time', 3600);
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

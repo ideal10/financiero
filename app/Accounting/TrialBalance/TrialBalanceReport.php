@@ -74,6 +74,31 @@ final readonly class TrialBalanceReport
     }
 
     /**
+     * The report of a computed trial balance, with the totals as the legacy
+     * screen handed them to its exports (see TrialBalanceResult::exportedTotals()).
+     *
+     * @param  string  $dateFrom  as the report shows it (dd/mm/yyyy)
+     * @param  string  $dateTo  as the report shows it (dd/mm/yyyy)
+     */
+    public static function fromResult(TrialBalanceResult $result, string $accountFrom, string $accountTo, string $dateFrom, string $dateTo, string $costCenter = ''): self
+    {
+        $totals = $result->exportedTotals();
+
+        return new self(
+            trim($accountFrom),
+            trim($accountTo),
+            $dateFrom,
+            $dateTo,
+            trim($costCenter),
+            $result->lines,
+            $totals['opening_balance'],
+            $totals['debits'],
+            $totals['credits'],
+            $totals['closing_balance'],
+        );
+    }
+
+    /**
      * "from - to", one end alone when the other is missing, or "Todas".
      */
     public function accountRange(): string

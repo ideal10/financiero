@@ -1,0 +1,117 @@
+<?php
+
+use App\Accounting\UnpostedVouchers\UnpostedVouchersCalculator;
+use App\Accounting\UnpostedVouchers\UnpostedVouchersEntry;
+use App\Accounting\UnpostedVouchers\UnpostedVouchersRequest;
+use App\Database;
+use App\TenantNetwork;
+
+/**
+ * Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes sin contabilización. Replaces
+ * cont-comprobantessincontabilizacion.php, which now forwards here; the rows
+ * come from App\Accounting\UnpostedVouchers, which reproduces the legacy
+ * screen. This controller only reads the request and answers.
+ */
+class ComprobantesSinContabilizacion extends Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = 'cont-estadocomprobantes';
+
+    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion';
+
+    /**
+     * The legacy page left out every receipt and every voucher numbered 916
+     * when the tenant's network included this database.
+     */
+    private const string RECEIPT_916_DATABASE = 'u657666394_alcaldiarosa';
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function reporte(): void
+    {
+        $this->requirePermission();
+
+        $data['botones'] = [
+            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
+        ];
+        $data['titulo_pagina'] = 'Comprobantes sin contabilización';
+        $data['nombre_tipo_pagina'] = 'Reporte';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_contabilizacion.js';
+        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte', $data, true);
+    }
+
+    /**
+     * The active voucher types for the filter and the legacy default dates:
+     * January 1 of this year and today, in Bogota.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
+        $this->respond([
+            'status' => true,
+            'tipos' => (new UnpostedVouchersCalculator(Database::mysqli()))->voucherTypes(),
+            'fecha' => $today->format('Y').'-01-01',
+            'fecha2' => $today->format('Y-m-d'),
+        ]);
+    }
+
+    /**
+     * POST the filters (see UnpostedVouchersRequest).
+     */
+    public function getReporte(): void
+    {
+        $this->requirePermission(json: true);
+
+        try {
+            $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
+            $excludesReceipt916 = TenantNetwork::members(['database' => self::RECEIPT_916_DATABASE]) !== [];
+            $criteria = UnpostedVouchersRequest::criteria($_POST, $excludesReceipt916, $today);
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $entries = (new UnpostedVouchersCalculator(Database::mysqli()))->calculate($criteria);
+        $this->respond(['status' => true, 'data' => array_map(fn (UnpostedVouchersEntry $entry): array => $entry->toArray(), $entries)]);
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('w', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

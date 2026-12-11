@@ -1,0 +1,347 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\CashReceipt;
+
+use App\Accounting\LegacyNames;
+use App\Query;
+use App\Treasury\BankChange\ReceiptType;
+use App\Treasury\GoodsAndServices\ReceiptCatalog;
+use mysqli;
+
+/**
+ * What the Recibo de Caja screen (teso-recibocaja.php) looks up: the next
+ * number, the treasury parameters, the charge per receipt, the bank accounts
+ * of its picker and the settlement a receipt collects, with its lines.
+ *
+ * The settlement is read as typing its number filled the screen, quirks
+ * included: the property tax lines take the current or previous year income
+ * by the year on the screen (Vigencia), not by the receipt's date; the
+ * industry and commerce line is the tax divided by its installments; and
+ * every receipt starts with the charge per receipt when the year has one.
+ */
+final class CashReceiptCatalog
+{
+    private readonly LegacyNames $names;
+
+    public function __construct(private readonly mysqli $connection)
+    {
+        $this->names = new LegacyNames($connection);
+    }
+
+    /**
+     * The number the next receipt takes, as selconsecutivo() gave it.
+     */
+    public function nextNumber(): int
+    {
+        return (int) (Query::select($this->connection, 'SELECT MAX(CONVERT(id_recibos, SIGNED INTEGER)) AS maximo FROM tesoreciboscaja')[0]['maximo'] ?? 0) + 1;
+    }
+
+    /**
+     * Whether a receipt already has this number, as the screen checked the
+     * number it showed before saving.
+     */
+    public function exists(string $number): bool
+    {
+        return Query::select($this->connection, 'SELECT id_recibos FROM tesoreciboscaja WHERE id_recibos = ? LIMIT 1', [$number]) !== [];
+    }
+
+    /**
+     * The accounting account of the bank account with this number, as the
+     * goods and services receipt resolves it.
+     */
+    public function bankAccount(string $number): string
+    {
+        return (new ReceiptCatalog($this->connection))->bankAccount($number);
+    }
+
+    /**
+     * The cash account of the treasury parameters: the last row's, as the
+     * screen read it.
+     */
+    public function cashAccount(): string
+    {
+        return (string) ($this->lastParameters()['cuentacaja'] ?? '');
+    }
+
+    /**
+     * Whether the environmental surcharge is collected with the property tax
+     * (`tesoparametros.cobro_ambiental`), which takes it off the property
+     * tax's budget line.
+     */
+    public function chargesEnvironmentalSurcharge(): bool
+    {
+        return ($this->lastParameters()['cobro_ambiental'] ?? '') === 'S';
+    }
+
+    /**
+     * The charge per receipt of a year: the last COBRO_RECIBOS row of type
+     * 'S' for it, or none.
+     */
+    public function receiptFee(string $year): ReceiptFee
+    {
+        $rows = Query::select(
+            $this->connection,
+            "SELECT valor_inicial, valor_final, tipo FROM dominios WHERE nombre_dominio = 'COBRO_RECIBOS' AND descripcion_valor = ? AND tipo = 'S'",
+            [$year],
+        );
+        if ($rows === []) {
+            return ReceiptFee::none();
+        }
+        $row = $rows[array_key_last($rows)];
+
+        return new ReceiptFee((string) $row['valor_inicial'], (string) $row['valor_final'], $row['tipo'] === 'S');
+    }
+
+    /**
+     * The name of an income (`tesoingresos`), as buscaingreso() gave it: the
+     * last active row's.
+     */
+    public function incomeName(string $code): string
+    {
+        $rows = Query::select($this->connection, "SELECT nombre FROM tesoingresos WHERE codigo = ? AND estado = 'S'", [$code]);
+
+        return $rows === [] ? '' : (string) $rows[array_key_last($rows)]['nombre'];
+    }
+
+    /**
+     * The budget section the receipt's budget lines take when their income
+     * has none: the first one of the cost centers, two digits.
+     */
+    public function defaultBudgetSection(): string
+    {
+        $section = Query::select($this->connection, 'SELECT id_sp FROM centrocostos_seccionpresupuestal ORDER BY id ASC LIMIT 1')[0]['id_sp'] ?? '';
+
+        return str_pad((string) $section, 2, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * The bank accounts of the picker (cuentasbancarias-ventana02.php), the
+     * same the goods and services receipt lists.
+     *
+     * @return list<array{holder_name: string, account_name: string, account: string, number: string, type: string}>
+     */
+    public function bankAccounts(string $term = ''): array
+    {
+        return (new ReceiptCatalog($this->connection))->bankAccounts($term);
+    }
+
+    /**
+     * The settlement a receipt of this type collects and its lines, or
+     * notFound() when it is not active. $fiscalYear is the year on the screen
+     * (Vigencia); $fee the charge per receipt the screen loaded.
+     *
+     * @throws InvalidCashReceipt when an industry and commerce settlement has no installments
+     */
+    public function settlement(ReceiptType $type, string $number, string $fiscalYear, ReceiptFee $fee): CashReceiptSettlement
+    {
+        $number = trim($number);
+        if (preg_match('/^\d+$/', $number) !== 1) {
+            return CashReceiptSettlement::notFound($type, $number);
+        }
+
+        return match ($type) {
+            ReceiptType::PropertyTax => $this->propertyTax($number, $fiscalYear, $fee),
+            ReceiptType::IndustryAndCommerce => $this->industryAndCommerce($number, $fiscalYear, $fee),
+            ReceiptType::Other => $this->otherCollection($number, $fiscalYear, $fee),
+        };
+    }
+
+    /**
+     * The name of a property's first owner in the AMS v0.1 tables, which the
+     * screen showed as the taxpayer.
+     */
+    public function ownerName(string $cadastralCode): string
+    {
+        $property = Query::select($this->connection, 'SELECT id FROM predios WHERE codigo_catastro = ? LIMIT 1', [$cadastralCode])[0]['id'] ?? null;
+        if ($property === null) {
+            return '';
+        }
+
+        return (string) (Query::select($this->connection, 'SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = ? LIMIT 1', [(string) $property])[0]['nombre_propietario'] ?? '');
+    }
+
+    /**
+     * The property tax income of a year: 01 (urban) or 03 (rural, a
+     * cadastral code starting with 00) for the year on the screen, 02 or 04
+     * for the others.
+     */
+    public static function propertyTaxIncome(string $cadastralCode, bool $isCurrentYear): string
+    {
+        if (str_starts_with($cadastralCode, '00')) {
+            return $isCurrentYear ? '03' : '04';
+        }
+
+        return $isCurrentYear ? '01' : '02';
+    }
+
+    /**
+     * Whether a settled year is the one on the screen, compared as the
+     * screen compared them (numeric strings by value).
+     */
+    public static function isSameYear(string $year, string $fiscalYear): bool
+    {
+        return $year == $fiscalYear;
+    }
+
+    /**
+     * The `tesoingresos_predial` row of a code: its code and name, empty when
+     * there is none.
+     *
+     * @return array{code: string, name: string}
+     */
+    public function propertyTaxIncomeRow(string $code): array
+    {
+        $row = Query::select($this->connection, 'SELECT codigo, nombre FROM tesoingresos_predial WHERE codigo = ? LIMIT 1', [$code])[0] ?? null;
+
+        return ['code' => (string) ($row['codigo'] ?? ''), 'name' => (string) ($row['nombre'] ?? '')];
+    }
+
+    /**
+     * The lines a property tax settlement is collected with: one per active
+     * year, with its total.
+     *
+     * @return list<array{year: string, value: string, cadastral_code: string}>
+     */
+    public function propertyTaxYears(string $number): array
+    {
+        return array_map(
+            fn (array $row): array => ['year' => (string) $row['vigliquidada'], 'value' => (string) $row['totaliquidavig'], 'cadastral_code' => (string) $row['codigocatastral']],
+            Query::select(
+                $this->connection,
+                "SELECT tb1.vigliquidada, CAST(tb1.totaliquidavig AS CHAR) AS totaliquidavig, tb2.codigocatastral
+                   FROM tesoliquidapredial_det AS tb1, tesoliquidapredial AS tb2
+                  WHERE tb1.idpredial = ? AND tb1.idpredial = tb2.idpredial AND tb1.estado = 'S'",
+                [$number],
+            ),
+        );
+    }
+
+    private function propertyTax(string $number, string $fiscalYear, ReceiptFee $fee): CashReceiptSettlement
+    {
+        $rows = Query::select(
+            $this->connection,
+            "SELECT codigocatastral, tercero, CAST(totaliquida AS CHAR) AS totaliquida, concepto, ord, tot FROM tesoliquidapredial WHERE idpredial = ? AND estado = 'S'",
+            [$number],
+        );
+        if ($rows === []) {
+            return CashReceiptSettlement::notFound(ReceiptType::PropertyTax, $number);
+        }
+        $row = $rows[array_key_last($rows)];
+        $cadastralCode = (string) $row['codigocatastral'];
+
+        $lines = $this->feeLines($fee, $fiscalYear);
+        foreach ($this->propertyTaxYears($number) as $year) {
+            $income = $this->propertyTaxIncomeRow(self::propertyTaxIncome($year['cadastral_code'], self::isSameYear($year['year'], $fiscalYear)));
+            $lines[] = new CashReceiptLine($income['code'], $income['name'].' '.$year['year'], $year['value']);
+        }
+
+        return new CashReceiptSettlement(
+            ReceiptType::PropertyTax,
+            $number,
+            true,
+            "{$row['concepto']} Cod Catastral No {$cadastralCode} {$row['ord']} {$row['tot']}",
+            (string) $row['totaliquida'],
+            (string) $row['tercero'],
+            $this->ownerName($cadastralCode),
+            '1',
+            '1',
+            '',
+            $lines,
+        );
+    }
+
+    private function industryAndCommerce(string $number, string $fiscalYear, ReceiptFee $fee): CashReceiptSettlement
+    {
+        $rows = Query::select(
+            $this->connection,
+            "SELECT ageliquidado, tercero, CAST(valortotal AS CHAR) AS valortotal, ncuotas, pagos, tipoingreso FROM tesoindustria WHERE id_industria = ? AND estado = 'S'",
+            [$number],
+        );
+        if ($rows === []) {
+            return CashReceiptSettlement::notFound(ReceiptType::IndustryAndCommerce, $number);
+        }
+        $row = $rows[array_key_last($rows)];
+        $installments = (string) $row['ncuotas'];
+        $taxType = (string) $row['tipoingreso'];
+        if ((float) $installments == 0) {
+            throw new InvalidCashReceipt("La liquidación de industria y comercio {$number} no tiene cuotas.");
+        }
+
+        $lines = $this->feeLines($fee, $fiscalYear);
+        $income = Query::select($this->connection, 'SELECT codigo, nombre FROM tesoingresos_ica WHERE codigo = ? LIMIT 1', [$taxType])[0] ?? null;
+        foreach ($rows as $settlement) {
+            $lines[] = new CashReceiptLine((string) ($income['codigo'] ?? ''), (string) ($income['nombre'] ?? ''), (string) ($settlement['valortotal'] / $installments));
+        }
+
+        return new CashReceiptSettlement(
+            ReceiptType::IndustryAndCommerce,
+            $number,
+            true,
+            'Liquidacion Industria y Comercio avisos y tableros - '.$row['ageliquidado'],
+            (string) $row['valortotal'],
+            (string) $row['tercero'],
+            $this->names->thirdParty((string) $row['tercero']),
+            (string) ((int) $row['pagos'] + 1),
+            $installments,
+            $taxType,
+            $lines,
+        );
+    }
+
+    private function otherCollection(string $number, string $fiscalYear, ReceiptFee $fee): CashReceiptSettlement
+    {
+        $rows = Query::select(
+            $this->connection,
+            "SELECT tercero, CAST(valortotal AS CHAR) AS valortotal, concepto FROM tesorecaudos WHERE id_recaudo = ? AND estado = 'S'",
+            [$number],
+        );
+        if ($rows === []) {
+            return CashReceiptSettlement::notFound(ReceiptType::Other, $number);
+        }
+        $row = $rows[array_key_last($rows)];
+
+        $lines = $this->feeLines($fee, $fiscalYear);
+        $details = Query::select($this->connection, "SELECT ingreso, CAST(valor AS CHAR) AS valor FROM tesorecaudos_det WHERE id_recaudo = ? AND estado = 'S'", [$number]);
+        foreach ($details as $detail) {
+            $name = Query::select($this->connection, 'SELECT nombre FROM tesoingresos WHERE codigo = ? LIMIT 1', [(string) $detail['ingreso']])[0]['nombre'] ?? '';
+            $lines[] = new CashReceiptLine((string) $detail['ingreso'], (string) $name, (string) $detail['valor']);
+        }
+
+        return new CashReceiptSettlement(
+            ReceiptType::Other,
+            $number,
+            true,
+            (string) $row['concepto'],
+            (string) $row['valortotal'],
+            (string) $row['tercero'],
+            $this->names->thirdParty((string) $row['tercero']),
+            lines: $lines,
+        );
+    }
+
+    /**
+     * The charge per receipt as the first line, when the year has one.
+     *
+     * @return list<CashReceiptLine>
+     */
+    private function feeLines(ReceiptFee $fee, string $fiscalYear): array
+    {
+        if (! $fee->applies) {
+            return [];
+        }
+
+        return [new CashReceiptLine($fee->incomeCode, $this->incomeName($fee->incomeCode).' '.$fiscalYear, $fee->value)];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function lastParameters(): array
+    {
+        $rows = Query::select($this->connection, 'SELECT cuentacaja, cobro_ambiental FROM tesoparametros');
+
+        return $rows === [] ? [] : $rows[array_key_last($rows)];
+    }
+}

@@ -1,0 +1,195 @@
+<?php
+
+use App\Accounting\CostClosing\CostClosingCalculator;
+use App\Accounting\CostClosing\CostClosingCriteria;
+use App\Accounting\CostClosing\CostClosingRecorder;
+use App\Accounting\CostClosing\CostClosingRequest;
+use App\Accounting\CostClosing\CostClosingResult;
+use App\Accounting\CostClosing\CostClosingVoucher;
+use App\Accounting\MonthRepository;
+use App\Accounting\UserFiscalYear;
+use App\Database;
+
+/**
+ * Contabilidad > Procesos > Cierre de Costos. Replaces cont-cierrecostos.php;
+ * the balances and the voucher lines come from App\Accounting\CostClosing,
+ * which reproduces the legacy page. This controller only reads the request
+ * and answers. Like the legacy page, it needs the menu option's write
+ * permission, and saving recomputes the lines.
+ */
+class CierreCostos extends Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = 'cont-cierrecostos';
+
+    private const string URL_PATH = '/contabilidad/procesos/cierre-costos';
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function crear(): void
+    {
+        $this->requirePermission();
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'buscar' => ['mostrar' => true, 'url' => URL.'/cont-buscaCierreCostos.php'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+        ];
+        $data['titulo_pagina'] = 'Cierre de costos';
+        $data['nombre_tipo_pagina'] = 'Crear';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = 'Contabilidad/Procesos/cierre_costos.js';
+        $this->view->getView($this, 'Contabilidad/Procesos/CierreCostos/crear', $data, true);
+    }
+
+    /**
+     * The options of the form: the user's fiscal year and the four before
+     * it, and the active months.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $connection = Database::mysqli();
+        $this->respond([
+            'status' => true,
+            'vigencias' => CostClosingRequest::fiscalYears((new UserFiscalYear($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
+            'meses' => (new MonthRepository($connection))->active(),
+        ]);
+    }
+
+    /**
+     * Generar: POST vigencia and mes; the balances the closing would close.
+     */
+    public function getCierre(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->closing($criteria));
+    }
+
+    /**
+     * Cerrar Cuentas: POST vigencia and mes; computes the closing again and
+     * saves it as a type 31 voucher.
+     */
+    public function guardarCierre(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->closing($criteria), CostClosingVoucher::Closing);
+    }
+
+    /**
+     * Calcular Resultado: POST vigencia and mes; the balances of the closing
+     * accounts the transfer would move.
+     */
+    public function getTraslado(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->transfer($criteria));
+    }
+
+    /**
+     * Trasladar Resultado: POST vigencia and mes; computes the transfer again
+     * and saves it as a type 31 voucher.
+     */
+    public function guardarTraslado(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->transfer($criteria), CostClosingVoucher::Transfer);
+    }
+
+    /**
+     * Computes a step with the posted form and, when $voucher is given,
+     * saves its lines; answers with the balances, formatted as the screen
+     * shows them, and the voucher number.
+     *
+     * @param  Closure(CostClosingCalculator, CostClosingCriteria): CostClosingResult  $step
+     */
+    private function respondStep(Closure $step, ?CostClosingVoucher $voucher = null): never
+    {
+        try {
+            $criteria = CostClosingRequest::criteria($_POST);
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $connection = Database::mysqli();
+        $result = $step(new CostClosingCalculator($connection), $criteria);
+
+        $number = null;
+        if ($voucher !== null) {
+            try {
+                $number = (new CostClosingRecorder($connection))->record($voucher, $criteria, $result->lines);
+            } catch (Throwable $e) {
+                error_log('Cierre de costos: '.$e->getMessage());
+                $this->respond(['status' => false, 'msg' => 'No se pudo guardar el comprobante de cierre.']);
+            }
+        }
+
+        $amounts = ['debits', 'credits', 'balance'];
+        $report = $result->toArray();
+        $this->respond([
+            'status' => true,
+            'balances' => array_map(fn (array $balance): array => $this->withFormatted($balance, $amounts), $report['balances']),
+            'totals' => $report['totals'] === null ? null : $this->withFormatted($report['totals'], $amounts),
+            'lines' => count($result->lines),
+            'number' => $number,
+            'msg' => $number === null ? '' : "Se ha almacenado el comprobante de cierre {$number} con éxito.",
+        ]);
+    }
+
+    /**
+     * Adds "{key}_formato" with each amount formatted on the server, so the
+     * half cents round as PHP rounds them.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    private function withFormatted(array $row, array $keys): array
+    {
+        foreach ($keys as $key) {
+            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
+        }
+
+        return $row;
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('w', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

@@ -1,0 +1,46 @@
+<?php headerAdmin($data); ?>
+<div class="bg">
+    <div class="overflow-auto d-flex" style="height:70vh">
+        <div class="w-50">
+            <h2 class="titulos m-0">Revisión bancos</h2>
+            <ol class="list-group">
+                <li onclick="window.location.href='<?= URL ?>/cont-comparabancoegreso.php'">Comparar valor banco - egreso neto</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparabancoegresonomina.php'">Comparar valor banco - egreso nómina neto</li>
+                <li onclick="window.location.href='<?= URL ?>/adm-reciboscaja-cont.php'">Comparar recibo de ingreso (recibo de caja) - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosInternos-contabilidad.php'">Comparar ingresos internos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosClasificar-contabilidad.php'">Comparar recaudo por clasificar - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosTransferencias-contabilidad.php'">Comparar recaudo por transferencias - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-recibocajasp-cont.php'">Comparar recaudo servicios públicos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparartrasladosbancos.php'">Comparar traslados bancarios - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-compararrecaudoterceros.php'">Comparar pagos recaudos terceros - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-compararotrosegresos.php'">Comparar pagos otros egresos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-retencionica-contabilidad.php'">Comparar retenciones ICA - contabilidad</li>
+            </ol>
+        </div>
+        <div class="w-50">
+            <h2 class="titulos m-0">Revisión otros documentos</h2>
+            <ol class="list-group">
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte'">Liquidaciones sin recaudo</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionNomina.php'">Comparar liquidación de nómina - contabilidad hasta 2025</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionNomina2026.php'">Comparar liquidación de nómina - contabilidad 2026</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-egresoNomina2026.php'">Comparar egreso de nómina - contabilidad 2026</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-nomina_egreso_Old.php'">Comparar nómina - egresos hasta 2025</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-nomina_egreso.php'">Comparar nómina - egresos 2026</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_ingresos.php'">Comparar ingresos liquidación - recaudo transferencia o ingresos internos</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_ingresosb.php'">Comparar liquidación ingresos - recibos de caja</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_egreso.php'">Comparar obligación - egresos</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-egreso_liquidacion.php'">Comparar egresos - obligación</li>
+                <?php if ($data['pagos_por_cxp']) { ?>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacxp.php'">Comparar valor CxP contabilidad - CxP tesorería (retenciones)</li>
+                <?php } else { ?>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparaegresocxp.php'">Comparar valor egreso contabilidad - egreso tesorería (retenciones)</li>
+                <?php } ?>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-otrosRecaudos-contabilidad.php'">Comparar otros recaudos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionIngresosInternos.php'">Comparar liquidación ingresos internos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionRecaudoTransferencia.php'">Comparar liquidación recaudo transferencia - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte'">Liquidaciones predial pagas sin recibo de caja</li>
+            </ol>
+        </div>
+    </div>
+</div>
+<?php footerAdmin($data); ?>

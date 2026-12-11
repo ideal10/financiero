@@ -716,6 +716,9 @@ date_default_timezone_set("America/Bogota");
 						//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
 
 						for ($y = 0; $y < $_POST['nivel']; $y++) {
+							if (!isset($niveles[$y - 1])) {
+								continue;
+							}
 							$lonc = count($pctasb);
 							//foreach($pctasb as $k => $valores )
 							$k = 0;
@@ -1033,6 +1036,9 @@ date_default_timezone_set("America/Bogota");
 						//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
 
 						for ($y = 0; $y < $_POST['nivel']; $y++) {
+							if (!isset($niveles[$y - 1])) {
+								continue;
+							}
 							$lonc = count($pctasb);
 							//foreach($pctasb as $k => $valores )
 							$k = 0;

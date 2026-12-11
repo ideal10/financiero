@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes descuadrados now lives at
+ * contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados.php,
+ * App\Accounting\UnbalancedVouchers), which lists the same rows. No screen
+ * links here with parameters, so this page only forwards. The code below is
+ * kept only as a record. See docs/es/comprobantes-descuadrados.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
