@@ -91,26 +91,50 @@ final class UnbalancedVouchersCalculatorTest extends TestCase
         $this->assertSame(['', '', ''], [$entry->voucherTypeName, $entry->voucherTypeCode, $entry->voucherCategory]);
     }
 
-    public function test_the_blank_account_and_no_lines_checks_never_find_a_voucher(): void
+    public function test_each_voucher_with_a_blank_account_line_comes_once_as_a_warning_with_no_amounts(): void
     {
         $con = $this->database();
-        $this->voucher($con, 6, 30, '2026-06-01', [[self::BANK, 40, 0], ['', 0, 40]]);
-        $this->voucher($con, 6, 31, '2026-06-01', []);
+        $this->voucher($con, 6, 30, '2026-06-01', [[self::BANK, 40, 0], ['', 0, 40], ['', 0, 0]], concept: 'Ajuste');
 
         $result = $this->calculate(new UnbalancedVouchersCriteria('2026-06-01', '2026-06-01'), $con);
 
-        $this->assertSame([[], 0.0, 0.0], [$result->entries, $result->totalDebits, $result->totalCredits]);
+        $this->assertSame([['blank_account', 'Egreso', '', '', '30', '2026-06-01', "Ajuste - CUENTA NO EXISTE ''", 0.0, 0.0, null]], $this->rows($result));
+        $this->assertSame([0.0, 0.0], [$result->totalDebits, $result->totalCredits]);
     }
 
-    public function test_an_unbalanced_voucher_with_a_blank_account_comes_only_as_unbalanced(): void
+    public function test_an_unbalanced_voucher_with_a_blank_account_also_comes_as_a_warning_that_adds_nothing(): void
     {
         $con = $this->database();
         $this->voucher($con, 6, 31, '2026-06-02', [[self::BANK, 40, 0], ['', 0, 30]]);
 
         $result = $this->calculate(new UnbalancedVouchersCriteria('2026-06-02', '2026-06-02'), $con);
 
-        $this->assertSame([UnbalancedVoucherIssue::Unbalanced], array_map(fn (UnbalancedVouchersEntry $entry): UnbalancedVoucherIssue => $entry->issue, $result->entries));
+        $this->assertSame([UnbalancedVoucherIssue::Unbalanced, UnbalancedVoucherIssue::BlankAccount], array_map(fn (UnbalancedVouchersEntry $entry): UnbalancedVoucherIssue => $entry->issue, $result->entries));
         $this->assertSame([40.0, 30.0], [$result->totalDebits, $result->totalCredits]);
+    }
+
+    public function test_the_vouchers_with_no_lines_come_last_as_warnings_with_no_amounts(): void
+    {
+        $con = $this->database();
+        $this->voucher($con, 6, 40, '2026-03-12', [], concept: 'Sin lineas');
+
+        $result = $this->calculate(new UnbalancedVouchersCriteria('2026-03-01', '2026-03-31'), $con);
+
+        $last = $result->entries[array_key_last($result->entries)];
+        $this->assertSame(['no_lines', 'Egreso', '', '', '40', '2026-03-12', 'EL COMPROBANTE NO TIENE MOVIMIENTOS - Estado: ACTIVO', 0.0, 0.0, null], $this->row($last));
+        $this->assertSame([250.0, 300.0], [$result->totalDebits, $result->totalCredits]);
+    }
+
+    public function test_a_voucher_with_no_lines_takes_its_type_name_by_the_code_as_text(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE tipo_comprobante SET codigo = '06' WHERE codigo = '6'");
+        $this->voucher($con, 6, 40, '2026-05-03', []);
+        $this->voucher($con, 6, 41, '2026-05-03', [[self::BANK, 1, 0]]);
+
+        $names = array_map(fn (UnbalancedVouchersEntry $entry): string => $entry->voucherTypeName, $this->calculate(new UnbalancedVouchersCriteria('2026-05-03', '2026-05-03'), $con)->entries);
+
+        $this->assertSame(['Egreso', ''], $names);
     }
 
     public function test_each_kind_of_row_describes_itself_as_the_legacy_screen_did(): void

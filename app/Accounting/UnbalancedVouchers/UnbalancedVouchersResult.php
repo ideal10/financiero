@@ -6,7 +6,7 @@ namespace App\Accounting\UnbalancedVouchers;
 
 /**
  * The Comprobantes Descuadrados report: its rows in the legacy order and the
- * totals of the unbalanced and blank-account rows.
+ * totals of the unbalanced vouchers.
  */
 final readonly class UnbalancedVouchersResult
 {

@@ -8,25 +8,20 @@ use App\Query;
 use mysqli;
 
 /**
- * Builds the Comprobantes Descuadrados report the way the legacy screen
- * (`cont-compdescuadrados.php`) did, so both list the same rows. It runs the
- * legacy queries, one after the other, over the active vouchers
- * (`estado = '1'`) of the period, optionally of one voucher type matched with
- * LIKE:
+ * Builds the Comprobantes Descuadrados report from the queries of the legacy
+ * screen (`cont-compdescuadrados.php`), run one after the other over the
+ * active vouchers (`estado = '1'`) of the period, optionally of one voucher
+ * type matched with LIKE:
  *
  * 1. the vouchers whose debits and credits, each rounded to cents, differ;
- * 2. one row for each voucher with a line of blank account, with the debit
- *    and credit of one of those lines, unbalanced or not;
- * 3. the vouchers with no lines, with no amounts.
+ * 2. one warning for each voucher with a line of blank account;
+ * 3. one warning for each voucher with no lines.
  *
- * The legacy screen overwrote its end date with the one the form posted
- * (dd/mm/yyyy) after the first query, so the second and third compared the
- * dates against a value the database cannot read as a date and never found
- * a voucher. They run the same way here.
- *
- * The totals add the rows of the first two lists. Its quirks are kept as
- * they were (see docs/es/comprobantes-descuadrados.md); each has its own
- * test.
+ * The legacy screen ran the last two against its end date as dd/mm/yyyy,
+ * which the database cannot read, so they never listed a voucher; here they
+ * use the real end date. The warnings carry no amounts and the totals add
+ * only the unbalanced vouchers. The other legacy quirks are kept (see
+ * docs/es/comprobantes-descuadrados.md); each has its own test.
  */
 final class UnbalancedVouchersCalculator
 {
@@ -116,7 +111,6 @@ final class UnbalancedVouchersCalculator
             $totalCredits += $credit;
         }
 
-        $parameters[1] = implode('/', array_reverse(explode('-', $criteria->dateTo)));
         $rows = Query::select(
             $this->entity,
             "SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,
@@ -130,8 +124,6 @@ final class UnbalancedVouchersCalculator
             $parameters,
         );
         foreach ($rows as $row) {
-            $debit = (float) $row['valdebito'];
-            $credit = (float) $row['valcredito'];
             $entries[] = new UnbalancedVouchersEntry(
                 issue: UnbalancedVoucherIssue::BlankAccount,
                 voucherTypeName: $this->voucherType((string) $row['tipo_comp'])['name'],
@@ -140,12 +132,10 @@ final class UnbalancedVouchersCalculator
                 voucherNumber: (string) $row['numerotipo'],
                 date: (string) $row['fecha'],
                 concept: (string) $row['concepto'],
-                debit: $debit,
-                credit: $credit,
+                debit: 0.0,
+                credit: 0.0,
                 account: (string) $row['cuenta'],
             );
-            $totalDebits += $debit;
-            $totalCredits += $credit;
         }
 
         $rows = Query::select(
