@@ -247,6 +247,26 @@ if (!empty($arrData)) {
         $pdf->MultiCell($anchoValor,$height,$valorFormato,'LRBT','R',true,1);
     };
 
+    $calcularTotalDependencia = function($dependencia) {
+        $total = 0;
+
+        foreach ($dependencia['sectores'] as $sector) {
+            foreach ($sector['programas'] as $programa) {
+                foreach ($programa['subprogramas'] as $subprograma) {
+                    foreach ($subprograma['productos'] as $producto) {
+                        foreach ($producto['indicadores'] as $indicador) {
+                            foreach ($indicador['rubros'] as $rubro) {
+                                $total += (float)($rubro['valor'] ?? 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return $total;
+    };
+
     foreach ($arrData as $seccion) {
 
         if ($pdf->GetY() + 20 > 250) {
@@ -262,7 +282,14 @@ if (!empty($arrData)) {
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('helvetica','B',9);
 
-        $pdf->MultiCell( 190, 8, 'Sección: '.$seccion['codigo'].' - '.$seccion['nombre'], 'LRBT', 'L', true, 1);
+        $totalSeccion = 0;
+
+        foreach ($seccion['dependencias'] as $dep) {
+            $totalSeccion += $calcularTotalDependencia($dep);
+        }
+
+        $pdf->Cell( 150, 8, 'Sección: '.$seccion['codigo'].' - '.$seccion['nombre'],'LRBT', 0, 'L', true);
+        $pdf->Cell( 40, 8, 'Total: '.formatNum($totalSeccion, 2, ',', '.'), 'LRBT', 1, 'R', true);
 
         foreach ($seccion['dependencias'] as $dependencia) {
 
@@ -279,7 +306,10 @@ if (!empty($arrData)) {
             $pdf->SetTextColor(0,0,0);
             $pdf->SetFont('helvetica','B',9);
 
-            $pdf->MultiCell( 190,  8,  'Dependencia: '.$dependencia['codigo'].' - '.$dependencia['nombre'], 'LRBT', 'L', true,  1 );
+            $totalDependencia = $calcularTotalDependencia($dependencia);
+            $pdf->Cell( 150, 8, 'Dependencia: '.$dependencia['codigo'].' - '.$dependencia['nombre'], 'LRBT', 0, 'L', true);
+
+            $pdf->Cell( 40, 8, 'Total: '.formatNum($totalDependencia, 2, ',', '.'), 'LRBT', 1, 'R', true);
 
             $columnas();
 

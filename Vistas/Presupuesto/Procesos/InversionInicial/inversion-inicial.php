@@ -44,7 +44,7 @@
         </multiselect>
 
         <multiselect tag="programas"  title="Programas"  @change="cleanFiltroInversion('programas')" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
-            :options="filterProgramas"  v-model="selectProgramas">
+            :options="filterProgramas"  v-model="selectProgramas" ref="programas">
             <template v-slot="{options}">
                 <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'programas'+index" :data="data">
                     {{data.codigo+'-'+data.nombre}}
@@ -53,7 +53,7 @@
         </multiselect>
 
         <multiselect tag="productos"  title="Productos"  @change="cleanFiltroInversion('productos')" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
-            :options="filterProductos"  v-model="selectProductos">
+            :options="filterProductos"  v-model="selectProductos" ref="productos">
             <template v-slot="{options}">
                 <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'productos'+index" :data="data">
                     {{data.codigo+'-'+data.nombre}}
@@ -62,7 +62,7 @@
         </multiselect>
 
          <multiselect tag="indicadores"  title="Indicadores"  @change="cleanFiltroInversion('indicadores')" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
-            :options="filterIndicadores"  v-model="selectIndicadores">
+            :options="filterIndicadores"  v-model="selectIndicadores" ref="indicadores">
             <template v-slot="{options}">
                 <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'indicadores'+index" :data="data">
                     {{data.codigo+'-'+data.nombre}}

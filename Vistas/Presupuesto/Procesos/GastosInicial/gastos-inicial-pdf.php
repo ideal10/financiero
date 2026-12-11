@@ -178,9 +178,17 @@ if (!empty($arrData)) {
             $colores['blue_water']['rgb']['b']
         );
 
+        $totalDependencia = 0;
+        foreach ($dependencia['cuentas'] as $cuenta) {
+            if ($cuenta['tipo'] == 'C') {
+                $totalDependencia += (float)($cuenta['valor'] ?? 0);
+            }
+        }
+
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->MultiCell(190,8,'Dependencia: ' . $dependencia['codigo']. '-' .$dependencia['nombre'], 'LRBT', 'L', true, 1);
+        $pdf->Cell(150,8,'Dependencia: ' . $dependencia['codigo']. '-' .$dependencia['nombre'], 'LRBT', 0, 'L', true);
+        $pdf->Cell(40,8,'Total: $' . formatNum($totalDependencia, 2, ',', '.'), 'LRBT', 1, 'R', true);
 
         $columnas();
 
