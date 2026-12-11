@@ -22,14 +22,14 @@
                     <label class="form-label">Causación contable:</label>
                     <input type="text" class="text-center" :value="objLiquidacion.causation" readonly>
                 </div>
-                <div class="form-control w-15">
+                <div class="form-control w-25">
                     <label class="form-label">Estado:</label>
-                    <div class="d-flex align-items-center" style="height: 1.8rem;">
+                    <div class="d-flex align-items-center gap-2" style="height: 1.8rem;">
                         <span class="badge" :class="objLiquidacion.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objLiquidacion.status == 'S' ? 'Activa' : 'Anulada' }}</span>
+                        <span v-if="objRecaudo && objRecaudo.annulment == 'collected'" class="badge badge-warning" title="Ya tiene recaudo, por eso no se puede anular.">Recaudada · recibo {{ objRecaudo.receipt }}</span>
                     </div>
                 </div>
             </div>
-            <p v-if="objRecaudo && objRecaudo.annulment == 'collected'" class="fw-bold m-0 mt-1 mb-1 ps-1">Esta liquidación ya tiene recaudo (recibo de caja {{ objRecaudo.receipt }}), por eso no se puede anular.</p>
             <div class="d-flex flex-wrap">
                 <div class="form-control w-50">
                     <label class="form-label">Contribuyente:</label>
