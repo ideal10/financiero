@@ -35,6 +35,9 @@ class LiquidacionBienesServicios extends Controllers
 
     private const string VIEW_URL = '/tesoreria/liquidaciones/bienes-servicios/ver/';
 
+    /** Tesorería > Ingresos, the menu the screen hangs from. */
+    private const string MENU_URL = '/teso-menuIngresos';
+
     private const string TITLE = 'Liquidación bienes y servicios';
 
     private const string SCRIPT = 'Tesoreria/Recaudos/liquidacion_bienes_servicios.js';
@@ -60,6 +63,7 @@ class LiquidacionBienesServicios extends Controllers
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
             'buscar' => ['mostrar' => checkPermiso('r', self::OPTION), 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
+            'atras' => ['mostrar' => true, 'url' => URL.self::MENU_URL],
         ];
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = 'Crear';
@@ -76,6 +80,7 @@ class LiquidacionBienesServicios extends Controllers
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'atras' => ['mostrar' => true, 'url' => URL.self::MENU_URL],
         ];
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = 'Buscar';
@@ -98,6 +103,7 @@ class LiquidacionBienesServicios extends Controllers
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?liquidacion={$number}"],
         ];
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = 'Ver';
