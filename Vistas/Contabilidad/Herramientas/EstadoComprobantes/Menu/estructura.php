@@ -4,7 +4,7 @@
         <ol class="list-group w-50">
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados'">Comprobantes descuadrados</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo'">Comprobantes descuadrados por centros de costo</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-comprobantessincontabilizacion.php'">Comprobantes sin contabilización</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion'">Comprobantes sin contabilización</li>
             <li onclick="window.location.href='<?= URL ?>/cont-compsincuenta.php'">Comprobantes sin cuenta contable</li>
             <li onclick="window.location.href='<?= URL ?>/cont-compsinutilizar.php'">Comprobantes sin utilizar</li>
             <li onclick="window.location.href='<?= URL ?>/cont-companulados.php'">Comprobantes anulados</li>
