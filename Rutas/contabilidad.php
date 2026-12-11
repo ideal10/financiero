@@ -36,6 +36,7 @@
 
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte/","Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCaja/reportePredialReciboCaja");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales/","Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte");
 
 
     /* Reflejar documentos */

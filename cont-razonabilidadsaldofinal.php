@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Razonabilidad saldos finales now lives at
+ * contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales.php,
+ * App\Accounting\BalanceReasonableness), which lists the same rows this page
+ * gave on PHP 7 (on PHP 8 it stopped with a TypeError halfway through). No
+ * screen links here with parameters, so this page only forwards. The code
+ * below is kept only as a record. See docs/es/razonabilidad-saldos-finales.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 ini_set('max_execution_time', 3600);
