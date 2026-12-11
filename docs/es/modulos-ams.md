@@ -1,0 +1,59 @@
+# Módulos de AMS en financiero
+
+Las páginas de AMS (la subaplicación Office) se ejecutan dentro de financiero
+en un iframe, pero el conjunto se comporta como una sola página. Cada módulo de
+AMS lo aloja una página de financiero, a la que se llega desde un enlace del
+menú, en lugar de una página envoltorio por cada ruta de AMS.
+
+| Módulo de AMS | Página anfitriona | Enlace del menú |
+|---|---|---|
+| `treasury` | `/ams-treasury` (`ams-treasury.php`) | Tesorería › Predial |
+| `administration` | `/ams-administration` (`ams-administration.php`) | Administración › AMS › Administración AMS |
+
+Gestión humana sigue usando la página envoltorio anterior
+(`hum-ams-raw_planillas.php` con `Embed::create()`) hasta que se migre.
+
+## URL
+
+`/ams-{módulo}/<subruta>` replica la URL de AMS: `/ams-treasury/properties/12`
+muestra `/office/treasury/properties/12` de AMS. Sin subruta se abre la página
+inicial del módulo (`AMS\Modules`). Se conserva la cadena de consulta. Una
+subruta que no sea una ruta simple de AMS (`..`, barras codificadas, segmentos
+vacíos, un esquema) responde 404.
+
+El servidor web reescribe esas URL a la página raíz del módulo, que lee la
+subruta de la URI original: `docker/Caddyfile` (`@amsmodules`) y `.htaccess`,
+que deben mantenerse iguales.
+
+## Cómo se mantienen sincronizados la página y el iframe
+
+`AMS\Embed::module()` dibuja el diseño de financiero (barra lateral,
+encabezado) con un iframe hacia AMS por el inicio de sesión incrustado
+(`/office/embed/login`). Pasa el origen de financiero en `?embedded=<origen>`;
+`ams/embed-host.js` es el lado de financiero y
+`resources/js/shared/embed/bridge.ts` de AMS es el otro lado. Los mensajes
+llevan `channel: "ams-embed"` y solo se envían y aceptan entre esos dos
+orígenes, y solo desde la ventana del iframe.
+
+| Sentido | Mensaje | Efecto |
+|---|---|---|
+| AMS → financiero | `navigated {url, title}` | barra de direcciones (`pushState`; `replaceState` en el primer aviso) y título de la pestaña |
+| AMS → financiero | `open {url, target}` | abre la URL; una URL de AMS de un módulo alojado se abre como su página anfitriona |
+| AMS → financiero | `new-window` | abre la página en blanco del módulo (`/ams-{módulo}`) |
+| AMS → financiero | `duplicate-window` | abre de nuevo la dirección actual |
+| AMS → financiero | `session-expired` | recarga la página para obtener un nuevo token (también cuando AMS cae en `/office/login`) |
+| financiero → AMS | `visit {url}` | atrás/adelante del navegador: el iframe va a la URL de AMS de la dirección |
+
+## Agregar un módulo de AMS (por ejemplo, ICA Tax)
+
+Los módulos nuevos de AMS, ICA Tax incluido, siguen este patrón cuando se
+implementen. No se agregan páginas con `Embed::create()`.
+
+1. Agregar el módulo a `AMS\Modules` y su prueba en `tests/Unit/ModulesTest.php`.
+2. Crear `ams-{módulo}.php` que llame a `AMS\Embed::module('{módulo}')`.
+3. Agregar el módulo a la reescritura de `docker/Caddyfile` y `.htaccess`.
+4. Agregar la opción de menú en `Librerias/services/Navegacion/Utiles/Variables.php`
+   con `ruta` `ams-{módulo}`. Un menú con una sola opción visible se dibuja
+   como enlace directo en la barra lateral. Las entradas retiradas se dejan
+   con `estado => 0`: la sincronización nunca borra filas.
+5. Dentro del iframe, los permisos de ruta de AMS deciden qué ve el usuario.
