@@ -6,7 +6,7 @@
             <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/auxiliar-tercero'">Auxiliar por tercero</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/auxiliar-cuenta-tercero'">Auxiliar por cuenta y tercero</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/auxiliar-tercero-cuenta'">Auxiliar por tercero y cuenta</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-auxiliarmovimientos.php'">Movimientos por periodos</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/movimientos-periodo'">Movimientos por periodos</li>
             <li onclick="window.location.href='<?= URL ?>/cont-auxiliarcuentas.php'">Auxiliar de varias cuentas</li>
             <li onclick="window.location.href='<?= URL ?>/cont-balanceportercero.php'">Balance de prueba por terceros</li>
         </ol>
