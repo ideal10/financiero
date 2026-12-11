@@ -51,7 +51,7 @@ class AuxiliarCuenta extends Controllers
                 'funcion' => "exportar('excel_detallado')",
                 'icono' => '',
             ]],
-            'atras' => ['mostrar' => true, 'url' => URL.'/cont-auxiliarescontabilidad.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
         ];
         $data['titulo_pagina'] = 'Auxiliar por cuenta';
         $data['nombre_tipo_pagina'] = 'Reporte';
