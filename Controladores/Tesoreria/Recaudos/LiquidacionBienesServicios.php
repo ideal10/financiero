@@ -16,7 +16,9 @@ use App\Treasury\GoodsAndServices\SettlementPdf;
 use App\Treasury\GoodsAndServices\SettlementRecorder;
 use App\Treasury\GoodsAndServices\SettlementRepository;
 use App\Treasury\GoodsAndServices\SettlementSearch;
+use App\Treasury\GoodsAndServices\SettlementSpreadsheet;
 use App\Treasury\GoodsAndServices\SettlementWithholding;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Liquidación bienes y servicios: crear, buscar and ver. Replaces
@@ -77,6 +79,7 @@ class LiquidacionBienesServicios extends Controllers
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
         $data['titulo_pagina'] = self::TITLE;
         $data['nombre_tipo_pagina'] = 'Buscar';
@@ -241,6 +244,32 @@ class LiquidacionBienesServicios extends Controllers
         $this->requirePermission('r', json: true);
 
         $this->respond(['status' => true, 'data' => $this->repository()->search(SettlementSearch::fromInput($_POST))]);
+    }
+
+    /**
+     * POST numero, concepto, fecha_inicial, fecha_final: the settlements
+     * Buscar finds, as an Excel file.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $connection = Database::mysqli();
+        $search = SettlementSearch::fromInput($_POST);
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new SettlementSpreadsheet(
+            Issuer::current($connection),
+            $search,
+            (new SettlementRepository($connection))->search($search),
+            date('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.SettlementSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /**
