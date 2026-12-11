@@ -288,8 +288,8 @@ class LiquidacionBienesServicios extends Controllers
     }
 
     /**
-     * POST liquidacion: the settlement and the withholdings Ver lets the user
-     * add.
+     * POST liquidacion: the settlement, the withholdings Ver lets the user
+     * add, and the settlements before and after it for the arrows.
      */
     public function getDatos(): void
     {
@@ -307,6 +307,7 @@ class LiquidacionBienesServicios extends Controllers
             'status' => true,
             'liquidacion' => $settlement->toArray(),
             'recaudo' => $repository->annulment($number),
+            'vecinas' => $repository->neighbors($number),
             'letras' => $this->inWords($settlement->total()),
             'retenciones' => $catalog->withholdings(),
         ]);

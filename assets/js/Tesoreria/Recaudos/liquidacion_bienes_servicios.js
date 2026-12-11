@@ -73,6 +73,8 @@ const app = {
 
             // Ver
             objLiquidacion: null,
+            objVecinas: { previous: null, next: null },
+            strNumero: "",
             strError: "",
         };
     },
@@ -410,6 +412,18 @@ const app = {
             this.arrRetencionesDisponibles = objData.retenciones;
             this.arrRetenciones = objData.liquidacion.withholdings;
             this.objRecaudo = objData.recaudo;
+            this.objVecinas = objData.vecinas;
+            this.strNumero = objData.liquidacion.number;
+        },
+
+        /** Opens another settlement: the arrows go to the one before or after, Enter to the number typed. */
+        irA(liquidacion) {
+            const numero = String(liquidacion ?? "").trim();
+            if (numero === "" || numero === String(this.objLiquidacion.number)) {
+                this.strNumero = this.objLiquidacion.number;
+                return;
+            }
+            window.location.href = urlVer + encodeURIComponent(numero);
         },
 
         /** Annuls the settlement on the screen; the page reloads so the toolbar and the status follow. */
