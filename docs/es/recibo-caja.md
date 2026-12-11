@@ -34,7 +34,8 @@ Tiene tres pantallas:
   cuota, contribuyente, valor y el detalle de ingresos con el total en
   letras. Al guardar abre el recibo en Ver.
 - **Buscar** (`/tesoreria/recaudos/recibos-caja/buscar`): por número de
-  recibo, rango de fechas y tipo de recaudo, paginado; doble clic abre el
+  recibo, rango de fechas y tipo de recaudo, paginado. Abre con las fechas
+  del primer día del mes a hoy y ya buscadas; doble clic abre el
   recibo. Tiene Excel (todos los resultados) y CSV (la página en pantalla).
 - **Ver** (`/tesoreria/recaudos/recibos-caja/ver/{número}`): el recibo, sus
   pestañas *Recibo caja* (ingresos y valor en letras) y *Afectación
@@ -273,6 +274,8 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   descarga directamente.
 - **La cuenta bancaria en Ver es de solo lectura.** Antes era un selector
   que recargaba la página sin guardar nada.
+- **Buscar abre con el mes actual hasta hoy** y lo busca. Antes abría con
+  las fechas vacías y "Utilice el filtro de busqueda".
 - **Las flechas de Ver saltan los números sin recibo.** Antes iban al
   número ±1 y, en un hueco de la numeración, mostraban la pantalla vacía.
 - **Un recibo que no existe** muestra "El recibo N no existe."
