@@ -19,7 +19,7 @@
             </div>
         </div>
         <div class="d-flex align-items-end">
-            <div class="form-control w-25">
+            <div class="form-control w-15">
                 <label class="form-label">Saldo extracto bancario:</label>
                 <div class="form-number number-primary">
                     <span></span>
