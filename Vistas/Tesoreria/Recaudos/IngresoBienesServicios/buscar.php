@@ -1,5 +1,5 @@
 <?php headerAdmin($data); ?>
-    <div class="d-flex flex-wrap">
+    <div class="d-flex">
         <div class="form-control w-15">
             <label class="form-label">Número recibo:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBuscar()">
