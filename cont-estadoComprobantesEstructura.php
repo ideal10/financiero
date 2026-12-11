@@ -66,7 +66,7 @@ date_default_timezone_set("America/Bogota");
                 <tr>
                     <td style="background-repeat:no-repeat; background-position:center;">
                         <ol id="lista2">
-                            <li onClick="location.href='cont-compdescuadrados.php'" style="cursor:pointer;">Comprobantes Descuadrados</li>
+                            <li onClick="location.href='contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados'" style="cursor:pointer;">Comprobantes Descuadrados</li>
                             <li onClick="location.href='cont-compdescuadradoscc.php'" style="cursor:pointer;">Comprobantes Descuadrados por centros de costos</li>
                             <li onClick="location.href='cont-comprobantessincontabilizacion.php'" style="cursor:pointer;">Comprobantes sin Contabilizaci&oacute;n</li>
                             <li onClick="location.href='cont-compsincuenta.php'" style="cursor:pointer;">Comprobantes Sin Cuenta Contable</li>
