@@ -30,7 +30,7 @@
             </div>
         </div>
     </div>
-    <div class="d-flex flex-wrap mb-3">
+    <div v-show="!isFiltrosOcultos" class="d-flex flex-wrap">
         <div class="form-control" style="width: 8%;">
             <label class="form-label">Nivel:</label>
             <select v-model="objFiltros.nivel">
@@ -66,6 +66,11 @@
         <div class="form-control justify-end" style="width: auto;">
             <button type="button" @click="generar()" class="btn btn-primary" :disabled="isLoading">Generar</button>
         </div>
+    </div>
+    <div class="filters-edge" :class="{ 'filters-edge-folded': isFiltrosOcultos }">
+        <button type="button" class="filters-handle" @click="isFiltrosOcultos = !isFiltrosOcultos" :title="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-label="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-expanded="String(!isFiltrosOcultos)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
+        </button>
     </div>
     <h2 class="titulos m-0">Balance de prueba por tercero<span v-if="intCuentas">: {{ intCuentas }} cuentas</span></h2>
     <div class="table-responsive overflow-auto" ref="contenedor" @scroll.passive="programarAjuste()">

@@ -33,6 +33,7 @@ const app = {
         const hoy = new Date();
         return {
             isLoading: false,
+            isFiltrosOcultos: false,
             arrNiveles: [],
             arrCentros: [],
             arrCentrosElegidos: (params.get("centros") ?? "").split(",").filter((centro) => centro !== ""),
@@ -83,6 +84,12 @@ const app = {
          */
         altoPendiente() {
             return this.hayMasFilas ? (this.arrFilas.length - this.intFilasVisibles) * this.floatAltoFila : 0;
+        },
+    },
+    watch: {
+        /** Folding the filters makes the table taller, so it may need more rows. */
+        isFiltrosOcultos() {
+            this.$nextTick(() => this.programarAjuste());
         },
     },
     async mounted() {
