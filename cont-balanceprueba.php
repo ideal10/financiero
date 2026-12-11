@@ -358,6 +358,9 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 					$pctasb["$row[0]"][1] += $row[1];
 				}
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
+					if (!isset($niveles[$y - 1])) {
+						continue;
+					}
 					$lonc = count(is_countable($pctasb) ? $pctasb : (array) $pctasb);
 					//foreach($pctasb as $k => $valores )
 					$k = 0;
