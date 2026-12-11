@@ -61,6 +61,7 @@ final readonly class ReceiptDetail
             'mode' => $this->mode(),
             'bank_account' => $this->bankAccount,
             'bank_account_number' => $this->bankAccountNumber,
+            'bank_account_label' => trim($this->bankAccountLabel),
             'settlement' => $this->settlement,
             'settlement_concept' => $this->settlementConcept,
             'concept' => $this->concept,

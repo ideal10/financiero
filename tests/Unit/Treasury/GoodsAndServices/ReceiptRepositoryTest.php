@@ -65,6 +65,7 @@ final class ReceiptRepositoryTest extends TestCase
         $this->assertSame('111005', $receipt->bankAccount);
         $this->assertSame('123-45', $receipt->bankAccountNumber);
         $this->assertSame('BANCO AGRARIO Corriente 123-45', $receipt->bankAccountLabel);
+        $this->assertSame('BANCO AGRARIO Corriente 123-45', $receipt->toArray()['bank_account_label']);
         $this->assertSame('8', $receipt->settlement);
         $this->assertSame('VENTA', $receipt->settlementConcept);
         $this->assertSame('ACME', $receipt->thirdPartyName);
@@ -81,6 +82,7 @@ final class ReceiptRepositoryTest extends TestCase
         $this->assertNotNull($receipt);
         $this->assertSame('caja', $receipt->mode());
         $this->assertSame(['', '', ''], [$receipt->bankAccountNumber, $receipt->bankAccountLabel, $receipt->settlement]);
+        $this->assertSame('', $receipt->toArray()['bank_account_label']);
         $this->assertNull((new ReceiptRepository($this->database()))->find('99'));
     }
 
