@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Treasury\GoodsAndServices;
 
 use App\Accounting\LegacyNames;
+use App\Audit\AuditContext;
+use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
 
@@ -78,7 +80,7 @@ final class SettlementRepository
      * separated its conditions with a comma and never ran, so the voucher
      * stays active, as it did.
      */
-    public function annul(string $number): void
+    public function annul(string $number, ?AuditContext $audit = null): void
     {
         $annulment = $this->annulment($number);
         if ($annulment === null) {
@@ -92,6 +94,16 @@ final class SettlementRepository
         }
 
         Query::execute($this->connection, "UPDATE tesobienesservicios SET estado = 'N' WHERE id_recaudo = ?", [$number]);
+        if ($audit !== null) {
+            $row = Query::select($this->connection, 'SELECT fecha, tercero, concepto, CAST(valortotal AS CHAR) AS valortotal FROM tesobienesservicios WHERE id_recaudo = ?', [$number])[0];
+            $thirdParty = (string) $row['tercero'];
+            (new AuditLog($this->connection))->record(SettlementAudit::annulled($audit, $number, [
+                'date' => (string) $row['fecha'],
+                'third_party' => trim($thirdParty.' - '.$this->names->thirdParty($thirdParty), ' -'),
+                'concept' => (string) $row['concepto'],
+                'total' => (string) $row['valortotal'],
+            ]));
+        }
     }
 
     /**

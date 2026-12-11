@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
+use App\Audit\AuditContext;
 use App\Treasury\GoodsAndServices\InvalidSettlement;
 use App\Treasury\GoodsAndServices\SettlementRepository;
 use App\Treasury\GoodsAndServices\SettlementSearch;
@@ -68,6 +69,29 @@ final class SettlementRepositoryTest extends TestCase
         $this->assertSame(['receipt' => '5', 'annulment' => 'collected'], $repository->annulment('2'));
         $this->assertSame(['receipt' => '6', 'annulment' => 'annulled'], $repository->annulment('1'));
         $this->assertNull($repository->annulment('99'));
+    }
+
+    public function test_annulling_writes_the_audit_log(): void
+    {
+        $con = $this->database();
+
+        $this->repository($con)->annul('3', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-21 08:00:00'));
+
+        $row = $con->query('SELECT accion, nombre_funcion, consecutivo, detalle FROM auditoria')->fetch_row();
+        $this->assertSame(['anular', 'Liquidación bienes y servicios', '3'], array_slice($row, 0, 3));
+        $this->assertStringContainsString('Estado|Activa → Anulada', $row[3]);
+    }
+
+    public function test_a_refused_annulment_writes_no_audit_log(): void
+    {
+        $con = $this->database();
+
+        try {
+            $this->repository($con)->annul('2', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-21 08:00:00'));
+        } catch (InvalidSettlement) {
+        }
+
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM auditoria')->fetch_row()[0]);
     }
 
     public function test_a_collected_settlement_is_not_annulled(): void

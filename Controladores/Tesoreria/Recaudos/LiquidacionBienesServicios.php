@@ -4,6 +4,7 @@ use App\Accounting\ClosedPeriod;
 use App\Accounting\CostCenterRepository;
 use App\Accounting\LegacyNames;
 use App\Accounting\ThirdPartySearch;
+use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -224,7 +225,7 @@ class LiquidacionBienesServicios extends Controllers
         $connection = Database::mysqli();
         try {
             $number = (new SettlementRecorder($connection, new ClosedPeriod($connection), new SettlementCatalog($connection)))
-                ->record(Settlement::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''));
+                ->record(Settlement::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
         } catch (InvalidSettlement $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -250,7 +251,7 @@ class LiquidacionBienesServicios extends Controllers
         $this->requirePermission('d', json: true);
 
         try {
-            $this->repository()->annul($this->input('liquidacion'));
+            $this->repository()->annul($this->input('liquidacion'), $this->auditContext());
         } catch (InvalidSettlement $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -345,6 +346,22 @@ class LiquidacionBienesServicios extends Controllers
     private function repository(): SettlementRepository
     {
         return new SettlementRepository(Database::mysqli());
+    }
+
+    /**
+     * Who is acting, from where and when, for the audit log.
+     */
+    private function auditContext(): AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+
+        return new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
     }
 
     private function requirePermission(string $permission, bool $json = false): void

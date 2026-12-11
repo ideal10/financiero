@@ -67,11 +67,25 @@ Sin concepto de IVA la tasa es 0.
 Los permisos son los de la opción del menú (`teso-liquidabienesservicios`):
 `r` para buscar, ver y el PDF, `w` para crear y guardar, `d` para anular.
 
+### Auditoría
+
+Guardar y anular quedan en **Administración › Reportes › Auditoría**
+(`auditoria`), con la función "Liquidación bienes y servicios", el número de
+la liquidación, el usuario, la IP y la hora:
+
+- **crear:** fecha, vigencia, causación, centro de costo, contribuyente,
+  concepto y total; en la tabla, cada ingreso (centro de costo, fuente, valor,
+  IVA y total) y cada retención.
+- **anular:** fecha, contribuyente, concepto y valor de la liquidación anulada.
+
+Si el periodo está cerrado o la anulación se rechaza, no se registra nada.
+Las páginas legacy no auditaban.
+
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/GoodsAndServices/`: `SettlementLine` (cálculo del IVA), `Settlement` (lo que se guarda), `SettlementWithholding`, `SettlementRecorder` (guardar), `SettlementCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `SettlementRepository` (buscar, ver, anular), `SettlementSearch`, `SettlementDetail`, `SettlementPdf`, `InvalidSettlement` |
+| Dominio | `app/Treasury/GoodsAndServices/`: `SettlementLine` (cálculo del IVA), `Settlement` (lo que se guarda), `SettlementWithholding`, `SettlementRecorder` (guardar), `SettlementAudit` (auditoría), `SettlementCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `SettlementRepository` (buscar, ver, anular), `SettlementSearch`, `SettlementDetail`, `SettlementPdf`, `InvalidSettlement` |
 | Controlador | `Controladores/Tesoreria/Recaudos/LiquidacionBienesServicios.php` |
 | Rutas | `Rutas/tesoreria.php`: `tesoreria/liquidaciones/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/LiquidacionBienesServicios/` |
