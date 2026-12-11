@@ -1,6 +1,6 @@
 <?php headerAdmin($data); ?>
     <input type="hidden" ref="isAnulable" value="<?= checkPermiso('d', 'teso-liquidabienesservicios') ? '1' : '0' ?>">
-    <div class="d-flex flex-wrap">
+    <div class="d-flex">
         <div class="form-control w-15">
             <label class="form-label">Código:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBuscar()">
@@ -17,8 +17,7 @@
             <label class="form-label">Fecha final:</label>
             <input type="date" v-model="objBuscar.fecha_final">
         </div>
-        <div class="form-control justify-between w-15">
-            <div></div>
+        <div class="form-control justify-end" style="width: auto;">
             <button type="button" @click="getBuscar()" class="btn btn-primary">Buscar</button>
         </div>
     </div>
