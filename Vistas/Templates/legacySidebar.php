@@ -23,6 +23,17 @@ $arrModulo = \AMS\MenuModule::resolve(
     <div class="d-flex flex-column gap-3 h-100">
         <button type="button" onClick="location.href='<?= $url ?>/principal/inicio'" class="btn btn-dropdown">Inicio</button>
         <?php foreach ($arrModulo['niveles']['data'] ?? [] as $nivel) { if (!$nivel['r']) { continue; } ?>
+        <?php
+        // A menu whose only visible entry is one option is a plain link (e.g. "Predial"), not a dropdown.
+        $visibleOptions = array_values(array_filter($nivel['opciones']['data'] ?? [], fn ($opcion) => $opcion['r']));
+        $visibleSections = array_filter($nivel['secciones']['data'] ?? [], fn ($seccion) => $seccion['r']);
+        if (count($visibleOptions) === 1 && $visibleSections === []) {
+            $singleUrl = $url.'/'.($visibleOptions[0]['ruta'] != "" ? $visibleOptions[0]['ruta'] : "inicio");
+        ?>
+        <button type="button" onClick="location.href='<?= htmlspecialchars($singleUrl, ENT_QUOTES, 'UTF-8') ?>'" class="btn btn-dropdown d-flex align-items-center">
+            <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
+        </button>
+        <?php continue; } ?>
         <div class="dropdown-container">
             <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
                 <span class="text-nowrap"><?= htmlspecialchars($nivel['nombre']) ?></span>
