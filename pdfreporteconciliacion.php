@@ -1,4 +1,12 @@
 <?php
+/**
+ * RETIRED: the PDF of the retired cont-buscaconciliacion.php. The Informe
+ * Conciliación screen (contabilidad/reportes/informe-conciliacion) now builds
+ * it with App\Accounting\BankReconciliation\BankReconciliationPdf; nothing posts here
+ * anymore. See docs/es/informe-conciliacion.md.
+ */
+?>
+<?php
 	require_once "tcpdf/tcpdf_include.php";
 	require 'comun.inc';
 	class MYPDF extends TCPDF {

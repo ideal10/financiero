@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: a copy of another treasury screen that only the unused
+ * funcionmensaje() of the legacy receipt screen linked to, with ?idrecibo=.
+ * Goods and services receipts open at
+ * tesoreria/recaudos/bienes-servicios/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php), where this
+ * page now forwards; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/bienes-servicios/ver/'.(int) ($_GET['idrecibo'] ?? 0));
+exit;
+?>
+<?php
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";

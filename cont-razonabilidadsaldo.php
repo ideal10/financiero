@@ -133,7 +133,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == 1) {
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
-		$vact = $vigusu;
+		$vact = (int) $vigusu;
 		//*** PASO 2
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd_v7, $sqlr);
@@ -589,7 +589,7 @@ date_default_timezone_set("America/Bogota");
 								$pctasb["$ncuenta"][1] += $pctasb[$k][1];
 								$pctasb["$ncuenta"][2] += $pctasb[$k][2];
 								$pctasb["$ncuenta"][3] += $pctasb[$k][3];
-								$pctasb["$ncuenta"][4] += $pctasb[$k][4];
+								$pctasb["$ncuenta"][4] = (float) ($pctasb["$ncuenta"][4] ?? 0) + (float) ($pctasb[$k][4] ?? 0);
 							}
 						}
 						$k++;

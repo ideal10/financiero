@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Procesos > Conciliación bancaria now lives at
+ * contabilidad/procesos/conciliacion-bancaria
+ * (Controladores/Contabilidad/Procesos/ConciliacionBancaria.php,
+ * App\Accounting\BankReconciliation), which works the same way. This page
+ * only forwards the menu option, old links and bookmarks there, with their
+ * ?cod=&fec=&fec1= (account and Y-m-d dates). The code below is kept only as a
+ * record. See docs/es/conciliacion-bancaria.md.
+ */
+$query = $_SERVER['QUERY_STRING'] ?? '';
+header('Location: contabilidad/procesos/conciliacion-bancaria'.($query !== '' ? '?'.$query : ''));
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

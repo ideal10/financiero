@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Reportes > Informe Conciliación now lives at
+ * contabilidad/reportes/informe-conciliacion
+ * (Controladores/Contabilidad/Reportes/InformeConciliacion.php,
+ * App\Accounting\BankReconciliation), which lists the same rows. This page
+ * only forwards the menu option, old links and bookmarks there; it stays
+ * because it is the route of the menu option that carries the screen's
+ * permissions. The code below is kept only as a record. See
+ * docs/es/informe-conciliacion.md.
+ */
+header('Location: contabilidad/reportes/informe-conciliacion');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 ini_set('max_execution_time', 3600);

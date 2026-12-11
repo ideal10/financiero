@@ -348,7 +348,7 @@
                 }
                 if($det['parl']=="S"){
                     $intBaseArl = $baseIBCDias;
-                    $intArl = $det['parl']*$intBaseArl;
+                    $intArl = 0; // PHP 7.4 evaluated "S" * base as 0; kept so ARL stays 0 on vacation and leave novelties
                 }
                 if($det['pccf']=="S"){
                     $intBasePara = $baseIBCDias;

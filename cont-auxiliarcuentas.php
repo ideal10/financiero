@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Auxiliar de varias cuentas now lives at
+ * contabilidad/reportes/auxiliar-cuentas
+ * (Controladores/Contabilidad/Reportes/AuxiliarCuentas.php,
+ * App\Accounting\AccountRangeLedger), which gives the same numbers. No
+ * screen links here with parameters (its ?cod=&fec=&fec1= left the final
+ * account blank and found nothing), so this page only forwards. The code
+ * below is kept only as a record. See docs/es/auxiliar-cuentas.md.
+ */
+header('Location: contabilidad/reportes/auxiliar-cuentas');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 ini_set('max_execution_time', 3600);

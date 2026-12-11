@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: a goods and services receipt now opens at
+ * tesoreria/recaudos/bienes-servicios/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php,
+ * App\Treasury\GoodsAndServices\Receipt*), which does the same. This page
+ * only forwards old links (the search, the budget income ledger) and
+ * bookmarks there, keeping ?pos=; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/bienes-servicios/ver/'.(int) ($_GET['pos'] ?? 0));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";

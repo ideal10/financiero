@@ -1,0 +1,161 @@
+# Conciliación bancaria
+
+Contabilidad › Procesos › Conciliación bancaria NICSP
+(`contabilidad/procesos/conciliacion-bancaria`). Reemplaza a
+`cont-conciliacionNuevo.php` y a los controladores de
+`contabilidad_vue/procesos/` que esa página llamaba. La página legacy ahora
+solo redirige y conserva `?cod=&fec=&fec1=`. Ese es el enlace que usan el menú,
+el doble clic del [Informe conciliación](informe-conciliacion.md) y la propia
+pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
+`cont-buscaconciliacion`.
+
+## Qué hace
+
+1. **Conciliar.** Elegida la cuenta (doble clic en el código o código
+   digitado) y las fechas, la pantalla calcula lo siguiente:
+   - el saldo del extracto guardado para exactamente ese periodo;
+   - el saldo inicial en libros, hasta el día anterior a la fecha inicial;
+   - el saldo final en libros;
+   - los comprobantes de la cuenta hasta la fecha final, separados en
+     *Sin conciliar* y *Conciliados*;
+   - el saldo de extracto calculado
+     (saldo final − débitos no conciliados + créditos no conciliados);
+   - la diferencia con el extracto.
+2. **Marcar.** Cada interruptor (o el de "todos" de cada pestaña) mueve el
+   valor entre conciliados y no conciliados y recalcula la diferencia en
+   pantalla.
+3. **Guardar.** Reemplaza la cabecera del periodo (`conciliacion_cab`) y
+   reescribe los comprobantes que se pueden cambiar (`conciliacion`). Deja
+   auditoría en `auditoria` y en `cont_auditoria` (función 7).
+4. **Notas.** Se pueden registrar notas por comprobante ('D') y observaciones
+   generales ('G') de la cuenta, en `conciliacion_registros`.
+5. **Extractos.** Se puede subir el PDF del extracto. Esto desactiva los
+   extractos anteriores del rango y reescribe la cabecera del periodo con los
+   saldos que muestra la pantalla. Los extractos también se pueden descargar
+   y eliminar.
+6. **Exportar.**
+   - PDF: saldos, comprobantes, todas las notas de la cuenta y firmas
+     (`firmaspdf_det` 14).
+   - Excel "No conciliados".
+   - Excel "Todos".
+   - El interruptor *Exportar conciliados* decide qué comprobantes salen.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Controlador | `Controladores/Contabilidad/Procesos/ConciliacionBancaria.php` |
+| Vista | `Vistas/Contabilidad/Procesos/ConciliacionBancaria/` |
+| JS (Vue 3) | `assets/js/Contabilidad/Procesos/conciliacion_bancaria.js` |
+| Cálculo | `App\Accounting\BankReconciliation\ReconciliationCalculator` |
+| Guardado | `ReconciliationRecorder` |
+| Notas, extractos, cuentas, firmas | `ReconciliationRepository` |
+| Exportaciones | `ReconciliationExport`, `ReconciliationPdf`, `ReconciliationSpreadsheet` |
+| Pruebas | `tests/Unit/Accounting/BankReconciliation/Reconciliation*Test.php` |
+
+## Cómo se comparó con la página legacy
+
+Se corrió la lógica de `ConciliacionController::generate()` tal cual (PDO,
+`sql_mode=''`, SQL interpolado) contra el calculador nuevo. Se usaron 300
+periodos guardados en `conciliacion_cab` al azar, más un periodo de mitad de
+mes y uno de 2018 por cuenta. Se compararon todos los saldos y todas las filas
+(columnas, marcas y fechas).
+
+| Tenant | Casos | Filas | Diferencias |
+|---|---|---|---|
+| cubarral_alcal | 310 | 3.021 | 0 |
+| san_juan_alcal | 310 | 3.457 | 0 |
+| santa_rosalia_alcal | 310 | 2.114 | 0 |
+
+El guardado también se comparó en santa_rosalia_alcal. En dos copias de
+`conciliacion` y `conciliacion_cab` se guardaron 30 pantallas con el SQL
+legacy de `insertCab()`/`insertDet()` y con el registrador nuevo; las tablas
+quedaron iguales.
+
+## Errores de lógica conservados
+
+Se mantienen a propósito; cada uno tiene su prueba.
+
+### Cálculo
+
+1. El saldo inicial incluye los comprobantes tipo 7 y 102. El movimiento del
+   periodo los excluye. El listado excluye además el 103, y el 104 cuando el
+   periodo empieza después del 2018-01-01. Por eso el saldo final no cuadra
+   con la suma de los comprobantes listados.
+2. Una diferencia de 0 a 1 se vuelve 0, pero una negativa (por ejemplo −0,50)
+   se queda.
+3. Cada comprobante agrupa sus líneas de la cuenta, pero `id_det`, tercero,
+   centro de costo y cheque salen de una línea cualquiera (`GROUP BY` sin
+   agregar). Ese `id_det` es el que se guarda.
+4. Un comprobante con fecha hasta la fecha inicial y conciliado hasta esa fecha
+   desaparece. Uno conciliado en un periodo fuera del año (por ejemplo uno
+   posterior) muestra esa fecha y no tiene interruptor.
+5. El saldo de extracto solo se lee si la cabecera es exactamente del periodo
+   digitado. En cambio, al guardar se usan los meses completos (punto 6), así
+   que con fechas de mitad de mes lo guardado no se vuelve a leer.
+
+### Guardado
+
+6. Se guarda desde el día 1 del mes inicial hasta el último día del mes final,
+   sin importar las fechas de la pantalla.
+7. Se guardan los saldos que envía la pantalla, sin recalcularlos.
+8. No hay transacción. Si una inserción choca con la llave de `conciliacion`
+   (el mismo comprobante y línea ya conciliado en otro periodo de este año),
+   la cabecera y parte del detalle quedan guardados y aparece "Error al
+   guardar los datos".
+9. El interruptor "todos" de cada pestaña también marca o desmarca los
+   comprobantes sin interruptor. Esto cambia los totales, pero no se guarda.
+10. Tras guardar, la pantalla vuelve a leer la URL (`?cod=&fec=&fec1=`). Si se
+    cambiaron las fechas sin volver a elegir la cuenta, regresan las de la URL.
+
+### Notas y extractos
+
+11. Las observaciones generales no se filtran por fecha: se ven todas las de la
+    cuenta, en la pantalla y en el PDF.
+12. Una nota sin movimiento elegido va al crédito. No se valida ni el valor ni
+    la descripción.
+13. Eliminar una nota responde "Nota guardada".
+14. Subir un extracto reescribe `conciliacion_cab` con las fechas exactas de la
+    pantalla y los saldos en pantalla, y no deja auditoría. Además desactiva
+    los extractos cuyo rango cabe dentro del periodo, no solo los de ese
+    periodo.
+15. Si el archivo no se puede guardar, igual se registra el extracto, con
+    nombre vacío.
+16. El id del extracto es MAX+1. El saldo se guarda en una columna entera, así
+    que se redondea.
+17. El usuario del extracto se busca con `cedulanit LIKE 'documento%'` y puede
+    traer a otra persona.
+18. Si la subida falla, la pantalla de carga queda encendida.
+
+### Pantalla y exportaciones
+
+19. Abrir con `?cod=` de una cuenta que no está en la lista (por ejemplo una
+    1110 sin cuenta bancaria, desde el informe) deja la pantalla sin conciliar
+    y sin extractos.
+20. Las fechas por defecto usan la fecha UTC: después de las 7 p. m. del día
+    1, la fecha inicial queda en el día 2.
+21. El buscador de cuentas dice "cuenta bancaria", pero solo busca por código y
+    nombre.
+22. Las exportaciones clasifican los comprobantes por la fecha de conciliación,
+    no por el interruptor. Con *Exportar conciliados* activo, "Exportar Excel
+    No Conciliados" saca solo los conciliados.
+23. El Excel sin comprobantes responde vacío.
+
+## Qué cambió respecto a la página legacy
+
+- Vue 3 con la plantilla del sistema y la barra estándar. El interruptor
+  *Exportar conciliados* pasó junto al botón Conciliar.
+- Consultas preparadas, en lugar de SQL interpolado.
+- El PDF usa el diseño pastel (`DocumentPdf`). Se llama
+  `conciliacion_bancaria.pdf`; antes era `declaracion_retenciones.pdf`. Las
+  firmas van en tarjetas y ya no se superponen al contenido. El Excel conserva
+  las celdas y colores legacy.
+- La auditoría general usa siempre la opción `cont-buscaconciliacion`. Antes
+  tomaba la última opción que la sesión hubiera abierto.
+- Se quitaron cosas que no hacían nada:
+  - la confirmación de "saldo 0" al subir un extracto, que nunca se ejecutaba;
+  - el ajuste de `localhost/financiero` (ahora se usa `base_url`);
+  - el cálculo intermedio de la diferencia en cada interruptor, que siempre se
+    sobrescribía.
+- Todas las acciones exigen el permiso `u`. Antes bastaba con tener sesión, y
+  subir un extracto ni siquiera la pedía.

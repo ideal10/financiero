@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED: the Excel of the retired cont-balancepruebanicsp.php. The trial
+ * balance screen now builds it with
+ * App\Accounting\TrialBalance\TrialBalanceSpreadsheet; nothing posts here
+ * anymore.
+ */
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

@@ -9,18 +9,24 @@ var fc_openCal;
 var fc_calCount = 0;
 
 /**
+ * Folder this script is served from (css/), so the calendar finds its stylesheet and the
+ * logo from any URL, including the routed screens of the new interface.
+ */
+var fc_baseUrl = document.currentScript && document.currentScript.src
+	? document.currentScript.src.replace(/[^\/]*$/, '')
+	: 'css/';
+
+/**
  * Loads the calendar's own stylesheet (css/calendario.css) once, next to this script,
  * so every page that includes the calendar gets its look whatever css2*.css it uses.
  */
 (function fc_loadStylesheet() {
 	if (document.getElementById('fc-stylesheet')) { return; }
-	var script = document.currentScript;
-	var base = script && script.src ? script.src.replace(/[^\/]*$/, '') : 'css/';
 	var link = document.createElement('link');
 	link.id = 'fc-stylesheet';
 	link.rel = 'stylesheet';
 	link.type = 'text/css';
-	link.href = base + 'calendario.css?v=20261209';
+	link.href = fc_baseUrl + 'calendario.css?v=20261209';
 	(document.head || document.getElementsByTagName('head')[0]).appendChild(link);
 })();
 
@@ -34,6 +40,24 @@ document.addEventListener('mousedown', function fc_closeOnOutsideClick(event) {
 	if (cal.div.contains(event.target)) { return; }
 	if (cal.element && cal.element.contains(event.target)) { return; }
 	cal.hide();
+}, true);
+
+/**
+ * Date fields (<input type="date">) inside an element marked data-calendario, as the whole
+ * new interface is (#myapp in Vistas/Templates/headerAdmin.php), keep the browser's field,
+ * but its calendar icon opens this calendar instead of the browser's. A field marked
+ * data-calendario="no" keeps the browser's calendar; disabled and read-only fields are left
+ * alone.
+ */
+var fc_iconWidth = 32;
+document.addEventListener('click', function fc_openForDateFields(event) {
+	var field = event.target;
+	if (!field.matches || !field.matches('input[type="date"]') || field.disabled || field.readOnly) { return; }
+	var marked = field.closest('[data-calendario]');
+	if (!marked || marked.getAttribute('data-calendario') == 'no') { return; }
+	if (event.clientX < field.getBoundingClientRect().right - fc_iconWidth) { return; }
+	event.preventDefault();
+	displayCalendar(field);
 }, true);
 
 function getCalendar(fieldId)
@@ -100,7 +124,7 @@ function floobleCalendar()
 function fc_setElement(formElement)
 {
 	this.element = formElement;
-	this.format = this.element.title;
+	this.format = this.element.type == 'date' ? 'YYYY-MM-DD' : this.element.title;
 	this.value = this.element.value;
 	this.id = this.element.id;
 	this.mode = 1;
@@ -136,11 +160,16 @@ function fc_setElements(monthElement, dayElement, yearElement)
 	this.mode = 2;
 }
 
+/**
+ * Reads the field's date with its format. The year, month and day are read first and the
+ * date is built at the end, so a day of today's month never pushes the month over.
+ */
 function fc_parseDate()
 {
 	if (this.element.value) 
 	{
-		this.date = new Date();
+		var today = new Date();
+		var parts = { year: today.getFullYear(), month: today.getMonth(), day: today.getDate() };
 		var out = '';
 		var token = '';
 		var lastCh, ch;
@@ -152,14 +181,14 @@ function fc_parseDate()
 			if (ch == lastCh) { token += ch;}
 			else
 			{
-				fc_parseToken(this.date, token, this.element.value, start);
+				fc_parseToken(parts, token, this.element.value, start);
 				start += token.length;
 				token = ch;
 			}
 			lastCh = ch;
 		}
-		fc_parseToken(this.date, token, this.element.value, start);
-
+		fc_parseToken(parts, token, this.element.value, start);
+		this.date = fc_buildDate(parts.year, parts.month, parts.day);
 	}
 	else {this.date = new Date();}
 	if ('' + this.date.getMonth() == 'NaN') 
@@ -170,10 +199,12 @@ function fc_parseDate()
 
 function fc_parseDateFields()
 {
-	this.date = new Date();
-	if (this.mElement.value) this.date.setMonth(fc_getFieldValue(this.mElement) - 1);
-	if (this.dElement.value) this.date.setDate(fc_getFieldValue(this.dElement));
-	if (this.yElement.value) this.date.setFullYear(fc_getFieldValue(this.yElement));
+	var today = new Date();
+	this.date = fc_buildDate(
+		this.yElement.value ? parseInt(fc_getFieldValue(this.yElement), 10) : today.getFullYear(),
+		this.mElement.value ? parseInt(fc_getFieldValue(this.mElement), 10) - 1 : today.getMonth(),
+		this.dElement.value ? parseInt(fc_getFieldValue(this.dElement), 10) : today.getDate()
+	);
 	if ('' + this.date.getMonth() == 'NaN') {this.date = new Date();}
 }
 /**
@@ -184,23 +215,28 @@ function fc_parseDateFields()
 
 function fc_setDate(d, m, y) 
 {
-	this.date.setYear(y);
-	this.date.setMonth(m);
-	this.date.setDate(d);
-	if (this.date.setMonth(m)==5)
-	{
-		this.date.setMonth(5);
-	}
+	this.date = new Date(y, m, d);
 	if (this.mode == 1) 
 	{
 		this.element.value = this.formatDate();
-		this.element.onchange();
+		fc_notifyChange(this.element);
 	}
 	else
 	{
 		this.setDateFields();
 	}
 	this.hide();
+}
+
+/**
+ * Tells the page the field changed, as a user edit would: an input event, which Vue's
+ * v-model listens to, then a change event, which runs the field's onchange attribute
+ * (legacy pages such as ccp-cdpbasico.php use it to set the fiscal year).
+ */
+function fc_notifyChange(field)
+{
+	field.dispatchEvent(new Event('input', { bubbles: true }));
+	field.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 function fc_setDateFields()
@@ -236,7 +272,7 @@ function fc_show()
 
 	if (this.mode == 1){this.parseDate();}
 	else {this.parseDateFields();}
-	this.showDate = new Date(this.date.getTime());
+	this.showDate = new Date(this.date.getFullYear(), this.date.getMonth(), 1);
 	if (typeof(this.div) != 'undefined') {this.div.innerHTML = this.generateHTML();}
 
 	if (typeof(this.div) == 'undefined') 
@@ -246,10 +282,11 @@ function fc_show()
 		this.div.style.display = 'none';
 		this.div.className = 'fc_main';
 		this.div.innerHTML = this.generateHTML();
-		this.div.style.left = fc_absoluteOffsetLeft(this.element);
-		this.div.style.top = fc_absoluteOffsetTop(this.element) + this.element.offsetHeight + 1;
 		document.body.appendChild(this.div);
 	}
+	var rect = this.element.getBoundingClientRect();
+	this.div.style.left = (rect.left + window.pageXOffset) + 'px';
+	this.div.style.top = (rect.bottom + window.pageYOffset + 1) + 'px';
 	this.div.style.display =  'block';
 	this.shown = true;
 	fc_openCal = this;
@@ -265,7 +302,7 @@ function fc_generateHTML()
 	var actual = new Date();
 	var call = 'getCalendar(\'' + this.id + '\')';
 	var shownYear = fc_getYear(this.showDate);
-	var html = '<TABLE class="fc_table"><TR><TD CLASS="fc_head" COLSPAN="4"><i class="fa fa-calendar"></i> Calendario</TD><td colspan="2" class="fc_logo"><img src="imagenes/ideal10_nombre.svg" alt="IDEAL10"></td><TD CLASS="fc_close" title="Cerrar" onClick="' + call + '.hide();">&times;</TD></TR>';
+	var html = '<TABLE class="fc_table"><TR><TD CLASS="fc_head" COLSPAN="4"><i class="fa fa-calendar"></i> Calendario</TD><td colspan="2" class="fc_logo"><img src="' + fc_baseUrl + '../imagenes/ideal10_nombre.svg" alt="IDEAL10"></td><TD CLASS="fc_close" title="Cerrar" onClick="' + call + '.hide();">&times;</TD></TR>';
 	html += '<TR class="fc_navrow"><TD CLASS="fc_nav" title="Año anterior" onClick="' + call + '.moveMonth(-12);">&laquo;</TD><TD CLASS="fc_nav" title="Mes anterior" onClick="' + call + '.moveMonth(-1);">&lsaquo;</TD>';
 	html += '<TD COLSPAN="3" CLASS="fc_selects"><select id="cal_months' + this.id + '" class="sl_date" onchange="' + call + '.selMonth(cal_months' + this.id + ')">';
 	for (my = 0; my < fc_months.length; my++) {
@@ -448,29 +485,42 @@ function fc_absoluteOffsetTop(obj) {
     return token;
  }
 
- function fc_parseToken(date, token, value, start) {
+ /**
+  * Reads one token of the format (YYYY, MM, DD...) from the value into parts
+  * ({year, month, day}, month counted from 0).
+  */
+ function fc_parseToken(parts, token, value, start) {
     var command = token.substring(0, 1);
     var v;
     if (command == 'y' || command == 'Y') {
         if (token.length == 2) { 
-            v = value.substring(start, start + 2);
-            if (v < 70) { date.setFullYear(2000 + parseInt(v)); } else { date.setFullYear(1900 + parseInt(v)); } 
+            v = parseInt(value.substring(start, start + 2), 10);
+            parts.year = v < 70 ? 2000 + v : 1900 + v;
         }
-        if (token.length == 4) { v = value.substring(start, start + 4); date.setFullYear(v);} 
+        if (token.length == 4) { parts.year = parseInt(value.substring(start, start + 4), 10); }
     }
     if (command == 'd' || command == 'D') {
-        if (token.length == 2) { v = value.substring(start, start + 2); date.setDate(v); }
+        if (token.length == 2) { parts.day = parseInt(value.substring(start, start + 2), 10); }
     }
     if (command == 'm' || command == 'M') {
-        if (token.length == 2) { v = value.substring(start, start + 2); date.setMonth(v - 1); }
+        if (token.length == 2) { parts.month = parseInt(value.substring(start, start + 2), 10) - 1; }
         if (token.length == 3) { 
             v = value.substring(start, start + 3);
             var i;
             for (i = 0; i < fc_months.length; i++) {
-                if (fc_months[i].toUpperCase() == v.toUpperCase()) { date.setMonth(i); }
+                if (fc_months[i].toUpperCase() == v.toUpperCase()) { parts.month = i; }
             }
         } 
     }
+ }
+
+ /**
+  * The date of year, month (from 0) and day, with the day kept inside the month (a 31
+  * read for a 30-day month gives its last day instead of the 1st of the next).
+  */
+ function fc_buildDate(year, month, day) {
+    var lastDay = new Date(year, month + 1, 0).getDate();
+    return new Date(year, month, Math.min(day, lastDay));
  }
 
  function fc_zeroPad(num) {

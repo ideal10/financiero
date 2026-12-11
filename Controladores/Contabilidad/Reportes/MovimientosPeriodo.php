@@ -1,0 +1,173 @@
+<?php
+
+use App\Accounting\PeriodMovements\PeriodMovementsCalculator;
+use App\Accounting\PeriodMovements\PeriodMovementsCsv;
+use App\Accounting\PeriodMovements\PeriodMovementsRequest;
+use App\Accounting\PeriodMovements\PeriodMovementsResult;
+use App\Accounting\PeriodMovements\PeriodMovementsSpreadsheet;
+use App\Database;
+use App\Pdf\Issuer;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Contabilidad > Auxiliares > Movimientos por periodo. Replaces
+ * cont-auxiliarmovimientos.php, which now forwards here; the lines come from
+ * App\Accounting\PeriodMovements, which reproduces the legacy screen. This
+ * controller only reads the request and answers.
+ */
+class MovimientosPeriodo extends Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = 'cont-auxiliarescontabilidad';
+
+    private const string URL_PATH = '/contabilidad/reportes/movimientos-periodo';
+
+    private const array ENTRY_AMOUNTS = ['debit', 'credit'];
+
+    private const array TOTALS = ['total_debits', 'total_credits'];
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function reporte(): void
+    {
+        $this->requirePermission();
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
+            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
+            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
+        ];
+        $data['titulo_pagina'] = 'Movimientos por periodo';
+        $data['nombre_tipo_pagina'] = 'Reporte';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = 'Contabilidad/Reportes/movimientos_periodo.js';
+        $this->view->getView($this, 'Contabilidad/Reportes/MovimientosPeriodo/reporte', $data, true);
+    }
+
+    /**
+     * The active voucher types for the filter.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respond(['status' => true, 'tipos' => (new PeriodMovementsCalculator(Database::mysqli()))->voucherTypes()]);
+    }
+
+    /**
+     * POST the filters (see PeriodMovementsRequest).
+     */
+    public function getReporte(): void
+    {
+        $this->requirePermission(json: true);
+
+        try {
+            $result = $this->calculate($_POST);
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $report = $this->withFormatted($result->toArray(), self::TOTALS);
+        $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
+        $report['exported_totals'] = $result->exportedTotals();
+        $this->respond(['status' => true, 'data' => $report]);
+    }
+
+    /**
+     * POST the filters and formato (excel or csv). The PDF is
+     * pdfauxiliarcuentacon.php, which every auxiliary screen posts to.
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        try {
+            $result = $this->calculate($_POST);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        if (($_POST['formato'] ?? '') === 'csv') {
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment;filename="'.PeriodMovementsCsv::FILE_NAME.'"');
+            echo (new PeriodMovementsCsv($result))->build();
+            die();
+        }
+
+        $legacyDate = fn (string $date): string => implode('/', array_reverse(explode('-', $date)));
+        $period = $legacyDate(trim((string) $_POST['fecha'])).' - '.$legacyDate(trim((string) $_POST['fecha2']));
+        $spreadsheet = (new PeriodMovementsSpreadsheet(Issuer::current(Database::mysqli()), $result, $period))->build();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="'.PeriodMovementsSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function calculate(array $input): PeriodMovementsResult
+    {
+        return (new PeriodMovementsCalculator(Database::mysqli()))->calculate(PeriodMovementsRequest::criteria($input));
+    }
+
+    /**
+     * Adds "{key}_formato" with each amount as the legacy screen showed it
+     * (number_format: two decimals, comma thousands), so the half cents round
+     * as PHP rounds them.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    private function withFormatted(array $row, array $keys): array
+    {
+        foreach ($keys as $key) {
+            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
+        }
+
+        return $row;
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('w', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

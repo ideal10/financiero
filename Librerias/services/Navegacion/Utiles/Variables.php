@@ -1682,6 +1682,8 @@
 				"orden"=>7,
 				"estado"=>1,
 				"opciones"=>[
+					/* "Predial" (teso-ams-propertytax) is linked under another key
+					   and is left as it is: it is the only option of this menu. */
 					/* [
 						"llave"=>"opciones.predial.1",
 						"nombre"=>"Predial",
@@ -1689,13 +1691,13 @@
 						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"teso-ams-propertytax",
-					],
+					], */
 					[
 						"llave"=>"opciones.predial.2",
 						"nombre"=>"Facturas Liquidación Predial",
 						"comando"=>"TFA",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-ams-facturapredials",
 					],
 					[
@@ -1703,7 +1705,7 @@
 						"nombre"=>"Liquidación Predial",
 						"comando"=>"TFB",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-predial",
 					],
 					[
@@ -1711,9 +1713,9 @@
 						"nombre"=>"Predial Por Acuerdo",
 						"comando"=>"TFF",
 						"orden"=>4,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-gestioncobroporcuotas",
-					], */
+					],
 					//antiguo predial
 					[
 						"llave"=>"opciones.predial.5",
@@ -1768,7 +1770,7 @@
 						"nombre"=>"Historico Predial",
 						"comando"=>"TFI",
 						"orden"=>11,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-historicoPredial",
 					],
 					[
@@ -1824,7 +1826,7 @@
 						"nombre"=>"Reconocimiento de Liquidaciones Predial",
 						"comando"=>"TFN",
 						"orden"=>18,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"tesoreria/predial/reconocimiento",
 					],
 					[

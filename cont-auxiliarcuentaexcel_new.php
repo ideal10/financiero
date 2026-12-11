@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED: the Excel of the retired cont-auxiliarcuenta.php. The ledger
+ * screen now builds it with
+ * App\Accounting\AccountLedger\AccountLedgerSpreadsheet; nothing posts here
+ * anymore.
+ */
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;

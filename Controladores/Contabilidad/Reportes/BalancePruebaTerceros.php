@@ -1,0 +1,247 @@
+<?php
+
+use App\Accounting\AccountSearch;
+use App\Accounting\CostCenterRepository;
+use App\Accounting\TrialBalance\TrialBalancePdf;
+use App\Accounting\TrialBalance\TrialBalanceReport;
+use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyCalculator;
+use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyRequest;
+use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyResult;
+use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartySpreadsheet;
+use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Contabilidad > Auxiliares > Balance de prueba por tercero. Replaces
+ * cont-balanceportercero.php, which now forwards here; the numbers come from
+ * App\Accounting\TrialBalanceByThirdParty, which reproduces the legacy
+ * screen. This controller only reads the request and answers.
+ */
+class BalancePruebaTerceros extends Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = 'cont-auxiliarescontabilidad';
+
+    private const string URL_PATH = '/contabilidad/reportes/balance-prueba-terceros';
+
+    private const array AMOUNTS = ['opening_balance', 'debits', 'credits', 'closing_balance'];
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function reporte(): void
+    {
+        $this->requirePermission();
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
+            'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
+            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
+        ];
+        $data['titulo_pagina'] = 'Balance de prueba por tercero';
+        $data['nombre_tipo_pagina'] = 'Reporte';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = 'Contabilidad/Reportes/balance_prueba_terceros.js';
+        $this->view->getView($this, 'Contabilidad/Reportes/BalancePruebaTerceros/reporte', $data, true);
+    }
+
+    /**
+     * The options of the filters: the account levels and the entity's own
+     * cost centers.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $connection = Database::mysqli();
+        $this->respond([
+            'status' => true,
+            'niveles' => array_keys((new TrialBalanceByThirdPartyCalculator($connection))->levels()),
+            'centros' => (new CostCenterRepository($connection))->active(ownEntityOnly: true),
+        ]);
+    }
+
+    /**
+     * POST the filters (see TrialBalanceByThirdPartyRequest).
+     */
+    public function getReporte(): void
+    {
+        $this->requirePermission(json: true);
+
+        try {
+            $result = $this->calculate($_POST);
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $report = $result->toArray();
+        $this->respond([
+            'status' => true,
+            'lines' => array_map(fn (array $line): array => [
+                ...$this->withFormatted($line, self::AMOUNTS),
+                'third_parties' => array_map(fn (array $thirdParty): array => $this->withFormatted($thirdParty, ['debits', 'credits']), $line['third_parties']),
+            ], $report['lines']),
+            'totals' => $this->withFormatted($report['totals'], self::AMOUNTS),
+        ]);
+    }
+
+    /**
+     * POST the filters and formato (pdf, excel or csv): the report as a file,
+     * as the legacy screen exported it.
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        try {
+            $criteria = TrialBalanceByThirdPartyRequest::criteria($_POST);
+            $result = $this->calculate($_POST);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        $totals = $result->balance->exportedTotals();
+        $report = new TrialBalanceReport(
+            $criteria->accountFrom,
+            $criteria->accountTo,
+            date('d/m/Y', (int) strtotime($criteria->dateFrom)),
+            date('d/m/Y', (int) strtotime($criteria->dateTo)),
+            '',
+            $result->rows(),
+            $totals['opening_balance'],
+            $totals['debits'],
+            $totals['credits'],
+            $totals['closing_balance'],
+        );
+
+        $connection = Database::mysqli();
+        match ($_POST['formato'] ?? '') {
+            'excel' => $this->excel($report, $connection),
+            'csv' => $this->csv($result, $criteria->level),
+            default => $this->pdf($report, $connection),
+        };
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function calculate(array $input): TrialBalanceByThirdPartyResult
+    {
+        return (new TrialBalanceByThirdPartyCalculator(Database::mysqli()))->calculate(TrialBalanceByThirdPartyRequest::criteria($input));
+    }
+
+    /**
+     * The PDF of pdfbalance.php, which the legacy screen posted its rows to.
+     */
+    private function pdf(TrialBalanceReport $report, mysqli $connection): never
+    {
+        date_default_timezone_set('America/Bogota');
+        $pdf = new TrialBalancePdf(
+            Issuer::current($connection),
+            $report,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            date('d/m/Y H:i'),
+        );
+        $pdf->render()->Output('balance_de_prueba.pdf', 'I');
+        die();
+    }
+
+    private function excel(TrialBalanceReport $report, mysqli $connection): never
+    {
+        $spreadsheet = (new TrialBalanceByThirdPartySpreadsheet(Issuer::current($connection), $report))->build();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="'.TrialBalanceByThirdPartySpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        die();
+    }
+
+    /**
+     * The CSV the legacy screen wrote on every query: semicolons, three
+     * decimals with a comma, and the rows of TrialBalanceByThirdPartyResult::csvRows().
+     */
+    private function csv(TrialBalanceByThirdPartyResult $result, int $level): never
+    {
+        header('Content-Type: text/csv; charset=utf-8');
+        header("Content-Disposition: attachment;filename=\"balanceprueba-nivel{$level}.csv\"");
+        $amount = fn (float $value): string => number_format($value, 3, ',', '');
+        echo "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n";
+        foreach ($result->csvRows() as $line) {
+            echo implode(';', [$line->accountCode, $line->accountName, $amount($line->openingBalance), $amount($line->debits), $amount($line->credits), $amount($line->closingBalance)])."\r\n";
+        }
+        die();
+    }
+
+    /**
+     * POST buscar: the auxiliary accounts whose code starts with it or whose name
+     * has it, each under the Mayor accounts above it (AccountSearch).
+     */
+    public function getCuentas(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+    }
+
+    /**
+     * Adds "{key}_formato" with each amount as the legacy screen showed it
+     * (number_format: two decimals, comma thousands), so the half cents round
+     * as PHP rounds them.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  list<string>  $keys
+     * @return array<string, mixed>
+     */
+    private function withFormatted(array $row, array $keys): array
+    {
+        foreach ($keys as $key) {
+            $row["{$key}_formato"] = number_format((float) $row[$key], 2);
+        }
+
+        return $row;
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('w', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

@@ -42,9 +42,9 @@ final class PropertyTaxClientTest extends TestCase
         $client->lookupDocuments([7, 8]);
         $client->listDocuments(['issued_from' => '2026-03-01', 'issued_to' => '2026-03-31', 'state' => 'paid'], 'abc');
 
-        $this->assertRequest(0, 'GET', '/private/api/financiero/property-tax/documents/7');
-        $this->assertRequest(1, 'POST', '/private/api/financiero/property-tax/documents/lookup', ['consecutives' => [7, 8]]);
-        $this->assertRequest(2, 'GET', '/private/api/financiero/property-tax/documents');
+        $this->assertRequest(0, 'GET', '/office/api/financiero/property-tax/documents/7');
+        $this->assertRequest(1, 'POST', '/office/api/financiero/property-tax/documents/lookup', ['consecutives' => [7, 8]]);
+        $this->assertRequest(2, 'GET', '/office/api/financiero/property-tax/documents');
         parse_str($this->sent[2]['request']->getUri()->getQuery(), $query);
         $this->assertSame(['issued_from' => '2026-03-01', 'issued_to' => '2026-03-31', 'state' => 'paid', 'cursor' => 'abc'], $query);
     }
@@ -62,14 +62,14 @@ final class PropertyTaxClientTest extends TestCase
         $client->getPropertyHistory('01-02-03');
         $client->listSettlements('forgiveness', '2026-05-01', '2026-05-31');
 
-        $this->assertRequest(0, 'POST', '/private/api/financiero/property-tax/agreement-payments/lookup', ['consecutives' => [254]]);
-        $this->assertRequest(1, 'GET', '/private/api/financiero/property-tax/agreement-payments');
-        $this->assertRequest(2, 'GET', '/private/api/financiero/property-tax/property-debt');
-        $this->assertRequest(3, 'GET', '/private/api/financiero/property-tax/property-debts');
-        $this->assertRequest(4, 'GET', '/private/api/financiero/property-tax/property-directory');
-        $this->assertRequest(5, 'POST', '/private/api/financiero/property-tax/property-directory/lookup', ['cadastral_codes' => ['01-02-03'], 'fiscal_years' => [2023]]);
-        $this->assertRequest(6, 'GET', '/private/api/financiero/property-tax/property-directory/history');
-        $this->assertRequest(7, 'GET', '/private/api/financiero/property-tax/settlements');
+        $this->assertRequest(0, 'POST', '/office/api/financiero/property-tax/agreement-payments/lookup', ['consecutives' => [254]]);
+        $this->assertRequest(1, 'GET', '/office/api/financiero/property-tax/agreement-payments');
+        $this->assertRequest(2, 'GET', '/office/api/financiero/property-tax/property-debt');
+        $this->assertRequest(3, 'GET', '/office/api/financiero/property-tax/property-debts');
+        $this->assertRequest(4, 'GET', '/office/api/financiero/property-tax/property-directory');
+        $this->assertRequest(5, 'POST', '/office/api/financiero/property-tax/property-directory/lookup', ['cadastral_codes' => ['01-02-03'], 'fiscal_years' => [2023]]);
+        $this->assertRequest(6, 'GET', '/office/api/financiero/property-tax/property-directory/history');
+        $this->assertRequest(7, 'GET', '/office/api/financiero/property-tax/settlements');
         $this->assertSame('cadastral_code=01-02-03&as_of=2026-06-01', $this->sent[2]['request']->getUri()->getQuery());
     }
 
@@ -80,8 +80,8 @@ final class PropertyTaxClientTest extends TestCase
         $client->recordPaymentReceipt('1310', 7);
         $client->recordPaymentReceipt('800', 7, null, 48266, [['fiscal_year' => 2023, 'concept' => 'property', 'amount' => '800']]);
 
-        $this->assertRequest(0, 'POST', '/private/api/financiero/property-tax/payment-receipts', ['invoice_consecutive' => 7, 'amount' => '1310']);
-        $this->assertRequest(1, 'POST', '/private/api/financiero/property-tax/payment-receipts', [
+        $this->assertRequest(0, 'POST', '/office/api/financiero/property-tax/payment-receipts', ['invoice_consecutive' => 7, 'amount' => '1310']);
+        $this->assertRequest(1, 'POST', '/office/api/financiero/property-tax/payment-receipts', [
             'invoice_consecutive' => 7,
             'amount' => '800',
             'financiero_receipt_number' => 48266,

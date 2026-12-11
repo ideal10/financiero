@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Tesorería > Recibo de caja (buscar) now lives at
+ * tesoreria/recaudos/recibos-caja/buscar
+ * (Controladores/Tesoreria/Recaudos/ReciboCaja.php, App\Treasury\CashReceipt),
+ * which lists the same receipts. This page only forwards old links and
+ * bookmarks there, keeping ?idcta= as the receipt to highlight; the code
+ * below is kept only as a record.
+ */
+$highlighted = (int) ($_GET['idcta'] ?? 0);
+header('Location: tesoreria/recaudos/recibos-caja/buscar'.($highlighted > 0 ? "?recibo={$highlighted}" : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";

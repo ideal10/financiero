@@ -1,4 +1,12 @@
 <?php
+/**
+ * RETIRED: the Excel of the retired cont-buscaconciliacion.php. The Informe
+ * Conciliación screen (contabilidad/reportes/informe-conciliacion) now builds
+ * it with App\Accounting\BankReconciliation\BankReconciliationSpreadsheet; nothing posts here
+ * anymore. See docs/es/informe-conciliacion.md.
+ */
+?>
+<?php
 	use PhpOffice\PhpSpreadsheet\Cell\DataType;
 	use PhpOffice\PhpSpreadsheet\IOFactory;
 	use PhpOffice\PhpSpreadsheet\Spreadsheet;

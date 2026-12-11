@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes sin contabilización now lives at
+ * contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion.php,
+ * App\Accounting\UnpostedVouchers), which lists the same rows. Only this page
+ * and presu-compsincontabilizacion.php (which fails on PHP 8) post here, so
+ * this page only forwards. The code below is kept only as a record. See
+ * docs/es/comprobantes-sin-contabilizacion.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

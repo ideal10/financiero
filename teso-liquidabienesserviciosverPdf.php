@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the goods and services settlement PDF is now printed from
+ * tesoreria/liquidaciones/bienes-servicios/ver/{number} (App\Treasury\GoodsAndServices\SettlementPdf)
+ * (Controladores/Tesoreria/Recaudos/LiquidacionBienesServicios.php,
+ * App\Treasury\GoodsAndServices), which does the same. This page only
+ * forwards the menu option, old links and bookmarks there; the code below is
+ * kept only as a record. See docs/es/liquidacion-bienes-servicios.md.
+ */
+header('Location: tesoreria/liquidaciones/bienes-servicios/ver/'.(int) ($_POST['idcomp'] ?? 0));
+exit;
+?>
+<?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";

@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Auxiliar por cuenta now lives at
+ * contabilidad/reportes/auxiliar-cuenta (Controladores/Contabilidad/Reportes/AuxiliarCuenta.php,
+ * App\Accounting\AccountLedger), which gives the same numbers. About twenty
+ * screens link here with ?cod=&fec=dd/mm/yyyy&fec1=dd/mm/yyyy; this page
+ * forwards them with the same filters (the new screen opens with Resumido and
+ * Sin reversión checked, as this one did). The code below is kept only as a
+ * record. See docs/es/balance-prueba.md.
+ */
+require __DIR__.'/vendor/autoload.php';
+$filters = App\Accounting\AccountLedger\AccountLedgerRequest::fromLegacyLink($_GET);
+header('Location: contabilidad/reportes/auxiliar-cuenta'.($filters === [] ? '' : '?'.http_build_query($filters)));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

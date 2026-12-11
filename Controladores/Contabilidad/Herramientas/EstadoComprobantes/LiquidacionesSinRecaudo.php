@@ -18,7 +18,7 @@
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte"],
                 "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
-                "atras" => ["mostrar"=>true,"url"=>URL."/cont-estadoComprobantesComparacion.php"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/estado-comprobantes/comparacion"],
             ];
 
             $data['titulo_pagina'] = "Reporte liquidaciones sin recaudo";
