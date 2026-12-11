@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Auxiliar por tercero now lives at
+ * contabilidad/reportes/auxiliar-tercero
+ * (Controladores/Contabilidad/Reportes/AuxiliarTercero.php,
+ * App\Accounting\ThirdPartyMovements), which gives the same numbers. The
+ * code below is kept only as a record. See docs/es/auxiliar-tercero.md.
+ */
+header('Location: contabilidad/reportes/auxiliar-tercero');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
