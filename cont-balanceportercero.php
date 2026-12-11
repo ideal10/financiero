@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Auxiliares > Balance de prueba por tercero now lives
+ * at contabilidad/reportes/balance-prueba-terceros
+ * (Controladores/Contabilidad/Reportes/BalancePruebaTerceros.php,
+ * App\Accounting\TrialBalanceByThirdParty), which gives the same numbers.
+ * No screen links here with parameters, so this page only forwards. The code
+ * below is kept only as a record. See docs/es/balance-prueba-terceros.md.
+ */
+header('Location: contabilidad/reportes/balance-prueba-terceros');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 ini_set('max_execution_time', 3600);
