@@ -55,6 +55,13 @@ document.addEventListener("DOMContentLoaded", function() {
                 <div class="submenu-contenido" id="sub3">
                     <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/cont-industriaver-reflejar.php'">Liquidación Industria y Comercio</div>
                 </div>
+                <!-- Submenú: Industria y comercio -->
+                <div class="submenu-cabecera" onclick="toggle('sub4', this)">
+                    <span>Predial</span><span class="flecha">▼</span>
+                </div>
+                <div class="submenu-contenido" id="sub4">
+                    <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/cont-abono-reflejar.php'">Abonos de predial</div>
+                </div>
 
             </div>
 
