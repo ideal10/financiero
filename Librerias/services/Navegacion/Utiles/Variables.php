@@ -311,6 +311,30 @@
 						"ruta"=>"ayuda.html",
 					], */
 				]
+			],
+			[
+				"llave"=>"menus.legacy.76",
+				"nombre"=>"AMS",
+				"orden"=>9,
+				"estado"=>1,
+				"opciones"=>[
+					[
+						"llave"=>"opciones.legacy.504",
+						"nombre"=>"Administración AMS",
+						"comando"=>"AD40",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"ams-administration",
+					],
+					[
+						"llave"=>"opciones.legacy.505",
+						"nombre"=>"Configuración API AMS",
+						"comando"=>"AD41",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"administracion/sistema/ams-bridge/estado",
+					],
+				]
 			]
 		]
 	];
@@ -1683,16 +1707,25 @@
 				"orden"=>7,
 				"estado"=>1,
 				"opciones"=>[
-					/* "Predial" (teso-ams-propertytax) is linked under another key
-					   and is left as it is: it is the only option of this menu. */
-					/* [
+					/* Retired: the former "Predial" link (teso-ams-propertytax wrapper). The sync
+					   never prunes, so the row stays in existing databases and must be disabled
+					   here, otherwise the menu shows it next to the new link as a dropdown. */
+					[
+						"llave"=>"opciones.legacy.178",
+						"nombre"=>"Predial",
+						"comando"=>"TFA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"teso-ams-propertytax",
+					],
+					[
 						"llave"=>"opciones.predial.1",
 						"nombre"=>"Predial",
 						"comando"=>"TFA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-ams-propertytax",
-					], */
+						"ruta"=>"ams-treasury",
+					],
 					[
 						"llave"=>"opciones.predial.2",
 						"nombre"=>"Facturas Liquidación Predial",
@@ -5203,14 +5236,14 @@
 				"llave"=>"menus.legacy.75",
 				"nombre"=> "Predial",
 				"orden"=>11,
-				"estado"=>1,
+				"estado"=>0,
 				"opciones"=>[
 					[
 						"llave"=>"opciones.legacy.500",
 						"nombre"=>"Parametros predial",
 						"comando"=>"TPA",
 						"orden"=>1,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-ams-parametros",
 					],
 					[
@@ -5218,7 +5251,7 @@
 						"nombre"=>"Importar Informacion IGAC",
 						"comando"=>"TPD",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-ams-uploadigac",
 					],
 					[
@@ -5226,7 +5259,7 @@
 						"nombre"=>"Tasificar predial",
 						"comando"=>"TPC",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-ams-tasificar",
 					],
 					[
@@ -5234,7 +5267,7 @@
 						"nombre"=>"Estatutos prediales",
 						"comando"=>"TPD",
 						"orden"=>4,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-ams-estatutos",
 					],
 				],
