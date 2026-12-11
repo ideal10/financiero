@@ -297,8 +297,9 @@
                 $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
                 $errores = is_array($errores) ? $errores : [];
 
-                if($esEdicion && !empty($data["fecha"]) && HelperVarios::compararFechas($data["fecha"], $ordenActual["fecha"], "!=")){
-                    $adyacentes = $this->model->selectFechasAdyacentes($idOrden);
+                if(!empty($data["fecha"]) && (!$esEdicion || HelperVarios::compararFechas($data["fecha"], $ordenActual["fecha"], "!="))){
+                    $idReferencia = $esEdicion ? $idOrden : searchConsec("tesoordenpago", "id_orden");
+                    $adyacentes = $this->model->selectFechasAdyacentes($idReferencia);
 
                     if(!empty($adyacentes["anterior"]) && HelperVarios::compararFechas($data["fecha"], $adyacentes["anterior"]["fecha"], "<")){
                         $fechaAntFmt = HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$adyacentes["anterior"]["fecha"]]);

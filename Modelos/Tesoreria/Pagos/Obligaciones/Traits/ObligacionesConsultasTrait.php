@@ -147,23 +147,34 @@ trait ObligacionesConsultasTrait
         return intval($row["total"] ?? 0) > 0;
     }
 
-    public function selectFechasAdyacentes(int $id): array{
-        $anterior = $this->select(
-            "SELECT id_orden, fecha
-             FROM tesoordenpago
-             WHERE tipo_mov = '201' AND id_orden < ?
-             ORDER BY id_orden DESC
-             LIMIT 1",
-            [$id]
-        );
-        $siguiente = $this->select(
-            "SELECT id_orden, fecha
-             FROM tesoordenpago
-             WHERE tipo_mov = '201' AND id_orden > ?
-             ORDER BY id_orden ASC
-             LIMIT 1",
-            [$id]
-        );
+    public function selectFechasAdyacentes(int $id = 0): array{
+        if($id > 0){
+            $anterior = $this->select(
+                "SELECT id_orden, fecha
+                 FROM tesoordenpago
+                 WHERE tipo_mov = '201' AND id_orden < ? AND estado = 'S'
+                 ORDER BY id_orden DESC
+                 LIMIT 1",
+                [$id]
+            );
+            $siguiente = $this->select(
+                "SELECT id_orden, fecha
+                 FROM tesoordenpago
+                 WHERE tipo_mov = '201' AND id_orden > ? AND estado = 'S'
+                 ORDER BY id_orden ASC
+                 LIMIT 1",
+                [$id]
+            );
+        }else{
+            $anterior = $this->select(
+                "SELECT id_orden, fecha
+                 FROM tesoordenpago
+                 WHERE tipo_mov = '201' AND estado = 'S'
+                 ORDER BY id_orden DESC
+                 LIMIT 1"
+            );
+            $siguiente = [];
+        }
 
         return [
             "anterior" => !empty($anterior) ? $anterior : null,
