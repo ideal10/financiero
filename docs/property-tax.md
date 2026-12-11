@@ -160,7 +160,8 @@ The mirror payload names each year's amounts after the AMS detail types
 
 ### The AMS client (`ams/`)
 
-`ams/PropertyTax.php` calls AMS's `financiero/property-tax` routes:
+`ams/PropertyTax.php` calls AMS's `financiero/property-tax` routes, under
+`/office/api/financiero` (`AMS_API_PATH` in `ams/Helpers.php`):
 
 | Method | AMS route | Legacy caller |
 |---|---|---|
@@ -184,8 +185,8 @@ The mirror payload names each year's amounts after the AMS detail types
 `createAgreement`, `getAgreement`, `annulAgreement` and
 `createAuthorizedInvoice` have no caller left in financiero.
 
-`ams/Embed.php` (`Embed::create()`) hosts AMS pages inside financiero; the
-hosts are `teso-ams-propertytax`, `teso-ams-facturapredials`,
+`ams/Embed.php` (`Embed::create()`) hosts AMS pages inside financiero, signing
+in through AMS's `/office/embed/login`; the hosts are `teso-ams-propertytax`, `teso-ams-facturapredials`,
 `teso-ams-estadocuentas`, `teso-ams-cartera_predials`, `teso-ams-facturasmasivas`,
 `teso-ams-facturaspersuasivas`, `teso-ams-prescripcion`, `teso-ams-updateigac`,
 `teso-ams-uploadigac`, `teso-amd-updateigac`, `teso-ams-estatutos`,

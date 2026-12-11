@@ -67,7 +67,7 @@ class Embed
         );
         $redirect = '/' . ltrim($path, '/') . static::queryParams(array_merge($data, ['embedded' => 1]));
 
-        return ams_embed_base_url() . '/private/embed/login' . static::queryParams([
+        return ams_embed_base_url() . '/office/embed/login' . static::queryParams([
             'token' => $token,
             'redirect' => $redirect,
         ]);
