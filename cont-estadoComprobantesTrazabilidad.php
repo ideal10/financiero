@@ -1,4 +1,14 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Trazabilidad now lives at
+ * contabilidad/herramientas/estado-comprobantes/trazabilidad
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu.php).
+ * The traceability screens link back here, so this page forwards them. The code below is kept only as a record.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/trazabilidad');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";

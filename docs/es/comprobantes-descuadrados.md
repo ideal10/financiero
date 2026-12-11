@@ -46,7 +46,7 @@ así, busca de una vez.
 | Página | Ahora |
 |---|---|
 | `cont-compdescuadrados.php` | Redirige a la pantalla nueva. Solo se recibía a sí misma con `?consecutivo=`, que no usaba. |
-| `cont-estadoComprobantesEstructura.php` | Su opción "Comprobantes Descuadrados" apunta a la pantalla nueva. |
+| `cont-estadoComprobantesEstructura.php` | Redirige al menú Estructura nuevo (`/contabilidad/herramientas/estado-comprobantes/estructura`), cuya opción "Comprobantes descuadrados" apunta a la pantalla nueva y al que vuelve su botón Atrás. |
 | `cont-compdescuadradoscc.php` | Sigue igual: es otra pantalla (por centro de costo). |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en

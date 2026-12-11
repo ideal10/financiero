@@ -32,6 +32,10 @@
     $router->setRoute("contabilidad/reportes/estados-financieros/resultados/","Contabilidad/Reportes/EstadosFinancieros/resultados");
 
     /* Herramientas */
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/menu/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/menu");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/estructura/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/estructura");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparacion/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/comparacion");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/trazabilidad/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/trazabilidad");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte/","Contabilidad/Herramientas/EstadoComprobantes/LiquidacionesSinRecaudo/liquidacionSinRecaudo"); 
 
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte/","Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCaja/reportePredialReciboCaja");

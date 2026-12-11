@@ -42,7 +42,7 @@ class RazonabilidadSaldosFinales extends Controllers
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
             'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
-            'atras' => ['mostrar' => true, 'url' => URL.'/cont-estadoComprobantesEstructura.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
         ];
         $data['titulo_pagina'] = 'Razonabilidad saldos finales';
         $data['nombre_tipo_pagina'] = 'Reporte';
