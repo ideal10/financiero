@@ -75,11 +75,11 @@ const app = {
             strBuscarModal: "",
             arrModal: [],
 
-            // Buscar
+            // Buscar: opens on the current month, up to today.
             objBuscar: {
                 numero: filtros.get("numero") ?? "",
-                fecha_inicial: filtros.get("fecha_inicial") ?? "",
-                fecha_final: filtros.get("fecha_final") ?? "",
+                fecha_inicial: filtros.get("fecha_inicial") ?? ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
+                fecha_final: filtros.get("fecha_final") ?? ymd(hoy),
                 tipo: filtros.get("tipo") ?? "",
                 por_pagina: filtros.get("por_pagina") ?? "10",
             },
