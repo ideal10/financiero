@@ -30,31 +30,29 @@
             </div>
         </div>
     </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-15">
+    <div class="d-flex flex-wrap mb-3">
+        <div class="form-control" style="width: 8%;">
             <label class="form-label">Nivel:</label>
             <select v-model="objFiltros.nivel">
                 <option v-for="nivel in arrNiveles" :key="nivel" :value="String(nivel)">{{ nivel }}</option>
             </select>
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="width: 13%;">
             <label class="form-label">Fecha inicial:</label>
             <input type="date" v-model="objFiltros.fecha">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="width: 13%;">
             <label class="form-label">Fecha final:</label>
             <input type="date" v-model="objFiltros.fecha2">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="width: 13%;">
             <label class="form-label">Cuenta inicial:</label>
             <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta1" inputmode="numeric" @input="objFiltros.cuenta1 = soloNumeros(objFiltros.cuenta1)" @dblclick="abrirCuentas('cuenta1')">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="width: 13%;">
             <label class="form-label">Cuenta final:</label>
             <input type="text" class="colordobleclik" title="Doble clic para buscar la cuenta" v-model="objFiltros.cuenta2" inputmode="numeric" @input="objFiltros.cuenta2 = soloNumeros(objFiltros.cuenta2)" @dblclick="abrirCuentas('cuenta2')">
         </div>
-    </div>
-    <div class="d-flex flex-wrap mb-3">
         <div class="w-25">
             <multiselect tag="centros" title="Centros de costo" placeholder="Todos" all="true" search="true" :values="['code']" :showup="['code']"
                 :options="arrCentros" v-model="arrCentrosElegidos">
@@ -65,8 +63,7 @@
                 </template>
             </multiselect>
         </div>
-        <div class="form-control justify-between w-15">
-            <div></div>
+        <div class="form-control justify-end" style="width: auto;">
             <button type="button" @click="generar()" class="btn btn-primary" :disabled="isLoading">Generar</button>
         </div>
     </div>
