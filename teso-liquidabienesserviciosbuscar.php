@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the goods and services settlement search now lives at
+ * tesoreria/liquidaciones/bienes-servicios/buscar
+ * (Controladores/Tesoreria/Recaudos/LiquidacionBienesServicios.php,
+ * App\Treasury\GoodsAndServices), which does the same. This page only
+ * forwards the menu option, old links and bookmarks there; the code below is
+ * kept only as a record. See docs/es/liquidacion-bienes-servicios.md.
+ */
+header('Location: tesoreria/liquidaciones/bienes-servicios/buscar');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";

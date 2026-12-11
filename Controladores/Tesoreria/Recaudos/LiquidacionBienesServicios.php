@@ -1,0 +1,364 @@
+<?php
+
+use App\Accounting\ClosedPeriod;
+use App\Accounting\CostCenterRepository;
+use App\Accounting\LegacyNames;
+use App\Accounting\ThirdPartySearch;
+use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use App\Treasury\GoodsAndServices\InvalidSettlement;
+use App\Treasury\GoodsAndServices\Settlement;
+use App\Treasury\GoodsAndServices\SettlementCatalog;
+use App\Treasury\GoodsAndServices\SettlementLine;
+use App\Treasury\GoodsAndServices\SettlementPdf;
+use App\Treasury\GoodsAndServices\SettlementRecorder;
+use App\Treasury\GoodsAndServices\SettlementRepository;
+use App\Treasury\GoodsAndServices\SettlementSearch;
+use App\Treasury\GoodsAndServices\SettlementWithholding;
+
+/**
+ * Tesorería > Liquidación bienes y servicios: crear, buscar and ver. Replaces
+ * teso-liquidabienesservicios.php, teso-liquidabienesserviciosbuscar.php,
+ * teso-liquidabienesserviciosver.php and teso-liquidabienesserviciosverPdf.php;
+ * the logic lives in App\Treasury\GoodsAndServices, which reproduces the
+ * legacy pages. This controller only reads the request and answers.
+ */
+class LiquidacionBienesServicios extends Controllers
+{
+    /** The menu option the screens hang from, which carries their permissions. */
+    private const string OPTION = 'teso-liquidabienesservicios';
+
+    private const string CREATE_URL = '/tesoreria/liquidaciones/bienes-servicios/crear';
+
+    private const string SEARCH_URL = '/tesoreria/liquidaciones/bienes-servicios/buscar';
+
+    private const string VIEW_URL = '/tesoreria/liquidaciones/bienes-servicios/ver/';
+
+    private const string TITLE = 'Liquidación bienes y servicios';
+
+    private const string SCRIPT = 'Tesoreria/Recaudos/liquidacion_bienes_servicios.js';
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function crear(): void
+    {
+        $this->requirePermission('w');
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
+            'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
+            'buscar' => ['mostrar' => checkPermiso('r', self::OPTION), 'url' => URL.self::SEARCH_URL],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = 'Crear';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, 'Tesoreria/Recaudos/LiquidacionBienesServicios/crear', $data, true);
+    }
+
+    public function buscar(): void
+    {
+        $this->requirePermission('r');
+
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = 'Buscar';
+        $data['tipo_pagina'] = 3;
+        $data['vue'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, 'Tesoreria/Recaudos/LiquidacionBienesServicios/buscar', $data, true);
+    }
+
+    /**
+     * @param  string  $params  the settlement number
+     */
+    public function ver($params): void
+    {
+        $this->requirePermission('r');
+
+        $number = (int) explode(',', (string) $params)[0];
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = 'Ver';
+        $data['tipo_pagina'] = 2;
+        $data['consecutivo'] = $number;
+        $data['vue'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, 'Tesoreria/Recaudos/LiquidacionBienesServicios/ver', $data, true);
+    }
+
+    /**
+     * The new settlement's number and the options of its selects.
+     */
+    public function getDatosIniciales(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $connection = Database::mysqli();
+        $catalog = new SettlementCatalog($connection);
+        $this->respond([
+            'status' => true,
+            'consecutivo' => $catalog->nextNumber(),
+            'centros' => (new CostCenterRepository($connection))->active(),
+            'retenciones' => $catalog->withholdings(),
+            'retenciones_iniciales' => array_map(fn (SettlementWithholding $withholding): array => $withholding->toArray(), $catalog->defaultWithholdings()),
+        ]);
+    }
+
+    /**
+     * POST buscar: the incomes of the picker.
+     */
+    public function getIngresos(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $this->respond(['status' => true, 'data' => $this->catalog()->incomes($this->input('buscar'))]);
+    }
+
+    /**
+     * POST codigo: the income typed on the screen.
+     */
+    public function getIngreso(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $income = $this->catalog()->income($this->input('codigo'));
+        if ($income === null) {
+            $this->respond(['status' => false, 'msg' => 'Codigo Ingresos Incorrecto']);
+        }
+
+        $this->respond(['status' => true, 'data' => $income]);
+    }
+
+    /**
+     * POST ingreso, buscar: the sources of an income.
+     */
+    public function getFuentes(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $this->respond(['status' => true, 'data' => $this->catalog()->sources($this->input('ingreso'), $this->input('buscar'))]);
+    }
+
+    /**
+     * POST buscar: the third parties of the picker.
+     */
+    public function getTerceros(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search($this->input('buscar'))]);
+    }
+
+    /**
+     * POST documento: the name of the third party typed on the screen.
+     */
+    public function getTercero(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $name = (new LegacyNames(Database::mysqli()))->thirdParty($this->input('documento'));
+        if ($name === '') {
+            $this->respond(['status' => false, 'msg' => 'Tercero Incorrecto o no Existe']);
+        }
+
+        $this->respond(['status' => true, 'nombre' => $name]);
+    }
+
+    /**
+     * POST codigo, nombre, cc, fuente, valor, conciva, vconcepto, causacion
+     * and gravado: the line the Agregar button adds.
+     */
+    public function calcularLinea(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $isTaxed = $this->input('gravado') === 'S';
+        $line = SettlementLine::calculate(
+            $this->input('codigo'),
+            $this->input('nombre'),
+            $this->input('cc'),
+            $this->input('fuente'),
+            $this->input('valor'),
+            $this->input('conciva'),
+            $this->input('vconcepto'),
+            $this->input('causacion'),
+            $isTaxed,
+            $isTaxed ? $this->catalog()->vatConcept($this->input('conciva')) : null,
+        );
+
+        $this->respond(['status' => true, 'data' => $line->toArray()]);
+    }
+
+    /**
+     * POST the settlement (see App\Treasury\GoodsAndServices\Settlement).
+     */
+    public function guardar(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        $connection = Database::mysqli();
+        try {
+            $number = (new SettlementRecorder($connection, new ClosedPeriod($connection), new SettlementCatalog($connection)))
+                ->record(Settlement::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''));
+        } catch (InvalidSettlement $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'Se ha almacenado el Recaudo con Exito', 'consecutivo' => $number]);
+    }
+
+    /**
+     * POST numero, concepto, fecha_inicial, fecha_final.
+     */
+    public function getBuscar(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond(['status' => true, 'data' => $this->repository()->search(SettlementSearch::fromInput($_POST))]);
+    }
+
+    /**
+     * POST liquidacion.
+     */
+    public function anular(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        $this->repository()->annul($this->input('liquidacion'));
+        $this->respond(['status' => true]);
+    }
+
+    /**
+     * POST liquidacion: the settlement and the withholdings Ver lets the user
+     * add.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $number = $this->input('liquidacion');
+        $catalog = $this->catalog();
+        $settlement = $this->repository()->find($number, $catalog->defaultWithholdings());
+        if ($settlement === null) {
+            $this->respond(['status' => false, 'msg' => "La liquidación {$number} no existe."]);
+        }
+
+        $this->respond([
+            'status' => true,
+            'liquidacion' => $settlement->toArray(),
+            'letras' => $this->inWords($settlement->total()),
+            'retenciones' => $catalog->withholdings(),
+        ]);
+    }
+
+    /**
+     * POST total: the amount in words, as the screens show it under the lines.
+     */
+    public function getLetras(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $this->respond(['status' => true, 'letras' => $this->inWords((float) $this->input('total'))]);
+    }
+
+    /**
+     * POST liquidacion and retenciones (JSON, the ones on the Ver screen).
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission('r');
+
+        $connection = Database::mysqli();
+        $settlement = (new SettlementRepository($connection))->find($this->input('liquidacion'));
+        if ($settlement === null) {
+            http_response_code(404);
+            die();
+        }
+        $withholdings = json_decode($this->input('retenciones'), true);
+        $settlement = $settlement->withWithholdings(array_map(
+            SettlementWithholding::fromInput(...),
+            is_array($withholdings) ? array_values(array_filter($withholdings, 'is_array')) : [],
+        ));
+
+        date_default_timezone_set('America/Bogota');
+        $pdf = new SettlementPdf(
+            Issuer::current($connection),
+            $settlement,
+            $this->inWords($settlement->total()),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+        );
+        $pdf->render()->Output('liquidacion_bienes_servicios_'.$settlement->number.'.pdf', 'I');
+        die();
+    }
+
+    /**
+     * The legacy convertir() (conversor.php) followed by "Pesos".
+     */
+    private function inWords(float $amount): string
+    {
+        return convertir($amount).' Pesos';
+    }
+
+    private function input(string $key): string
+    {
+        return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
+    }
+
+    private function catalog(): SettlementCatalog
+    {
+        return new SettlementCatalog(Database::mysqli());
+    }
+
+    private function repository(): SettlementRepository
+    {
+        return new SettlementRepository(Database::mysqli());
+    }
+
+    private function requirePermission(string $permission, bool $json = false): void
+    {
+        if (checkPermiso($permission, self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}
