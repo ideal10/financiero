@@ -63,7 +63,7 @@ const app = {
             objBuscar: {
                 numero: filtros.get("numero") ?? "",
                 concepto: filtros.get("concepto") ?? "",
-                fecha_inicial: filtros.get("fecha_inicial") ?? ymd(new Date(hoy.getFullYear(), hoy.getMonth(), 1)),
+                fecha_inicial: filtros.get("fecha_inicial") ?? ymd(new Date(hoy.getFullYear(), 0, 1)),
                 fecha_final: filtros.get("fecha_final") ?? ymd(hoy),
             },
             isBuscado: false,

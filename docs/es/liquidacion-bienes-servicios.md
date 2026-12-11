@@ -216,3 +216,5 @@ No cambia lo que se guarda ni lo que se muestra. Cambia:
   "Faltan datos"). Agenda y Nueva ventana tampoco, como en las demás
   pantallas nuevas.
 - **Selector de ingresos:** muestra todos los ingresos sin paginar.
+- **Buscar** arranca desde el 1 de enero del año en curso. Antes arrancaba
+  desde el primer día del mes.
