@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\Settings;
+
+use App\Audit\AuditAction;
+use App\Audit\AuditContext;
+use App\Audit\AuditDetail;
+use App\Audit\AuditEntry;
+use Closure;
+
+/**
+ * The audit entry of a save of Parametrización > Parámetros Tesorería: the
+ * settings as they were saved, with the cash boxes as its table.
+ */
+final class TreasurySettingsAudit
+{
+    /** The function its entries are listed under in the audit report. */
+    public const string FUNCTION_NAME = 'Parámetros de tesorería';
+
+    /**
+     * @param  Closure(string): string  $accountName  the name of an account of the chart
+     */
+    public static function edited(AuditContext $context, TreasurySettings $settings, Closure $accountName): AuditEntry
+    {
+        $account = fn (string $code): string => trim($code.' - '.$accountName($code), ' -');
+
+        return new AuditEntry(
+            $context,
+            AuditAction::Edit,
+            self::FUNCTION_NAME,
+            '1',
+            new AuditDetail(
+                [
+                    'Tesorero' => trim($settings->treasurer.' - '.$settings->treasurerName, ' -'),
+                    'Contabiliza retenciones' => match ($settings->withholdingsPostedIn) {
+                        TreasurySettings::WITHHOLDINGS_IN_PAYABLES => 'Cuentas por pagar',
+                        TreasurySettings::WITHHOLDINGS_IN_DISBURSEMENTS => 'Egresos',
+                        default => '',
+                    },
+                    'Cuenta traslados bancarios' => $account($settings->transferAccount),
+                    'Cuenta a miles' => $account($settings->thousandsAccount),
+                    'Cuenta puente' => $account($settings->bridgeAccount),
+                ],
+                ['Caja', 'Cuenta', 'Principal', 'Estado'],
+                array_map(fn (CashBox $cashBox): array => [
+                    $cashBox->name,
+                    $account($cashBox->account),
+                    $cashBox->isPrimary ? 'Sí' : 'No',
+                    $cashBox->isActive ? 'Activa' : 'Inactiva',
+                ], $settings->cashBoxes),
+            ),
+        );
+    }
+}
