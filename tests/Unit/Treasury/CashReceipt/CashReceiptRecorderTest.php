@@ -1,0 +1,294 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Treasury\CashReceipt;
+
+use AMS\ApiException;
+use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
+use App\Treasury\CashReceipt\CashReceipt;
+use App\Treasury\CashReceipt\CashReceiptCatalog;
+use App\Treasury\CashReceipt\CashReceiptRecorder;
+use App\Treasury\CashReceipt\InvalidCashReceipt;
+use App\Treasury\CashReceipt\ReceiptFee;
+use mysqli;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The recorder writes what the Guardar button of teso-recibocaja.php wrote,
+ * quirks included; each quirk has its own test so a later fix is a
+ * deliberate change. The postings themselves were compared row by row with
+ * the legacy screen on copies of three entities' databases.
+ */
+final class CashReceiptRecorderTest extends TestCase
+{
+    use CashReceiptTables;
+
+    /** @var list<array{string, int}> */
+    private array $amsPayments = [];
+
+    public function test_an_other_collections_receipt_posts_its_incomes_and_closes_the_collection(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+
+        $number = $this->record($con, $this->receipt('3', '40'));
+
+        // The number is the highest plus one, read before the receipt is inserted.
+        $this->assertSame(8, $number);
+        $this->assertSame(
+            [['8', '2026-03-10', '2026', '40', 'caja', '110505', '', '1000', 'S', '3', 'Arriendo', 'ANA', '101']],
+            $this->rows($con, 'SELECT id_recibos, fecha, vigencia, id_recaudo, recaudado, cuentacaja, cuentabanco, valor, estado, tipo, descripcion, usuario, tipo_mov FROM tesoreciboscaja WHERE id_recibos = 8'),
+        );
+        $this->assertSame([['1', '8', '5', '2026-03-10', 'Arriendo', '1000', '1000']], $this->rows($con, 'SELECT id_comp, numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito FROM comprobante_cab'));
+        $this->assertSame([['1']], $this->rows($con, 'SELECT id_comp FROM tesoreciboscaja WHERE id_recibos = 8'));
+        $this->assertSame([
+            ['5 8', '410505', '900', '01', 'Ingreso ARRIENDOS', '0', '1000', '2026'],
+            ['5 8', '110505', '900', '01', 'Ingreso ARRIENDOS', '1000', '0', '2026'],
+        ], $this->rows($con, 'SELECT id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia FROM comprobante_det ORDER BY id_det'));
+        $this->assertSame(
+            [['1.1.02', '8', '1000', '2026', 'N', '07', '1.2.1', '1.1.02.01', '16', 'CSF', '1']],
+            $this->rows($con, 'SELECT cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto FROM pptorecibocajappto'),
+        );
+        $this->assertSame([['8', '07', '1000', 'S']], $this->rows($con, 'SELECT id_recibos, ingreso, valor, estado FROM tesoreciboscaja_det'));
+        $this->assertSame([['P']], $this->rows($con, 'SELECT estado FROM tesorecaudos WHERE id_recaudo = 40'));
+    }
+
+    public function test_the_accounts_are_those_dated_strictly_before_the_receipt(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->conceptAccount($con, 'C7', '419999', debit: true, startsOn: '2026-03-10');
+        $this->conceptAccount($con, 'C7', '418888', debit: true, startsOn: '2025-06-01');
+
+        $this->record($con, $this->receipt('3', '40'));
+
+        $this->assertSame([['418888'], ['110505']], $this->rows($con, 'SELECT cuenta FROM comprobante_det ORDER BY id_det'));
+    }
+
+    public function test_a_bank_receipt_debits_the_bank_account_of_the_number_typed(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'tesobancosctas', ['cuenta' => '111005', 'tercero' => '800', 'ncuentaban' => '123-45', 'tipo' => 'Ahorros', 'estado' => 'S']);
+
+        $this->record($con, $this->receipt('3', '40', mode: 'banco', bankAccount: '123-45'));
+
+        $this->assertSame([['', '111005']], $this->rows($con, 'SELECT cuentacaja, cuentabanco FROM tesoreciboscaja WHERE id_recibos = 8'));
+        $this->assertSame('111005', $this->rows($con, 'SELECT cuenta FROM comprobante_det ORDER BY id_det')[1][0]);
+    }
+
+    public function test_the_note_is_saved_with_an_empty_value(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+
+        $this->record($con, $this->receipt('3', '40', note: 'Pago tardío'));
+
+        $this->assertSame([['2026-03-10', 'x', 'teso', '5', '8', '0', 'Pago tardío']], $this->rows($con, 'SELECT fecha, usuario, modulo, tipo_documento, numero_documento, valor_total_transaccion, nota FROM teso_notasrevelaciones'));
+    }
+
+    public function test_the_charge_per_receipt_goes_first_and_is_credited_to_the_accounts_marked_as_credit(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'tesoingresos', ['codigo' => '99', 'nombre' => 'Estampilla', 'tipo' => 'S', 'terceros' => '', 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos_det', ['codigo' => '99', 'concepto' => 'C9', 'porcentaje' => '100', 'cuentapres' => '', 'vigencia' => '2026', 'estado' => 'S']);
+        $this->conceptAccount($con, 'C9', '419999', debit: false);
+
+        $this->record($con, $this->receipt('3', '40'), new ReceiptFee('99', '2000', true));
+
+        $this->assertSame([['99', '2000'], ['07', '1000']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det ORDER BY id_det'));
+        $this->assertSame('419999', $this->rows($con, 'SELECT cuenta FROM comprobante_det ORDER BY id_det')[0][0]);
+        $this->assertSame([['3000', '3000']], $this->rows($con, 'SELECT total_debito, total_credito FROM comprobante_cab'));
+    }
+
+    public function test_a_collection_with_an_active_receipt_is_refused(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 3, 'id_recaudo' => 40, 'tipo' => '3', 'estado' => 'S']);
+        $con->query("UPDATE tesorecaudos SET estado = 'S'");
+
+        $this->expectExceptionMessage('Ya Existe un Recibo de Caja para esta Liquidación');
+
+        $this->record($con, $this->receipt('3', '40'));
+    }
+
+    public function test_a_closed_period_is_refused(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+
+        $this->expectExceptionMessage('No Tiene los Permisos para Modificar este Documento');
+
+        $this->record($con, $this->receipt('3', '40', date: '2019-12-31'));
+    }
+
+    public function test_a_taken_number_is_refused_so_the_screen_can_show_the_next_one(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+
+        $this->expectExceptionMessage('El recibo 7 ya existe; se asignó el siguiente número, guarde de nuevo.');
+
+        $this->record($con, $this->receipt('3', '40', screenNumber: '7'));
+    }
+
+    public function test_a_settlement_that_is_not_active_is_refused(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+        $con->query("UPDATE tesorecaudos SET estado = 'P'");
+
+        $this->expectExceptionMessage('No hay una liquidación activa número 40.');
+
+        $this->record($con, $this->receipt('3', '40'));
+    }
+
+    public function test_a_property_tax_receipt_is_recorded_in_ams_first_and_takes_the_number_the_database_gives(): void
+    {
+        $con = $this->database();
+        $this->propertyTax($con);
+
+        $number = $this->record($con, $this->receipt('1', '31', screenNumber: '20'));
+
+        $this->assertSame(8, $number);
+        $this->assertSame([['1500', 31]], $this->amsPayments);
+        $this->assertSame(
+            [['8', '0', '31', '1500', '1', 'Predial Cod Catastral No 01020003 000 001', '']],
+            $this->rows($con, 'SELECT id_recibos, id_comp, id_recaudo, valor, tipo, descripcion, tipo_mov FROM tesoreciboscaja WHERE id_recibos = 8'),
+        );
+        $this->assertSame([['P']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
+        $this->assertSame([['S']], $this->rows($con, 'SELECT pago FROM tesoprediosavaluos'));
+        // The legacy screen appended the current year's line again to the detail.
+        $this->assertSame([['01', '1500'], ['01', '1500']], $this->rows($con, 'SELECT ingreso, valor FROM tesoreciboscaja_det ORDER BY id_det'));
+    }
+
+    public function test_a_property_tax_receipt_is_not_saved_when_ams_refuses_it(): void
+    {
+        $con = $this->database();
+        $this->propertyTax($con);
+        $recorder = new CashReceiptRecorder($con, new CashReceiptCatalog($con), new ClosedPeriod($con), function (): never {
+            throw new ApiException('down', 503);
+        });
+
+        try {
+            $recorder->record($this->receipt('1', '31'), 'zz', 'ANA', 'x', ReceiptFee::none());
+            $this->fail('The receipt was saved.');
+        } catch (InvalidCashReceipt $e) {
+            $this->assertSame('No se pudo registrar el recibo de pago en AMS, intente de nuevo.', $e->getMessage());
+        }
+        $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
+    }
+
+    public function test_an_industry_receipt_takes_the_screen_number_and_marks_every_installment_with_its_voucher(): void
+    {
+        $con = $this->database();
+        $this->industryAndCommerce($con);
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 2, 'id_comp' => 0, 'id_recaudo' => 50, 'tipo' => '2', 'estado' => 'S']);
+
+        $number = $this->record($con, $this->receipt('2', '50', screenNumber: '20'));
+
+        $this->assertSame(20, $number);
+        // The receipt row takes the next id of the table, the voucher and the detail the screen number.
+        $this->assertSame([['2', '1'], ['8', '1']], $this->rows($con, "SELECT id_recibos, id_comp FROM tesoreciboscaja WHERE tipo = '2' ORDER BY id_recibos"));
+        $this->assertSame([['20']], $this->rows($con, 'SELECT numerotipo FROM comprobante_cab'));
+        $this->assertSame([['20', '01', '500']], $this->rows($con, 'SELECT id_recibos, ingreso, valor FROM tesoreciboscaja_det'));
+        $this->assertSame([['S', '1']], $this->rows($con, 'SELECT estado, pagos FROM tesoindustria'));
+    }
+
+    public function test_the_last_industry_installment_closes_the_settlement(): void
+    {
+        $con = $this->database();
+        $this->industryAndCommerce($con);
+        $con->query('UPDATE tesoindustria SET pagos = 1');
+
+        $this->record($con, $this->receipt('2', '50', screenNumber: '20'));
+
+        $this->assertSame([['P', '2']], $this->rows($con, 'SELECT estado, pagos FROM tesoindustria'));
+    }
+
+    public function test_the_creation_is_audited(): void
+    {
+        $con = $this->database();
+        $this->otherCollection($con);
+
+        $this->record($con, $this->receipt('3', '40'), audit: new AuditContext(4, 63, 7, '10.0.0.1', '2026-03-10 09:00:00'));
+
+        $this->assertSame([['4', '63', '7', 'Recibo de caja', '8']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, nombre_funcion, consecutivo FROM auditoria'));
+    }
+
+    private function database(): mysqli
+    {
+        $con = $this->cashReceiptDatabase();
+        $this->insert($con, 'tesoparametros', ['cuentacaja' => '110505', 'cobro_ambiental' => 'N']);
+        $this->insert($con, 'centrocostos_seccionpresupuestal', ['id_sp' => '16']);
+        $this->insert($con, 'dominios', ['nombre_dominio' => 'PERMISO_MODIFICA_DOC', 'valor_inicial' => 'zz', 'valor_final' => '2020-01-01', 'tipo' => '2026']);
+        $this->insert($con, 'terceros', ['cedulanit' => '900', 'razonsocial' => 'ANA PEREZ']);
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 7, 'id_recaudo' => 1, 'tipo' => '3', 'estado' => 'S']);
+
+        return $con;
+    }
+
+    /**
+     * Collection 40: one line of income 07 (100% to concept C7 and to budget account 1.1.02).
+     */
+    private function otherCollection(mysqli $con): void
+    {
+        $this->insert($con, 'tesorecaudos', ['id_recaudo' => 40, 'tercero' => '900', 'valortotal' => 1000, 'concepto' => 'Arriendo', 'estado' => 'S']);
+        $this->insert($con, 'tesorecaudos_det', ['id_recaudo' => 40, 'ingreso' => '07', 'valor' => 1000, 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos', ['codigo' => '07', 'nombre' => 'Arriendos', 'tipo' => 'S', 'terceros' => '', 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos_det', ['codigo' => '07', 'concepto' => 'C7', 'porcentaje' => '100', 'cuentapres' => '1.1.02', 'cuenta_clasificadora' => '1.1.02.01', 'fuente' => '1.2.1', 'vigencia' => '2026', 'estado' => 'S']);
+        $this->conceptAccount($con, 'C7', '410505', debit: true);
+    }
+
+    /**
+     * Settlement 31: the current year of an urban property.
+     */
+    private function propertyTax(mysqli $con): void
+    {
+        $this->insert($con, 'tesoliquidapredial', ['idpredial' => 31, 'codigocatastral' => '01020003', 'vigencia' => '2026', 'tercero' => '900', 'totaliquida' => 1500, 'concepto' => 'Predial', 'estado' => 'S', 'ord' => '000', 'tot' => '001']);
+        $this->insert($con, 'tesoliquidapredial_det', ['idpredial' => 31, 'vigliquidada' => '2026', 'predial' => 1500, 'totaliquidavig' => 1500, 'estado' => 'S']);
+        $this->insert($con, 'tesoingresos_predial', ['codigo' => '01', 'nombre' => 'Predial vigente']);
+        $this->insert($con, 'tesoprediosavaluos', ['codigocatastral' => '01020003', 'vigencia' => '2026', 'pago' => 'N']);
+    }
+
+    /**
+     * Settlement 50: two installments of 500 of income 01.
+     */
+    private function industryAndCommerce(mysqli $con): void
+    {
+        $this->insert($con, 'tesoindustria', ['id_industria' => 50, 'ageliquidado' => '2025', 'tercero' => '900', 'valortotal' => 1000, 'estado' => 'S', 'ncuotas' => 2, 'pagos' => 0, 'tipoingreso' => '01']);
+        $this->insert($con, 'tesoindustria_det', ['id_industria' => 50, 'industria' => 1000]);
+        $this->insert($con, 'tesoingresos_ica', ['codigo' => '01', 'nombre' => 'Industria y comercio', 'estado' => 'S']);
+    }
+
+    private function conceptAccount(mysqli $con, string $concept, string $account, bool $debit, string $startsOn = '2022-01-01'): void
+    {
+        $this->insert($con, 'conceptoscontables_det', [
+            'codigo' => $concept, 'tipo' => 'C', 'tipocuenta' => 'N', 'cuenta' => $account, 'cc' => '01',
+            'debito' => $debit ? 'S' : 'N', 'credito' => $debit ? 'N' : 'S', 'estado' => 'S', 'modulo' => '4', 'fechainicial' => $startsOn,
+        ]);
+    }
+
+    private function receipt(string $type, string $settlement, string $mode = 'caja', string $bankAccount = '', string $note = '', string $date = '2026-03-10', string $screenNumber = '8'): CashReceipt
+    {
+        return CashReceipt::fromInput([
+            'tipo' => $type, 'liquidacion' => $settlement, 'fecha' => $date, 'vigencia' => '2026', 'numero' => $screenNumber,
+            'modo' => $mode, 'cuenta' => $bankAccount, 'concepto' => '', 'nota' => $note,
+        ]);
+    }
+
+    private function record(mysqli $con, CashReceipt $receipt, ?ReceiptFee $fee = null, ?AuditContext $audit = null): int
+    {
+        $recorder = new CashReceiptRecorder($con, new CashReceiptCatalog($con), new ClosedPeriod($con), function (string $amount, int $settlement): array {
+            $this->amsPayments[] = [$amount, $settlement];
+
+            return [];
+        });
+
+        return $recorder->record($receipt, 'zz', 'ANA', 'x', $fee ?? ReceiptFee::none(), $audit);
+    }
+}
