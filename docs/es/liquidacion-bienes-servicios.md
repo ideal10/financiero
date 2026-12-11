@@ -28,9 +28,12 @@ Tiene tres pantallas:
     se calcula el IVA.
   - *Retenciones*: las retenciones, con el valor que digita el usuario.
 - **Buscar** (`/tesoreria/liquidaciones/bienes-servicios/buscar`): por código,
-  por concepto o por fechas; anular; doble clic abre la liquidación.
+  por concepto o por fechas, con el número de recaudo de cada una; doble clic
+  abre la liquidación.
 - **Ver** (`/tesoreria/liquidaciones/bienes-servicios/ver/{número}`): la
-  liquidación y su PDF.
+  liquidación, su PDF y el botón **Anular**. Anular solo aparece si la
+  liquidación está activa y no tiene recaudo; si ya tiene recaudo, la pantalla
+  lo dice con el número del recibo de caja.
 
 ### Al agregar una línea
 
@@ -91,8 +94,8 @@ y responden JSON, salvo `pdf`.
 | `getLetras` | `total` | el valor en letras |
 | `guardar` | `fecha`, `vigencia`, `causacion`, `cc`, `concepto`, `tercero`, `gravado`, `lineas`, `retenciones` (JSON) | `consecutivo` |
 | `getBuscar` | `numero`, `concepto`, `fecha_inicial`, `fecha_final` | `data` |
-| `anular` | `liquidacion` | `status` |
-| `getDatos` | `liquidacion` | `liquidacion`, `letras`, `retenciones` |
+| `anular` | `liquidacion` | `status`, `msg` |
+| `getDatos` | `liquidacion` | `liquidacion`, `recaudo` (`receipt`, `annulment`), `letras`, `retenciones` |
 | `pdf` | `liquidacion`, `retenciones` (JSON, las de la pantalla) | el PDF |
 
 ## Cómo se comparó con las páginas legacy
@@ -179,8 +182,7 @@ que tesorería y contabilidad decidan cuáles corregir.
     sin `AND` y fallaba).
 18. **El código y el concepto deben ser exactos** (`LIKE` sin comodines; el
     usuario puede escribir `%`) y, si se dan, las fechas se ignoran.
-19. **Anular no revisa el periodo cerrado** ni si la liquidación ya tiene
-    recaudo (eso solo lo esconde la pantalla).
+19. **Anular no revisa el periodo cerrado.**
 
 ### Ver
 
@@ -216,5 +218,8 @@ No cambia lo que se guarda ni lo que se muestra. Cambia:
   "Faltan datos"). Agenda y Nueva ventana tampoco, como en las demás
   pantallas nuevas.
 - **Selector de ingresos:** muestra todos los ingresos sin paginar.
+- **Anular** pasó de Buscar a Ver, y el servidor rechaza anular una
+  liquidación que ya tiene recaudo o ya está anulada. Antes solo la pantalla
+  escondía la opción.
 - **Buscar** arranca desde el 1 de enero del año en curso. Antes arrancaba
   desde el primer día del mes.

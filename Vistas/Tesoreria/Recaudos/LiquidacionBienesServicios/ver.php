@@ -29,6 +29,7 @@
                     </div>
                 </div>
             </div>
+            <p v-if="objRecaudo && objRecaudo.annulment == 'collected'" class="fw-bold m-0 mt-1 mb-1 ps-1">Esta liquidación ya tiene recaudo (recibo de caja {{ objRecaudo.receipt }}), por eso no se puede anular.</p>
             <div class="d-flex flex-wrap">
                 <div class="form-control w-50">
                     <label class="form-label">Contribuyente:</label>

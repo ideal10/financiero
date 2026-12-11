@@ -1,5 +1,4 @@
 <?php headerAdmin($data); ?>
-    <input type="hidden" ref="isAnulable" value="<?= checkPermiso('d', 'teso-liquidabienesservicios') ? '1' : '0' ?>">
     <div class="d-flex">
         <div class="form-control w-15">
             <label class="form-label">Código:</label>
@@ -32,7 +31,6 @@
                     <th>Concepto</th>
                     <th>N° recaudo</th>
                     <th>Estado</th>
-                    <th>Anular</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,11 +41,6 @@
                     <td>{{ data.concept }}</td>
                     <td class="text-center">{{ data.receipt }}</td>
                     <td class="text-center"><span class="badge" :class="data.status == 'S' ? 'badge-success' : 'badge-danger'">{{ data.status == 'S' ? 'Activa' : 'Anulada' }}</span></td>
-                    <td class="text-center">
-                        <button v-if="data.annulment == 'allowed' && isAnulable" type="button" class="btn btn-sm btn-danger" title="Anular liquidación" @click.stop="anular(data.number)">Anular</button>
-                        <span v-else-if="data.annulment == 'collected'" class="fw-normal">Ya tiene recaudo</span>
-                        <span v-else-if="data.annulment == 'annulled'" class="fw-normal">Ya está anulada</span>
-                    </td>
                 </tr>
             </tbody>
         </table>
