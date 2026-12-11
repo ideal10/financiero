@@ -98,8 +98,10 @@ if (!empty($arrData)) {
 
     $strDependencias = [];
 
-    foreach ($arrData as $dependencia) {
-        $strDependencias[] = $dependencia['codigo'].' - '.$dependencia['nombre'];
+    foreach ($arrData as $seccion) {
+        foreach ($seccion['dependencias'] as $dependencia) {
+            $strDependencias[] = $dependencia['codigo'].' - '.$dependencia['nombre'];
+        }
     }
 
     $strDependencias = implode(', ', $strDependencias);
@@ -146,11 +148,11 @@ if (!empty($arrData)) {
         $pdf->SetFont('helvetica','B',8);
 
         $pdf->MultiCell(60,7,'Rubro','LRBT','C',true,0);
-        $pdf->MultiCell(100,7,'Nombre','LRBT','C',true,0);
-        $pdf->MultiCell(30,7,'Valor','LRBT','C',true,1);
+        $pdf->MultiCell(90,7,'Nombre','LRBT','C',true,0);
+        $pdf->MultiCell(40,7,'Valor','LRBT','C',true,1);
     };
 
-    foreach ($arrData as $dependencia) {
+    foreach ($arrData as $seccion) {
 
         if ($pdf->GetY() + 20 > 260) {
             $pdf->AddPage();
@@ -164,67 +166,85 @@ if (!empty($arrData)) {
 
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('helvetica','B',9);
-        $pdf->MultiCell(190,8,'Dependencia: ' . $dependencia['codigo']. '-' .$dependencia['nombre'], 'LRBT', 'L', true, 1);
 
-        $columnas();
+        $pdf->Cell(150,8,'Sección: '.$seccion['codigo'].' - '.$seccion['nombre'],'LRBT',0,'L',true);
+        $pdf->Cell(40,8,'Total: '.formatNum($seccion['total'],2,',','.'),'LRBT',1,'R',true);
 
-        foreach ($dependencia['cuentas'] as $cuenta) {
+        foreach ($seccion['dependencias'] as $dependencia) {
 
-            if ($cuenta['tipo'] == 'C') {
-
-                $rubro = $cuenta['rubro'];
-                $nombre = $cuenta['nombre_rubro'];
-
-            } else {
-
-                $rubro = $cuenta['codigo'];
-                $nombre = $cuenta['nombre'];
-            }
-
-            $anchoRubro = 60;
-            $anchoNombre = 100;
-            $anchoValor = 30;
-
-            $intLinesRubro = $pdf->getNumLines($rubro, $anchoRubro);
-            $intLinesNombre = $pdf->getNumLines($nombre, $anchoNombre);
-            $intLinesValor = $pdf->getNumLines(formatNum($cuenta['valor']?? 0,2), $anchoValor);
-
-            $height = 6 * max(  $intLinesRubro,$intLinesNombre, $intLinesValor);
-
-            if ($pdf->GetY() + $height > 250) {
+            if ($pdf->GetY() + 20 > 260) {
                 $pdf->AddPage();
-                $columnas();
             }
 
-            if ($cuenta['tipo'] == 'A') {
-
-                $pdf->SetFillColor(
-                    $colores['gray_light']['rgb']['r'],
-                    $colores['gray_light']['rgb']['g'],
-                    $colores['gray_light']['rgb']['b']
-                );
-
-                $pdf->SetFont('helvetica','B',8);
-
-            } else {
-
-                $pdf->SetFillColor(
-                    $colores['white']['rgb']['r'],
-                    $colores['white']['rgb']['g'],
-                    $colores['white']['rgb']['b']
-                );
-
-                $pdf->SetFont('helvetica','',8);
-            }
+            $pdf->SetFillColor(
+                $colores['blue_water']['rgb']['r'],
+                $colores['blue_water']['rgb']['g'],
+                $colores['blue_water']['rgb']['b']
+            );
 
             $pdf->SetTextColor(0,0,0);
+            $pdf->SetFont('helvetica','B',9);
 
-            $pdf->MultiCell($anchoRubro,$height,$rubro,'LRBT','L',true,0);
-            $pdf->MultiCell($anchoNombre,$height,$nombre,'LRBT','L',true,0);
+            $pdf->Cell(150,8,'Dependencia: '.$dependencia['codigo'].' - '.$dependencia['nombre'],'LRBT',0,'L',true);
+            $pdf->Cell(40,8,'Total: '.formatNum($dependencia['total'],2,',','.'),'LRBT',1,'R',true);
 
-            $valor = $cuenta['valor'] ?? 0;
+            $columnas();
 
-            $pdf->MultiCell($anchoValor,$height, formatNum($valor,2,',','.'),'LRBT','R', true, 1 );
+            foreach ($dependencia['cuentas'] as $cuenta) {
+
+                if ($cuenta['tipo'] == 'C') {
+                    $rubro = $cuenta['rubro'];
+                    $nombre = $cuenta['nombre_rubro'];
+                } else {
+                    $rubro = $cuenta['codigo'];
+                    $nombre = $cuenta['nombre'];
+                }
+
+                $anchoRubro = 60;
+                $anchoNombre = 90;
+                $anchoValor = 40;
+
+                $intLinesRubro = $pdf->getNumLines($rubro, $anchoRubro);
+                $intLinesNombre = $pdf->getNumLines($nombre, $anchoNombre);
+                $intLinesValor = $pdf->getNumLines(formatNum($cuenta['valor'] ?? 0,2), $anchoValor);
+
+                $height = 6 * max($intLinesRubro, $intLinesNombre, $intLinesValor);
+
+                if ($pdf->GetY() + $height > 250) {
+                    $pdf->AddPage();
+                    $columnas();
+                }
+
+                if ($cuenta['tipo'] == 'A') {
+
+                    $pdf->SetFillColor(
+                        $colores['gray_light']['rgb']['r'],
+                        $colores['gray_light']['rgb']['g'],
+                        $colores['gray_light']['rgb']['b']
+                    );
+
+                    $pdf->SetFont('helvetica','B',8);
+
+                } else {
+
+                    $pdf->SetFillColor(
+                        $colores['white']['rgb']['r'],
+                        $colores['white']['rgb']['g'],
+                        $colores['white']['rgb']['b']
+                    );
+
+                    $pdf->SetFont('helvetica','',8);
+                }
+
+                $pdf->SetTextColor(0,0,0);
+
+                $pdf->MultiCell($anchoRubro,$height,$rubro,'LRBT','L',true,0);
+                $pdf->MultiCell($anchoNombre,$height,$nombre,'LRBT','L',true,0);
+
+                $valor = $cuenta['valor'] ?? 0;
+
+                $pdf->MultiCell($anchoValor,$height,formatNum($valor,2,',','.'),'LRBT','R',true,1);
+            }
         }
     }
 

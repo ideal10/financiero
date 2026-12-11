@@ -122,13 +122,34 @@ const app = ({
             if (cuentas.length === 0 || cuentas.length === this.arrCuentasFiltro.length) {
                 this.arrCuentas = this.arrCuentasCompletas;
             } else {
-                this.arrCuentas = this.arrCuentasCompletas.filter(item =>
-                    cuentas.some(e =>
-                        item.codigo === e.codigo ||
-                        e.codigo.startsWith(item.codigo + '.') ||
-                        item.codigo.startsWith(e.codigo + '.')
+                const codigosSeleccionados = cuentas.map(e => e.codigo);
+                this.arrCuentas = this.arrCuentasCompletas
+                .filter(item =>
+                    codigosSeleccionados.some(codigo =>
+                        item.codigo === codigo ||
+                        codigo.startsWith(item.codigo + '.') ||
+                        item.codigo.startsWith(codigo + '.')
                     )
-                );
+                )
+                .map(item => {
+                    if (item.tipo === "A") {
+                        const total = this.arrCuentasCompletas
+                            .filter(detalle =>
+                                detalle.tipo === "C" &&
+                                detalle.codigo.startsWith(item.codigo + '.') &&
+                                codigosSeleccionados.includes(detalle.codigo)
+                            )
+                            .reduce((suma, detalle) => {
+                                return suma + Number(detalle.valor_total || 0);
+                            }, 0);
+
+                        return {
+                            ...item,
+                            valor_total: total
+                        };
+                    }
+                    return item;
+                });
             }
         },
 
@@ -209,15 +230,26 @@ const app = ({
 
             this.arrCuentasFiltro[index].is_checked = !this.arrCuentasFiltro[index].is_checked;
 
-            this.isCheckAll = this.arrCuentasFiltro.every(e => e.is_checked);
+            this.isCheckAll = this.arrCuentasFiltroFiltradas.length > 0 &&
+            this.arrCuentasFiltroFiltradas.every(e => e.is_checked);
 
             this.actualizarFiltroCuentas();
         },
 
         changeAll: function() {
-            this.arrCuentasFiltro.forEach(e => {
-                e.is_checked = this.isCheckAll;
-            });
+            if (this.isCheckAll) {
+                this.arrCuentasFiltro.forEach(e => {
+                    e.is_checked = false;
+                });
+
+                this.arrCuentasFiltroFiltradas.forEach(e => {
+                    e.is_checked = true;
+                });
+            } else {
+                this.arrCuentasFiltroFiltradas.forEach(e => {
+                    e.is_checked = false;
+                });
+            }
 
             this.actualizarFiltroCuentas();
         },
@@ -288,6 +320,30 @@ const app = ({
             form.submit();
             document.body.removeChild(form);
         },
+
+        exportData:function(){
+            if (!this.vigencia) {
+                Swal.fire("Atención", "Primero debe seleccionar la vigencia y generar el presupuesto para poder exportarlo.", "info");
+                return false;
+            }
+            let urlExport =base_url+"/Presupuesto/Procesos/GastosInicial/excel";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("codigo_vigencia_gasto", this.codigoVigenciaGasto);
+            addField("vigencia", this.vigencia);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }, 
     },
     
 })

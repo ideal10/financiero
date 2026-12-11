@@ -15,7 +15,7 @@ class IngresosInicial extends Controllers{
             $data['botones'] = [
                 "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar"],
-                "excel" => ["mostrar"=>false,"funcion"=>"cuentasSeleccionadas()"],
+                "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
                 "atras" => ["mostrar"=>true, "url"=>URL."/ccp-capturapresupuestoinicial"]
             ];
@@ -49,6 +49,23 @@ class IngresosInicial extends Controllers{
             die();
         }
     }
+
+     public function excel(){
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")){
+            $codigoVigenciaGasto = strClean($_POST['codigo_vigencia_gasto']);
+            $vigencia = strClean($_POST['vigencia']);
+            $data['arrData'] = $this->model->getDatosPdf($codigoVigenciaGasto, $vigencia);
+            $data['titulo_pagina'] = "CAPTURA INICIAL DEL PRESUPUESTO DE INGRESOS";
+            $data['modulo'] = "PRESUPUESTO";
+            $data['nombre_archivo'] = "presupuesto_inicial_ingresos_".rand()*1000;
+            $data['vigencia'] = $vigencia;
+            $data['codigo_vigencia_gasto'] = $codigoVigenciaGasto;
+            $this->view->getView($this, "Presupuesto/Procesos/IngresosInicial/ingresos-inicial-excel", $data, true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }    
 
     public function getDatosIniciales() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {

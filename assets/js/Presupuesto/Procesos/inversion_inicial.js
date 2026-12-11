@@ -276,16 +276,33 @@ const app = ({
                 this.selectProgramas = [];
                 this.selectProductos = [];
                 this.selectIndicadores = [];
-                this.selectMetas=[];
+                this.$nextTick(() => {
+                    this.limpiarTextoFiltro('programas');
+                    this.limpiarTextoFiltro('productos');
+                    this.limpiarTextoFiltro('indicadores');
+                });
             }else if(tipo=="programas"){
                 this.selectProductos = [];
                 this.selectIndicadores = [];
-                this.selectMetas=[];
+                this.$nextTick(() => {
+                    this.limpiarTextoFiltro('productos');
+                    this.limpiarTextoFiltro('indicadores');
+                });
+
             }else if(tipo=="productos"){
                 this.selectIndicadores = [];
-                this.selectMetas=[];
-            }else if(tipo=="indicadores"){
-                this.selectMetas=[];
+                this.$nextTick(() => {
+                    this.limpiarTextoFiltro('indicadores');
+                });
+            }
+        },
+
+        limpiarTextoFiltro: function(nombre){
+            const selector = this.$refs[nombre];
+            if(selector){
+                selector.showData = selector.placeholder;
+                selector.valueData = [];
+                selector.intCheckAll = false;
             }
         },
 
@@ -317,6 +334,31 @@ const app = ({
             form.submit();
             document.body.removeChild(form);
         },
+
+        exportData:function(){
+            if (!this.vigencia) {
+                Swal.fire("Atención", "Primero debe seleccionar la vigencia y generar el presupuesto para poder exportarlo.", "info");
+                return false;
+            }
+            let urlExport =base_url+"/Presupuesto/Procesos/InversionInicial/excel";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("vigencia", this.vigencia);
+            addField("pdt_id", this.pdtId);
+            addField("seccion_presupuestal", this.codigoSeccionPresupuestal);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },      
     },
 
     computed:{

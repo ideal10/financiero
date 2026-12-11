@@ -182,7 +182,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por nombre o código" v-model="searchCuenta">
+                        <input type="search" placeholder="Buscar por nombre o código" v-model="searchCuenta" @input="isCheckAll = false">
                     </div>
                 </div>
 
