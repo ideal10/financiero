@@ -1343,7 +1343,8 @@
 						"comando"=>"TPA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"teso-egreso-ccpet",
+						/* "ruta"=>"teso-egreso-ccpet", */
+						"ruta"=>"tesoreria/pagos/obligaciones/buscar"
 					],
 					[
 						"llave"=>"opciones.legacy.140",
