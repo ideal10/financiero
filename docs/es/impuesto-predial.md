@@ -170,7 +170,8 @@ las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
 
 ### El cliente de AMS (`ams/`)
 
-`ams/PropertyTax.php` llama las rutas `financiero/property-tax` de AMS:
+`ams/PropertyTax.php` llama las rutas `financiero/property-tax` de AMS, bajo
+`/office/api/financiero` (`AMS_API_PATH` en `ams/Helpers.php`):
 
 | Método | Ruta de AMS | Quién lo llama |
 |---|---|---|
@@ -194,8 +195,8 @@ las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
 `createAgreement`, `getAgreement`, `annulAgreement` y `createAuthorizedInvoice`
 ya no tienen quién los llame en financiero.
 
-`ams/Embed.php` (`Embed::create()`) incrusta páginas de AMS en financiero; las
-páginas anfitrionas son `teso-ams-propertytax`, `teso-ams-facturapredials`,
+`ams/Embed.php` (`Embed::create()`) incrusta páginas de AMS en financiero,
+inicia sesión por `/office/embed/login` de AMS; las páginas anfitrionas son `teso-ams-propertytax`, `teso-ams-facturapredials`,
 `teso-ams-estadocuentas`, `teso-ams-cartera_predials`, `teso-ams-facturasmasivas`,
 `teso-ams-facturaspersuasivas`, `teso-ams-prescripcion`, `teso-ams-updateigac`,
 `teso-ams-uploadigac`, `teso-amd-updateigac`, `teso-ams-estatutos`,
