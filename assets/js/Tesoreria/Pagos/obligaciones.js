@@ -187,6 +187,7 @@ const app = {
                 this.objForm = objData.data;
                 this.rpCargado = String(objData.data.rp || "");
                 this.arrRetenciones = objData.retenciones || [];
+                this.redondeoMiles = Boolean(objData.redondeoMiles);
                 this.alertas = objData.alertas || [];
                 this.arrConsecutivos = objData.consecutivos || [];
             } else if (objData.consecutivo) {
@@ -203,7 +204,7 @@ const app = {
             this.isLoading = false;
             if (objData.status) {
                 this.arrRetenciones = objData.retenciones;
-                this.redondeoMiles = objData.redondeoMiles;
+                this.redondeoMiles = Boolean(objData.redondeoMiles);
                 this.objForm.cuentapagar = objData.cuentapagar;
                 this.objForm.idcomp = objData.idcomp;
                 this.objForm.vigencia = objData.vigencia;
@@ -419,6 +420,12 @@ const app = {
             this.calcularRetencion("auto",this.objRetencion);
         },
 
+        redondearRetencion: function (valor) {
+            if (!valor || valor <= 0) return 0;
+            const valorEntero = Math.round(valor);
+            return this.redondeoMiles ? Math.round(valorEntero / 1000) * 1000 : valorEntero;
+        },
+
         calcularRetencion: function (tipo, data) {
             if (!data || data.id === "" || data.valor < 0) return;
 
@@ -429,8 +436,7 @@ const app = {
 
             if (tipo === "base") {
                 base = parseFloat(parseDecimal(data.base_formato)) || 0;
-                valor = porcentaje * base;
-                valor = valor > 0 ? Math.round(valor / 1000) * 1000 : 0;
+                valor = this.redondearRetencion(porcentaje * base);
 
                 data.base = base;
                 data.valor = valor;
@@ -447,8 +453,7 @@ const app = {
             else if (tipo === "auto") {
                 if (data.auto) {
                     base = this.getBaseRetencion(data);
-                    valor = porcentaje * base;
-                    valor = valor > 0 ? Math.round(valor / 1000) * 1000 : 0;
+                    valor = this.redondearRetencion(porcentaje * base);
                 } else {
                     valor = parseFloat(parseDecimal(data.valor)) || 0;
                     base = porcentaje > 0 ? valor / porcentaje : 0;
@@ -469,8 +474,7 @@ const app = {
                 if(data["auto"]){
                     const base = this.getBaseRetencion(data);
                     const porcentaje = (parseFloat(data.porcentaje) || 0) / 100;
-                    let valor = porcentaje * base;
-                    valor = valor > 0 ? Math.round(valor / 1000) * 1000 : 0;
+                    const valor = this.redondearRetencion(porcentaje * base);
 
                     data.base = base;
                     data.valor = valor;

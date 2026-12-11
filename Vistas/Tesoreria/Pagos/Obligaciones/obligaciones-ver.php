@@ -1,7 +1,6 @@
 <?php 
     headerAdmin($data); 
     getModal("modalTerceros",$data);
-    getModal("Presupuesto/modalRp",$data);
     getModal("Contabilidad/modalCuentasContables",$data);
 ?>
 <div>
@@ -16,15 +15,7 @@
         </div>
         <div class="form-control w-25">
             <label class="form-label" for="">RP <span class="text-danger fw-bolder">*</span>:</label>
-            <input
-                type="text"
-                class="bg-warning cursor-pointer"
-                v-model="objForm.rp"
-                :disabled="objForm.estado != 'S'"
-                @dblclick="if(objForm.estado == 'S'){ isModalRps=true; getSearch(1,'rps'); }"
-                @change="buscarRp()"
-                @keyup.enter="buscarRp()"
-            >
+            <input type="text" class="text-right" v-model="objForm.rp" disabled>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control w-25">

@@ -38,7 +38,7 @@
             }
 
             public function celda(float $w, float $h, $txt, string $align = 'L', string $borde = 'LRBT'): void {
-                $this->MultiCell($w, $h, (string) $txt, $borde, $align, true, 0, '', '', true, 0, false, true, $h, 'M', true);
+                $this->MultiCell($w, $h, (string) $txt, $borde, $align, true, 0, '', '', true, 0, false, true, 0, 'M', true);
             }
 
             public function tituloSeccion(string $titulo, float $alto = 5, int $fontSize = 9): void {
@@ -49,32 +49,28 @@
             }
 
             /**
-             * Renderiza una fila con altura dinámica según el contenido más alto.
-             * Cada columna: [ancho, texto, alineación?, borde?]
+             * Renderiza una fila con altura fija (igual al formato legacy) permitiendo fuente opcional por columna.
+             * Cada columna: [ancho, texto, alineación?, borde?, fontSize?]
              */
-            public function renderFila(array $columnas, float $altoMin = 5, float $altoLinea = 5, bool $autoSalto = false): void {
-                $altura = $altoMin;
+            public function renderFilaFija(array $columnas, float $alto = 5, bool $autoSalto = false, ?float $saltoEnY = null): void {
+                $fontActual = $this->getFontSizePt();
                 foreach($columnas as $col){
-                    $lines = $this->getNumLines((string) $col[1], $col[0]);
-                    $altura = max($altura, $lines * $altoLinea);
-                }
-                foreach($columnas as $col){
-                    $this->celda($col[0], $altura, $col[1], $col[2] ?? 'L', $col[3] ?? 'LRBT');
+                    if(isset($col[4])){
+                        $this->SetFont('helvetica', '', $col[4]);
+                    }
+                    $this->celda($col[0], $alto, $col[1], $col[2] ?? 'L', $col[3] ?? 'LRBT');
+                    if(isset($col[4])){
+                        $this->SetFont('helvetica', '', $fontActual);
+                    }
                 }
                 $this->Ln();
-                if($autoSalto && $this->GetY() > $this->saltoPagina){
+                $limiteY = $saltoEnY ?? $this->saltoPagina;
+                if($autoSalto && $this->GetY() > $limiteY){
                     $this->AddPage();
                 }
             }
 
-            public function renderTabla(string $titulo, array $encabezados, array $filas, int $fontDatos = 8, float $altoMinFila = 5): void {
-                if(empty($filas)){
-                    return;
-                }
-                if($this->GetY() > $this->saltoPagina - 20){
-                    $this->AddPage();
-                }
-
+            public function renderEncabezadoTabla(string $titulo, array $encabezados): void {
                 $this->tituloSeccion($titulo, 5, 8);
                 $this->SetFont('helvetica', 'B', 8);
                 $this->aplicarColor('secondary');
@@ -82,12 +78,6 @@
                     $this->celda($enc[0], 10, $enc[1], 'C');
                 }
                 $this->Ln();
-
-                $this->SetFont('helvetica', '', $fontDatos);
-                $this->aplicarColor('white');
-                foreach($filas as $fila){
-                    $this->renderFila($fila, $altoMinFila, 4.5, true);
-                }
             }
 
             public function Header() {
@@ -221,14 +211,14 @@
         $pdf->SetMargins(10, 38, 10);
         $pdf->SetHeaderMargin(38);
         $pdf->SetFooterMargin(17);
-        $pdf->SetAutoPageBreak(true, 45);
+        $pdf->SetAutoPageBreak(true, 20);
         $pdf->AddPage();
 
         // 1. ORDEN DE PAGO
         $pdf->tituloSeccion("ORDEN DE PAGO", 10, 9);
         $pdf->SetFont('helvetica', '', 8);
         $pdf->aplicarColor('white');
-        $pdf->renderFila([
+        $pdf->renderFilaFija([
             [20, "CONSECUTIVO:", 'L'],
             [15, $arrData["consecutivo"], 'C'],
             [25, "FECHA:", 'L'],
@@ -237,19 +227,19 @@
             [25, $arrData["rp"], 'C'],
             [20, "VALOR A PAGAR:", 'L'],
             [35, formatNum($arrData["valor_a_pagar"], 2), 'R'],
-        ], 6);
+        ], 5);
 
         // 2. INFORMACIÓN GENERAL
         $pdf->tituloSeccion("INFORMACIÓN GENERAL", 5, 9);
         $pdf->SetFont('helvetica', '', 8);
         $pdf->aplicarColor('white');
-        $pdf->renderFila([
+        $pdf->renderFilaFija([
             [35, "PLAN DE COMPRAS:", 'L'],
             [25, $infoGeneral["paa_cod"] ?? "", 'C'],
             [50, "MODALIDAD DE CONTRATACIÓN:", 'L'],
             [80, $infoGeneral["modalidad"] ?? "", 'C'],
-        ]);
-        $pdf->renderFila([
+        ], 5);
+        $pdf->renderFilaFija([
             [50, "TIPO DE PRESUPUESTO ASIGNADO:", 'L'],
             [25, "FUNCIONAMIENTO", 'C'],
             [21, $infoGeneral["fun"] ?? "", 'C', 'RBT'],
@@ -257,21 +247,21 @@
             [22, $infoGeneral["inv"] ?? "", 'C', 'RBT'],
             [25, "FUN/INV", 'C'],
             [22, $infoGeneral["fun_inv"] ?? "", 'C'],
-        ]);
+        ], 5);
         if(($infoGeneral["tipo_presupuesto"] ?? "") == 1){
-            $pdf->renderFila([
+            $pdf->renderFilaFija([
                 [50, "TIPO DE GASTO:", 'L'],
                 [140, $infoGeneral["nombre_gasto"] ?? "", 'L'],
-            ]);
+            ], 5);
         }elseif(($infoGeneral["tipo_presupuesto"] ?? "") == 2){
-            $pdf->renderFila([
+            $pdf->renderFilaFija([
                 [40, "CODIGO SECTOR:", 'L'],
                 [20, $infoGeneral["cod_sector"] ?? "", 'C'],
                 [40, "NOMBRE SECTOR:", 'L'],
                 [90, $infoGeneral["nom_sector"] ?? "", 'L'],
-            ]);
+            ], 5);
         }
-        $pdf->renderFila([
+        $pdf->renderFilaFija([
             [50, "TIPO DE DOCUMENTO:", 'L'],
             [25, "TIPO DE CONTRATO", 'C', 'LBT'],
             [15, $infoGeneral["contrato"] ?? "", 'C', 'RBT'],
@@ -279,36 +269,36 @@
             [15, $infoGeneral["acta"] ?? "", 'C', 'RBT'],
             [35, "NÚMERO CONTRATO:", 'L'],
             [25, $infoGeneral["numero_contrato"] ?? "", 'C'],
-        ]);
+        ], 5);
         if(($infoGeneral["tipo_documento"] ?? "") == 1){
-            $pdf->renderFila([
+            $pdf->renderFilaFija([
                 [50, "TIPO DE CONTRATO:", 'L'],
                 [140, $infoGeneral["nombre_tipo_contrato"] ?? "", 'L'],
-            ]);
+            ], 5);
         }else{
-            $pdf->renderFila([
+            $pdf->renderFilaFija([
                 [50, "NÚMERO DE ACTO:", 'L'],
                 [40.5, $infoGeneral["numero_acto"] ?? "", 'C'],
                 [50, "FECHA DE ACTO:", 'C'],
                 [49.5, $infoGeneral["fecha_acto"] ?? "", 'C'],
-            ]);
+            ], 5);
         }
 
         // 3. INFORMACIÓN BENEFICIARIO
         $pdf->tituloSeccion("INFORMACIÓN BENEFICIARIO", 5, 9);
         $pdf->SetFont('helvetica', '', 8);
         $pdf->aplicarColor('white');
-        $pdf->renderFila([
+        $pdf->renderFilaFija([
             [30, "BENEFICIARIO:", 'L'],
             [90, $arrData["tercero"]["nombre"] ?? "", 'L'],
             [30, "DOCUMENTO:", 'L'],
             [40, $arrData["tercero"]["cedulanit"] ?? "", 'C'],
-        ]);
-        $pdf->renderFila([
+        ], 5);
+        $pdf->renderFilaFija([
             [30, "DETALLE:", 'L'],
             [160, $arrData["detalle"] ?? "", 'L'],
         ], 16);
-        $pdf->renderFila([
+        $pdf->renderFilaFija([
             [20, "VALOR PAGO:", 'L'],
             [28, formatNum($arrData["valor_total"], 2), 'R'],
             [20, "RETENCIONES:", 'L'],
@@ -317,100 +307,124 @@
             [28, formatNum($arrData["valor_base"], 2), 'R'],
             [18, "IVA:", 'L'],
             [28, formatNum($arrData["valor_iva"], 2), 'R'],
-        ]);
+        ], 5);
 
         // 4. RETENCIONES APLICADAS
-        $filasRet = array_map(fn($ret) => [
-            [80, $ret["nombre"] ?? "", 'L'],
-            [30, formatNum($ret["base"], 2), 'R'],
-            [40, $ret["porcentaje"] . "%", 'C'],
-            [40, formatNum($ret["valor"], 2), 'R'],
-        ], $arrData["retenciones"] ?? []);
-        $pdf->renderTabla("RETENCIONES APLICADAS", [
-            [80, "Nombre retención"], [30, "Base"], [40, "Porcentaje"], [40, "Valor retención"]
-        ], $filasRet);
+        if(!empty($arrData["retenciones"])){
+            $pdf->renderEncabezadoTabla("RETENCIONES APLICADAS", [
+                [80, "Nombre retención"], [30, "Base"], [40, "Porcentaje"], [40, "Valor retención"]
+            ]);
+            $pdf->SetFont('helvetica', '', 8);
+            $pdf->aplicarColor('white');
+            foreach($arrData["retenciones"] as $ret){
+                $nombreRet = (string) ($ret["nombre"] ?? "");
+                $altoRet = max(5, $pdf->getNumLines($nombreRet) * 5);
+                $pdf->renderFilaFija([
+                    [80, $nombreRet, 'L'],
+                    [30, formatNum($ret["base"], 2), 'R'],
+                    [40, $ret["porcentaje"] . "%", 'C'],
+                    [40, formatNum($ret["valor"], 2), 'R'],
+                ], $altoRet, true);
+            }
+        }
 
         // 5. DISCRIMINACIÓN PRESUPUESTAL - FUNCIONAMIENTO
-        $filasFun = array_map(fn($fun) => [
-            [25, $fun["tipo_presu"], 'J'],
-            [25, $fun["tipo_gasto"], 'J'],
-            [25, $fun["division_gasto"], 'J'],
-            [25, $fun["subdivision_gasto"], 'J'],
-            [25, $fun["ccpet"], 'J'],
-            [15, $fun["cpc"], 'J'],
-            [25, $fun["fuente"], 'J'],
-            [25, formatNum($fun["valor"], 2), 'R'],
-        ], $arrData["cuentas_fun"] ?? []);
-        $pdf->renderTabla("DISCRIMINACIÓN PRESUPUESTAL", [
-            [25, "Tipo presupuesto"], [25, "Tipo gasto"], [25, "División gasto"],
-            [25, "Subdivision gasto"], [25, "CCPET"], [15, "CPC"], [25, "Fuente"], [25, "Valor"]
-        ], $filasFun, 7, 14);
+        if(!empty($arrData["cuentas_fun"])){
+            $pdf->renderEncabezadoTabla("DISCRIMINACIÓN PRESUPUESTAL", [
+                [25, "Tipo presupuesto"], [25, "Tipo gasto"], [25, "División gasto"],
+                [25, "Subdivision gasto"], [25, "CCPET"], [15, "CPC"], [25, "Fuente"], [25, "Valor"]
+            ]);
+            $pdf->SetFont('helvetica', '', 8);
+            $pdf->aplicarColor('white');
+            foreach($arrData["cuentas_fun"] as $fun){
+                $pdf->renderFilaFija([
+                    [25, $fun["tipo_presu"], 'J'],
+                    [25, $fun["tipo_gasto"], 'J'],
+                    [25, $fun["division_gasto"], 'J'],
+                    [25, $fun["subdivision_gasto"], 'J'],
+                    [25, $fun["ccpet"], 'J'],
+                    [15, $fun["cpc"], 'J'],
+                    [25, $fun["fuente"], 'J'],
+                    [25, formatNum($fun["valor"], 2), 'R'],
+                ], 18, true);
+            }
+        }
 
         // 6. DISCRIMINACIÓN PRESUPUESTAL - INVERSIÓN
-        $filasInv = array_map(fn($inv) => [
-            [18, $inv["sector"], 'J'],
-            [18, $inv["programa"], 'J'],
-            [18, $inv["subprograma"], 'J'],
-            [20, $inv["producto"], 'J'],
-            [20, $inv["indicador"], 'J'],
-            [23, $inv["bpin"], 'J'],
-            [19, $inv["meta"], 'J'],
-            [19, $inv["fuente"], 'J'],
-            [15, $inv["ccpet"], 'C'],
-            [20, formatNum($inv["valor"], 2), 'R'],
-        ], $arrData["cuentas_inv"] ?? []);
-        $pdf->renderTabla("DISCRIMINACIÓN PRESUPUESTAL", [
-            [18, "Sector"], [18, "Programa"], [18, "SubPrograma"], [20, "Producto"],
-            [20, "Indicador"], [23, "BPIN"], [19, "Meta"], [19, "Fuente"], [15, "CCPET"], [20, "Valor"]
-        ], $filasInv, 7, 14);
+        if(!empty($arrData["cuentas_inv"])){
+            $pdf->renderEncabezadoTabla("DISCRIMINACIÓN PRESUPUESTAL", [
+                [18, "Sector"], [18, "Programa"], [18, "SubPrograma"], [20, "Producto"],
+                [20, "Indicador"], [23, "BPIN"], [19, "Meta"], [19, "Fuente"], [15, "CCPET"], [20, "Valor"]
+            ]);
+            $pdf->SetFont('helvetica', '', 8);
+            $pdf->aplicarColor('white');
+            foreach($arrData["cuentas_inv"] as $inv){
+                $pdf->renderFilaFija([
+                    [18, $inv["sector"], 'J'],
+                    [18, $inv["programa"], 'J'],
+                    [18, $inv["subprograma"], 'J'],
+                    [20, $inv["producto"], 'J'],
+                    [20, $inv["indicador"], 'J'],
+                    [23, $inv["bpin"], 'J'],
+                    [19, $inv["meta"], 'J'],
+                    [19, $inv["fuente"], 'J'],
+                    [15, $inv["ccpet"], 'C', 'LRBT', 7],
+                    [20, formatNum($inv["valor"], 2), 'R', 'LRBT', 7],
+                ], 18, true);
+            }
+        }
 
         // 7. RESUMEN DE RUBROS ARMADOS (desde clase Rubros)
-        $pdf->Ln(4);
+        $pdf->Ln(5);
         $pdf->SetFont('helvetica', '', 7);
         $pdf->aplicarColor('white');
         foreach($arrData["rubros_resumen"] ?? [] as $rubro){
-            $pdf->renderFila([
+            $pdf->renderFilaFija([
                 [65, $rubro["codigo"], 'L'],
                 [100, $rubro["descripcion"], 'L'],
                 [25, formatNum($rubro["total"], 2), 'R'],
-            ], 10, 4.5, true);
+            ], 10, true, 240);
         }
         $pdf->SetFont('helvetica', 'B', 8);
-        $pdf->renderFila([
+        $pdf->renderFilaFija([
             [165, "VALOR TOTAL:", 'R'],
             [25, formatNum($arrData["valor_total"], 2), 'R'],
-        ]);
-        $pdf->Ln(4);
+        ], 5);
+        $pdf->Ln(5);
 
         // 8. DISCRIMINACIÓN CONTABLE
         $totalDebito = 0.0;
         $totalCredito = 0.0;
-        $filasCont = [];
-        foreach($arrData["comprobantes"] ?? [] as $comp){
-            $saldoCuenta = round(floatval($comp["valdebito"]), 2) - round(floatval($comp["valcredito"]), 2);
-            $valDeb = $saldoCuenta < 0 ? 0.0 : floatval($comp["valdebito"]);
-            $valCred = $saldoCuenta < 0 ? floatval($comp["valcredito"]) : 0.0;
-            $totalDebito += $valDeb;
-            $totalCredito += $valCred;
-
-            $filasCont[] = [
-                [30, $comp["cuenta"], 'C'],
-                [40, $comp["nombre_cuenta"], 'L'],
-                [60, $comp["detalle"], 'L'],
-                [30, formatNum($valDeb, 2), 'R'],
-                [30, formatNum($valCred, 2), 'R'],
-            ];
-        }
-        if(!empty($filasCont)){
-            $pdf->renderTabla("DISCRIMINACIÓN CONTABLE", [
+        $comprobantes = $arrData["comprobantes"] ?? [];
+        if(!empty($comprobantes)){
+            $pdf->renderEncabezadoTabla("DISCRIMINACIÓN CONTABLE", [
                 [30, "Cuenta"], [40, "Nombre"], [60, "Detalle"], [30, "Debito"], [30, "Credito"]
-            ], $filasCont, 8, 7);
+            ]);
+            $pdf->SetFont('helvetica', '', 8);
+            $pdf->aplicarColor('white');
+            foreach($comprobantes as $comp){
+                $saldoCuenta = round(floatval($comp["valdebito"]), 2) - round(floatval($comp["valcredito"]), 2);
+                $valDeb = $saldoCuenta < 0 ? 0.0 : floatval($comp["valdebito"]);
+                $valCred = $saldoCuenta < 0 ? floatval($comp["valcredito"]) : 0.0;
+                $totalDebito += $valDeb;
+                $totalCredito += $valCred;
+
+                $detalleComp = (string) ($comp["detalle"] ?? "");
+                $altoComp = max(7, $pdf->getNumLines($detalleComp) * 7);
+                $pdf->renderFilaFija([
+                    [30, $comp["cuenta"], 'C'],
+                    [40, $comp["nombre_cuenta"], 'L'],
+                    [60, $detalleComp, 'L'],
+                    [30, formatNum($valDeb, 2), 'R'],
+                    [30, formatNum($valCred, 2), 'R'],
+                ], $altoComp, true);
+            }
             $pdf->SetFont('helvetica', 'B', 8);
-            $pdf->renderFila([
+            $pdf->renderFilaFija([
                 [130, "TOTALES:", 'C'],
                 [30, formatNum($totalDebito, 2), 'R'],
                 [30, formatNum($totalCredito, 2), 'R'],
-            ]);
+            ], 5);
         }
 
         $strFileName = $data['nombre_archivo'] ?? ('obligacion_' . $arrData["consecutivo"]);
