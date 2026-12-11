@@ -1,77 +1,84 @@
 <?php headerAdmin($data); ?>
 <?php require __DIR__.'/_modales.php'; ?>
-    <div class="d-flex">
-        <div class="form-control w-15">
-            <label class="form-label">Fecha inicial:</label>
-            <input type="date" v-model="txtFechaInicial">
+    <div v-show="!isFiltrosOcultos">
+        <div class="d-flex">
+            <div class="form-control w-15">
+                <label class="form-label">Fecha inicial:</label>
+                <input type="date" v-model="txtFechaInicial">
+            </div>
+            <div class="form-control w-15">
+                <label class="form-label">Fecha final:</label>
+                <input type="date" v-model="txtFechaFinal">
+            </div>
+            <div class="form-control">
+                <label class="form-label">Cuenta:</label>
+                <div class="d-flex">
+                    <input type="text" class="bg-warning w-30 cursor-pointer" title="Doble clic para buscar" @dblclick="isModal = true" v-model="objCuenta.code" @change="search('cod_cuenta')">
+                    <input type="text" disabled v-model="objCuenta.name">
+                </div>
+            </div>
         </div>
-        <div class="form-control w-15">
-            <label class="form-label">Fecha final:</label>
-            <input type="date" v-model="txtFechaFinal">
+        <div class="d-flex align-items-end">
+            <div class="form-control w-25">
+                <label class="form-label">Saldo extracto bancario:</label>
+                <div class="form-number number-primary">
+                    <span></span>
+                    <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
+                </div>
+            </div>
+            <div class="form-control flex-row align-items-end gap-2" style="width: auto;">
+                <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="isModal3 = true">
+                    <img src="<?= URL ?>/imagenes/subir_archivo.png" style="height: 22px; width: 22px;" alt=""><span>Subir extracto bancario</span>
+                </button>
+                <button v-if="txtSaldoExtractoArchivo !== ''" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" title="Descargar Extracto" @click="descargarExtracto()">
+                    <img src="<?= URL ?>/imagenes/descargar_pdf.png" style="height: 22px; width: 22px;" alt=""><span>Descargar extracto</span>
+                </button>
+                <button type="button" class="btn btn-primary" @click="generate()">Conciliar</button>
+                <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="abrirRegistro('G', '', txtFechaInicial)">
+                    <img src="<?= URL ?>/imagenes/notaf.png" style="height: 22px; width: 22px;" alt=""><span>Observaciones generales</span>
+                </button>
+            </div>
+            <div class="form-control flex-row align-items-center gap-2" style="width: auto;">
+                <label for="labelCheckExport" class="m-0 text-nowrap">Exportar conciliados</label>
+                <label for="labelCheckExport" class="form-switch">
+                    <input type="checkbox" id="labelCheckExport" v-model="isExport">
+                    <span></span>
+                </label>
+            </div>
         </div>
-        <div class="form-control">
-            <label class="form-label">Cuenta:</label>
-            <div class="d-flex">
-                <input type="text" class="bg-warning w-30 cursor-pointer" title="Doble clic para buscar" @dblclick="isModal = true" v-model="objCuenta.code" @change="search('cod_cuenta')">
-                <input type="text" disabled v-model="objCuenta.name">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 16px;">
+            <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+                <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Libros</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Saldo inicial</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoInicial) }}</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Saldo final</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoFinal) }}</span></div>
+            </div>
+            <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+                <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">No conciliados</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Débito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtDebitoNoConciliado) }}</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Crédito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtCreditoNoConciliado) }}</span></div>
+            </div>
+            <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+                <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Conciliados</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Débito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtDebitoConciliado) }}</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Crédito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtCreditoConciliado) }}</span></div>
+            </div>
+            <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+                <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Extracto</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Saldo calculado</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoExtractoCalculo) }}</span></div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);">
+                    <span style="color: var(--color-black-light);">Diferencia</span>
+                    <span style="font-weight: bold; white-space: nowrap;">
+                        {{ formatNum(txtDiferencia) }}
+                        <span class="badge ms-1" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{ txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado' }}</span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
-    <div class="d-flex align-items-end">
-        <div class="form-control w-25">
-            <label class="form-label">Saldo extracto bancario:</label>
-            <div class="form-number number-primary">
-                <span></span>
-                <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
-            </div>
-        </div>
-        <div class="form-control flex-row align-items-end gap-2" style="width: auto;">
-            <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="isModal3 = true">
-                <img src="<?= URL ?>/imagenes/subir_archivo.png" style="height: 22px; width: 22px;" alt=""><span>Subir extracto bancario</span>
-            </button>
-            <button v-if="txtSaldoExtractoArchivo !== ''" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" title="Descargar Extracto" @click="descargarExtracto()">
-                <img src="<?= URL ?>/imagenes/descargar_pdf.png" style="height: 22px; width: 22px;" alt=""><span>Descargar extracto</span>
-            </button>
-            <button type="button" class="btn btn-primary" @click="generate()">Conciliar</button>
-            <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="abrirRegistro('G', '', txtFechaInicial)">
-                <img src="<?= URL ?>/imagenes/notaf.png" style="height: 22px; width: 22px;" alt=""><span>Observaciones generales</span>
-            </button>
-        </div>
-        <div class="form-control flex-row align-items-center gap-2" style="width: auto;">
-            <label for="labelCheckExport" class="m-0 text-nowrap">Exportar conciliados</label>
-            <label for="labelCheckExport" class="form-switch">
-                <input type="checkbox" id="labelCheckExport" v-model="isExport">
-                <span></span>
-            </label>
-        </div>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 16px;">
-        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
-            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Libros</h3>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Saldo inicial</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoInicial) }}</span></div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Saldo final</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoFinal) }}</span></div>
-        </div>
-        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
-            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">No conciliados</h3>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Débito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtDebitoNoConciliado) }}</span></div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Crédito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtCreditoNoConciliado) }}</span></div>
-        </div>
-        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
-            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Conciliados</h3>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Débito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtDebitoConciliado) }}</span></div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Crédito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtCreditoConciliado) }}</span></div>
-        </div>
-        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
-            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Extracto</h3>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Saldo calculado</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoExtractoCalculo) }}</span></div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);">
-                <span style="color: var(--color-black-light);">Diferencia</span>
-                <span style="font-weight: bold; white-space: nowrap;">
-                    {{ formatNum(txtDiferencia) }}
-                    <span class="badge ms-1" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{ txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado' }}</span>
-                </span>
-            </div>
-        </div>
+    <div class="filters-edge" :class="{ 'filters-edge-folded': isFiltrosOcultos }">
+        <button type="button" class="filters-handle" @click="isFiltrosOcultos = !isFiltrosOcultos" :title="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-label="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-expanded="String(!isFiltrosOcultos)">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
+        </button>
     </div>
     <h2 class="titulos m-0">Conciliar cuentas</h2>
     <div class="nav-tabs p-1">

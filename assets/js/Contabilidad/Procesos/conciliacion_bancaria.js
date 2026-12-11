@@ -44,6 +44,7 @@ const app = {
             isModal2: false,
             isModal3: false,
             isExport: false,
+            isFiltrosOcultos: false,
             /** The "select all" switches of the Sin Conciliar (1) and Conciliados (2) tabs. */
             isCheckAll: { 1: false, 2: true },
             tab: 1,
