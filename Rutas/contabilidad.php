@@ -20,6 +20,9 @@
     //Cierre de resultados
     $router->setRoute("contabilidad/procesos/cierre-resultados/","Contabilidad/Procesos/CierreResultados/crear");
 
+    //Cierre de costos
+    $router->setRoute("contabilidad/procesos/cierre-costos/","Contabilidad/Procesos/CierreCostos/crear");
+
     //Cierre predial y bomberil
     $router->setRoute("contabilidad/procesos/cierre-predial/","Contabilidad/Procesos/CierrePredial/crear");
 
