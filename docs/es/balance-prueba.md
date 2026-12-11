@@ -95,7 +95,11 @@ exportaciones usan siempre todos los movimientos.
   sin fila en `tipo_comprobante` no tiene categoría, y su número no abre nada;
 - el botón **Auxiliar por cuenta y tercero** abre esa pantalla con la cuenta y
   el periodo (ver `auxiliar-cuenta-tercero.md`);
-- **Atrás** vuelve a `cont-auxiliarescontabilidad.php`.
+- **Atrás** vuelve al menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`,
+  `Controladores/Contabilidad/Reportes/AuxiliaresMenu.php`).
+  `cont-auxiliarescontabilidad.php` quedó como redirección (`RETIRED`), porque
+  es la ruta de la opción del menú que lleva los permisos de todos los
+  auxiliares.
 
 **Desde otras pantallas:** el auxiliar abre ya generado cuando la URL trae
 `cuenta` y `fecha`.

@@ -67,7 +67,7 @@ pantalla con la cuenta, el tercero y el periodo.
 | `cont-auxiliartercerocuentaexcel_new.php` | Retirado: ya nadie lo llama. |
 | `cont-auxiliartercerocuentaexcel.php` | Retirado: ya nadie lo llamaba antes de esta migración. |
 
-La opción del menú de auxiliares (`cont-auxiliarescontabilidad.php`) apunta a la
+La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la
 pantalla nueva. El permiso es el de esa opción (`w` en
 `cont-auxiliarescontabilidad`).
 

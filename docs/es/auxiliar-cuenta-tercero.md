@@ -65,7 +65,7 @@ abre esta pantalla con la cuenta en las dos puntas del rango.
 | `cont-auxiliarcuentaterceroexcel.php` | Retirado: ya nadie lo llama. |
 | `pdfauxiliarcuentacon.php` | Sigue igual. |
 
-La opción del menú de auxiliares (`cont-auxiliarescontabilidad.php`) apunta a la
+La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la
 pantalla nueva. El permiso es el de esa opción (`w` en
 `cont-auxiliarescontabilidad`).
 
