@@ -89,7 +89,7 @@
                 <label class="form-label">Concepto:</label>
                 <div class="d-flex">
                     <input type="text" :value="objRecibo.concept" :title="objRecibo.concept" disabled>
-                    <button type="button" class="btn ms-1 text-nowrap" :class="objRecibo.note ? 'btn-success' : 'btn-primary'" :title="objRecibo.note ? 'Editar la nota para revelaciones' : 'Agregar una nota para revelaciones'" @click="abrirNota()">Notas</button>
+                    <button type="button" class="btn ms-1 text-nowrap" :class="objRecibo.note ? 'btn-success' : 'btn-primary'" :title="objRecibo.note ? 'Editar la nota para revelaciones' : 'Agregar una nota para revelaciones'" @click="abrirNotaRecibo()">Notas</button>
                 </div>
             </div>
         </div>
