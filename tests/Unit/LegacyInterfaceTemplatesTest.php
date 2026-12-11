@@ -69,6 +69,40 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_a_menu_with_a_single_option_is_a_plain_link_instead_of_a_dropdown(): void
+    {
+        $_SESSION['navegacion'] = [[
+            'id' => 7,
+            'ruta_temp' => 'teso-principal',
+            'niveles' => ['data' => [
+                [
+                    'r' => 1,
+                    'nombre' => 'Predial',
+                    'opciones' => ['data' => [
+                        ['r' => 1, 'ruta' => 'ams-treasury', 'nombre' => 'Predial', 'comando' => 'TFA'],
+                        ['r' => 0, 'ruta' => 'teso-oculta', 'nombre' => 'Oculta', 'comando' => ''],
+                    ]],
+                    'secciones' => ['data' => []],
+                ],
+                [
+                    'r' => 1,
+                    'nombre' => 'Procesos',
+                    'opciones' => ['data' => [
+                        ['r' => 1, 'ruta' => 'teso-a', 'nombre' => 'A', 'comando' => ''],
+                        ['r' => 1, 'ruta' => 'teso-b', 'nombre' => 'B', 'comando' => ''],
+                    ]],
+                    'secciones' => ['data' => []],
+                ],
+            ]],
+        ]];
+
+        $html = $this->render('legacySidebar', ['modulo' => 'teso']);
+
+        $this->assertStringContainsString("location.href='http://demo.test/financiero/ams-treasury'", $html);
+        $this->assertSame(1, substr_count($html, 'onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center"'));
+    }
+
+    #[RunInSeparateProcess]
     public function test_the_sidebar_renders_without_a_module(): void
     {
         $html = $this->render('legacySidebar', ['modulo' => 'teso']);

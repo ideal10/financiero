@@ -44,6 +44,13 @@
 	@assets path *.css *.js
 	header @assets Cache-Control "no-cache"
 
+	# Hosted AMS modules: /ams-treasury and /ams-treasury/<AMS path> are served
+	# by ams-treasury.php, which reads the AMS path from the original request
+	# URI (the browser keeps the pretty URL). Keep in sync with .htaccess and
+	# AMS\Modules.
+	@amsmodules path_regexp amsmodule ^/ams-(treasury|administration)(/.*)?$
+	rewrite @amsmodules /ams-{re.amsmodule.1}.php
+
 	# Extensionless URLs: /foo -> /foo.php, and AMS's /api/foo -> /api/foo.php.
 	@extensionless {
 		path_regexp ^/(api/)?[^/]+$
