@@ -68,7 +68,7 @@
             <label class="form-label">Vigencia:</label>
             <input type="text" class="text-center" :value="strVigencia" readonly>
         </div>
-        <div class="form-control w-20">
+        <div class="form-control w-25">
             <label class="form-label">Recaudo<span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="strTipo" @change="getLiquidacion()">
                 <option value="">Seleccione...</option>
@@ -77,58 +77,56 @@
                 <option value="3">Otros Recaudos</option>
             </select>
         </div>
+        <div class="form-control" :class="strTipo == '1' ? 'w-15' : 'w-30'">
+            <label class="form-label">No liquidación:</label>
+            <input type="text" class="text-center" v-model="strLiquidacion" @change="getLiquidacion()" @keyup.enter="getLiquidacion()">
+        </div>
         <div v-if="strTipo == '1'" class="form-control w-15">
             <label class="form-label">Tipo:</label>
-            <select disabled>
-                <option>Por Liquidacion</option>
-            </select>
+            <input type="text" value="Por Liquidacion" readonly>
         </div>
-        <div class="form-control w-15">
-            <label class="form-label">No liquidación:</label>
-            <input type="text" v-model="strLiquidacion" @change="getLiquidacion()" @keyup.enter="getLiquidacion()">
-        </div>
-        <div class="form-control w-15">
+    </div>
+    <div class="d-flex flex-wrap">
+        <div class="form-control w-25">
             <label class="form-label">Recaudado en<span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="strModo" @change="cambiarModo()">
                 <option value="">Seleccione...</option>
-                <option value="banco">Banco</option>
                 <option value="caja">Caja</option>
+                <option value="banco">Banco</option>
             </select>
         </div>
-    </div>
-    <div v-if="strModo == 'banco'" class="d-flex flex-wrap">
-        <div class="form-control w-50">
-            <label class="form-label">Cuenta<span class="text-danger fw-bolder">*</span>:</label>
+        <div v-if="strModo == 'banco'" class="form-control w-75">
+            <label class="form-label">Cuenta bancaria<span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar la cuenta bancaria" v-model="objCuenta.numero" @dblclick="abrirCuentas()" autocomplete="off">
+                <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar la cuenta bancaria" placeholder="Doble clic para buscar" v-model="objCuenta.numero" @dblclick="abrirCuentas()" autocomplete="off">
                 <input type="text" :value="objCuenta.nombre" readonly>
             </div>
         </div>
     </div>
     <div class="d-flex flex-wrap">
-        <div class="form-control" :class="strTipo == '1' || strTipo == '2' ? 'w-75' : ''">
-            <label class="form-label">Concepto:</label>
+        <div class="form-control" :class="strTipo == '1' || strTipo == '2' ? 'w-50' : 'w-75'">
+            <label class="form-label">Contribuyente:</label>
             <div class="d-flex">
-                <input type="text" v-model="strConcepto">
-                <button type="button" class="btn btn-primary ms-1" title="Notas para revelaciones" @click="abrirNota()">Notas</button>
+                <input type="text" class="w-30 me-1" :value="objLiquidacion.third_party" title="Documento" readonly>
+                <input type="text" :value="objLiquidacion.third_party_name" :title="objLiquidacion.third_party_name" readonly>
             </div>
         </div>
         <div v-if="strTipo == '1' || strTipo == '2'" class="form-control w-25">
             <label class="form-label">No cuota:</label>
-            <input type="text" class="text-center" :value="objLiquidacion.installment + ' / ' + objLiquidacion.installments" readonly>
-        </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-75">
-            <label class="form-label">Contribuyente:</label>
-            <div class="d-flex">
-                <input type="text" class="w-30 me-1" :value="objLiquidacion.third_party" title="Documento" readonly>
-                <input type="text" :value="objLiquidacion.third_party_name" readonly>
-            </div>
+            <input type="text" class="text-center" :value="objLiquidacion.found ? objLiquidacion.installment + ' / ' + objLiquidacion.installments : ''" readonly>
         </div>
         <div class="form-control w-25">
             <label class="form-label">Valor:</label>
-            <input type="text" class="text-right" :value="objLiquidacion.value" readonly>
+            <input type="text" class="text-right fw-bold" :value="objLiquidacion.found ? '$' + $formatNumber(objLiquidacion.value) : ''" readonly>
+        </div>
+    </div>
+    <div class="d-flex">
+        <div class="form-control">
+            <label class="form-label">Concepto:</label>
+            <div class="d-flex">
+                <input type="text" v-model="strConcepto" :title="strConcepto">
+                <button type="button" class="btn ms-1 text-nowrap" :class="strNota ? 'btn-success' : 'btn-primary'" :title="strNota ? 'Editar la nota para revelaciones' : 'Agregar una nota para revelaciones'" @click="abrirNota()">Notas</button>
+            </div>
         </div>
     </div>
     <h2 class="titulos m-0 mt-2">Detalle recibo de caja<span v-if="objLiquidacion.lines.length">: {{ objLiquidacion.lines.length }} {{ objLiquidacion.lines.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>

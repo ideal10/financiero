@@ -41,11 +41,11 @@
                 <label class="form-label">Vigencia:</label>
                 <input type="text" class="text-center" :value="objRecibo.fiscal_year" readonly>
             </div>
-            <div class="form-control w-20">
+            <div class="form-control w-25">
                 <label class="form-label">Recaudo:</label>
                 <input type="text" :value="tipos[objRecibo.type] ?? ''" readonly>
             </div>
-            <div v-if="objRecibo.type == '1'" class="form-control w-20">
+            <div v-if="objRecibo.type == '1'" class="form-control w-15">
                 <label class="form-label">Tipo:</label>
                 <input type="text" :value="objRecibo.is_agreement ? 'Por Acuerdo' : 'Por Liquidacion'" readonly>
             </div>
