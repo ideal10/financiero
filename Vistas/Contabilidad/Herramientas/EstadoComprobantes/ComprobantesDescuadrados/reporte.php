@@ -1,0 +1,64 @@
+<?php headerAdmin($data); ?>
+    <div class="d-flex flex-wrap mb-3">
+        <div class="form-control w-15">
+            <label class="form-label">Fecha inicial:</label>
+            <input type="date" v-model="objFiltros.fecha">
+        </div>
+        <div class="form-control w-15">
+            <label class="form-label">Fecha final:</label>
+            <input type="date" v-model="objFiltros.fecha2">
+        </div>
+        <div class="form-control w-30">
+            <label class="form-label">Tipo de comprobante:</label>
+            <select v-model="objFiltros.tipocomprobante">
+                <option value="">Todos</option>
+                <option v-for="(tipo, index) in arrTipos" :key="index" :value="tipo.code">{{ textoOracion(tipo.name) }}</option>
+            </select>
+        </div>
+        <div class="form-control justify-end" style="width: auto;">
+            <button type="button" @click="generar()" class="btn btn-primary" :disabled="isLoading">Buscar</button>
+        </div>
+    </div>
+    <h2 class="titulos m-0">Comprobantes descuadrados<span v-if="objReporte">: {{ objReporte.entries.length }}</span></h2>
+    <div class="table-responsive overflow-auto" ref="contenedor" @scroll.passive="programarAjuste()">
+        <table class="table table-hover fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>Tipo comprobante</th>
+                    <th>Comprobante</th>
+                    <th>Fecha</th>
+                    <th>Concepto</th>
+                    <th>Débito</th>
+                    <th>Crédito</th>
+                    <th>Reflejar</th>
+                </tr>
+            </thead>
+            <tbody v-if="objReporte">
+                <tr v-for="(fila, index) in arrFilasVisibles" :key="index" class="fila-comprobante"
+                    :class="{ 'cursor-pointer': fila.voucher_category !== '' }"
+                    :title="fila.voucher_category !== '' ? 'Doble clic para ver el comprobante' : null"
+                    @dblclick="abrirComprobante(fila)">
+                    <td>{{ textoOracion(fila.voucher_type_name) }}</td>
+                    <td class="text-center">{{ fila.voucher_number }}</td>
+                    <td class="text-center text-nowrap">{{ fila.date }}</td>
+                    <td>{{ textoOracion(fila.description) }}</td>
+                    <td class="text-right">${{ fila.debit_formato }}</td>
+                    <td class="text-right">${{ fila.credit_formato }}</td>
+                    <td class="text-center">
+                        <img v-if="fila.reflect_page !== null" src="<?= URL ?>/imagenes/reflejar1.png" class="icoop cursor-pointer" title="Ver" @click="reflejar(fila)">
+                    </td>
+                </tr>
+                <tr v-if="hayMasFilas" ref="pendiente" :style="{ height: altoPendiente + 'px' }">
+                    <td colspan="7" class="text-center" style="vertical-align: top; background-color: transparent; cursor: default;">Mostrando {{ arrFilasVisibles.length }} de {{ objReporte.entries.length }} comprobantes…</td>
+                </tr>
+                <tr class="fw-bold bg-gray">
+                    <td colspan="4" class="text-right">Total:</td>
+                    <td class="text-right">${{ objReporte.total_debits_formato }}</td>
+                    <td class="text-right">${{ objReporte.total_credits_formato }}</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+        <p v-if="objReporte && objReporte.entries.length == 0" class="text-center fw-normal">No hay comprobantes descuadrados en el periodo.</p>
+    </div>
+<?php footerAdmin($data); ?>
