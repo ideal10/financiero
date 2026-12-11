@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Movimientos por periodos now lives at
+ * contabilidad/reportes/movimientos-periodo
+ * (Controladores/Contabilidad/Reportes/MovimientosPeriodo.php,
+ * App\Accounting\PeriodMovements), which gives the same lines. The code
+ * below is kept only as a record. See docs/es/movimientos-periodo.md.
+ */
+header('Location: contabilidad/reportes/movimientos-periodo');
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
