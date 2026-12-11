@@ -1,5 +1,6 @@
 <?php headerAdmin($data); ?>
-    <div class="d-flex">
+    <input type="hidden" ref="isAnulable" value="<?= checkPermiso('d', 'teso-liquidabienesservicios') ? '1' : '0' ?>">
+    <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Código:</label>
             <input type="search" v-model="objBuscar.numero" @keyup.enter="getBuscar()">
@@ -53,5 +54,4 @@
         </table>
         <p v-if="isBuscado && !isLoading && arrData.length == 0" class="text-center fw-normal">No hay resultados de su búsqueda.</p>
     </div>
-    <input type="hidden" ref="isAnulable" value="<?= checkPermiso('d', 'teso-liquidabienesservicios') ? '1' : '0' ?>">
 <?php footerAdmin($data); ?>
