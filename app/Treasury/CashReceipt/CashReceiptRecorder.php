@@ -79,11 +79,14 @@ final class CashReceiptRecorder
 
         $concept = $receipt->concept !== '' ? $receipt->concept : $settlement->concept;
         if ($receipt->mode === CashReceipt::BANK) {
+            $cashBoxName = '';
             $cashAccount = '';
             $bankAccount = $this->catalog->bankAccount($receipt->bankAccountNumber);
             $debitAccount = $bankAccount;
         } else {
-            $cashAccount = $this->catalog->cashAccount();
+            $cashBox = $this->catalog->cashBox($receipt->cashBox);
+            $cashBoxName = $cashBox->name;
+            $cashAccount = $cashBox->account;
             $bankAccount = '';
             $debitAccount = $cashAccount;
         }
@@ -174,7 +177,7 @@ final class CashReceiptRecorder
         }
 
         if ($audit !== null) {
-            (new AuditLog($this->connection))->record(CashReceiptAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines));
+            (new AuditLog($this->connection))->record(CashReceiptAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName));
         }
 
         return (int) $number;

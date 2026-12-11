@@ -146,6 +146,14 @@
                 <option value="banco">Banco</option>
             </select>
         </div>
+        <div v-if="strModo == 'caja'" class="form-control w-50">
+            <label class="form-label">Caja<span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="intCaja">
+                <option :value="null">Seleccione...</option>
+                <option v-for="caja in arrCajas" :key="caja.id" :value="caja.id">{{ caja.name }} - {{ caja.account }}{{ caja.account_name ? ' ' + caja.account_name : '' }}</option>
+            </select>
+            <p v-if="!arrCajas.length" class="text-danger fw-normal m-0">No hay cajas activas: créelas en Parametrización › Parámetros Tesorería.</p>
+        </div>
         <div v-if="strModo == 'banco'" class="form-control w-75">
             <label class="form-label">Cuenta bancaria<span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">

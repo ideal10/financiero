@@ -30,7 +30,8 @@ Tiene tres pantallas:
 
 - **Crear** (`/tesoreria/recaudos/recibos-caja/crear`): fecha, vigencia,
   tipo de recaudo, número de liquidación (doble clic o el botón `...` lista
-  las liquidaciones pendientes del tipo elegido), forma de recaudo (caja o banco, con
+  las liquidaciones pendientes del tipo elegido), forma de recaudo (caja,
+  con el selector de cajas activas que propone la principal, o banco, con
   el selector de cuentas bancarias), concepto con su nota para revelaciones,
   cuota, contribuyente, valor y el detalle de ingresos con el total en
   letras. Al guardar abre el recibo en Ver.
@@ -41,7 +42,8 @@ Tiene tres pantallas:
   recibo. Tiene Excel (todos los resultados) y CSV (la página en pantalla).
 - **Ver** (`/tesoreria/recaudos/recibos-caja/ver/{número}`): el recibo, sus
   pestañas *Recibo caja* (ingresos y valor en letras) y *Afectación
-  presupuestal* (`pptorecibocajappto`), la nota para revelaciones (se puede
+  presupuestal* (`pptorecibocajappto`), la caja de un recibo en efectivo
+  (la que tiene su cuenta), la nota para revelaciones (se puede
   editar) y el PDF, que sigue siendo `teso-pdfrecaja01.php`. Doble clic en la
   liquidación o en un ingreso abre su pantalla legacy. Las flechas van al
   recibo anterior o siguiente que exista (no aparecen cuando no hay más
@@ -54,7 +56,10 @@ Comunes a los tres tipos:
 1. Revisa el periodo cerrado (`dominios` `PERMISO_MODIFICA_DOC`) y que el
    número de la pantalla siga libre.
 2. Si el concepto está vacío toma el de la liquidación. La cuenta débito es
-   la de caja (`tesoparametros.cuentacaja`) o la del banco elegido.
+   la de la caja elegida (`teso_cajas`, que debe seguir activa) o la del
+   banco elegido. Esa cuenta queda en `tesoreciboscaja.cuentacaja`. Las cajas
+   se configuran en **Parametrización › Parámetros Tesorería**
+   ([parametros-tesoreria.md](parametros-tesoreria.md)).
 
 **Predial:**
 
@@ -115,10 +120,10 @@ JSON, salvo `excel`.
 
 | Método | Recibe | Responde |
 |---|---|---|
-| `getDatosIniciales` | — | `consecutivo`, `puede_guardar` |
+| `getDatosIniciales` | — | `consecutivo`, `cajas` (las activas, la principal primero), `puede_guardar` |
 | `getLiquidacion` | `tipo`, `liquidacion`, `vigencia` | la liquidación: concepto, contribuyente, valor, cuotas, líneas, total y letras |
 | `getCuentasBancarias` | `buscar` | las cuentas del selector |
-| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta`, `concepto`, `nota` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
+| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `concepto`, `nota` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
 | `getBuscar` | `numero`, `fecha_inicial`, `fecha_final`, `tipo`, `pagina`, `por_pagina` | `data` y la paginación |
 | `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
 | `getDatos` | `recibo` | `recibo`, `letras`, `vecinos` |
@@ -188,8 +193,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 2. **La cuenta contable es la de la última parametrización anterior a la
    fecha del recibo**, sin contar la del mismo día, y un concepto sin
    parametrización usa la fecha del concepto anterior.
-3. **La cuenta de caja puede quedar vacía:** se lee de la última fila de
-   `tesoparametros` sin revisar que tenga valor.
+3. ~~La cuenta de caja puede quedar vacía~~: corregido con las cajas (ver
+   "Qué cambió").
 4. **La nota se guarda con valor vacío** y la hora sin ceros (`9:5`).
 
 ### Predial
@@ -285,3 +290,7 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   número ±1 y, en un hueco de la numeración, mostraban la pantalla vacía.
 - **Un recibo que no existe** muestra "El recibo N no existe."
 - **Agenda no aparece**, como en las demás pantallas nuevas.
+- **Varias cajas:** el recibo en efectivo elige una caja activa de
+  `teso_cajas` y debita su cuenta. Antes usaba siempre
+  `tesoparametros.cuentacaja`, que podía estar vacía. Ver muestra la caja y
+  la auditoría la registra en "Recaudado en".

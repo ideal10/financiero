@@ -16,6 +16,7 @@ use App\Treasury\CashReceipt\CashReceiptSearch;
 use App\Treasury\CashReceipt\CashReceiptSpreadsheet;
 use App\Treasury\CashReceipt\InvalidCashReceipt;
 use App\Treasury\CashReceipt\PendingSettlements;
+use App\Treasury\Settings\CashBox;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -114,15 +115,18 @@ class ReciboCaja extends Controllers
     }
 
     /**
-     * The new receipt's number and what the screen proposed on opening.
+     * The new receipt's number, the active cash boxes (the primary one
+     * first, which the screen proposes) and whether the user may save.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('r', json: true);
 
+        $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'consecutivo' => $this->catalog()->nextNumber(),
+            'consecutivo' => $catalog->nextNumber(),
+            'cajas' => array_map(fn (CashBox $cashBox): array => $cashBox->toArray(), $catalog->cashBoxes()),
             'puede_guardar' => checkPermiso('w', self::OPTION),
         ]);
     }
