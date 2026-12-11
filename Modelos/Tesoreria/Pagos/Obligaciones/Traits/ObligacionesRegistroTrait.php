@@ -99,6 +99,11 @@ trait ObligacionesRegistroTrait
             throw new \RuntimeException("No es posible actualizar la obligación porque ya tiene egresos asociados.");
         }
 
+        if(isset($data["rp"]) && strval($data["rp"]) !== strval($ordenActual["id_rp"])){
+            throw new \InvalidArgumentException("No es posible cambiar el RP al editar una obligación.");
+        }
+        $data["rp"] = $ordenActual["id_rp"];
+
         $this->data = $data;
         $fecha = $data["fecha"];
         $objeto = $data["objeto_orden"];
@@ -185,7 +190,6 @@ trait ObligacionesRegistroTrait
                 id_comp = ?,
                 fecha = ?,
                 vigencia = ?,
-                id_rp = ?,
                 tercero = ?,
                 conceptorden = ?,
                 valorrp = ?,
@@ -202,7 +206,6 @@ trait ObligacionesRegistroTrait
                 $this->comprobante,
                 $fecha,
                 $vigencia,
-                $data["rp"],
                 $tercero,
                 $data["objeto_orden"],
                 $data["valor_rp"],

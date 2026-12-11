@@ -98,6 +98,7 @@
                             "status" => true,
                             "data" => $request,
                             "retenciones" => $this->model->selectRetenciones(),
+                            "redondeoMiles" => strtoupper((string) (configBasica()["redondeo_miles"] ?? "")) === "S",
                             "alertas" => $this->getAlertas($request["tercero"]["cedulanit"]),
                             "consecutivos" => $this->model->selectConsecutivos(),
                         ];
@@ -122,6 +123,7 @@
                 echo json_encode([
                     "status"=>true,
                     "retenciones"=>$this->model->selectRetenciones(),
+                    "redondeoMiles"=>strtoupper((string) (configBasica()["redondeo_miles"] ?? "")) === "S",
                     "vigencia"=>date("Y"),
                     "fecha"=>date("Y-m-d")
                 ],JSON_UNESCAPED_UNICODE);
@@ -257,6 +259,10 @@
                     if($this->model->tieneEgresos($idOrden)){
                         $this->response(["status"=>false,"msg"=>"No es posible actualizar la obligación porque ya tiene egresos asociados."]);
                     }
+                    if(strval($data["rp"] ?? "") !== strval($ordenActual["id_rp"])){
+                        $this->response(["status"=>false,"msg"=>"No es posible cambiar el RP al editar una obligación."]);
+                    }
+                    $data["rp"] = $ordenActual["id_rp"];
                 }
 
                 

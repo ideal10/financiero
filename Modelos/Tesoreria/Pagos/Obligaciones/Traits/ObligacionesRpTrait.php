@@ -324,7 +324,7 @@ trait ObligacionesRpTrait
     }
 
     public function selectRetencionesDestino($idDestino, $base, $iva){
-        $redondeoMiles = configBasica()["redondeo_miles"];
+        $redondeoMiles = strtoupper((string) (configBasica()["redondeo_miles"] ?? "")) === "S";
         $sql = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = ?";
         $request = $this->select_all($sql, [$idDestino]);
         $arrData = [];
