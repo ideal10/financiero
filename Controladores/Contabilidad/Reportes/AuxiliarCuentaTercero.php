@@ -49,7 +49,7 @@ class AuxiliarCuentaTercero extends Controllers
             'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
             'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
             'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/cont-auxiliarescontabilidad.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
         ];
         $data['titulo_pagina'] = 'Auxiliar por cuenta y tercero';
         $data['nombre_tipo_pagina'] = 'Reporte';

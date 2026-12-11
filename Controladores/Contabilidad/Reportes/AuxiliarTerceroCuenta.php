@@ -50,7 +50,7 @@ class AuxiliarTerceroCuenta extends Controllers
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
             'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
             'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
-            'atras' => ['mostrar' => true, 'url' => URL.'/cont-auxiliarescontabilidad.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/reportes/auxiliares/menu'],
         ];
         $data['titulo_pagina'] = 'Auxiliar por tercero y cuenta';
         $data['nombre_tipo_pagina'] = 'Reporte';
