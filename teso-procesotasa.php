@@ -2,7 +2,7 @@
 /**
  * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
  * Reason: old appraisal rate process, not linked.
- * Superseded by AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php).
+ * Superseded by AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes).
  * Do not extend, reuse or link to this file.
  */
 require "comun.inc";

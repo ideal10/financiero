@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php).
+ * Superseded by AMS Predial > Actualizacion IGAC (ams-treasury/property_mutations).
  * Kept in place because menu options are not moved; writes are blocked by
  * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
  */
@@ -475,7 +475,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == '2') {
 			require_once __DIR__ . '/vendor/autoload.php';
-			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php)');
+			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Actualizacion IGAC (ams-treasury/property_mutations)');
 			//******crear y actualizar predio avaluos	
 			$tam = count((array) $_POST['dvigencias']);
 			$sql = "UPDATE tesopredios SET ha=$_POST[ha],met2=$_POST[mt2],areacon=$_POST[areac] WHERE cedulacatastral='" . $_POST['catastral'] . "' ";

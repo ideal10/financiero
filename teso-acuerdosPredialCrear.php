@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
                 <!--CONTENIDO TABS-->
                 <div ref="rTabsContent" class="nav-tabs-content bg-white">
                     <div class="nav-content active">
-                        <p class="ms-2 m-0">Para realizar un acuerdo predial, debe generar un estado de cuenta al día. Si no lo ha realizado, de click <a href="teso-ams-estadocuentas" class="fs-3 fw-normal text-primary">aquí</a></p>
+                        <p class="ms-2 m-0">Para realizar un acuerdo predial, debe generar un estado de cuenta al día. Si no lo ha realizado, de click <a href="ams-treasury/account_statements" class="fs-3 fw-normal text-primary">aquí</a></p>
                         <div class="d-flex">
                             <div class="form-control">
                                 <div class="d-flex">
