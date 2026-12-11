@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Cierre de Resultados now lives at
+ * contabilidad/procesos/cierre-resultados (Controladores/Contabilidad/Procesos/CierreResultados.php,
+ * App\Accounting\ResultsClosing), which computes and saves the same vouchers.
+ * This page only forwards the menu option, old links and bookmarks there;
+ * the code below is kept only as a record. See docs/es/cierre-resultados.md.
+ */
+header('Location: contabilidad/procesos/cierre-resultados');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
