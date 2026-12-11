@@ -26,6 +26,9 @@
     //Cierre predial y bomberil
     $router->setRoute("contabilidad/procesos/cierre-predial/","Contabilidad/Procesos/CierrePredial/crear");
 
+    //Conciliacion bancaria
+    $router->setRoute("contabilidad/procesos/conciliacion-bancaria/","Contabilidad/Procesos/ConciliacionBancaria/conciliar");
+
     /* Reportes */
     $router->setRoute("contabilidad/reportes/auxiliares/menu/","Contabilidad/Reportes/AuxiliaresMenu/menu");
     $router->setRoute("contabilidad/reportes/balance-prueba/","Contabilidad/Reportes/BalancePrueba/reporte");
