@@ -41,7 +41,8 @@ Tiene tres pantallas:
   presupuestal* (`pptorecibocajappto`), la nota para revelaciones (se puede
   editar) y el PDF, que sigue siendo `teso-pdfrecaja01.php`. Doble clic en la
   liquidación o en un ingreso abre su pantalla legacy. Las flechas van al
-  número anterior o siguiente y digitar un número y dar Enter abre ese.
+  recibo anterior o siguiente que exista (no aparecen cuando no hay más
+  hacia ese lado) y digitar un número y dar Enter abre ese.
 
 ### Al guardar
 
@@ -244,15 +245,14 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Ver
 
-28. **Las flechas van al número ±1**, exista o no ese recibo.
-29. **Los ingresos y el cobro por recibo se recalculan con la vigencia del
+28. **Los ingresos y el cobro por recibo se recalculan con la vigencia del
     usuario**, no con la del recibo: un recibo de otro año puede mostrar
     otros códigos.
-30. **Con acuerdo de pago:** el acuerdo se encuentra por el número de recibo
+29. **Con acuerdo de pago:** el acuerdo se encuentra por el número de recibo
     en cualquier acuerdo; el nombre del contribuyente queda vacío; la fecha y
     el estado se buscan por el número del acuerdo y pueden no salir; las
     líneas son las del acuerdo con el número de la liquidación del recibo.
-31. **Editar la nota la guarda con fecha `0000-00-00`** y con el valor del
+30. **Editar la nota la guarda con fecha `0000-00-00`** y con el valor del
     recibo.
 
 ## Qué cambió respecto a las páginas legacy
@@ -273,5 +273,7 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   descarga directamente.
 - **La cuenta bancaria en Ver es de solo lectura.** Antes era un selector
   que recargaba la página sin guardar nada.
+- **Las flechas de Ver saltan los números sin recibo.** Antes iban al
+  número ±1 y, en un hueco de la numeración, mostraban la pantalla vacía.
 - **Un recibo que no existe** muestra "El recibo N no existe."
 - **Agenda no aparece**, como en las demás pantallas nuevas.

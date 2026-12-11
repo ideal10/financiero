@@ -366,7 +366,7 @@ const app = {
             this.strNumero = objData.recibo.number;
         },
 
-        /** Opens another receipt: the arrows go to the number before or after, Enter to the number typed. */
+        /** Opens another receipt: the arrows go to the closest one before or after, Enter to the number typed. */
         irA(recibo) {
             const numero = String(recibo ?? "").trim();
             if (numero === "" || numero === String(this.objRecibo.number)) {

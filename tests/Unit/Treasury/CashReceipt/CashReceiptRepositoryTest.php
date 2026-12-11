@@ -58,13 +58,16 @@ final class CashReceiptRepositoryTest extends TestCase
         $this->assertSame(2, $result['pagination']->toArray()['total_pages']);
     }
 
-    public function test_the_arrows_go_one_number_away_up_to_the_highest(): void
+    public function test_the_arrows_skip_the_numbers_without_a_receipt(): void
     {
-        $repository = new CashReceiptRepository($this->database());
+        $con = $this->database();
+        $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 20, 'tipo' => '3', 'estado' => 'S']);
+        $repository = new CashReceiptRepository($con);
 
-        $this->assertSame(['previous' => '10', 'next' => '12', 'last' => '13'], $repository->neighbors('11'));
-        $this->assertSame(['previous' => null, 'next' => '2', 'last' => '13'], $repository->neighbors('1'));
-        $this->assertSame(['previous' => '12', 'next' => null, 'last' => '13'], $repository->neighbors('13'));
+        $this->assertSame(['previous' => '10', 'next' => '12'], $repository->neighbors('11'));
+        $this->assertSame(['previous' => '13', 'next' => '20'], $repository->neighbors('15'));
+        $this->assertSame(['previous' => null, 'next' => '11'], $repository->neighbors('10'));
+        $this->assertSame(['previous' => '13', 'next' => null], $repository->neighbors('20'));
     }
 
     public function test_an_other_collections_receipt_shows_its_collection_lines_and_budget(): void
