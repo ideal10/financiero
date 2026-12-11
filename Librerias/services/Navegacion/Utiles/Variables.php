@@ -1343,7 +1343,14 @@
 						"comando"=>"TPA",
 						"orden"=>1,
 						"estado"=>1,
-						/* "ruta"=>"teso-egreso-ccpet", */
+						"ruta"=>"teso-egreso-ccpet",
+					],
+					[
+						"llave"=>"opciones.obligaciones",
+						"nombre"=>"Obligaciones nuevo",
+						"comando"=>"TPA",
+						"orden"=>1,
+						"estado"=>1,
 						"ruta"=>"tesoreria/pagos/obligaciones/buscar"
 					],
 					[
