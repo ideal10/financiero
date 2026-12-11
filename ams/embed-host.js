@@ -11,7 +11,7 @@
  *  - principal: the module's landing page in financiero.
  *
  * AMS → host: navigated {url, title}, open {url, target}, new-window,
- * duplicate-window, session-expired. Host → AMS: visit {url}.
+ * duplicate-window, session-expired, progress {state, value}. Host → AMS: visit {url}.
  */
 (function () {
     'use strict';
@@ -30,7 +30,29 @@
     // Until AMS reports its first page, show the loading panel instead of an empty frame.
     frame.style.display = 'none';
     if (loading) {
-        loading.style.display = 'block';
+        loading.style.display = 'flex';
+    }
+
+    // While a page loads inside the frame the title fills up with the reported progress.
+    const style = document.createElement('style');
+    style.textContent = '.loading-container.is-progress{background-color:rgba(255,255,255,.55)}'
+        + '.loading-container.is-progress .text-loading::before{animation:none;transition:width .25s ease-out;width:var(--ams-progress,0%)}';
+    document.head.appendChild(style);
+
+    function onProgress(message) {
+        if (!loading || typeof message.value !== 'number') {
+            return;
+        }
+
+        if (message.state === 'end') {
+            loading.style.display = 'none';
+            loading.classList.remove('is-progress');
+            return;
+        }
+
+        loading.classList.add('is-progress');
+        loading.style.setProperty('--ams-progress', Math.max(0, Math.min(100, message.value)) + '%');
+        loading.style.display = 'flex';
     }
 
     function showFrame() {
@@ -137,6 +159,9 @@
         switch (message.type) {
             case 'navigated':
                 onNavigated(message);
+                break;
+            case 'progress':
+                onProgress(message);
                 break;
             case 'open':
                 openUrl(message.url, message.target);
