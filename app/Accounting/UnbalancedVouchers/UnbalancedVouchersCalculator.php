@@ -19,6 +19,11 @@ use mysqli;
  *    and credit of one of those lines, unbalanced or not;
  * 3. the vouchers with no lines, with no amounts.
  *
+ * The legacy screen overwrote its end date with the one the form posted
+ * (dd/mm/yyyy) after the first query, so the second and third compared the
+ * dates against a value the database cannot read as a date and never found
+ * a voucher. They run the same way here.
+ *
  * The totals add the rows of the first two lists. Its quirks are kept as
  * they were (see docs/es/comprobantes-descuadrados.md); each has its own
  * test.
@@ -111,6 +116,7 @@ final class UnbalancedVouchersCalculator
             $totalCredits += $credit;
         }
 
+        $parameters[1] = implode('/', array_reverse(explode('-', $criteria->dateTo)));
         $rows = Query::select(
             $this->entity,
             "SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,
