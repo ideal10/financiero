@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Treasury\GoodsAndServices;
 
+use App\Audit\AuditContext;
+use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
 
@@ -24,6 +26,9 @@ use mysqli;
  * by its own position, skipping lines without VAT, and takes off all the
  * settlement's VAT withholdings each time; and the debit of an added
  * withholding is described with the income in the withholding's position.
+ *
+ * With an audit context, it also logs the receipt in `auditoria`
+ * (ReceiptAudit); the legacy screen did not.
  */
 final class ReceiptRecorder
 {
@@ -40,7 +45,7 @@ final class ReceiptRecorder
     /**
      * @return int the receipt's number
      */
-    public function record(Receipt $receipt): int
+    public function record(Receipt $receipt, ?AuditContext $audit = null): int
     {
         $number = $this->catalog->nextNumber();
         $year = $receipt->fiscalYear();
@@ -85,10 +90,12 @@ final class ReceiptRecorder
         $firstLine = $receipt->lines[0] ?? null;
         $costCenter = $firstLine->costCenter ?? '';
         $source = $firstLine->source ?? '';
+        $savedVat = [];
         foreach ($vat['rows'] as $index => $row) {
             $line = $receipt->lines[$index] ?? null;
             $lineVat = $line->vat ?? 0.0;
             $this->receiptLine($number, $row['code'], $row['name'], 'I', $row['percentage'], $lineVat, $costCenter, $source);
+            $savedVat[] = ['code' => $row['code'], 'name' => $row['name'], 'percentage' => $row['percentage'], 'value' => $lineVat];
 
             $value = $lineVat - $receipt->vatWithheld;
             $this->voucherLine($receipt, $number, $debitAccount, $costCenter, 'Iva '.strtoupper($row['name']), $value, 0.0);
@@ -111,6 +118,10 @@ final class ReceiptRecorder
             $withholdingAccount = $this->oldestDebitAccount('RI', $receipt->date, $costCenter, $incomeConcept);
             $this->voucherLine($receipt, $number, $causationAccount, $costCenter, 'Retención '.strtoupper($withholding->name), 0.0, $withholding->value);
             $this->voucherLine($receipt, $number, $withholdingAccount, $costCenter, 'Retención '.strtoupper($receipt->lines[$index]->incomeName ?? ''), $withholding->value, 0.0);
+        }
+
+        if ($audit !== null) {
+            (new AuditLog($this->connection))->record(ReceiptAudit::created($audit, $number, $receipt, $debitAccount, $savedVat, $vat['total']));
         }
 
         return $number;

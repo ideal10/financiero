@@ -1,5 +1,6 @@
 <?php
 
+use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -171,7 +172,7 @@ class IngresoBienesServicios extends Controllers
 
         $connection = Database::mysqli();
         try {
-            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(Receipt::fromInput($_POST));
+            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(Receipt::fromInput($_POST), $this->auditContext());
         } catch (InvalidReceipt $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -253,6 +254,22 @@ class IngresoBienesServicios extends Controllers
     private function repository(): ReceiptRepository
     {
         return new ReceiptRepository(Database::mysqli());
+    }
+
+    /**
+     * Who is acting, from where and when, for the audit log.
+     */
+    private function auditContext(): AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+
+        return new AuditContext(
+            (int) ($option['modulo'] ?? 0),
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
     }
 
     private function requirePermission(string $permission, bool $json = false): void
