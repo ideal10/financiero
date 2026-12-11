@@ -14,7 +14,9 @@ ams_require_inbound_token();
  * Read-only: the property tax payment agreement installments a taxpayer can
  * still pay, for AMS's eCollect ERP Agent lookup (service code 04, the code
  * printed in teso-acuerdoCuotaPredialPdf.php's barcode). Filter by `tercero`
- * (taxpayer document), `idacuerdo` (agreement number) or both.
+ * (taxpayer document), `idacuerdo` (agreement number) or both. eCollect
+ * usually sends a lone `idacuerdo` and pays a single installment, so each
+ * agreement yields only its oldest unpaid installment, never the whole plan.
  *
  * Follows the abono screen's rule (teso-abonosPredialCrear.php): an agreement
  * is open while estado = 'S' and its active abonos (tesoabono tipomovimiento
@@ -23,9 +25,8 @@ ams_require_inbound_token();
  * abonos; the first one the abonos do not fully cover is the one due, for
  * what is left of it.
  *
- * An agreement whose installments (in any estado) do not add up to its
- * valor_pago is left out: legacy agreements exist whose installments bill far
- * more or less than the agreement, and those must be settled at the cash desk.
+ * Installment amounts are not checked against the agreement's valor_pago:
+ * legacy agreements whose installments do not add up to it are still served.
  */
 function respond(int $status, array $body)
 {
@@ -97,10 +98,6 @@ try {
         $installmentsStmt->bind_param('i', $id);
         $installmentsStmt->execute();
         $rows = $installmentsStmt->get_result()->fetch_all(MYSQLI_ASSOC);
-
-        if (abs(array_sum(array_column($rows, 'valor_pago')) - (float) $agreement['valor_pago']) > 1) {
-            continue;
-        }
 
         $covered = 0.0;
 
