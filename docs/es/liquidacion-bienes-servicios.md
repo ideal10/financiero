@@ -29,7 +29,12 @@ Tiene tres pantallas:
   - *Retenciones*: las retenciones, con el valor que digita el usuario.
 - **Buscar** (`/tesoreria/liquidaciones/bienes-servicios/buscar`): por código,
   por concepto o por fechas, con el número de recaudo de cada una; doble clic
-  abre la liquidación.
+  abre la liquidación. El botón **Excel** descarga lo que encuentran los
+  filtros (`App\Treasury\GoodsAndServices\SettlementSpreadsheet`): la
+  entidad, el título y el filtro arriba; por liquidación el código, la fecha,
+  el contribuyente, el concepto, el valor, el IVA, el total, las retenciones,
+  el recaudo y el estado; y al final los totales de las activas (las anuladas
+  salen en gris y no suman). Las legacy no tenían Excel.
 - **Ver** (`/tesoreria/liquidaciones/bienes-servicios/ver/{número}`): la
   liquidación, su PDF y el botón **Anular**. Anular solo aparece si la
   liquidación está activa y no tiene recaudo; si ya tiene recaudo, la pantalla

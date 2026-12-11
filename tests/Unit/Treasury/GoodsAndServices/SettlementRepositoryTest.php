@@ -28,6 +28,14 @@ final class SettlementRepositoryTest extends TestCase
         $this->assertSame(['ANA PEREZ', '2026-03-05', 'VENTA SOFTWARE'], [$rows[1]['third_party_name'], $rows[1]['date'], $rows[1]['concept']]);
     }
 
+    public function test_each_settlement_found_carries_its_line_and_withholding_sums(): void
+    {
+        $rows = $this->repository()->search(new SettlementSearch('', '', '2026-03-01', '2026-03-31'));
+
+        $this->assertSame([1500.0, 190.0, 1690.0, 20.0], [$rows[1]['value'], $rows[1]['vat'], $rows[1]['total'], $rows[1]['withholdings']]);
+        $this->assertSame([10.0, 0.0, 10.0, 0.0], [$rows[0]['value'], $rows[0]['vat'], $rows[0]['total'], $rows[0]['withholdings']]);
+    }
+
     public function test_the_number_and_the_concept_replace_the_dates_and_match_whole(): void
     {
         $repository = $this->repository();

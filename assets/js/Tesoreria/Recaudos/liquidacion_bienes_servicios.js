@@ -366,6 +366,31 @@ const app = {
             window.history.replaceState(null, "", urlBuscar + "?" + params.toString());
         },
 
+        /**
+         * Downloads the Excel of the settlements the filters find, the same
+         * ones Buscar lists.
+         */
+        excel() {
+            if (this.objBuscar.fecha_inicial === "" || this.objBuscar.fecha_final === "") {
+                this.alerta("Falta digitar fecha");
+                return;
+            }
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlControlador + "/excel";
+            Object.entries(this.objBuscar).forEach(([clave, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = clave;
+                input.value = valor;
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
         verLiquidacion(liquidacion) {
             window.location.href = urlVer + liquidacion;
         },

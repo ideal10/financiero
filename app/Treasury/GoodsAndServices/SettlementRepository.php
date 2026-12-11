@@ -17,6 +17,13 @@ use mysqli;
  */
 final class SettlementRepository
 {
+    /** The settlement header with the sums of its lines and withholdings. */
+    private const string SEARCH_SELECT = 'SELECT b.*,
+        COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_value,
+        COALESCE((SELECT SUM(d.iva) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_vat,
+        COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total
+        FROM tesobienesservicios b';
+
     private readonly LegacyNames $names;
 
     public function __construct(private readonly mysqli $connection)
@@ -27,9 +34,10 @@ final class SettlementRepository
     /**
      * The settlements that match, newest first, with the receipt that
      * collected each (`teso_ingreso_bienes_servicios`) and whether it can be
-     * annulled.
+     * annulled, and its amounts: the value without VAT and the VAT of its
+     * lines, their sum and the withholdings saved with it.
      *
-     * @return list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, receipt: string, status: string, annulment: string}>
+     * @return list<array{number: string, third_party: string, third_party_name: string, date: string, concept: string, value: float, vat: float, total: float, withholdings: float, receipt: string, status: string, annulment: string}>
      */
     public function search(SettlementSearch $search): array
     {
@@ -39,9 +47,9 @@ final class SettlementRepository
         }
 
         $rows = match (true) {
-            $search->number !== '' => Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE id_recaudo LIKE ? ORDER BY id_recaudo DESC', [$search->number]),
-            $search->concept !== '' => Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE concepto LIKE ? ORDER BY id_recaudo DESC', [$search->concept]),
-            default => Query::select($this->connection, 'SELECT * FROM tesobienesservicios WHERE fecha BETWEEN ? AND ? ORDER BY id_recaudo DESC', [$search->dateFrom, $search->dateTo]),
+            $search->number !== '' => Query::select($this->connection, self::SEARCH_SELECT.' WHERE b.id_recaudo LIKE ? ORDER BY b.id_recaudo DESC', [$search->number]),
+            $search->concept !== '' => Query::select($this->connection, self::SEARCH_SELECT.' WHERE b.concepto LIKE ? ORDER BY b.id_recaudo DESC', [$search->concept]),
+            default => Query::select($this->connection, self::SEARCH_SELECT.' WHERE b.fecha BETWEEN ? AND ? ORDER BY b.id_recaudo DESC', [$search->dateFrom, $search->dateTo]),
         };
 
         return array_map(function (array $row): array {
@@ -53,6 +61,10 @@ final class SettlementRepository
                 'third_party_name' => $this->names->thirdParty((string) $row['tercero']),
                 'date' => (string) $row['fecha'],
                 'concept' => (string) $row['concepto'],
+                'value' => (float) $row['line_value'],
+                'vat' => (float) $row['line_vat'],
+                'total' => (float) $row['line_value'] + (float) $row['line_vat'],
+                'withholdings' => (float) $row['withholding_total'],
                 'status' => (string) $row['estado'],
                 ...$this->collection($number, (string) $row['estado']),
             ];
