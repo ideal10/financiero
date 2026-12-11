@@ -36,6 +36,20 @@ final class SettlementRepositoryTest extends TestCase
         $this->assertSame([10.0, 0.0, 10.0, 0.0], [$rows[0]['value'], $rows[0]['vat'], $rows[0]['total'], $rows[0]['withholdings']]);
     }
 
+    public function test_lines_without_the_vat_column_are_read_with_no_vat(): void
+    {
+        $con = $this->settlementDatabase();
+        $con->query('ALTER TABLE tesobienesservicios_det DROP COLUMN iva, DROP COLUMN cod_iva');
+        $con->query("INSERT INTO tesobienesservicios VALUES (4, 4, '2026-03-05', '2026', '900', 800, 'VIEJA', 'S', '', '2')");
+        $con->query("INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente) VALUES (4, '01', 800, 'S', '01', '')");
+        $repository = $this->repository($con);
+
+        $rows = $repository->search(new SettlementSearch('', '', '2026-03-01', '2026-03-31'));
+
+        $this->assertSame([800.0, 0.0, 800.0], [$rows[0]['value'], $rows[0]['vat'], $rows[0]['total']]);
+        $this->assertSame(0.0, $repository->find('4')?->lines[0]['vat']);
+    }
+
     public function test_the_number_and_the_concept_replace_the_dates_and_match_whole(): void
     {
         $repository = $this->repository();

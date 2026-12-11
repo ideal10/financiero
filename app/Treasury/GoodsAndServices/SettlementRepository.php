@@ -17,14 +17,10 @@ use mysqli;
  */
 final class SettlementRepository
 {
-    /** The settlement header with the sums of its lines and withholdings. */
-    private const string SEARCH_SELECT = 'SELECT b.*,
-        COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_value,
-        COALESCE((SELECT SUM(d.iva) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_vat,
-        COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total
-        FROM tesobienesservicios b';
-
     private readonly LegacyNames $names;
+
+    /** Whether `tesobienesservicios_det` has the `iva` column, checked once. */
+    private ?bool $linesHaveVat = null;
 
     public function __construct(private readonly mysqli $connection)
     {
@@ -46,10 +42,16 @@ final class SettlementRepository
             return [];
         }
 
+        $vat = $this->linesHaveVat() ? 'COALESCE((SELECT SUM(d.iva) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0)' : '0';
+        $select = "SELECT b.*,
+            COALESCE((SELECT SUM(d.valor) FROM tesobienesservicios_det d WHERE d.id_recaudo = b.id_recaudo), 0) AS line_value,
+            {$vat} AS line_vat,
+            COALESCE((SELECT SUM(r.valor) FROM tesobienesservicios_retenciones r WHERE r.id_orden = b.id_recaudo), 0) AS withholding_total
+            FROM tesobienesservicios b";
         $rows = match (true) {
-            $search->number !== '' => Query::select($this->connection, self::SEARCH_SELECT.' WHERE b.id_recaudo LIKE ? ORDER BY b.id_recaudo DESC', [$search->number]),
-            $search->concept !== '' => Query::select($this->connection, self::SEARCH_SELECT.' WHERE b.concepto LIKE ? ORDER BY b.id_recaudo DESC', [$search->concept]),
-            default => Query::select($this->connection, self::SEARCH_SELECT.' WHERE b.fecha BETWEEN ? AND ? ORDER BY b.id_recaudo DESC', [$search->dateFrom, $search->dateTo]),
+            $search->number !== '' => Query::select($this->connection, $select.' WHERE b.id_recaudo LIKE ? ORDER BY b.id_recaudo DESC', [$search->number]),
+            $search->concept !== '' => Query::select($this->connection, $select.' WHERE b.concepto LIKE ? ORDER BY b.id_recaudo DESC', [$search->concept]),
+            default => Query::select($this->connection, $select.' WHERE b.fecha BETWEEN ? AND ? ORDER BY b.id_recaudo DESC', [$search->dateFrom, $search->dateTo]),
         };
 
         return array_map(function (array $row): array {
@@ -138,7 +140,8 @@ final class SettlementRepository
         }
 
         // The amounts are read as text, as the legacy screen read them (15 significant digits), so the totals and the words match.
-        $details = Query::select($this->connection, 'SELECT ingreso, CAST(valor AS CHAR) AS valor, cc, fuente, CAST(iva AS CHAR) AS iva FROM tesobienesservicios_det WHERE id_recaudo = ? ORDER BY id_det', [$number]);
+        $vat = $this->linesHaveVat() ? 'CAST(iva AS CHAR)' : "'0'";
+        $details = Query::select($this->connection, "SELECT ingreso, CAST(valor AS CHAR) AS valor, cc, fuente, {$vat} AS iva FROM tesobienesservicios_det WHERE id_recaudo = ? ORDER BY id_det", [$number]);
         $income = isset($details[0])
             ? Query::select($this->connection, "SELECT nombre, gravado FROM tesoingresos_ventas WHERE codigo = ? AND estado = 'S' ORDER BY codigo LIMIT 1", [(string) $details[0]['ingreso']])[0] ?? null
             : null;
@@ -197,6 +200,16 @@ final class SettlementRepository
                 default => 'annulled',
             },
         ];
+    }
+
+    /**
+     * Some entities (cubarral_alcal, san_juan_alcal…) have the older
+     * `tesobienesservicios_det` without `iva` and `cod_iva`; there the lines
+     * are read with no VAT, as the legacy Ver screen (SELECT *) did.
+     */
+    private function linesHaveVat(): bool
+    {
+        return $this->linesHaveVat ??= Query::select($this->connection, "SHOW COLUMNS FROM tesobienesservicios_det LIKE 'iva'") !== [];
     }
 
     /**
