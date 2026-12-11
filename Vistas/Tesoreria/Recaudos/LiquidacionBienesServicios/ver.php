@@ -22,8 +22,11 @@
                     <label class="form-label">Causación contable:</label>
                     <input type="text" class="text-center" :value="objLiquidacion.causation" readonly>
                 </div>
-                <div class="form-control justify-end w-15">
-                    <span class="badge" :class="objLiquidacion.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objLiquidacion.status == 'S' ? 'Activa' : 'Anulada' }}</span>
+                <div class="form-control w-15">
+                    <label class="form-label">Estado:</label>
+                    <div class="d-flex align-items-center" style="height: 1.8rem;">
+                        <span class="badge" :class="objLiquidacion.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objLiquidacion.status == 'S' ? 'Activa' : 'Anulada' }}</span>
+                    </div>
                 </div>
             </div>
             <div class="d-flex flex-wrap">
@@ -78,8 +81,8 @@
             </div>
         </div>
         <div v-show="strTab == 'retenciones'">
-            <p class="fw-normal m-0 mb-2">Las retenciones que agregue o quite aquí no se guardan: solo salen en el PDF.</p>
 <?php require __DIR__.'/_retenciones.php'; ?>
+            <p class="fw-normal m-0 mt-2"><b>Nota:</b> las retenciones que agregue o quite aquí no se guardan; solo salen en el PDF.</p>
         </div>
     </div>
     <p v-else-if="strError" class="text-danger fw-bold">{{ strError }}</p>
