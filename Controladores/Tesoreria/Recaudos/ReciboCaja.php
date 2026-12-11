@@ -2,6 +2,7 @@
 
 use AMS\PropertyTax;
 use App\Accounting\ClosedPeriod;
+use App\Accounting\UserFiscalYear;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -244,7 +245,7 @@ class ReciboCaja extends Controllers
         $this->requirePermission('r', json: true);
 
         $number = $this->input('recibo');
-        $userYear = (string) vigencia_usuarios($_SESSION['cedulausu'] ?? '');
+        $userYear = (new UserFiscalYear(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
         $repository = $this->repository();
         $receipt = $repository->find($number, $userYear, $this->catalog()->receiptFee($userYear));
         if ($receipt === null) {
@@ -279,11 +280,15 @@ class ReciboCaja extends Controllers
     }
 
     /**
-     * The legacy convertirdecimal(), as the screens showed the total in words.
+     * The legacy convertirdecimal() (funciones.inc, not loaded here) on top of
+     * convertir() (conversor.php): the pesos, and the cents when there are.
      */
     private function inWords(float $amount): string
     {
-        return convertirdecimal(number_format($amount, 2, '.', ''), '.');
+        [$pesos, $cents] = explode('.', number_format($amount, 2, '.', ''));
+        $words = convertir((int) $pesos).' PESOS';
+
+        return ($cents !== '00' ? $words.' CON '.convertir((int) $cents).' CENTAVOS' : $words).' M/CTE';
     }
 
     private function input(string $key): string
