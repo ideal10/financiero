@@ -1,4 +1,14 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Estructura now lives at
+ * contabilidad/herramientas/estado-comprobantes/estructura
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu.php).
+ * About twenty legacy screens link back here, so this page forwards them. The code below is kept only as a record.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/estructura');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -66,7 +76,7 @@ date_default_timezone_set("America/Bogota");
                 <tr>
                     <td style="background-repeat:no-repeat; background-position:center;">
                         <ol id="lista2">
-                            <li onClick="location.href='cont-compdescuadrados.php'" style="cursor:pointer;">Comprobantes Descuadrados</li>
+                            <li onClick="location.href='contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados'" style="cursor:pointer;">Comprobantes Descuadrados</li>
                             <li onClick="location.href='cont-compdescuadradoscc.php'" style="cursor:pointer;">Comprobantes Descuadrados por centros de costos</li>
                             <li onClick="location.href='cont-comprobantessincontabilizacion.php'" style="cursor:pointer;">Comprobantes sin Contabilizaci&oacute;n</li>
                             <li onClick="location.href='cont-compsincuenta.php'" style="cursor:pointer;">Comprobantes Sin Cuenta Contable</li>
@@ -74,7 +84,7 @@ date_default_timezone_set("America/Bogota");
                             <li onClick="location.href='cont-companulados.php'" style="cursor:pointer;">Comprobante Anulados</li>
                             <li onClick="location.href='cont-compincompleto.php'" style="cursor:pointer;">Comprobante Incompleto</li>
                             <li onClick="location.href='cont-compcompleto.php'" style="cursor:pointer;">Comprobante Completos</li>
-                            <li onClick="location.href='cont-razonabilidadsaldofinal.php'" style="cursor:pointer;">Razonabilidad saldos finales</li>
+                            <li onClick="location.href='contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales'" style="cursor:pointer;">Razonabilidad saldos finales</li>
                             <li onClick="location.href='cont-variacionesRelativas.php'" style="cursor:pointer;">Variaciones relativas</li>
                             <li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas no auxiliares</li>
                             <li onClick="location.href='cont-cuentasnoexistentes.php'" style="cursor:pointer;">Cuentas no existentes en el catalogo.</li>

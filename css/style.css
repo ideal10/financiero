@@ -746,8 +746,9 @@ table.table.table-base{
  * Vue pages (headerAdmin's .page-content box) whose last block is a table,
  * or a table and its pagination: the box fills the window below the toolbar
  * and the table takes the space left, overriding the fixed height (55vh,
- * 30vh...) the page gives it. Below 18rem the column scrolls instead of
- * squeezing the table.
+ * 30vh...) the page gives it. The table keeps at least 18rem, or 30% of the
+ * window on short windows (1920x1080 at 125% scale), below which the column
+ * scrolls instead of squeezing the table.
  */
 .content-display:has(> .page-content > .table-responsive:last-child, > .page-content > .table-responsive + .list-pagination-container:last-child){
     display: flex;
@@ -760,7 +761,7 @@ table.table.table-base{
 }
 .page-content > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child)){
     flex: 1 1 0;
-    min-height: 18rem;
+    min-height: min(18rem, 30vh);
     height: auto !important;
     max-height: none !important;
 }
@@ -785,7 +786,7 @@ table.table.table-base{
 .menu-sidebar ~ .content-display > section > article.bg-white:last-child > .table-responsive:is(:last-child, :has(+ .list-pagination-container:last-child)),
 .menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child > .table-responsive:last-child{
     flex: 1 1 0;
-    min-height: 18rem;
+    min-height: min(18rem, 30vh);
     height: auto !important;
     max-height: none !important;
 }
@@ -809,7 +810,7 @@ table.table.table-base{
 }
 .menu-sidebar ~ .content-display > section > article:last-child > .bg-white:last-child > div:not([class]):last-child > .table-responsive:last-child{
     flex: 1 1 0;
-    min-height: 18rem;
+    min-height: min(18rem, 30vh);
     height: auto !important;
     max-height: none !important;
 }
@@ -820,7 +821,7 @@ table.table.table-base{
  * mode (<!DOCTYPE>), so it is a share of the whole content column and the
  * box stops short of the bottom. When the box sits in the column or in its
  * form, the column becomes a flex column and the last box takes the space
- * left, with the same 18rem floor as the Vue pages.
+ * left, with the same floor as the Vue pages.
  */
 .menu-sidebar ~ .content-display:has(> :is([class^="subpantalla"], [class*=" subpantalla"]), > form > :is([class^="subpantalla"], [class*=" subpantalla"])){
     display: flex;
@@ -834,7 +835,7 @@ table.table.table-base{
 .menu-sidebar ~ .content-display > :is([class^="subpantalla"], [class*=" subpantalla"]):not(:has(~ :is([class^="subpantalla"], [class*=" subpantalla"]))),
 .menu-sidebar ~ .content-display > form > :is([class^="subpantalla"], [class*=" subpantalla"]):not(:has(~ :is([class^="subpantalla"], [class*=" subpantalla"]))){
     flex: 1 1 0;
-    min-height: 18rem;
+    min-height: min(18rem, 30vh);
     height: auto !important;
 }
 /*
@@ -896,6 +897,48 @@ table.table.table-base{
     transition: transform ease 0.5s;
 }
 .menu-sidebar.toggle ~ .menu-sidebar-edge .menu-sidebar-handle svg{
+    transform: rotate(180deg);
+}
+/*
+ * Divider between a report's filters and its table, with a tab in the middle
+ * that folds the filters away so the table gets the whole height. It is the
+ * sidebar handle turned on its side; the arrow turns around while folded.
+ */
+.filters-edge{
+    position: relative;
+    height: 16px;
+    margin: 12px 0 4px;
+    border-top: 1px solid var(--color-gray);
+}
+.filters-handle{
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-gray);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background-color: var(--color-white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+.filters-handle:hover{
+    background-color: var(--color-secondary);
+}
+.filters-handle svg{
+    width: 16px;
+    height: 16px;
+    fill: var(--color-black-light);
+    transition: transform ease 0.5s;
+}
+.filters-edge-folded .filters-handle svg{
     transform: rotate(180deg);
 }
 

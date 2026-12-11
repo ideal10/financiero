@@ -1,0 +1,157 @@
+# Movimientos por periodo
+
+Esta guía describe la pantalla **Movimientos por periodo**
+(`/contabilidad/reportes/movimientos-periodo`), que reemplaza a
+`cont-auxiliarmovimientos.php`. Sigue el mismo camino que el balance de prueba y
+los otros auxiliares (ver `balance-prueba.md`, `auxiliar-tercero.md`,
+`auxiliar-cuenta-tercero.md` y `auxiliar-tercero-cuenta.md`).
+
+La regla de esta migración fue **no cambiar los números**. El cálculo nuevo usa
+la misma consulta que la página legacy, rarezas incluidas. Las rarezas quedan
+listadas abajo para decidir con contabilidad cuáles corregir, y cada una tiene
+su propio test, así que corregirla es un cambio deliberado.
+
+## Qué hace
+
+Lista cada línea de comprobante del periodo, de todas las cuentas, terceros y
+centros de costo: fecha, tipo y número de comprobante, cuenta y su nombre,
+centro de costo, tercero, detalle, débito y crédito. Antes de las líneas de
+cada comprobante va una fila con su fecha, tipo y número. Al final van los
+totales de débitos y créditos. La tabla pinta las filas de 100 en 100 a medida
+que se baja; los totales y las exportaciones usan siempre todas.
+
+**Filtros:**
+
+- fecha inicial y final;
+- tipo de comprobante (los activos, por nombre), o todos.
+
+**Generar** pide las dos fechas.
+
+**Exportaciones** (con los filtros del último Generar):
+
+- PDF, con `pdfauxiliarcuentacon.php`, el mismo de los otros auxiliares, con
+  los campos que le mandaba la página legacy;
+- Excel, con las columnas del Excel legacy (`cont-auxiliarmovimientosexcel.php`);
+- CSV, con el formato del que la página legacy escribía en cada consulta.
+
+**Doble clic** sobre el número de comprobante de la fila del comprobante: lo
+abre en otra pestaña
+(`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`).
+Un tipo sin fila en `tipo_comprobante` no tiene categoría, y su número no abre
+nada. La página legacy no tenía esta opción.
+
+La URL queda con los filtros (`?fecha=&fecha2=&tipocomprobante=`) y, abierta
+así, genera el reporte de una vez.
+
+## Las páginas legacy
+
+| Página | Ahora |
+|---|---|
+| `cont-auxiliarmovimientos.php` | Redirige a la pantalla nueva. No recibía parámetros por URL. |
+| `cont-auxiliarmovimientosexcel.php` | Sigue igual: `cont-expcompman.php` todavía lo usa. |
+| `pdfauxiliarcuentacon.php` | Sigue igual. |
+
+La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`)
+apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
+`cont-auxiliarescontabilidad`).
+
+## Cómo calcula
+
+Lo calcula `App\Accounting\PeriodMovements\PeriodMovementsCalculator`, con la
+consulta legacy tal cual (`SELECT DISTINCT *` sobre `comprobante_cab` y
+`comprobante_det`):
+
+- comprobantes activos (`estado = '1'`) con fecha entre las dos del filtro;
+- el encabezado se une con las líneas solo por tipo y número;
+- sin tipo escogido cuentan todos; con tipo, se compara como número
+  (`tipo_comp = 5` para el código `05`);
+- orden: fecha, tipo de comprobante, número y línea.
+
+La fila del comprobante sale cada vez que cambia el `id_comp` del encabezado
+entre una línea y la siguiente. Los nombres de cuenta y tercero son los de
+`buscacuenta()` y `buscatercero()` (`App\Accounting\LegacyNames`).
+
+La consulta tiene que ser `SELECT DISTINCT *`: con otra lista de columnas la
+base de datos ordena distinto las líneas de un comprobante con el encabezado
+repetido (ver el error 1). Por eso los montos del CSV se leen aparte, como los
+escribe la base de datos.
+
+## Errores de la lógica legacy que se conservaron
+
+Se dejaron tal cual para que los resultados sean los mismos. Conviene
+revisarlos con contabilidad:
+
+1. **Un comprobante con el encabezado repetido sale doble.** La unión es solo
+   por tipo y número, así que si `comprobante_cab` tiene dos filas activas del
+   mismo comprobante (hay 20 casos en cubarral), cada línea sale dos veces,
+   los totales la suman dos veces y la fila del comprobante se repite
+   alternada entre las líneas. El orden entre las dos copias lo escoge la base
+   de datos.
+2. **Sin tipo escogido entran todos los tipos:** apertura (7), saldos iniciales
+   (102), cierre (13), consolidación (19) y del 100 al 104. Tampoco se excluyen
+   los centros de costo de otras entidades ni los documentos reversados.
+3. **Un tipo de comprobante sin fila en `tipo_comprobante`** sale con el nombre
+   vacío. Con códigos repetidos (`5` y `05`) se toma el primero que devuelve la
+   base de datos.
+4. **Una cuenta Mayor o un tercero que no existe** salen con el nombre vacío.
+5. **Excel:** los encabezados no coinciden con las columnas desde la cuarta:
+   bajo `CC` va la cuenta, bajo `CUENTA` el nombre de la cuenta y bajo
+   `NOMBRE CUENTA` el centro de costo. No lleva totales ni filas de
+   comprobante.
+6. **CSV:** la columna `NOM CUENTA` repite el código de la cuenta, y nada va
+   entre comillas, así que un `;` o un salto de línea en el detalle corre las
+   columnas de esa fila.
+7. **PDF:** es el del auxiliar por cuenta, así que dice "AUXILIAR CUENTA
+   CONTABLE" con "Cuenta:" vacío, las líneas no muestran su cuenta ni su
+   detalle, y las columnas y los totales de saldo anterior y nuevo saldo van en
+   0,00.
+
+## Qué cambió
+
+Las líneas, el orden y los montos son los mismos. Cambió lo siguiente:
+
+- **Consultas:** son preparadas. La página legacy metía el tipo de comprobante
+  en el SQL tal cual.
+- **Fechas:** son obligatorias y se validan (fechas reales aaaa-mm-dd). La
+  página legacy generaba sin ellas y mostraba el reporte vacío, porque su
+  consulta no encontraba ninguna fecha.
+- **Tipo de comprobante:** el servidor exige un código numérico.
+- **Exportaciones:** se piden después de Generar. La página legacy exportaba el
+  formulario aunque estuviera vacío.
+- **Excel:** es un `.xls` real con formato numérico. La página legacy mandaba
+  una tabla HTML con extensión `.xls`.
+- **CSV:** se genera al exportarlo con los filtros del último Generar. La página
+  legacy lo escribía en `archivos/{usuario}movimientos-periodo.csv` en cada
+  consulta, y el botón bajaba el último que hubiera, aunque los filtros
+  hubieran cambiado; `cont-librodiario.php` escribe el mismo archivo, así que
+  podía bajar el del libro diario.
+- **Botones:** no está **Agenda**, que la barra de la interfaz nueva no
+  tiene, y **Duplicar pantalla** abre esta pantalla (el legacy abría una
+  ventana vacía, porque usaba una variable que nunca se definía).
+
+## Cómo se comprobó
+
+Los tests (`tests/Unit/Accounting/PeriodMovements/`) cubren cada regla y cada
+rareza sobre una base desechable.
+
+Además se comparó la lógica legacy (su consulta y su ciclo, copiados tal cual)
+con la clase nueva en 231 casos sobre las bases locales de cubarral, san_juan y
+santa_rosalia: enero, marzo a junio, un solo día y diciembre del primer año, de
+uno intermedio y del penúltimo; los días y meses con comprobantes de
+encabezado repetido; sin tipo, con los tres tipos más usados de cada periodo,
+con 7, 102 y uno inexistente; hasta 59.345 líneas. Dio **igual en todos los
+casos**: líneas, orden, filas de comprobante, nombres, montos en pantalla,
+totales con los 14 dígitos que iban al PDF y el CSV byte a byte.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Cálculo | `app/Accounting/PeriodMovements/`: `PeriodMovementsCalculator`, `PeriodMovementsCriteria`, `PeriodMovementsEntry`, `PeriodMovementsResult` |
+| Filtros y exportaciones | `PeriodMovementsRequest`, `PeriodMovementsSpreadsheet`, `PeriodMovementsCsv` |
+| Compartido | `App\Accounting\LegacyNames` |
+| Controlador | `Controladores/Contabilidad/Reportes/MovimientosPeriodo.php` |
+| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/movimientos-periodo` |
+| Vista | `Vistas/Contabilidad/Reportes/MovimientosPeriodo/reporte.php` |
+| Vue | `assets/js/Contabilidad/Reportes/movimientos_periodo.js` |
+| Tests | `tests/Unit/Accounting/PeriodMovements/` |

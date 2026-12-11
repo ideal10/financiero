@@ -30,4 +30,21 @@ final class CostCenterRepository
 
         return isset($rows[0]) ? trim((string) $rows[0]['nombre']) : null;
     }
+
+    /**
+     * The active cost centers in code order; with $ownEntityOnly, only the
+     * entity's own (`entidad = 'S'`), leaving out those of the other
+     * entities it consolidates.
+     *
+     * @return list<array{code: string, name: string}>
+     */
+    public function active(bool $ownEntityOnly = false): array
+    {
+        $ownEntity = $ownEntityOnly ? " AND entidad = 'S'" : '';
+
+        return array_map(
+            fn (array $row): array => ['code' => (string) $row['id_cc'], 'name' => trim((string) $row['nombre'])],
+            Query::select($this->connection, "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'{$ownEntity} ORDER BY id_cc"),
+        );
+    }
 }

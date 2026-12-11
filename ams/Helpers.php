@@ -4,7 +4,7 @@
 // settings come from the process environment or `.env` like the DB_* ones;
 // the legacy `zxy.inc.php`/`funcion_empalme()` fallback doesn't apply.
 
-const AMS_API_PATH = '/private/api/financiero';
+const AMS_API_PATH = '/office/api/financiero';
 
 if (! function_exists('ams_env')) {
     /**
@@ -61,7 +61,7 @@ if (! function_exists('ams_embed_base_url')) {
 if (! function_exists('ams_service_token')) {
     /**
      * The per-tenant bearer token financiero uses to authenticate against
-     * AMS's `/private/api/financiero/*` surface, configured via AMS_TOKEN.
+     * AMS's `/office/api/financiero/*` surface, configured via AMS_TOKEN.
      */
     function ams_service_token(): string
     {

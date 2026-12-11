@@ -17,15 +17,45 @@
     $router->setRoute("contabilidad/procesos/comprobantes/buscar/","Contabilidad/Procesos/Comprobante/buscar");
     $router->setRoute("contabilidad/procesos/comprobantes/crear/","Contabilidad/Procesos/Comprobante/crear");
 
+    //Cierre de resultados
+    $router->setRoute("contabilidad/procesos/cierre-resultados/","Contabilidad/Procesos/CierreResultados/crear");
+
+    //Cierre de costos
+    $router->setRoute("contabilidad/procesos/cierre-costos/","Contabilidad/Procesos/CierreCostos/crear");
+
+    //Cierre predial y bomberil
+    $router->setRoute("contabilidad/procesos/cierre-predial/","Contabilidad/Procesos/CierrePredial/crear");
+
+    //Conciliacion bancaria
+    $router->setRoute("contabilidad/procesos/conciliacion-bancaria/","Contabilidad/Procesos/ConciliacionBancaria/conciliar");
+
     /* Reportes */
+    $router->setRoute("contabilidad/reportes/auxiliares/menu/","Contabilidad/Reportes/AuxiliaresMenu/menu");
+    $router->setRoute("contabilidad/reportes/balance-prueba/","Contabilidad/Reportes/BalancePrueba/reporte");
+    $router->setRoute("contabilidad/reportes/auxiliar-cuenta/","Contabilidad/Reportes/AuxiliarCuenta/reporte");
+    $router->setRoute("contabilidad/reportes/auxiliar-tercero/","Contabilidad/Reportes/AuxiliarTercero/reporte");
+    $router->setRoute("contabilidad/reportes/auxiliar-cuenta-tercero/","Contabilidad/Reportes/AuxiliarCuentaTercero/reporte");
+    $router->setRoute("contabilidad/reportes/auxiliar-tercero-cuenta/","Contabilidad/Reportes/AuxiliarTerceroCuenta/reporte");
+    $router->setRoute("contabilidad/reportes/movimientos-periodo/","Contabilidad/Reportes/MovimientosPeriodo/reporte");
+    $router->setRoute("contabilidad/reportes/auxiliar-cuentas/","Contabilidad/Reportes/AuxiliarCuentas/reporte");
+    $router->setRoute("contabilidad/reportes/balance-prueba-terceros/","Contabilidad/Reportes/BalancePruebaTerceros/reporte");
+    $router->setRoute("contabilidad/reportes/informe-conciliacion/","Contabilidad/Reportes/InformeConciliacion/reporte");
     $router->setRoute("contabilidad/reportes/estados-financieros/menu/","Contabilidad/Reportes/EstadosFinancieros/menu");
     $router->setRoute("contabilidad/reportes/estados-financieros/situacion-financiera/","Contabilidad/Reportes/EstadosFinancieros/situacionFinanciera");
     $router->setRoute("contabilidad/reportes/estados-financieros/resultados/","Contabilidad/Reportes/EstadosFinancieros/resultados");
 
     /* Herramientas */
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/menu/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/menu");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/estructura/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/estructura");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparacion/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/comparacion");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/trazabilidad/","Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu/trazabilidad");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte/","Contabilidad/Herramientas/EstadoComprobantes/LiquidacionesSinRecaudo/liquidacionSinRecaudo"); 
 
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte/","Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCaja/reportePredialReciboCaja");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales/","Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte");
 
 
     /* Reflejar documentos */

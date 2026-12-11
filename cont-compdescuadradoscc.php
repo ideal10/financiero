@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes descuadrados por centros de costo now lives at
+ * contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto.php,
+ * App\Accounting\UnbalancedVouchersByCostCenter), which lists the same rows.
+ * No screen links here with parameters, so this page only forwards. The code
+ * below is kept only as a record. See
+ * docs/es/comprobantes-descuadrados-centro-costo.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
