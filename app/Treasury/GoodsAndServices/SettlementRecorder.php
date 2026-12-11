@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Treasury\GoodsAndServices;
+
+use App\Accounting\ClosedPeriod;
+use App\Query;
+use mysqli;
+
+/**
+ * Saves a goods and services settlement as the Guardar button of
+ * teso-liquidabienesservicios.php did: its voucher (type 41) with the
+ * causation, VAT and withholding lines, the settlement, its incomes and its
+ * withholdings.
+ *
+ * It writes the same rows as the legacy screen, including what the legacy
+ * screen got wrong (see docs/es/liquidacion-bienes-servicios.md): the voucher
+ * takes every parametrization of the accounting concept dated before the
+ * settlement, books the VAT of every line by the last income looked up,
+ * books each withholding once per line and credits the VAT and the
+ * withholdings to the debit account of the causation. Like the legacy
+ * screen, it saves without a transaction.
+ */
+final class SettlementRecorder
+{
+    public const int VOUCHER_TYPE = 41;
+
+    public function __construct(
+        private readonly mysqli $connection,
+        private readonly ClosedPeriod $closedPeriod,
+        private readonly SettlementCatalog $catalog,
+    ) {
+    }
+
+    /**
+     * @return int the settlement's number
+     *
+     * @throws InvalidSettlement when the date is in a period closed to the user
+     */
+    public function record(Settlement $settlement, string $user): int
+    {
+        if (! $this->closedPeriod->isOpenFor($user, $settlement->date)) {
+            throw new InvalidSettlement('No Tiene los Permisos para Modificar este Documento');
+        }
+
+        $number = $this->catalog->nextNumber();
+        $concept = $settlement->savedConcept();
+        $total = $settlement->netTotal();
+
+        Query::execute(
+            $this->connection,
+            "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
+             VALUES (?, ?, ?, ?, 0, ?, ?, 0, '1')",
+            [$number, self::VOUCHER_TYPE, $settlement->date, $concept, $total, $total],
+        );
+
+        if ($settlement->hasCausation()) {
+            foreach ($settlement->lines as $line) {
+                $this->bookLine($settlement, $line, $number);
+            }
+        }
+
+        Query::execute(
+            $this->connection,
+            "INSERT INTO tesobienesservicios (id_recaudo, id_comp, fecha, vigencia, tercero, valortotal, concepto, estado, cc, tipo_causacion)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'S', ?, ?)",
+            [$number, $number, $settlement->date, $settlement->fiscalYear, $settlement->thirdParty, $total, $concept, $settlement->costCenter, $settlement->causation],
+        );
+        foreach ($settlement->lines as $line) {
+            Query::execute(
+                $this->connection,
+                "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente, iva, cod_iva) VALUES (?, ?, ?, 'S', ?, ?, ?, ?)",
+                [$number, $line->incomeCode, $line->netValue, $line->costCenter, $line->source, $line->vatValue, $line->vatCode],
+            );
+        }
+        foreach ($settlement->withholdings as $withholding) {
+            // The legacy insert failed silently on a withholding listed twice (same key).
+            Query::execute(
+                $this->connection,
+                "INSERT IGNORE INTO tesobienesservicios_retenciones (id_retencion, id_orden, porcentaje, valor, estado, causacion, pasa_ppto)
+                 VALUES (?, ?, ?, ?, 'S', '', '')",
+                [$withholding->id, $number, $withholding->percentage, $withholding->value],
+            );
+        }
+
+        return $number;
+    }
+
+    private function bookLine(Settlement $settlement, SettlementLine $line, int $number): void
+    {
+        $name = strtoupper($line->incomeName);
+
+        // The account the VAT and the withholdings are credited to: the last debit account of the causation.
+        $debitAccount = '';
+        $causation = Query::select(
+            $this->connection,
+            "SELECT cuenta, cc, debito FROM conceptoscontables_det
+              WHERE modulo = '4' AND tipo = 'C' AND fechainicial < ? AND cc = ? AND codigo = ? AND cuenta != ''
+              ORDER BY fechainicial ASC",
+            [$settlement->date, $line->costCenter, $line->accountingConcept],
+        );
+        foreach ($causation as $row) {
+            $isDebit = $row['debito'] === 'S';
+            if ($isDebit) {
+                $debitAccount = (string) $row['cuenta'];
+            }
+            $this->voucherLine($settlement, $number, (string) $row['cuenta'], (string) $row['cc'], 'Causacion '.$name, $isDebit ? $line->netValue : 0.0, $isDebit ? 0.0 : $line->netValue);
+        }
+
+        if ($settlement->isTaxed) {
+            $rate = (float) ($this->catalog->vatConcept($line->vatCode)['percentage'] ?? 0);
+            $vat = round($line->netValue * ($rate / 100), 2);
+            if ($vat > 0) {
+                $vatAccount = Query::select(
+                    $this->connection,
+                    "SELECT cuenta, cc FROM conceptoscontables_det
+                      WHERE credito = 'S' AND modulo = '4' AND tipo = 'IG' AND fechainicial < ? AND cc = ? AND codigo = ? AND cuenta != ''
+                      ORDER BY fechainicial ASC LIMIT 1",
+                    [$settlement->date, $line->costCenter, $line->vatCode],
+                )[0] ?? [];
+                $detail = 'IVA '.$line->vatCode.' '.$name;
+                $this->voucherLine($settlement, $number, (string) ($vatAccount['cuenta'] ?? ''), (string) ($vatAccount['cc'] ?? ''), $detail, 0.0, $vat);
+                $this->voucherLine($settlement, $number, $debitAccount, (string) ($vatAccount['cc'] ?? ''), $detail, $vat, 0.0);
+            }
+        }
+
+        foreach ($settlement->withholdings as $withholding) {
+            $code = $withholding->code();
+            $incomeConcept = Query::select(
+                $this->connection,
+                "SELECT conceptoingreso FROM tesoretenciones_det WHERE codigo = ? AND tipoconce = 'RE-RI' LIMIT 1",
+                [$code],
+            )[0]['conceptoingreso'] ?? '';
+            $account = Query::select(
+                $this->connection,
+                "SELECT cuenta, cc FROM conceptoscontables_det
+                  WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < ? AND cc = ? AND codigo = ? AND cuenta != '' LIMIT 1",
+                [$settlement->date, $line->costCenter, (string) $incomeConcept],
+            )[0] ?? [];
+            $detail = 'Retención '.$code.' '.$name;
+            $this->voucherLine($settlement, $number, (string) ($account['cuenta'] ?? ''), (string) ($account['cc'] ?? ''), $detail, $withholding->value, 0.0);
+            $this->voucherLine($settlement, $number, $debitAccount, (string) ($account['cc'] ?? ''), $detail, 0.0, $withholding->value);
+        }
+    }
+
+    private function voucherLine(Settlement $settlement, int $number, string $account, string $costCenter, string $detail, float $debit, float $credit): void
+    {
+        Query::execute(
+            $this->connection,
+            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)
+             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?)",
+            [self::VOUCHER_TYPE.' '.$number, $account, $settlement->thirdParty, $costCenter, $detail, $debit, $credit, $settlement->fiscalYear],
+        );
+    }
+}
