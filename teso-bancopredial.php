@@ -2,7 +2,7 @@
 /**
  * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
  * Reason: old bank liquidation table editor, not linked.
- * Superseded by AMS Predial > Facturas (teso-ams-facturapredials.php).
+ * Superseded by AMS Predial > Facturas (ams-treasury/invoices).
  * Do not extend, reuse or link to this file.
  */
 require "comun.inc";

@@ -2,7 +2,7 @@
 /**
  * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
  * Reason: old collection notice report, not linked.
- * Superseded by AMS Predial > Facturas persuasivas (teso-ams-facturaspersuasivas.php).
+ * Superseded by AMS Predial > Facturas persuasivas (ams-treasury/persuasive_invoices).
  * Do not extend, reuse or link to this file.
  */
 //V 1000 12/12/16 

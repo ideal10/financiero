@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Predial > Facturas (teso-ams-facturapredials.php).
+ * Superseded by AMS Predial > Facturas (ams-treasury/invoices).
  * Kept in place because menu options are not moved; writes are blocked by
  * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
  */
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			if ($_POST['oculto'] == 2) {
 				require_once __DIR__ . '/vendor/autoload.php';
-				\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Facturas (teso-ams-facturapredials.php)');
+				\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Facturas (ams-treasury/invoices)');
 				try {
 					new PropertyTax()->softDeleteInvoice((int) $_POST['var1']);
 

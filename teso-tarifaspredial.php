@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php).
+ * Superseded by AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes).
  * Kept in place because menu options are not moved; writes are blocked by
  * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
  */
@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == '2') {
 			require_once __DIR__ . '/vendor/autoload.php';
-			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Parametrizacion > Estatutos prediales (teso-ams-estatutos.php)');
+			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Estatutos prediales (ams-treasury/property_tax/settings/statutes)');
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "delete from tesotarifaspredial where vigencia=" . $_POST['vigencia'];

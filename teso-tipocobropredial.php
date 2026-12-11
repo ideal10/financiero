@@ -90,7 +90,7 @@ date_default_timezone_set("America/Bogota");
                             <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
                         </svg>
                     </button>
-                    <button type="button" onClick="location.href='teso-gestionclasificacionpredial.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <button type="button" onClick="location.href='ams-treasury'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
                         <span>Atrás</span>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                             <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
