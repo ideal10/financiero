@@ -1,10 +1,4 @@
 <?php
-/**
- * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
- * Reason: its save action calls a save() method that does not exist.
- * Superseded by AMS Predial > Acuerdos de pago (teso-reporteacuerdosdepago.php).
- * Do not extend, reuse or link to this file.
- */
     /* require_once '../../../Librerias/vendor/autoload.php';
     require '../../../vendor/autoload.php'; */
 
