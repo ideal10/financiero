@@ -1,0 +1,185 @@
+# Informe conciliación
+
+Esta guía describe la pantalla **Contabilidad › Reportes › Informe
+Conciliación** (`/contabilidad/reportes/informe-conciliacion`): qué hace,
+dónde vive su código, cómo se comparó con la página legacy que reemplaza
+(`cont-buscaconciliacion.php`, con su Excel `cont-conciliacionexcel.php` y su
+PDF `pdfreporteconciliacion.php`) y qué errores de lógica de esa página se
+conservan a propósito.
+
+La migración **no cambia la funcionalidad**: la pantalla muestra lo mismo que
+la página legacy, incluidos sus errores. Cada error conservado tiene su propia
+prueba, para que corregirlo sea una decisión explícita de contabilidad.
+
+## Qué hace
+
+Para cada cuenta auxiliar del plan (`cuentasnicsp`) que empieza por **1110**
+(bancos), muestra:
+
+| Columna | De dónde sale |
+|---|---|
+| Cuenta contable, Banco | `cuentasnicsp.cuenta` y `nombre` |
+| Saldo extracto | `conciliacion_cab.extractobanc` de la conciliación del periodo, redondeado a centavos |
+| Saldo extracto calc | `conciliacion_cab.extractocalc` de esa conciliación (0 si no hay) |
+| Diferencia | \|saldo extracto − saldo extracto calc\|, redondeada a centavos; hasta $1 se muestra $0,00 |
+| Saldo libros | débitos − créditos de la cuenta en los comprobantes activos hasta la fecha final, desde el principio |
+| Estado | ver abajo; la página legacy lo mostraba solo con el color de la fila y el título |
+| Extractos | el extracto subido para el periodo (`cont_extractos_conciliacion`, activo), para descargar |
+
+Solo se listan las cuentas con **saldo en libros** o con **movimiento** en el
+periodo (débitos + créditos de los comprobantes activos del periodo).
+
+**Estado** (`App\Accounting\BankReconciliation\BankReconciliationLine::compute()`):
+
+- **Sin Conciliar** (blanco): no hay conciliación guardada para exactamente
+  ese periodo.
+- **En Proceso** (amarillo): hay conciliación y la diferencia pasa de $1.
+- **Conciliado** (gris): hay conciliación, la diferencia es de $1 o menos y el
+  saldo extracto no es cero; o los dos saldos del extracto y el saldo en
+  libros son cero.
+- En cualquier otro caso con conciliación: **Sin Conciliar**.
+
+**Filtros:** fecha inicial y final; por defecto el primer y el último día del
+mes actual. La fecha final no se digita: al cambiar la inicial pasa a ser el
+último día de su mes, como en la página legacy.
+
+**Doble clic** sobre una fila: abre la conciliación de la cuenta
+(`cont-conciliacionNuevo.php?cod=&fec=&fec1=`) en otra ventana, con las fechas
+de los filtros.
+
+**Exportar PDF / Excel:** las filas de la pantalla (ninguna antes de Buscar),
+con las fechas de los filtros en el encabezado del PDF.
+
+La URL queda con los filtros (`?fechai=&fechaf=`) y, abierta así, busca de
+una vez.
+
+El permiso es el de la opción del menú **Informe Conciliacion** (`w` en
+`cont-buscaconciliacion`), como en los demás reportes de contabilidad. La
+página legacy no revisaba permisos.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Dominio | `app/Accounting/BankReconciliation/`: `BankReconciliationCalculator` (las consultas), `BankReconciliationLine` (diferencia y estado), `BankReconciliationStatus`, `BankReconciliationCriteria`, `BankReconciliationRequest`, `BankReconciliationPdf`, `BankReconciliationSpreadsheet` |
+| Controlador | `Controladores/Contabilidad/Reportes/InformeConciliacion.php` |
+| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
+| Vista | `Vistas/Contabilidad/Reportes/InformeConciliacion/reporte.php` |
+| Vue | `assets/js/Contabilidad/Reportes/informe_conciliacion.js` |
+| Pruebas | `tests/Unit/Accounting/BankReconciliation/` |
+
+## Endpoints
+
+Todos son `POST` a `/Contabilidad/Reportes/InformeConciliacion/<método>`.
+
+| Método | Recibe | Responde |
+|---|---|---|
+| `getDatos` | — | `fechai`, `fechaf` (primer y último día del mes) |
+| `getReporte` | `fechai`, `fechaf` (Y-m-d) | `data`: las filas, con los valores formateados (`*_formato`) y `statement_url` |
+| `pdf` | `fechai`, `fechaf`, `filas` (JSON, las de la pantalla) | el PDF |
+| `excel` | `filas` (JSON, las de la pantalla) | `conciliacion bancaria.xlsx` |
+
+## Cómo se comparó con la página legacy
+
+Se ejecutó la lógica de la página legacy, tal cual, y la nueva sobre las bases
+locales de los tenants, para cada periodo con conciliaciones guardadas, un mes
+sin ninguna y un periodo que empieza a mitad de mes. Se compararon las filas
+como las imprime la pantalla (cuenta, banco, los cuatro valores formateados,
+estado y archivo del extracto):
+
+| Tenant | Periodos | Filas | Diferencias |
+|---|---|---|---|
+| cubarral_alcal | 305 | 20.173 | 0 |
+| santa_rosalia_alcal | 55 | 3.157 | 0 |
+| san_juan_alcal | 12 | 866 | 0 |
+| aguas_castillo | 70 | 210 | 0 |
+| cubarral_servicios | 164 | 537 | 0 |
+
+## Las páginas legacy
+
+| Página | Ahora |
+|---|---|
+| `cont-buscaconciliacion.php` | Redirige a la pantalla nueva (`RETIRED`, con su código como registro). Se queda porque es la ruta de la opción del menú que lleva los permisos, y `cont-conciliacionNuevo.php` revisa el permiso `u` de esa opción. |
+| `cont-conciliacionexcel.php`, `pdfreporteconciliacion.php` | Marcados `RETIRED`: ya nadie les envía nada. |
+
+`cont-archivos_extractos.php` no se tocó: la página legacy tenía la función que
+lo abría (`despliegamodal2`) pero nunca la llamaba.
+
+## Errores de lógica conservados
+
+Estos errores venían de la página legacy y **siguen igual**. Se listan para
+que contabilidad decida cuáles corregir.
+
+### Estado y diferencia
+
+1. **Una diferencia de hasta $1 cuenta como ninguna y se muestra $0,00**: la
+   columna Diferencia no muestra la diferencia real cuando es de un peso o
+   menos, y la cuenta sale Conciliado.
+2. **"En Proceso" no tiene tope**: cualquier diferencia de más de $1 es "En
+   Proceso", sea de $2 o de $25 millones. La página tenía una segunda
+   condición idéntica para diferencias menores de $10.000, que no cambiaba
+   nada (parece que se pensó un tercer estado que nunca existió).
+3. **No se usa la diferencia guardada** (`conciliacion_cab.diferencia`): se
+   vuelve a calcular con los dos saldos del extracto, y solo el saldo
+   extracto se redondea a centavos (el calculado no).
+4. **Una conciliación con saldo extracto en cero queda "Sin Conciliar"** si el
+   saldo en libros no es cero, o si el saldo extracto calculado no es
+   exactamente cero (aunque la diferencia sea menor de $1), aunque la
+   conciliación exista.
+5. **El estado no mira el saldo en libros de hoy**: "Conciliado" solo compara
+   los dos saldos guardados en la conciliación. Si después de conciliar se
+   registran o anulan comprobantes del periodo, la cuenta sigue saliendo
+   Conciliado.
+
+### Periodo
+
+6. **La conciliación y el extracto se buscan por exactamente las dos fechas
+   del filtro.** Con una fecha inicial que no es el día 1, o un periodo que
+   no coincide con el guardado, ninguna cuenta encuentra su conciliación y
+   todas salen "Sin Conciliar".
+7. **Solo se puede consultar un mes**: la fecha final siempre pasa a ser el
+   último día del mes de la inicial.
+8. **Si hay dos conciliaciones o dos extractos** de la misma cuenta y periodo,
+   se toma el que la base lea primero (no hay `ORDER BY`). En las bases
+   revisadas no hay duplicados.
+
+### Cuentas y saldos
+
+9. **Solo entran las cuentas auxiliares que empiezan por 1110**; las
+   inactivas también.
+10. **Una cuenta con conciliación pero sin saldo y sin movimiento no sale.**
+11. **El saldo en libros cuenta las líneas en cualquier estado**: solo se
+    excluyen los comprobantes anulados (`comprobante_cab.estado`), no las
+    líneas anuladas (`comprobante_det.estado`).
+
+### Doble clic y exportar
+
+12. **El doble clic usa las fechas que estén en el filtro**, no las de la
+    búsqueda que se ve: si se cambió la fecha después de buscar, abre la
+    conciliación de otro periodo.
+13. **El PDF lleva en el encabezado las fechas del filtro**, no las de la
+    búsqueda; las filas son las de la pantalla. Antes de buscar, el PDF y el
+    Excel salen vacíos.
+14. **El PDF y el Excel se arman con lo que envía el navegador**, como en la
+    página legacy: no se recalculan en el servidor.
+15. **En el Excel los valores son texto** ("$1.234,56"): no se pueden sumar
+    ni ordenar como números.
+
+## Qué cambió respecto a la página legacy
+
+No cambia lo que se calcula ni lo que se muestra. Cambia:
+
+- **Seguridad:** el SQL usa sentencias preparadas. Antes las fechas del
+  formulario iban pegadas a la consulta.
+- **Permisos:** se revisa `w` de la opción del menú. Antes cualquiera que
+  abriera la página la veía.
+- **Estado:** se muestra en su propia columna, además del color de la fila.
+  Las filas "Sin Conciliar" que sí tenían conciliación ya no toman el color
+  de la fila alterna.
+- **PDF:** usa el diseño común (`App\Pdf\DocumentPdf`). El legacy decía
+  "FECHA IMPRESION" seguido de un campo que no existía.
+- **Enter en la fecha** ya no dice "Debe ingresar fechas para el informe"
+  con las fechas puestas (enviaba el formulario sin buscar).
+- **Fechas inválidas:** se rechazan con un mensaje. Antes, una fecha mal
+  digitada se consultaba como `--`.
+- **Agenda** no aparece, como en las demás pantallas nuevas.
