@@ -894,7 +894,12 @@
             $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND cpp.pago = '$filtros[medio_pago]'" : ""; 
             $filtros['indicador'] = isset($filtros['indicador']) ? " AND cpp.indicador = '$filtros[indicador]'" : ""; 
             $filtros['bpin'] = isset($filtros['bpin']) ? " AND cpp.codigo = '$filtros[bpin]'" : ""; 
-            $filtros['meta'] = isset($filtros['meta']) && $filtros['meta'] !="" ? " AND cpp.meta = '$filtros[meta]'" : ""; 
+            if (isset($filtros['meta']) && trim($filtros['meta']) !== "") {
+                $strFiltroMeta = trim($filtros['meta']) === "0" ? "" : trim($filtros['meta']);
+                $filtros['meta'] = " AND cpp.meta = '$strFiltroMeta'";
+            } else {
+                $filtros['meta'] = "";
+            }
             $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND cpp.vigencia = '$filtros[vigencia_gasto]'" : ""; 
 
             if($intPaginas != 0){
@@ -940,7 +945,7 @@
                     pp.vigencia_gasto AS vigencia,
                     pp.medio_pago AS pago,
                     pp.indicador_producto AS indicador,
-                    pp.metas AS meta,
+                    IF(pp.metas IS NULL OR TRIM(pp.metas) = '' OR TRIM(pp.metas) = '0', '', TRIM(pp.metas)) AS meta,
                     'inicial' AS origen
                 FROM ccpproyectospresupuesto_presupuesto pp
                 JOIN ccpproyectospresupuesto cap 
@@ -959,7 +964,7 @@
                     pp.codigo_vigenciag,
                     pp.medio_pago,
                     pp.programatico,
-                    pp.meta,
+                    IF(pp.meta IS NULL OR TRIM(pp.meta) = '' OR TRIM(pp.meta) = '0', '', TRIM(pp.meta)),
                     'traslado'
                 FROM ccpet_traslados pp
                 JOIN ccpproyectospresupuesto cap 
@@ -978,7 +983,7 @@
                     pp.codigo_vigenciag,
                     pp.medio_pago,
                     pp.programatico,
-                    pp.meta,
+                    IF(pp.meta IS NULL OR TRIM(pp.meta) = '' OR TRIM(pp.meta) = '0', '', TRIM(pp.meta)),
                     'adicion'
                 FROM ccpet_adiciones pp
                 JOIN ccpproyectospresupuesto cap 
@@ -997,7 +1002,7 @@
                     pp.codigo_vigenciag,
                     pp.medio_pago,
                     pp.programatico,
-                    pp.meta,
+                    IF(pp.meta IS NULL OR TRIM(pp.meta) = '' OR TRIM(pp.meta) = '0', '', TRIM(pp.meta)),
                     'reduccion'
                 FROM ccpet_reducciones pp
                 JOIN ccpproyectospresupuesto cap 
@@ -1010,99 +1015,101 @@
             WHERE cp.estado = 'S' AND (cpp.codigo LIKE '$strBuscar%' OR cpp.nombre LIKE '$strBuscar%' OR cpp.fuente LIKE '$strBuscar%') 
             AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
-            GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago,cpp.indicador,cpp.meta
-            ORDER BY cpp.id DESC $limit";
+            GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago, cpp.indicador, cpp.meta
+            ORDER BY cpp.id DESC, cpp.codigo, cpp.indicador, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago, cpp.meta $limit";
 
-            $sqlTotal = "SELECT DISTINCT count(*) as total
-            FROM (
-                SELECT 
-                    cap.id,
-                    cap.codigo,
-                    cap.nombre,
-                    pp.codproyecto AS proyecto_id,
-                    cap.vigencia AS vigencia_proyecto,
-                    pp.id_fuente AS fuente,
-                    cap.idunidadej AS seccion,
-                    pp.vigencia_gasto AS vigencia,
-                    pp.medio_pago AS pago,
-                    pp.indicador_producto AS indicador,
-                    pp.metas AS meta,
-                    'inicial' AS origen
-                FROM ccpproyectospresupuesto_presupuesto pp
-                JOIN ccpproyectospresupuesto cap 
-                    ON cap.id = pp.codproyecto
+            $sqlTotal = "SELECT COUNT(*) AS total FROM (
+                SELECT 1
+                FROM (
+                    SELECT 
+                        cap.id,
+                        cap.codigo,
+                        cap.nombre,
+                        pp.codproyecto AS proyecto_id,
+                        cap.vigencia AS vigencia_proyecto,
+                        pp.id_fuente AS fuente,
+                        cap.idunidadej AS seccion,
+                        pp.vigencia_gasto AS vigencia,
+                        pp.medio_pago AS pago,
+                        pp.indicador_producto AS indicador,
+                        IF(pp.metas IS NULL OR TRIM(pp.metas) = '' OR TRIM(pp.metas) = '0', '', TRIM(pp.metas)) AS meta,
+                        'inicial' AS origen
+                    FROM ccpproyectospresupuesto_presupuesto pp
+                    JOIN ccpproyectospresupuesto cap 
+                        ON cap.id = pp.codproyecto
 
-                UNION ALL
+                    UNION ALL
 
-                SELECT 
-                    cap.id,
-                    cap.codigo,
-                    cap.nombre,
-                    cap.id AS proyecto_id,
-                    pp.vigencia,
-                    pp.fuente,
-                    pp.seccion_presupuestal,
-                    pp.codigo_vigenciag,
-                    pp.medio_pago,
-                    pp.programatico,
-                    pp.meta,
-                    'traslado'
-                FROM ccpet_traslados pp
-                JOIN ccpproyectospresupuesto cap 
-                    ON cap.codigo = pp.bpim
+                    SELECT 
+                        cap.id,
+                        cap.codigo,
+                        cap.nombre,
+                        cap.id AS proyecto_id,
+                        pp.vigencia,
+                        pp.fuente,
+                        pp.seccion_presupuestal,
+                        pp.codigo_vigenciag,
+                        pp.medio_pago,
+                        pp.programatico,
+                        IF(pp.meta IS NULL OR TRIM(pp.meta) = '' OR TRIM(pp.meta) = '0', '', TRIM(pp.meta)),
+                        'traslado'
+                    FROM ccpet_traslados pp
+                    JOIN ccpproyectospresupuesto cap 
+                        ON cap.codigo = pp.bpim
 
-                UNION ALL
+                    UNION ALL
 
-                SELECT 
-                    cap.id,
-                    cap.codigo,
-                    cap.nombre,
-                    cap.id AS proyecto_id,
-                    pp.vigencia,
-                    pp.fuente,
-                    pp.seccion_presupuestal,
-                    pp.codigo_vigenciag,
-                    pp.medio_pago,
-                    pp.programatico,
-                    pp.meta,
-                    'adicion'
-                FROM ccpet_adiciones pp
-                JOIN ccpproyectospresupuesto cap 
-                    ON cap.codigo = pp.bpim
+                    SELECT 
+                        cap.id,
+                        cap.codigo,
+                        cap.nombre,
+                        cap.id AS proyecto_id,
+                        pp.vigencia,
+                        pp.fuente,
+                        pp.seccion_presupuestal,
+                        pp.codigo_vigenciag,
+                        pp.medio_pago,
+                        pp.programatico,
+                        IF(pp.meta IS NULL OR TRIM(pp.meta) = '' OR TRIM(pp.meta) = '0', '', TRIM(pp.meta)),
+                        'adicion'
+                    FROM ccpet_adiciones pp
+                    JOIN ccpproyectospresupuesto cap 
+                        ON cap.codigo = pp.bpim
 
-                UNION ALL
+                    UNION ALL
 
-                SELECT 
-                    cap.id,
-                    cap.codigo,
-                    cap.nombre,
-                    cap.id AS proyecto_id,
-                    pp.vigencia,
-                    pp.fuente,
-                    pp.seccion_presupuestal,
-                    pp.codigo_vigenciag,
-                    pp.medio_pago,
-                    pp.programatico,
-                    pp.meta,
-                    'reduccion'
-                FROM ccpet_reducciones pp
-                JOIN ccpproyectospresupuesto cap 
-                    ON cap.codigo = pp.bpim
+                    SELECT 
+                        cap.id,
+                        cap.codigo,
+                        cap.nombre,
+                        cap.id AS proyecto_id,
+                        pp.vigencia,
+                        pp.fuente,
+                        pp.seccion_presupuestal,
+                        pp.codigo_vigenciag,
+                        pp.medio_pago,
+                        pp.programatico,
+                        IF(pp.meta IS NULL OR TRIM(pp.meta) = '' OR TRIM(pp.meta) = '0', '', TRIM(pp.meta)),
+                        'reduccion'
+                    FROM ccpet_reducciones pp
+                    JOIN ccpproyectospresupuesto cap 
+                        ON cap.codigo = pp.bpim
 
-            ) cpp
-			LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
-            INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
-            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '$strBuscar%' OR cpp.nombre LIKE '$strBuscar%' OR cpp.fuente LIKE '$strBuscar%') 
-            AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
-            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
-            GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago,cpp.indicador,cpp.meta";
+                ) cpp
+                LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
+                INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
+                INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
+                WHERE cp.estado = 'S' AND (cpp.codigo LIKE '$strBuscar%' OR cpp.nombre LIKE '$strBuscar%' OR cpp.fuente LIKE '$strBuscar%') 
+                AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
+                $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
+                GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago, cpp.indicador, cpp.meta
+            ) AS total_rubros";
             
 
             $request = $con->select_all($sql);
             foreach ($request as &$pro) {
                 $strBpin = $pro['codigo'];
-                $strDependencia = $pro['dependencia'];
+                $strDependencia = $pro['seccion'];
                 $strMedioPago = $pro['pago'];
                 $strFuente = $pro['fuente'];
                 $strMeta = $pro['meta'] != "" && $pro['meta'] != 0 ? $pro['meta'] : "";
@@ -1124,6 +1131,8 @@
                     "fuente"=>$strFuente,
                     "meta"=>$strMeta,
                     "vig_gasto"=>$intVigenciaGasto,
+                    "con"=>$con,
+                    "incluir_solicitudes"=>!empty($filtros['incluir_solicitudes']),
                 ]);
 
                 if(!empty($arrPtto)){
@@ -1154,7 +1163,7 @@
             unset($pro);
 
             $totalRecords = $con->select($sqlTotal)['total'];
-            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = ($intPaginas > 0 && $totalRecords > 0) ? intval(ceil($totalRecords/$intPaginas)) : 1;
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             
             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));

@@ -789,6 +789,70 @@
         $row = $con->select_all($sql);
         return $row;
     }
+    function valorSolicitudesCdpPendientes($parametros, $con = null) {
+        $con = $con ? $con : (isset($parametros['con']) ? $parametros['con'] : getConexion());
+        $vigencia = $parametros['vigencia'] ?? '';
+        $fuente = $parametros['fuente'] ?? '';
+        $dependencia = $parametros['dependencia'] ?? '';
+        $medioPago = $parametros['medio_pago'] ?? '';
+        $vigGasto = $parametros['vig_gasto'] ?? '';
+        $tipoPresupuesto = $parametros['tipo_presupuesto'] ?? '';
+
+        $filtroSinCdpActivo = "AND cab.estado = 'S'
+            AND NOT EXISTS (
+                SELECT 1
+                FROM ccpet_solicitud_cdp cs
+                INNER JOIN ccpetcdp cdp
+                    ON cdp.consvigencia = cs.consecutivo
+                    AND cdp.vigencia = cs.vigencia
+                    AND cdp.tipo_mov = '201'
+                WHERE cs.id_solicitud_cdp = cab.id
+                  AND cs.vigencia = cab.vigencia
+                  AND cdp.estado NOT IN ('N')
+            )";
+
+        if ($tipoPresupuesto == 3) {
+            $bpin = $parametros['bpin'] ?? '';
+            $indicador = $parametros['indicador'] ?? '';
+            $meta = isset($parametros['meta']) ? trim((string)$parametros['meta']) : '';
+            $metaNorm = ($meta === '' || $meta === '0') ? '' : $meta;
+
+            $sql = "SELECT COALESCE(SUM(det.valor), 0) AS valor_total_solicitud
+                FROM plan_solicitud_cdp_det AS det
+                INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id
+                INNER JOIN ccpproyectospresupuesto AS bp ON det.id_bpin = bp.id
+                WHERE bp.codigo = '$bpin'
+                AND bp.vigencia = '$vigencia'
+                AND det.fuente = '$fuente'
+                AND det.indicador = '$indicador'
+                AND cab.vigencia = '$vigencia'
+                AND det.id_vig_gasto = '$vigGasto'
+                AND det.medio_pago = '$medioPago'
+                AND det.dependencia = '$dependencia'
+                AND IF(det.meta IS NULL OR TRIM(det.meta) = '' OR TRIM(det.meta) = '0', '', TRIM(det.meta)) = '$metaNorm'
+                $filtroSinCdpActivo";
+        } else {
+            $cuenta = $parametros['cuenta'] ?? '';
+            $cpc = isset($parametros['cpc']) ? trim((string)$parametros['cpc']) : '';
+            $critCpc = ($cpc !== '' && $cpc !== '%') ? " AND det.cpc LIKE '$cpc'" : '';
+
+            $sql = "SELECT COALESCE(SUM(det.valor), 0) AS valor_total_solicitud
+                FROM plan_solicitud_cdp_det AS det
+                INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id
+                WHERE det.cuenta = '$cuenta'
+                AND det.fuente = '$fuente'
+                AND cab.vigencia = '$vigencia'
+                AND det.dependencia = '$dependencia'
+                AND det.medio_pago = '$medioPago'
+                AND det.id_vig_gasto = '$vigGasto'
+                $critCpc
+                $filtroSinCdpActivo";
+        }
+
+        $data = $con->select($sql);
+        return floatval($data['valor_total_solicitud'] ?? 0);
+    }
+
     function saldoRubroGastoCcpet($parametros) {
         /* Parametros para esta función sera los siguientes:
         cuenta => cuentas ccpet
@@ -801,9 +865,10 @@
         indicador => indicador que se obtiene de sector, programa y producto
         vigencia => año de consulta
         area => area, nuevo parametro.
+        incluir_solicitudes => bool, true únicamente desde Solicitud de CDP para descontar solicitudes activas sin CDP
         */
 
-        $con = getConexion();
+        $con = isset($parametros['con']) ? $parametros['con'] : getConexion();
         $inicial = 0;
         $adicion = 0;
         $reduccion = 0;
@@ -811,6 +876,7 @@
         $contracredito = 0;
         $saldoCdp = 0;
         $saldoFinal = 0;
+        $incluirSolicitudes = !empty($parametros['incluir_solicitudes']);
 
         $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
 
@@ -847,12 +913,10 @@
 
             $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE bpim = '$parametros[bpin]' AND fuente = '$parametros[fuente]' AND indicador_producto = '$parametros[indicador]' AND vigencia = '$parametros[vigencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND tipo_mov LIKE '4%' AND seccion_presupuestal = '$parametros[dependencia]' AND meta LIKE '$parametros[meta]%'";
 
-            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.id_bpin = $bpinId AND det.fuente = '$parametros[fuente]' AND det.indicador = '$parametros[indicador]' AND cab.vigencia = '$parametros[vigencia]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND det.medio_pago = '$parametros[medio_pago]' AND det.dependencia = '$parametros[dependencia]' AND cab.id_area_solicitante = '$parametros[area]' AND cab.estado = 'S' AND det.meta LIKE '$parametros[meta]%'";
-
             $data_cdp = $con->select($sql_cdp);
             $data_cdp_rev = $con->select($sql_cdp_rev);
-            $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
-            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
+            $valorSolicitudes = $incluirSolicitudes ? valorSolicitudesCdpPendientes($parametros, $con) : 0;
+            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $valorSolicitudes;
 
             $cuentaValida = '';
         }
@@ -866,11 +930,10 @@
 
             $sql_cdp_rev = "SELECT SUM(valor) AS valor_total_cdp_rev FROM ccpetcdp_detalle WHERE cuenta = '$parametros[cuenta]' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND medio_pago = '$parametros[medio_pago]' AND codigo_vigenciag = '$parametros[vig_gasto]' $critCpc_cdp AND tipo_mov LIKE '4%'";
 
-            $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud FROM plan_solicitud_cdp_det AS det INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id WHERE det.cuenta = '$parametros[cuenta]' AND det.fuente = '$parametros[fuente]' AND cab.vigencia = '$parametros[vigencia]' AND det.dependencia = '$parametros[dependencia]' AND det.medio_pago = '$parametros[medio_pago]' AND det.id_vig_gasto = '$parametros[vig_gasto]' AND cab.id_area_solicitante = '$parametros[area]' $critCpc_sol_cdp AND cab.estado = 'S'";
             $data_cdp = $con->select($sql_cdp);
             $data_cdp_rev = $con->select($sql_cdp_rev);
-            $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
-            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $data_solicitud_cdp["valor_total_solicitud"];
+            $valorSolicitudes = $incluirSolicitudes ? valorSolicitudesCdpPendientes($parametros, $con) : 0;
+            $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"] + $valorSolicitudes;
 
             $cuentaValida = $parametros['cuenta'];
         }
