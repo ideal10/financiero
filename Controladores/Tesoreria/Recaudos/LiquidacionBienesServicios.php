@@ -93,11 +93,13 @@ class LiquidacionBienesServicios extends Controllers
         $this->requirePermission('r');
 
         $number = (int) explode(',', (string) $params)[0];
+        $annulment = $this->repository()->annulment((string) $number);
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
+            'anular' => ['mostrar' => ($annulment['annulment'] ?? '') === 'allowed' && checkPermiso('d', self::OPTION), 'funcion' => 'anular()'],
             'atras' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL."?liquidacion={$number}"],
         ];
         $data['titulo_pagina'] = self::TITLE;
@@ -247,8 +249,12 @@ class LiquidacionBienesServicios extends Controllers
     {
         $this->requirePermission('d', json: true);
 
-        $this->repository()->annul($this->input('liquidacion'));
-        $this->respond(['status' => true]);
+        try {
+            $this->repository()->annul($this->input('liquidacion'));
+        } catch (InvalidSettlement $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+        $this->respond(['status' => true, 'msg' => 'La liquidación se anuló con éxito.']);
     }
 
     /**
@@ -261,7 +267,8 @@ class LiquidacionBienesServicios extends Controllers
 
         $number = $this->input('liquidacion');
         $catalog = $this->catalog();
-        $settlement = $this->repository()->find($number, $catalog->defaultWithholdings());
+        $repository = $this->repository();
+        $settlement = $repository->find($number, $catalog->defaultWithholdings());
         if ($settlement === null) {
             $this->respond(['status' => false, 'msg' => "La liquidación {$number} no existe."]);
         }
@@ -269,6 +276,7 @@ class LiquidacionBienesServicios extends Controllers
         $this->respond([
             'status' => true,
             'liquidacion' => $settlement->toArray(),
+            'recaudo' => $repository->annulment($number),
             'letras' => $this->inWords($settlement->total()),
             'retenciones' => $catalog->withholdings(),
         ]);

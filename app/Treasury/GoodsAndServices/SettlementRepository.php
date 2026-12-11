@@ -44,9 +44,6 @@ final class SettlementRepository
 
         return array_map(function (array $row): array {
             $number = $this->number($row['id_recaudo']);
-            $receipt = Query::select($this->connection, 'SELECT id_recibos, estado FROM teso_ingreso_bienes_servicios WHERE id_recaudo = ? LIMIT 1', [$number])[0] ?? null;
-            $receiptNumber = $receipt === null ? '0' : $this->number($receipt['id_recibos']);
-            $isActive = $row['estado'] === 'S';
 
             return [
                 'number' => $number,
@@ -54,19 +51,28 @@ final class SettlementRepository
                 'third_party_name' => $this->names->thirdParty((string) $row['tercero']),
                 'date' => (string) $row['fecha'],
                 'concept' => (string) $row['concepto'],
-                'receipt' => $receiptNumber,
                 'status' => (string) $row['estado'],
-                'annulment' => match (true) {
-                    $receipt !== null && $receipt['estado'] === 'S' => 'collected',
-                    $isActive => 'allowed',
-                    default => 'annulled',
-                },
+                ...$this->collection($number, (string) $row['estado']),
             ];
         }, $rows);
     }
 
     /**
-     * Marks the settlement annulled.
+     * The receipt that collected the settlement and whether it can be
+     * annulled, or null when the settlement does not exist.
+     *
+     * @return array{receipt: string, annulment: 'collected'|'allowed'|'annulled'}|null
+     */
+    public function annulment(string $number): ?array
+    {
+        $status = Query::select($this->connection, 'SELECT estado FROM tesobienesservicios WHERE id_recaudo = ?', [$number])[0]['estado'] ?? null;
+
+        return $status === null ? null : $this->collection($number, (string) $status);
+    }
+
+    /**
+     * Marks the settlement annulled, unless it was collected or already
+     * annulled.
      *
      * The legacy screen also meant to annul its voucher, but that UPDATE
      * separated its conditions with a comma and never ran, so the voucher
@@ -74,6 +80,17 @@ final class SettlementRepository
      */
     public function annul(string $number): void
     {
+        $annulment = $this->annulment($number);
+        if ($annulment === null) {
+            throw new InvalidSettlement("La liquidación {$number} no existe.");
+        }
+        if ($annulment['annulment'] === 'collected') {
+            throw new InvalidSettlement("La liquidación {$number} ya tiene el recaudo {$annulment['receipt']} y no se puede anular.");
+        }
+        if ($annulment['annulment'] === 'annulled') {
+            throw new InvalidSettlement("La liquidación {$number} ya está anulada.");
+        }
+
         Query::execute($this->connection, "UPDATE tesobienesservicios SET estado = 'N' WHERE id_recaudo = ?", [$number]);
     }
 
@@ -139,6 +156,23 @@ final class SettlementRepository
             $lines,
             [...$withholdings, ...$defaultWithholdings],
         );
+    }
+
+    /**
+     * @return array{receipt: string, annulment: 'collected'|'allowed'|'annulled'}
+     */
+    private function collection(string $number, string $status): array
+    {
+        $receipt = Query::select($this->connection, 'SELECT id_recibos, estado FROM teso_ingreso_bienes_servicios WHERE id_recaudo = ? LIMIT 1', [$number])[0] ?? null;
+
+        return [
+            'receipt' => $receipt === null ? '0' : $this->number($receipt['id_recibos']),
+            'annulment' => match (true) {
+                $receipt !== null && $receipt['estado'] === 'S' => 'collected',
+                $status === 'S' => 'allowed',
+                default => 'annulled',
+            },
+        ];
     }
 
     /**

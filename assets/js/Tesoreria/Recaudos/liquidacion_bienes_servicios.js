@@ -67,7 +67,7 @@ const app = {
                 fecha_final: filtros.get("fecha_final") ?? ymd(hoy),
             },
             isBuscado: false,
-            isAnulable: false,
+            objRecaudo: null,
             intResaltado: Number(params.get("liquidacion") ?? 0),
             arrData: [],
 
@@ -102,7 +102,6 @@ const app = {
         } else if (pageType === 2) {
             this.getDatos(this.$refs.intConsecutivo.value);
         } else if (pageType === 3) {
-            this.isAnulable = this.$refs.isAnulable?.value === "1";
             // The legacy screen searched only when asked; a search kept in the address, or Atrás from a settlement, runs again.
             const params = new URLSearchParams(window.location.search);
             if (params.has("fecha_inicial") || params.has("liquidacion")) {
@@ -367,25 +366,6 @@ const app = {
             window.history.replaceState(null, "", urlBuscar + "?" + params.toString());
         },
 
-        async anular(liquidacion) {
-            const result = await Swal.fire({
-                icon: "question",
-                title: "¿Esta Seguro de Anular?",
-                showDenyButton: true,
-                confirmButtonText: "Anular",
-                denyButtonText: "Cancelar",
-            });
-            if (!result.isConfirmed) {
-                return;
-            }
-            const objData = await this.post("anular", { liquidacion });
-            if (!objData.status) {
-                this.alerta(objData.msg);
-                return;
-            }
-            this.getBuscar();
-        },
-
         verLiquidacion(liquidacion) {
             window.location.href = urlVer + liquidacion;
         },
@@ -404,6 +384,28 @@ const app = {
             this.strLetras = objData.letras;
             this.arrRetencionesDisponibles = objData.retenciones;
             this.arrRetenciones = objData.liquidacion.withholdings;
+            this.objRecaudo = objData.recaudo;
+        },
+
+        /** Annuls the settlement on the screen; the page reloads so the toolbar and the status follow. */
+        async anular() {
+            const result = await Swal.fire({
+                icon: "question",
+                title: "¿Esta Seguro de Anular?",
+                showDenyButton: true,
+                confirmButtonText: "Anular",
+                denyButtonText: "Cancelar",
+            });
+            if (!result.isConfirmed) {
+                return;
+            }
+            const objData = await this.post("anular", { liquidacion: this.objLiquidacion.number });
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            await Swal.fire({ icon: "success", title: objData.msg });
+            window.location.reload();
         },
 
         /** The PDF prints the withholdings on the screen, as the legacy one did. */

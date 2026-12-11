@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
+use App\Treasury\GoodsAndServices\InvalidSettlement;
 use App\Treasury\GoodsAndServices\SettlementRepository;
 use App\Treasury\GoodsAndServices\SettlementSearch;
 use App\Treasury\GoodsAndServices\SettlementWithholding;
@@ -57,6 +58,43 @@ final class SettlementRepositoryTest extends TestCase
 
         $this->assertSame('N', $con->query('SELECT estado FROM tesobienesservicios WHERE id_recaudo = 3')->fetch_row()[0]);
         $this->assertSame('1', $con->query('SELECT estado FROM comprobante_cab WHERE numerotipo = 3')->fetch_row()[0]);
+    }
+
+    public function test_it_tells_one_settlements_receipt_and_whether_it_can_be_annulled(): void
+    {
+        $repository = $this->repository();
+
+        $this->assertSame(['receipt' => '0', 'annulment' => 'allowed'], $repository->annulment('3'));
+        $this->assertSame(['receipt' => '5', 'annulment' => 'collected'], $repository->annulment('2'));
+        $this->assertSame(['receipt' => '6', 'annulment' => 'annulled'], $repository->annulment('1'));
+        $this->assertNull($repository->annulment('99'));
+    }
+
+    public function test_a_collected_settlement_is_not_annulled(): void
+    {
+        $con = $this->database();
+
+        try {
+            $this->repository($con)->annul('2');
+            $this->fail('A collected settlement was annulled.');
+        } catch (InvalidSettlement $e) {
+            $this->assertSame('La liquidación 2 ya tiene el recaudo 5 y no se puede anular.', $e->getMessage());
+        }
+        $this->assertSame('S', $con->query('SELECT estado FROM tesobienesservicios WHERE id_recaudo = 2')->fetch_row()[0]);
+    }
+
+    public function test_an_annulled_or_missing_settlement_is_not_annulled_again(): void
+    {
+        $repository = $this->repository();
+
+        foreach (['1' => 'La liquidación 1 ya está anulada.', '99' => 'La liquidación 99 no existe.'] as $number => $message) {
+            try {
+                $repository->annul((string) $number);
+                $this->fail("Settlement {$number} was annulled.");
+            } catch (InvalidSettlement $e) {
+                $this->assertSame($message, $e->getMessage());
+            }
+        }
     }
 
     public function test_it_shows_a_settlement_as_the_legacy_screen_did(): void
