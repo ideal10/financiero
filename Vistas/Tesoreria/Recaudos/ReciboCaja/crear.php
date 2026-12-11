@@ -58,7 +58,7 @@
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">No recibo:</label>
-            <input type="text" class="text-center" :value="intConsecutivo" readonly>
+            <input type="text" class="text-center" :value="intConsecutivo" disabled>
         </div>
         <div class="form-control w-15">
             <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
@@ -66,7 +66,7 @@
         </div>
         <div class="form-control w-15">
             <label class="form-label">Vigencia:</label>
-            <input type="text" class="text-center" :value="strVigencia" readonly>
+            <input type="text" class="text-center" :value="strVigencia" disabled>
         </div>
         <div class="form-control w-25">
             <label class="form-label">Recaudo<span class="text-danger fw-bolder">*</span>:</label>
@@ -83,7 +83,7 @@
         </div>
         <div v-if="strTipo == '1'" class="form-control w-15">
             <label class="form-label">Tipo:</label>
-            <input type="text" value="Por Liquidacion" readonly>
+            <input type="text" value="Por Liquidacion" disabled>
         </div>
     </div>
     <div class="d-flex flex-wrap">
@@ -99,7 +99,7 @@
             <label class="form-label">Cuenta bancaria<span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar la cuenta bancaria" placeholder="Doble clic para buscar" v-model="objCuenta.numero" @dblclick="abrirCuentas()" autocomplete="off">
-                <input type="text" :value="objCuenta.nombre" readonly>
+                <input type="text" :value="objCuenta.nombre" disabled>
             </div>
         </div>
     </div>
@@ -107,17 +107,17 @@
         <div class="form-control" :class="strTipo == '1' || strTipo == '2' ? 'w-50' : 'w-75'">
             <label class="form-label">Contribuyente:</label>
             <div class="d-flex">
-                <input type="text" class="w-30 me-1" :value="objLiquidacion.third_party" title="Documento" readonly>
-                <input type="text" :value="objLiquidacion.third_party_name" :title="objLiquidacion.third_party_name" readonly>
+                <input type="text" class="w-30 me-1" :value="objLiquidacion.third_party" title="Documento" disabled>
+                <input type="text" :value="objLiquidacion.third_party_name" :title="objLiquidacion.third_party_name" disabled>
             </div>
         </div>
         <div v-if="strTipo == '1' || strTipo == '2'" class="form-control w-25">
             <label class="form-label">No cuota:</label>
-            <input type="text" class="text-center" :value="objLiquidacion.found ? objLiquidacion.installment + ' / ' + objLiquidacion.installments : ''" readonly>
+            <input type="text" class="text-center" :value="objLiquidacion.found ? objLiquidacion.installment + ' / ' + objLiquidacion.installments : ''" disabled>
         </div>
         <div class="form-control w-25">
             <label class="form-label">Valor:</label>
-            <input type="text" class="text-right fw-bold" :value="objLiquidacion.found ? '$' + $formatNumber(objLiquidacion.value) : ''" readonly>
+            <input type="text" class="text-right fw-bold" :value="objLiquidacion.found ? '$' + $formatNumber(objLiquidacion.value) : ''" disabled>
         </div>
     </div>
     <div class="d-flex">
@@ -158,7 +158,7 @@
     <div class="d-flex">
         <div class="form-control">
             <label class="form-label">Son:</label>
-            <input type="text" :value="strLetras" :title="strLetras" readonly>
+            <input type="text" :value="strLetras" :title="strLetras" disabled>
         </div>
     </div>
 <?php footerAdmin($data); ?>
