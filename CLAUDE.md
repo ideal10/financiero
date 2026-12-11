@@ -31,6 +31,10 @@ thin view: it reads the request, calls `App\` classes, and renders HTML. Do not
 move a legacy pattern into a new place: a `Helpers/` class, a model method or
 a page-local function is still the legacy pattern.
 
+AMS (Office) modules are hosted one page per module, at `/ams-{module}`, never
+one `Embed::create()` page per AMS route. ICA Tax and any future AMS module
+follow the same pattern: see [docs/ams-modules.md](docs/ams-modules.md).
+
 Pages that fatal on PHP 8 (`conectar_bd()`, `mysql_*`) are skipped in
 refactors and are never deleted. Dead or duplicated code is flagged with a
 `RETIRED` file docblock giving the reason, not deleted.

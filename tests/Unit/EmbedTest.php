@@ -64,4 +64,53 @@ final class EmbedTest extends TestCase
         $this->assertStringNotContainsString('barra_imagenes', $html);
         $this->assertStringNotContainsString('menu_desplegable', $html);
     }
+
+    public function test_the_host_script_is_configured_with_ams_origin_and_every_hosted_module(): void
+    {
+        $_SERVER['HTTP_HOST'] = 'demo.test';
+        $_SERVER['SCRIPT_NAME'] = '/ams-treasury.php';
+        $_SERVER['HTTPS'] = 'on';
+
+        $script = (new ReflectionMethod(Embed::class, 'hostScript'))->invoke(null, 'teso', 'https://tenant.ams.test', 'treasury');
+
+        $this->assertStringContainsString('"amsOrigin":"https://tenant.ams.test"', $script);
+        $this->assertStringContainsString('"module":"treasury"', $script);
+        $this->assertStringContainsString('"treasury":"https://demo.test/ams-treasury"', $script);
+        $this->assertStringContainsString('"administration":"https://demo.test/ams-administration"', $script);
+        $this->assertStringContainsString('"principal":"https://demo.test/teso-principal"', $script);
+        $this->assertStringContainsString('src="ams/embed-host.js?', $script);
+    }
+
+    public function test_a_page_that_keeps_its_own_url_has_no_module_in_the_host_script(): void
+    {
+        $_SERVER['HTTP_HOST'] = 'demo.test';
+        $_SERVER['SCRIPT_NAME'] = '/hum-ams-raw_planillas.php';
+
+        $script = (new ReflectionMethod(Embed::class, 'hostScript'))->invoke(null, 'hum', 'https://tenant.ams.test', null);
+
+        $this->assertStringContainsString('"module":null', $script);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_the_page_resolves_relative_assets_against_the_app_root(): void
+    {
+        eval('function getTemplateLegacy(string $name, $data = ""): void {}');
+        $_SERVER['HTTP_HOST'] = 'demo.test';
+        $_SERVER['SCRIPT_NAME'] = '/financiero/ams-treasury.php';
+
+        ob_start();
+        (new ReflectionMethod(Embed::class, 'renderPage'))->invoke(null, 'teso', 'Título', '', '');
+        $html = (string) ob_get_clean();
+
+        $this->assertMatchesRegularExpression('~<base href="https?://demo\.test/financiero/">~', $html);
+    }
+
+    public function test_query_parameters_are_encoded_and_empty_ones_are_omitted(): void
+    {
+        $queryParams = new ReflectionMethod(Embed::class, 'queryParams');
+
+        $this->assertSame('', $queryParams->invoke(null, []));
+        $this->assertSame('?search=a+b&page=2', $queryParams->invoke(null, ['search' => 'a b', 'page' => 2]));
+        $this->assertSame('?filter%5Bstatus%5D=open', $queryParams->invoke(null, ['filter' => ['status' => 'open']]));
+    }
 }
