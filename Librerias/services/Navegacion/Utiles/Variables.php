@@ -1699,6 +1699,17 @@
 				"orden"=>7,
 				"estado"=>1,
 				"opciones"=>[
+					/* Retired: the former "Predial" link (teso-ams-propertytax wrapper). The sync
+					   never prunes, so the row stays in existing databases and must be disabled
+					   here, otherwise the menu shows it next to the new link as a dropdown. */
+					[
+						"llave"=>"opciones.legacy.178",
+						"nombre"=>"Predial",
+						"comando"=>"TFA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"teso-ams-propertytax",
+					],
 					[
 						"llave"=>"opciones.predial.1",
 						"nombre"=>"Predial",
