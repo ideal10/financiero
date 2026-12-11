@@ -47,7 +47,7 @@ una vez.
 | Página | Ahora |
 |---|---|
 | `cont-razonabilidadsaldofinal.php` | Redirige a la pantalla nueva. Nadie la abría con parámetros. |
-| `cont-estadoComprobantesEstructura.php` | Su opción "Razonabilidad saldos finales" apunta a la pantalla nueva. |
+| `cont-estadoComprobantesEstructura.php` | Redirige al menú Estructura nuevo (`/contabilidad/herramientas/estado-comprobantes/estructura`), cuya opción "Razonabilidad saldos finales" apunta a la pantalla nueva y al que vuelve su botón Atrás. |
 | `xlsvalidarchip.php` | Sigue igual; la pantalla nueva ya no la usa. |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en

@@ -41,7 +41,7 @@ class ComprobantesDescuadrados extends Controllers
         $data['botones'] = [
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
-            'atras' => ['mostrar' => true, 'url' => URL.'/cont-estadoComprobantesEstructura.php'],
+            'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
         ];
         $data['titulo_pagina'] = 'Comprobantes descuadrados';
         $data['nombre_tipo_pagina'] = 'Reporte';

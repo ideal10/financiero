@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes now lives at
+ * contabilidad/herramientas/estado-comprobantes/menu
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu.php).
+ * This page stays as a redirect because it is the route of the menu option
+ * that carries the permissions of every Estado comprobantes screen. The code below is kept only as a record.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/menu');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

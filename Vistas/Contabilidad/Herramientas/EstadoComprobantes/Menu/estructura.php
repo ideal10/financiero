@@ -1,0 +1,22 @@
+<?php headerAdmin($data); ?>
+<div class="bg">
+    <div class="overflow-auto" style="height:70vh">
+        <ol class="list-group w-50">
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados'">Comprobantes descuadrados</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-compdescuadradoscc.php'">Comprobantes descuadrados por centros de costo</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-comprobantessincontabilizacion.php'">Comprobantes sin contabilización</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-compsincuenta.php'">Comprobantes sin cuenta contable</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-compsinutilizar.php'">Comprobantes sin utilizar</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-companulados.php'">Comprobantes anulados</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-compincompleto.php'">Comprobantes incompletos</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-compcompleto.php'">Comprobantes completos</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales'">Razonabilidad saldos finales</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-variacionesRelativas.php'">Variaciones relativas</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-cuentasdiferentesvig.php'">Cuentas no auxiliares</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-cuentasnoexistentes.php'">Cuentas no existentes en el catálogo</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-cabecerarepetida.php'">Cabeceras repetidas</li>
+            <li onclick="window.location.href='<?= URL ?>/cont-comprobantesnegativos.php'">Comprobantes negativos</li>
+        </ol>
+    </div>
+</div>
+<?php footerAdmin($data); ?>
