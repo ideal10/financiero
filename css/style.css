@@ -898,6 +898,48 @@ table.table.table-base{
 .menu-sidebar.toggle ~ .menu-sidebar-edge .menu-sidebar-handle svg{
     transform: rotate(180deg);
 }
+/*
+ * Divider between a report's filters and its table, with a tab in the middle
+ * that folds the filters away so the table gets the whole height. It is the
+ * sidebar handle turned on its side; the arrow turns around while folded.
+ */
+.filters-edge{
+    position: relative;
+    height: 16px;
+    margin: 12px 0 4px;
+    border-top: 1px solid var(--color-gray);
+}
+.filters-handle{
+    position: absolute;
+    top: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-gray);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    background-color: var(--color-white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+}
+.filters-handle:hover{
+    background-color: var(--color-secondary);
+}
+.filters-handle svg{
+    width: 16px;
+    height: 16px;
+    fill: var(--color-black-light);
+    transition: transform ease 0.5s;
+}
+.filters-edge-folded .filters-handle svg{
+    transform: rotate(180deg);
+}
 
 /*
  * The top bar runs edge to edge above the sidebar. Pages print it inside the

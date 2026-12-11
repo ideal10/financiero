@@ -26,6 +26,7 @@ const app = {
         return {
             isLoading: false,
             isGenerado: false,
+            isFiltrosOcultos: false,
             arrNiveles: [],
             arrCentros: [],
             arrExternos: [],
