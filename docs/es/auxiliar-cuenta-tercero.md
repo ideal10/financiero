@@ -61,7 +61,7 @@ abre esta pantalla con la cuenta en las dos puntas del rango.
 
 | Página | Ahora |
 |---|---|
-| `cont-auxiliarcuentatercero.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cod=&fec=&fec1=` (lo usa `cont-auxiliarcuentas.php`). La cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
+| `cont-auxiliarcuentatercero.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cod=&fec=&fec1=` (lo usaba `cont-auxiliarcuentas.php`, en una función que ningún botón llamaba). La cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
 | `cont-auxiliarcuentaterceroexcel.php` | Retirado: ya nadie lo llama. |
 | `pdfauxiliarcuentacon.php` | Sigue igual. |
 
