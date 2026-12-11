@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: a cash receipt now opens at tesoreria/recaudos/recibos-caja/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/ReciboCaja.php, App\Treasury\CashReceipt),
+ * which shows the same. This page only forwards old links (the budget income
+ * ledgers, the bulk reflect screens) and bookmarks there, keeping ?idrecibo=;
+ * without a number it opens the search. The code below is kept only as a
+ * record.
+ */
+$receipt = (int) ($_GET['idrecibo'] ?? 0);
+header('Location: tesoreria/recaudos/recibos-caja/'.($receipt > 0 ? "ver/{$receipt}" : 'buscar'));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
