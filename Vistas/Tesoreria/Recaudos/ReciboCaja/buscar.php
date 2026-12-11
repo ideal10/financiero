@@ -12,7 +12,7 @@
             <label class="form-label text-nowrap">Fecha final:</label>
             <input type="date" v-model="objBuscar.fecha_final">
         </div>
-        <div class="form-control w-20">
+        <div class="form-control w-25">
             <label class="form-label text-nowrap">Tipo recaudo:</label>
             <select v-model="objBuscar.tipo">
                 <option value="">Seleccione...</option>
