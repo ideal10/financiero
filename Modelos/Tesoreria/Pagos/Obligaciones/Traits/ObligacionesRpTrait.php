@@ -149,14 +149,24 @@ trait ObligacionesRpTrait
 
         $tercero = $this->data["cesion_contrato"] != "" ? $this->data["cesion_contrato"] : $this->data["tercero"];
         $arrTercero = getTercero($tercero);
+        $detalle = $this->selectRpDetalle($excluirOrdenId);
+
+        $medioPagoRaw = strtoupper(trim((string) ($detalle[0]["medio_pago"] ?? "")));
+        $medioPago = "";
+        if($medioPagoRaw === "CSF" || $medioPagoRaw === "1"){
+            $medioPago = "1";
+        }elseif($medioPagoRaw === "SSF" || $medioPagoRaw === "2"){
+            $medioPago = "2";
+        }
 
         return [
             "fecha" => HelperVarios::setFecha(["formato" => "Y-m-d"]),
             "rp" => $this->data["rp"],
             "cdp" => $this->data["cdp"],
+            "medio_pago" => $medioPago,
             "objeto" => $this->data["objeto"],
             "objeto_orden" => $this->data["objeto"],
-            "detalle" => $this->selectRpDetalle($excluirOrdenId),
+            "detalle" => $detalle,
             "pagos_anteriores" => $this->selectPagosAnteriores($excluirOrdenId),
             "valor_rp" => $this->data["valor"],
             "saldo_rp" => $this->data["saldo"],

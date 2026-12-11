@@ -251,11 +251,21 @@ const app = {
                     objeto_orden: this.objForm.objeto_orden || objData.data.objeto_orden,
                 };
             } else {
+                let medioPagoRp = String(objData.data.medio_pago || "").trim();
+                if (!medioPagoRp && Array.isArray(objData.data.detalle) && objData.data.detalle.length > 0) {
+                    const mpRaw = String(objData.data.detalle[0].medio_pago || "").trim().toUpperCase();
+                    if (mpRaw === "CSF" || mpRaw === "1") {
+                        medioPagoRp = "1";
+                    } else if (mpRaw === "SSF" || mpRaw === "2") {
+                        medioPagoRp = "2";
+                    }
+                }
+
                 this.objForm = {
                     ...objData.data,
                     consecutivo: "",
                     fecha: this.objForm.fecha || objData.data.fecha,
-                    medio_pago: this.objForm.medio_pago || "",
+                    medio_pago: medioPagoRp || this.objForm.medio_pago || "",
                     anticipo: Boolean(this.objForm.anticipo),
                     comision: Boolean(this.objForm.comision),
                     estado: "",

@@ -331,14 +331,15 @@ trait ObligacionesRegistroTrait
             }
 
             $cc = getCentroCosto($d["dependencia"]["codigo"])["id_cc"];
-            $valorDesc = $iva > 0 && $total > 0 ? round((floatval($d["saldo"]) / floatval($total)) * floatval($iva), 2) : 0;
+            /* $valorDesc = $iva > 0 && $total > 0 ? round((floatval($d["saldo"]) / floatval($total)) * floatval($iva), 2) : 0; */
 
             $this->insertLineaComprobante([
                 ["debito" => "S", "cuenta" => $cuentaDestino["debito_seleccionada"]],
                 ["credito" => "S", "cuenta" => $cuentaDestino["credito_seleccionada"]],
-            ], $cc, floatval($d["saldo"]) - $valorDesc, "Causacion " . $d["cuenta"]["nombre"]);
+            ], $cc, $d["saldo"], "Causacion " . $d["cuenta"]["nombre"]);
 
-            if($valorDesc > 0 && $aplicaIva){
+            if($iva > 0  && $aplicaIva){
+                $valorDesc = $iva > 0 && $total > 0 ? round((floatval($d["saldo"]) / floatval($total)) * floatval($iva), 2) : 0;
                 $this->insertLineaComprobante([
                     ["debito" => "S", "cuenta" => $this->data["iva_cuenta_descontable"]],
                     ["credito" => "S", "cuenta" => $cuentaDestino["credito_seleccionada"]],
