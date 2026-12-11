@@ -624,6 +624,9 @@ date_default_timezone_set("America/Bogota");
                                       } */
                 }
                 for ($y = 0; $y < $_POST['nivel']; $y++) {
+                    if (!isset($niveles[$y - 1])) {
+                        continue;
+                    }
                     $lonc = count($pctasb);
                     $k = 0;
                     foreach ($pctasb as $k => $valores) {
