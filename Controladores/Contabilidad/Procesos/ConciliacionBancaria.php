@@ -315,7 +315,7 @@ class ConciliacionBancaria extends Controllers
     private function statementUrl(string $file): string
     {
         $domainCode = $_SESSION['codigo_dominio'] ?? null;
-        $folder = $domainCode ? "informacion/extractos/{$domainCode}/" : 'informacion/extractos/';
+        $folder = $domainCode ? "informacion/extractos/{$domainCode}/" : 'informacion/extractos/'; // @storage-path
 
         return Storage::uploads()->url($folder.basename($file));
     }
