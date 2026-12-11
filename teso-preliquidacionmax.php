@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Predial > Cartera predial (teso-ams-cartera_predials.php).
+ * Superseded by AMS Predial > Cartera predial (ams-treasury/mass_account_statement_generations).
  * Kept in place because menu options are not moved; writes are blocked by
  * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
  */
@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			if ($_POST['oculto'] == 3) {
 				require_once __DIR__ . '/vendor/autoload.php';
-				\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Cartera predial (teso-ams-cartera_predials.php)');
+				\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Cartera predial (ams-treasury/mass_account_statement_generations)');
 				$_POST['oculto'] = 2;
 				$sqlr = "SELECT diasplazo FROM servparametros";
 				$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));

@@ -2,7 +2,7 @@
 /**
  * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
  * Reason: backup copy of teso-actualizaravaluos.php, not linked.
- * Superseded by AMS Predial > Actualizacion IGAC (teso-ams-updateigac.php).
+ * Superseded by AMS Predial > Actualizacion IGAC (ams-treasury/property_mutations).
  * Do not extend, reuse or link to this file.
  */
 //V 1000 12/12/16 
