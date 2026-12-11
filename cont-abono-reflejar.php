@@ -6,13 +6,15 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
+require 'Helpers/HelperVarios.php';
+require 'Librerias/core/Helpers.php';
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
-if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
+if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 	header("location: index2");
 	die();
 }
@@ -151,8 +153,8 @@ if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a onClick="<?php echo paginasnuevas("cont"); ?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-					<a onClick="guardar();" class="mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" /></a>
-					<a href='cont-reflejardocs.php' class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s" /></a>
+				<a onClick="guardar();" class="mgbt"><img src="imagenes/reflejar1.png" title="Reflejar" style="width:24px;" /></a>
+				<img src="imagenes/iratras.png" title="Atr&aacute;s" onclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/menu'" class="mgbt" />
 
 			</td>
 		</tr>
@@ -335,47 +337,63 @@ if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
 				</tr>
 				<?php
 				$iter = 'zebra1';
-				$iter2 = 'zebra2';
-				$chek = " checked";
-				$sqlr1 = "SELECT *from tesoabono_det WHERE id_abono='$_POST[idcomp]'";
-				$res1 = mysqli_query($linkbd, $sqlr1);
-				while ($row1 = mysqli_fetch_assoc($res1)) {
-					$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[compcont]' AND estado='P' AND vigencia='" . $row1['vigencia'] . "'";
-					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_assoc($res);
-					echo "
-                                    <input type='hidden' name='dvigencias[]' value='" . $row['vigencia'] . "' />
-                                    <input type='hidden' name='davaluos[]' value='" . $rw[0] . "' />
-                                    <input type='hidden' name='codcatastral' value='" . $row1['codcatastral'] . "' />
-                                    <input type='hidden' name='dpredial[]' value='" . $row['predial'] . "'/>
-                                    <input type='hidden' name='dtasa[]' value='" . $row['tasa'] . "'/>
-                                    <input type='hidden' name='dintpredial[]' value='" . $row['intpredial'] . "'/>
-                                    <input type='hidden' name='ddescuenint[]' value='" . $row['descuenint'] . "'/>
-                                    <input type='hidden' name='dbomberil[]' value='" . $row['bomberil'] . "'/>
-                                    <input type='hidden' name='dintbomberil[]' value='" . $row['intbomberil'] . "'/>
-                                    <input type='hidden' name='dambiente[]' value='" . $row['ambiente'] . "'/>
-                                    <input type='hidden' name='dintambiente[]' value='" . $row['intambiente'] . "'/>
-                                    <input type='hidden' name='ddescuento[]' value='" . $row['descuento'] . "'/>
-                                    <input type='hidden' name='dvaltotal[]' value='" . $row['valtotal'] . "'/>
+					$iter2 = 'zebra2';
+					$chek = " checked";
+					$infoDetalle = [];
+					$sqlr1 = "SELECT *from tesoabono_det WHERE id_abono='$_POST[idcomp]'";
+					$res1 = mysqli_query($linkbd, $sqlr1);
+					while ($row1 = mysqli_fetch_assoc($res1)) {
+						$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[compcont]' AND estado='P' AND vigencia='" . $row1['vigencia'] . "'";
+						$res = mysqli_query($linkbd, $sqlr);
+						$row = mysqli_fetch_assoc($res);
+						echo "
+							<input type='hidden' name='dvigencias[]' value='{$row['vigencia']}' />
+							<input type='hidden' name='davaluos[]' value='{$rw[0]}' />
+							<input type='hidden' name='codcatastral' value='{$row1['codcatastral']}' />
+							<input type='hidden' name='dpredial[]' value='{$row['predial']}'/>
+							<input type='hidden' name='dtasa[]' value='{$row['tasa']}'/>
+							<input type='hidden' name='dintpredial[]' value='{$row['intpredial']}'/>
+							<input type='hidden' name='ddescuenint[]' value='{$row['descuenint']}'/>
+							<input type='hidden' name='dbomberil[]' value='{$row['bomberil']}'/>
+							<input type='hidden' name='dintbomberil[]' value='{$row['intbomberil']}'/>
+							<input type='hidden' name='dambiente[]' value='{$row['ambiente']}'/>
+							<input type='hidden' name='dintambiente[]' value='{$row['intambiente']}'/>
+							<input type='hidden' name='ddescuento[]' value='{$row['descuento']}'/>
+							<input type='hidden' name='dvaltotal[]' value='{$row['valtotal']}'/>
 
-									<tr class='$iter' style='background-color:#4BCADC'>
-										<td>" . $row['vigencia'] . "</td>
-										<td style='text-align:right;'>$ " . $row['predial'] . "</td>
-										<td>" . $row['tasa'] . "</td>
-										<td style='text-align:right;'>$ " . $row['intpredial'] . "</td>
-										<td style='text-align:right;'>$ " . $row['descuenint'] . "</td>
-										<td style='text-align:right;'>$ " . $row['bomberil'] . "</td>
-										<td style='text-align:right;'>$ " . $row['intbomberil'] . "</td>
-										<td style='text-align:right;'>$ " . $row['ambiente'] . "</td>
-										<td style='text-align:right;'>$ " . $row['intambiente'] . "</td>
-										<td style='text-align:right;'>$ " . $row['descuento'] . "</td>
-										<td style='text-align:right;'>$ " . $row['valtotal'] . "</td>
-										<td><input type='checkbox' value='" . $row['vigencia'] . "' disabled $chek>Pago</td>
-									</tr>";
-					$aux = $iter;
-					$iter = $iter2;
-					$iter2 = $aux;
-				}
+							<tr class='$iter' style='background-color:#4BCADC'>
+								<td>{$row['vigencia']}</td>
+								<td style='text-align:right;'>$ {$row['predial']}</td>
+								<td>{$row['tasa']}</td>
+								<td style='text-align:right;'>$ {$row['intpredial']}</td>
+								<td style='text-align:right;'>$ {$row['descuenint']}</td>
+								<td style='text-align:right;'>$ {$row['bomberil']}</td>
+								<td style='text-align:right;'>$ {$row['intbomberil']}</td>
+								<td style='text-align:right;'>$ {$row['ambiente']}</td>
+								<td style='text-align:right;'>$ {$row['intambiente']}</td>
+								<td style='text-align:right;'>$ {$row['descuento']}</td>
+								<td style='text-align:right;'>$ {$row['valtotal']}</td>
+								<td><input type='checkbox' value='{$row['vigencia']}' disabled $chek>Pago</td>
+							</tr>";
+						$aux = $iter;
+						$iter = $iter2;
+						$iter2 = $aux;
+
+						$estadoPago = ($chek === "checked") ? "Pago" : "pendiente";
+
+						$infoDetalle[] = "{$row['vigencia']}
+						|{$row['predial']}
+						|{$row['tasa']}
+						|{$row['intpredial']}
+						|{$row['descuenint']}
+						|{$row['bomberil']}
+						|{$row['intbomberil']}
+						|{$row['ambiente']}
+						|{$row['intambiente']}
+						|{$row['descuento']}
+						|{$row['valtotal']}
+						|$estadoPago";
+					}
 				?>
 			</table>
 		</div>
@@ -387,29 +405,65 @@ if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
 		$fechaf = $_POST['fecha'];
 		$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 		if ($bloq >= 1) {
-			$sqlr = "delete from comprobante_det where id_comp='34 $_POST[idcomp]'";
+
+			$numeroAbono = $_POST['idcomp'];
+			$valorContrato = $_POST['valorecaudo'];
+			$estadoAbono = $_POST['estadoc'];
+			$conceptoAbono = $_POST['concepto'];
+			$recaudoEn = $_POST['modorec'];
+			$numeroCuenta = $_POST['cb'];
+			$nombreBanco = $_POST['nbanco'];
+			$documentoTercero = $_POST['tercero'];
+			$nombreTercero = $_POST['ntercero'];
+
+
+			$sqlr = "DELETE FROM comprobante_det WHERE id_comp='34 $numeroAbono'";
 			mysqli_query($linkbd, $sqlr);
-			$sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','34','$fechaf','$_POST[concepto]','0','" . round($_POST['valorecaudo']) . "','" . round($_POST['valorecaudo']) . "','0','1')";
+			$sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$numeroAbono','34','$fechaf','$conceptoAbono','0','" . round($valorContrato) . "','" . round($valorContrato) . "','0','1')";
 			view($sql);
 			//COMPROBANTE DEBITO
-			$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','01','$_POST[concepto]','" . $_POST['valorecaudo'] . "',0,1,'$_POST[anioact]','34','$_POST[idcomp]')";
+			$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $numeroAbono','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','01','$conceptoAbono','$valorContrato',0,1,'$_POST[anioact]','34','$numeroAbono')";
 			view($sql);
 
 			$sq = "select cuentapuente from tesoparametros";
 			$row = view($sq);
 			//COMPROBANTE CREDITO
-			$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $_POST[idcomp]','" . $row[0]['cuentapuente'] . "','" . $_POST['tercero'] . "','01','$_POST[concepto]',0,'" . $_POST['valorecaudo'] . "',1,'$_POST[anioact]','34','$_POST[idcomp]')";
+			$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $numeroAbono','" . $row[0]['cuentapuente'] . "','" . $_POST['tercero'] . "','01','$conceptoAbono',0,'$valorContrato',1,'$_POST[anioact]','34','$numeroAbono')";
 			view($sql);
-			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Abono con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-	?>
+
+			echo "
 			<script>
-				despliegamodalm('visible', '1', "Se ha almacenado el abono predial con Exito");
-				document.form2.numero.value = "";
+				despliegamodalm('visible', '1', 'Se ha almacenado el abono predial con Exito');
+				document.form2.numero.value = '';
 				document.form2.valor.value = 0;
-			</script>
-	<?php
+			</script>";
+			$info = [
+						"cabecera" => [
+							"Número|$numeroAbono",
+							"Fecha|$fechaf",
+							"Valor|$valorContrato",
+							"Estado|$estadoAbono",
+							"Concepto|$conceptoAbono",
+							"Recaudo en|$$recaudoEn",
+							"Cuenta|$numeroCuenta",
+							"Banco|$nombreBanco",
+							"Documento|$documentoTercero ",
+							"Nombre|$nombreTercero",
+						],
+						"detalle" => [
+							"columnas" => ["Vigencia","Predial","Tasa","Interes predial","Descuento interes","Bomberil","Interes bomberil","Ambiente","Interes ambiente","Descuento","Valor total","Estado"],
+							"contenido" => $infoDetalle,
+						]
+					];
+			
+
+			HelperVarios::auditoria($numeroAbono, 'reflejar',"Reflejar abonos predial",$info);
+	
 		} else {
-			despliegamodalm('visible', '2', "No tiene permisos para reflejar en esta fecha");
+			echo "
+			<script>
+				despliegamodalm('visible', '2', 'No tiene permisos para reflejar en esta fecha');
+			</script>";
 		}
 	}
 	?>

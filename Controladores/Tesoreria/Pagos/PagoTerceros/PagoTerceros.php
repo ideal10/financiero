@@ -80,10 +80,10 @@
         }
 
         public function buscarReflejar(){
-            if(checkPermiso("r","cont-reflejardocs")){
+            if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/pago-recaudo-terceros/buscar"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
                 ];
                 $data['titulo_pagina'] = "Reflejar Pago recaudo a terceros";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -98,19 +98,19 @@
         }
 
         public function verReflejar($params){
-            if(checkPermiso("r","cont-reflejardocs")){
+            if(checkPermiso("r","contabilidad/herramientas/reflejar/menu")){
                 $arrParams = explode(",",$params);
                 $intId = intval($arrParams[0]);
                 $request = $this->model->selectDato($intId);
                 $estado = $request["estado"] == "S" && 
-                (checkPermiso("w","cont-reflejardocs") || 
-                checkPermiso("u","cont-reflejardocs")) ? true : false;
+                (checkPermiso("w","contabilidad/herramientas/reflejar/menu") || 
+                checkPermiso("u","contabilidad/herramientas/reflejar/menu")) ? true : false;
                 
                 $data['botones'] = [
                     "reflejar" => ["mostrar"=> $estado,"funcion"=>"reflejar($intId)"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/pago-recaudo-terceros/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/pago-recaudo-terceros/ver/$intId"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
                 ];
                 $data['titulo_pagina'] = "Reflejar pago recaudo a terceros";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -264,8 +264,8 @@
             $request = $this->model->selectDato($id);
             if(!empty($request)){
                 if(checkBlock($_SESSION['cedulausu'],$request["fecha"])){
-                    if(checkPermiso("w","cont-reflejardocs") || 
-                    checkPermiso("u","cont-reflejardocs")){
+                    if(checkPermiso("w","contabilidad/herramientas/reflejar/menu") || 
+                    checkPermiso("u","contabilidad/herramientas/reflejar/menu       ")){
                         if($request["estado"] == "S"){
                             try {
                                 $this->model->beginTransaction();

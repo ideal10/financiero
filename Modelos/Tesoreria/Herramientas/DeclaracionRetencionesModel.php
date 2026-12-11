@@ -1,6 +1,8 @@
 <?php
     class DeclaracionRetencionesModel extends Mysql{
+        private $contabilizaRete;
         function __construct(){
+            $this->contabilizaRete = HelperTesoreria::getContabilizaPago();
             parent::__construct();
         }
 
@@ -404,7 +406,7 @@
                     $element['valor'] = $arrOrden['valor'];
                     $element['cuentas'] = $arrOrden['base'];
                     $element['bancos'] = $arrOrden['id_orden'];
-                    $element['cuenta_bancos'] = "CXP";
+                    $element['cuenta_bancos'] = $this->contabilizaRete ? "Egreso" : "CXP";
                     $element['tercero'] = $arrOrden['tercero'];
                     $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];

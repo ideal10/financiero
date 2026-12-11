@@ -1,35 +1,51 @@
 <?php
-/**
- * DEPRECATED - predial retirement (gen-1 -> AMS).
- * Superseded by AMS Predial > Acuerdos de pago (teso-reporteacuerdosdepago.php).
- * Writes are not blocked yet. Do not extend or reuse.
- */
     /* ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL); */
 
     date_default_timezone_set("America/Bogota");
-    if (session_status() === PHP_SESSION_NONE) { session_start(); }
+    session_start();
     require '../../../Librerias/vendor/autoload.php';
     require '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    //AMS\ y App\ vienen del autoloader raíz
-    require_once __DIR__ . '/../../../vendor/autoload.php';
-
-    use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
+    require_once 'ContabilidadTrait.php';
+    require_once 'LiquidacionTrait.php';
+    require_once 'ReciboTrait.php';
 
 
     class Plantilla{
+        use ContabilidadTrait,LiquidacionTrait,ReciboTrait;
         private $linkbd;
+        private $intId;
+        private $intTipoComp;
+        private $strTipoComp;
+        private $intDebito;
+        private $intCredito;
+        private $intDiferencia;
+        private $chrEstado;
+        private $chrCentroCosto;
+        private $strConcepto;
+        private $strCuenta;
+        private $strTercero;
+        private $intTotal;
+        private $strVigencia;
+        private $intTipoRevertComp;
+        private $intEstadoCont;
+        private $strFecha;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
+            $this->chrEstado = 1;
+            $this->intDiferencia = 0;
+            $this->intTotal = 0;
+            $this->intTipoComp = 34;
+            $this->intTipoRevertComp = 2034;
+            $this->chrCentroCosto = "01";
+            $this->intEstadoCont = 1;
         }
         public function save(){
             if(!empty($_SESSION)){
-                //Un error de base de datos aborta la transacción en vez de pasar en silencio
-                mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
                 if(empty($_POST['data']) || empty($_POST['movimiento'])){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
@@ -43,42 +59,26 @@
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
-                            $strMensajeError = null;
-                            try {
-                                $request = (new AgreementPaymentService($this->linkbd))->record($strUsuario,$this->paymentRequest($arrData),$strFecha);
-                            } catch (\AMS\ApiException $e) {
-                                $request = false;
-                                $strMensajeError = "Error de AMS: " . $e->getMessage();
-                            } catch (\Exception $e) {
-                                $request = false;
-                                $strMensajeError = $e->getMessage();
-                            }
+                            $strEstado = "S";
+                            $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
                             if(is_numeric($request) && $request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$request);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>$strMensajeError ?? "Ha ocurrido un error, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                             }
                         }
                     }else if($strMovimiento == "401"){
                         if(empty($arrData) || empty($arrData['descripcion']) || empty($arrData['id'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
+                            $strEstado = "N";
                             $intIdAbono = intval($arrData['id']);
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
-                            $strMensajeError = null;
-                            try {
-                                $request = (new AgreementPaymentService($this->linkbd))->reverse($intIdAbono,$strUsuario,$strDescripcion,$strFechaRev);
-                            } catch (\AMS\ApiException $e) {
-                                $request = false;
-                                $strMensajeError = "Error de AMS: " . $e->getMessage();
-                            } catch (\Exception $e) {
-                                $request = false;
-                                $strMensajeError = $e->getMessage();
-                            }
+                            $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
                             if(is_numeric($request) && $request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$request);
+                                $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$this->selectConsecutivo());
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>$strMensajeError ?? "Ha ocurrido un error, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
                             }
                         }
                     }else{
@@ -89,59 +89,6 @@
             }
             die();
 
-        }
-        /**
-         * Translates what this screen posts (gen-1 agreement rows, Spanish
-         * keys) into the AgreementPaymentService payment request (AMS nomenclature).
-         * The settled years are the ones marked paid on screen that were not
-         * already paid before.
-         *
-         * @param array<string, mixed> $posted
-         * @return array<string, mixed>
-         */
-        private function paymentRequest(array $posted): array
-        {
-            $agreement = $posted['acuerdo'];
-            $rows = is_array($agreement['detalle'] ?? null) ? $agreement['detalle'] : [];
-            $settledRows = array_filter($rows, function ($row) {
-                return $row['estado'] == 'P' && $row['is_pago'] != 1;
-            });
-
-            return [
-                'amount' => (float) $posted['abono'],
-                'collected_via' => $posted['recaudado'] === 'banco' ? 'bank' : 'cash',
-                'bank_account' => (string) ($posted['cuenta']['cuenta'] ?? ''),
-                'agreement' => [
-                    'consecutive' => (int) $agreement['id'],
-                    'cadastral_code' => (string) $agreement['codigo'],
-                    'payer_identification' => (string) $agreement['documento'],
-                    'fiscal_year' => (string) $agreement['vigencia'],
-                    'concept' => (string) $agreement['concepto'],
-                    'paid_amount' => (float) ($agreement['abono'] ?? 0),
-                    'installments' => array_map(function ($installment) {
-                        return ['number' => (int) $installment['cuota'], 'amount' => (float) $installment['valor']];
-                    }, $agreement['cuotas'] ?? []),
-                ],
-                'settled_years' => array_values(array_map(function ($row) {
-                    $environmental = (float) ($row['ambiental'] ?? 0);
-
-                    return [
-                        'fiscal_year' => (int) $row['vigencia'],
-                        'property' => (float) ($row['predial'] ?? 0),
-                        'property_incentive_discount' => (float) ($row['predial_descuento'] ?? 0),
-                        'property_interest' => (float) ($row['predial_intereses'] ?? 0),
-                        'environmental' => $environmental,
-                        'environmental_interest' => (float) ($row['ambiental_intereses'] ?? 0),
-                        // The agreement stores amounts, not the statute: a year charged the surcharge if it carries one.
-                        'environmental_charged' => $environmental > 0,
-                        'fire_department' => (float) ($row['bomberil'] ?? 0),
-                        'fire_department_interest' => (float) ($row['bomberil_intereses'] ?? 0),
-                        'street_lighting' => (float) ($row['alumbrado'] ?? 0),
-                        'administrative_charge' => 0.0,
-                        'total' => (float) $row['total_liquidacion'],
-                    ];
-                }, $settledRows)),
-            ];
         }
         public function getData(){
             if(!empty($_SESSION)){
@@ -154,9 +101,186 @@
             }
             die();
         }
+        public function revertAbono(int $intIdAbono,string $strUsuario,string $strMovimiento,string $strEstado,string $strDescripcion,string $strFechaRev){
+            $intConsecutivo = $this->selectConsecutivo()+1;
+            $arrAbono = $this->selectAbono($intIdAbono);
+            $arrCuentasPuente = $this->selectCuentaPuente();
+            $strCuentaPuente = $arrCuentasPuente['cuentapuente'];
+            $arrAbonoDet = $arrAbono['detalle'];
+            $sql = "UPDATE tesoabono SET estado = '$strEstado' WHERE tipomovimiento = '201' AND id_abono = $intIdAbono";
+            mysqli_query($this->linkbd,$sql);
+
+            //REVIERTE EL ABONO
+            $sql = "INSERT INTO tesoabono(id_abono,idacuerdo,fecha,tercero,valortotal,concepto,estado,tipomovimiento,usuario,cierre,recaudado,cuentabanco,recibo)
+            VALUES(
+                $intConsecutivo,
+                {$arrAbono['idacuerdo']},
+                '$strFechaRev',
+                '{$arrAbono['tercero']}',
+                {$arrAbono['valortotal']},
+                '$strDescripcion',
+                'S',
+                '$strMovimiento',
+                '$strUsuario',
+                '{$arrAbono['cierre']}',
+                '{$arrAbono['recaudado']}',
+                '{$arrAbono['cuentabanco']}',
+                '{$arrAbono['recibo']}'
+            )";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            if($request>0){
+                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Reversar",$intConsecutivo);
+                $arrData = array(
+                    "id"=>$intIdAbono,
+                    "numerotipo"=>$intConsecutivo,
+                    "concepto"=>$strDescripcion,
+                    "abono"=>$arrAbono['valortotal'],
+                    "tipo_comp"=>$this->intTipoRevertComp,
+                    "tipo_comp_abono"=>$this->intTipoComp,
+                    "diferencia"=>$this->intDiferencia,
+                    "estado"=>$this->intEstadoCont,
+                    "vigencia"=>$arrAbono['vigencia'],
+                    "cuenta"=>$arrAbono['cuentabanco'],
+                    "tercero"=>$arrAbono['tercero'],
+                    "str_tipo_comp"=>$this->intTipoRevertComp." ".$intConsecutivo,
+                    "centro_costo"=>$this->chrCentroCosto,
+                    "cuenta_puente"=>$strCuentaPuente
+                );
+                if(!empty($arrAbonoDet)){
+                    $sqlAbonoDet ="UPDATE tesoabono_det SET estado = '$strEstado' WHERE tipomovimiento = '201' AND estado='S' AND id_abono = $intIdAbono";
+                    mysqli_query($this->linkbd,$sqlAbonoDet);
+                    foreach ($arrAbonoDet as $det) {
+                        $sqlAbonoDet = "INSERT INTO tesoabono_det(id_abono,vigencia,codcatastral,valor,estado,tipomovimiento)
+                        VALUES($intConsecutivo,'$det[vigencia]','$det[codcatastral]','$det[valor]','S','401')";
+                        mysqli_query($this->linkbd,$sqlAbonoDet);
+                        //Revertir vigencias pagas en acuerdo predial
+                        $sqlAcuerdoDet = "UPDATE tesoacuerdopredial_det SET estado='S' WHERE idacuerdo='$arrAbono[idacuerdo]' AND vigencia='$det[vigencia]'";
+                        mysqli_query($this->linkbd,$sqlAcuerdoDet);
+                    }
+                    $arrVigencias = $this->revertLiquidacion($this->linkbd,$arrAbono['cierre']);
+                    $arrRevRecibo = $this->revertReciboCaja($this->linkbd,$arrAbono['recibo'],$arrAbono);
+                    //GUARDA RECIBO EN CONTABILIDAD
+                    $this->insertContabilidadCaja(
+                        $this->linkbd,
+                        $arrAbono['recibo'],
+                        "Reversión de ".$arrRevRecibo['descripcion'],
+                        $arrRevRecibo['valor'],
+                        $arrAbono['cierre'],
+                        $arrAbono['codcatastral'],
+                        $arrCuentasPuente,
+                        $strCuentaPuente,
+                        $arrAbono['tercero'],
+                        $arrVigencias,
+                        false
+                    );
+                }
+                //REVIERTE ABONO EN CONTABILIDAD
+                $this->insertContabilidadAbono($this->linkbd,$arrData,$strFechaRev,"401");
+            }
+            return $request;
+        }
+        public function insertAbono(string $strUsuario,array $arrData,string $strMovimiento,string $strEstado,string $strFecha){
+            $arrCuentasPuente = $this->selectCuentaPuente();
+            $arrCuenta = $arrData['cuenta'];
+            $arrAcuerdo = $arrData['acuerdo'];
+            //dep($arrAcuerdo);exit;
+            $arrAcuerdo['concepto'] = ucfirst($arrAcuerdo['concepto']);
+            $intAbono = $arrData['abono'];
+            $strRecaudado = $arrData['recaudado'];
+            $strCodCatastral = $arrAcuerdo['codigo'];
+            $strCuenta = $strRecaudado == "banco" ? $arrCuenta['cuenta'] : $arrCuentasPuente['cuentacaja'];
+            $strCuentaPuente = $arrCuentasPuente['cuentapuente'];
+            $intConsecutivo = $this->selectConsecutivo()+1;
+            $arrAcuerdoDetalle = array_values(array_filter($arrAcuerdo['detalle'],function($e){return $e['estado'] == "P" && $e['is_pago'] !=1;}));
+            $arrAcuerdo['detalle'] = $arrAcuerdoDetalle;
+            //GUARDA EN ABONO
+            $sql = "INSERT INTO tesoabono(id_abono,idacuerdo,fecha,tercero,valortotal,concepto,estado,tipomovimiento,recaudado,cuentabanco,usuario)
+            VALUES(
+                $intConsecutivo,
+                {$arrAcuerdo['id']},
+                '$strFecha',
+                '{$arrAcuerdo['documento']}',
+                $intAbono,
+                '{$arrAcuerdo['concepto']}',
+                '$strEstado',
+                '$strMovimiento',
+                '$strRecaudado',
+                '$strCuenta',
+                '$strUsuario'
+            )";
+            $request = intval(mysqli_query($this->linkbd,$sql));
+            if($request>0){
+                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Crear",$intConsecutivo);
+                $arrData = array(
+                    "id"=>$intConsecutivo,
+                    "concepto"=>$arrAcuerdo['concepto'],
+                    "abono"=>$intAbono,
+                    "tipo_comp"=>$this->intTipoComp,
+                    "diferencia"=>$this->intDiferencia,
+                    "estado"=>$this->intEstadoCont,
+                    "vigencia"=>$arrAcuerdo['vigencia'],
+                    "cuenta"=>$arrCuenta['cuenta'],
+                    "tercero"=>$arrAcuerdo['documento'],
+                    "str_tipo_comp"=>$this->intTipoComp." ".$intConsecutivo,
+                    "centro_costo"=>$this->chrCentroCosto,
+                    "cuenta_puente"=>$strCuentaPuente
+                );
+                if(count($arrAcuerdoDetalle)>0){
+                    $totalValorCaja = 0;
+                    foreach ($arrAcuerdoDetalle as $k) {
+                        $totalValorCaja+=$k['total_liquidacion'];
+                    }
+                    $this->insertAbonoDet($intConsecutivo,$strCodCatastral,$arrAcuerdoDetalle,$arrAcuerdo['id']);
+                    //GUARDA LIQUIDACIÓN
+                    $arrLiquidacion = $this->insertLiquidacion($this->linkbd,$arrAcuerdo,$strFecha);
+                    //GUARDA RECIBO DE CAJA
+                    $idRecibo =$this->insertReciboCaja(
+                        $this->linkbd,$this->selectConsecutivo(),
+                        $arrLiquidacion['liquidacion'],
+                        $arrLiquidacion['concepto'],
+                        $strCuenta,
+                        $totalValorCaja,
+                        $strRecaudado,
+                        $arrAcuerdo
+                    );
+                    //GUARDA RECIBO EN CONTABILIDAD
+                    $this->insertContabilidadCaja(
+                        $this->linkbd,
+                        $idRecibo,
+                        $arrLiquidacion['concepto'],
+                        $totalValorCaja,
+                        $arrLiquidacion['liquidacion'],
+                        $arrAcuerdo['codigo'],
+                        $arrCuentasPuente,
+                        $strCuentaPuente,
+                        $arrAcuerdo['documento'],
+                        $arrAcuerdo['detalle']
+                    );
+                }
+                //GUARDA ABONO EN CONTABILIDAD
+                $this->insertContabilidadAbono($this->linkbd,$arrData,$strFecha);
+            }
+            return $request;
+        }
+        public function insertAbonoDet(int $intConsecutivo,string $strCodCatastral,array $arrData,int $intAcuerdo){
+            foreach ($arrData as $det) {
+                $sql="INSERT INTO tesoabono_det(id_abono,vigencia,codcatastral,valor,estado,tipomovimiento)
+                VALUES($intConsecutivo,'$det[vigencia]','$strCodCatastral',$det[total_liquidacion],'S','201')";
+                mysqli_query($this->linkbd,$sql);
+
+                //Actualizo vigencias a pagas en detalle del acuerdo
+                $sql_acuerdo_det="UPDATE tesoacuerdopredial_det SET estado = 'P' WHERE vigencia='$det[vigencia]' AND idacuerdo =$intAcuerdo";
+                mysqli_query($this->linkbd,$sql_acuerdo_det);
+            }
+        }
+        public function selectConsecutivo(){
+            $sql = "SELECT MAX(id_abono ) as id FROM tesoabono";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            return $request;
+        }
         public function selectConsecutivoAbonoAcuerdo($id){
             $sql = "SELECT COUNT(idacuerdo) as total FROM tesoabono WHERE idacuerdo=$id AND estado='S' AND tipomovimiento='201'";
-            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null)+1;
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total']+1;
             return $request;
         }
         public function selectCuentas(){
@@ -167,7 +291,7 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S'";
-            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectAcuerdos(){
@@ -181,8 +305,8 @@
             valor_pago
             FROM tesoacuerdopredial
             WHERE estado = 'S' ORDER BY idacuerdo DESC";
-            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
-            $total = count(is_array($request ?? null) ? $request : []);
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $abono = $this->selectTotalAbonos($request[$i]['id']);
                 $arrCuotas = $this->selectCuotas($request[$i]['id'],$abono);
@@ -218,8 +342,8 @@
             DATE_FORMAT(fecha_pago,'%d/%m/%Y') as fecha,
             estado
             FROM tesoacuerdopredial_pagos WHERE idacuerdo = $id AND estado = 'S'";
-            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
-            $total = count(is_array($request ?? null) ? $request : []);
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($request);
             $totalValorCuotas = 0;
             $flag = false;
             for ($i=0; $i < $total ; $i++) {
@@ -245,15 +369,25 @@
             }
             return $request;
         }
+        public function selectAbono($id){
+            $sql = "SELECT a.id_abono,a.idacuerdo,a.tercero,a.valortotal,a.cierre,a.recaudado,a.cuentabanco,a.recibo,ac.vigencia,ac.codcatastral
+            FROM tesoabono a
+            INNER JOIN tesoacuerdopredial ac ON a.idacuerdo = ac.idacuerdo
+            WHERE a.tipomovimiento = '201' AND a.estado = 'S' AND a.id_abono = $id";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $sql_det = "SELECT * FROM tesoabono_det WHERE tipomovimiento = '201' AND estado = 'S' AND id_abono = $id";
+            $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql_det),MYSQLI_ASSOC);
+            return $request;
+        }
         public function selectAbonos(){
             $sql = "SELECT id_abono as idabono,idacuerdo,concepto,tercero as documento, valortotal as total
             FROM tesoabono WHERE tipomovimiento = '201' AND estado = 'S' ORDER BY id_abono DESC";
-            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
         public function selectTotalAbonos($id){
             $sql = "SELECT COALESCE(sum(valortotal),0) as total FROM tesoabono WHERE idacuerdo=$id AND tipomovimiento = '201' AND estado = 'S'";
-            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['total'];
             return $request;
         }
         public function selectDetalleAcuerdo($id){
@@ -274,8 +408,8 @@
                 alumbrado
                 FROM tesoacuerdopredial_det
                 WHERE idacuerdo = $id ORDER BY vigencia ASC";
-            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
-            $total = count(is_array($request ?? null) ? $request : []);
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $request[$i]['predial'] = intval($request[$i]['predial']);
                 $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
@@ -288,6 +422,11 @@
                 $request[$i]['alumbrado'] = intval($request[$i]['alumbrado']);
                 $request[$i]['is_pago'] = $request[$i]['estado'] == "P" ? true : false;
             }
+            return $request;
+        }
+        public function selectCuentaPuente(){
+            $sql = "SELECT cuentapuente,cuentacaja,cobro_ambiental FROM tesoparametros";
+            $request =mysqli_query($this->linkbd,$sql)->fetch_assoc();
             return $request;
         }
     }

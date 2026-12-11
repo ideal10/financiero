@@ -6,6 +6,8 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
+require 'Helpers/HelperVarios.php';
+require 'Librerias/core/Helpers.php';
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -190,8 +192,8 @@ date_default_timezone_set("America/Bogota");
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/reflejar1.png" alt="Reflejar" title="Reflejar" style="width:24px;" />
-						<a href="cont-reflejardocs.php" class="mgbt"><img src="imagenes/iratras.png" alt="atras" title="Atr&aacute;s"></a>
+				<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/reflejar1.png" alt="Reflejar" title="Reflejar" style="width:24px;" />
+				<img src="imagenes/iratras.png" alt="atras" title="Atr&aacute;s" onclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/menu'">
 			</td>
 		</tr>
 	</table>

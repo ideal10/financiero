@@ -6,6 +6,8 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
+require 'Helpers/HelperVarios.php';
+require 'Librerias/core/Helpers.php';
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -198,8 +200,8 @@ date_default_timezone_set("America/Bogota");
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a href="#" class="mgbt" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-					<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/reflejar1.png" alt="Reflejar" title="Reflejar" style="width:24px;" />
-						<a href="cont-reflejardocs.php" class="mgbt"><img src="imagenes/iratras.png" alt="atras" title="Atr&aacute;s"></a>
+				<a href="#" class="mgbt" onClick="guardar()"><img src="imagenes/reflejar1.png" alt="Reflejar" title="Reflejar" style="width:24px;" />
+				<img src="imagenes/iratras.png" alt="atras" title="Atr&aacute;s" onclick="window.location.href='<?=URL?>/contabilidad/herramientas/reflejar/menu'">
 			</td>
 		</tr>
 	</table>
@@ -428,42 +430,43 @@ date_default_timezone_set("America/Bogota");
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
+						$infoDetalle = [];
 						for ($x = 0; $x < count($_POST['codart']); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td style='width:10%'>
-										<input name='codunspc[]' value='" . $_POST['codunspc'][$x] . "' type='hidden'>" . $_POST['codunspc'][$x] . "
+										<input name='codunspc[]' value='{$_POST['codunspc'][$x]}' type='hidden'>{$_POST['codunspc'][$x]}
 									</td>
 									<td style='width:10%'>
-										<input name='codart[]' value='" . $_POST['codart'][$x] . "' type='hidden'>" . $_POST['codart'][$x] . "
+										<input name='codart[]' value='{$_POST['codart'][$x]}' type='hidden'>{$_POST['codart'][$x]}
 									</td>
 									<td style='width:40%'>
-										<input name='codartnom[]' value='" . $_POST['codartnom'][$x] . "' type='hidden'>" . $_POST['codartnom'][$x] . "
+										<input name='codartnom[]' value='{$_POST['codartnom'][$x]}' type='hidden'>{$_POST['codartnom'][$x]}
 									</td>
 									<td style='width:10%'>
-										<input name='debito[]' value='" . $_POST['debito'][$x] . "' type='hidden'>" . $_POST['debito'][$x] . "
+										<input name='debito[]' value='{$_POST['debito'][$x]}' type='hidden'>{$_POST['debito'][$x]}
 									</td>
 									<td style='width:10%'>
-										<input name='credito[]' value='" . $_POST['credito'][$x] . "' type='hidden'>" . $_POST['credito'][$x] . "
+										<input name='credito[]' value='{$_POST['credito'][$x]}' type='hidden'>{$_POST['credito'][$x]}
 									</td>
 									<td style='width:10%'>
-										<input name='cantidad[]' value='" . $_POST['cantidad'][$x] . "' type='hidden'>" . $_POST['cantidad'][$x] . "
+										<input name='cantidad[]' value='{$_POST['cantidad'][$x]}' type='hidden'>{$_POST['cantidad'][$x]}
 									</td>
 									<td style='width:5%'>
-										<input name='bodega[]' value='" . $_POST['bodega'][$x] . "' type='hidden'>" . $_POST['bodega'][$x] . "
+										<input name='bodega[]' value='{$_POST['bodega'][$x]}' type='hidden'>{$_POST['bodega'][$x]}
 									</td>
 									<td style='width:5%'>
-										<input name='cc[]' value='" . $_POST['cc'][$x] . "' type='hidden'>" . $_POST['cc'][$x] . "
+										<input name='cc[]' value='{$_POST['cc'][$x]}' type='hidden'>{$_POST['cc'][$x]}
 									</td>
 									<td style='width:10%'>
-										<input name='um[]' value='" . $_POST['um'][$x] . "' type='hidden'>" . $_POST['um'][$x] . "
+										<input name='um[]' value='{$_POST['um'][$x]}' type='hidden'>{$_POST['um'][$x]}
 									</td>
 									<td align='right'>
-										<input name='valunitario[]' value='" . $_POST['valunitario'][$x] . "' type='hidden'>" . number_format($_POST['valunitario'][$x], 2, ',', '.') . "
+										<input name='valunitario[]' value='{$_POST['valunitario'][$x]}' type='hidden'>" . number_format($_POST['valunitario'][$x], 2, ',', '.') . "
 									</td>
 									<td align='right'>
-										<input name='valtotal[]' value='" . $_POST['valtotal'][$x] . "' type='hidden'>" . number_format($_POST['valtotal'][$x], 2, ',', '.') . "
-										<input name='ccd[]' value='" . $_POST['ccd'][$x] . "' type='hidden'>
-										<input name='agcuen[]' value='" . $_POST['agcuen'][$x] . "' type='hidden'>
+										<input name='valtotal[]' value='{$_POST['valtotal'][$x]}' type='hidden'>" . number_format($_POST['valtotal'][$x], 2, ',', '.') . "
+										<input name='ccd[]' value='{$_POST['ccd'][$x]}' type='hidden'>
+										<input name='agcuen[]' value='{$_POST['agcuen'][$x]}' type='hidden'>
 									</td>
 								</tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['valtotal'][$x];
@@ -471,6 +474,18 @@ date_default_timezone_set("America/Bogota");
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
+
+						$infoDetalle[] = "{$_POST['codunspc'][$x]}
+							|{$_POST['codart'][$x]}
+							|{$_POST['codartnom'][$x]}
+							|{$_POST['debito'][$x]}
+							|{$_POST['credito'][$x]}
+							|{$_POST['cantidad'][$x]}
+							|{$_POST['bodega'][$x]}
+							|{$_POST['cc'][$x]}
+							|{$_POST['um'][$x]}
+							|{$_POST['valunitario'][$x]}
+							|{$_POST['valtotal'][$x]}";
 						}
 						$resultado = convertir($_POST['totalc']);
 						$_POST['letras'] = $resultado . " Pesos";
@@ -571,20 +586,47 @@ date_default_timezone_set("America/Bogota");
 								mysqli_query($linkbd, $sqlCredito);
 							}
 
-
-							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-				?>
+							echo <<<HTML
+							<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 							<script>
 								despliegamodalm('visible', '1', "Se ha almacenado la Entrada de almacen con Exito");
 								document.form2.numero.value = "";
 								document.form2.valor.value = 0;
 							</script>
-						<?php
+							HTML;
+
+							$consecutivoEntrada = $_POST['idcomp'];
+							$vigenciaEntrada = $_POST['vigencia'];
+							$estdoEntrada = $_POST['estadoc'];
+							$descripcionEntrada = $_POST['concepto'];
+							$documentoTercero = $_POST['tercero'];
+							$nombreTercero = $_POST['ntercero'];
+							$valorEntrada = $_POST['valor'];
+
+							$cabecera = [
+								"Consecutivo|$consecutivoEntrada",
+								"Fecha|$fechaf",
+								"Vigencia|$vigenciaEntrada",
+								"Estado|$estdoEntrada",
+								"Descripción|$descripcionEntrada",
+								"Documento|$documentoTercero",
+								"Contribuyente|$nombreTercero",
+								"Valor|$valorEntrada",
+							];
+
+							$info = [
+								"cabecera" => $cabecera,
+								"detalle" => [
+									"columnas" => ["Codigo UNSPSC","Codigo Articulo","Nombre Articulo","Cuenta Debito","Cuenta Credito","Cantidad","Bodega","CC","U.M","Valor Unitario","Valor Total"],
+									"contenido" => $infoDetalle,
+								]
+							];
+
+							HelperVarios::auditoria($consecutivoEntrada, 'reflejar',"Reflejar entradas por compra",$info);
 						}
 					} else {
 						?>
 						<script>
-							//alert("¡No se puede reflejar por Bloqueo de Fecha!");
 							despliegamodalm('visible', '2', "No se puede reflejar por Cierre de Año");
 						</script>
 				<?php

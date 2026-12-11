@@ -32,6 +32,43 @@
                 <option v-for="item in arrDependencias" :value="item.codigo">{{ item.nombre }}</option>
             </select>
         </div>
+    </div>
+    <div class="d-flex">
+        <multiselect tag="sectores"  title="Sectores"  @change="cleanFiltroInversion()" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
+        :options="arrSectores"  v-model="selectSectores">
+            <template v-slot="{options}">
+                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'sectores'+index" :data="data">
+                    {{data.codigo+'-'+data.nombre}}
+                </multiselect-option>
+            </template>
+        </multiselect>
+
+        <multiselect tag="programas"  title="Programas"  @change="cleanFiltroInversion('programas')" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
+            :options="filterProgramas"  v-model="selectProgramas" ref="programas">
+            <template v-slot="{options}">
+                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'programas'+index" :data="data">
+                    {{data.codigo+'-'+data.nombre}}
+                </multiselect-option>
+            </template>
+        </multiselect>
+
+        <multiselect tag="productos"  title="Productos"  @change="cleanFiltroInversion('productos')" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
+            :options="filterProductos"  v-model="selectProductos" ref="productos">
+            <template v-slot="{options}">
+                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'productos'+index" :data="data">
+                    {{data.codigo+'-'+data.nombre}}
+                </multiselect-option>
+            </template>
+        </multiselect>
+
+         <multiselect tag="indicadores"  title="Indicadores"  @change="cleanFiltroInversion('indicadores')" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
+            :options="filterIndicadores"  v-model="selectIndicadores" ref="indicadores">
+            <template v-slot="{options}">
+                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'indicadores'+index" :data="data">
+                    {{data.codigo+'-'+data.nombre}}
+                </multiselect-option>
+            </template>
+        </multiselect>
 
         
         <div class="form-control justify-between text-center w-50">

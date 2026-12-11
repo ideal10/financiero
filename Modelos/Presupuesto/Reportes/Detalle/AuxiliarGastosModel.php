@@ -90,7 +90,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($e['tipo_acto_adm'] == 2) {
@@ -154,7 +154,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($e['tipo_acto_adm'] == 2) {
@@ -217,7 +217,7 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $tipoActo = '';
-                    $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
+                    $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     if($e['tipo_acto_adm'] == 1) {
                         $tipoActo = 'Acuerdo';
                     }elseif ($e['tipo_acto_adm'] == 2) {

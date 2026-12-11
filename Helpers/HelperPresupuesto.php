@@ -23,6 +23,8 @@
             $contracredito = 0;
             $saldoCdp = 0;
             $saldoFinal = 0;
+            $incluirSolicitudes = !empty($parametros['incluir_solicitudes']);
+            $metaOriginal = isset($parametros['meta']) ? $parametros['meta'] : '';
 
             $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
             $parametros["cpc"] = toogleArea() == "S" ? $parametros["cpc"] : '%';
@@ -112,7 +114,13 @@
 
                 $data_cdp = $con->select($sql_cdp);
                 $data_cdp_rev = $con->select($sql_cdp_rev);
-                $saldoCdp = $data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"];
+                $valorSolicitudes = 0;
+                if ($incluirSolicitudes) {
+                    $paramsSolicitud = $parametros;
+                    $paramsSolicitud['meta'] = $metaOriginal;
+                    $valorSolicitudes = valorSolicitudesCdpPendientes($paramsSolicitud, $con);
+                }
+                $saldoCdp = ($data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"]) + $valorSolicitudes;
 
                 $cuentaValida = '';
             }
@@ -149,22 +157,10 @@
                 AND codigo_vigenciag = '$parametros[vig_gasto]' $critCpc_cdp 
                 AND tipo_mov LIKE '4%'";
 
-                $sql_solicitud_cdp = "SELECT SUM(valor) AS valor_total_solicitud 
-                FROM plan_solicitud_cdp_det AS det 
-                INNER JOIN plan_solicitud_cdp AS cab ON det.id_solicitud_cdp = cab.id 
-                WHERE det.cuenta = '$parametros[cuenta]' 
-                AND det.fuente = '$parametros[fuente]' 
-                AND cab.vigencia = '$parametros[vigencia]' 
-                AND det.dependencia = '$parametros[dependencia]' 
-                AND det.medio_pago = '$parametros[medio_pago]' 
-                AND det.id_vig_gasto = '$parametros[vig_gasto]' 
-                AND cab.id_area_solicitante = '$parametros[area]' $critCpc_sol_cdp 
-                AND cab.estado = 'S'";
-
                 $data_cdp = $con->select($sql_cdp);
                 $data_cdp_rev = $con->select($sql_cdp_rev);
-                $data_solicitud_cdp = $con->select($sql_solicitud_cdp);
-                $saldoCdp = ($data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"]) + $data_solicitud_cdp["valor_total_solicitud"];
+                $valorSolicitudes = $incluirSolicitudes ? valorSolicitudesCdpPendientes($parametros, $con) : 0;
+                $saldoCdp = ($data_cdp["valor_total_cdp"] - $data_cdp_rev["valor_total_cdp_rev"]) + $valorSolicitudes;
 
                 $cuentaValida = $parametros['cuenta'];
             }
