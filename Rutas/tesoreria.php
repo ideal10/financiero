@@ -68,6 +68,7 @@
     $router->setRoute("tesoreria/liquidaciones/bienes-servicios/crear/","Tesoreria/Recaudos/LiquidacionBienesServicios/crear");
     $router->setRoute("tesoreria/liquidaciones/bienes-servicios/buscar/","Tesoreria/Recaudos/LiquidacionBienesServicios/buscar");
     $router->setRoute("tesoreria/liquidaciones/bienes-servicios/ver/","Tesoreria/Recaudos/LiquidacionBienesServicios/ver");
+    $router->setRoute("tesoreria/recaudos/bienes-servicios/crear/","Tesoreria/Recaudos/IngresoBienesServicios/crear");
 
     //Otros recaudos
     $router->setRoute("tesoreria/ingresos/otros-recaudos/ver/","Tesoreria/Ingresos/OtrosRecaudos/ver");

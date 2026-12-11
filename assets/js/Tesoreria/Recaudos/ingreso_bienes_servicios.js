@@ -1,0 +1,255 @@
+/**
+ * Tesorería > Ingresos bienes y servicios: crear. The data comes from
+ * Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php, which reads
+ * and saves it through App\Treasury\GoodsAndServices (Receipt*) like the
+ * legacy teso-ingresoBienesServicios.php. The screen keeps the legacy rules
+ * on purpose: Vigencia does not follow the date typed (the receipt is saved
+ * with the date's year), choosing a settlement replaces the date, the concept
+ * and the withholdings, and the VAT of the lines may come from the settlement
+ * chosen before (see ReceiptCatalog::settlement()).
+ */
+const urlControlador = base_url + "/Tesoreria/Recaudos/IngresoBienesServicios";
+const urlCrear = base_url + "/tesoreria/recaudos/bienes-servicios/crear";
+
+/** Y-m-d of a Date, in local time. */
+const ymd = (fecha) => [fecha.getFullYear(), String(fecha.getMonth() + 1).padStart(2, "0"), String(fecha.getDate()).padStart(2, "0")].join("-");
+
+/** Two decimals and comma thousands, as number_format() showed the amounts. */
+const formatNumber = (valor) => Number(valor || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** The screen before a settlement is chosen. */
+const liquidacionVacia = () => ({
+    value: 0,
+    third_party: "",
+    third_party_name: "",
+    lines: [],
+    vat: { rows: [], total: 0 },
+    vat_withheld: 0,
+    general_withheld: 0,
+});
+
+const app = {
+    data() {
+        const hoy = new Date();
+        return {
+            isLoading: false,
+            strTab: "orden",
+
+            intConsecutivo: "",
+            strFecha: ymd(hoy),
+            strVigencia: String(hoy.getFullYear()),
+            strModo: "",
+            objCuenta: { numero: "", nombre: "" },
+            strLiquidacion: "",
+            arrLiquidaciones: [],
+            strConcepto: "",
+            objLiquidacion: liquidacionVacia(),
+            strLetras: "",
+
+            arrRetencionesDisponibles: [],
+            arrRetenciones: [],
+            objRetencion: { id: "", porcentaje: "", valor: "" },
+
+            strModal: "",
+            strBuscarModal: "",
+            arrModal: [],
+        };
+    },
+    computed: {
+        totalLineas() {
+            return this.objLiquidacion.lines.reduce((total, linea) => total + Number(linea.total), 0);
+        },
+        totalRetenciones() {
+            return this.arrRetenciones.reduce((total, retencion) => total + Number(retencion.value), 0);
+        },
+        totalIngreso() {
+            return Number(this.objLiquidacion.value) - this.totalRetenciones + Number(this.objLiquidacion.vat.total);
+        },
+    },
+    mounted() {
+        this.getDatosIniciales();
+    },
+    methods: {
+        async post(metodo, datos = {}) {
+            const formData = new FormData();
+            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
+            try {
+                const response = await fetch(urlControlador + "/" + metodo, { method: "POST", body: formData });
+                return await response.json();
+            } catch (error) {
+                return { status: false, msg: "No se pudo comunicar con el servidor." };
+            }
+        },
+
+        alerta(texto, icono = "error") {
+            Swal.fire({ icon: icono, title: icono === "error" ? "Error!" : "", text: texto, confirmButtonText: "Continuar", timer: 2500 });
+        },
+
+        soloDecimal(valor) {
+            const limpio = String(valor ?? "").replace(/[^0-9.]/g, "");
+            const [entero, ...decimales] = limpio.split(".");
+            return decimales.length ? entero + "." + decimales.join("") : entero;
+        },
+
+        async getDatosIniciales() {
+            this.isLoading = true;
+            const objData = await this.post("getDatosIniciales");
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            this.intConsecutivo = objData.consecutivo;
+            this.arrLiquidaciones = objData.liquidaciones;
+            this.arrRetencionesDisponibles = objData.retenciones;
+            this.strLetras = objData.letras;
+        },
+
+        /** The bank account only stays while Banco is chosen, as on the legacy screen. */
+        cambiarModo() {
+            if (this.strModo !== "banco") {
+                this.objCuenta = { numero: "", nombre: "" };
+            }
+        },
+
+        /** Choosing a settlement, or Seleccione..., replaces what the legacy screen replaced, added withholdings included. */
+        async cambiarLiquidacion() {
+            this.isLoading = true;
+            const objData = await this.post("getLiquidacion", {
+                liquidacion: this.strLiquidacion,
+                iva: JSON.stringify(this.objLiquidacion.lines.map((linea) => linea.vat)),
+            });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            const datos = objData.data;
+            this.strConcepto = datos.concept;
+            this.strFecha = datos.date;
+            this.strVigencia = datos.fiscal_year;
+            this.strLetras = datos.in_words;
+            this.arrRetenciones = datos.withholdings;
+            this.objLiquidacion = {
+                value: datos.value,
+                third_party: datos.third_party,
+                third_party_name: datos.third_party_name,
+                lines: datos.lines,
+                vat: datos.vat,
+                vat_withheld: datos.vat_withheld,
+                general_withheld: datos.general_withheld,
+            };
+        },
+
+        abrirCuentas() {
+            this.strModal = "cuentas";
+            this.strBuscarModal = "";
+            this.arrModal = [];
+            this.buscarCuentas();
+        },
+
+        async buscarCuentas() {
+            this.isLoading = true;
+            const objData = await this.post("getCuentasBancarias", { buscar: this.strBuscarModal });
+            this.isLoading = false;
+            this.arrModal = objData.status ? objData.data : [];
+        },
+
+        elegirCuenta(cuenta) {
+            this.objCuenta = { numero: cuenta.number, nombre: cuenta.account_name };
+            this.strModal = "";
+        },
+
+        elegirRetencion() {
+            const retencion = this.arrRetencionesDisponibles.find((item) => item.id === this.objRetencion.id);
+            // The legacy screen proposed the percentage only when the field was empty.
+            if (retencion && this.objRetencion.porcentaje === "") {
+                this.objRetencion.porcentaje = retencion.percentage;
+            }
+        },
+
+        agregarRetencion() {
+            if (this.objRetencion.id === "" || this.objRetencion.valor === "") {
+                this.alerta("Falta informacion para poder Agregar");
+                return;
+            }
+            const retencion = this.arrRetencionesDisponibles.find((item) => item.id === this.objRetencion.id);
+            // The legacy screen saved the id, padded to two digits, as the withholding's code.
+            this.arrRetenciones.push({
+                code: retencion.id.length > 1 ? retencion.id : "0" + retencion.id,
+                name: retencion.code + " - " + retencion.name,
+                percentage: this.objRetencion.porcentaje,
+                value: this.objRetencion.valor,
+                type: "N",
+            });
+            this.objRetencion = { id: "", porcentaje: "", valor: "0" };
+        },
+
+        async eliminarRetencion(index) {
+            const result = await Swal.fire({
+                icon: "question",
+                title: "¿Esta Seguro de Eliminar?",
+                showDenyButton: true,
+                confirmButtonText: "Eliminar",
+                denyButtonText: "Cancelar",
+            });
+            if (result.isConfirmed) {
+                this.arrRetenciones.splice(index, 1);
+            } else if (result.isDenied) {
+                this.alerta("No se elimino", "info");
+            }
+        },
+
+        async save() {
+            if (this.strFecha === "" || this.strModo === "") {
+                this.alerta("Faltan datos para completar el registro");
+                return;
+            }
+            if (this.strModo === "banco" && this.objCuenta.nombre === "") {
+                this.alerta("Faltan cuenta bancaria");
+                return;
+            }
+            const result = await Swal.fire({
+                icon: "question",
+                title: "¿Esta Seguro de guardar?",
+                showDenyButton: true,
+                confirmButtonText: "Guardar",
+                denyButtonText: "Cancelar",
+            });
+            if (!result.isConfirmed) {
+                if (result.isDenied) {
+                    this.alerta("No se guardo", "info");
+                }
+                return;
+            }
+
+            this.isLoading = true;
+            const objData = await this.post("guardar", {
+                fecha: this.strFecha,
+                modo: this.strModo,
+                cuenta: this.objCuenta.numero,
+                banco: this.objCuenta.nombre,
+                liquidacion: this.strLiquidacion,
+                concepto: this.strConcepto,
+                tercero: this.objLiquidacion.third_party,
+                valor: this.objLiquidacion.value,
+                lineas: JSON.stringify(this.objLiquidacion.lines),
+                retenciones: JSON.stringify(this.arrRetenciones),
+                reteiva: this.objLiquidacion.vat_withheld,
+                retegeneral: this.objLiquidacion.general_withheld,
+            });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.alerta(objData.msg);
+                return;
+            }
+            // As on the legacy screen, a saved receipt opens a new one.
+            await Swal.fire({ icon: "success", title: objData.msg, text: "Recibo No. " + objData.consecutivo, confirmButtonText: "Continuar", timer: 3000 });
+            window.location.href = urlCrear;
+        },
+    },
+};
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.mount("#myapp");
