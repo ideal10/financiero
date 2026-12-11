@@ -103,8 +103,9 @@ const app = {
             this.getDatos(this.$refs.intConsecutivo.value);
         } else if (pageType === 3) {
             this.isAnulable = this.$refs.isAnulable?.value === "1";
-            // The legacy screen searched only when asked; a search kept in the address (back from a settlement) runs again.
-            if (new URLSearchParams(window.location.search).has("fecha_inicial")) {
+            // The legacy screen searched only when asked; a search kept in the address, or Atrás from a settlement, runs again.
+            const params = new URLSearchParams(window.location.search);
+            if (params.has("fecha_inicial") || params.has("liquidacion")) {
                 this.getBuscar();
             }
         }
