@@ -22,7 +22,7 @@ if (!empty($arrData)) {
             $strRazon = $request['razonsocial'];
             $strFechactual = date('d/m/Y');
 
-            $this->Image(URL.'/imagenes/escudo.jpg', 20, 12, 22, 22, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+            $this->Image(App\Storage\Branding::logoPath(), 20, 12, 22, 22, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
             $this->SetFont('helvetica','B',8);
             $this->SetY(10);
             $this->RoundedRect(10, 10, 190, 25, 1, '');
