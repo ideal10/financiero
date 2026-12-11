@@ -99,21 +99,23 @@ final class CashReceiptRepository
     }
 
     /**
-     * The receipts the arrows of the Ver screen go to: the number less and
-     * plus one, whether a receipt has it or not, within 1 and the highest
-     * number; null at either end.
+     * The receipts the arrows of the Ver screen go to: the closest existing
+     * number below and above, or null at either end. The legacy screen went
+     * to the number less and plus one, whether a receipt had it or not.
      *
-     * @return array{previous: ?string, next: ?string, last: string}
+     * @return array{previous: ?string, next: ?string}
      */
     public function neighbors(string $number): array
     {
-        $highest = (int) (Query::select($this->connection, 'SELECT MAX(id_recibos) AS maximo FROM tesoreciboscaja')[0]['maximo'] ?? 0);
-        $current = (int) $number;
+        $row = Query::select(
+            $this->connection,
+            'SELECT (SELECT MAX(id_recibos) FROM tesoreciboscaja WHERE id_recibos < ?) AS previous, (SELECT MIN(id_recibos) FROM tesoreciboscaja WHERE id_recibos > ?) AS next',
+            [$number, $number],
+        )[0];
 
         return [
-            'previous' => $current > 1 ? (string) ($current - 1) : null,
-            'next' => $current < $highest ? (string) ($current + 1) : null,
-            'last' => (string) $highest,
+            'previous' => $row['previous'] === null ? null : self::number($row['previous']),
+            'next' => $row['next'] === null ? null : self::number($row['next']),
         ];
     }
 
