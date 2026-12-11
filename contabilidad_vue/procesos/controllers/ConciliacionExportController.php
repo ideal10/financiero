@@ -1,4 +1,11 @@
 <?php
+/**
+ * RETIRED: nothing calls this anymore. cont-conciliacionNuevo.php forwards to
+ * contabilidad/procesos/conciliacion-bancaria
+ * (Controladores/Contabilidad/Procesos/ConciliacionBancaria.php), whose logic
+ * lives in App\Accounting\BankReconciliation. Kept only as a record of the
+ * legacy behavior; see docs/es/conciliacion-bancaria.md.
+ */
 	use PhpOffice\PhpSpreadsheet\Cell\DataType;
 	use PhpOffice\PhpSpreadsheet\IOFactory;
 	use PhpOffice\PhpSpreadsheet\Spreadsheet;

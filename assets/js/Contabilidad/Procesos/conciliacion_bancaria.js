@@ -1,0 +1,481 @@
+/**
+ * Contabilidad > Procesos > Conciliación bancaria. The data comes from
+ * Controladores/Contabilidad/Procesos/ConciliacionBancaria.php, which computes
+ * it through App\Accounting\BankReconciliation like the legacy
+ * cont-conciliacionNuevo.php. Opened with ?cod=&fec=&fec1= (as the Informe
+ * Conciliación and choosing an account leave it) it reconciles right away.
+ * The screen keeps the legacy rules on purpose (see
+ * docs/es/conciliacion-bancaria.md).
+ */
+const urlControlador = base_url + "/Contabilidad/Procesos/ConciliacionBancaria";
+const urlPantalla = base_url + "/contabilidad/procesos/conciliacion-bancaria";
+
+/** d/m/Y of a Y-m-d date. */
+const fechaFormato = (fecha) => {
+    if (!fecha) {
+        return "";
+    }
+    const [anio, mes, dia] = fecha.split("-");
+    return `${dia}/${mes}/${anio}`;
+};
+
+/** Y-m-d of a d/m/Y date. */
+const fechaIso = (fecha) => {
+    const [dia, mes, anio] = fecha.split("/");
+    return `${anio}-${mes}-${dia}`;
+};
+
+const confirmar = (titulo, boton) => Swal.fire({
+    title: titulo,
+    text: "",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: boton,
+    cancelButtonText: "No, cancelar",
+});
+
+const app = {
+    data() {
+        return {
+            isLoading: false,
+            isModal: false,
+            isModal2: false,
+            isModal3: false,
+            isExport: false,
+            /** The "select all" switches of the Sin Conciliar (1) and Conciliados (2) tabs. */
+            isCheckAll: { 1: false, 2: true },
+            tab: 1,
+            txtSearch: "",
+            /* The legacy defaults: the first day of the month as a UTC date, the last one of the month. */
+            txtFechaInicial: new Date(new Date().setDate(1)).toISOString().split("T")[0],
+            txtFechaFinal: new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).toISOString().split("T")[0],
+            objCuenta: { code: "", name: "" },
+            arrCuentas: [],
+            arrCuentasCopy: [],
+            arrData: [],
+            txtSaldoExtracto: 0,
+            txtDiferencia: 0,
+            txtSaldoInicial: 0,
+            txtSaldoFinal: 0,
+            txtDebitoConciliado: 0,
+            txtDebitoNoConciliado: 0,
+            txtCreditoConciliado: 0,
+            txtCreditoNoConciliado: 0,
+            txtSaldoExtractoCalculo: 0,
+            txtSaldoExtractoArchivo: "",
+            txtSaldoExtractoRuta: "",
+            objNota: { cuenta: "", tipo_comprobante: "", numero_comprobante: "", fecha: "", nombre_comprobante: "", tipo_nota: "" },
+            notaNueva: { nota: "", valor: 0, fecha: "", movimiento: "" },
+            arrNotas: [],
+            pdfExtracto: "",
+            arrExtractos: [],
+        };
+    },
+    mounted() {
+        this.getData();
+    },
+    methods: {
+        fechaFormato,
+
+        /**
+         * The accounts of the picker; opened with ?cod=&fec=&fec1=, the
+         * account's reconciliation. As on the legacy screen, an account that
+         * is not in the picker stops there.
+         */
+        async getData() {
+            const objData = await this.post("/getCuentas", {});
+            this.arrCuentas = objData?.data ?? [];
+            this.arrCuentasCopy = this.arrCuentas;
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("cod")) {
+                this.txtFechaInicial = params.get("fec");
+                this.txtFechaFinal = params.get("fec1");
+                const cuenta = this.arrCuentas.find((e) => e.code == params.get("cod"));
+                if (!cuenta) {
+                    return;
+                }
+                this.objCuenta = { ...cuenta };
+                this.generate();
+            }
+            this.getExtracto();
+        },
+
+        search(type = "") {
+            if (type == "modal") {
+                const search = this.txtSearch.toLowerCase();
+                this.arrCuentasCopy = this.arrCuentas.filter((e) => e.code.toLowerCase().includes(search) || e.name.toLowerCase().includes(search));
+            } else if (type == "cod_cuenta") {
+                const cuenta = this.arrCuentas.find((e) => e.code == this.objCuenta.code);
+                this.objCuenta = cuenta ? { ...cuenta } : { code: "", name: "" };
+                if (this.objCuenta.name != "") {
+                    this.cargarPagina();
+                }
+            }
+        },
+
+        async save() {
+            if (this.objCuenta.code == "") {
+                Swal.fire("Atención!", "debe seleccionar la cuenta a conciliar.", "warning");
+                return;
+            }
+            const result = await confirmar("¿Estás segur@ de guardar?", "Sí, guardar");
+            if (!result.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/guardar", {
+                fecha_inicial: this.txtFechaInicial,
+                fecha_final: this.txtFechaFinal,
+                extracto_calculado: this.txtSaldoExtractoCalculo,
+                extracto_banco: this.txtSaldoExtracto,
+                diferencia: parseFloat(this.txtDiferencia).toFixed(2),
+                cuenta: this.objCuenta.code,
+                filas: JSON.stringify(this.arrData),
+            }, "Error al guardar los datos");
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            const fechaFinal = fechaFormato(this.txtFechaFinal);
+            this.arrData.forEach((e) => {
+                e.reconciliation_date = e.is_checked ? fechaFinal : "";
+            });
+            Swal.fire("Guardado", objData.msg, "success");
+            await this.getData();
+        },
+
+        /**
+         * The PDF or the Excel of what the screen shows, as the legacy screen
+         * sent it; "Exportar conciliados" picks the vouchers they list and
+         * Excel Todos (todos) adds the reconciled ones.
+         */
+        exportar(tipo, todos = false) {
+            if (this.objCuenta.code == "") {
+                Swal.fire("Atención!", "debe seleccionar la cuenta a conciliar.", "warning");
+                return;
+            }
+            const datos = {
+                fecha_inicial: this.txtFechaInicial,
+                fecha_final: this.txtFechaFinal,
+                cuenta: this.objCuenta.code,
+                nombre: this.objCuenta.name,
+                extracto_banco: this.txtSaldoExtracto,
+                saldo_inicial: this.txtSaldoInicial,
+                saldo_final: this.txtSaldoFinal,
+                debito_noconciliado: this.txtDebitoNoConciliado,
+                credito_noconciliado: this.txtCreditoNoConciliado,
+                debito_conciliado: this.txtDebitoConciliado,
+                credito_conciliado: this.txtCreditoConciliado,
+                extracto_calculado: this.txtSaldoExtractoCalculo,
+                diferencia: parseFloat(this.txtDiferencia).toFixed(2),
+                conciliados: this.isExport ? "1" : "0",
+                todos: todos ? "1" : "0",
+                filas: JSON.stringify(this.arrData),
+            };
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlControlador + "/" + (tipo === "pdf" ? "pdf" : "excel");
+            Object.entries(datos).forEach(([clave, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = clave;
+                input.value = valor;
+                form.appendChild(input);
+            });
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        async generate() {
+            if (this.objCuenta.code == "") {
+                Swal.fire("Atención", "Debe seleccionar la cuenta que quiere conciliar.", "warning");
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/getConciliacion", {
+                fecha_inicial: this.txtFechaInicial,
+                fecha_final: this.txtFechaFinal,
+                cuenta: this.objCuenta.code,
+            });
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            const datos = objData.data;
+            this.txtDiferencia = parseFloat(datos.difference).toFixed(2);
+            this.txtSaldoExtracto = datos.statement_balance;
+            this.txtSaldoInicial = datos.opening_balance;
+            this.txtSaldoFinal = datos.closing_balance;
+            this.txtCreditoConciliado = datos.reconciled_credit;
+            this.txtCreditoNoConciliado = datos.pending_credit;
+            this.txtDebitoConciliado = datos.reconciled_debit;
+            this.txtDebitoNoConciliado = datos.pending_debit;
+            this.txtSaldoExtractoCalculo = datos.calculated_statement_balance;
+            this.arrData = datos.entries.map((e) => ({
+                ...e,
+                concept: e.concept.toLowerCase(),
+                voucher_type_name: e.voucher_type_name.toLowerCase(),
+                third_party_name: e.third_party_name.toLowerCase(),
+            }));
+        },
+
+        /** The account's ledger for the screen's dates (the legacy link, which forwards to Auxiliar por cuenta). */
+        auxiliar() {
+            if (this.objCuenta.code == "") {
+                Swal.fire("Atención", "Debe seleccionar la cuenta que quiere conciliar.", "warning");
+                return;
+            }
+            window.open(base_url + "/cont-auxiliarcuenta.php?cod=" + this.objCuenta.code + "&fec=" + fechaFormato(this.txtFechaInicial) + "&fec1=" + fechaFormato(this.txtFechaFinal));
+        },
+
+        changeStatus(index) {
+            const fila = this.arrData[index];
+            fila.is_checked = !fila.is_checked;
+            if (fila.is_checked) {
+                this.txtCreditoNoConciliado -= fila.credit;
+                this.txtCreditoConciliado += fila.credit;
+                this.txtDebitoNoConciliado -= fila.debit;
+                this.txtDebitoConciliado += fila.debit;
+            } else {
+                this.txtCreditoNoConciliado += fila.credit;
+                this.txtCreditoConciliado -= fila.credit;
+                this.txtDebitoNoConciliado += fila.debit;
+                this.txtDebitoConciliado -= fila.debit;
+            }
+            this.txtSaldoExtractoCalculo = this.txtSaldoFinal + this.txtCreditoNoConciliado - this.txtDebitoNoConciliado;
+            this.changeDiferencia();
+        },
+
+        /**
+         * The tab's "select all" switch: as on the legacy screen it checks or
+         * unchecks every voucher of the tab, those without a switch included,
+         * and adds the totals up again.
+         */
+        changeAll(tab) {
+            this.txtCreditoNoConciliado = 0;
+            this.txtCreditoConciliado = 0;
+            this.txtDebitoNoConciliado = 0;
+            this.txtDebitoConciliado = 0;
+            this.txtDiferencia = 0;
+            this.arrData.forEach((e) => {
+                if (e.in_reconciled_tab === (tab === 2)) {
+                    e.is_checked = this.isCheckAll[tab];
+                }
+                if (e.is_checked) {
+                    this.txtCreditoConciliado += e.credit;
+                    this.txtDebitoConciliado += e.debit;
+                } else {
+                    this.txtCreditoNoConciliado += e.credit;
+                    this.txtDebitoNoConciliado += e.debit;
+                }
+            });
+            this.txtSaldoExtractoCalculo = this.txtSaldoFinal + this.txtCreditoNoConciliado - this.txtDebitoNoConciliado;
+            this.changeDiferencia();
+        },
+
+        changeDiferencia() {
+            this.txtDiferencia = parseFloat((this.txtSaldoExtracto - this.txtSaldoExtractoCalculo).toFixed(2));
+        },
+
+        selectItem(cuenta) {
+            this.objCuenta = { ...cuenta };
+            this.isModal = false;
+            this.cargarPagina();
+        },
+
+        formatNum(valor) {
+            return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(valor);
+        },
+
+        /** The notes of a voucher ('D', its date d/m/Y) or the general ones ('G', the start date). */
+        async abrirRegistro(tipoNota, tipoComprobante = "", fecha = "", nombreComprobante = "", numeroComprobante = "") {
+            this.objNota = {
+                cuenta: this.objCuenta.code,
+                tipo_comprobante: tipoComprobante,
+                numero_comprobante: numeroComprobante,
+                fecha,
+                nombre_comprobante: nombreComprobante,
+                tipo_nota: tipoNota,
+            };
+            this.notaNueva.fecha = tipoNota == "G" ? fecha : fechaIso(fecha);
+            this.isLoading = true;
+            const objData = await this.post("/getNotas", this.objNota);
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            this.arrNotas = objData.data;
+            this.isModal2 = true;
+        },
+
+        async guardarNotas() {
+            const result = await confirmar("¿Estás segur@ de guardar la nota?", "Sí, guardar");
+            if (!result.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/guardarNota", {
+                ...this.objNota,
+                movimiento: this.notaNueva.movimiento,
+                nota: this.notaNueva.nota,
+                valor: this.notaNueva.valor,
+                fecha_nota: this.notaNueva.fecha,
+            });
+            this.isLoading = false;
+            this.despuesDeNota(objData, "Guardado");
+        },
+
+        async eliminarNotas(id) {
+            const result = await confirmar("¿Estás segur@ de eliminar la nota?", "Sí, Eliminar");
+            if (!result.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/eliminarNota", { id });
+            this.isLoading = false;
+            this.despuesDeNota(objData, "Eliminado");
+        },
+
+        despuesDeNota(objData, titulo) {
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            Swal.fire(titulo, objData.msg, "success");
+            this.limpiarNotas();
+            const nota = this.objNota;
+            this.abrirRegistro(nota.tipo_nota, nota.tipo_comprobante, nota.fecha, nota.nombre_comprobante, nota.numero_comprobante);
+        },
+
+        cerrarNotas() {
+            this.objNota = { cuenta: "", tipo_comprobante: "", numero_comprobante: "", fecha: "", nombre_comprobante: "", tipo_nota: "" };
+            this.limpiarNotas();
+            this.isModal2 = false;
+        },
+
+        limpiarNotas() {
+            this.notaNueva.movimiento = "";
+            this.notaNueva.nota = "";
+            this.notaNueva.valor = 0;
+            this.notaNueva.fecha = this.objNota.tipo_nota == "G" ? this.objNota.fecha : fechaIso(this.objNota.fecha);
+        },
+
+        async getExtracto() {
+            this.isLoading = true;
+            const objData = await this.post("/getExtractos", {
+                fecha_inicial: this.txtFechaInicial,
+                fecha_final: this.txtFechaFinal,
+                cuenta: this.objCuenta.code,
+            });
+            this.isLoading = false;
+            this.txtSaldoExtractoArchivo = objData?.archivo ?? "";
+            this.txtSaldoExtractoRuta = objData?.ruta ?? "";
+            this.arrExtractos = objData?.data ?? [];
+        },
+
+        descargarExtracto(ruta = "") {
+            if (ruta != "") {
+                window.open(ruta, "_blank");
+            } else if (this.txtSaldoExtractoRuta) {
+                window.open(this.txtSaldoExtractoRuta, "_blank");
+            } else {
+                Swal.fire("Error", "No hay archivo para descargar", "error");
+            }
+        },
+
+        cerrarExtracto() {
+            this.pdfExtracto = "";
+            this.isModal3 = false;
+            if (this.$refs.fileInput) {
+                this.$refs.fileInput.value = "";
+            }
+        },
+
+        async eliminarExtracto(id) {
+            const result = await confirmar("¿Estás segur@ de eliminar el extracto?", "Sí, Eliminar");
+            if (!result.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/eliminarExtracto", { id });
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            Swal.fire("Eliminado", objData.msg, "success");
+            await this.getExtracto();
+        },
+
+        guardarExtracto() {
+            if (this.pdfExtracto == "") {
+                Swal.fire("Error", "Error seleccionar un archivo primero", "error");
+                return;
+            }
+            this.saveExtracto();
+        },
+
+        /** As on the legacy screen, a refused upload leaves the loading screen on. */
+        async saveExtracto() {
+            this.isLoading = true;
+            const objData = await this.post("/guardarExtracto", {
+                fecha_inicial: this.txtFechaInicial,
+                fecha_final: this.txtFechaFinal,
+                cuenta: this.objCuenta.code,
+                saldo: this.txtSaldoExtracto,
+                pdf_extracto: this.pdfExtracto,
+                saldo_calculado: this.txtSaldoExtractoCalculo,
+                diferencia: this.txtDiferencia,
+            });
+            if (objData?.status) {
+                Swal.fire("Guardado", objData.msg, "success");
+                this.isLoading = false;
+                await this.getExtracto();
+            } else if (objData) {
+                Swal.fire("Error", objData.msg, "error");
+            }
+        },
+
+        cargarPagina() {
+            const params = new URLSearchParams({ cod: this.objCuenta.code, fec: this.txtFechaInicial, fec1: this.txtFechaFinal });
+            window.location.href = urlPantalla + "?" + params.toString();
+        },
+
+        async post(ruta, datos, mensajeError = "No se pudo completar la consulta.") {
+            const formData = new FormData();
+            Object.entries(datos).forEach(([clave, valor]) => formData.append(clave, valor));
+            try {
+                const response = await fetch(urlControlador + ruta, { method: "POST", body: formData });
+                return await response.json();
+            } catch (error) {
+                this.isLoading = false;
+                Swal.fire("Error", mensajeError, "error");
+                return null;
+            }
+        },
+    },
+};
+
+Vue.createApp(app).mount("#myapp");

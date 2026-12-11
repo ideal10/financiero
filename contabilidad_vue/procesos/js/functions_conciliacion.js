@@ -1,3 +1,10 @@
+/**
+ * RETIRED: nothing calls this anymore. cont-conciliacionNuevo.php forwards to
+ * contabilidad/procesos/conciliacion-bancaria
+ * (Controladores/Contabilidad/Procesos/ConciliacionBancaria.php), whose logic
+ * lives in App\Accounting\BankReconciliation. Kept only as a record of the
+ * legacy behavior; see docs/es/conciliacion-bancaria.md.
+ */
 const URL = 'contabilidad_vue/procesos/controllers/ConciliacionController.php';
 const URLEXPORT = 'contabilidad_vue/procesos/controllers/ConciliacionExportController.php';
 var app = new Vue({

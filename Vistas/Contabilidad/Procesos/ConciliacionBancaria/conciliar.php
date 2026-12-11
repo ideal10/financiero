@@ -1,0 +1,148 @@
+<?php headerAdmin($data); ?>
+<?php require __DIR__.'/_modales.php'; ?>
+    <div class="d-flex">
+        <div class="form-control w-15">
+            <label class="form-label">Fecha inicial:</label>
+            <input type="date" v-model="txtFechaInicial">
+        </div>
+        <div class="form-control w-15">
+            <label class="form-label">Fecha final:</label>
+            <input type="date" v-model="txtFechaFinal">
+        </div>
+        <div class="form-control">
+            <label class="form-label">Cuenta:</label>
+            <div class="d-flex">
+                <input type="text" class="bg-warning w-30 cursor-pointer" title="Doble clic para buscar" @dblclick="isModal = true" v-model="objCuenta.code" @change="search('cod_cuenta')">
+                <input type="text" disabled v-model="objCuenta.name">
+            </div>
+        </div>
+    </div>
+    <div class="d-flex align-items-end">
+        <div class="form-control w-25">
+            <label class="form-label">Saldo extracto bancario:</label>
+            <div class="form-number number-primary">
+                <span></span>
+                <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
+            </div>
+        </div>
+        <div class="form-control justify-end" style="width: auto;">
+            <button type="button" class="btn btn-primary" @click="generate()">Conciliar</button>
+        </div>
+        <div class="form-control flex-row align-items-center gap-2" style="width: auto;">
+            <label for="labelCheckExport" class="m-0 text-nowrap">Exportar conciliados</label>
+            <label for="labelCheckExport" class="form-switch">
+                <input type="checkbox" id="labelCheckExport" v-model="isExport">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 16px;">
+        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Libros</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Saldo inicial</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoInicial) }}</span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Saldo final</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoFinal) }}</span></div>
+        </div>
+        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">No conciliados</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Débito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtDebitoNoConciliado) }}</span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Crédito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtCreditoNoConciliado) }}</span></div>
+        </div>
+        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Conciliados</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Débito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtDebitoConciliado) }}</span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);"><span style="color: var(--color-black-light);">Crédito</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtCreditoConciliado) }}</span></div>
+        </div>
+        <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
+            <h3 style="margin: 0; padding: 6px 12px; font-size: 14px; font-weight: bold; color: var(--color-success); background: var(--color-green-cyan);">Extracto</h3>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px;"><span style="color: var(--color-black-light);">Saldo calculado</span><span style="font-weight: bold; white-space: nowrap;">{{ formatNum(txtSaldoExtractoCalculo) }}</span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; font-size: 14px; border-top: 1px solid var(--color-gray-light);">
+                <span style="color: var(--color-black-light);">Diferencia</span>
+                <span style="font-weight: bold; white-space: nowrap;">
+                    {{ formatNum(txtDiferencia) }}
+                    <span class="badge ms-1" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{ txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado' }}</span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mb-2">
+        <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="abrirRegistro('G', '', txtFechaInicial)">
+            <img src="<?= URL ?>/imagenes/notaf.png" style="height: 22px; width: 22px;" alt=""><span>Observaciones generales</span>
+        </button>
+        <button v-if="txtSaldoExtractoArchivo !== ''" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" title="Descargar Extracto" @click="descargarExtracto()">
+            <img src="<?= URL ?>/imagenes/descargar_pdf.png" style="height: 22px; width: 22px;" alt=""><span>Descargar extracto</span>
+        </button>
+        <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="isModal3 = true">
+            <img src="<?= URL ?>/imagenes/subir_archivo.png" style="height: 22px; width: 22px;" alt=""><span>Subir extracto bancario</span>
+        </button>
+    </div>
+    <h2 class="titulos m-0">Conciliar cuentas</h2>
+    <div class="nav-tabs p-1">
+        <div class="nav-item" :class="{ active: tab === 1 }" @click="tab = 1">Sin Conciliar</div>
+        <div class="nav-item" :class="{ active: tab === 2 }" @click="tab = 2">Conciliados</div>
+    </div>
+    <?php /* One table, the last block of the page, so the layout stretches it to the space left (as on the other screens); the tab picks its rows. */ ?>
+    <div class="table-responsive overflow-auto" style="height:45vh">
+        <table class="table fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>Id</th>
+                    <th>Fecha</th>
+                    <th>Nombre comprobante</th>
+                    <th>Nro</th>
+                    <th>C.C</th>
+                    <th>Tercero</th>
+                    <th>Detalle</th>
+                    <th>Débito</th>
+                    <th>Crédito</th>
+                    <th>Fecha conciliación</th>
+                    <th>Registro</th>
+                    <th>
+                        <div class="d-flex justify-center">
+                            <label :for="'labelCheckAll' + tab" class="form-switch">
+                                <input type="checkbox" :id="'labelCheckAll' + tab" v-model="isCheckAll[tab]" @change="changeAll(tab)">
+                                <span></span>
+                            </label>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <template v-for="(fila, index) in arrData" :key="index">
+                    <tr v-if="fila.in_reconciled_tab === (tab === 2)">
+                        <td>{{ fila.line_id }}</td>
+                        <td class="text-nowrap">{{ fila.date_display }}</td>
+                        <td>{{ fila.voucher_type_name }}</td>
+                        <td class="text-center">{{ fila.voucher_number }}</td>
+                        <td class="text-center">{{ fila.cost_center }}</td>
+                        <td>{{ fila.third_party_name }}</td>
+                        <td>{{ fila.concept }}</td>
+                        <td class="text-right">{{ formatNum(fila.debit) }}</td>
+                        <td class="text-right">{{ formatNum(fila.credit) }}</td>
+                        <td class="text-center">{{ fila.reconciliation_date }}</td>
+                        <td class="text-center">
+                            <img src="<?= URL ?>/imagenes/notaf.png" class="cursor-pointer" style="height: 22px; width: 22px;" @click="abrirRegistro('D', fila.voucher_type, fila.date_display, fila.voucher_type_name, fila.voucher_number)" title="Notas">
+                        </td>
+                        <td>
+                            <div class="d-flex justify-center" v-if="fila.can_toggle">
+                                <label :for="'labelCheckName' + index" class="form-switch">
+                                    <input type="checkbox" :id="'labelCheckName' + index" :checked="fila.is_checked" @change="changeStatus(index)">
+                                    <span></span>
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+                </template>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="fw-bold text-right bg-secondary" colspan="7">Total:</td>
+                    <td class="text-right bg-secondary">{{ formatNum(tab === 1 ? txtDebitoNoConciliado : txtDebitoConciliado) }}</td>
+                    <td class="text-right bg-secondary">{{ formatNum(tab === 1 ? txtCreditoNoConciliado : txtCreditoConciliado) }}</td>
+                    <td class="bg-secondary"></td>
+                    <td class="bg-secondary"></td>
+                    <td class="bg-secondary"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+<?php footerAdmin($data); ?>

@@ -1,4 +1,11 @@
 <?php
+/**
+ * RETIRED: nothing calls this anymore. cont-conciliacionNuevo.php forwards to
+ * contabilidad/procesos/conciliacion-bancaria
+ * (Controladores/Contabilidad/Procesos/ConciliacionBancaria.php), whose logic
+ * lives in App\Accounting\BankReconciliation. Kept only as a record of the
+ * legacy behavior; see docs/es/conciliacion-bancaria.md.
+ */
 	require_once '../../../Librerias/core/Helpers.php';
 	require_once '../../../Librerias/core/Mysql.php';
 	if (session_status() === PHP_SESSION_NONE) {
