@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['pasos'] = 1;
             $_POST['oculto'] = 1;
         }
-        $vact = $vigusu;
+        $vact = (int) $vigusu;
         //*** PASO 2
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd_v7, $sqlr);
@@ -637,7 +637,7 @@ date_default_timezone_set("America/Bogota");
                                 $pctasb["$ncuenta"][1] += $pctasb[$k][1];
                                 $pctasb["$ncuenta"][2] += $pctasb[$k][2];
                                 $pctasb["$ncuenta"][3] += $pctasb[$k][3];
-                                $pctasb["$ncuenta"][4] += $pctasb[$k][4];
+                                $pctasb["$ncuenta"][4] = (float) ($pctasb["$ncuenta"][4] ?? 0) + (float) ($pctasb[$k][4] ?? 0);
                             }
                         }
                         $k++;
@@ -691,8 +691,8 @@ date_default_timezone_set("America/Bogota");
                     $rowc = $resc instanceof \mysqli_result ? mysqli_fetch_array($resc) : null;
                     //$miles=$row[3]/1000;
                     $miles = $row[3];
-                    $var1 = number_format(round($miles, 2), 2, ",", ".");
-                    $var2 = number_format(round($rowc[2], 2), 2, ",", ".");
+                    $var1 = number_format(round((float) $miles, 2), 2, ",", ".");
+                    $var2 = number_format(round((float) ($rowc[2] ?? 0), 2), 2, ",", ".");
                     $var1 = str_replace(',', '.', str_replace('.', '', $var1));
                     $var2 = str_replace(',', '.', str_replace('.', '', $var2));
                     if ((strlen($row[1]) == 6 || strlen($row[1]) == 7) && (round($var1, 2) != round($var2, 2))) {
@@ -716,14 +716,14 @@ date_default_timezone_set("America/Bogota");
 
                     //$miles=abs($miles);
                     //$miles=$miles*$signo;
-                    $rowc[2] = abs($rowc[2]);
+                    $rowc[2] = abs(($rowc[2] ?? '') === '' ? 0 : $rowc[2]);
                     $rowc[2] = $rowc[2] * $signo;
                     $dif = $dif * $signo;
 
                     echo "<tr class='$co' style='text-transform:uppercase; $estilo'  >
 							<td $negrilla>$row[1]</td>
 							<td $negrilla>$row[2]</td>
-							<td $negrilla align='right'>" . number_format(round($miles, 2, \RoundingMode::HalfAwayFromZero), 2, ",", ".") . "</td>
+							<td $negrilla align='right'>" . number_format(round((float) $miles, 2, \RoundingMode::HalfAwayFromZero), 2, ",", ".") . "</td>
 							<td $negrilla align='right'>" . number_format((float) ($rowc[2] ?? 0), 2, ",", ".") . "</td>
 							<td $negrilla align='right'>" . number_format((float) ($dif ?? 0), 2, ",", ".") . "</td>";
                     echo "
