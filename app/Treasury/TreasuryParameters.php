@@ -22,6 +22,19 @@ final class TreasuryParameters
         $this->cashAccount = $cashAccount;
     }
 
+    /**
+     * Whether treasury payments are accounted through accounts payable
+     * (`tesoparametros.conta_pago` = 1), as the legacy Estado comprobantes
+     * menu read it to pick its withholdings comparison.
+     */
+    public static function paysThroughPayables(mysqli $con): bool
+    {
+        $result = $con->query('SELECT conta_pago FROM tesoparametros');
+        $value = ($result ? $result->fetch_row() : null)[0] ?? null;
+
+        return is_numeric($value) && $value == 1;
+    }
+
     public static function load(mysqli $con): self
     {
         $result = $con->query('SELECT cuentapuente, cuentacaja FROM tesoparametros LIMIT 1');
