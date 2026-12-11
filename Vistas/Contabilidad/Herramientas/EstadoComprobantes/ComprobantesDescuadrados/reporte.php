@@ -42,8 +42,8 @@
                     <td class="text-center">{{ fila.voucher_number }}</td>
                     <td class="text-center text-nowrap">{{ fila.date }}</td>
                     <td>{{ textoOracion(fila.description) }}</td>
-                    <td class="text-right">${{ fila.debit_formato }}</td>
-                    <td class="text-right">${{ fila.credit_formato }}</td>
+                    <td class="text-right"><template v-if="fila.issue === 'unbalanced'">${{ fila.debit_formato }}</template></td>
+                    <td class="text-right"><template v-if="fila.issue === 'unbalanced'">${{ fila.credit_formato }}</template></td>
                     <td class="text-center">
                         <img v-if="fila.reflect_page !== null" src="<?= URL ?>/imagenes/reflejar1.png" class="icoop cursor-pointer" title="Ver" @click="reflejar(fila)">
                     </td>
