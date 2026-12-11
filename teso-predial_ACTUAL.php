@@ -2,7 +2,7 @@
 /**
  * RETIRED - predial retirement (gen-1 -> AMS). Dead code, kept for reference only.
  * Reason: old copy of teso-predial.php, not linked from any menu or page.
- * Superseded by AMS Predial > Facturas (teso-ams-facturapredials.php).
+ * Superseded by AMS Predial > Facturas (ams-treasury/invoices).
  * Do not extend, reuse or link to this file.
  */
 //V 1000 12/12/16 
