@@ -191,11 +191,11 @@
     $linkbd -> set_charset("utf8");
     
     $id = $_GET["id"];
-    $sql_cab = "SELECT fecha, usuario, estado, nombre, tipomov, tiporeg, consec, valortotal, codmov FROM almginventario WHERE codigo = $id";
+    $sql_cab = "SELECT fecha, usuario, estado, nombre, tipomov, tiporeg, consec, valortotal, codmov, vigenciadoc FROM almginventario WHERE codigo = $id";
     $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
 
     $fecha = DateTime::createFromFormat('Y-m-d', $row_cab["fecha"])->format('d-m-Y');
-    $vigencia = DateTime::createFromFormat('Y-m-d', $row_cab["fecha"])->format('Y');
+    $vigencia = $row_cab['vigenciadoc'];
     $detalle = $row_cab["nombre"];
     $tipo_mov = $row_cab["tipomov"];
     $tipo_reg = $row_cab["tiporeg"];
