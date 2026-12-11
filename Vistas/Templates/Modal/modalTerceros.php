@@ -9,7 +9,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar" @keyup="getSearch(1,'terceros')" >
+                        <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar" @keyup.enter="getSearch(1,'terceros')" >
                     </div>
                     <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>
@@ -22,6 +22,10 @@
                             <option value="1000">1000</option>
                             <option value="">Todo</option>
                         </select>
+                    </div>
+                    <div class="form-control justify-between w-25">
+                        <div></div>
+                        <button type="button" @click="getSearch(1,'terceros')" class="btn btn-primary">Buscar</button>
                     </div>
                 </div>
                 <div class="overflow-auto max-vh-50 overflow-x-hidden " >

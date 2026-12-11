@@ -140,11 +140,20 @@
             return $request;
         }
 
-        public static function getContabilizaPago(){
+        public static function getRetencionDet($id){
             $con = getConexion();
-            $sql = "SELECT conta_pago FROM tesoparametros";
-            $request = $con->select($sql)["conta_pago"];
-            return $request == 2;
+
+            $sql = "SELECT
+                det.*,
+                cab.terceros,
+                cab.tipo
+            FROM
+                tesoretenciones cab
+            INNER JOIN 
+                tesoretenciones_det det ON det.codigo = cab.codigo
+            WHERE cab.id =?";
+            $request = $con->select_all($sql,[$id]);
+            return $request;
         }
     }
 ?>

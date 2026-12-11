@@ -1346,6 +1346,14 @@
 						"ruta"=>"teso-egreso-ccpet",
 					],
 					[
+						"llave"=>"opciones.obligaciones",
+						"nombre"=>"Obligaciones nuevo",
+						"comando"=>"TPA",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"tesoreria/pagos/obligaciones/buscar"
+					],
+					[
 						"llave"=>"opciones.legacy.140",
 						"nombre"=>"Egresos CCPET",
 						"comando"=>"TPB",
