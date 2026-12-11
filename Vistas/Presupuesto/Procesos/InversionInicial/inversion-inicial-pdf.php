@@ -198,15 +198,15 @@ if (!empty($arrData)) {
         $pdf->SetFont('helvetica','B',8);
 
         $pdf->MultiCell(60,7,'Rubro','LRBT','C',true,0);
-        $pdf->MultiCell(100,7,'Nombre','LRBT','C',true,0);
-        $pdf->MultiCell(30,7,'Valor','LRBT','C',true,1);
+        $pdf->MultiCell(90,7,'Nombre','LRBT','C',true,0);
+        $pdf->MultiCell(40,7,'Valor','LRBT','C',true,1);
     };
 
     $fila = function($codigo, $nombre, $valor, $tipo = 'detalle') use ( $pdf, $colores,$columnas ) {
 
         $anchoRubro = 60;
-        $anchoNombre = 100;
-        $anchoValor = 30;
+        $anchoNombre = 90;
+        $anchoValor = 40;
 
         $valorFormato = formatNum($valor ?? 0, 2, ',', '.');
 

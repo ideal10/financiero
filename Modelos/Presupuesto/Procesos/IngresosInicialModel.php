@@ -280,7 +280,8 @@ class IngresosInicialModel extends Mysql {
     }
 
     public function getDatosPdf(string $codigoVigenciaGasto, string $vigencia) {
-        $arrDependencias = getSeccionesPresupuestales();
+
+        $arrDependencias = getSeccionesPresupuestales("", $vigencia);
 
         usort($arrDependencias, function($a, $b) {
             return (int)$a['codigo'] <=> (int)$b['codigo'];
@@ -290,7 +291,9 @@ class IngresosInicialModel extends Mysql {
         $arrData = [];
 
         foreach ($arrDependencias as $dependencia) {
+
             $codigoDependencia = $dependencia['codigo'];
+            $codigoUnidad = $dependencia['unidad'];
 
             $arrMayores = getCuentasMayores('Ingresos');
             $arrAuxiliares = getCuentasAuxiliaresSeleccionadas('Ingresos', $codigoDependencia);
@@ -309,7 +312,9 @@ class IngresosInicialModel extends Mysql {
             $arrCuentas = [];
 
             foreach ($arrCatalogo as $cuenta) {
+
                 if ($cuenta['tipo'] == 'A') {
+
                     $tieneValores = false;
 
                     foreach ($arrDetalle as $detalle) {
@@ -326,8 +331,11 @@ class IngresosInicialModel extends Mysql {
                             'tipo' => 'A'
                         ];
                     }
+
                 } else if ($cuenta['tipo'] == 'C') {
+
                     foreach ($arrDetalle as $detalle) {
+
                         if ($detalle['cuenta'] != $cuenta['codigo']) {
                             continue;
                         }
@@ -360,30 +368,57 @@ class IngresosInicialModel extends Mysql {
                 }
             }
 
-            foreach($arrCuentas as &$cuenta){
-                if($cuenta['tipo'] =='A'){
-                    $total=0;
-                    foreach($arrCuentas as $hija){
-                        if($hija['tipo'] == 'C' &&
-                        strpos($hija['codigo'], $cuenta['codigo'].'.') === 0)
-                        {
-                            $total +=(float)$hija['valor'];
+            foreach ($arrCuentas as &$cuenta) {
+
+                if ($cuenta['tipo'] == 'A') {
+
+                    $total = 0;
+
+                    foreach ($arrCuentas as $hija) {
+                        if (
+                            $hija['tipo'] == 'C' &&
+                            strpos($hija['codigo'], $cuenta['codigo'].'.') === 0
+                        ) {
+                            $total += (float)$hija['valor'];
                         }
                     }
-                    $cuenta['valor']= $total;
+
+                    $cuenta['valor'] = $total;
                 }
             }
+
             unset($cuenta);
 
             if (!empty($arrCuentas)) {
-                $arrData[] = [
+
+                $totalDependencia = 0;
+
+                foreach ($arrCuentas as $cuenta) {
+                    if ($cuenta['tipo'] == 'C') {
+                        $totalDependencia += (float)$cuenta['valor'];
+                    }
+                }
+
+                if (!isset($arrData[$codigoUnidad])) {
+                    $arrData[$codigoUnidad] = [
+                        'codigo' => $codigoUnidad,
+                        'nombre' => $dependencia['nombre'],
+                        'dependencias' => [],
+                        'total' => 0
+                    ];
+                }
+
+                $arrData[$codigoUnidad]['dependencias'][] = [
                     'codigo' => $codigoDependencia,
                     'nombre' => $dependencia['nombre'],
-                    'cuentas' => $arrCuentas
+                    'cuentas' => $arrCuentas,
+                    'total' => $totalDependencia
                 ];
+
+                $arrData[$codigoUnidad]['total'] += $totalDependencia;
             }
         }
 
-        return $arrData;
+        return array_values($arrData);
     }
 }

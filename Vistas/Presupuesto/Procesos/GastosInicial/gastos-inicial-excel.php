@@ -46,17 +46,20 @@ $strDependencias = [];
 
 $arrTipos = [];
 
-foreach ($arrData as $dependencia) {
+foreach ($arrData as $seccion) {
 
-    $strDependencias[] = $dependencia['codigo'].' - '.$dependencia['nombre'];
+    foreach ($seccion['dependencias'] as $dependencia) {
 
-    foreach ($dependencia['cuentas'] as $cuenta) {
+        $strDependencias[] = $dependencia['codigo'].' - '.$dependencia['nombre'];
 
-        if (
-            $cuenta['tipo'] == 'A' &&
-            in_array($cuenta['codigo'], ['2.1', '2.2'])
-        ) {
-            $arrTipos[$cuenta['codigo']] = $cuenta['codigo'].' - '.$cuenta['nombre'];
+        foreach ($dependencia['cuentas'] as $cuenta) {
+
+            if (
+                $cuenta['tipo'] == 'A' &&
+                in_array($cuenta['codigo'], ['2.1', '2.2'])
+            ) {
+                $arrTipos[$cuenta['codigo']] = $cuenta['codigo'].' - '.$cuenta['nombre'];
+            }
         }
     }
 }
@@ -120,20 +123,6 @@ foreach ($filtros as $filtro) {
 }
 
 $row = 10;
-
-$calcularTotalDependencia = function($dependencia) {
-
-    $total = 0;
-
-    foreach ($dependencia['cuentas'] as $cuenta) {
-
-        if ($cuenta['tipo'] == 'C') {
-            $total += (float)($cuenta['valor'] ?? 0);
-        }
-    }
-
-    return $total;
-};
 
 $agregarEncabezado = function($texto, $total) use ($hoja, &$row, $colores, $borders, $calcularAltura) {
 
@@ -219,36 +208,39 @@ $agregarFila = function($rubro, $nombre, $valor, $tipo = 'C') use ($hoja, &$row,
     $row++;
 };
 
-foreach ($arrData as $dependencia) {
-
-    $totalDependencia = $calcularTotalDependencia($dependencia);
+foreach ($arrData as $seccion) {
 
     $agregarEncabezado(
-        'Dependencia: '.$dependencia['codigo'].' - '.$dependencia['nombre'],
-        $totalDependencia
+        'Sección: '.$seccion['codigo'].' - '.$seccion['nombre'],
+        $seccion['total']
     );
 
-    $agregarColumnas();
+    foreach ($seccion['dependencias'] as $dependencia) {
 
-    foreach ($dependencia['cuentas'] as $cuenta) {
-
-        if ($cuenta['tipo'] == 'C') {
-
-            $rubro = $cuenta['rubro'];
-            $nombre = $cuenta['nombre_rubro'];
-
-        } else {
-
-            $rubro = $cuenta['codigo'];
-            $nombre = $cuenta['nombre'];
-        }
-
-        $agregarFila(
-            $rubro,
-            $nombre,
-            $cuenta['valor'] ?? 0,
-            $cuenta['tipo']
+        $agregarEncabezado(
+            'Dependencia: '.$dependencia['codigo'].' - '.$dependencia['nombre'],
+            $dependencia['total']
         );
+
+        $agregarColumnas();
+
+        foreach ($dependencia['cuentas'] as $cuenta) {
+
+            if ($cuenta['tipo'] == 'C') {
+                $rubro = $cuenta['rubro'];
+                $nombre = $cuenta['nombre_rubro'];
+            } else {
+                $rubro = $cuenta['codigo'];
+                $nombre = $cuenta['nombre'];
+            }
+
+            $agregarFila(
+                $rubro,
+                $nombre,
+                $cuenta['valor'] ?? 0,
+                $cuenta['tipo']
+            );
+        }
     }
 }
 
