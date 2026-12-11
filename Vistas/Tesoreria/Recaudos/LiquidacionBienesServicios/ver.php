@@ -8,7 +8,11 @@
             <div class="d-flex flex-wrap">
                 <div class="form-control w-15">
                     <label class="form-label">Número:</label>
-                    <input type="text" class="text-center" :value="objLiquidacion.number" readonly>
+                    <div class="d-flex">
+                        <button type="button" class="btn btn-primary" @click="irA(objVecinas.previous)" :disabled="!objVecinas.previous" title="Liquidación anterior">&lt;</button>
+                        <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
+                        <button type="button" class="btn btn-primary" @click="irA(objVecinas.next)" :disabled="!objVecinas.next" title="Liquidación siguiente">&gt;</button>
+                    </div>
                 </div>
                 <div class="form-control w-15">
                     <label class="form-label">Fecha:</label>

@@ -87,6 +87,26 @@ final class SettlementRepository
     }
 
     /**
+     * The settlements before and after this number, for the arrows of the
+     * Ver screen, or null at either end.
+     *
+     * @return array{previous: ?string, next: ?string}
+     */
+    public function neighbors(string $number): array
+    {
+        $row = Query::select(
+            $this->connection,
+            'SELECT (SELECT MAX(id_recaudo) FROM tesobienesservicios WHERE id_recaudo < ?) AS previous, (SELECT MIN(id_recaudo) FROM tesobienesservicios WHERE id_recaudo > ?) AS next',
+            [$number, $number],
+        )[0];
+
+        return [
+            'previous' => $row['previous'] === null ? null : $this->number($row['previous']),
+            'next' => $row['next'] === null ? null : $this->number($row['next']),
+        ];
+    }
+
+    /**
      * Marks the settlement annulled, unless it was collected or already
      * annulled.
      *

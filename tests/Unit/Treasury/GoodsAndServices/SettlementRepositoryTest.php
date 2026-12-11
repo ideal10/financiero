@@ -180,6 +180,16 @@ final class SettlementRepositoryTest extends TestCase
         ], array_map(fn (SettlementWithholding $withholding): array => $withholding->toArray(), $settlement->withholdings));
     }
 
+    public function test_it_tells_the_settlements_before_and_after_a_number(): void
+    {
+        $repository = $this->repository();
+
+        $this->assertSame(['previous' => '1', 'next' => '3'], $repository->neighbors('2'));
+        $this->assertSame(['previous' => null, 'next' => '2'], $repository->neighbors('1'));
+        $this->assertSame(['previous' => '2', 'next' => null], $repository->neighbors('3'));
+        $this->assertSame(['previous' => '3', 'next' => null], $repository->neighbors('99'));
+    }
+
     public function test_a_missing_settlement_is_null(): void
     {
         $this->assertNull($this->repository()->find('99'));

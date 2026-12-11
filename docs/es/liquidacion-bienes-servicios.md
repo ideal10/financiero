@@ -36,7 +36,9 @@ Tiene tres pantallas:
   el recaudo y el estado; y al final los totales de las activas (las anuladas
   salen en gris y no suman). Las legacy no tenían Excel.
 - **Ver** (`/tesoreria/liquidaciones/bienes-servicios/ver/{número}`): la
-  liquidación, su PDF y el botón **Anular**. Anular solo aparece si la
+  liquidación, su PDF y el botón **Anular**. Las flechas junto al número abren
+  la liquidación anterior o la siguiente, y digitar un número y dar Enter abre
+  esa. Anular solo aparece si la
   liquidación está activa y no tiene recaudo; si ya tiene recaudo, la pantalla
   lo dice con el número del recibo de caja.
 
