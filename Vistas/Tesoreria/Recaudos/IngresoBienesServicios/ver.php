@@ -3,7 +3,11 @@
         <div class="d-flex">
             <div class="form-control w-15">
                 <label class="form-label text-nowrap">No recibo:</label>
-                <input type="text" class="text-center" :value="objRecibo.number" readonly>
+                <div class="d-flex">
+                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.previous)" :style="{ visibility: objVecinos.previous ? 'visible' : 'hidden' }" title="Recibo anterior">&lt;</button>
+                    <input type="text" class="text-center" v-model="strNumero" @keyup.enter="irA(strNumero)" @change="irA(strNumero)">
+                    <button type="button" class="btn btn-primary" @click="irA(objVecinos.next)" :style="{ visibility: objVecinos.next ? 'visible' : 'hidden' }" title="Recibo siguiente">&gt;</button>
+                </div>
             </div>
             <div class="form-control w-15">
                 <label class="form-label">Fecha:</label>

@@ -36,6 +36,9 @@ Tiene tres pantallas:
   compartido `teso-ingresosinternosexcel.php`.
 - **Ver** (`/tesoreria/recaudos/bienes-servicios/ver/{número}`): el recibo,
   su valor en letras, las pestañas Orden de pago, Retenciones e IVA y su PDF.
+  Las flechas junto al número abren el recibo anterior o el siguiente (no
+  aparecen cuando no hay más hacia ese lado), y digitar un número y dar Enter
+  abre ese.
 
 Solo se pueden recaudar liquidaciones activas (estado `S`) que no estén en
 ningún recibo.

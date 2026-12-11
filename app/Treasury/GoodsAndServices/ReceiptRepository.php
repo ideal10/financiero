@@ -66,6 +66,26 @@ final class ReceiptRepository
     }
 
     /**
+     * The receipts before and after this number, for the arrows of the Ver
+     * screen, or null at either end.
+     *
+     * @return array{previous: ?string, next: ?string}
+     */
+    public function neighbors(string $number): array
+    {
+        $row = Query::select(
+            $this->connection,
+            'SELECT (SELECT MAX(id_recibos) FROM teso_ingreso_bienes_servicios WHERE id_recibos < ?) AS previous, (SELECT MIN(id_recibos) FROM teso_ingreso_bienes_servicios WHERE id_recibos > ?) AS next',
+            [$number, $number],
+        )[0];
+
+        return [
+            'previous' => $row['previous'] === null ? null : $this->number($row['previous']),
+            'next' => $row['next'] === null ? null : $this->number($row['next']),
+        ];
+    }
+
+    /**
      * The receipt as the Ver screen showed it, or null when it does not
      * exist.
      *

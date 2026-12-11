@@ -198,12 +198,18 @@ class IngresoBienesServicios extends Controllers
         $this->requirePermission('r', json: true);
 
         $number = $this->input('recibo');
-        $receipt = $this->repository()->find($number);
+        $repository = $this->repository();
+        $receipt = $repository->find($number);
         if ($receipt === null) {
             $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe."]);
         }
 
-        $this->respond(['status' => true, 'recibo' => $receipt->toArray(), 'letras' => $this->inWords($receipt->netValue)]);
+        $this->respond([
+            'status' => true,
+            'recibo' => $receipt->toArray(),
+            'letras' => $this->inWords($receipt->netValue),
+            'vecinos' => $repository->neighbors($number),
+        ]);
     }
 
     /**
