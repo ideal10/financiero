@@ -29,7 +29,8 @@ agrega como primera línea.
 Tiene tres pantallas:
 
 - **Crear** (`/tesoreria/recaudos/recibos-caja/crear`): fecha, vigencia,
-  tipo de recaudo, número de liquidación, forma de recaudo (caja o banco, con
+  tipo de recaudo, número de liquidación (doble clic o el botón `...` lista
+  las liquidaciones pendientes del tipo elegido), forma de recaudo (caja o banco, con
   el selector de cuentas bancarias), concepto con su nota para revelaciones,
   cuota, contribuyente, valor y el detalle de ingresos con el total en
   letras. Al guardar abre el recibo en Ver.
@@ -275,6 +276,9 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   descarga directamente.
 - **La cuenta bancaria en Ver es de solo lectura.** Antes era un selector
   que recargaba la página sin guardar nada.
+- **Crear lista las liquidaciones pendientes del tipo de recaudo** (estado
+  `S`, el mismo criterio con el que acepta una), con búsqueda y paginación.
+  Antes había que conocer el número.
 - **Buscar propone el mes actual hasta hoy.** Antes abría con las fechas
   vacías.
 - **Las flechas de Ver saltan los números sin recibo.** Antes iban al

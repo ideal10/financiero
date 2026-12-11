@@ -73,6 +73,10 @@ const app = {
             objLiquidacion: liquidacionVacia(),
             strLetras: "",
             strBuscarModal: "",
+            arrLiquidaciones: [],
+            strBuscarLiquidacion: "",
+            intPaginaLiquidacion: 1,
+            intTotalLiquidaciones: 1,
             arrModal: [],
 
             // Buscar: opens on the current month, up to today.
@@ -245,6 +249,37 @@ const app = {
             const objData = await this.post("getCuentasBancarias", { buscar: this.strBuscarModal });
             this.isLoading = false;
             this.arrModal = objData.status ? objData.data : [];
+        },
+
+        /** Lists the settlements of the chosen type that a receipt can still collect. */
+        abrirLiquidaciones() {
+            if (this.strTipo === "") {
+                this.alerta("Seleccione el tipo de recaudo.");
+                return;
+            }
+            this.strModal = "liquidaciones";
+            this.strBuscarLiquidacion = "";
+            this.buscarLiquidaciones(1);
+        },
+
+        async buscarLiquidaciones(pagina) {
+            this.isLoading = true;
+            const objData = await this.post("getLiquidaciones", { tipo: this.strTipo, buscar: this.strBuscarLiquidacion, pagina });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.arrLiquidaciones = [];
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrLiquidaciones = objData.data;
+            this.intPaginaLiquidacion = objData.page;
+            this.intTotalLiquidaciones = objData.total_pages;
+        },
+
+        elegirLiquidacion(liquidacion) {
+            this.strLiquidacion = liquidacion.number;
+            this.strModal = "";
+            this.getLiquidacion();
         },
 
         elegirCuenta(cuenta) {

@@ -1,4 +1,52 @@
 <?php headerAdmin($data); ?>
+    <div v-show="strModal == 'liquidaciones'" class="modal">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Liquidaciones pendientes de {{ tipos[strTipo] }}</h5>
+                    <button type="button" @click="strModal = ''" class="btn btn-close"><div></div><div></div></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-control">
+                        <input type="search" :placeholder="strTipo == '1' ? 'Número, documento, propietario, concepto o código catastral' : 'Número, documento, contribuyente o concepto'" v-model="strBuscarLiquidacion" @keyup.enter="buscarLiquidaciones(1)" @search="buscarLiquidaciones(1)">
+                    </div>
+                    <div class="overflow-auto max-vh-50 overflow-x-hidden">
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>No liquidación</th>
+                                    <th>Fecha</th>
+                                    <th>Documento</th>
+                                    <th>Contribuyente</th>
+                                    <th>Detalle</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="liquidacion in arrLiquidaciones" :key="liquidacion.number" class="cursor-pointer" title="Doble clic para elegir la liquidación" @dblclick="elegirLiquidacion(liquidacion)">
+                                    <td class="text-center">{{ liquidacion.number }}</td>
+                                    <td class="text-center text-nowrap">{{ liquidacion.date }}</td>
+                                    <td class="text-center">{{ liquidacion.third_party }}</td>
+                                    <td>{{ liquidacion.third_party_name }}</td>
+                                    <td>{{ liquidacion.detail }}</td>
+                                    <td class="text-right text-nowrap">${{ $formatNumber(liquidacion.value) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p v-if="!isLoading && arrLiquidaciones.length == 0" class="text-center fw-normal">No hay liquidaciones pendientes{{ strBuscarLiquidacion ? ' que coincidan con la búsqueda' : '' }}.</p>
+                    </div>
+                    <div v-if="intTotalLiquidaciones > 1" class="list-pagination-container">
+                        <p>Página {{ intPaginaLiquidacion }} de {{ intTotalLiquidaciones }}</p>
+                        <ul class="list-pagination">
+                            <li v-show="intPaginaLiquidacion > 1" @click="buscarLiquidaciones(intPaginaLiquidacion - 1)">&lt;</li>
+                            <li class="active">{{ intPaginaLiquidacion }}</li>
+                            <li v-show="intPaginaLiquidacion < intTotalLiquidaciones" @click="buscarLiquidaciones(intPaginaLiquidacion + 1)">&gt;</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     <div v-show="strModal == 'cuentas'" class="modal">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">
@@ -79,7 +127,10 @@
         </div>
         <div class="form-control" :class="strTipo == '1' ? 'w-15' : 'w-30'">
             <label class="form-label">No liquidación:</label>
-            <input type="text" class="text-center" v-model="strLiquidacion" @change="getLiquidacion()" @keyup.enter="getLiquidacion()">
+            <div class="d-flex">
+                <input type="text" class="text-center colordobleclik" title="Doble clic para ver las liquidaciones pendientes" v-model="strLiquidacion" @change="getLiquidacion()" @keyup.enter="getLiquidacion()" @dblclick="abrirLiquidaciones()" autocomplete="off">
+                <button type="button" class="btn btn-primary ms-1" title="Ver las liquidaciones pendientes" @click="abrirLiquidaciones()">...</button>
+            </div>
         </div>
         <div v-if="strTipo == '1'" class="form-control w-15">
             <label class="form-label">Tipo:</label>
