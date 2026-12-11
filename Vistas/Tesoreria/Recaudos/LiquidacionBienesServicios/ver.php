@@ -5,9 +5,9 @@
             <div class="nav-item" :class="{ active: strTab == 'retenciones' }" @click="strTab = 'retenciones'">Retenciones</div>
         </div>
         <div v-show="strTab == 'orden'">
-            <div class="d-flex">
+            <div class="d-flex flex-wrap">
                 <div class="form-control w-15">
-                    <label class="form-label">Número liquidación:</label>
+                    <label class="form-label">Número:</label>
                     <input type="text" class="text-center" :value="objLiquidacion.number" readonly>
                 </div>
                 <div class="form-control w-15">
@@ -22,38 +22,35 @@
                     <label class="form-label">Causación contable:</label>
                     <input type="text" class="text-center" :value="objLiquidacion.causation" readonly>
                 </div>
-                <div class="form-control w-15">
-                    <label class="form-label">Estado:</label>
+                <div class="form-control justify-end w-15">
                     <span class="badge" :class="objLiquidacion.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objLiquidacion.status == 'S' ? 'Activa' : 'Anulada' }}</span>
                 </div>
             </div>
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label">Concepto liquidación:</label>
-                    <input type="text" :value="objLiquidacion.concept" readonly>
-                </div>
-            </div>
-            <div class="d-flex">
-                <div class="form-control">
+            <div class="d-flex flex-wrap">
+                <div class="form-control w-50">
                     <label class="form-label">Contribuyente:</label>
                     <div class="d-flex">
-                        <input type="text" class="w-25" :value="objLiquidacion.third_party" readonly>
+                        <input type="text" class="w-30 me-1" :value="objLiquidacion.third_party" readonly>
                         <input type="text" :value="objLiquidacion.third_party_name" readonly>
                     </div>
                 </div>
+                <div class="form-control w-50">
+                    <label class="form-label">Concepto:</label>
+                    <input type="text" :value="objLiquidacion.concept" readonly :title="objLiquidacion.concept">
+                </div>
             </div>
-            <h2 class="titulos m-0">Detalle liquidación recaudos</h2>
+            <h2 class="titulos m-0 mt-2">Detalle<span v-if="objLiquidacion.lines.length">: {{ objLiquidacion.lines.length }} {{ objLiquidacion.lines.length == 1 ? 'ingreso' : 'ingresos' }}</span></h2>
             <div class="table-responsive" style="height: auto">
                 <table class="table fw-normal">
                     <thead>
                         <tr class="text-center">
-                            <th>Código</th>
+                            <th class="text-nowrap" style="width: 1%;">Código</th>
                             <th>Ingreso</th>
-                            <th>Centro costo</th>
-                            <th>Fuente</th>
-                            <th>Valor</th>
-                            <th>IVA</th>
-                            <th>Total</th>
+                            <th>Centro de costo</th>
+                            <th class="text-nowrap" style="width: 1%;">Fuente</th>
+                            <th class="text-nowrap" style="width: 1%;">Valor</th>
+                            <th class="text-nowrap" style="width: 1%;">IVA</th>
+                            <th class="text-nowrap" style="width: 1%;">Total</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -61,14 +58,14 @@
                             <td class="text-center">{{ linea.income_code }}</td>
                             <td>{{ linea.income_name }}</td>
                             <td>{{ linea.cost_center }}</td>
-                            <td class="text-center">{{ linea.source }}</td>
-                            <td class="text-right">{{ $formatNumber(linea.value) }}</td>
-                            <td class="text-right">{{ $formatNumber(linea.vat) }}</td>
-                            <td class="text-right">{{ $formatNumber(linea.total) }}</td>
+                            <td class="text-center text-nowrap">{{ linea.source }}</td>
+                            <td class="text-right text-nowrap">${{ $formatNumber(linea.value) }}</td>
+                            <td class="text-right text-nowrap">${{ $formatNumber(linea.vat) }}</td>
+                            <td class="text-right text-nowrap">${{ $formatNumber(linea.total) }}</td>
                         </tr>
-                        <tr class="fw-bold">
+                        <tr class="fw-bold bg-gray">
                             <td colspan="6" class="text-right">Total:</td>
-                            <td class="text-right">{{ $formatNumber(objLiquidacion.total) }}</td>
+                            <td class="text-right text-nowrap">${{ $formatNumber(objLiquidacion.total) }}</td>
                         </tr>
                     </tbody>
                 </table>
