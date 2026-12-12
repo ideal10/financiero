@@ -46,7 +46,12 @@ los débitos y créditos del periodo y el saldo final.
 **Exportaciones:**
 
 - PDF (`TrialBalancePdf`, el mismo de `pdfbalance.php`);
-- Excel, con el formato del Excel legacy;
+- Excel (`TrialBalanceSpreadsheet`, .xlsx) en la paleta de la interfaz: la
+  entidad con su logo, el periodo, el rango de cuentas y el centro de costo
+  arriba; una fila por cuenta con los valores como números y las cuentas
+  mayores (menos de 9 dígitos) en negrilla; los totales del reporte al final.
+  El encabezado queda fijo y con filtro, y se imprime vertical a una página de
+  ancho;
 - CSV, con el formato del que la página legacy escribía en cada consulta.
 
 Las tres recalculan el balance con los filtros del último **Generar**.
