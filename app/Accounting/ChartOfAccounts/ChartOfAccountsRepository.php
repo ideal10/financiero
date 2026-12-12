@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Accounting\ChartOfAccounts;
 
+use App\Audit\AuditEntry;
+use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
+use Throwable;
 
 /**
  * The NICSP chart of accounts (`cuentasnicsp`) as Catálogo de cuentas NICSP
@@ -125,19 +128,19 @@ final class ChartOfAccountsRepository
     }
 
     /**
-     * The account as Ver shows it, its type spelled as the Tipo options
-     * ("Mayor", "Auxiliar") whatever its case in the table.
+     * The account as stored, its type spelled as the Tipo options ("Mayor",
+     * "Auxiliar") whatever its case in the table.
      *
-     * @return array{code: string, name: string, nature: string, type: string, status: string}|null
+     * @return array{code: string, name: string, nature: string, type: string, status: string, cost_center: string, third_party: string}|null
      */
     public function find(string $code): ?array
     {
-        $rows = Query::select($this->connection, 'SELECT cuenta, nombre, naturaleza, tipo, estado FROM cuentasnicsp WHERE cuenta = ? LIMIT 1', [$code]);
+        $rows = Query::select($this->connection, 'SELECT cuenta, nombre, naturaleza, tipo, estado, centrocosto, tercero FROM cuentasnicsp WHERE cuenta = ? LIMIT 1', [$code]);
         if ($rows === []) {
             return null;
         }
 
-        $account = self::fromRow($rows[0]);
+        $account = [...self::fromRow($rows[0]), 'cost_center' => (string) $rows[0]['centrocosto'], 'third_party' => (string) $rows[0]['tercero']];
         foreach ([ChartOfAccountsEditor::MAYOR, ChartOfAccountsEditor::AUXILIARY] as $type) {
             if (strcasecmp(rtrim($account['type']), $type) === 0) {
                 $account['type'] = $type;
@@ -145,6 +148,34 @@ final class ChartOfAccountsRepository
         }
 
         return $account;
+    }
+
+    /**
+     * Runs $work and writes the audit entry it returns, all or nothing.
+     *
+     * @template T
+     *
+     * @param  callable(): array{T, ?AuditEntry}  $work  the result and the entry to log, if any
+     * @return T
+     *
+     * @throws Throwable when a write fails, after undoing the others
+     */
+    public function transaction(callable $work): mixed
+    {
+        $this->connection->begin_transaction();
+        try {
+            [$result, $entry] = $work();
+            if ($entry !== null) {
+                (new AuditLog($this->connection))->record($entry);
+            }
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+
+        return $result;
     }
 
     /**
