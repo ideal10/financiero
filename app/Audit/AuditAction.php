@@ -17,4 +17,6 @@ enum AuditAction: string
     case Reverse = 'reversar';
     case Reflect = 'reflejar';
     case Export = 'exportar';
+    case Close = 'cerrar';
+    case Reopen = 'reabrir';
 }

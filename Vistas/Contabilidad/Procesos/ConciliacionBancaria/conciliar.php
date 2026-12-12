@@ -18,33 +18,43 @@
                 </div>
             </div>
         </div>
-        <div class="d-flex align-items-end">
-            <div class="form-control w-15">
-                <label class="form-label">Saldo extracto bancario:</label>
+        <?php /* The balance and the actions wrap onto another line when the side menu leaves too little room; no button breaks its label. */ ?>
+        <div class="d-flex flex-wrap align-items-end gap-2" style="margin-top: 4px;">
+            <div class="form-control" style="width: 200px; flex: none;">
+                <label class="form-label text-nowrap">Saldo extracto bancario:</label>
                 <div class="form-number number-primary">
                     <span></span>
                     <input type="number" v-model="txtSaldoExtracto" @change="changeDiferencia()" class="text-right">
                 </div>
             </div>
-            <div class="form-control flex-row align-items-end gap-2" style="width: auto;">
-                <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="isModal3 = true">
-                    <img src="<?= URL ?>/imagenes/subir_archivo.png" style="height: 22px; width: 22px;" alt=""><span>Subir extracto bancario</span>
-                </button>
-                <button v-if="txtSaldoExtractoArchivo !== ''" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" title="Descargar Extracto" @click="descargarExtracto()">
-                    <img src="<?= URL ?>/imagenes/descargar_pdf.png" style="height: 22px; width: 22px;" alt=""><span>Descargar extracto</span>
-                </button>
-                <button type="button" class="btn btn-primary" @click="generate()">Conciliar</button>
-                <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1" @click="abrirRegistro('G', '', txtFechaInicial)">
-                    <img src="<?= URL ?>/imagenes/notaf.png" style="height: 22px; width: 22px;" alt=""><span>Observaciones generales</span>
-                </button>
-            </div>
-            <div class="form-control flex-row align-items-center gap-2" style="width: auto;">
+            <button type="button" class="btn btn-primary text-nowrap" @click="generate()">Conciliar</button>
+            <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1 text-nowrap" @click="isModal3 = true">
+                <img src="<?= URL ?>/imagenes/subir_archivo.png" style="height: 22px; width: 22px;" alt=""><span>Subir extracto</span>
+            </button>
+            <button v-if="txtSaldoExtractoArchivo !== ''" type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1 text-nowrap" title="Descargar Extracto" @click="descargarExtracto()">
+                <img src="<?= URL ?>/imagenes/descargar_pdf.png" style="height: 22px; width: 22px;" alt=""><span>Descargar extracto</span>
+            </button>
+            <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1 text-nowrap" @click="abrirRegistro('G', '', txtFechaInicial)">
+                <img src="<?= URL ?>/imagenes/notaf.png" style="height: 22px; width: 22px;" alt=""><span>Observaciones generales</span>
+            </button>
+            <div class="d-flex align-items-center gap-2" style="min-height: 40px;">
                 <label for="labelCheckExport" class="m-0 text-nowrap">Exportar conciliados</label>
                 <label for="labelCheckExport" class="form-switch">
                     <input type="checkbox" id="labelCheckExport" v-model="isExport">
                     <span></span>
                 </label>
             </div>
+            <button v-if="puedeCerrar" type="button" class="btn btn-primary text-nowrap" @click="cerrarConciliacion()">Cerrar conciliación</button>
+        </div>
+        <div v-if="objCierre" class="d-flex flex-wrap align-items-center justify-between gap-2" style="margin-top: 8px; padding: 6px 12px; border: 1px solid var(--color-secondary); border-radius: 8px; background: var(--color-green-cyan);">
+            <span style="color: var(--color-success);">
+                <strong>Conciliación cerrada</strong> por {{ objCierre.closed_by }} el {{ fechaFormato(objCierre.closed_at.substring(0, 10)) }}. No se puede modificar.
+                <?php /* Only when the closure is of other dates that overlap the ones on screen, which is the one Reabrir opens. */ ?>
+                <template v-if="objCierre.date_from !== txtFechaInicial || objCierre.date_to !== txtFechaFinal">
+                    Periodo cerrado: {{ fechaFormato(objCierre.date_from) }} - {{ fechaFormato(objCierre.date_to) }}.
+                </template>
+            </span>
+            <button type="button" class="btn btn-white btn-primary-hover text-nowrap" @click="reabrirConciliacion()">Reabrir conciliación</button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 8px 0 16px;">
             <div style="border: 1px solid var(--color-secondary); border-radius: 8px; overflow: hidden; background: var(--color-white);">
@@ -102,7 +112,7 @@
                     <th>Fecha conciliación</th>
                     <th>Registro</th>
                     <th>
-                        <div class="d-flex justify-center">
+                        <div v-if="!objCierre" class="d-flex justify-center">
                             <label :for="'labelCheckAll' + tab" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckAll' + tab" v-model="isCheckAll[tab]" @change="changeAll(tab)">
                                 <span></span>
@@ -129,7 +139,7 @@
                             <img src="<?= URL ?>/imagenes/notaf.png" class="cursor-pointer" style="height: 22px; width: 22px;" @click="abrirRegistro('D', fila.voucher_type, fila.date_display, fila.voucher_type_name, fila.voucher_number)" title="Notas">
                         </td>
                         <td>
-                            <div class="d-flex justify-center" v-if="fila.can_toggle">
+                            <div class="d-flex justify-center" v-if="fila.can_toggle && !objCierre">
                                 <label :for="'labelCheckName' + index" class="form-switch">
                                     <input type="checkbox" :id="'labelCheckName' + index" :checked="fila.is_checked" @change="changeStatus(index)">
                                     <span></span>

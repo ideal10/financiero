@@ -1,6 +1,8 @@
 <?php
 
+use App\Accounting\BankReconciliation\ClosedReconciliation;
 use App\Accounting\BankReconciliation\ReconciliationCalculator;
+use App\Accounting\BankReconciliation\ReconciliationClosing;
 use App\Accounting\BankReconciliation\ReconciliationCriteria;
 use App\Accounting\BankReconciliation\ReconciliationEntry;
 use App\Accounting\BankReconciliation\ReconciliationExport;
@@ -90,7 +92,79 @@ class ConciliacionBancaria extends Controllers
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $this->respond(['status' => true, 'data' => (new ReconciliationCalculator(Database::mysqli()))->calculate($criteria)->toArray()]);
+        $connection = Database::mysqli();
+        $closure = (new ReconciliationClosing($connection))->closureCovering($criteria->account, $criteria->dateFrom, $criteria->dateTo);
+
+        $this->respond(['status' => true, 'data' => [
+            ...(new ReconciliationCalculator($connection))->calculate($criteria)->toArray(),
+            'closure' => $closure?->toArray(),
+        ]]);
+    }
+
+    /**
+     * POST cuenta, fecha_inicial and fecha_final (Y-m-d): the Cerrar
+     * conciliación button. It closes the reconciliation as it is saved,
+     * which must have no difference, and logs it.
+     */
+    public function cerrar(): void
+    {
+        $this->requirePermission(json: true);
+
+        try {
+            $criteria = ReconciliationCriteria::fromInput($_POST);
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+        try {
+            $closure = (new ReconciliationClosing(Database::mysqli()))->close(
+                $criteria,
+                $this->now()->format('Y-m-d H:i:s'),
+                ($option['modulo'] ?? '') !== '' ? $this->auditContext($option) : null,
+                ucfirst(strtolower((string) ($option['nombre'] ?? ''))),
+                (string) ($_SESSION['cedulausu'] ?? ''),
+                (string) ($_SESSION['usuario'] ?? ''),
+                (string) getRealIP(),
+            );
+        } catch (ClosedReconciliation $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (mysqli_sql_exception) {
+            $this->respond(['status' => false, 'msg' => 'Error al cerrar la conciliación']);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'Conciliación cerrada', 'data' => $closure->toArray()]);
+    }
+
+    /**
+     * POST cuenta, fecha_inicial and fecha_final (Y-m-d, the closure's own
+     * dates) and motivo: the Reabrir conciliación button.
+     */
+    public function reabrir(): void
+    {
+        $this->requirePermission(json: true);
+
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+        try {
+            (new ReconciliationClosing(Database::mysqli()))->reopen(
+                $this->input('cuenta'),
+                $this->input('fecha_inicial'),
+                $this->input('fecha_final'),
+                $this->input('motivo'),
+                $this->now()->format('Y-m-d H:i:s'),
+                ($option['modulo'] ?? '') !== '' ? $this->auditContext($option) : null,
+                ucfirst(strtolower((string) ($option['nombre'] ?? ''))),
+                (string) ($_SESSION['cedulausu'] ?? ''),
+                (string) ($_SESSION['usuario'] ?? ''),
+                (string) getRealIP(),
+            );
+        } catch (ClosedReconciliation $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (mysqli_sql_exception) {
+            $this->respond(['status' => false, 'msg' => 'Error al reabrir la conciliación']);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'Conciliación reabierta']);
     }
 
     /**
@@ -111,8 +185,11 @@ class ConciliacionBancaria extends Controllers
             $this->respond(['status' => false, 'msg' => 'Los datos no son válidos.']);
         }
 
-        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         $connection = Database::mysqli();
+        [$savedFrom, $savedTo] = $criteria->savedPeriod();
+        $this->refuseWhenClosed($connection, $criteria->account, $savedFrom, $savedTo);
+
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         try {
             $headerId = (new ReconciliationRecorder($connection))->record(
                 $criteria,
@@ -226,6 +303,7 @@ class ConciliacionBancaria extends Controllers
         if (! isset($_FILES['pdf_extracto'])) {
             $this->respond(['status' => false, 'msg' => 'No se guardo el extracto']);
         }
+        $this->refuseWhenClosed(Database::mysqli(), $this->input('cuenta'), $this->input('fecha_inicial'), $this->input('fecha_final'));
 
         $domainCode = $_SESSION['codigo_dominio'] ?? null;
         try {
@@ -256,7 +334,14 @@ class ConciliacionBancaria extends Controllers
     {
         $this->requirePermission(json: true);
 
-        $this->repository()->deleteStatement((int) $this->input('id'));
+        $repository = $this->repository();
+        $id = (int) $this->input('id');
+        $statement = $repository->statementPeriod($id);
+        if ($statement !== null) {
+            $this->refuseWhenClosed(Database::mysqli(), $statement['account'], $statement['date_from'], $statement['date_to']);
+        }
+
+        $repository->deleteStatement($id);
         $this->respond(['status' => true, 'msg' => 'Extracto Eliminado']);
     }
 
@@ -323,6 +408,19 @@ class ConciliacionBancaria extends Controllers
         $folder = $domainCode ? "informacion/extractos/{$domainCode}/" : 'informacion/extractos/'; // @storage-path
 
         return Storage::uploads()->url($folder.basename($file));
+    }
+
+    /**
+     * Answers the refusal when a closed reconciliation covers any day of the
+     * period.
+     */
+    private function refuseWhenClosed(mysqli $connection, string $account, string $dateFrom, string $dateTo): void
+    {
+        try {
+            (new ReconciliationClosing($connection))->assertOpen($account, $dateFrom, $dateTo);
+        } catch (ClosedReconciliation $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
     }
 
     private function repository(): ReconciliationRepository

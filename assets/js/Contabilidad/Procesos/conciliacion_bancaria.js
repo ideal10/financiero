@@ -72,7 +72,28 @@ const app = {
             arrNotas: [],
             pdfExtracto: "",
             arrExtractos: [],
+            /** The closure covering the dates reconciled ({date_from, date_to, closed_by, closed_at}), null while open. */
+            objCierre: null,
+            /** Whether the dates on screen were reconciled (Conciliar answered). */
+            isConciliado: false,
+            /** Whether a switch moved since the reconciliation was read, so the screen differs from what is saved. */
+            isModificado: false,
         };
+    },
+    computed: {
+        /** The Cerrar conciliación button: the period was reconciled, as saved, with no difference, and is still open. */
+        puedeCerrar() {
+            return this.isConciliado && !this.objCierre && this.txtDiferencia >= 0 && this.txtDiferencia <= 1;
+        },
+    },
+    watch: {
+        /* Other dates have not been reconciled yet: Conciliar again before closing them. */
+        txtFechaInicial() {
+            this.isConciliado = false;
+        },
+        txtFechaFinal() {
+            this.isConciliado = false;
+        },
     },
     mounted() {
         this.getData();
@@ -119,6 +140,10 @@ const app = {
         async save() {
             if (this.objCuenta.code == "") {
                 Swal.fire("Atención!", "debe seleccionar la cuenta a conciliar.", "warning");
+                return;
+            }
+            if (this.objCierre) {
+                Swal.fire("Atención", "La conciliación de este periodo está cerrada; no se puede modificar.", "warning");
                 return;
             }
             const result = await confirmar("¿Estás segur@ de guardar?", "Sí, guardar");
@@ -215,6 +240,9 @@ const app = {
                 return;
             }
             const datos = objData.data;
+            this.objCierre = datos.closure;
+            this.isConciliado = true;
+            this.isModificado = false;
             this.txtDiferencia = parseFloat(datos.difference).toFixed(2);
             this.txtSaldoExtracto = datos.statement_balance;
             this.txtSaldoInicial = datos.opening_balance;
@@ -241,8 +269,80 @@ const app = {
             window.open(base_url + "/cont-auxiliarcuenta.php?cod=" + this.objCuenta.code + "&fec=" + fechaFormato(this.txtFechaInicial) + "&fec1=" + fechaFormato(this.txtFechaFinal));
         },
 
+        /**
+         * Closes the reconciliation of the dates on screen as it is saved;
+         * the server checks again that it has no difference and logs it.
+         */
+        async cerrarConciliacion() {
+            if (this.isModificado) {
+                Swal.fire("Atención", "Guarde los cambios de la conciliación antes de cerrarla.", "warning");
+                return;
+            }
+            const result = await confirmar("¿Estás segur@ de cerrar la conciliación? Después no se podrá modificar.", "Sí, cerrar");
+            if (!result.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/cerrar", {
+                fecha_inicial: this.txtFechaInicial,
+                fecha_final: this.txtFechaFinal,
+                cuenta: this.objCuenta.code,
+            }, "Error al cerrar la conciliación");
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            this.objCierre = objData.data;
+            Swal.fire("Cerrada", objData.msg, "success");
+        },
+
+        /**
+         * Opens the closure shown again, with the reason the audit log keeps,
+         * and reconciles again so the switches come back.
+         */
+        async reabrirConciliacion() {
+            const result = await Swal.fire({
+                title: "¿Estás segur@ de reabrir la conciliación?",
+                input: "textarea",
+                inputLabel: "Motivo",
+                inputPlaceholder: "Escriba por qué se reabre",
+                inputValidator: (valor) => (valor.trim() === "" ? "Escriba el motivo para reabrir la conciliación." : undefined),
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Sí, reabrir",
+                cancelButtonText: "No, cancelar",
+            });
+            if (!result.isConfirmed) {
+                return;
+            }
+            this.isLoading = true;
+            const objData = await this.post("/reabrir", {
+                fecha_inicial: this.objCierre.date_from,
+                fecha_final: this.objCierre.date_to,
+                cuenta: this.objCuenta.code,
+                motivo: result.value,
+            }, "Error al reabrir la conciliación");
+            this.isLoading = false;
+            if (!objData) {
+                return;
+            }
+            if (!objData.status) {
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
+            Swal.fire("Reabierta", objData.msg, "success");
+            await this.generate();
+        },
+
         changeStatus(index) {
             const fila = this.arrData[index];
+            this.isModificado = true;
             fila.is_checked = !fila.is_checked;
             if (fila.is_checked) {
                 this.txtCreditoNoConciliado -= fila.credit;
@@ -270,6 +370,7 @@ const app = {
             this.txtDebitoNoConciliado = 0;
             this.txtDebitoConciliado = 0;
             this.txtDiferencia = 0;
+            this.isModificado = true;
             this.arrData.forEach((e) => {
                 if (e.in_reconciled_tab === (tab === 2)) {
                     e.is_checked = this.isCheckAll[tab];
