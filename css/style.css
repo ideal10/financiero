@@ -1337,9 +1337,6 @@ div:has(> .menu-sidebar){
 .img-fill{
     object-fit: fill;
 }
-.img-disabled{
-    opacity: 0.5 !important;
-}
 .img-cover{
     object-fit: cover;
 }
