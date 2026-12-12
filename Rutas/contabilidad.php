@@ -67,6 +67,7 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-negativos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/variaciones-relativas/","Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte");
 
+    $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 
     /* Reflejar documentos */
     $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/buscar/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/buscar");

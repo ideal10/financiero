@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Nivel de cuentas now lives at
+ * contabilidad/herramientas/nivel-cuentas
+ * (Controladores/Contabilidad/Herramientas/NivelCuentas.php,
+ * App\Accounting\ChartOfAccounts\AccountLevelRepository), which edits the
+ * same NICSP levels (`nivelesctasing`). This page also emptied
+ * `nivelesctasgas` on every save, since its expense tab was gone; the new
+ * screen leaves that table alone. The menu option still points here, so
+ * this page only forwards; the code below is kept only as a record. See
+ * docs/es/nivel-cuentas.md.
+ */
+header('Location: contabilidad/herramientas/nivel-cuentas');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
