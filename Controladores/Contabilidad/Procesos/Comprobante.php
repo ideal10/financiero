@@ -347,7 +347,8 @@ class Comprobante extends Controllers{
     /**
      * Replaces the voucher's lines, date and concept: POST tipo_comprobante,
      * consecutivo, fecha, concepto and items (JSON), when the user may
-     * change documents of that date.
+     * change documents of that date. The voucher is left as it was when a
+     * write fails.
      */
     public function update() {
         $connection = Database::mysqli();
@@ -356,13 +357,18 @@ class Comprobante extends Controllers{
             $this->respond(['status' => false, 'msg' => 'Fecha de comprobante se encuentra bloqueada!']);
         }
 
-        (new VoucherEditor($connection))->update(
-            (string) ($_POST['tipo_comprobante'] ?? ''),
-            (string) ($_POST['consecutivo'] ?? ''),
-            $date,
-            replaceChar(strClean($_POST['concepto'] ?? '')),
-            VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
-        );
+        try {
+            (new VoucherEditor($connection))->update(
+                (string) ($_POST['tipo_comprobante'] ?? ''),
+                (string) ($_POST['consecutivo'] ?? ''),
+                $date,
+                replaceChar(strClean($_POST['concepto'] ?? '')),
+                VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+            );
+        } catch (Throwable $e) {
+            error_log('Comprobante contable: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error al actualizar comprobante']);
+        }
         $this->respond(['status' => true, 'msg' => 'Comprobante actualizado con exito!']);
     }
 

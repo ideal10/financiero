@@ -7,6 +7,7 @@ namespace Tests\Unit\Accounting\Voucher;
 use App\Accounting\Voucher\VoucherEditor;
 use App\Accounting\Voucher\VoucherLine;
 use PHPUnit\Framework\TestCase;
+use Throwable;
 
 /**
  * The editor writes what the legacy ComprobanteModel wrote.
@@ -38,6 +39,27 @@ final class VoucherEditorTest extends TestCase
             ['16 9', '240501001', '0', '1500.75', '2024', '16', '9'],
         ], $con->query('SELECT id_comp, cuenta, valdebito, valcredito, vigencia, tipo_comp, numerotipo FROM comprobante_det ORDER BY id_det')->fetch_all());
         $this->assertSame(['1001', '01', 'CAJA', '1'], $con->query("SELECT tercero, centrocosto, detalle, estado FROM comprobante_det WHERE cuenta = '110505001'")->fetch_row());
+    }
+
+    public function test_a_failed_update_leaves_the_voucher_as_it_was(): void
+    {
+        $con = $this->voucherDatabase();
+        $this->seedVoucher($con, 16, 9, '2023-12-30', 'ANTES');
+        $this->seedLine($con, 16, 9, '1', '1', '01', '5', '0');
+        $con->query("CREATE TRIGGER FAIL_ON_ACCOUNT BEFORE INSERT ON comprobante_det FOR EACH ROW FOLLOWS TRG_COMPROBANTE_DET_BI
+            BEGIN IF NEW.cuenta = 'FALLA' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'falla'; END IF; END");
+
+        try {
+            (new VoucherEditor($con))->update('16', '9', '2024-02-29', 'DESPUÉS', [
+                new VoucherLine('110505001', '1001', '01', 'CAJA', '10', '0'),
+                new VoucherLine('FALLA', '1001', '01', 'CAJA', '0', '10'),
+            ]);
+            $this->fail('The update should have failed.');
+        } catch (Throwable) {
+        }
+
+        $this->assertSame(['2023-12-30', 'ANTES'], $con->query('SELECT fecha, concepto FROM comprobante_cab')->fetch_row());
+        $this->assertSame([['1', '5']], $con->query('SELECT cuenta, valdebito FROM comprobante_det')->fetch_all());
     }
 
     public function test_annul_marks_only_the_header(): void
