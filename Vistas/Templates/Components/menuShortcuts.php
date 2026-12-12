@@ -22,13 +22,15 @@ $starButton = static function (array $option, bool $isPinned) use ($starIcon): s
         <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1 h-100" title="Opciones favoritas" aria-haspopup="true" onclick="this.nextElementSibling.classList.toggle('d-none')">
             <?= $starIcon ?><span>Favoritos</span>
         </button>
-        <div class="dropdown-content menu-favorites-content border border-radius p-1 d-none">
+        <?php /* Its own classes, not .dropdown-content, which the legacy css2/css3 style as a big menu. */ ?>
+        <div class="menu-favorites-panel d-none">
+            <div class="menu-favorites-header">Favoritos <span class="menu-favorites-count"><?= count($favoriteOptions) ?></span></div>
             <ul class="menu-favorites-list">
                 <?php foreach ($favoriteOptions as $option) { ?>
-                <li class="p-1 border-radius"><a class="d-block" href="<?= $escape($option['url']) ?>" title="<?= $escape($option['module']) ?>"><?= $escape($option['name']) ?></a><?= $starButton($option, true) ?></li>
+                <li><a href="<?= $escape($option['url']) ?>"><span class="menu-favorites-name"><?= $escape($option['name']) ?></span><span class="menu-favorites-module"><?= $escape($option['module']) ?></span></a><?= $starButton($option, true) ?></li>
                 <?php } ?>
             </ul>
-            <p class="menu-favorites-empty<?= $favoriteOptions === [] ? '' : ' d-none' ?>">Marque una opción con la estrella del Buscar para tenerla aquí.</p>
+            <p class="menu-favorites-empty<?= $favoriteOptions === [] ? '' : ' d-none' ?>"><?= $starIcon ?>Marque una opción con la estrella del Buscar para tenerla aquí.</p>
         </div>
     </div>
     <div class="form-control d-flex flex-column menu-search">

@@ -248,9 +248,11 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a><button type="button" class="menu-search-star" data-option-id="30" title="Agregar a favoritos" aria-pressed="false" onclick="toggleOptionFavorite(this)">', $html);
         $this->assertStringContainsString('<button type="button" class="menu-search-star is-on" data-option-id="31" title="Quitar de favoritos" aria-pressed="true"', $html);
         preg_match('~<ul class="menu-favorites-list">(.*?)</ul>~s', $html, $favourites);
-        $this->assertStringContainsString('<a class="d-block" href="https://demo.test/teso-egresos.php" title="">Egresos</a>', $favourites[1] ?? '');
+        $this->assertStringContainsString('<a href="https://demo.test/teso-egresos.php"><span class="menu-favorites-name">Egresos</span><span class="menu-favorites-module"></span></a>', $favourites[1] ?? '');
         $this->assertStringNotContainsString('Ingresos', $favourites[1] ?? '');
         $this->assertStringContainsString('<p class="menu-favorites-empty d-none">', $html);
+        $this->assertStringContainsString('<div class="menu-favorites-header">Favoritos <span class="menu-favorites-count">1</span></div>', $html);
+        $this->assertStringNotContainsString('dropdown-content', $html);
     }
 
     #[RunInSeparateProcess]
@@ -263,7 +265,9 @@ final class LegacyInterfaceTemplatesTest extends TestCase
         $html = $this->render('legacyMenuSearch');
 
         $this->assertMatchesRegularExpression('~<ul class="menu-favorites-list">\s*</ul>~', $html);
-        $this->assertStringContainsString('<p class="menu-favorites-empty">Marque una opción con la estrella del Buscar para tenerla aquí.</p>', $html);
+        $this->assertStringContainsString('<span class="menu-favorites-count">0</span>', $html);
+        $this->assertStringContainsString('<p class="menu-favorites-empty"><svg', $html);
+        $this->assertStringContainsString('Marque una opción con la estrella del Buscar para tenerla aquí.</p>', $html);
         $this->assertStringContainsString('href="https://demo.test/x.php?a=1&amp;b=2">&lt;b&gt;Ingresos&lt;/b&gt;</a>', $html);
     }
 

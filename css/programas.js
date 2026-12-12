@@ -1163,27 +1163,30 @@ function toggleOptionFavorite(button){
 document.addEventListener("option-favorites", function(event){
 	const favorites = event.detail;
 	const pinned = new Set(favorites.map((option) => String(option.id)));
-	document.querySelectorAll(".menu-favorites-content").forEach(function(content){
-		const list = content.querySelector(".menu-favorites-list");
-		const star = document.querySelector(".menu-favorites > button svg");
-		list.replaceChildren(...favorites.map(function(option){
-			const item = document.createElement("li");
-			item.className = "p-1 border-radius";
+	document.querySelectorAll(".menu-favorites-panel").forEach(function(panel){
+		const star = panel.parentElement.querySelector(":scope > button svg");
+		panel.querySelector(".menu-favorites-list").replaceChildren(...favorites.map(function(option){
+			const name = document.createElement("span");
+			name.className = "menu-favorites-name";
+			name.textContent = option.name;
+			const module = document.createElement("span");
+			module.className = "menu-favorites-module";
+			module.textContent = option.module;
 			const link = document.createElement("a");
-			link.className = "d-block";
 			link.href = option.url;
-			link.title = option.module;
-			link.textContent = option.name;
+			link.append(name, module);
 			const button = document.createElement("button");
 			button.type = "button";
 			button.className = "menu-search-star";
 			button.dataset.optionId = option.id;
 			button.setAttribute("onclick", "toggleOptionFavorite(this)");
 			button.append(star.cloneNode(true));
+			const item = document.createElement("li");
 			item.append(link, button);
 			return item;
 		}));
-		content.querySelector(".menu-favorites-empty").classList.toggle("d-none", favorites.length > 0);
+		panel.querySelector(".menu-favorites-count").textContent = favorites.length;
+		panel.querySelector(".menu-favorites-empty").classList.toggle("d-none", favorites.length > 0);
 	});
 	document.querySelectorAll(".menu-search-star").forEach(function(star){
 		const isOn = pinned.has(star.dataset.optionId);
