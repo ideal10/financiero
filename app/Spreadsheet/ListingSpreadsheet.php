@@ -21,8 +21,8 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * The Excel of a report or search listing, in the interface palette, as the
  * redesigned screens export it: the entity (with its logo), the title and
  * the filters on top; the column headings on the pastel fill, frozen and
- * filterable; one striped row per record, with group bands, subtotals and
- * muted (annulled) rows where the listing has them; and the totals row and
+ * filterable; one striped row per record, with group bands, subtotals,
+ * bold (Mayor) and muted (annulled) rows where the listing has them; and the totals row and
  * notes at the bottom. The sheet prints landscape, one page wide, with the
  * headings repeated on every page.
  *
@@ -66,6 +66,9 @@ final readonly class ListingSpreadsheet
     /** A row in grey text (e.g. an annulled document). */
     public const string MUTED = 'muted';
 
+    /** A striped row in bold (e.g. a Mayor account among the auxiliary ones). */
+    public const string BOLD = 'bold';
+
     public const int HEADER_ROW = 6;
 
     public const string AMOUNT_FORMAT = '#,##0.00;[Red]-#,##0.00';
@@ -104,7 +107,7 @@ final readonly class ListingSpreadsheet
      * group band that spans the whole width.
      *
      * @param  list<string|int|float|null>  $cells
-     * @param  string  $kind  '' for a plain row, or GROUP, SUBTOTAL or MUTED
+     * @param  string  $kind  '' for a plain row, or GROUP, SUBTOTAL, MUTED or BOLD
      * @return array{cells: list<string|int|float|null>, kind: string}
      */
     public static function row(array $cells, string $kind = ''): array
@@ -216,6 +219,9 @@ final readonly class ListingSpreadsheet
             }
             if ($kind === self::MUTED) {
                 $style->getFont()->getColor()->setRGB(self::hex(Palette::MUTED));
+            }
+            if ($kind === self::BOLD) {
+                $style->getFont()->setBold(true);
             }
         }
 
