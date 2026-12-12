@@ -1,5 +1,6 @@
 <?php
 use App\Accounting\CostCenterRepository;
+use App\Audit\AuditContext;
 use App\Accounting\Voucher\VoucherChanges;
 use App\Accounting\Voucher\VoucherExport;
 use App\Accounting\Voucher\VoucherNames;
@@ -389,6 +390,7 @@ class Comprobante extends Controllers{
                 (string) ($_POST['fecha'] ?? ''),
                 replaceChar(strClean($_POST['concepto'] ?? '')),
                 VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+                $this->auditContext(),
             );
         } catch (Throwable $e) {
             error_log('Comprobante contable: '.$e->getMessage());
@@ -407,11 +409,17 @@ class Comprobante extends Controllers{
      */
     public function anular() {
         $this->requirePermission('d', json: true);
-        $error = (new VoucherChanges(Database::mysqli()))->annul(
-            (string) $_SESSION['cedulausu'],
-            (string) ($_POST['tipo_comprobante'] ?? ''),
-            (string) ($_POST['consecutivo'] ?? ''),
-        );
+        try {
+            $error = (new VoucherChanges(Database::mysqli()))->annul(
+                (string) $_SESSION['cedulausu'],
+                (string) ($_POST['tipo_comprobante'] ?? ''),
+                (string) ($_POST['consecutivo'] ?? ''),
+                $this->auditContext(),
+            );
+        } catch (Throwable $e) {
+            error_log('Comprobante contable: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error al anular comprobante']);
+        }
 
         $this->respond($error === null
             ? ['status' => true, 'msg' => 'Comprobante anulado con exito!']
@@ -436,6 +444,26 @@ class Comprobante extends Controllers{
         }
 
         return $export;
+    }
+
+    /**
+     * Who is acting, from where and when, for the audit log; null when the
+     * menu option is not in the session.
+     */
+    private function auditContext(): ?AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+        if (($option['modulo'] ?? '') === '') {
+            return null;
+        }
+
+        return new AuditContext(
+            (int) $option['modulo'],
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
     }
 
     private function requirePermission(string $permission, bool $json = false): void

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Accounting\Voucher;
 
+use App\Audit\AuditEntry;
+use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
 use Throwable;
@@ -21,13 +23,14 @@ final class VoucherEditor
 
     /**
      * Deletes the voucher's lines, writes the given ones with the fiscal year
-     * of $date, then sets the header's date and concept, all or nothing.
+     * of $date, then sets the header's date and concept and logs $audit, all
+     * or nothing.
      *
      * @param  list<VoucherLine>  $lines
      *
      * @throws Throwable when a write fails, after undoing the others
      */
-    public function update(string $type, string $number, string $date, string $concept, array $lines): void
+    public function update(string $type, string $number, string $date, string $concept, array $lines, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
@@ -47,6 +50,9 @@ final class VoucherEditor
                 'UPDATE comprobante_cab SET fecha = ?, concepto = ? WHERE tipo_comp = ? AND numerotipo = ?',
                 [$date, $concept, $type, $number],
             );
+            if ($audit !== null) {
+                (new AuditLog($this->connection))->record($audit);
+            }
             $this->connection->commit();
         } catch (Throwable $e) {
             $this->connection->rollback();
@@ -56,10 +62,24 @@ final class VoucherEditor
     }
 
     /**
-     * Marks the voucher annulled (`estado = '0'`); its lines stay as they are.
+     * Marks the voucher annulled (`estado = '0'`), its lines staying as they
+     * are, and logs $audit, all or nothing.
+     *
+     * @throws Throwable when a write fails, after undoing the other
      */
-    public function annul(string $type, string $number): void
+    public function annul(string $type, string $number, ?AuditEntry $audit = null): void
     {
-        Query::execute($this->connection, "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = ? AND numerotipo = ?", ['0', $type, $number]);
+        $this->connection->begin_transaction();
+        try {
+            Query::execute($this->connection, "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = ? AND numerotipo = ?", ['0', $type, $number]);
+            if ($audit !== null) {
+                (new AuditLog($this->connection))->record($audit);
+            }
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
     }
 }
