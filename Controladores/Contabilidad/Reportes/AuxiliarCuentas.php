@@ -1,13 +1,14 @@
 <?php
 
-use App\Accounting\AccountLedger\AccountLedgerSpreadsheet;
 use App\Accounting\AccountRangeLedger\AccountRangeLedgerCalculator;
 use App\Accounting\AccountRangeLedger\AccountRangeLedgerRequest;
 use App\Accounting\AccountRangeLedger\AccountRangeLedgerResult;
+use App\Accounting\AccountRangeLedger\AccountRangeLedgerSpreadsheet;
 use App\Accounting\AccountSearch;
 use App\Accounting\CostCenterRepository;
 use App\Database;
 use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -98,28 +99,34 @@ class AuxiliarCuentas extends Controllers
     }
 
     /**
-     * POST the filters: the Excel the legacy screen got from
-     * cont-auxiliarcuentaexcel.php, with every entry of every account. The
-     * legacy screen had no PDF button.
+     * POST the filters: the Excel of the report (AccountRangeLedgerSpreadsheet),
+     * with the columns the legacy screen got from cont-auxiliarcuentaexcel.php
+     * and every entry of every account. The legacy screen had no PDF button.
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $result = $this->calculate($_POST);
+            $criteria = AccountRangeLedgerRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
 
-        $period = trim((string) ($_POST['fecha'] ?? '')).' - '.trim((string) ($_POST['fecha2'] ?? ''));
-        $spreadsheet = (new AccountLedgerSpreadsheet(Issuer::current(Database::mysqli()), $result->asLedger(), $period))->buildDetailed();
-        header('Content-Type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="'.AccountLedgerSpreadsheet::DETAILED_FILE_NAME.'"');
+        $connection = Database::mysqli();
+        $spreadsheet = (new AccountRangeLedgerSpreadsheet(
+            Issuer::current($connection),
+            $criteria,
+            (new AccountRangeLedgerCalculator($connection))->calculate($criteria),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.AccountRangeLedgerSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
