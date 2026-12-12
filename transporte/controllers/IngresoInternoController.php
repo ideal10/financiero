@@ -42,26 +42,34 @@
                                     $intId = searchConsec("trans_sin_recibos_cab","id_recibos");
                                     $request = $this->selectIngresoRecaudo($arrData['id_recaudo'],"S","101");
                                     if(empty($request)){
-                                        $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
+                                        // The income is kept only when its voucher is written. The voucher takes
+                                        // the income's own number, the one its lines always used.
+                                        $this->beginTransaction();
+                                        $requestRecibo = $this->insertReciboCab(0,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId, $isSsf);
+                                        $request = $requestRecibo > 0 ? $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$requestRecibo) : 0;
                                         if($request > 0){
-                                            $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData['id_recaudo'],$arrBanco,$intId, $isSsf);
-                                            if($requestRecibo > 0){
-                                                $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
-                                                if($requestDet > 0){
-                                                    $this->updateRecaudo($arrData['codigo']);
-                                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId];
-                                                }else if($requestDet == "comp"){
-                                                    $arrResponse = ["status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo."];
-                                                }else if($requestDet == "ptto"){
-                                                    $arrResponse = ["status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo."];
-                                                }else if($requestDet == "det"){
-                                                    $arrResponse = ["status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo."];
-                                                }
-                                            }else{
-                                                $arrResponse = ["status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo."];
+                                            $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
+                                            $arrGuardado = is_numeric($requestDet) && $requestDet > 0 ? $this->saveComprobanteIngreso($requestRecibo,$_SESSION['cedulausu']) : ["status"=>false,"msg"=>""];
+                                            if(!$arrGuardado['status']){
+                                                $this->rollBack();
+                                                \App\Accounting\Voucher\LegacyVoucherDrafts::forget(new \App\Accounting\Voucher\VoucherKey(85, $requestRecibo));
+                                            }
+                                            if($arrGuardado['status']){
+                                                $this->updateRecaudo($arrData['codigo']);
+                                                $this->commit();
+                                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId];
+                                            }else if(is_numeric($requestDet) && $requestDet > 0){
+                                                $arrResponse = ["status"=>false,"msg"=>"No se guardó el ingreso: ".$arrGuardado['msg']];
+                                            }else if($requestDet == "comp"){
+                                                $arrResponse = ["status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo."];
+                                            }else if($requestDet == "ptto"){
+                                                $arrResponse = ["status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo."];
+                                            }else if($requestDet == "det"){
+                                                $arrResponse = ["status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo."];
                                             }
                                         }else{
-                                            $arrResponse = ["status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo."];
+                                            $this->rollBack();
+                                            $arrResponse = ["status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo."];
                                         }
                                     }else{
                                         $arrResponse = ["status"=>false,"msg"=>"Este ingreso ya se ha guardado, intente con otro."];
@@ -85,20 +93,22 @@
                                 if(!empty($request)){
                                     $requestValid = $this->selectIngresoRecaudo($request['recibo']['cab']['id_recaudo'],"R","101",$intId);
                                     if(empty($requestValid)){
-                                        $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
-                                        if($requestRev > 0){
+                                        $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request,$_SESSION['cedulausu']);
+                                        if(is_array($requestRev)){
+                                            $arrResponse = ["status"=>false,"msg"=>"No se reversó el ingreso: ".$requestRev['msg']];
+                                        }else if(is_numeric($requestRev) && $requestRev > 0){
                                             $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId];
-                                        }else if($request == "recibo_cab"){
+                                        }else if($requestRev == "recibo_cab"){
                                             $arrResponse = ["status"=>false,"msg"=>"Error al actualizar cabecera del recibo"];
-                                        }else if($request == "recaudo"){
+                                        }else if($requestRev == "recaudo"){
                                             $arrResponse = ["status"=>false,"msg"=>"Error al actualizar recaudo"];
-                                        }else if($request == "ptto"){
+                                        }else if($requestRev == "ptto"){
                                             $arrResponse = ["status"=>false,"msg"=>"Error al eliminar presupuesto"];
-                                        }else if($request == "recibo"){
+                                        }else if($requestRev == "recibo"){
                                             $arrResponse = ["status"=>false,"msg"=>"Error al guardar ingreso reversado"];
-                                        }else if($request == "comp_det"){
+                                        }else if($requestRev == "comp_det"){
                                             $arrResponse = ["status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado"];
-                                        }else if($request == "comp"){
+                                        }else if($requestRev == "comp"){
                                             $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado"];
                                         }
                                     }else{
@@ -139,9 +149,17 @@
                                 }
                                 if($flag){
                                     $intId = $_POST['id_recibo'];
-                                    $requestDet = $this->insertReflect($intId,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
-                                    
-                                    if($requestDet > 0){
+                                    // The budget lines and the voucher are reflected together or not at all.
+                                    $this->beginTransaction();
+                                    $requestDet = $this->insertReflect($intId,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf,$_SESSION['cedulausu']);
+                                    if(is_numeric($requestDet) && $requestDet > 0){
+                                        $this->commit();
+                                    }else{
+                                        $this->rollBack();
+                                    }
+                                    if(is_array($requestDet)){
+                                        $arrResponse = ["status"=>false,"msg"=>"No se reflejó el ingreso: ".$requestDet['msg']];
+                                    }else if(is_numeric($requestDet) && $requestDet > 0){
                                         //$this->updateRecaudo($arrData['codigo']);
                                         $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intId];
                                     }else if($requestDet == "comp"){
@@ -213,8 +231,10 @@
                 $request = $this->selectEdit($intConsecutivo)[0];
                 if(!empty($request)){
                     if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
-                        $request = $this->updateStatus($request['id_recibos'],$request['id_comp'],$request['id_recaudo']);
-                        if($request>0){
+                        $request = $this->updateStatus($request['id_recibos'],$request['id_comp'],$request['id_recaudo'],$_SESSION['cedulausu']);
+                        if(is_array($request)){
+                            $arrResponse = ["status"=>false,"msg"=>"No se anuló el ingreso: ".$request['msg']];
+                        }else if($request>0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",45,"Anular",$intConsecutivo,"Ingresos internos","trans_funciones");
                             $arrResponse = ["status"=>true,"msg"=>"El ingreso se anuló correctamente."];
                         }else{

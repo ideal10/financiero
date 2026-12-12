@@ -34,23 +34,32 @@
                                 $strMedioPago = strClean($_POST['mediopago']) == "CSF" ? 1 : 2;
                                 $floatTotal = floatval($_POST['total']);
                                 $intConsecutivo = searchConsec("trans_sin_recaudos_cab", "id_recaudo");
+                                // The liquidation is kept only when its voucher is written.
+                                $this->beginTransaction();
                                 $request = $this->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
                                 if($request > 0){
-                                    $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago,$strPropietario,$strPlaca,$intIngreso);
+                                    $request = $this->insertLiquidacionCab($intConsecutivo,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago,$strPropietario,$strPlaca,$intIngreso);
                                     if($request > 0){
+                                        $intIdRecaudo = $request;
                                         $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
-                                        if($request > 0){
+                                        $arrGuardado = $request > 0 ? $this->saveComprobanteLiquidacion($intConsecutivo,$intIdRecaudo,$_SESSION['cedulausu']) : ["status"=>false,"msg"=>""];
+                                        if($arrGuardado['status']){
+                                            $this->commit();
                                             $arrResponse = ["status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo];
                                             $arrAuto['propietario'] = $strTercero;
                                             $arrAuto['tipo_tramite_id'] = $intIngreso;
                                             $this->InsertEditRegistroAutomotor($arrAuto);
                                         }else{
-                                            $arrResponse = ["status"=>false,"msg"=>"Error en el detalle"];
+                                            $this->rollBack();
+                                            \App\Accounting\Voucher\LegacyVoucherDrafts::forget(new \App\Accounting\Voucher\VoucherKey(86, $intConsecutivo));
+                                            $arrResponse = ["status"=>false,"msg"=>$request > 0 ? "No se guardó la liquidación: ".$arrGuardado['msg'] : "Error en el detalle"];
                                         }
                                     }else{
+                                        $this->rollBack();
                                         $arrResponse =  ["status"=>false,"msg"=>"Error en la cabecera del recaudo"];
                                     }
                                 }else{
+                                    $this->rollBack();
                                     $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                                 }
                             }
@@ -68,18 +77,20 @@
                             $intId = floatval($_POST['id_rev']);
                             $request = $this->selectRecaudo($intId);
                             if(!empty($request)){
-                                $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
-                                if($requestRev > 0){
+                                $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request,$_SESSION['cedulausu']);
+                                if(is_array($requestRev)){
+                                    $arrResponse = ["status"=>false,"msg"=>"No se reversó la liquidación: ".$requestRev['msg']];
+                                }else if(is_numeric($requestRev) && $requestRev > 0){
                                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId];
-                                }else if($request == "recaudo"){
+                                }else if($requestRev == "recaudo"){
                                     $arrResponse = ["status"=>false,"msg"=>"Error al actualizar cabecera de liquidacion"];
-                                }else if($request == "recaudo_cab"){
+                                }else if($requestRev == "recaudo_cab"){
                                     $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de liquidacion"];
-                                }else if($request == "comp_det"){
+                                }else if($requestRev == "comp_det"){
                                     $arrResponse = ["status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado"];
-                                }else if($request == "comp"){
+                                }else if($requestRev == "comp"){
                                     $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado"];
-                                }else if($request == "existe"){
+                                }else if($requestRev == "existe"){
                                     $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro."];
                                 }
                             }
@@ -169,8 +180,10 @@
                 $request = $this->selectEdit($intConsecutivo)[0];
                 if(!empty($request)){
                     if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
-                        $request = $this->updateStatus($request['id_recaudo'],$request['id_comp'],$request['auto']);
-                        if($request>0){
+                        $request = $this->updateStatus($request['id_recaudo'],$request['id_comp'],$request['auto'],$_SESSION['cedulausu']);
+                        if(is_array($request)){
+                            $arrResponse = ["status"=>false,"msg"=>"No se anuló la liquidación: ".$request['msg']];
+                        }else if($request>0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",40,"Anular",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
                             $arrResponse = ["status"=>true,"msg"=>"La liquidación se anuló correctamente."];
                         }else if($request =="existe"){
