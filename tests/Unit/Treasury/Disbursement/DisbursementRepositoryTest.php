@@ -207,7 +207,7 @@ final class DisbursementRepositoryTest extends TestCase
             'CREATE TABLE plan_banco_proyectos (id INT, bpin VARCHAR(20), pdt_id INT)',
             'CREATE TABLE plan_indicativo_cab (id INT, pdt_id INT)',
             'CREATE TABLE plan_indicativo_det_metas (plan_id INT, indicador VARCHAR(20), codigo VARCHAR(20), nombre VARCHAR(200))',
-            'CREATE TABLE comprobante_det (cuenta VARCHAR(20), detalle VARCHAR(200), valdebito DOUBLE, valcredito DOUBLE, tipo_comp INT, numerotipo DOUBLE)',
+            'CREATE TABLE comprobante_det (cuenta VARCHAR(20), detalle VARCHAR(200), valdebito DOUBLE, valcredito DOUBLE, tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL)',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(200))',
             'CREATE TABLE tesoegresos_multicuentas (id_egreso INT, tercero VARCHAR(20), cuentabanco VARCHAR(30), banco VARCHAR(20), valor DOUBLE)',
             'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))',

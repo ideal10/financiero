@@ -21,7 +21,9 @@ use Throwable;
  *   the type under a lock;
  * - fills every line column, the type and number included, without relying
  *   on the database's trigger;
- * - annuls the header and its lines together, keeping their amounts.
+ * - annuls the header and its lines together, keeping their amounts;
+ * - leaves alone a voucher with lines in a closed bank reconciliation
+ *   (`comprobante_det.conciliacion_cierre`), until it is reopened.
  *
  * Each operation is all or nothing: in its own transaction, or in the
  * caller's when one is open. A refusal is an InvalidVoucherWrite whose
@@ -32,6 +34,8 @@ final class VoucherStore
     public const string NOT_FOUND = 'El comprobante no existe';
 
     public const string ALREADY_ANNULLED = 'El comprobante ya se encuentra anulado';
+
+    public const string IN_CLOSED_RECONCILIATION = 'El comprobante tiene movimientos en una conciliación bancaria cerrada. Reabra la conciliación para modificarlo.';
 
     private readonly VoucherReader $reader;
 
@@ -84,6 +88,7 @@ final class VoucherStore
     {
         self::assertWritable($date, $lines);
         $guard->assertOpen([...$this->reader->headerDates($key), $date]);
+        $this->assertNotInClosedReconciliation($key);
 
         return $this->atomically(function () use ($key, $date, $concept, $lines, $totals): StoredVoucher {
             $this->deleteRows($key);
@@ -104,6 +109,7 @@ final class VoucherStore
         self::assertWritable($date, $lines);
         $stored = $this->activeOrFail($key);
         $guard->assertOpen([$stored->date, $date]);
+        $this->assertNotInClosedReconciliation($key);
 
         $this->atomically(function () use ($key, $date, $concept, $lines): void {
             $this->deleteLines($key);
@@ -126,6 +132,7 @@ final class VoucherStore
         self::assertDate($date);
         $stored = $this->activeOrFail($key);
         $guard->assertOpen([$stored->date, $date]);
+        $this->assertNotInClosedReconciliation($key);
 
         $this->atomically(fn (): int => Query::execute(
             $this->connection,
@@ -146,6 +153,7 @@ final class VoucherStore
         $stored = $this->activeOrFail($key);
         self::assertWritable($stored->date, $lines);
         $guard->assertOpen([$stored->date]);
+        $this->assertNotInClosedReconciliation($key);
 
         $this->atomically(function () use ($key, $stored, $lines): void {
             $this->deleteLines($key);
@@ -166,6 +174,7 @@ final class VoucherStore
             throw new InvalidVoucherWrite($this->reader->headerDates($key) === [] ? self::NOT_FOUND : self::ALREADY_ANNULLED);
         }
         $guard->assertOpen([$stored->date]);
+        $this->assertNotInClosedReconciliation($key);
 
         $this->atomically(function () use ($key): void {
             Query::execute($this->connection, "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = ? AND numerotipo = ? AND estado = '1'", [$key->type, $key->number]);
@@ -186,6 +195,7 @@ final class VoucherStore
             throw new InvalidVoucherWrite(self::NOT_FOUND);
         }
         $guard->assertOpen($dates);
+        $this->assertNotInClosedReconciliation($key);
 
         $this->atomically(fn () => $this->deleteRows($key));
     }
@@ -204,6 +214,7 @@ final class VoucherStore
     {
         $stored = $this->activeOrFail($key);
         $guard->assertOpen([$stored->date]);
+        $this->assertNotInClosedReconciliation($key);
 
         $set = ['cuenta = ?'];
         $parameters = [$toAccount];
@@ -226,6 +237,46 @@ final class VoucherStore
             $this->connection,
             'UPDATE comprobante_det SET '.implode(', ', $set).' WHERE '.implode(' AND ', $where),
             $parameters,
+        ));
+    }
+
+    /**
+     * Marks the lines of $account of each voucher as part of the closed bank
+     * reconciliation $closureId (`conciliacion_cierres.id`). No amount
+     * changes, so the closed period is not checked; from then on the
+     * vouchers are not changed until the mark is cleared.
+     *
+     * @param  list<VoucherKey>  $keys
+     * @return int the lines marked
+     */
+    public function markReconciliationClosed(int $closureId, string $account, array $keys): int
+    {
+        return $this->atomically(function () use ($closureId, $account, $keys): int {
+            $marked = 0;
+            foreach ($keys as $key) {
+                $marked += Query::execute(
+                    $this->connection,
+                    'UPDATE comprobante_det SET conciliacion_cierre = ? WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
+                    [$closureId, $key->type, $key->number, $account],
+                );
+            }
+
+            return $marked;
+        });
+    }
+
+    /**
+     * Clears the mark of the closed bank reconciliation $closureId from every
+     * line that has it, when the reconciliation is opened again.
+     *
+     * @return int the lines cleared
+     */
+    public function clearReconciliationClosure(int $closureId): int
+    {
+        return $this->atomically(fn (): int => Query::execute(
+            $this->connection,
+            'UPDATE comprobante_det SET conciliacion_cierre = NULL WHERE conciliacion_cierre = ?',
+            [$closureId],
         ));
     }
 
@@ -294,6 +345,13 @@ final class VoucherStore
     {
         $this->deleteLines($key);
         Query::execute($this->connection, 'DELETE FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?', [$key->type, $key->number]);
+    }
+
+    private function assertNotInClosedReconciliation(VoucherKey $key): void
+    {
+        if ($this->reader->isInClosedReconciliation($key)) {
+            throw new InvalidVoucherWrite(self::IN_CLOSED_RECONCILIATION);
+        }
     }
 
     private function activeOrFail(VoucherKey $key): VoucherHeader

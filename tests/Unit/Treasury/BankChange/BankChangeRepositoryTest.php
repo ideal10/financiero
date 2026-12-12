@@ -401,7 +401,7 @@ final class BankChangeRepositoryTest extends TestCase
             ('111005', '800200', '7788-99', 'Ahorros', 'S'),
             ('111009', '800200', '0000-00', 'Corriente', 'N')");
 
-        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), cheque VARCHAR(40), tipo_comp INT, numerotipo DOUBLE) ENGINE=InnoDB');
+        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), cheque VARCHAR(40), tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL) ENGINE=InnoDB');
         $con->query("INSERT INTO comprobante_det (cuenta, detalle, cheque, tipo_comp, numerotipo) VALUES
             ('111001', 'Pago Banco egreso 1520', '554', 6, 1520),
             ('240101', 'Cuenta por pagar', '', 6, 1520),

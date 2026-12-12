@@ -214,6 +214,57 @@ final class VoucherStoreTest extends TestCase
         $store->addReversal($key, '2026-03-20', 'OTRA', HeaderTotals::Full, $this->guard($con));
     }
 
+    public function test_a_closed_reconciliation_marks_the_account_s_lines_and_reopening_clears_them(): void
+    {
+        $con = $this->database();
+        $store = $this->store($con);
+        $first = $store->create(6, null, '2026-03-10', 'PAGO', $this->lines(), HeaderTotals::Zero, $this->guard($con))->key;
+        $second = $store->create(6, null, '2026-03-11', 'PAGO', $this->lines(), HeaderTotals::Zero, $this->guard($con))->key;
+        $store->create(6, null, '2026-03-12', 'PAGO', $this->lines(), HeaderTotals::Zero, $this->guard($con));
+
+        $this->assertSame(2, $store->markReconciliationClosed(7, '111005001', [$first, $second]));
+        $this->assertSame(
+            [['6 1', '111005001', '7'], ['6 1', '510101001', null], ['6 2', '111005001', '7'], ['6 2', '510101001', null], ['6 3', '111005001', null], ['6 3', '510101001', null]],
+            $con->query('SELECT id_comp, cuenta, conciliacion_cierre FROM comprobante_det ORDER BY id_det')->fetch_all(),
+        );
+        $this->assertTrue($store->reader()->isInClosedReconciliation($first));
+        $this->assertFalse($store->reader()->isInClosedReconciliation(new VoucherKey(6, 3)));
+
+        $this->assertSame(2, $store->clearReconciliationClosure(7));
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM comprobante_det WHERE conciliacion_cierre IS NOT NULL')->fetch_row()[0]);
+        $store->annul($first, $this->guard($con));
+    }
+
+    public function test_a_voucher_in_a_closed_reconciliation_is_not_changed(): void
+    {
+        $con = $this->database();
+        $store = $this->store($con);
+        $key = $store->create(6, null, '2026-03-10', 'PAGO', $this->lines(), HeaderTotals::Zero, $this->guard($con))->key;
+        $store->markReconciliationClosed(7, '111005001', [$key]);
+        $guard = $this->guard($con);
+
+        $writes = [
+            'rewrite' => fn () => $store->rewrite($key, '2026-03-10', 'OTRO', $this->lines(), HeaderTotals::Zero, $guard),
+            'update' => fn () => $store->update($key, '2026-03-10', 'OTRO', $this->lines(), $guard),
+            'updateHeader' => fn () => $store->updateHeader($key, '2026-03-15', 'OTRO', $guard),
+            'replaceLines' => fn () => $store->replaceLines($key, $this->lines(), $guard),
+            'annul' => fn () => $store->annul($key, $guard),
+            'delete' => fn () => $store->delete($key, $guard),
+            'reassignLines' => fn () => $store->reassignLines($key, '111005001', '111005009', $guard),
+        ];
+        foreach ($writes as $name => $write) {
+            try {
+                $write();
+                $this->fail("{$name} changed a voucher in a closed reconciliation.");
+            } catch (InvalidVoucherWrite $e) {
+                $this->assertSame(VoucherStore::IN_CLOSED_RECONCILIATION, $e->getMessage(), $name);
+            }
+        }
+
+        $this->assertSame([['2026-03-10', 'PAGO', '1']], $con->query('SELECT fecha, concepto, estado FROM comprobante_cab')->fetch_all());
+        $this->assertSame([['111005001', '1', '7'], ['510101001', '1', null]], $con->query('SELECT cuenta, estado, conciliacion_cierre FROM comprobante_det ORDER BY id_det')->fetch_all());
+    }
+
     public function test_it_writes_inside_the_caller_s_transaction(): void
     {
         $con = $this->database();

@@ -40,6 +40,19 @@ final class VoucherReader
     }
 
     /**
+     * Whether any line of the voucher belongs to a closed bank reconciliation
+     * (`comprobante_det.conciliacion_cierre`).
+     */
+    public function isInClosedReconciliation(VoucherKey $key): bool
+    {
+        return Query::select(
+            $this->connection,
+            'SELECT 1 FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? AND conciliacion_cierre IS NOT NULL LIMIT 1',
+            [$key->type, $key->number],
+        ) !== [];
+    }
+
+    /**
      * The dates of every header of the type and number, whatever its status,
      * as a write that replaces them touches them all.
      *
