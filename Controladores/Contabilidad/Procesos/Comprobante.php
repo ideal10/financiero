@@ -1,7 +1,6 @@
 <?php
-use App\Accounting\ClosedPeriod;
 use App\Accounting\CostCenterRepository;
-use App\Accounting\Voucher\VoucherEditor;
+use App\Accounting\Voucher\VoucherChanges;
 use App\Accounting\Voucher\VoucherNames;
 use App\Accounting\Voucher\VoucherPickerSearch;
 use App\Accounting\Voucher\VoucherRepository;
@@ -346,22 +345,18 @@ class Comprobante extends Controllers{
 
     /**
      * Replaces the voucher's lines, date and concept: POST tipo_comprobante,
-     * consecutivo, fecha, concepto and items (JSON), when the user may
-     * change documents of that date. The voucher is left as it was when a
-     * write fails.
+     * consecutivo, fecha, concepto and items (JSON). The stored voucher must
+     * be editable, active, without reversal and balanced, and the user must
+     * be allowed to change documents of its date (see VoucherChanges). The
+     * voucher is left as it was when a write fails.
      */
     public function update() {
-        $connection = Database::mysqli();
-        $date = (string) ($_POST['fecha'] ?? '');
-        if (! (new ClosedPeriod($connection))->isOpenFor((string) $_SESSION['cedulausu'], $date)) {
-            $this->respond(['status' => false, 'msg' => 'Fecha de comprobante se encuentra bloqueada!']);
-        }
-
         try {
-            (new VoucherEditor($connection))->update(
+            $error = (new VoucherChanges(Database::mysqli()))->update(
+                (string) $_SESSION['cedulausu'],
                 (string) ($_POST['tipo_comprobante'] ?? ''),
                 (string) ($_POST['consecutivo'] ?? ''),
-                $date,
+                (string) ($_POST['fecha'] ?? ''),
                 replaceChar(strClean($_POST['concepto'] ?? '')),
                 VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
             );
@@ -369,21 +364,28 @@ class Comprobante extends Controllers{
             error_log('Comprobante contable: '.$e->getMessage());
             $this->respond(['status' => false, 'msg' => 'Error al actualizar comprobante']);
         }
-        $this->respond(['status' => true, 'msg' => 'Comprobante actualizado con exito!']);
+
+        $this->respond($error === null
+            ? ['status' => true, 'msg' => 'Comprobante actualizado con exito!']
+            : ['status' => false, 'msg' => $error]);
     }
 
     /**
-     * Annuls the voucher: POST tipo_comprobante, consecutivo and fecha, when
-     * the user may change documents of that date.
+     * Annuls the voucher: POST tipo_comprobante, consecutivo and fecha. The
+     * stored voucher must be editable and active, and the user must be
+     * allowed to change documents of its date (see VoucherChanges).
      */
     public function anular() {
-        $connection = Database::mysqli();
-        if (! (new ClosedPeriod($connection))->isOpenFor((string) $_SESSION['cedulausu'], (string) ($_POST['fecha'] ?? ''))) {
-            $this->respond(['status' => false, 'msg' => 'Fecha de comprobante se encuentra bloqueada!']);
-        }
+        $error = (new VoucherChanges(Database::mysqli()))->annul(
+            (string) $_SESSION['cedulausu'],
+            (string) ($_POST['tipo_comprobante'] ?? ''),
+            (string) ($_POST['consecutivo'] ?? ''),
+            (string) ($_POST['fecha'] ?? ''),
+        );
 
-        (new VoucherEditor($connection))->annul((string) ($_POST['tipo_comprobante'] ?? ''), (string) ($_POST['consecutivo'] ?? ''));
-        $this->respond(['status' => true, 'msg' => 'Comprobante anulado con exito!']);
+        $this->respond($error === null
+            ? ['status' => true, 'msg' => 'Comprobante anulado con exito!']
+            : ['status' => false, 'msg' => $error]);
     }
 
     /**
