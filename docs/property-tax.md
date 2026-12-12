@@ -110,10 +110,12 @@ over the installments in order; its consecutive numbers `tesoabono.id_abono`
 and the type 34 voucher (money into the collecting account against
 `tesoparametros.cuentapuente`). The fiscal years the payment settles get a type
 5 receipt that settles against the bridge account. Local writes run in one
-transaction; if they fail, the AMS payment is reversed. A reversal (movement
-401, voucher 2034) mirrors the receipt's lines and reverses the AMS payment
-last, so an AMS refusal leaves nothing changed. `amsPaymentOf()` finds the AMS
-payment behind older abonos.
+transaction; if they fail, the AMS payment is reversed. Every voucher goes
+through `VoucherStore` with the caller's guard. A reversal (movement 401)
+leaves the original vouchers active and books their opposite: the receipt's
+as type 2005 with the receipt's number, the payment's as type 2034 with the
+reversal's number. It reverses the AMS payment last, so an AMS refusal leaves
+nothing changed. `amsPaymentOf()` finds the AMS payment behind older abonos.
 
 ### `app/Treasury/PropertyTax/ReceiptAnnulment`
 
@@ -154,8 +156,8 @@ closed-period check (`WriteGuard::amsElectronicPayment()`).
 | Endpoint | AMS caller | Does | Writes |
 |---|---|---|---|
 | `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt, linked to its voucher (`id_comp`); idempotent on `electronic_payment_id`; no `user_document` | receipt tables, `ams_electronic_payment_vouchers` |
-| `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
-| `agreement-payment-voucher-reversal.php` | same | Voids the type 34 voucher and its receipts | same |
+| `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive`; requires `user_document` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
+| `agreement-payment-voucher-reversal.php` | same | Voids (header and lines) the type 34 voucher and its receipts; requires `user_document` | same |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |
 | `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void (header and lines); requires `user_document` | same |
 | `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Mirror**: writes the invoice into `tesoliquidapredial` / `_det` / `_desc` (deleted at the cutover) | gen-1 mirror |
