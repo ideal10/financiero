@@ -101,6 +101,17 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringContainsString('<div class="home-modules" v-pre>', $html);
     }
 
+    public function test_short_cards_shrink_the_name_band_with_its_padding_so_the_description_stays_hidden(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 3).'/css/style.css');
+        preg_match('~\n\.home-module-overlay\{(.*?)\}~s', $css, $overlay);
+        preg_match('~@container home-module \(max-height: 190px\)\{\s*\.home-module-overlay\{\s*--module-gap: 0\.25rem;~', $css, $shortCards);
+
+        $this->assertStringContainsString('--module-band: calc(1.25rem + 2 * var(--module-gap));', $overlay[1] ?? '');
+        $this->assertStringContainsString('transform: translateY(calc(100% - var(--module-band)));', $overlay[1] ?? '');
+        $this->assertNotEmpty($shortCards);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

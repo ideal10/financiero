@@ -796,8 +796,6 @@ li.is-selected > .menu-search-star svg,
     padding: 1rem;
 }
 .home-module{
-    --module-gap: 0.5rem;
-    --module-band: calc(1.25rem + 2 * var(--module-gap));
     position: relative;
     min-height: 0;
     max-height: 18rem;
@@ -814,7 +812,13 @@ li.is-selected > .menu-search-star svg,
 .home-module.is-disabled > img{
     opacity: 0.5;
 }
+/*
+ * --module-band is worked out here, from this element's --module-gap, so the
+ * smaller gap of short cards (below) gives a smaller band too.
+ */
 .home-module-overlay{
+    --module-gap: 0.5rem;
+    --module-band: calc(1.25rem + 2 * var(--module-gap));
     position: absolute;
     inset: 0;
     display: flex;
