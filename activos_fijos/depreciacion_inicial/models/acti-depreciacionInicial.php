@@ -108,11 +108,12 @@
                     $sql_deprecia = "INSERT INTO acti_deprecia_inicial (codigo, fecha, nombre, vigencia, estado) VALUES (?, ?, ?, ?, ?)";
                     $value_deprecia = [$consecutivo, "$fecha", "Depreciación inicial hasta el mes $mes del año $vigencia", "$vigencia", "S"];
 
-                    $sql_comprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, estado) VALUES (?, ?, ?, ?, ?, ?)";
-                    $value_comprobante = [$consecutivo, 22, "$fecha", "Depreciación inicial hasta el mes $mes del año $vigencia", 0, 1];
+                    /* The initial depreciation and its voucher (type 22, through VoucherStore) are written together: a refused voucher rolls the depreciation back. */
+                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(22, (int) $consecutivo);
+                    $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fecha, "Depreciación inicial hasta el mes $mes del año $vigencia");
 
+                    $this->beginTransaction();
                     $this->insert($sql_deprecia, $value_deprecia);
-                    $this->insert($sql_comprobante, $value_comprobante);
 
                     foreach ($activos as $activo) {
                         $tipo = substr($activo['placa'],0,6);
@@ -136,45 +137,21 @@
                             'S'
                         ];
 
-                        $sql_det_cont = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                        
-                        $value_debito = [
-                            "22 $consecutivo",
-                            "$cuentaDebito",
-                            "$entidad[nit]",
-                            "$cuentas[centro_costos]",
-                            "Depreciacion inicial del activo $activo[placa] $nombre",
-                            $activo["valorADepreciar"],
-                            0,
-                            "1",
-                            "$vigencia",
-                            22,
-                            $consecutivo,
-                            "$activo[placa]"
-                        ];
-            
-                        $value_credito = [
-                            "22 $consecutivo",
-                            "$cuentas[cuenta_credito]",
-                            "$entidad[nit]",
-                            "$cuentas[centro_costos]",
-                            "Depreciacion inicial del activo $activo[placa] $nombre",
-                            0,
-                            $activo["valorADepreciar"],
-                            "1",
-                            "$vigencia",
-                            22,
-                            $consecutivo,
-                            "$activo[placa]"
-                        ];
+                        $extra = ['asset_number' => (float) $activo['placa']];
+                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion inicial del activo $activo[placa] $nombre", (float) $activo["valorADepreciar"], 0.0, $extra));
+                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion inicial del activo $activo[placa] $nombre", 0.0, (float) $activo["valorADepreciar"], $extra));
 
                         $this->insert($sql_deprecia_det, $value_deprecia_det);
-                        $this->insert($sql_det_cont, $value_debito);
-                        $this->insert($sql_det_cont, $value_credito);
                     }
 
-                    $arrResponse = ["status"=>true];
+                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    if ($resultadoComprobante['status']) {
+                        $this->commit();
+                        $arrResponse = ["status"=>true];
+                    } else {
+                        $this->rollBack();
+                        $arrResponse = ["status"=>false, "msgError"=>$resultadoComprobante['msg']];
+                    }
                 }
                 else {
                     $arrResponse = ["status"=>true, "msgError"=>"Fecha bloqueada"];
@@ -207,12 +184,18 @@
                 if (checkBlock("$_SESSION[cedulausu]", "$fecha")) {
 
                     $update_depreciacion = "UPDATE acti_deprecia_inicial SET estado = ? WHERE codigo = $consecutivo";
-                    $update_contabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 22 AND numerotipo = $consecutivo";
 
+                    /* The voucher (type 22) is annulled through VoucherStore, header and lines, in the same transaction as the depreciation. */
+                    $this->beginTransaction();
                     $this->update($update_depreciacion, ["N"]);
-                    $this->update($update_contabilidad, ["0"]);
-
-                    $arrResponse = ["status"=>true];
+                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(22, (int) $consecutivo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    if ($resultadoComprobante['status']) {
+                        $this->commit();
+                        $arrResponse = ["status"=>true];
+                    } else {
+                        $this->rollBack();
+                        $arrResponse = ["status"=>false, "msg"=>$resultadoComprobante['msg'], "msgError"=>$resultadoComprobante['msg']];
+                    }
                 }
                 else {
                     $arrResponse = ["status"=>false, "msgError"=>"Fecha bloqueada"];
