@@ -62,9 +62,10 @@ Las filas, su orden y las acciones son los mismos. Cambió lo siguiente:
 - **Excel:** antes listaba siempre el catálogo "Con auxiliares" completo, sin
   importar los filtros, en una hoja sin formato. Ahora lista la búsqueda
   actual, con el encabezado de la entidad y su logo, los filtros, la paleta
-  del sistema, las mayores en negrilla, las inactivas en gris con el estado en
-  rojo, el total de cuentas, la fila de títulos fija y con filtros, y en
-  horizontal a una página de ancho. Con los filtros de entrada es la misma
+  del sistema, las mayores en negrilla, las inactivas en gris, el total de
+  cuentas, la fila de títulos fija y con filtros, y en horizontal a una
+  página de ancho. Usa el Excel de listados común
+  (`App\Spreadsheet\ListingSpreadsheet`), igual al de los demás listados. Con los filtros de entrada es la misma
   lista de antes.
 - **Anular y Eliminar** exigen en el servidor el permiso de eliminar de la
   opción, como ya lo hacían sus botones.
