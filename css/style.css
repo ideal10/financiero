@@ -647,6 +647,109 @@ a.home-card:focus-visible{
 }
 
 /*
+ * Tasks, agenda and publications panels under the module cards: the first
+ * few of each, newest or soonest first, with the total and a link to the
+ * screen that lists them all when there are more.
+ */
+.home-panels{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1rem;
+}
+.home-panel{
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: var(--color-white);
+}
+.home-panel-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+.home-panel-header h2{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.home-panel-count{
+    min-width: 1.5rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background-color: var(--color-secondary);
+    color: var(--color-success);
+    font-size: 0.75rem;
+    line-height: 1.5rem;
+    text-align: center;
+}
+.home-panel-list{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.home-panel-list li + li{
+    border-top: 1px solid #f1f5f9;
+}
+.home-panel-list a{
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.25rem;
+    border-radius: 6px;
+    color: inherit;
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+.home-panel-list a:hover{
+    background-color: var(--color-green-cyan);
+}
+.home-panel-list img{
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 4px;
+    object-fit: cover;
+}
+.home-panel-date{
+    flex: none;
+    color: var(--color-black-light);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+.home-panel-dot{
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+.home-panel-text{
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.home-panel-empty{
+    margin: 0;
+    padding: 0.5rem 0.25rem;
+    color: var(--color-black-light);
+    font-size: 0.85rem;
+}
+.home-panel-more{
+    align-self: flex-end;
+    color: var(--color-success);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/*
  * Vue pages (headerAdmin's .page-content box) whose last block is a table,
  * or a table and its pagination: the box fills the window below the toolbar
  * and the table takes the space left, overriding the fixed height (55vh,
@@ -2598,12 +2701,6 @@ div:has(> .menu-sidebar){
         font-size: 15px;
     }
     .header-content h3{
-        font-size: 12px !important;
-    }
-    .info-content svg{
-        height: 20px !important;
-    }
-    .info-content p,.info-content span,.info-content a{
         font-size: 12px !important;
     }
 }

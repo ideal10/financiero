@@ -1,15 +1,20 @@
 <?php 
     headerAdmin($data); 
-    $arrPublicacion = $data['publicaciones'] ?? [];
-    $arrTareas = $data['tareas'] ?? [];
-    $totalTareas = is_array($arrTareas) ? count($arrTareas) : 0;
-    $arrEventos = $data['eventos'] ?? [];
-    $totalEventos = count($arrEventos);
-    $tiposEvento = $data['tiposEvento'] ?? [];
-    $prioridadesEvento = $data['prioridadesEvento'] ?? [];
-	$totalPublicacion = is_array($arrPublicacion) ? count($arrPublicacion) : 0;
-    $modules = $data['modules'] ?? [];
     $e = \App\Html::escape(...);
+    $modules = $data['modules'] ?? [];
+    $panelLimit = 5;
+    $tasks = $data['tasks'] ?? [];
+    $events = $data['eventos'] ?? [];
+    $eventTypes = $data['tiposEvento'] ?? [];
+    $eventPriorities = $data['prioridadesEvento'] ?? [];
+    $publications = $data['publications'] ?? [];
+    $publicationImageUrl = $data['publicationImageUrl'] ?? static fn (string $file): string => '';
+    $shortDate = static fn (string $date): string => ($parsed = date_create($date)) instanceof \DateTimeInterface ? $parsed->format('d/m/Y') : '';
+    $panels = [
+        ['title' => 'Tareas', 'total' => count($tasks), 'screen' => 'plan-actareasbusca.php', 'empty' => 'No tiene tareas pendientes.'],
+        ['title' => 'Agenda', 'total' => count($events), 'screen' => 'plan-agenda.php', 'empty' => 'No tiene eventos próximos.'],
+        ['title' => 'Publicaciones', 'total' => count($publications), 'screen' => 'mipg-historial_publicaciones.php', 'empty' => 'No hay publicaciones.'],
+    ];
 ?>
 <div class="home">
     <div class="home-grid">
@@ -30,83 +35,39 @@
         <?php } ?>
     </div>
 
-    <div class="info-content d-flex gap-4 justify-between border-radius m-3 mb-0 bg-white">
-        <div class="w-100">
-            <div class="d-flex align-items-center justify-between cursor-pointer mb-1" >
-                <div class="d-flex gap-1 align-items-center">
-                    <span class="me-1 fs-3">Tareas</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960" fill="#000"><path d="M655-200 513-342l56-56 85 85 170-170 56 57-225 226Zm0-320L513-662l56-56 85 85 170-170 56 57-225 226ZM80-280v-80h360v80H80Zm0-320v-80h360v80H80Z"/></svg>
-                    <span class="ms-1 fs-3">(<span class="<?=$activeTareas ?? ''?>"><?=$totalTareas?></span>)</span>
-                </div>
-                <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/plan-actareasbusca.php','','');mypop.focus()">Crear +</button>
-            </div>
-            <div class="border border-radius overflow-hidden relative" style="height:7rem;">
-                <ul class="marquee" >
-                    <?php for ($i=0; $i < $totalTareas ; $i++) {
-                        $url="plan-actareasresponder.php?idradicado=".$arrTareas[$i]['codradicacion']."&idresponsable=".
-                        $arrTareas[$i]['codigo']."&tipoe=".$arrTareas[$i]['estado']."&tiporad=".$arrTareas[$i]['tipot']
-                    ?>
-                    <li><a href="<?=$url?>" class="fs-3 fw-normal" target="_blank"><?=$arrTareas[$i]['fecha']." - ". $arrTareas[$i]['tarea']?></a></li>
-                    <?php } ?>
-                </ul>
-            </div>
-        </div>
-        <div class="w-100">
-            <div class="d-flex align-items-center justify-between cursor-pointer mb-1" >
-                <div class="d-flex gap-1 align-items-center">
-                    <span class="me-1 fs-3">Agenda</span>
-                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" height="22px" viewBox="0 -960 960 960">
-                        <path d="M560-564v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-600q-38 0-73 9.5T560-564Zm0 220v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-380q-38 0-73 9t-67 27Zm0-110v-68q33-14 67.5-21t72.5-7q26 0 51 4t49 10v64q-24-9-48.5-13.5T700-490q-38 0-73 9.5T560-454ZM260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z">
-                        </path>
-                    </svg>
-                    <span class="ms-1 fs-3">(<?=$totalEventos?>)</span>
-                </div>
-                <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/plan-agenda.php','','');mypop.focus()">Crear +</button>
-            </div>
-            <div class="border border-radius overflow-hidden relative" style="height:7rem;">
-                <ul class="marquee" >
-                    <?php foreach ($arrEventos as $evento) {
-                        $texto = date('d/m/Y', strtotime($evento->date)).' '.\App\Planning\Agenda\AgendaFormat::twelveHour($evento->startTime)
-                            .' - '.($tiposEvento[$evento->typeCode]->label ?? 'Evento').' - '.$evento->description;
-                    ?>
-                    <li class="d-flex align-items-center gap-2">
-                        <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:<?=\App\Html::escape($prioridadesEvento[$evento->priorityCode]->color ?? '')?>"></span>
-                        <a href="<?=URL?>/plan-agenda.php?fecha=<?=urlencode($evento->date)?>" class="fs-3 fw-normal" target="_blank"><?=\App\Html::escape($texto)?></a>
-                    </li>
-                    <?php } ?>
-                </ul>
-            </div>
-        </div>
-        <div class="w-100" >
-            <div class="d-flex align-items-center justify-between cursor-pointer mb-1">
-                <div class="d-flex gap-1 align-items-center">
-                    <span class="fs-3">Publicaciones</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" fill="#000"><path d="M120-120v-720h720v720H120Zm600-160H240v60h480v-60Zm-480-60h480v-60H240v60Zm0-140h480v-240H240v240Zm0 200v60-60Zm0-60v-60 60Zm0-140v-240 240Zm0 80v-80 80Zm0 120v-60 60Z"/></svg>
-                    <span class="fs-3">(<span class="<?=$activePublicacion ?? ''?>"><?=$totalPublicacion?></span>)</span>
-                </div>
-                <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/mipg-historial_publicaciones.php','','');mypop.focus()">Crear +</button>
-            </div>
-            <div class="border border-radius overflow-hidden relative" style="height:7rem;">
-                <ul class="marquee" >
-                    <?php
-                        foreach ($arrPublicacion as $publicacion) {
-                            $titulo = ucfirst(strtolower($publicacion['titulos']));
-                            $fecha = $publicacion['fecha_inicio'];
-                            $fecha = !empty($fecha) && ($legacyDate = date_create($fecha)) instanceof \DateTimeInterface ? date_format($legacyDate,"d/m/Y") : "";
-                            $imgTag = $publicacion['imgnombre']
-                                ? '<img height="50" class="img-cover" src="'.htmlspecialchars(App\Storage::uploads()->url("informacion/imagenes/".basename((string) $publicacion['imgnombre']))).'">'
-                                : '';
-                            $html='
-                            <li class="d-flex align-items-center gap-2">
-                                '.$imgTag.'
-                                <a href="#" class="fs-3 fw-normal" @click="loadContentIntoModal('."'".$publicacion['indices']."'".')">'.$fecha." - ". $titulo.'</a>
-                            </li>';
-                            echo $html;
-                        }
-                    ?>
-                </ul>
-            </div>
-        </div>
+    <div class="home-panels">
+        <?php foreach ($panels as $index => $panel) { ?>
+        <section class="home-panel">
+            <header class="home-panel-header">
+                <h2><?=$e($panel['title'])?> <span class="home-panel-count"><?=$panel['total']?></span></h2>
+                <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/<?=$panel['screen']?>','','');mypop.focus()">Crear +</button>
+            </header>
+            <?php if ($panel['total'] === 0) { ?>
+            <p class="home-panel-empty"><?=$e($panel['empty'])?></p>
+            <?php } else { ?>
+            <ul class="home-panel-list">
+                <?php if ($index === 0) { foreach (array_slice($tasks, 0, $panelLimit) as $task) { ?>
+                <li><a href="<?=$e($task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
+                <?php } } elseif ($index === 1) { foreach (array_slice($events, 0, $panelLimit) as $event) { ?>
+                <li><a href="<?=URL?>/plan-agenda.php?fecha=<?=urlencode($event->date)?>" target="_blank">
+                    <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\App\Planning\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
+                    <span class="home-panel-dot" style="background:<?=$e($eventPriorities[$event->priorityCode]->color ?? 'transparent')?>"></span>
+                    <span class="home-panel-text"><?=$e(($eventTypes[$event->typeCode]->label ?? 'Evento').' - '.$event->description)?></span>
+                </a></li>
+                <?php } } else { foreach (array_slice($publications, 0, $panelLimit) as $publication) { ?>
+                <li><a href="#" @click.prevent="loadContentIntoModal(<?=$publication['id']?>)">
+                    <span class="home-panel-date"><?=$e($shortDate($publication['date']))?></span>
+                    <?php if ($publication['imageFile'] !== null) { ?><img src="<?=$e($publicationImageUrl($publication['imageFile']))?>" alt="" loading="lazy"><?php } ?>
+                    <span class="home-panel-text"><?=$e($publication['title'])?></span>
+                </a></li>
+                <?php } } ?>
+            </ul>
+            <?php if ($panel['total'] > $panelLimit) { ?>
+            <a class="home-panel-more" href="<?=URL?>/<?=$panel['screen']?>" target="_blank">Ver todo (<?=$panel['total']?>)</a>
+            <?php } ?>
+            <?php } ?>
+        </section>
+        <?php } ?>
     </div>
 </div>
 <div id="website" @click="window.open('https://ideal-10.com/enlaces_de_interes', '_blank');">

@@ -40,6 +40,44 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringNotContainsString('<b>Contabilidad</b>', $html);
     }
 
+    public function test_each_panel_lists_its_first_five_and_links_to_all_when_there_are_more(): void
+    {
+        $tasks = array_map(
+            static fn (int $n): array => ['date' => '2026-12-0'.$n, 'description' => "Tarea {$n}", 'url' => "plan-actareasresponder.php?idradicado={$n}&idresponsable=1"],
+            range(1, 6)
+        );
+
+        $html = $this->render([
+            'tasks' => $tasks,
+            'eventos' => [(object) ['date' => '2026-12-15', 'startTime' => '14:30:00', 'typeCode' => 'R', 'priorityCode' => 'A', 'description' => 'Comité <fiscal>']],
+            'tiposEvento' => ['R' => (object) ['label' => 'Reunión']],
+            'prioridadesEvento' => ['A' => (object) ['color' => 'red']],
+            'publications' => [['id' => 9, 'date' => '2026-12-01', 'title' => 'Cierre fiscal', 'imageFile' => 'cierre.webp']],
+            'publicationImageUrl' => static fn (string $file): string => "/uploads/{$file}",
+        ]);
+
+        $this->assertSame(5, substr_count($html, 'href="plan-actareasresponder.php?'));
+        $this->assertStringContainsString('<a href="plan-actareasresponder.php?idradicado=1&amp;idresponsable=1" target="_blank"><span class="home-panel-date">01/12/2026</span><span class="home-panel-text">Tarea 1</span></a>', $html);
+        $this->assertStringNotContainsString('Tarea 6', $html);
+        $this->assertStringContainsString('<a class="home-panel-more" href="http://app/plan-actareasbusca.php" target="_blank">Ver todo (6)</a>', $html);
+        $this->assertStringContainsString('Reunión - Comité &lt;fiscal&gt;', $html);
+        $this->assertStringContainsString('href="http://app/plan-agenda.php?fecha=2026-12-15"', $html);
+        $this->assertStringContainsString('@click.prevent="loadContentIntoModal(9)"', $html);
+        $this->assertStringContainsString('<img src="/uploads/cierre.webp" alt="" loading="lazy">', $html);
+        $this->assertSame(1, substr_count($html, 'home-panel-more'));
+    }
+
+    public function test_empty_panels_say_so(): void
+    {
+        $html = $this->render([]);
+
+        $this->assertStringContainsString('No tiene tareas pendientes.', $html);
+        $this->assertStringContainsString('No tiene eventos próximos.', $html);
+        $this->assertStringContainsString('No hay publicaciones.', $html);
+        $this->assertStringNotContainsString('home-panel-list', $html);
+        $this->assertStringNotContainsString('marquee', $html);
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

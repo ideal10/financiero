@@ -40,11 +40,13 @@
                 $data['modules'] = (new \App\Home\HomeModules(
                     static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
                 ))->cards($_SESSION['navegacion'] ?? []);
-                $data['publicaciones'] = $this->model->selectPublicaciones();
-                $data['tareas'] = $this->model->selectTareas();
-                $agendaConnection = \App\Database::mysqli();
-                $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($agendaConnection);
-                $data['eventos'] = (new \App\Planning\Agenda\EventRepository($agendaConnection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
+                $connection = \App\Database::mysqli();
+                $feed = new \App\Home\HomeFeedRepository($connection);
+                $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
+                $data['publications'] = $feed->publications();
+                $data['publicationImageUrl'] = static fn (string $file): string => \App\Storage::uploads()->url("informacion/imagenes/".$file);
+                $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($connection);
+                $data['eventos'] = (new \App\Planning\Agenda\EventRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
                 $data['tiposEvento'] = $agendaCatalog->eventTypes();
                 $data['prioridadesEvento'] = $agendaCatalog->priorities();
                 $data['js'] = "inicio.js";
