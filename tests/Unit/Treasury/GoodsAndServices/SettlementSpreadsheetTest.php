@@ -68,7 +68,7 @@ final class SettlementSpreadsheetTest extends TestCase
         $sheet = (new SettlementSpreadsheet(new Issuer('M', '1'), new SettlementSearch('', '', '2026-01-01', '2026-01-31'), [], ''))->build()->getActiveSheet();
 
         $this->assertSame('TOTAL 0 LIQUIDACIONES ACTIVAS', $sheet->getCell('A7')->getValue());
-        $this->assertSame(0, $sheet->getCell('H7')->getCalculatedValue());
+        $this->assertSame(0.0, $sheet->getCell('H7')->getValue());
         $this->assertNull($sheet->getCell('A8')->getValue());
     }
 

@@ -34,7 +34,8 @@ Tiene tres pantallas:
   entidad, el título y el filtro arriba; por liquidación el código, la fecha,
   el contribuyente, el concepto, el valor, el IVA, el total, las retenciones,
   el recaudo y el estado; y al final los totales de las activas (las anuladas
-  salen en gris y no suman). Las legacy no tenían Excel.
+  salen en gris y no suman). Usa el Excel de listados común
+  (`App\Spreadsheet\ListingSpreadsheet`). Las legacy no tenían Excel.
 - **Ver** (`/tesoreria/liquidaciones/bienes-servicios/ver/{número}`): la
   liquidación, su PDF y el botón **Anular**. Las flechas junto al número abren
   la liquidación anterior o la siguiente (no aparecen cuando no hay más hacia
