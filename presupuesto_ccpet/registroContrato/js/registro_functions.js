@@ -490,7 +490,7 @@ var app = new Vue({
                 let search = this.txtSearch.toLowerCase();
                 this.terceros = [...this.tercerosCopy.filter(e => e.cedulanit.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
             } else if (type == "modalBancoTxt") {
-                let search = this.txtSearch.toLowerCase();
+                let search = this.txtSearchBanco.toLowerCase();
                 this.bancos = [...this.bancosCopy.filter(e => e.numero_cuenta.toLowerCase().includes(search) || e.tipo_cuenta.toLowerCase().includes(search))];
             }
         },
