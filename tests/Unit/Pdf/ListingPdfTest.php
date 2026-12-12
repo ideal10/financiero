@@ -15,6 +15,7 @@ final class ListingPdfTest extends TestCase
         $rows = [];
         foreach (range(1, 4) as $account) {
             $rows[] = ['cells' => ["Cuenta {$account}"], 'kind' => 'group'];
+            $rows[] = ['cells' => ['', '', "Mayor {$account}", '$0.00'], 'kind' => 'bold'];
             foreach (range(1, 20) as $line) {
                 $rows[] = ['15/03/2026', "CE {$line}", 'Pago a proveedores con un detalle largo que ocupa más de una línea en la tabla', '$1,000.00'];
             }
