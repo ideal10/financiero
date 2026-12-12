@@ -39,36 +39,23 @@ final class CashReceiptRepository
     }
 
     /**
-     * The receipts that match, newest first, but reversal documents
-     * (movement 301). Nothing when the search has no number and no date.
+     * The receipts the filters match, newest first. Nothing when the
+     * filters ask to use the filter.
      *
      * @return array{rows: list<array{number: string, concept: string, date: string, third_party: string, third_party_name: string, address: string, value: float, settlement: string, type: string, type_label: string, status: string}>, pagination: Pagination}
      */
-    public function search(CashReceiptSearch $search, bool $withAddress = false): array
+    public function search(CashReceiptFilters $search, bool $withAddress = false): array
     {
         if (! $search->isFiltered()) {
-            return ['rows' => [], 'pagination' => new Pagination(0, 1, $search->perPage)];
+            return ['rows' => [], 'pagination' => new Pagination(0, 1, $search->perPage())];
         }
 
-        $where = " WHERE r.estado <> '' AND r.tipo_mov != '301'";
-        $parameters = [];
-        if ($search->number !== '') {
-            $where .= ' AND r.id_recibos LIKE ?';
-            $parameters[] = $search->number;
-        }
-        if ($search->type !== '') {
-            $where .= ' AND r.tipo = ?';
-            $parameters[] = $search->type;
-        }
-        if ($search->hasDateRange()) {
-            $where .= ' AND r.fecha BETWEEN ? AND ?';
-            $parameters[] = $search->dateFrom;
-            $parameters[] = $search->dateTo;
-        }
+        ['sql' => $conditions, 'parameters' => $parameters] = $search->conditions();
+        $where = " WHERE r.estado <> ''{$conditions}";
 
         $total = (int) (Query::select($this->connection, "SELECT COUNT(*) AS total FROM tesoreciboscaja AS r{$where}", $parameters)[0]['total'] ?? 0);
-        $pagination = new Pagination($total, $search->page, $search->perPage);
-        $limit = $search->perPage === null ? '' : " LIMIT {$pagination->offset()}, {$search->perPage}";
+        $pagination = new Pagination($total, $search->page(), $search->perPage());
+        $limit = $search->perPage() === null ? '' : " LIMIT {$pagination->offset()}, {$search->perPage()}";
         $rows = Query::select(
             $this->connection,
             'SELECT r.id_recibos, r.descripcion, r.fecha, CAST(r.valor AS CHAR) AS valor, r.id_recaudo, r.tipo, r.estado, '.self::THIRD_PARTY." AS tercero
