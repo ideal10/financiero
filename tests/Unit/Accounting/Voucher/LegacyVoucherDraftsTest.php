@@ -10,6 +10,7 @@ use App\Accounting\Voucher\LegacyVoucherDrafts;
 use App\Accounting\Voucher\VoucherChangeRules;
 use App\Accounting\Voucher\VoucherKey;
 use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherStore;
 use App\Accounting\Voucher\WriteGuard;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -157,6 +158,53 @@ final class LegacyVoucherDraftsTest extends TestCase
         $this->assertSame(['status' => true, 'msg' => ''], LegacyVoucherDrafts::annulForUser(new VoucherKey(88, 6), $con, '1001'));
     }
 
+    public function test_reflecting_rewrites_the_voucher_and_annuls_it_when_the_document_is_annulled(): void
+    {
+        $con = $this->database();
+        $key = new VoucherKey(10, 3039);
+        $this->openTransfer($key, 'ANTES', 5.0);
+        LegacyVoucherDrafts::save($key, $con, $this->guard($con));
+
+        $this->openTransfer($key, 'ACTIVO', 7.0);
+        $this->assertSame(['status' => true, 'msg' => ''], LegacyVoucherDrafts::reflectForUser($key, $con, '1001', true));
+        $this->assertSame([['ACTIVO', '1']], $con->query('SELECT concepto, estado FROM comprobante_cab')->fetch_all());
+        $this->assertSame([['7', '1'], ['0', '1']], $con->query('SELECT valdebito, estado FROM comprobante_det ORDER BY id_det')->fetch_all());
+
+        $this->openTransfer($key, 'ANULADO', 7.0);
+        $this->assertSame(['status' => true, 'msg' => ''], LegacyVoucherDrafts::reflectForUser($key, $con, '1001', false));
+        $this->assertSame([['ANULADO', '0']], $con->query('SELECT concepto, estado FROM comprobante_cab')->fetch_all());
+        $this->assertSame([['7', '0'], ['0', '0']], $con->query('SELECT valdebito, estado FROM comprobante_det ORDER BY id_det')->fetch_all());
+    }
+
+    public function test_reflecting_inside_the_caller_s_transaction_leaves_it_open(): void
+    {
+        $con = $this->database();
+        $key = new VoucherKey(10, 3039);
+        $this->openTransfer($key, 'DENTRO', 7.0);
+
+        $con->begin_transaction();
+        $this->assertSame(['status' => true, 'msg' => ''], LegacyVoucherDrafts::reflectForUser($key, $con, '1001', true));
+        $this->assertSame('1', $con->query('SELECT @@in_transaction')->fetch_row()[0]);
+        $con->rollback();
+
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM comprobante_cab')->fetch_row()[0]);
+    }
+
+    public function test_reflecting_a_voucher_in_a_closed_reconciliation_is_refused_and_keeps_it(): void
+    {
+        $con = $this->database();
+        $key = new VoucherKey(10, 3039);
+        $this->openTransfer($key, 'ANTES', 5.0);
+        LegacyVoucherDrafts::save($key, $con, $this->guard($con));
+        (new VoucherStore($con))->markReconciliationClosed(4, '111005001', [$key]);
+
+        $this->openTransfer($key, 'DESPUES', 7.0);
+
+        $this->assertSame(['status' => false, 'msg' => VoucherStore::IN_CLOSED_RECONCILIATION], LegacyVoucherDrafts::reflectForUser($key, $con, '1001', false));
+        $this->assertSame([['ANTES', '1']], $con->query('SELECT concepto, estado FROM comprobante_cab')->fetch_all());
+        $this->assertSame([['111005001', '5', '4'], ['111005002', '0', null]], $con->query('SELECT cuenta, valdebito, conciliacion_cierre FROM comprobante_det ORDER BY id_det')->fetch_all());
+    }
+
     public function test_annulling_in_a_closed_period_is_refused(): void
     {
         $con = $this->database();
@@ -176,6 +224,17 @@ final class LegacyVoucherDraftsTest extends TestCase
         $this->expectExceptionObject(new InvalidVoucherWrite(LegacyVoucherDrafts::NOT_OPENED));
 
         LegacyVoucherDrafts::get(new VoucherKey(17, 99));
+    }
+
+    /**
+     * Opens a bank transfer voucher that replaces the stored one: one bank
+     * account to another for $amount.
+     */
+    private function openTransfer(VoucherKey $key, string $concept, float $amount): void
+    {
+        LegacyVoucherDrafts::open($key, '2026-03-10', $concept, replaces: true);
+        LegacyVoucherDrafts::get($key)->add(VoucherLine::of('111005001', '900', '01', 'Traslado', $amount, 0.0));
+        LegacyVoucherDrafts::get($key)->add(VoucherLine::of('111005002', '900', '01', 'Traslado', 0.0, $amount));
     }
 
     private function guard(mysqli $con): WriteGuard

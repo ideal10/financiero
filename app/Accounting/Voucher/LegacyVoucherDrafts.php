@@ -6,6 +6,7 @@ namespace App\Accounting\Voucher;
 
 use App\Accounting\ClosedPeriod;
 use mysqli;
+use Throwable;
 
 /**
  * The vouchers the legacy helpers are building in this request.
@@ -80,6 +81,48 @@ final class LegacyVoucherDrafts
             return ['status' => true, 'msg' => ''];
         } catch (InvalidVoucherWrite $e) {
             return ['status' => false, 'msg' => $e->getMessage()];
+        }
+    }
+
+    /**
+     * Writes the voucher again from its document for the session's user (a
+     * reflect page): the draft, opened to replace the stored voucher, is
+     * written, and annulled when the document is, header and lines, all in
+     * one transaction: the caller's when one is open on $connection (the
+     * caller then rolls it back on a refusal), its own otherwise. Answers as
+     * the legacy screens do.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    public static function reflectForUser(VoucherKey $key, mysqli $connection, string $userDocument, bool $isActive): array
+    {
+        $guard = WriteGuard::forUser(new ClosedPeriod($connection), $userDocument);
+        $ownsTransaction = (int) ($connection->query('SELECT @@in_transaction')->fetch_row()[0] ?? 0) === 0;
+        if ($ownsTransaction) {
+            $connection->begin_transaction();
+        }
+        try {
+            self::save($key, $connection, $guard);
+            if (! $isActive) {
+                (new VoucherStore($connection))->annul($key, $guard);
+            }
+            if ($ownsTransaction) {
+                $connection->commit();
+            }
+
+            return ['status' => true, 'msg' => ''];
+        } catch (InvalidVoucherWrite $e) {
+            if ($ownsTransaction) {
+                $connection->rollback();
+            }
+
+            return ['status' => false, 'msg' => $e->getMessage()];
+        } catch (Throwable $e) {
+            if ($ownsTransaction) {
+                $connection->rollback();
+            }
+
+            throw $e;
         }
     }
 
