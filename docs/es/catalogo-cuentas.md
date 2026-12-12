@@ -122,6 +122,23 @@ el tipo no cambian. Guardar exige el permiso de actualizar.
 - **Permisos:** crear exige el permiso de crear (`w`) y actualizar el de
   actualizar (`u`) de la opción; antes no se revisaban.
 
+## Auditoría
+
+Crear, actualizar, Anular y Eliminar quedan en la auditoría (Administración ›
+Reportes › Auditoría) bajo la función **Catálogo de cuentas NICSP**, con el
+número de cuenta como consecutivo (`ChartOfAccountsAudit`):
+
+| Acción | Detalle |
+|---|---|
+| Crear | La cuenta como quedó: descripción, naturaleza, tipo, centro de costo, tercero y estado. |
+| Editar | La cuenta, con "antes → después" en la descripción y la naturaleza. Guardar sin cambios no deja registro. |
+| Anular | La cuenta, con el estado "Activo → Inactivo". |
+| Eliminar | La cuenta completa como estaba, para poder reconstruirla. Un intento rechazado (cuenta usada) no deja registro. |
+
+El registro se escribe en la misma transacción que el cambio: si no se puede
+escribir, el cambio se deshace y la pantalla muestra el error. Antes ninguna de
+estas acciones quedaba registrada.
+
 ## Cómo se comprobó
 
 Los tests (`tests/Unit/Accounting/ChartOfAccounts/`) cubren la selección sin
@@ -132,8 +149,10 @@ filtros, Anular y Eliminar.
 
 Crear y Ver tienen sus tests en `NewAccountRulesTest` (sin base: cada regla
 y cada mensaje) y `ChartOfAccountsEditorTest` (base desechable: creación de
-mayores y auxiliares, revisión al guardar, actualización y tipo en
-mayúsculas).
+mayores y auxiliares, revisión al guardar, actualización, tipo en
+mayúsculas, el registro de auditoría de cada acción y que el cambio se
+deshace si la auditoría falla). `ChartOfAccountsAuditTest` revisa el
+detalle de cada registro.
 
 Además se comparó la consulta legacy con la clase nueva en las seis bases
 locales (de 782 a 6.312 cuentas), con cinco búsquedas por base: las mismas
@@ -145,7 +164,8 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 | Pieza | Archivo |
 |---|---|
 | Búsqueda, acciones y lectura/escritura | `app/Accounting/ChartOfAccounts/ChartOfAccountsRepository.php` |
-| Crear y actualizar | `app/Accounting/ChartOfAccounts/ChartOfAccountsEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
+| Crear, actualizar, Anular y Eliminar | `app/Accounting/ChartOfAccounts/ChartOfAccountsEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
+| Auditoría | `app/Accounting/ChartOfAccounts/ChartOfAccountsAudit.php` |
 | Catálogo con auxiliares | `app/Accounting/ChartOfAccounts/ChartOfAccountsSelection.php` |
 | Filtros | `app/Accounting/ChartOfAccounts/ChartOfAccountsFilters.php` |
 | Excel | `app/Accounting/ChartOfAccounts/ChartOfAccountsSpreadsheet.php` |
