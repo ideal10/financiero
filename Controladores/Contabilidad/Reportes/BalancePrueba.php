@@ -156,11 +156,12 @@ class BalancePrueba extends Controllers
 
     private function excel(TrialBalanceReport $report, mysqli $connection): never
     {
-        $spreadsheet = (new TrialBalanceSpreadsheet(Issuer::current($connection), $report))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new TrialBalanceSpreadsheet(Issuer::current($connection), $report, date('d/m/Y H:i'), Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.TrialBalanceSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
