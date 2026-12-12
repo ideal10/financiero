@@ -39,15 +39,23 @@ principio. Los totales y las exportaciones usan siempre todas las líneas.
     auxiliar se genera solo;
 - **Consolidado:** incluye los comprobantes de consolidación (tipo 19).
 
-**Exportaciones:**
+**Exportaciones** (recalculan el auxiliar con los filtros del último
+**Generar**):
 
-- PDF: `pdfauxiliarcuentacon.php`, el que comparten las pantallas de
-  auxiliares, con los mismos campos que le mandaba la página legacy;
-- Excel, con las columnas del Excel legacy (`cont-auxiliarcuentaterceroexcel.php`);
+- PDF (`auxiliar_cuenta_tercero.pdf`), en el formato nuevo de documentos
+  (`App\Pdf\ListingPdf`), horizontal: el periodo en el encabezado, las
+  cuentas, el tercero, el centro de costo y la consolidación en recuadros,
+  una banda por cuenta sobre sus terceros (saldo inicial, débitos, créditos y
+  saldo) con el subtotal de la cuenta, y los totales;
+- Excel (`auxiliar_cuenta_tercero.xlsx`), en la paleta de la interfaz
+  (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
+  arriba, una banda y un subtotal por cuenta, cada línea con su cuenta (para
+  filtrar y ordenar), encabezados fijos con filtro, celdas con su tipo (texto
+  para cuentas y terceros, montos) y los totales al final;
 - CSV, con el formato del que la página legacy escribía en cada consulta.
 
-El Excel y el CSV recalculan el auxiliar con los filtros del último
-**Generar**.
+Los montos de las líneas van redondeados a centavos, como los mandaba la
+página legacy a sus exportaciones.
 
 **Doble clic** sobre una línea: abre el Auxiliar por tercero y cuenta
 (`/contabilidad/reportes/auxiliar-tercero-cuenta`, ver
@@ -63,7 +71,7 @@ abre esta pantalla con la cuenta en las dos puntas del rango.
 |---|---|
 | `cont-auxiliarcuentatercero.php` | Redirige a la pantalla nueva y **conserva su contrato** `?cod=&fec=&fec1=` (lo usaba `cont-auxiliarcuentas.php`, en una función que ningún botón llamaba). La cuenta va a las dos puntas del rango. Acepta las fechas como aaaa-mm-dd o dd/mm/aaaa. |
 | `cont-auxiliarcuentaterceroexcel.php` | Retirado: ya nadie lo llama. |
-| `pdfauxiliarcuentacon.php` | Sigue igual. |
+| `pdfauxiliarcuentacon.php` | Sigue igual para otras pantallas; esta ya no lo usa. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la
 pantalla nueva. El permiso es el de esa opción (`w` en
@@ -129,14 +137,8 @@ El resultado se redondea a centavos. El nuevo saldo es saldo anterior + débitos
     naturaleza distinta.
 11. **CSV:** la cuarta columna se llama `CREDITO`, pero trae el nombre del
     tercero.
-12. **PDF:** es el del auxiliar por cuenta, así que:
-    - dice "AUXILIAR CUENTA CONTABLE";
-    - solo muestra la cuenta inicial;
-    - las líneas no muestran su cuenta, solo el tercero;
-    - las columnas de fecha, comprobante y centro de costo van vacías.
-13. **Una cuenta Mayor muestra "Cuenta incorrecta"**, porque el nombre solo se
+12. **Una cuenta Mayor muestra "Cuenta incorrecta"**, porque el nombre solo se
     busca entre las auxiliares, aunque el rango funciona igual.
-14. **El Excel no trae totales.**
 
 ## Qué cambió
 
@@ -145,7 +147,13 @@ Los números son los mismos. Cambió lo siguiente:
 - **Consultas:** son preparadas. La página legacy metía los filtros en el SQL
   tal cual, y una comilla en un campo rompía la consulta (o la alteraba).
 - **Cuentas:** se validan como números.
-- **Excel:** es un `.xls` real, no una tabla HTML con extensión `.xls`.
+- **Excel:** es un `.xlsx` en la paleta de la interfaz. La página legacy
+  mandaba una tabla HTML con extensión `.xls`, sin totales; ahora lleva una
+  banda y un subtotal por cuenta y los totales.
+- **PDF:** lo genera el servidor. Antes era `pdfauxiliarcuentacon.php`, el del
+  auxiliar por cuenta: decía "AUXILIAR CUENTA CONTABLE", solo mostraba la
+  cuenta inicial, las líneas no mostraban su cuenta y las columnas de fecha,
+  comprobante y centro de costo iban vacías.
 - **CSV:** se genera al exportarlo con los filtros del último Generar. La página
   legacy lo escribía en `archivos/` en cada consulta, y el botón bajaba el de
   la última consulta del usuario, aunque los filtros hubieran cambiado.
@@ -163,14 +171,14 @@ locales de cubarral, san_juan y santa_rosalia. Incluyó:
 - filtros de tercero parcial y exacto, centro de costo y Consolidado.
 
 Dio **igual en todos los casos**: líneas, orden, nombres, montos en pantalla y
-los valores que van al PDF.
+los valores que iban al PDF.
 
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/ThirdPartyBalance/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
-| Filtros y Excel | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet` |
+| Filtros y exportaciones | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet`, `ThirdPartyBalancePdf` |
 | Compartido | `App\Accounting\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `App\Accounting\ThirdPartySearch`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
 | Controlador | `Controladores/Contabilidad/Reportes/AuxiliarCuentaTercero.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |

@@ -40,6 +40,38 @@ final readonly class ThirdPartyBalanceResult
     }
 
     /**
+     * The lines under their account, in report order, with each account's
+     * sums of the amounts as exported (exportedLineAmount()), for the Excel
+     * and the PDF that band and subtotal them.
+     *
+     * @return list<array{account: string, account_name: string, lines: list<ThirdPartyBalanceLine>, opening_balance: float, debits: float, credits: float, closing_balance: float}>
+     */
+    public function byAccount(): array
+    {
+        $groups = [];
+        $current = -1;
+        foreach ($this->lines as $line) {
+            if ($current < 0 || $groups[$current]['account'] !== $line->account) {
+                $groups[] = ['account' => $line->account, 'account_name' => $line->accountName, 'lines' => [], 'opening_balance' => 0.0, 'debits' => 0.0, 'credits' => 0.0, 'closing_balance' => 0.0];
+                $current++;
+            }
+            $groups[$current]['lines'][] = $line;
+            $groups[$current]['opening_balance'] += self::exportedLineAmount($line->openingBalance);
+            $groups[$current]['debits'] += self::exportedLineAmount($line->debits);
+            $groups[$current]['credits'] += self::exportedLineAmount($line->credits);
+            $groups[$current]['closing_balance'] += self::exportedLineAmount($line->closingBalance);
+        }
+
+        return array_map(fn (array $group): array => [
+            ...$group,
+            'opening_balance' => round($group['opening_balance'], 2),
+            'debits' => round($group['debits'], 2),
+            'credits' => round($group['credits'], 2),
+            'closing_balance' => round($group['closing_balance'], 2),
+        ], $groups);
+    }
+
+    /**
      * The totals as the legacy screen handed them to the PDF: written into
      * hidden fields with 14 significant digits.
      *
