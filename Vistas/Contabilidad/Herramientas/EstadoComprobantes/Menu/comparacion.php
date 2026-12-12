@@ -4,7 +4,7 @@
         <div class="w-50">
             <h2 class="titulos m-0">Revisión bancos</h2>
             <ol class="list-group">
-                <li onclick="window.location.href='<?= URL ?>/cont-comparabancoegreso.php'">Comparar valor banco - egreso neto</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso'">Comparar valor banco - egreso neto</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparabancoegresonomina.php'">Comparar valor banco - egreso nómina neto</li>
                 <li onclick="window.location.href='<?= URL ?>/adm-reciboscaja-cont.php'">Comparar recibo de ingreso (recibo de caja) - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosInternos-contabilidad.php'">Comparar ingresos internos - contabilidad</li>

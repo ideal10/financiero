@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounting\DisbursementComparison;
+
+use InvalidArgumentException;
+
+/**
+ * The period the Comparar valor banco - egreso neto report covers: the
+ * treasury disbursements dated between both days, inclusive.
+ */
+final readonly class DisbursementComparisonCriteria
+{
+    /**
+     * @param  string  $dateFrom  Y-m-d
+     * @param  string  $dateTo  Y-m-d
+     */
+    public function __construct(
+        public string $dateFrom,
+        public string $dateTo,
+    ) {
+        foreach ([$dateFrom, $dateTo] as $date) {
+            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+                throw new InvalidArgumentException("Not a Y-m-d date: {$date}");
+            }
+        }
+    }
+}

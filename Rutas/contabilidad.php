@@ -69,6 +69,7 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas/","Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-negativos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/variaciones-relativas/","Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte");
 
     $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 
