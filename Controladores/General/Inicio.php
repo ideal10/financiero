@@ -37,11 +37,16 @@
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
-                $data['publicaciones'] = $this->model->selectPublicaciones();
-                $data['tareas'] = $this->model->selectTareas();
-                $agendaConnection = \App\Database::mysqli();
-                $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($agendaConnection);
-                $data['eventos'] = (new \App\Planning\Agenda\EventRepository($agendaConnection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
+                $data['modules'] = (new \App\Home\HomeModules(
+                    static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
+                ))->cards($_SESSION['navegacion'] ?? []);
+                $connection = \App\Database::mysqli();
+                $feed = new \App\Home\HomeFeedRepository($connection);
+                $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
+                $data['publications'] = $feed->publications();
+                $data['publicationImageUrl'] = static fn (string $file): string => \App\Storage::uploads()->url("informacion/imagenes/".$file);
+                $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($connection);
+                $data['eventos'] = (new \App\Planning\Agenda\EventRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
                 $data['tiposEvento'] = $agendaCatalog->eventTypes();
                 $data['prioridadesEvento'] = $agendaCatalog->priorities();
                 $data['js'] = "inicio.js";
@@ -124,6 +129,35 @@
             $url = $_SERVER['HTTP_REFERER'];
             $flag = $_SESSION['url_permisos'][$url]['r'];
             echo json_encode($flag,JSON_UNESCAPED_UNICODE);
+        }
+
+        /**
+         * Pins (favorite=1) or unpins (favorite=0) a menu option on the home
+         * page and answers with the favourites it shows now. Only options the
+         * user may open can be pinned, up to FavoriteOptions::LIMIT.
+         */
+        public function favorito(){
+            header('Content-Type: application/json; charset=utf-8');
+            $optionId = (int) ($_POST['optionId'] ?? 0);
+            $pin = ($_POST['favorite'] ?? '') === '1';
+            $visible = \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? []);
+            if (empty($_SESSION['login']) || $_SERVER['REQUEST_METHOD'] !== 'POST' || !in_array($optionId, array_column($visible, 'id'), true)) {
+                echo json_encode(["status"=>false,"msg"=>"Opción no disponible"], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+            $connection = \App\Database::mysqli();
+            $favorites = new \App\Home\FavoriteOptionRepository($connection);
+            $userId = (int) $_SESSION['id'];
+            $pinned = $favorites->forUser($userId);
+            if ($pin && !in_array($optionId, $pinned, true) && !\App\Home\FavoriteOptions::hasRoomFor($pinned, $visible)) {
+                echo json_encode(["status"=>false,"msg"=>"Puede fijar hasta ".\App\Home\FavoriteOptions::LIMIT." favoritos. Quite uno para agregar otro."], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+            $pin ? $favorites->add($userId, $optionId) : $favorites->remove($userId, $optionId);
+            $pinned = $favorites->forUser($userId);
+            \App\Home\PinnedOptionCache::replace($_SESSION, $pinned);
+            echo json_encode(["status"=>true,"favorites"=>\App\Home\FavoriteOptions::shown($pinned, $visible)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            die();
         }
 
         public function getPublicacion(){

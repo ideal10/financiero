@@ -41,19 +41,83 @@ final class NavButtonsTemplateTest extends TestCase
     public function test_the_search_lists_only_the_options_the_user_can_read(): void
     {
         $_SESSION['opciones'] = [
-            ['url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
-            ['url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 0],
-            ['url' => 'https://demo.test/teso-sin-permiso.php', 'nom_opcion' => 'Sin permiso'],
+            ['id_opcion' => '30', 'url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
+            ['id_opcion' => '31', 'url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 0],
+            ['id_opcion' => '32', 'url' => 'https://demo.test/teso-sin-permiso.php', 'nom_opcion' => 'Sin permiso'],
         ];
 
         $html = $this->render();
 
-        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a>', $html);
+        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php"><span class="menu-search-name">Ingresos</span>', $html);
         $this->assertStringNotContainsString('Egresos', $html);
         $this->assertStringNotContainsString('Sin permiso', $html);
     }
 
     #[RunInSeparateProcess]
+    public function test_each_search_option_has_a_star_lit_when_the_user_pinned_it(): void
+    {
+        $_SESSION['id'] = '7';
+        $_SESSION['favoriteOptionIds'] = ['user' => 7, 'ids' => [31]];
+        $_SESSION['opciones'] = [
+            ['id_opcion' => '30', 'url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => true],
+            ['id_opcion' => '31', 'url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => true],
+        ];
+
+        $html = $this->render();
+
+        $this->assertStringContainsString('<button type="button" class="menu-search-star" data-option-id="30" title="Agregar a favoritos" aria-pressed="false" onclick="toggleOptionFavorite(this)">', $html);
+        $this->assertStringContainsString('<button type="button" class="menu-search-star is-on" data-option-id="31" title="Quitar de favoritos" aria-pressed="true"', $html);
+        preg_match('~<ul class="menu-favorites-list">(.*?)</ul>~s', $html, $favourites);
+        $this->assertStringContainsString('<a href="https://demo.test/teso-egresos.php"><span class="menu-favorites-name">Egresos</span><span class="menu-favorites-module"></span></a>', $favourites[1] ?? '');
+        $this->assertStringNotContainsString('Ingresos', $favourites[1] ?? '');
+        $this->assertStringContainsString('<p class="menu-favorites-empty d-none">', $html);
+        $this->assertStringContainsString('<div class="menu-favorites-header">Favoritos <span class="menu-favorites-count">1</span></div>', $html);
+        $this->assertStringNotContainsString('dropdown-content', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_without_favourites_the_list_says_how_to_add_one_and_names_are_escaped(): void
+    {
+        $_SESSION['id'] = '7';
+        $_SESSION['favoriteOptionIds'] = ['user' => 7, 'ids' => []];
+        $_SESSION['opciones'] = [['id_opcion' => '30', 'url' => 'https://demo.test/x.php?a=1&b=2', 'nom_opcion' => '<b>Ingresos</b>', 'r' => 1]];
+
+        $html = $this->render();
+
+        $this->assertMatchesRegularExpression('~<ul class="menu-favorites-list">\s*</ul>~', $html);
+        $this->assertStringContainsString('<span class="menu-favorites-count">0</span>', $html);
+        $this->assertStringContainsString('<li class="menu-search-empty d-none">No hay opciones que coincidan.</li>', $html);
+        $this->assertStringContainsString('<p class="menu-favorites-empty"><svg', $html);
+        $this->assertStringContainsString('Marque una opción con la estrella del Buscar para tenerla aquí.</p>', $html);
+        $this->assertStringContainsString('href="https://demo.test/x.php?a=1&amp;b=2"><span class="menu-search-name">&lt;b&gt;Ingresos&lt;/b&gt;</span>', $html);
+    }
+
+    public function test_the_search_results_grow_to_the_left_of_the_search_box_not_past_the_window(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css');
+        preg_match('~\n\.menu-search-container\{(.*?)\}~s', $css, $panel);
+
+        $this->assertStringContainsString('right: 0;', $panel[1] ?? '');
+        $this->assertStringNotContainsString('left:', $panel[1] ?? '');
+        $this->assertStringContainsString('min-width: min(20rem, calc(100vw - 2rem));', $panel[1] ?? '');
+    }
+
+    public function test_the_search_results_close_on_a_click_outside_not_when_the_mouse_leaves(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/css/programas.js');
+
+        $this->assertStringNotContainsString('"mouseleave"', $script);
+        $this->assertStringContainsString("if (search && !search.contains(event.target)) {\n\t\tsearch.querySelector(\".menu-search-container\")?.classList.add(\"d-none\");", $script);
+    }
+
+    public function test_the_favourites_button_is_laid_out_like_the_other_toolbar_buttons(): void
+    {
+        $html = $this->render(['nuevo' => ['mostrar' => true, 'nombre' => '', 'url' => '']]);
+
+        $this->assertMatchesRegularExpression('~<button type="button" [^>]*class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">\s*<span>Nuevo</span>\s*<svg~', $html);
+        $this->assertMatchesRegularExpression('~<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center h-100" title="Opciones favoritas"[^>]*>\s*<span>Favoritos</span>\s*<svg~', $html);
+    }
+
     public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
     {
         $html = $this->render(['guardar' => ['mostrar' => true, 'nombre' => '', 'url' => '', 'funcion' => 'save()']]);
