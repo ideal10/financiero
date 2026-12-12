@@ -265,8 +265,6 @@
 
                 $this->update("UPDATE trans_impuesto_cab SET estado=? WHERE id = $idLiquidacion",['S']);
                 $this->update("UPDATE trans_impuesto_det SET estado=? WHERE impuesto_id = $idLiquidacion",['S']);
-                $this->update("UPDATE comprobante_cab SET estado=? WHERE numerotipo = $id AND tipo_comp = 88",[0]);
-                $this->update("UPDATE comprobante_det SET estado=? WHERE numerotipo = $id AND tipo_comp = 88",[0]);
                 $this->create_auditoria("Anular", $id);
             }
 

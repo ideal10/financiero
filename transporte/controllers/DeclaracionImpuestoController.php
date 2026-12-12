@@ -27,22 +27,29 @@
                     $strConcepto = "Liquidacion de impuesto vehicular placa ".$arrAuto['placa'];
                     $intConsecutivo = intval($_POST['consecutivo']);
                     if($intConsecutivo == 0){
+                        // The declaration is kept only when its voucher is written.
+                        $this->beginTransaction();
                         $request = $this->insertData($strFecha,$arrAuto,$arrTotales);
                         if($request > 0){
                             $requestComp = setComprobanteCab($request,$strFecha,$strConcepto,$arrTotales['total'],87);
                             if($requestComp > 0){
                                 $strVigencia = explode("-",$strFecha)[0];
                                 $requestDet = $this->insertDet($request,$arrImpuestos,$arrAuto,$strVigencia);
-                                if($requestDet > 0){
+                                $arrGuardado = $requestDet > 0 ? guardarComprobante(87,$request) : ["status"=>false,"msg"=>""];
+                                if($arrGuardado['status']){
+                                    $this->commit();
                                     insertAuditoria("trans_auditoria","trans_funciones_id",41,"Crear",$request,"Impuesto vehicular","trans_funciones");
                                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 }else{
-                                    $arrResponse = ["status"=>false,"msg"=>"Error al guardar vigencias."];
+                                    $this->rollback();
+                                    $arrResponse = ["status"=>false,"msg"=>$requestDet > 0 ? "No se guardó la declaración: ".$arrGuardado['msg'] : "Error al guardar vigencias."];
                                 }
                             }else{
+                                $this->rollback();
                                 $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                             }
                         }else{
+                            $this->rollback();
                             $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }else{
@@ -50,7 +57,10 @@
                         if($requestComp > 0){
                             $strVigencia = explode("-",$strFecha)[0];
                             $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrImpuestos,$arrAuto,$strVigencia);
-                            if($requestDet > 0){
+                            $arrGuardado = $requestDet > 0 ? guardarComprobante(87,$intConsecutivo) : ["status"=>false,"msg"=>""];
+                            if($requestDet > 0 && !$arrGuardado['status']){
+                                $arrResponse = ["status"=>false,"msg"=>"No se reflejó la declaración: ".$arrGuardado['msg']];
+                            }else if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Impuesto vehicular","trans_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo];
                             }else{
@@ -124,7 +134,10 @@
             if(!empty($_SESSION)){
                 $id = intval($_POST['id']);
                 $request = $this->selectEdit($id);
-                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                $arrAnulado = checkBlock($_SESSION['cedulausu'],$request['fecha']) ? anularComprobante(87,$id) : null;
+                if($arrAnulado !== null && !$arrAnulado['status']){
+                    $arrResponse = ["status"=>false,"msg"=>$arrAnulado['msg']];
+                }else if($arrAnulado !== null){
                     $request = $this->updateStatus($id);
                     if($request == 1){
                         insertAuditoria("trans_auditoria","trans_funciones_id",41,"Anular",$id,"Impuesto vehicular","trans_funciones");
@@ -267,7 +280,11 @@
                         if($requestComp > 0){
                             $strVigencia = explode("-",$strFecha)[0];
                             $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrDetalle,$data,$strVigencia);
-                            if($requestDet > 0){
+                            $arrGuardado = $requestDet > 0 ? guardarComprobante(87,$intConsecutivo) : ["status"=>false,"msg"=>""];
+                            if($requestDet > 0 && !$arrGuardado['status']){
+                                $arrResponse = ["status"=>false,"msg"=>"No se reflejó la declaración No. ".$intConsecutivo.": ".$arrGuardado['msg']];
+                                break;
+                            }else if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Impuesto vehicular","trans_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente."];
                             }else{
