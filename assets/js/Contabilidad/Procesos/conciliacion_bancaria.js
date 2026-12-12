@@ -300,6 +300,12 @@ const app = {
             return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(valor);
         },
 
+        /** The voucher of the row in the voucher screen (contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{número}), in another tab, as the account ledger opens it. */
+        abrirComprobante(fila) {
+            const ruta = [fila.voucher_category, fila.voucher_type_code, fila.voucher_number].map(encodeURIComponent).join("/");
+            window.open(base_url + "/contabilidad/procesos/comprobantes/buscar/" + ruta);
+        },
+
         /** The notes of a voucher ('D', its date d/m/Y) or the general ones ('G', the start date). */
         async abrirRegistro(tipoNota, tipoComprobante = "", fecha = "", nombreComprobante = "", numeroComprobante = "") {
             this.objNota = {

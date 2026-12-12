@@ -117,7 +117,8 @@
                         <td>{{ fila.line_id }}</td>
                         <td class="text-nowrap">{{ fila.date_display }}</td>
                         <td>{{ fila.voucher_type_name }}</td>
-                        <td class="text-center">{{ fila.voucher_number }}</td>
+                        <td v-if="fila.voucher_category !== ''" class="text-center cursor-pointer text-primary" title="Doble clic para ver el comprobante" @dblclick="abrirComprobante(fila)">{{ fila.voucher_number }}</td>
+                        <td v-else class="text-center">{{ fila.voucher_number }}</td>
                         <td class="text-center">{{ fila.cost_center }}</td>
                         <td>{{ fila.third_party_name }}</td>
                         <td>{{ fila.concept }}</td>
