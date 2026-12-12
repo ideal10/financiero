@@ -1,11 +1,5 @@
 <?php headerAdmin($data); ?>
-    <div class="d-flex flex-wrap mb-3">
-        <div class="form-control w-15">
-            <label class="form-label">Nivel:</label>
-            <select v-model="objFiltros.nivel">
-                <option v-for="nivel in arrNiveles" :key="nivel" :value="String(nivel)">{{ nivel }}</option>
-            </select>
-        </div>
+    <div class="d-flex align-items-end mb-3">
         <div class="form-control w-15">
             <label class="form-label">Mes:</label>
             <select v-model="objFiltros.periodo1">
@@ -20,6 +14,12 @@
                 <option v-for="anio in arrAnios" :key="anio" :value="anio">{{ anio }}</option>
             </select>
         </div>
+        <div class="form-control w-15">
+            <label class="form-label">Nivel:</label>
+            <select v-model="objFiltros.nivel">
+                <option v-for="nivel in arrNiveles" :key="nivel" :value="String(nivel)">{{ nivel }}</option>
+            </select>
+        </div>
         <div class="form-control w-25">
             <label class="form-label">Centro de costo:</label>
             <select v-model="objFiltros.cc" :disabled="objFiltros.consolidado">
@@ -27,14 +27,14 @@
                 <option v-for="centro in arrCentros" :key="centro.code" :value="centro.code">{{ centro.code }} - {{ textoOracion(centro.name) }}</option>
             </select>
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="width: auto;">
             <label class="form-label">Consolidado:</label>
             <label for="checkConsolidado" class="form-switch">
                 <input type="checkbox" id="checkConsolidado" v-model="objFiltros.consolidado">
                 <span></span>
             </label>
         </div>
-        <div class="form-control w-15">
+        <div class="form-control" style="width: auto;">
             <label class="form-label">Cierre:</label>
             <label for="checkCierre" class="form-switch">
                 <input type="checkbox" id="checkCierre" v-model="objFiltros.cierre">
