@@ -54,14 +54,18 @@
                     $strMovimiento = strClean($_POST['movimiento']);
                     $strFecha = $_POST['fecha'];
                     $strFechaRev = $_POST['fecha_rev'];
+                    $this->strVoucherUser = (string) $_SESSION['cedulausu'];
 
                     if($strMovimiento == "201"){
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
                             $strEstado = "S";
-                            $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
-                            if(is_numeric($request) && $request > 0){
+                            $request = $this->runWithVouchers(fn() => $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha));
+                            if(is_string($request)){
+                                $arrResponse = array("status"=>false,"msg"=>"No se guardó el abono: ".$request);
+                            }else if(is_numeric($request) && $request > 0){
+                                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Crear",$this->selectConsecutivo());
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
@@ -74,8 +78,11 @@
                             $strEstado = "N";
                             $intIdAbono = intval($arrData['id']);
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
-                            $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
-                            if(is_numeric($request) && $request > 0){
+                            $request = $this->runWithVouchers(fn() => $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev));
+                            if(is_string($request)){
+                                $arrResponse = array("status"=>false,"msg"=>"No se reversó el abono: ".$request);
+                            }else if(is_numeric($request) && $request > 0){
+                                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Reversar",$this->selectConsecutivo());
                                 $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$this->selectConsecutivo());
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
@@ -89,6 +96,29 @@
             }
             die();
 
+        }
+        /**
+         * Runs the payment or its reversal with its vouchers in one transaction:
+         * kept only when every voucher is written. Answers the store's message
+         * when a voucher is refused (the transaction rolled back).
+         */
+        private function runWithVouchers(callable $work): int|string{
+            $this->linkbd->begin_transaction();
+            try{
+                $request = intval($work());
+                if($request > 0){
+                    $this->linkbd->commit();
+                }else{
+                    $this->linkbd->rollback();
+                }
+                return $request;
+            }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                $this->linkbd->rollback();
+                return $e->getMessage();
+            }catch(\Throwable $e){
+                $this->linkbd->rollback();
+                throw $e;
+            }
         }
         public function getData(){
             if(!empty($_SESSION)){
@@ -129,7 +159,6 @@
             )";
             $request = intval(mysqli_query($this->linkbd,$sql));
             if($request>0){
-                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Reversar",$intConsecutivo);
                 $arrData = array(
                     "id"=>$intIdAbono,
                     "numerotipo"=>$intConsecutivo,
@@ -210,7 +239,6 @@
             )";
             $request = intval(mysqli_query($this->linkbd,$sql));
             if($request>0){
-                insertAuditoria("teso_auditoria","teso_funciones_id",3,"Crear",$intConsecutivo);
                 $arrData = array(
                     "id"=>$intConsecutivo,
                     "concepto"=>$arrAcuerdo['concepto'],

@@ -32,6 +32,7 @@
                 ];
 
                 try {
+                    $this->beginTransaction();
                     // Insertar en Tesorería
                     $id = $this->insertDevolucionTesoreria($formulario);
             
@@ -39,13 +40,8 @@
                         throw new Exception("Error al guardar en Tesorería.");
                     }
             
-                    // Insertar en Contabilidad
-                    $contabilidadSuccess = $this->insertDevolucionContabilidad($id, $formulario);
-                    if ($contabilidadSuccess <= 0) {
-                        // Revertir la operación en Tesorería si Contabilidad falla
-                        $this->revertirDevolucionTesoreria($id);
-                        throw new Exception("Error al guardar en Contabilidad.");
-                    }
+                    // Insertar en Contabilidad (rechazado: se revierte la devolución en Tesorería)
+                    $this->insertDevolucionContabilidad($id, $formulario, (string) $_SESSION['cedulausu']);
             
                     // Insertar en Presupuesto
                     // $presupuestoSuccess = $this->insertDevolucionPresupuesto($id, $formulario);
@@ -56,6 +52,8 @@
                     //     throw new Exception("Error al guardar en Presupuesto.");
                     // }
             
+                    $this->commit();
+
                     //Auditoria
                     $this->create_auditoria("Crear", $id);
 
@@ -65,7 +63,14 @@
                         "msg" => "Guardado exitoso de devolución de comisión!",
                         "id" => $id
                     ];
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->rollBack();
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "No se guardó la devolución de comisión: ".$e->getMessage(),
+                    ];
                 } catch (Exception $e) {
+                    $this->rollBack();
                     // Respuesta de error
                     $arrResponse = [
                         "status" => false,
@@ -107,13 +112,23 @@
             if(!empty($_SESSION)) {
                 $id = $_POST["id"];
 
-                $this->anulaDevolucion($id);
-                $this->create_auditoria("Anular", $id);
+                try {
+                    $this->beginTransaction();
+                    $this->anulaDevolucion($id, (string) $_SESSION['cedulausu']);
+                    $this->commit();
+                    $this->create_auditoria("Anular", $id);
 
-                $arrResponse = [
-                    "status" => true,
-                    "msg" => "Anulada devolución de comisión $id!",
-                ];
+                    $arrResponse = [
+                        "status" => true,
+                        "msg" => "Anulada devolución de comisión $id!",
+                    ];
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->rollBack();
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "No se anuló la devolución de comisión: ".$e->getMessage(),
+                    ];
+                }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

@@ -917,8 +917,6 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             //************CREACION DEL COMPROBANTE CONTABLE ************************
             /* $sqlr = "update  tesoegresos set fecha='$fechaf' where id_egreso=$_POST[egreso]";
-            $res = mysqli_query($linkbd, $sqlr);
-            $sqlr = "update  comprobante_cab set fecha='$fechaf' where 	numerotipo=$_POST[egreso] and tipo_comp=6";
             $res = mysqli_query($linkbd, $sqlr); */
 
             if ($_POST['numeroCuentaSel'] != '') {

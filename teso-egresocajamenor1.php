@@ -785,8 +785,10 @@ if ($_POST['oculto'] == '2') {
 				}
 				$consec += 1;
 				//***cabecera comprobante SSF GASTO
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,37,'$fechaf','$_POST[detallegreso]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-				mysqli_query($linkbd_V7, $sqlr);
+				/* The disbursement and its voucher (type 37, written through VoucherStore) are saved together or not at all. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(37, (int) $consec);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['detallegreso']);
+				$linkbd_V7->begin_transaction();
 				//echo "<br>$sqlr ";
 				$_POST['idcomp'] = $idcomp;
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
@@ -794,14 +796,11 @@ if ($_POST['oculto'] == '2') {
 
 				for ($y = 0; $y < count((array) $_POST['dcc']); $y++) {
 					//CONTABILIZACION
-					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','$_POST[banco]','" . $_POST['tercero'] . "','" . $_POST['dcc'][$y] . "','Egreso caja menor " . $_POST['dnombreCc'][$y] . "','',0," . $_POST['dvalor'][$y] . ",'1','" . $_POST['vigencia'] . "')";
-					mysqli_query($linkbd_V7, $sqlr);
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], 0.0, (float) $_POST['dvalor'][$y]));
 					if ($_POST['tipoegreso'] == 'apertura') {
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','$rowCajaMenor[0]','" . $_POST['tercero'] . "','" . $_POST['dcc'][$y] . "','Egreso caja menor " . $_POST['dnombreCc'][$y] . "',''," . $_POST['dvalor'][$y] . ",0,'1','" . $_POST['vigencia'] . "')";
-						mysqli_query($linkbd_V7, $sqlr);
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCajaMenor[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], (float) $_POST['dvalor'][$y], 0.0));
 					} else {
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec'," . $_POST['dcuentaCaja'][$y] . ",'" . $_POST['tercero'] . "','" . $_POST['dcc'][$y] . "','Egreso caja menor " . $_POST['dnombreCc'][$y] . "',''," . $_POST['dvalor'][$y] . ",0,'1','" . $_POST['vigencia'] . "')";
-						mysqli_query($linkbd_V7, $sqlr);
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcuentaCaja'][$y], (string) $_POST['tercero'], (string) $_POST['dcc'][$y], 'Egreso caja menor ' . $_POST['dnombreCc'][$y], (float) $_POST['dvalor'][$y], 0.0));
 					}
 				}
 
@@ -816,6 +815,8 @@ if ($_POST['oculto'] == '2') {
 				//**** ENCABEZADO ORDEN DE PAGO
 				$sqlr = "insert into tesoegresocajamenor (id,fecha,vigencia,id_rp,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,cuentabanco,cc,tercero,detalle,valorrp,valorpagar,cuentapagar,estado,formapago,numformapago) values($consec,'$fechaf'," . $_POST['vigencia'] . ",'','$_POST[tipoegreso]','$_POST[acuerdo]','$_POST[valorac2]','$_POST[reintegro]','$_POST[valorreintegro2]',$_POST[banco],'','$_POST[tercero]','$_POST[detallegreso]','',$_POST[totalc],'','S','$_POST[tipop]','$valtipo')";
 				if (!mysqli_query($linkbd_V7, $sqlr)) {
+					$linkbd_V7->rollback();
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
 
 					echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 					//	 $e =mysql_error($respquery);
@@ -836,8 +837,20 @@ if ($_POST['oculto'] == '2') {
 
 											} */
 					}
-
-					echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+					try {
+						\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_V7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_V7), (string) $_SESSION['cedulausu']));
+						$linkbd_V7->commit();
+						$voucherSaved = true;
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$linkbd_V7->rollback();
+						$voucherSaved = false;
+						echo "<script>despliegamodalm('visible','2'," . json_encode('No se almaceno el Egreso: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+					} catch (\Throwable $e) {
+						$linkbd_V7->rollback();
+						throw $e;
+					}
+					if ($voucherSaved) {
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
 ?>
 					<script>
 						document.form2.numero.value = "";
@@ -845,6 +858,7 @@ if ($_POST['oculto'] == '2') {
 						document.form2.oculto.value = 1;
 					</script>
 <?php
+					}
 				}
 				//****** DETALLE ORDEN DE PAGO
 

@@ -104,7 +104,14 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
         return $rowOtrosTributosDet;
     }
 
-    public function insertReversionOtrosTributos(array $cabecera)
+    /**
+     * Reverses the document and writes its reversal voucher (type plus 2000)
+     * through VoucherStore for $usuario; a refused voucher rolls the
+     * reversal back and its message is returned.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    public function insertReversionOtrosTributos(array $cabecera, string $usuario = "")
     {
         try {
             
@@ -129,22 +136,10 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
                 $this->estado
             ]);
 
-            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) VALUES (?,?,?,?,?,?,?,?)";
-            $this->insert($sqlComprobanteCab, [
-                $this->liquidacionId,
-                $this->tipoComprobanteRev,
-                $this->fechaReversion,
-                replaceChar(strClean($this->conceptoReversion)),
-                0,
-                0,
-                0,
-                1
-            ]);
-
             $sqlComprobanteDetActual = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia FROM comprobante_det WHERE tipo_comp = $this->tipoComprobante AND numerotipo = $this->liquidacionId";
             $rowComprobanteDetActual = $this->select_all($sqlComprobanteDetActual);
 
-            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
+            $lineas = [];
 
             foreach ($rowComprobanteDetActual as $key => $comprobante) {
                 $debito = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
@@ -155,18 +150,28 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
                     $cuenta = $this->cuentaDeficit;
                 }
 
-                $this->insert($sqlComprobanteDet, [
-                    "$this->tipoComprobanteRev $this->liquidacionId",
-                    $cuenta,
-                    $comprobante['tercero'],
-                    $comprobante['centrocosto'],
+                $lineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                    (string) $cuenta,
+                    (string) $comprobante['tercero'],
+                    (string) $comprobante['centrocosto'],
                     "reversion $comprobante[detalle]",
-                    $debito,
-                    $credito,
-                    1,
-                    $comprobante['vigencia']
-                ]);
+                    (float) $debito,
+                    (float) $credito
+                );
             }
+
+            // The reversal voucher is written through the store before the document commits;
+            // a refusal (InvalidVoucherWrite) rolls the reversal back below.
+            $conexion = \App\Database::mysqli();
+            (new \App\Accounting\Voucher\VoucherStore($conexion))->create(
+                $this->tipoComprobanteRev,
+                $this->liquidacionId,
+                $this->fechaReversion,
+                replaceChar(strClean($this->conceptoReversion)),
+                $lineas,
+                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conexion), $usuario)
+            );
 
             HelperVarios::auditoria($this->liquidacionId, "reversar");
 

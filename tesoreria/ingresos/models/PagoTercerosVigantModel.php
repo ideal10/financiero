@@ -20,18 +20,24 @@ class PagoTercerosVigantModel extends Mysql{
     private $strFechaFinal;
     private $isSsf;
 
-    public function anularComprobanteCab($id){
-        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 15";
-        $arrData = [$id];
-        return $this->update($sql, $arrData);   
+    /**
+     * Annuls the prior-year third-party payment voucher (type 15), header and lines, for the
+     * user, through the voucher store.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    public function anularComprobanteCab($id, string $strCedula){
+        return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+            new \App\Accounting\Voucher\VoucherKey(15, (int) $id),
+            \App\Database::mysqli(),
+            $strCedula
+        );
     }
 
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE tesopagotercerosvigant SET estado = ? WHERE id_pago = $this->intConsecutivo";
-        //$sqlr="UPDATE comprobante_cab SET estado=? WHERE tipo_comp='15' AND numerotipo= $this->intConsecutivo";
         $request = $this->update($sql,["N"]);
-        //$this->update($sqlr,[0]);
         return $request;
     }
 

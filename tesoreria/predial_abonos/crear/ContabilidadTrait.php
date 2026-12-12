@@ -1,32 +1,45 @@
 <?php
+    use App\Accounting\ClosedPeriod;
+    use App\Accounting\Voucher\HeaderTotals;
+    use App\Accounting\Voucher\VoucherKey;
+    use App\Accounting\Voucher\VoucherLine;
+    use App\Accounting\Voucher\VoucherStore;
+    use App\Accounting\Voucher\WriteGuard;
+
+    /**
+     * The vouchers of an agreement payment ("abono"), written through
+     * VoucherStore for the user in $strVoucherUser (the session's cedulausu,
+     * set by the page): a refusal throws InvalidVoucherWrite, so the page
+     * rolls the payment back.
+     */
     trait ContabilidadTrait{
         private $intTipoComprobanteCaja = 5;
         private $intVigenciaActual;
+        private string $strVoucherUser = '';
+        /** @var list<VoucherLine> the cash receipt voucher's lines being built */
+        private array $arrCajaLines = [];
+        /**
+         * The payment's voucher (type 34, its number), or the reversal's
+         * (type 2034, the reversal's number) with the opposite lines. The
+         * payment's voucher stays active when it is reversed, as in
+         * App\Treasury\PropertyTax\Agreements\AgreementPaymentService (its
+         * header used to be voided with its lines left active).
+         */
         public function insertContabilidadAbono($con,$data,$strFecha,$movimiento = null){
             $numerotipo = $data['id'];
             $flag = true;
             if($movimiento != null){
-                mysqli_query($this->linkbd,"UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp='$data[tipo_comp_abono]' AND numerotipo = '$data[id]'");
                 $numerotipo = $data['numerotipo'];
                 $flag = false;
             }
-            $sql="INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-            VALUES (
-            '$numerotipo',
-            '$data[tipo_comp]',
-            '$strFecha',
-            '$data[concepto]',
-            '$data[abono]',
-            '$data[abono]',
-            '$data[abono]',
-            '$data[diferencia]',
-            '$data[estado]')";
-            $request = intval(mysqli_query($con,$sql));
-            $this->inserContabilidadAbonoDet($con,$data,"debito",$numerotipo,$flag);
-            $this->inserContabilidadAbonoDet($con,$data,"credito",$numerotipo,$flag);
-            return $request;
+            $arrLineas = [
+                $this->inserContabilidadAbonoDet($con,$data,"debito",$numerotipo,$flag),
+                $this->inserContabilidadAbonoDet($con,$data,"credito",$numerotipo,$flag),
+            ];
+            (new VoucherStore($con))->create((int) $data['tipo_comp'], (int) $numerotipo, (string) $strFecha, (string) $data['concepto'], $arrLineas, HeaderTotals::Full, $this->voucherGuard($con));
+            return 1;
         }
-        public function inserContabilidadAbonoDet($con,$data,$type,$numerotipo,$flag=true){
+        public function inserContabilidadAbonoDet($con,$data,$type,$numerotipo,$flag=true): VoucherLine{
             $cuenta = $type=="debito" ? $data['cuenta'] : $data['cuenta_puente'];
             if($flag){
                 $debito = $type=="debito" ? $data['abono'] : 0;
@@ -35,29 +48,17 @@
                 $debito = $type=="debito" ? 0 : $data['abono'];
                 $credito = $type=="debito" ? $data['abono'] : 0;
             }
-            $sql="INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
-            VALUES (
-            '$data[str_tipo_comp]',
-            '$cuenta',
-            '$data[tercero]',
-            '$data[centro_costo]',
-            '$data[concepto]',
-            '$debito',
-            '$credito',
-            '$data[estado]',
-            '$data[vigencia]',
-            '$data[tipo_comp]',
-            '$numerotipo')";
-            $request = intval(mysqli_query($con,$sql));
-            return $request;
+            return VoucherLine::of((string) $cuenta, (string) $data['tercero'], (string) $data['centro_costo'], (string) $data['concepto'], (float) $debito, (float) $credito);
+        }
+        private function voucherGuard($con): WriteGuard{
+            return WriteGuard::forUser(new ClosedPeriod($con), $this->strVoucherUser);
         }
         public function insertContabilidadCaja($con,$idRecibo,$concepto,$total,$idLiquidacion,$cedulaCatastral,
             $arrTesoParametros,$strCuenta,$strTercero,$arrPredialDet,$flag=true){
 
             $this->intVigenciaActual = date("Y");
-            $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito, diferencia,estado)
-            values ($idRecibo,$this->intTipoComprobanteCaja,NOW(),'$concepto',0, '$total','$total',0,1)";
-            $request = intval(mysqli_query($con,$sql));
+            $this->arrCajaLines = [];
+            $request = 1;
             $intValorCredito = 0;
             $intValorDebito = 0;
 
@@ -386,22 +387,18 @@
                 }
             }
             $this->insertReciboCajaDet($con,$idRecibo,$arrDetalleCaja);
+            /* The receipt's voucher (type 5, the receipt's number, dated today). Its reversal
+            ($flag false) is type 2005 with the receipt's number; it used to be a second type 5
+            header with the same number. A receipt without lines gets no voucher. */
+            if(!empty($this->arrCajaLines)){
+                $intTipo = $flag ? $this->intTipoComprobanteCaja : (new VoucherKey($this->intTipoComprobanteCaja, (int) $idRecibo))->reversal()->type;
+                (new VoucherStore($con))->create($intTipo, (int) $idRecibo, date("Y-m-d"), (string) $concepto, $this->arrCajaLines, HeaderTotals::DebitCredit, $this->voucherGuard($con));
+            }
+            $this->arrCajaLines = [];
             return $request;
         }
         public function insertContabilidadCajaDet($con,$idRecibo,$cuenta,$tercero,$detalle,$debito,$credito){
-            $sql="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-            values (
-                '5 $idRecibo',
-                '$cuenta',
-                '$tercero',
-                '01',
-                '$detalle',
-                '$debito',
-                '$credito',
-                '1',
-                '$this->intVigenciaActual'
-            )";
-		    mysqli_query($con,$sql);
+            $this->arrCajaLines[] = VoucherLine::of((string) $cuenta, (string) $tercero, '01', (string) $detalle, (float) $debito, (float) $credito);
         }
         public function insertPresupuesto($con,$cuenta,$idRecibo,$valor,$vigencia,$ingreso,$fuente,$flag){
             if($flag){
