@@ -37,6 +37,12 @@ ocultar con la pestaña de la línea que los separa de la tabla.
 su tipo, con `?consecutivo={número}`. La URL queda con los filtros y, abierta
 así, busca de una vez.
 
+**Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
+entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
+las que la tabla ya pintó), con las columnas de la tabla y los totales
+(Anulados) o el conteo de comprobantes (Sin cuenta). Se recalcula en el
+servidor con los filtros del último **Buscar**; sin buscar, avisa.
+
 ## Las páginas legacy
 
 | Página | Ahora |
@@ -130,6 +136,7 @@ sin cuenta; sus reglas están cubiertas además por los tests.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/VoucherLineIssues/`: `VoucherLineIssuesCalculator`, `VoucherLineIssuesEntry`, `VoucherLineIssuesResult` |
+| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controladores | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta.php`, `ComprobantesAnulados.php` |
 | Rutas | `Rutas/contabilidad.php`: `.../comprobantes-sin-cuenta` y `.../comprobantes-anulados` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte.php`, `ComprobantesAnulados/reporte.php` |

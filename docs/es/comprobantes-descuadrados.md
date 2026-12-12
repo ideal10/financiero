@@ -38,6 +38,12 @@ que vuelve a reflejar el documento según su tipo, con `?consecutivo={número}`.
 La URL queda con los filtros (`?fecha=&fecha2=&tipocomprobante=`) y, abierta
 así, busca de una vez.
 
+**Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
+entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
+las que la tabla ya pintó), con las columnas de la tabla y los totales. Se
+recalcula en el servidor con los filtros del último **Buscar**; sin buscar,
+avisa.
+
 ## Las páginas legacy
 
 | Página | Ahora |
@@ -156,6 +162,7 @@ reflejar.
 |---|---|
 | Cálculo | `app/Accounting/UnbalancedVouchers/`: `UnbalancedVouchersCalculator`, `UnbalancedVouchersCriteria`, `UnbalancedVouchersEntry`, `UnbalancedVoucherIssue`, `UnbalancedVouchersResult` |
 | Filtros | `UnbalancedVouchersRequest` |
+| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte.php` |

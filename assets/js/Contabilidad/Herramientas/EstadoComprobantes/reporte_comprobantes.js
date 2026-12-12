@@ -7,10 +7,39 @@
  *
  * Each screen's script calls crearReporte() with its controller and route
  * and mounts the result on #myapp. The controller answers getDatos (the
- * voucher types and the default dates) and getReporte (objReporte, whose
- * `entries` are the rows); each row may carry voucher_category,
- * voucher_type_code, voucher_number and reflect_page.
+ * voucher types and the default dates), getReporte (objReporte, whose
+ * `entries` are the rows; each row may carry voucher_category,
+ * voucher_type_code, voucher_number and reflect_page) and exportar (the
+ * Excel, recomputed with the filters of the last Buscar).
  */
+
+/**
+ * Posts the filters of the last Buscar to the controller's exportar in a new
+ * tab, which answers with the Excel of the whole report.
+ *
+ * @param {string} url the controller's exportar
+ * @param {object|null} filtros the filters of the last Buscar, null before the first one
+ */
+export function exportarFiltros(url, filtros) {
+    if (!filtros) {
+        Swal.fire("Atención!", "Genere el reporte primero.", "warning");
+        return;
+    }
+    const form = document.createElement("form");
+    form.method = "post";
+    form.target = "_blank";
+    form.action = url;
+    Object.entries(filtros).forEach(([clave, valor]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = clave;
+        input.value = valor;
+        form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+}
 
 /** Rows rendered at first, and at least as many more each time the table needs them. */
 const filasPorTanda = 100;
@@ -37,6 +66,7 @@ export function crearReporte({ controlador, reporte, filtros = ["fecha", "fecha2
                 isFiltrosOcultos: false,
                 arrTipos: [],
                 objFiltros: Object.fromEntries(filtros.map((filtro) => [filtro, params.get(filtro) ?? ""])),
+                objGenerado: null,
                 objReporte: null,
                 intFilasVisibles: filasPorTanda,
                 floatAltoFila: 0,
@@ -138,8 +168,9 @@ export function crearReporte({ controlador, reporte, filtros = ["fecha", "fecha2
             },
 
             async generar() {
+                const filtros = { ...this.objFiltros };
                 const formData = new FormData();
-                Object.entries(this.objFiltros).forEach(([clave, valor]) => formData.append(clave, valor));
+                Object.entries(filtros).forEach(([clave, valor]) => formData.append(clave, valor));
 
                 this.isLoading = true;
                 const objData = await this.post("/getReporte", formData);
@@ -151,11 +182,17 @@ export function crearReporte({ controlador, reporte, filtros = ["fecha", "fecha2
                     Swal.fire("Atención!", objData.msg, "warning");
                     return;
                 }
+                this.objGenerado = filtros;
                 this.objReporte = preparar(objData.data);
                 this.intFilasVisibles = filasPorTanda;
                 this.$refs.contenedor.scrollTop = 0;
                 this.$nextTick(() => this.ajustarFilas());
-                window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(this.objFiltros).toString());
+                window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
+            },
+
+            /** The Excel of the whole report, recomputed with the filters of the last Buscar. */
+            exportar() {
+                exportarFiltros(urlControlador + "/exportar", this.objGenerado);
             },
 
             /**

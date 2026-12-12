@@ -20,6 +20,12 @@ nombre de su tipo. No tiene fechas, totales, doble clic ni reflejar.
 **Filtro:** tipo de comprobante (los activos, por nombre) o todos. La URL
 queda con el filtro (`?tipocomprobante=`) y, abierta así, busca de una vez.
 
+**Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
+entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
+las que la tabla ya pintó), con las columnas de la tabla (tipo y número, un
+número por fila) y el conteo de números. Se recalcula en el servidor con los
+filtros del último **Buscar**; sin buscar, avisa.
+
 ## Las páginas legacy
 
 | Página | Ahora |
@@ -92,6 +98,7 @@ unas 650.000 consultas; la pantalla nueva hace una por tipo.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/VoucherNumberGaps/`: `VoucherNumberGapsCalculator`, `VoucherNumberGaps` |
+| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar.php` |
 | Ruta | `Rutas/contabilidad.php`: `.../comprobantes-sin-utilizar` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte.php` |

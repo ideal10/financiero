@@ -7,6 +7,8 @@
  * ?fecha=&fecha2=&tipocomprobante=&compcero= (as the screen leaves its URL
  * after Buscar) it searches right away.
  */
+import { exportarFiltros } from "./reporte_comprobantes.js";
+
 const urlControlador = base_url + "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion";
 const urlReporte = base_url + "/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion";
 
@@ -29,6 +31,7 @@ const app = {
                 tipocomprobante: params.get("tipocomprobante") ?? "",
                 compcero: params.get("compcero") === "S",
             },
+            objGenerado: null,
             arrComprobantes: null,
             intFilasVisibles: filasPorTanda,
             floatAltoFila: 0,
@@ -141,11 +144,17 @@ const app = {
                 Swal.fire("Atención!", objData.msg, "warning");
                 return;
             }
+            this.objGenerado = filtros;
             this.arrComprobantes = objData.data;
             this.intFilasVisibles = filasPorTanda;
             this.$refs.contenedor.scrollTop = 0;
             this.$nextTick(() => this.ajustarFilas());
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
+        },
+
+        /** The Excel of the whole report, recomputed with the filters of the last Buscar. */
+        exportar() {
+            exportarFiltros(urlControlador + "/exportar", this.objGenerado);
         },
 
         /**
