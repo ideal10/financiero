@@ -33,6 +33,16 @@ final class VoucherTypeCatalogTest extends TestCase
         $this->assertSame(['name' => 'Traslado', 'code' => '1', 'category' => '1'], $catalog->byNumericCode('1'));
     }
 
+    public function test_the_numeric_lookup_can_take_the_first_type_by_code(): void
+    {
+        $con = $this->database();
+        $con->query("INSERT INTO tipo_comprobante VALUES (5, 'Egreso viejo', 'N', '006', 'S', '9', 0)");
+        $catalog = new VoucherTypeCatalog($con);
+
+        $this->assertSame('Egreso', $catalog->byNumericCode('6')['name']);
+        $this->assertSame(['name' => 'Egreso viejo', 'code' => '6', 'category' => '9'], $catalog->byNumericCode('6', orderedByCode: true));
+    }
+
     public function test_the_text_lookup_takes_only_active_types_with_the_same_text_code(): void
     {
         $catalog = new VoucherTypeCatalog($this->database());
