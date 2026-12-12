@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\CashReceipt;
 
 use App\Pdf\Issuer;
+use App\Treasury\CashReceipt\Annulment\AnnulmentSearch;
 use App\Treasury\CashReceipt\CashReceiptSearch;
 use App\Treasury\CashReceipt\CashReceiptSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
@@ -31,6 +32,14 @@ final class CashReceiptSpreadsheetTest extends TestCase
     {
         $this->assertSame('Recibo: 12', (new CashReceiptSpreadsheet(new Issuer('M', '1'), new CashReceiptSearch('12'), [], ''))->filterLabel());
         $this->assertSame('Sin filtros', (new CashReceiptSpreadsheet(new Issuer('M', '1'), new CashReceiptSearch(dateFrom: '2026-01-01'), [], ''))->filterLabel());
+    }
+
+    public function test_the_annulment_screen_titles_the_sheet_and_describes_its_own_filters(): void
+    {
+        $sheet = (new CashReceiptSpreadsheet(new Issuer('M', '1'), new AnnulmentSearch('', 'Arriendo'), [], '11/12/2026 10:30', title: 'ANULAR RECIBOS DE CAJA'))->build()->getActiveSheet();
+
+        $this->assertSame('ANULAR RECIBOS DE CAJA', $sheet->getCell('B3')->getValue());
+        $this->assertSame('Concepto: Arriendo   ·   Generado el 11/12/2026 10:30', $sheet->getCell('B4')->getValue());
     }
 
     public function test_each_receipt_is_a_row_with_its_address_real_dates_and_amounts(): void
