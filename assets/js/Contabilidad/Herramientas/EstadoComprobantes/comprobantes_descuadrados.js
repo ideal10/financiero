@@ -6,6 +6,8 @@
  * cont-compdescuadrados.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Buscar) it searches right away.
  */
+import { exportarFiltros } from "./reporte_comprobantes.js";
+
 const urlControlador = base_url + "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados";
 const urlReporte = base_url + "/contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados";
 
@@ -26,6 +28,7 @@ const app = {
                 fecha2: params.get("fecha2") ?? "",
                 tipocomprobante: params.get("tipocomprobante") ?? "",
             },
+            objGenerado: null,
             objReporte: null,
             intFilasVisibles: filasPorTanda,
             floatAltoFila: 0,
@@ -132,11 +135,17 @@ const app = {
                 Swal.fire("Atención!", objData.msg, "warning");
                 return;
             }
+            this.objGenerado = filtros;
             this.objReporte = objData.data;
             this.intFilasVisibles = filasPorTanda;
             this.$refs.contenedor.scrollTop = 0;
             this.$nextTick(() => this.ajustarFilas());
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
+        },
+
+        /** The Excel of the whole report, recomputed with the filters of the last Buscar. */
+        exportar() {
+            exportarFiltros(urlControlador + "/exportar", this.objGenerado);
         },
 
         /**

@@ -2,7 +2,11 @@
 
 use App\Accounting\VoucherIntegrityChecks\VoucherIntegrityChecksCalculator;
 use App\Accounting\VoucherReportRequest;
+use App\Accounting\VoucherStatus\VoucherStatusReport;
+use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
@@ -36,6 +40,7 @@ class CuentasNoExistentes extends Controllers
         $data['botones'] = [
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
             'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
         ];
         $data['titulo_pagina'] = 'Cuentas no existentes en el catálogo';
@@ -72,6 +77,34 @@ class CuentasNoExistentes extends Controllers
 
         $result = (new VoucherIntegrityChecksCalculator(Database::mysqli()))->unknownAccounts($dateFrom, $dateTo);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
+    }
+
+    /**
+     * POST the filters of the last Buscar: the Excel of the whole report
+     * (see VoucherStatusSpreadsheet).
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        try {
+            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        $connection = Database::mysqli();
+        $calculator = new VoucherIntegrityChecksCalculator($connection);
+        (new VoucherStatusSpreadsheet(
+            Issuer::current($connection),
+            VoucherStatusReport::UnknownAccounts,
+            VoucherStatusSpreadsheet::filterLabel($dateFrom, $dateTo, null),
+            $calculator->unknownAccounts($dateFrom, $dateTo)->toArray(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->download();
     }
 
     private function requirePermission(bool $json = false): void

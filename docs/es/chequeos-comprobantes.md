@@ -38,6 +38,13 @@ hoy). **Doble clic** abre el comprobante; **Reflejar** abre la página legacy
 del tipo. La URL queda con los filtros (`?fecha=&fecha2=`) y, abierta así,
 busca de una vez.
 
+**Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
+entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
+las que la tabla ya pintó), con las columnas de la tabla, la fila de total
+donde la tabla la tiene (Cuentas no auxiliares) y el conteo de filas en las
+demás. Se recalcula en el servidor con los filtros del último **Buscar**; sin
+buscar, avisa.
+
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 `cont-estadocomprobantes`); las páginas legacy no revisaban permisos. Las
 cuatro páginas legacy redirigen a las pantallas nuevas (solo se recibían a sí
@@ -117,6 +124,7 @@ chequeo.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/VoucherIntegrityChecks/`: `VoucherIntegrityChecksCalculator`, `VoucherIntegrityEntry`, `VoucherIntegrityResult` |
+| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controladores | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliares.php`, `CuentasNoExistentes.php`, `CabecerasRepetidas.php`, `ComprobantesNegativos.php` |
 | Rutas | `Rutas/contabilidad.php` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/{Pantalla}/reporte.php` |
