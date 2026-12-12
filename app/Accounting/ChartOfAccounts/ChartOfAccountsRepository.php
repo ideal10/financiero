@@ -116,10 +116,7 @@ final class ChartOfAccountsRepository
      */
     public function levels(): array
     {
-        return array_map(
-            AccountLevel::fromRow(...),
-            Query::select($this->connection, 'SELECT id_nivel, digitos, posiciones, estado FROM nivelesctasing ORDER BY id_nivel'),
-        );
+        return (new AccountLevelRepository($this->connection))->all();
     }
 
     public function exists(string $code): bool
