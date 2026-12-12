@@ -45,13 +45,17 @@ los débitos y créditos del periodo y el saldo final.
 
 **Exportaciones:**
 
-- PDF (`TrialBalancePdf`, el mismo de `pdfbalance.php`);
-- Excel (`TrialBalanceSpreadsheet`, .xlsx) en la paleta de la interfaz: la
-  entidad con su logo, el periodo, el rango de cuentas y el centro de costo
-  arriba; una fila por cuenta con los valores como números y las cuentas
-  mayores (menos de 9 dígitos) en negrilla; los totales del reporte al final.
-  El encabezado queda fijo y con filtro, y se imprime vertical a una página de
-  ancho.
+- PDF (`TrialBalancePdf`, sobre el listado compartido `ListingPdf`, el mismo
+  de `pdfbalance.php`): horizontal, con el periodo en el encabezado, el rango
+  de cuentas y el centro de costo en recuadros, una fila por cuenta y los
+  totales del reporte;
+- Excel (`TrialBalanceSpreadsheet`, .xlsx, sobre el listado compartido
+  `ListingSpreadsheet`): la entidad con su logo, el periodo, el rango de
+  cuentas y el centro de costo arriba; una fila por cuenta con el código como
+  número (para que un BUSCARV contra otra hoja lo encuentre) y los valores como
+  números, las cuentas mayores (menos de 9 dígitos) en negrilla; los totales
+  del reporte y el número de cuentas al final. El encabezado queda fijo y con
+  filtro, y se imprime horizontal a una página de ancho.
 
 Las dos recalculan el balance con los filtros del último **Generar**.
 

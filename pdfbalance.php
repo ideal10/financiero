@@ -19,12 +19,12 @@ $costCenterId = trim((string) ($_POST['cc'] ?? ''));
 $costCenter = $costCenterId !== '' ? (new CostCenterRepository($linkbd))->activeName($costCenterId) ?? '' : '';
 $report = TrialBalanceReport::fromRequest($_POST, $costCenter);
 
-$pdf = new TrialBalancePdf(
+$pdf = (new TrialBalancePdf(
     Issuer::current($linkbd),
     $report,
     Branding::logoPath(),
     (string) ($_SESSION['nickusu'] ?? ''),
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
     date('d/m/Y H:i'),
-);
-$pdf->render()->Output('balance_de_prueba.pdf', 'I');
+))->build();
+$pdf->render()->Output(TrialBalancePdf::FILE_NAME, 'I');
