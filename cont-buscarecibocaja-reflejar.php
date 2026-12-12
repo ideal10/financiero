@@ -107,17 +107,16 @@
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null);
-				// AMS is told first; nothing local changes unless it agrees.
+				// Everything local is done in one transaction and AMS is asked last, right
+				// before the commit: nothing local changes unless AMS and the voucher store agree.
 				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
-				$errorAms = $anulacion->reverseInAms($row);
-				if ($errorAms !== null) {
-					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
+				$linkbd->begin_transaction();
+				//********Comprobante contable (tipo 5) anulado por VoucherStore: periodo cerrado, conciliacion cerrada
+				$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(5, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				if (! $resultadoComprobante['status']) {
+					$linkbd->rollback();
+					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>" . htmlspecialchars($resultadoComprobante['msg'], ENT_QUOTES, 'UTF-8') . "</div>";
 				} else {
-					//********Comprobante contable en 000000000000
-					$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-					mysqli_query($linkbd, $sqlr);
-					$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-					mysqli_query($linkbd, $sqlr);
 					$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
 					mysqli_query($linkbd, $sqlr);
 					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
@@ -146,6 +145,13 @@
 					}
 					$sqlr = "delete from pptorecibocajappto where idrecibo=$row[0]";
 					$resp = mysqli_query($linkbd, $sqlr);
+					$errorAms = $anulacion->reverseInAms($row);
+					if ($errorAms !== null) {
+						$linkbd->rollback();
+						echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
+					} else {
+						$linkbd->commit();
+					}
 				}
 			}
 			//if($_POST[oculto])

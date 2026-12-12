@@ -1491,28 +1491,52 @@ ini_set('max_execution_time', 7200);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
+				/* The voucher (type 4) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
 				$id = $_POST['idliq'];
-				$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$id' AND tipo_comp = '4'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "DELETE FROM comprobante_det WHERE numerotipo = '$id' AND tipo_comp = '4'";
-				mysqli_query($linkbd, $sqlr);
 				$lastday = mktime(0, 0, 0, $_POST['periodo'], 1, $_POST['vigenomi']);
 				if ($_POST['causacion'] != '2') {
 					$descripgen = "CAUSACION $primanom MES $meslnomina";
 				} else {
 					$descripgen = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE";
 				}
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($id,4,'$fechaf','$descripgen',0,0,0,0,'1')";
-				mysqli_query($linkbd, $sqlr);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $id);
+				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen, replaces: true);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+				$estado_cuentas = 0;
 				if ($_POST['causacion'] != '2') {
-					$estado_cuentas = 0;
 					for ($x = 0; $x < count($listacuentas); $x++) {
-						$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '" . $_POST['vigenomi'] . "')";
-						mysqli_query($linkbd, $sqlr);
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
 						if (trim($listacuentas[$x]) == '') {
 							$estado_cuentas++;
 						}
 					}
+				}
+				if ($draft->lines() !== []) {
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+				} else {
+					/* Without causation lines (e.g. a payroll that does not require accounting causation) there is no voucher (the store writes no empty voucher): the stored one is removed. */
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$resultado = ['status' => true, 'msg' => ''];
+					try {
+						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						}
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$resultado = ['status' => false, 'msg' => $e->getMessage()];
+					}
+				}
+				if (!$resultado['status']) {
+					echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A'
+								});
+							</script>";
+				} elseif ($_POST['causacion'] != '2') {
 					if ($estado_cuentas == 0) {
 						echo "
 								<script>

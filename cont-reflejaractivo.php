@@ -240,6 +240,7 @@ date_default_timezone_set("America/Bogota");
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$vigencia = $fecha[3];
 				$totalcli = mysqli_affected_rows($linkbd);
+				$erroresComprobante = [];
 				while ($rown = $respn instanceof \mysqli_result ? mysqli_fetch_row($respn) : null) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
@@ -249,6 +250,7 @@ date_default_timezone_set("America/Bogota");
 					usleep(5); //microsegundos
 
 					$fecha = $rown[1];
+					$voucherKey = null;
 					$sqlr = "SELECT * FROM acticrearact_det WHERE codigo='$rown[0]' ORDER BY codigo";
 					$resp = mysqli_query($linkbd, $sqlr);
 					while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_assoc($resp) : null) {
@@ -264,12 +266,9 @@ date_default_timezone_set("America/Bogota");
 							$actual = $rown[0];
 							$centrocosto = $row["cc"];
 							if ($nuevo != $actual) {
-								$sqlrdl = "DELETE FROM comprobante_cab WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
-								mysqli_query($linkbd, $sqlrdl);
-								$sqlrdl = "DELETE FROM comprobante_det WHERE tipo_comp='70' AND numerotipo='$rown[0]'";
-								mysqli_query($linkbd, $sqlrdl);
-								$sqlrt = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito, total_credito,diferencia,estado) VALUES ('$rown[0]','70','$fechaf','" . $row['nombre'] . "',0,0,0,0,'1') ON DUPLICATE KEY UPDATE numerotipo='$rown[0]',tipo_comp='70'";
-								mysqli_query($linkbd, $sqlrt);
+								/* The order's voucher (type 70) is written through VoucherStore once its assets are read. */
+								$voucherKey = new \App\Accounting\Voucher\VoucherKey(70, (int) $rown[0]);
+								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $row['nombre'], replaces: true);
 								$nuevo = $actual;
 							}
 							$valor = $row['valor'] + $row['valorcorrec'];
@@ -279,17 +278,36 @@ date_default_timezone_set("America/Bogota");
 							$res1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 							if ($row1[0] != '') {
-								$sqlrj = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('70 $rown[0]','$row1[0]','$_POST[tercero]','$centrocosto' , '" . $row['placa'] . "','','" . $valor . "', '0','1' ,'$vigencia','70','$rown[0]','" . $row['placa'] . "')";
-								mysqli_query($linkbd, $sqlrj);
-								$sqlrj = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('70 $rown[0]','$_POST[cuentact]','$_POST[tercero]','$centrocosto' , '" . $row['placa'] . "','','0', '" . $valor . "','1' ,'$vigencia','70','$rown[0]','" . $row['placa'] . "')";
-								mysqli_query($linkbd, $sqlrj);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1[0], (string) $_POST['tercero'], (string) $centrocosto, (string) $row['placa'], (float) $valor, 0.0, ['asset_number' => (float) $row['placa']]));
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentact'], (string) $_POST['tercero'], (string) $centrocosto, (string) $row['placa'], 0.0, (float) $valor, ['asset_number' => (float) $row['placa']]));
 							} else {
 								echo "<div class='saludo1'>No Parametrizada: " . $row['placa'] . " - " . $row['nombre'] . "</div>";
 							}
 						}
 					}
+					if ($voucherKey !== null) {
+						if ($draft->lines() === []) {
+							/* No lines: no voucher is written, the stored one is deleted. */
+							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							$resultado = ['status' => true, 'msg' => ''];
+							if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+								try {
+									(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+								} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+									$resultado = ['status' => false, 'msg' => $e->getMessage()];
+								}
+							}
+						} else {
+							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+						}
+						if (! $resultado['status']) {
+							$erroresComprobante[] = "Orden $rown[0]: " . $resultado['msg'];
+						}
+					}
 				}
-				if ($result > 0) {
+				if ($erroresComprobante !== []) {
+					echo "<script>despliegamodalm('visible','2'," . json_encode(implode(' ', $erroresComprobante), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} elseif ($result > 0) {
 					echo "<script>despliegamodalm('visible','2','Hay activos que ya estan contabilizados, no se incluiran en esta contabilizacion.');</script>";
 				}
 			}

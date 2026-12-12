@@ -438,19 +438,23 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 			$nombreTercero = $_POST['ntercero'];
 
 
-			$sqlr = "DELETE FROM comprobante_det WHERE id_comp='34 $numeroAbono'";
-			mysqli_query($linkbd, $sqlr);
-			$sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$numeroAbono','34','$fechaf','$conceptoAbono','0','" . round($valorContrato) . "','" . round($valorContrato) . "','0','1')";
-			view($sql);
+			/* The voucher (type 34) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+			$voucherKey = new \App\Accounting\Voucher\VoucherKey(34, (int) $numeroAbono);
+			$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, (string) $conceptoAbono, replaces: true);
 			//COMPROBANTE DEBITO
-			$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $numeroAbono','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','01','$conceptoAbono','$valorContrato',0,1,'$_POST[anioact]','34','$numeroAbono')";
-			view($sql);
+			$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], '01', (string) $conceptoAbono, (float) $valorContrato, 0.0));
 
 			$sq = "select cuentapuente from tesoparametros";
 			$row = view($sq);
 			//COMPROBANTE CREDITO
-			$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 $numeroAbono','" . $row[0]['cuentapuente'] . "','" . $_POST['tercero'] . "','01','$conceptoAbono',0,'$valorContrato',1,'$_POST[anioact]','34','$numeroAbono')";
-			view($sql);
+			$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[0]['cuentapuente'], (string) $_POST['tercero'], '01', (string) $conceptoAbono, 0.0, (float) $valorContrato));
+			$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+			if (!$resultado['status']) {
+				echo "
+			<script>
+				despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");
+			</script>";
+			} else {
 
 			echo "
 			<script>
@@ -479,6 +483,7 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 			
 
 			HelperVarios::auditoria($numeroAbono, 'reflejar',"Reflejar abonos predial",$info);
+			}
 	
 		} else {
 			echo "

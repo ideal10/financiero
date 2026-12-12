@@ -577,119 +577,77 @@ date_default_timezone_set("America/Bogota");
 				</div>
 				<?php
 				if ($_POST['oculto'] == '2') {
+					/* The voucher (type 28) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
-					if ($bloq >= 1) {
-						//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-						$sqlr = "delete from comprobante_cab where numerotipo='$_POST[idcomp]' and tipo_comp='28'";
-						//echo $sqlr.'</br>';
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "delete from comprobante_det where numerotipo='$_POST[idcomp]' and tipo_comp='28'";
-						//echo $sqlr.'</br>';
-						mysqli_query($linkbd, $sqlr);
-						//***busca el consecutivo del comprobante contable
-						$consec = $_POST['idcomp'];
-						//echo  "Ca:".$_POST[causacion];
-						if ($_POST['causacion'] == '2') {
-							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - " . $_POST['concepto'];
-						}
-						//***cabecera comprobante
-						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,28,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,$_POST[totalc],$_POST[totalc],0,'1')";
-						//	echo $sqlr.'</br>';
-						if (mysqli_query($linkbd, $sqlr)) {
-							//echo "$sqlr <br>";	
-						} else {
-							echo "error:" . mysqli_error($linkbd);
-						}
-						$idcomp = mysqli_insert_id($linkbd);
-						$sqlr = "delete from comprobante_det where id_comp='28 $_POST[idcomp]'";
-						//echo $sqlr.'</br>';
-						mysqli_query($linkbd, $sqlr);
-						echo "<input type='hidden' name='ncomp' value='$consec'>";
-						if ($_POST['causacion'] != '2') {
-							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
-								//***** BUSQUEDA INGRESO ********
-								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' AND id_det= (SELECT MAX(id_det) FROM tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "') ";
-								//echo $sqlri.'</br>';
-								$resi = mysqli_query($linkbd, $sqlri);
-								//echo "$sqlri <br>";	    
-								while ($resi && ($rowi = mysqli_fetch_row($resi))) {
-									$seccionP = getCentroCosto($_POST['dseccion'][$x]);
-									//**** busqueda concepto contable*****
-									$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' and cc='" . $seccionP['id_cc'] . "' order by fechainicial asc";
-									$re = mysqli_query($linkbd, $sq);
-									while ($re && ($ro = mysqli_fetch_assoc($re))) {
-										$_POST['fechacausa'] = $ro["fechainicial"];
-									}
-									$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' and cc='" . $seccionP['id_cc'] . "'";
-									//echo $sqlrc.'</br>';
-									$resc = mysqli_query($linkbd, $sqlrc);
-									//echo "con: $sqlrc <br>";	      
-									while ($resc && ($rowc = mysqli_fetch_row($resc))) {
-										$porce = $rowi[5];
-										if ($seccionP['id_cc'] == $rowc[5]) {
-											if ($rowc[3] == 'N') {
-												if ($rowc[6] == 'S') {
-													$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
-													$valorcred = 0;
-												}
-												if ($rowc[7] == 'S') {
-													$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
-													$valordeb = 0;
-												}
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('28 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $seccionP['id_cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-
-												//echo $sqlr.'</br>';
-												mysqli_query($linkbd, $sqlr);
+					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
+					//***busca el consecutivo del comprobante contable
+					$consec = $_POST['idcomp'];
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(28, (int) $consec);
+					//echo  "Ca:".$_POST[causacion];
+					if ($_POST['causacion'] == '2') {
+						$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - " . $_POST['concepto'];
+					}
+					//***cabecera comprobante
+					\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+					echo "<input type='hidden' name='ncomp' value='$consec'>";
+					if ($_POST['causacion'] != '2') {
+						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
+							//***** BUSQUEDA INGRESO ********
+							$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' AND id_det= (SELECT MAX(id_det) FROM tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "') ";
+							//echo $sqlri.'</br>';
+							$resi = mysqli_query($linkbd, $sqlri);
+							//echo "$sqlri <br>";	    
+							while ($resi && ($rowi = mysqli_fetch_row($resi))) {
+								$seccionP = getCentroCosto($_POST['dseccion'][$x]);
+								//**** busqueda concepto contable*****
+								$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' and cc='" . $seccionP['id_cc'] . "' order by fechainicial asc";
+								$re = mysqli_query($linkbd, $sq);
+								while ($re && ($ro = mysqli_fetch_assoc($re))) {
+									$_POST['fechacausa'] = $ro["fechainicial"];
+								}
+								$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' and cc='" . $seccionP['id_cc'] . "'";
+								//echo $sqlrc.'</br>';
+								$resc = mysqli_query($linkbd, $sqlrc);
+								//echo "con: $sqlrc <br>";	      
+								while ($resc && ($rowc = mysqli_fetch_row($resc))) {
+									$porce = $rowi[5];
+									if ($seccionP['id_cc'] == $rowc[5]) {
+										if ($rowc[3] == 'N') {
+											if ($rowc[6] == 'S') {
+												$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+												$valorcred = 0;
 											}
+											if ($rowc[7] == 'S') {
+												$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+												$valordeb = 0;
+											}
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 										}
-										//echo "Conc: $sqlr <br>";
 									}
+									//echo "Conc: $sqlr <br>";
 								}
 							}
 						}
-						//************ insercion de cabecera recaudos ************
-
-						/* $sqlr="delete from tesorecaudotransferencialiquidar where id_recaudo='$consec'";
-							mysqli_query($linkbd, $sqlr);
-		
-							$sqlr="delete from tesorecaudotransferencialiquidar_det where id_recaudo='$consec'";
-							mysqli_query($linkbd, $sqlr);
-
-							$sqlr="insert into tesorecaudotransferencialiquidar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado,medio_pago) values($consec,$idcomp,'$fechaf','$_POST[vigencia]','$_POST[ter]','$_POST[cb]','".strtoupper($_POST['concepto'])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[medioDePago]')";	  
-							mysqli_query($linkbd, $sqlr);
-
-							$idrec=mysqli_insert_id($linkbd);
-							for($x=0;$x<count($_POST['dcoding']);$x++)
-							{
-								$sqlr="insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado) values($consec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S')";	
-
-								if (!mysqli_query($linkbd, $sqlr))
-								{
-									echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
-									
-									echo "Ocurri� el siguiente problema:<br>";
-									
-									echo "<pre>";
-									echo "</pre></center></td></tr></table>";
-								}
-								else
-								{			 
-									echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-								}
-							} */
+						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+					} else {
+						/* A document that does not require accounting causation has no voucher: the stored one is deleted. */
+						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+						$resultado = ['status' => true, 'msg' => ''];
+						try {
+							if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+								(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+							}
+						} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+							$resultado = ['status' => false, 'msg' => $e->getMessage()];
+						}
+					}
+					if ($resultado['status']) {
 						echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-					} //***bloqueo
-					else {
-						//echo "<div class='inicio'><img src='imagenes\alert.png'> No Tiene los Permisos para Modificar este Documento</div>";
-				?>
-						<script>
-							//alert("¡No se puede reflejar por Bloqueo de Fecha!");
-							despliegamodalm('visible', '2', "No Tiene los Permisos para Modificar este Documento");
-						</script>
-				<?php
+					} else {
+						echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 					}
 				}
 				?>

@@ -388,13 +388,10 @@ date_default_timezone_set("America/Bogota");
 							//preg_match("/([0-9]{2})/([0-9]{2})/([0-9]{2,4})", $_POST[fecha],$fecha);
 							$fechaf = $_POST['fecha'];
 							$nid = $_POST['idpres'];
-							$sql = "DELETE FROM comprobante_cab WHERE numerotipo='$_POST[idpres]' AND  tipo_comp='32' ";
-							mysqli_query($linkbd, $sql);
-							$sql = "DELETE FROM comprobante_det WHERE id_comp='32 $_POST[idpres]' ";
-							mysqli_query($linkbd, $sql);
-							$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($nid,32,'$fechaf','EXONERACION PREDIAL COD CAT: $_POST[catastral]',0,0,0,0,'1')";
-							//echo $sqlr;
-							mysqli_query($linkbd, $sqlr);
+							/* The voucher (type 32) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey(32, (int) $nid);
+							\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, "EXONERACION PREDIAL COD CAT: " . $_POST['catastral'], replaces: true);
+							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 							if ($_POST['tipop'] == 'urbano') {
 								$esra = $_POST['estrato'];
@@ -439,12 +436,10 @@ date_default_timezone_set("America/Bogota");
 								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('32 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXONERACION BOMBERIL COD CAT $_POST[catastral] - $vig',''," . $bomberil . ",0,'1','" . $vigusu . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "EXONERACION BOMBERIL COD CAT " . $_POST['catastral'] . " - $vig", (float) $bomberil, 0.0));
 										}
 										if ($row2[6] == 'N') {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('32 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXONERACION BOMBERIL COD CAT $_POST[catastral] - $vig','',0," . $bomberil . ",'1','" . $vigusu . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "EXONERACION BOMBERIL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $bomberil));
 										}
 									}
 								}
@@ -459,12 +454,10 @@ date_default_timezone_set("America/Bogota");
 								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('32 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXONERACION SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig',''," . $ambiental . ",0,'1','" . $vigusu . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "EXONERACION SOBRETASA AMBIENTAL COD CAT " . $_POST['catastral'] . " - $vig", (float) $ambiental, 0.0));
 										}
 										if ($row2[6] == 'N') {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('32 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXONERACION SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig','',0," . $ambiental . ",'1','" . $vigusu . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "EXONERACION SOBRETASA AMBIENTAL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $ambiental));
 										}
 									}
 								}
@@ -479,26 +472,44 @@ date_default_timezone_set("America/Bogota");
 								while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('32 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXONERACION PREDIAL COD CAT $_POST[catastral] - $vig',''," . $predial . ",0,'1','" . $vigusu . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "EXONERACION PREDIAL COD CAT " . $_POST['catastral'] . " - $vig", (float) $predial, 0.0));
 										}
 										if ($row2[6] == 'N') {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('32 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXONERACION PREDIAL COD CAT $_POST[catastral] - $vig','',0," . $predial . ",'1','" . $vigusu . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['documento'], (string) $row2[5], "EXONERACION PREDIAL COD CAT " . $_POST['catastral'] . " - $vig", 0.0, (float) $predial));
 										}
 									}
 								}
 								//****FIN CONTABLE
-								echo "<script>
-											despliegamodalm('visible','1','Vigencia Exonerada con Exito $vig ');
-											document.form2.vguardar.value='1';
-										</script>";
 						?>
 								<script>
 									document.form2.tercero.value = "";
 									document.form2.ntercero.value = "";
 								</script>
 						<?php
+							}
+							if ($draft->lines() === []) {
+								// No lines: no voucher; the stored one, if any, is removed through the store.
+								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								$resultado = ['status' => true, 'msg' => ''];
+								if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+									try {
+										(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										$resultado = ['status' => false, 'msg' => $e->getMessage()];
+									}
+								}
+							} else {
+								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+							}
+							if ($resultado['status']) {
+								if ($tam > 0) {
+									echo "<script>
+										despliegamodalm('visible','1','Vigencia Exonerada con Exito $vig ');
+										document.form2.vguardar.value='1';
+									</script>";
+								}
+							} else {
+								echo "<script>alert(" . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 							}
 						}
 						?>
