@@ -347,7 +347,8 @@ class Comprobante extends Controllers{
      * Replaces the voucher's lines, date and concept: POST tipo_comprobante,
      * consecutivo, fecha, concepto and items (JSON). The stored voucher must
      * be editable, active, without reversal and balanced, and the user must
-     * be allowed to change documents of its date (see VoucherChanges). The
+     * be allowed to change documents of its stored and new dates (see
+     * VoucherChanges). The
      * voucher is left as it was when a write fails.
      */
     public function update() {
@@ -371,16 +372,15 @@ class Comprobante extends Controllers{
     }
 
     /**
-     * Annuls the voucher: POST tipo_comprobante, consecutivo and fecha. The
-     * stored voucher must be editable and active, and the user must be
-     * allowed to change documents of its date (see VoucherChanges).
+     * Annuls the voucher: POST tipo_comprobante and consecutivo. The stored
+     * voucher must be editable and active, and the user must be allowed to
+     * change documents of its stored date (see VoucherChanges).
      */
     public function anular() {
         $error = (new VoucherChanges(Database::mysqli()))->annul(
             (string) $_SESSION['cedulausu'],
             (string) ($_POST['tipo_comprobante'] ?? ''),
             (string) ($_POST['consecutivo'] ?? ''),
-            (string) ($_POST['fecha'] ?? ''),
         );
 
         $this->respond($error === null

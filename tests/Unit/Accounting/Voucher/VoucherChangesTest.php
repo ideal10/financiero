@@ -46,10 +46,21 @@ final class VoucherChangesTest extends TestCase
         $con = $this->database();
         $changes = new VoucherChanges($con);
 
-        $this->assertSame(VoucherChangeRules::NOT_EDITABLE, $changes->annul('100', '6', '5', '2024-03-10'));
-        $this->assertNull($changes->annul('100', '16', '9', '2024-03-10'));
-        $this->assertSame(VoucherChangeRules::ALREADY_ANNULLED, $changes->annul('100', '16', '9', '2024-03-10'));
+        $this->assertSame(VoucherChangeRules::NOT_EDITABLE, $changes->annul('100', '6', '5'));
+        $this->assertNull($changes->annul('100', '16', '9'));
+        $this->assertSame(VoucherChangeRules::ALREADY_ANNULLED, $changes->annul('100', '16', '9'));
         $this->assertSame([['6', '1'], ['16', '0']], $con->query('SELECT tipo_comp, estado FROM comprobante_cab WHERE numerotipo IN (5, 9) ORDER BY tipo_comp')->fetch_all());
+    }
+
+    public function test_a_voucher_of_a_closed_period_can_neither_leave_it_nor_be_annulled(): void
+    {
+        $con = $this->database();
+        $this->seedVoucher($con, 16, 20, '2022-06-30');
+        $changes = new VoucherChanges($con);
+
+        $this->assertSame(VoucherChanges::CLOSED_PERIOD, $changes->update('100', '16', '20', '2024-05-05', 'NUEVO', $this->balanced()));
+        $this->assertSame(VoucherChanges::CLOSED_PERIOD, $changes->annul('100', '16', '20'));
+        $this->assertSame(['2022-06-30', '1'], $con->query('SELECT fecha, estado FROM comprobante_cab WHERE numerotipo = 20')->fetch_row());
     }
 
     /**
