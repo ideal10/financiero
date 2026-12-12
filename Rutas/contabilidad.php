@@ -61,6 +61,10 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-anulados/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnulados/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares/","Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliares/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes/","Contabilidad/Herramientas/EstadoComprobantes/CuentasNoExistentes/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas/","Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-negativos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos/reporte");
 
 
     /* Reflejar documentos */

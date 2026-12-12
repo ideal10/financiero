@@ -12,10 +12,10 @@
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-completos'">Comprobantes completos</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales'">Razonabilidad saldos finales</li>
             <li onclick="window.location.href='<?= URL ?>/cont-variacionesRelativas.php'">Variaciones relativas</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-cuentasdiferentesvig.php'">Cuentas no auxiliares</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-cuentasnoexistentes.php'">Cuentas no existentes en el catálogo</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-cabecerarepetida.php'">Cabeceras repetidas</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-comprobantesnegativos.php'">Comprobantes negativos</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares'">Cuentas no auxiliares</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes'">Cuentas no existentes en el catálogo</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas'">Cabeceras repetidas</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-negativos'">Comprobantes negativos</li>
         </ol>
     </div>
 </div>
