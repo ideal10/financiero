@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Accounting\Voucher;
 
+use App\Accounting\BankReconciliation\ReconciliationClosure;
 use App\Accounting\Voucher\VoucherHeader;
 use App\Accounting\Voucher\VoucherLine;
 use App\Accounting\Voucher\VoucherScreenResponse;
@@ -48,7 +49,25 @@ final class VoucherScreenResponseTest extends TestCase
             'consecutivos' => [['id' => '1'], ['id' => '275']],
             'rev_comprobante' => ['tipo_comp' => '2005', 'numerotipo' => '275'],
             'fijo' => 'N',
+            'closed_reconciliation' => null,
         ], $response);
+    }
+
+    public function test_a_voucher_in_a_closed_reconciliation_tells_which_one(): void
+    {
+        $response = VoucherScreenResponse::voucher(
+            new VoucherHeader('1', '5', '2026-10-05', '', '1'),
+            [],
+            [],
+            null,
+            'N',
+            new ReconciliationClosure('111005001', '2026-10-01', '2026-10-31', 'ana', '2026-12-12 10:00:00'),
+        );
+
+        $this->assertSame(
+            ['account' => '111005001', 'date_from' => '2026-10-01', 'date_to' => '2026-10-31', 'closed_by' => 'ana', 'closed_at' => '2026-12-12 10:00:00'],
+            $response['closed_reconciliation'],
+        );
     }
 
     public function test_a_voucher_with_no_reversal_answers_false_for_it(): void

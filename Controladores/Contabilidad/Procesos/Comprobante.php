@@ -1,9 +1,11 @@
 <?php
+use App\Accounting\BankReconciliation\ReconciliationClosing;
 use App\Accounting\CostCenterRepository;
 use App\Audit\AuditContext;
 use App\Accounting\Voucher\VoucherChanges;
 use App\Accounting\Voucher\VoucherExport;
 use App\Accounting\Voucher\VoucherHeader;
+use App\Accounting\Voucher\VoucherKey;
 use App\Accounting\Voucher\VoucherNames;
 use App\Accounting\Voucher\VoucherPdf;
 use App\Accounting\Voucher\VoucherPickerSearch;
@@ -302,7 +304,8 @@ class Comprobante extends Controllers{
     }
 
     /**
-     * A voucher with its lines, the numbers of its type and its reversal:
+     * A voucher with its lines, the numbers of its type, its reversal and
+     * the closed bank reconciliation it is in:
      * POST tipo_comprobante and consecutivo, the last voucher of the type
      * when consecutivo is empty.
      */
@@ -324,6 +327,7 @@ class Comprobante extends Controllers{
             $vouchers->numbers($type),
             $vouchers->reversal($type, $header->number),
             $fixedFlag,
+            (new ReconciliationClosing($connection))->closureOfVoucher(new VoucherKey((int) $header->type, (int) $header->number)),
         ));
     }
 

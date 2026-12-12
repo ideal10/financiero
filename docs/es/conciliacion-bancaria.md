@@ -43,6 +43,44 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
      (`ListingSpreadsheet`): la cuenta y el periodo bajo el título, cada
      sección ("No conciliados", "Conciliados") en su franja con su total de
      débitos y créditos, y los saldos de la pantalla en las notas del final.
+7. **Cerrar conciliación.** El botón aparece junto a *Exportar conciliados*
+   cuando la pantalla muestra la cuenta conciliada (diferencia de 0 a 1) y el
+   periodo no está cerrado. Antes de cerrar hay que guardar: si se movió un
+   interruptor, la pantalla lo pide. El servidor vuelve a calcular la
+   conciliación tal como está guardada y solo la cierra si no tiene
+   diferencia. El cierre queda en `conciliacion_cierres` (cuenta, fechas
+   digitadas, saldos, usuario y fecha) y en la auditoría:
+   - `auditoria`, acción `cerrar`, con la cuenta, el periodo y los saldos en
+     el detalle;
+   - `cont_auditoria`, función 7, acción "Cerrar".
+
+   Mientras un cierre cubra algún día del periodo, la pantalla muestra quién
+   la cerró, oculta los interruptores y la subida y eliminación de extractos,
+   y el servidor rechaza guardar (con los meses completos que se guardan),
+   subir un extracto o eliminarlo. Las notas siguen abiertas: son de la
+   cuenta, no del periodo.
+
+   Al cerrar, las líneas de la cuenta bancaria de los comprobantes
+   conciliados en el periodo (`conciliacion` con `periodo2` dentro de las
+   fechas) quedan marcadas con el id del cierre en
+   `comprobante_det.conciliacion_cierre`. Mientras tengan la marca,
+   `VoucherStore` no deja reflejar, editar, anular, borrar ni cambiar de
+   banco esos comprobantes ("El comprobante tiene movimientos en una
+   conciliación bancaria cerrada…"). Todas las páginas vivas escriben por
+   `VoucherStore`, así que ninguna se salta la marca ni la borra (ver
+   [comprobantes.md](comprobantes.md)). En Contabilidad › Procesos ›
+   Comprobantes › Buscar, el campo *Conciliación* muestra "Cerrada" (con la
+   cuenta, el periodo y quién la cerró al pasar el mouse) o "Abierta", y un
+   comprobante cerrado se muestra sin edición y sin el botón *Anular*.
+8. **Reabrir conciliación.** Junto al aviso de cerrada. Pide un motivo
+   obligatorio y reabre el cierre que se muestra (sus fechas exactas): borra
+   su fila de `conciliacion_cierres` y la marca de sus líneas en
+   `comprobante_det`, de modo que el periodo y sus comprobantes se pueden
+   cambiar y cerrar de nuevo, y vuelve a conciliar. La historia queda en la
+   auditoría:
+   - `auditoria`, acción `reabrir`, con la cuenta, el periodo, quién la había
+     cerrado y cuándo, y el motivo;
+   - `cont_auditoria`, función 7, acción "Reabrir", con el motivo en `nombre`.
 
 ## Dónde vive el código
 
@@ -53,6 +91,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
 | JS (Vue 3) | `assets/js/Contabilidad/Procesos/conciliacion_bancaria.js` |
 | Cálculo | `App\Accounting\BankReconciliation\ReconciliationCalculator` |
 | Guardado | `ReconciliationRecorder` |
+| Cierre | `ReconciliationClosing`, `ReconciliationClosure` |
 | Notas, extractos, cuentas, firmas | `ReconciliationRepository` |
 | Exportaciones | `ReconciliationExport`, `ReconciliationPdf`, `ReconciliationSpreadsheet` |
 | Pruebas | `tests/Unit/Accounting/BankReconciliation/Reconciliation*Test.php` |

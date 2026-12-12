@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounting\Voucher;
 
+use App\Accounting\BankReconciliation\ReconciliationClosure;
 use App\Pagination;
 
 /**
@@ -14,14 +15,15 @@ use App\Pagination;
 final class VoucherScreenResponse
 {
     /**
-     * A voucher as `dataComprobante` answers it.
+     * A voucher as `dataComprobante` answers it, with the closed bank
+     * reconciliation its lines are in, if any.
      *
      * @param  list<VoucherLine>  $lines
      * @param  list<string>  $numbers
      * @param  array{type: string, number: string}|null  $reversal
-     * @return array{status: true, arr_cabecera: array<string, string>, arr_items: list<array<string, string>>, consecutivos: list<array{id: string}>, rev_comprobante: array{tipo_comp: string, numerotipo: string}|false, fijo: string|null}
+     * @return array{status: true, arr_cabecera: array<string, string>, arr_items: list<array<string, string>>, consecutivos: list<array{id: string}>, rev_comprobante: array{tipo_comp: string, numerotipo: string}|false, fijo: string|null, closed_reconciliation: array{account: string, date_from: string, date_to: string, closed_by: string, closed_at: string}|null}
      */
-    public static function voucher(VoucherHeader $header, array $lines, array $numbers, ?array $reversal, ?string $fixedFlag): array
+    public static function voucher(VoucherHeader $header, array $lines, array $numbers, ?array $reversal, ?string $fixedFlag, ?ReconciliationClosure $closedReconciliation = null): array
     {
         return [
             'status' => true,
@@ -36,6 +38,7 @@ final class VoucherScreenResponse
             'consecutivos' => array_map(fn (string $number): array => ['id' => $number], $numbers),
             'rev_comprobante' => $reversal === null ? false : ['tipo_comp' => $reversal['type'], 'numerotipo' => $reversal['number']],
             'fijo' => $fixedFlag,
+            'closed_reconciliation' => $closedReconciliation === null ? null : ['account' => $closedReconciliation->account, ...$closedReconciliation->toArray()],
         ];
     }
 

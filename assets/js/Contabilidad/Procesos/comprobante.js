@@ -64,6 +64,7 @@ const app = ({
             arrConsecutivos: [],
             txtReversion: [],
             arrReversion: [],
+            conciliacionCerrada: null,
         }
     },
     mounted() {
@@ -462,7 +463,9 @@ const app = ({
                 this.txtEstado = objData.arr_cabecera.estado;
                 // Sin permiso de actualizar, el comprobante se muestra como no editable.
                 this.txtFijo = objData.fijo;
-                this.bloqueoEditar = this.puedeEditar ? objData.fijo : "S";
+                this.conciliacionCerrada = objData.closed_reconciliation ?? null;
+                // Un comprobante en una conciliación bancaria cerrada no se edita ni se anula.
+                this.bloqueoEditar = this.puedeEditar && !this.conciliacionCerrada ? objData.fijo : "S";
                 this.txtFecha = objData.arr_cabecera.fecha;
                 this.txtConcepto = objData.arr_cabecera.concepto;
                 this.arrItems = objData.arr_items;
@@ -475,6 +478,7 @@ const app = ({
                 this.txtEstado = "1";
                 this.bloqueoEditar = "S";
                 this.txtFijo = "";
+                this.conciliacionCerrada = null;
                 this.arrItems = this.arrConsecutivos = this.arrReversion = [];
                 this.floatDiferencia = this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
             }

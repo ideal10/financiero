@@ -48,6 +48,15 @@
         </div>
 
         <div class="form-control w-15">
+            <label class="form-label m-0" for="">Conciliación</label>
+            <span v-if="conciliacionCerrada" class="badge badge-danger"
+                :title="'Cuenta ' + conciliacionCerrada.account + ', del ' + conciliacionCerrada.date_from.split('-').reverse().join('/') + ' al ' + conciliacionCerrada.date_to.split('-').reverse().join('/') + '. Cerrada por ' + conciliacionCerrada.closed_by + ' el ' + conciliacionCerrada.closed_at">
+                Cerrada
+            </span>
+            <span v-else-if="intConsecutivo" class="badge badge-success">Abierta</span>
+        </div>
+
+        <div class="form-control w-15">
             <label class="form-label m-0" for="">Reversión</label>
             <span :class="arrReversion !='' ? 'badge-danger' : ''" class="badge" @click="viewReversion()">
                 {{ (arrReversion !='') ? arrReversion.tipo_comp + " - " + arrReversion.numerotipo : "" }}
@@ -66,7 +75,7 @@
             <h4 class="text-center mb-0 mt-0">{{ $formatNumber(floatDiferencia) }}</h4>
         </div>
 
-        <div class="form-control justify-between w-15" v-if="txtFijo == 'N' && puedeAnular">
+        <div class="form-control justify-between w-15" v-if="txtFijo == 'N' && puedeAnular && !conciliacionCerrada">
             <label class="form-label" for=""></label>
             <button type="button" class="btn btn-danger btn-sm m-0" @click="anular()">Anular</button>
         </div>
