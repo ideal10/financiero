@@ -35,9 +35,13 @@ hoy, como la página legacy) y centro de costo (los activos), o todos.
 fechas que tengan los filtros en ese momento, como la página legacy (que abría
 `cont-auxiliarcuenta.php`, que ahora redirige ahí).
 
-**Exportar Excel:** descarga `validarchip.xls`, la hoja "Validar saldos CHIP"
-que generaba `xlsvalidarchip.php` con las filas de la pantalla (ver errores 11
-y 12).
+**Exportar Excel:** descarga `razonabilidad_saldos_finales.xlsx`, recalculado
+en el servidor con los filtros del último **Generar**: la entidad, el periodo
+y el centro de costo, y todas las cuentas con las columnas de la pantalla
+(cuenta, nombre, saldo final y el aviso "Revisar saldo o naturaleza de la
+cuenta"), las mayores en negrilla, y al final cuántas cuentas hay y cuántas
+hay para revisar. Ya no es la hoja "Validar saldos CHIP" de
+`xlsvalidarchip.php` (ver errores 11 y 12).
 
 La URL queda con los filtros (`?fecha=&fecha2=&cc=`) y, abierta así, genera de
 una vez.
@@ -140,14 +144,17 @@ revisarlos con contabilidad:
    en pesos (alguien quitó la división entre 1.000 y dejó el título).
 10. **Sin centro de costo se excluyen las líneas de centro nulo** (`LIKE
     '%%'`). En las bases locales no hay ninguna.
-11. **El Excel muestra el saldo inicial, no el final.** La columna "Saldo
-    Inicial Balance" es el saldo inicial de cada cuenta, aunque la pantalla
-    muestra el saldo final.
-12. **La columna CHIP del Excel siempre sale en cero.** El trimestre y la
+11. **El Excel mostraba el saldo inicial, no el final.** La columna "Saldo
+    Inicial Balance" era el saldo inicial de cada cuenta, aunque la pantalla
+    muestra el saldo final. Corregido: el Excel nuevo muestra las columnas de
+    la pantalla (ver "Qué cambió").
+12. **La columna CHIP del Excel siempre salía en cero.** El trimestre y la
     vigencia del CHIP nunca se enviaban, así que se buscaba en `cuentasaldos`
-    con trimestre y vigencia vacíos, que no existen. Por eso también salen en
-    blanco "Trimestre" y "Vigencia" en la hoja, y se marca en amarillo toda
-    cuenta de 6 dígitos con saldo inicial distinto de cero.
+    con trimestre y vigencia vacíos, que no existen. Por eso también salían en
+    blanco "Trimestre" y "Vigencia" en la hoja, y se marcaba en amarillo toda
+    cuenta de 6 dígitos con saldo inicial distinto de cero. El Excel nuevo ya
+    no tiene esa columna; el cálculo todavía lee el saldo CHIP
+    (`chipBalance`), que hoy nada muestra.
 13. **"Cuentas Faltantes" nunca sale.** La consulta de esa sección tiene un
     error de sintaxis (`FROM usr_session NOT IN (…)`) y nunca devolvía nada.
     La pantalla nueva no la tiene.
@@ -174,9 +181,13 @@ doble clic son los mismos que daba la página en PHP 7. Cambió lo siguiente:
   "Validar saldos", sin "Valores en miles".
 - **Centro de costo:** cambiarlo ya no vuelve a generar el reporte; se genera
   con **Generar**, que pasa a la fila de filtros.
-- **Excel:** es un `.xls` real (antes era HTML con extensión `.xls`), con los
-  montos como números. Se exporta lo último que se generó; sin generar, avisa
-  (la página legacy descargaba la hoja vacía).
+- **Excel:** muestra lo que muestra la pantalla (cuenta, nombre, saldo final
+  y estado del saldo, mayores en negrilla) en vez del saldo inicial y la
+  columna CHIP vacía de `xlsvalidarchip.php` (errores 11 y 12). Es un `.xlsx`
+  en el Excel de listados compartido (`App\Spreadsheet\ListingSpreadsheet`),
+  con los montos como números. Las cuentas para revisar llevan el aviso en su
+  columna, no el fondo amarillo. Se exporta lo último que se generó; sin
+  generar, avisa (la página legacy descargaba la hoja vacía).
 - **Botones:** **Nuevo**, **Nueva ventana**, **Duplicar pantalla** (el legacy
   abría una ventana vacía, porque usaba una variable que nunca se definía),
   **Exportar Excel** y **Atrás** siguen. **Agenda** y la hora de inicio y fin
@@ -194,7 +205,8 @@ sobre cubarral, san_juan y santa_rosalia: todo el historial, años, trimestres,
 un mes, un día, periodos antes y justo después del 1 de enero de 2018, uno sin
 movimientos en 2030 y con varios centros de costo. Dio **igual en todos los
 casos**: cuentas, orden, nombres, saldos finales, avisos, negrillas, doble clic
-y las columnas del Excel (saldo inicial y CHIP).
+y las columnas del Excel legacy (saldo inicial y CHIP), antes de cambiar el
+Excel a las columnas de la pantalla.
 
 ## Dónde vive el código
 
