@@ -312,8 +312,9 @@ abstract class DocumentPdf extends TCPDF
      * A row is its cells, one per column, or `['cells' => ..., 'kind' => ...]`
      * to style it as a listing does: `group` (a band over the rows that
      * follow, across the whole table when it has a single cell; the stripes
-     * start again under it), `subtotal` (bold, on the pastel fill) or `muted`
-     * (grey text, e.g. an annulled document).
+     * start again under it), `subtotal` (bold, on the pastel fill), `bold`
+     * (a striped row in bold, e.g. a Mayor account) or `muted` (grey text,
+     * e.g. an annulled document).
      *
      * @param  list<array{label: string, width: float, align: string}>  $columns
      * @param  list<list<string>|array{cells: list<string>, kind: string}>  $rows
@@ -339,7 +340,7 @@ abstract class DocumentPdf extends TCPDF
                 $stripe = 0;
                 $keepWith = max($keepWith, 5.0);
             }
-            $this->tableRow($columns, array_values($cells), $kind === '' || $kind === 'muted' ? $stripe++ % 2 === 1 : false, $keepWith, $fontSize, $kind);
+            $this->tableRow($columns, array_values($cells), in_array($kind, ['', 'muted', 'bold'], true) ? $stripe++ % 2 === 1 : false, $keepWith, $fontSize, $kind);
         }
 
         if ($totals !== null) {
@@ -390,7 +391,8 @@ abstract class DocumentPdf extends TCPDF
     private function tableRow(array $columns, array $cells, bool $striped, float $keepWith, float $fontSize, string $kind = ''): void
     {
         $bold = $kind === 'group' || $kind === 'subtotal';
-        $this->SetFont('helvetica', $bold ? 'B' : '', $fontSize);
+        $font = $bold || $kind === 'bold' ? 'B' : '';
+        $this->SetFont('helvetica', $font, $fontSize);
 
         $cellColumns = $kind === 'group' && count($cells) === 1
             ? [['label' => '', 'width' => array_sum(array_column($columns, 'width')), 'align' => 'L']]
@@ -405,7 +407,7 @@ abstract class DocumentPdf extends TCPDF
         if ($this->GetY() + $height + $keepWith > $this->pageBottom()) {
             $this->AddPage();
             $this->tableHeader($columns, $fontSize);
-            $this->SetFont('helvetica', $bold ? 'B' : '', $fontSize);
+            $this->SetFont('helvetica', $font, $fontSize);
         }
 
         $this->SetDrawColor(...Palette::BORDER);
