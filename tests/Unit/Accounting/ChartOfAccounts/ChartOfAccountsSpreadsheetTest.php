@@ -32,7 +32,8 @@ final class ChartOfAccountsSpreadsheetTest extends TestCase
         $this->assertSame(['0111005001', 'BANCO UNO', 'Auxiliar', 'DEBITO', 'Activo'], $sheet->rangeToArray('A8:E8', null, false, false)[0]);
         $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('A8')->getDataType());
         $this->assertSame('Inactivo', $sheet->getCell('E9')->getValue());
-        $this->assertSame('B91C1C', $sheet->getStyle('E9')->getFont()->getColor()->getRGB());
+        $this->assertSame('64748B', $sheet->getStyle('A9')->getFont()->getColor()->getRGB());
+        $this->assertSame('64748B', $sheet->getStyle('E9')->getFont()->getColor()->getRGB());
         $this->assertTrue($sheet->getStyle('A7')->getFont()->getBold());
         $this->assertFalse($sheet->getStyle('A8')->getFont()->getBold());
         $this->assertSame('TOTAL 3 CUENTAS', $sheet->getCell('A10')->getValue());
