@@ -65,6 +65,14 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
         $this->assertSame(2, $result['pagination']->totalPages());
     }
 
+    public function test_no_page_size_returns_every_row_for_the_excel(): void
+    {
+        $repository = new ReceiptBankChangeRepository($this->database());
+
+        $this->assertSame([703, 702, 701, 700], array_map(fn ($row) => $row->number, $repository->receipts(new BankChangeSearch(perPage: null))['rows']));
+        $this->assertSame(1, $repository->receipts(new BankChangeSearch(perPage: null))['pagination']->totalPages());
+    }
+
     public function test_it_reads_a_property_tax_receipt_with_its_income_lines_and_bank_account(): void
     {
         $receipt = (new ReceiptBankChangeRepository($this->database()))->receipt(700);
