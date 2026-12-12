@@ -51,10 +51,9 @@ los débitos y créditos del periodo y el saldo final.
   arriba; una fila por cuenta con los valores como números y las cuentas
   mayores (menos de 9 dígitos) en negrilla; los totales del reporte al final.
   El encabezado queda fijo y con filtro, y se imprime vertical a una página de
-  ancho;
-- CSV, con el formato del que la página legacy escribía en cada consulta.
+  ancho.
 
-Las tres recalculan el balance con los filtros del último **Generar**.
+Las dos recalculan el balance con los filtros del último **Generar**.
 
 **Doble clic:** sobre una cuenta auxiliar abre su auxiliar en otra pestaña; las
 demás cuentas no lo abren. Le pasa el periodo, Cierre, Sin reversión y el
