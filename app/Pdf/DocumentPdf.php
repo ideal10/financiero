@@ -309,8 +309,14 @@ abstract class DocumentPdf extends TCPDF
      * row (when given) stays with the last row. The totals' values go under
      * the last columns, one each.
      *
+     * A row is its cells, one per column, or `['cells' => ..., 'kind' => ...]`
+     * to style it as a listing does: `group` (a band over the rows that
+     * follow, across the whole table when it has a single cell; the stripes
+     * start again under it), `subtotal` (bold, on the pastel fill) or `muted`
+     * (grey text, e.g. an annulled document).
+     *
      * @param  list<array{label: string, width: float, align: string}>  $columns
-     * @param  list<list<string>>  $rows  one cell per column
+     * @param  list<list<string>|array{cells: list<string>, kind: string}>  $rows
      * @param  array{label: string, values: list<string>}|null  $totals
      * @param  float  $keepAfter  height that must fit after the last row and
      *                            the totals on the same page (e.g.
@@ -324,9 +330,16 @@ abstract class DocumentPdf extends TCPDF
         $this->tableHeader($columns, $fontSize);
 
         $lastIndex = count($rows) - 1;
-        foreach ($rows as $index => $cells) {
+        $stripe = 0;
+        foreach ($rows as $index => $row) {
+            $kind = isset($row['cells']) ? (string) ($row['kind'] ?? '') : '';
+            $cells = isset($row['cells']) ? $row['cells'] : $row;
             $keepWith = $index === $lastIndex ? $totalsHeight + $keepAfter : 0.0;
-            $this->tableRow($columns, $cells, $index % 2 === 1, $keepWith, $fontSize);
+            if ($kind === 'group') {
+                $stripe = 0;
+                $keepWith = max($keepWith, 5.0);
+            }
+            $this->tableRow($columns, array_values($cells), $kind === '' || $kind === 'muted' ? $stripe++ % 2 === 1 : false, $keepWith, $fontSize, $kind);
         }
 
         if ($totals !== null) {
@@ -374,12 +387,17 @@ abstract class DocumentPdf extends TCPDF
      * @param  list<array{label: string, width: float, align: string}>  $columns
      * @param  list<string>  $cells
      */
-    private function tableRow(array $columns, array $cells, bool $striped, float $keepWith, float $fontSize): void
+    private function tableRow(array $columns, array $cells, bool $striped, float $keepWith, float $fontSize, string $kind = ''): void
     {
-        $this->SetFont('helvetica', '', $fontSize);
+        $bold = $kind === 'group' || $kind === 'subtotal';
+        $this->SetFont('helvetica', $bold ? 'B' : '', $fontSize);
+
+        $cellColumns = $kind === 'group' && count($cells) === 1
+            ? [['label' => '', 'width' => array_sum(array_column($columns, 'width')), 'align' => 'L']]
+            : $columns;
 
         $lines = 1;
-        foreach ($columns as $position => $column) {
+        foreach ($cellColumns as $position => $column) {
             $lines = max($lines, $this->getNumLines($cells[$position] ?? '', $column['width']));
         }
         $height = max(5.0, $this->linesHeight($lines, $fontSize));
@@ -387,14 +405,22 @@ abstract class DocumentPdf extends TCPDF
         if ($this->GetY() + $height + $keepWith > $this->pageBottom()) {
             $this->AddPage();
             $this->tableHeader($columns, $fontSize);
-            $this->SetFont('helvetica', '', $fontSize);
+            $this->SetFont('helvetica', $bold ? 'B' : '', $fontSize);
         }
 
         $this->SetDrawColor(...Palette::BORDER);
-        $this->SetFillColor(...($striped ? Palette::STRIPE : Palette::WHITE));
-        $this->SetTextColor(...Palette::TEXT);
+        $this->SetFillColor(...match (true) {
+            $bold => Palette::HEADER_FILL,
+            $striped => Palette::STRIPE,
+            default => Palette::WHITE,
+        });
+        $this->SetTextColor(...match ($kind) {
+            'group', 'subtotal' => Palette::HEADER_TEXT,
+            'muted' => Palette::MUTED,
+            default => Palette::TEXT,
+        });
 
-        foreach ($columns as $position => $column) {
+        foreach ($cellColumns as $position => $column) {
             $this->MultiCell($column['width'], $height, $cells[$position] ?? '', 1, $column['align'], true, 0, null, null, true, 0, false, true, $height, 'M');
         }
         $this->Ln();
