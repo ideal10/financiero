@@ -56,6 +56,8 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales/","Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-completos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos/reporte");
 
 
     /* Reflejar documentos */
