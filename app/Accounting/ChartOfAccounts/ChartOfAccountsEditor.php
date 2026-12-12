@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace App\Accounting\ChartOfAccounts;
 
+use App\Audit\AuditContext;
+
 /**
- * Crear and Ver of Catálogo de cuentas NICSP: checks a new code, creates the
- * account and updates its name and nature. Every rule is checked again when
- * saving, whatever the screen checked before.
+ * The changes of Catálogo de cuentas NICSP: Crear checks a new code and
+ * creates the account, Ver updates its name and nature, and Buscar
+ * deactivates (Anular) or deletes (Eliminar) it. Every rule is checked again
+ * when saving, whatever the screen checked before. With an AuditContext each
+ * change is logged in the audit log (ChartOfAccountsAudit) in the same
+ * transaction, so neither is kept without the other.
  *
  *     $editor = new ChartOfAccountsEditor(new ChartOfAccountsRepository($connection));
- *     $editor->create('111005001', 'BANCO UNO', 'DEBITO');
+ *     $editor->create('111005001', 'BANCO UNO', 'DEBITO', $auditContext);
  */
 final readonly class ChartOfAccountsEditor
 {
@@ -49,31 +54,85 @@ final readonly class ChartOfAccountsEditor
      *
      * @throws InvalidAccount when the code, the name or the nature is not valid
      */
-    public function create(string $code, string $name, string $nature): array
+    public function create(string $code, string $name, string $nature, ?AuditContext $audit = null): array
     {
         $code = trim($code);
         $classified = $this->check($code);
         $account = ['code' => $code, 'name' => self::validName($name), 'nature' => self::validNature($nature), 'type' => $classified['type']];
-        $this->repository->insert($account);
+        $takesDetail = $account['type'] === self::AUXILIARY ? 'S' : 'N';
 
-        return $account;
+        return $this->repository->transaction(function () use ($account, $takesDetail, $audit): array {
+            $this->repository->insert($account);
+            $stored = [...$account, 'status' => 'S', 'cost_center' => $takesDetail, 'third_party' => $takesDetail];
+
+            return [$account, $audit === null ? null : ChartOfAccountsAudit::created($audit, $stored)];
+        });
     }
 
     /**
      * Changes the name and the nature of an account; its code and type stay.
+     * Saving it unchanged logs nothing.
      *
      * @throws InvalidAccount when the account does not exist or the name or the nature is not valid
      */
-    public function update(string $code, string $name, string $nature): void
+    public function update(string $code, string $name, string $nature, ?AuditContext $audit = null): void
     {
         $code = trim($code);
         $name = self::validName($name);
         $nature = self::validNature($nature);
-        if ($this->repository->find($code) === null) {
-            throw new InvalidAccount('Información de cuenta contable no encontrada');
-        }
+        $before = $this->stored($code);
+        $changed = $before['name'] !== $name || $before['nature'] !== $nature;
 
-        $this->repository->update($code, $name, $nature);
+        $this->repository->transaction(function () use ($code, $name, $nature, $before, $changed, $audit): array {
+            $this->repository->update($code, $name, $nature);
+
+            return [null, $audit === null || ! $changed ? null : ChartOfAccountsAudit::edited($audit, $before, $name, $nature)];
+        });
+    }
+
+    /**
+     * Anular: the account stays in the chart, inactive.
+     *
+     * @throws InvalidAccount when the account does not exist
+     */
+    public function deactivate(string $code, ?AuditContext $audit = null): void
+    {
+        $before = $this->stored(trim($code));
+
+        $this->repository->transaction(function () use ($before, $audit): array {
+            $this->repository->deactivate($before['code']);
+
+            return [null, $audit === null ? null : ChartOfAccountsAudit::deactivated($audit, $before)];
+        });
+    }
+
+    /**
+     * Eliminar: removes the account unless a voucher line or an accounting
+     * concept uses it.
+     *
+     * @return bool whether it was removed
+     *
+     * @throws InvalidAccount when the account does not exist
+     */
+    public function delete(string $code, ?AuditContext $audit = null): bool
+    {
+        $before = $this->stored(trim($code));
+
+        return $this->repository->transaction(function () use ($before, $audit): array {
+            $deleted = $this->repository->delete($before['code']);
+
+            return [$deleted, $audit === null || ! $deleted ? null : ChartOfAccountsAudit::deleted($audit, $before)];
+        });
+    }
+
+    /**
+     * @return array{code: string, name: string, nature: string, type: string, status: string, cost_center: string, third_party: string}
+     *
+     * @throws InvalidAccount when the account does not exist
+     */
+    private function stored(string $code): array
+    {
+        return $this->repository->find($code) ?? throw new InvalidAccount('Información de cuenta contable no encontrada');
     }
 
     /**

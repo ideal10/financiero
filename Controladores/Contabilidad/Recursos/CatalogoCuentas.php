@@ -5,6 +5,7 @@ use App\Accounting\ChartOfAccounts\ChartOfAccountsFilters;
 use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;
 use App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet;
 use App\Accounting\ChartOfAccounts\InvalidAccount;
+use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -161,9 +162,12 @@ class CatalogoCuentas extends Controllers
         $this->requirePermission('w', json: true);
 
         try {
-            $account = $this->editor()->create($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'));
+            $account = $this->editor()->create($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'), $this->auditContext());
         } catch (InvalidAccount $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('Catálogo de cuentas: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error en el guardado de la cuenta contable']);
         }
 
         $this->respond(['status' => true, 'msg' => 'Guardado de cuenta contable se realizo con exito', 'cuenta' => $account['code']]);
@@ -198,19 +202,26 @@ class CatalogoCuentas extends Controllers
 
         $code = $this->input('cuenta');
         $action = $this->input('tipo');
-        $repository = new ChartOfAccountsRepository(Database::mysqli());
-
-        if ($action === '0') {
-            $repository->deactivate($code);
-            $this->respond(['status' => true]);
-        }
-        if ($action === '1') {
-            $this->respond($repository->delete($code)
-                ? ['status' => true]
-                : ['status' => false, 'msg' => 'La cuenta ha sido usada en comprobantes o en parametrizaciones']);
+        if ($action !== '0' && $action !== '1') {
+            $this->respond(['status' => false, 'msg' => 'Acción no válida']);
         }
 
-        $this->respond(['status' => false, 'msg' => 'Acción no válida']);
+        try {
+            if ($action === '0') {
+                $this->editor()->deactivate($code, $this->auditContext());
+                $this->respond(['status' => true]);
+            }
+            $deleted = $this->editor()->delete($code, $this->auditContext());
+        } catch (InvalidAccount $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('Catálogo de cuentas: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => $action === '0' ? 'Error al poder desactivar cuenta contable' : 'Error al eliminar la cuenta contable']);
+        }
+
+        $this->respond($deleted
+            ? ['status' => true]
+            : ['status' => false, 'msg' => 'La cuenta ha sido usada en comprobantes o en parametrizaciones']);
     }
 
     /**
@@ -238,12 +249,35 @@ class CatalogoCuentas extends Controllers
         $this->requirePermission('u', json: true);
 
         try {
-            $this->editor()->update($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'));
+            $this->editor()->update($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'), $this->auditContext());
         } catch (InvalidAccount $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('Catálogo de cuentas: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error en actualización de la cuenta contable']);
         }
 
         $this->respond(['status' => true, 'msg' => 'Actualización de cuenta contable se realizo con exito']);
+    }
+
+    /**
+     * Who is acting, from where and when, for the audit log; null when the
+     * menu option is not in the session.
+     */
+    private function auditContext(): ?AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+        if (($option['modulo'] ?? '') === '') {
+            return null;
+        }
+
+        return new AuditContext(
+            (int) $option['modulo'],
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
     }
 
     private function editor(): ChartOfAccountsEditor
