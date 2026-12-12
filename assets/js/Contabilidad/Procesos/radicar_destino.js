@@ -1,4 +1,4 @@
-import { formatNumber, viewFormatNumber, exportarPost } from "../../utils/generales.js";
+import { formatNumber, viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 
 const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
@@ -68,30 +68,11 @@ const app = ({
             arrCuentasDebito: [],
             indexFilaDetalle: null,
             indexInputCuenta: null,
-
-            /* Buscar */
-            arrDataBuscar: [],
-            filtroCodigo: '',
-            filtroRp: '',
-            filtroObjeto: '',
-            filtroTercero: '',
-            filtroFechaInicial: '',
-            filtroFechaFinal: '',
-            filtroEstado: '',
         };
     },
     mounted() {
         const intPageVal = this.$refs.pageType?.value;
-        if (intPageVal == 3) {
-            //Funcion buscar
-            const date = new Date();
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            this.filtroFechaInicial = `${year}-01-01`;
-            this.filtroFechaFinal = `${year}-${month}-${day}`;
-            this.getDataBuscar();
-        } else if (intPageVal == 2) {
+        if (intPageVal == 2) {
             //Funcion visualizar / editar
             this.consecutivo = this.$refs.consecutivo?.value || '';
             if (this.consecutivo) {
@@ -687,40 +668,6 @@ const app = ({
             setValue(this, sinFormato, valor);
         },
 
-        async getDataBuscar(intPagina = 1) {
-            try {
-                this.paginaActual = intPagina;
-                this.isLoading = true;
-                const response = await axios.post(base_url + "/Contabilidad/Procesos/RadicarDestino/getDataSearch", {
-                    codigo: this.filtroCodigo,
-                    rp: this.filtroRp,
-                    objeto: this.filtroObjeto,
-                    tercero: this.filtroTercero,
-                    fecha_inicial: this.filtroFechaInicial,
-                    fecha_final: this.filtroFechaFinal,
-                    estado: this.filtroEstado,
-                    limite_pagina: this.selectPorPagina,
-                    pagina_actual: this.paginaActual
-                });
-                const objData = await response.data;
-                this.arrDataBuscar = objData.data || [];
-                this.intInicioPagina = objData.start_page;
-                this.intTotalBotones = objData.limit_page;
-                this.intTotalPaginas = objData.total_pages;
-                this.getBotones();
-            } catch (error) {
-                console.error("Error al buscar radicados:", error);
-                Swal.fire("Error", "Error al buscar los radicados", "error");
-            } finally {
-                this.isLoading = false;
-            }
-        },
-
-        editarRadicado(id) {
-            if (!id) return;
-            window.location.href = base_url + "/contabilidad/procesos/radicar-destino/ver/" + id;
-        },
-
         async anularRadicado(item) {
             const idRadicado = (typeof item === 'object' && item !== null) 
                 ? item.id 
@@ -756,11 +703,7 @@ const app = ({
                     const objData = await response.data;
                     if (objData.status) {
                         Swal.fire("Éxito", objData.msg, "success");
-                        if (typeof this.getDataView === 'function' && (this.informacionRp.id || this.consecutivo)) {
-                            this.getDataView(idRadicado);
-                        } else if (typeof this.getDataBuscar === 'function') {
-                            this.getDataBuscar(this.paginaActual);
-                        }
+                        this.getDataView(idRadicado);
                     } else {
                         Swal.fire("Atención", objData.msg, "warning");
                     }
@@ -806,21 +749,6 @@ const app = ({
             }
             tabs[tab - 1].classList.add("active");
             tabsContent[tab - 1].classList.add("active")
-        },
-
-        exportData(type) {
-            if (type === "excel") {
-                // Usa el helper genérico exportarPost() para enviar los filtros actuales por POST
-                exportarPost(base_url + "/Contabilidad/Procesos/RadicarDestino/excelBuscar", {
-                    codigo: this.filtroCodigo,
-                    rp: this.filtroRp,
-                    objeto: this.filtroObjeto,
-                    tercero: this.filtroTercero,
-                    fecha_inicial: this.filtroFechaInicial,
-                    fecha_final: this.filtroFechaFinal,
-                    estado: this.filtroEstado,
-                });
-            }
         },
     },
 });
