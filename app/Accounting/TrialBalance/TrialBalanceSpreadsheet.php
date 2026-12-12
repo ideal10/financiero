@@ -18,9 +18,10 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 /**
  * The Excel of the trial balance, in the interface palette: the entity (with
  * its logo), the title, the period, the account range and the cost center on
- * top, then one striped row per account with the codes as text and the
- * amounts as numbers, the accounts shorter than 9 digits (the mayor ones) in
- * bold as the legacy Excel had them, and the report's totals at the bottom.
+ * top, then one striped row per account with the codes and the amounts as
+ * numbers (the codes as plain numbers, so a lookup against another sheet
+ * matches them), the accounts shorter than 9 digits (the mayor ones) in bold
+ * as the legacy Excel had them, and the report's totals at the bottom.
  * The header row is frozen and filterable, and the sheet prints portrait,
  * one page wide.
  *
@@ -149,7 +150,8 @@ final readonly class TrialBalanceSpreadsheet
         $row = self::HEADER_ROW;
         foreach ($this->report->lines as $index => $line) {
             $row++;
-            $sheet->setCellValueExplicit("A{$row}", $line->accountCode, DataType::TYPE_STRING);
+            $isNumericCode = ctype_digit($line->accountCode) && strlen($line->accountCode) <= 15;
+            $sheet->setCellValueExplicit("A{$row}", $isNumericCode ? (float) $line->accountCode : $line->accountCode, $isNumericCode ? DataType::TYPE_NUMERIC : DataType::TYPE_STRING);
             $sheet->setCellValueExplicit("B{$row}", $line->accountName, DataType::TYPE_STRING);
             foreach (['C' => $line->openingBalance, 'D' => $line->debits, 'E' => $line->credits, 'F' => $line->closingBalance] as $column => $amount) {
                 $sheet->setCellValueExplicit("{$column}{$row}", round($amount, 2), DataType::TYPE_NUMERIC);
@@ -167,6 +169,8 @@ final readonly class TrialBalanceSpreadsheet
             $first = self::HEADER_ROW + 1;
             $sheet->getStyle("A{$first}:{$last}{$row}")->getBorders()->getHorizontal()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB(self::hex(Palette::BORDER));
             $sheet->getStyle("C{$first}:F{$row}")->getNumberFormat()->setFormatCode(self::AMOUNT_FORMAT);
+            $sheet->getStyle("A{$first}:A{$row}")->getNumberFormat()->setFormatCode('0');
+            $sheet->getStyle("A{$first}:A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_LEFT);
             $sheet->getStyle("B{$first}:B{$row}")->getAlignment()->setWrapText(true);
             $sheet->getStyle("A{$first}:{$last}{$row}")->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
         }
