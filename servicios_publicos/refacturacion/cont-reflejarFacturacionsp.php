@@ -83,29 +83,11 @@
         $menor = $rowCorteDetalle[0];
         $mayor = $rowCorteDetalle[1];
 
-        // Limpiar datos antiguos
-        $queryClearCab = "DELETE FROM comprobante_cab WHERE tipo_comp = '$codigoComprobante' AND numerotipo >= '$menor' AND numerotipo <= '$mayor'";
-        mysqli_query($linkbd, $queryClearCab);
-
-        $queryClearDet = "DELETE FROM comprobante_det WHERE tipo_comp = '$codigoComprobante' AND numerotipo >= '$menor' AND numerotipo <= '$mayor'";
-        mysqli_query($linkbd, $queryClearDet);
-
         // Obtener todas las facturas
         $sqlDetalleCorte = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resDetalleCorte = mysqli_query($linkbd, $sqlDetalleCorte);
         while ($rowDetalleCorte = $resDetalleCorte instanceof \mysqli_result ? mysqli_fetch_row($resDetalleCorte) : null) {
             array_push($facturas, $rowDetalleCorte);
-        }
-
-        // OPTIMIZACIÓN: Batch insert de cabeceras
-        if (!empty($facturas)) {
-            $valuesCab = [];
-            foreach ($facturas as $factura) {
-                $numeroFactura = $factura[0];
-                $valuesCab[] = "('$numeroFactura', '$codigoComprobante', '$fechaCorte', 'Facturacion numero $numeroFactura', 0, 0, '1')";
-            }
-            $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES " . implode(",", $valuesCab);
-            mysqli_query($linkbd, $sqlComprobanteCabecera);
         }
 
         // Obtener TODOS los detalles de una sola vez
@@ -123,13 +105,8 @@
             $serviciosCache[$rowServ['id']] = $rowServ;
         }
 
-        // OPTIMIZACIÓN: Usar transacciones para mejor rendimiento
-        mysqli_query($linkbd, "START TRANSACTION");
-
-        // OPTIMIZACIÓN: Batch inserts en lugar de inserts individuales
-        $valuesDetalles = [];
-        $valuesContador = 0;
-        $maxBatch = 500; // Insertar en lotes de 500
+        /** @var array<string, list<array{0: string, 1: string, 2: string, 3: string, 4: float, 5: float}>> $voucherLinesByInvoice the lines of each invoice's voucher, in the legacy order */
+        $voucherLinesByInvoice = [];
 
         foreach ($detallesFactura as $key => $detalle) {
             $cedulaId = $detalle[0];
@@ -157,13 +134,11 @@
                     for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
                         if ($cuentas[$i][3] == 'S' && $cuentas[$i][2] == 'N') { // credito
                             $cuentaCredito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                     break;
@@ -179,13 +154,11 @@
                     for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
                         if ($cuentas[$i][3] == 'S' && $cuentas[$i][2] == 'N') { // credito
                             $cuentaCredito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                     break;
@@ -201,13 +174,11 @@
                     for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
                         if ($cuentas[$i][3] == 'S' && $cuentas[$i][2] == 'N') { // credito
                             $cuentaCredito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                     break;
@@ -223,13 +194,11 @@
                     for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
                         if ($cuentas[$i][3] == 'S' && $cuentas[$i][2] == 'N') { // credito
                             $cuentaCredito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                     break;
@@ -245,13 +214,11 @@
                     for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
                         if ($cuentas[$i][3] == 'S' && $cuentas[$i][2] == 'N') { // credito
                             $cuentaCredito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                     break;
@@ -278,37 +245,54 @@
                     for ($i = 0; $i < count(is_countable($cuentas) ? $cuentas : (array) $cuentas); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
                         if ($cuentas[$i][3] == 'S' && $cuentas[$i][2] == 'N') { // credito
                             $cuentaCredito = $cuentas[$i][0];
-                            $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            $valuesContador++;
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                     break;
             }
+        }
 
-            // Ejecutar batch insert cuando se alcanza el límite
-            if ($valuesContador >= $maxBatch) {
-                $sqlInsert = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES " . implode(",", $valuesDetalles);
-                mysqli_query($linkbd, $sqlInsert);
-                $valuesDetalles = [];
-                $valuesContador = 0;
+
+        /* Each invoice's voucher (type 29, the invoice number) is written again through VoucherStore, all in one
+           transaction: a refused voucher (closed period, unbalanced, closed bank reconciliation) leaves every stored
+           voucher as it was. An invoice without accounting lines keeps no voucher. */
+        $voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+        $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+        $invoiceNumbers = array_values(array_unique(array_merge(
+            array_map(static fn (array $factura): string => (string) $factura[0], $facturas),
+            array_map('strval', array_keys($voucherLinesByInvoice)),
+        )));
+        $currentInvoice = '';
+        $linkbd->begin_transaction();
+        try {
+            foreach ($invoiceNumbers as $currentInvoice) {
+                $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $currentInvoice);
+                if (empty($voucherLinesByInvoice[$currentInvoice])) {
+                    if ($voucherStore->reader()->headerDates($voucherKey) !== []) {
+                        $voucherStore->delete($voucherKey, $voucherGuard);
+                    }
+                    continue;
+                }
+                $voucherStore->rewrite(
+                    $voucherKey,
+                    (string) $fechaCorte,
+                    "Facturacion numero $currentInvoice",
+                    array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $voucherLinesByInvoice[$currentInvoice]),
+                    \App\Accounting\Voucher\HeaderTotals::Zero,
+                    $voucherGuard,
+                );
             }
+            $linkbd->commit();
+            $out['guardado'] = true;
+        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            $linkbd->rollback();
+            $out['guardado'] = false;
+            $out['msg'] = "Factura $currentInvoice: " . $e->getMessage();
         }
-
-        // Insertar registros restantes
-        if (!empty($valuesDetalles)) {
-            $sqlInsert = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES " . implode(",", $valuesDetalles);
-            mysqli_query($linkbd, $sqlInsert);
-        }
-
-        // Finalizar transacción
-        mysqli_query($linkbd, "COMMIT");
-        
-        $out['guardado'] = true;
         mysqli_close($linkbd);
         $resDetalleCorte instanceof \mysqli_result ? mysqli_free_result($resDetalleCorte) : null;
         $resDetalleFacturacion instanceof \mysqli_result ? mysqli_free_result($resDetalleFacturacion) : null;

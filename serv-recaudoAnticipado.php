@@ -482,22 +482,7 @@ date_default_timezone_set("America/Bogota");
 			$resConceptoContable = mysqli_query($linkbd, $sqlConceptoContable);
 			$rowConceptoContable = $resConceptoContable instanceof \mysqli_result ? mysqli_fetch_assoc($resConceptoContable) : null;
 
-			$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[codban]', '$codigoComprobante', '$fechaAnticipo', 'Pago por Anticipo', '$_POST[valorTotal]', '$_POST[valorTotal]', '1') ";
-			mysqli_query($linkbd, $sqlComprobanteCabecera);
-
 			$documentoTercero = encuentraDocumentoTerceroConIdCliente($_POST['cliente']);
-
-			if ($_POST['modoRecaudo'] == 'caja') {
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$rowCuentaCaja[0]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', '$_POST[valorTotal]', 0, '1', $fecha[3])";
-				mysqli_query($linkbd, $sqlr);
-			} elseif ($_POST['modoRecaudo'] == 'banco') {
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$_POST[cuentaBancaria]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', '$_POST[valorTotal]', 0, '1', $fecha[3])";
-				mysqli_query($linkbd, $sqlr);
-			}
-
-			//debito va con la cuenta que trae de la parametrización
-			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','$rowConceptoContable[cuenta]','$documentoTercero','$rowConceptoContable[cc]','Pago por Anticipo del cliente $_POST[cliente]', '', 0, '$_POST[valorTotal]', '1' ,'$fecha[3]')";
-			mysqli_query($linkbd, $sqlr);
 
 			$usuario = $_SESSION['usuario'];
 
@@ -508,9 +493,34 @@ date_default_timezone_set("America/Bogota");
 				$sqlRecaudoAnticipo = "INSERT INTO srvrecaudo_anticipo(id_cliente, tipo_movimiento, fecha, recaudo_en, cuenta_banco, meses_abonados, valor_mensual, valor_total, estado, user) VALUES('$_POST[cliente]', '204', '$fechaAnticipo', '$_POST[modoRecaudo]', '$_POST[cuentaBancaria]', '$_POST[meses_abonados]', '$_POST[valorUnitario]', '$_POST[valorTotal]', 'S', '$usuario')";
 			}
 
+			/*
+			 * The advance payment and its type 40 voucher are saved together: the voucher,
+			 * numbered as the payment, goes through VoucherStore and a refusal rolls the
+			 * payment back.
+			 */
+			mysqli_begin_transaction($linkbd);
 			if (mysqli_query($linkbd, $sqlRecaudoAnticipo)) {
-				echo "<script>despliegamodalm('visible','1','Se ha almacenado el pago con exito');</script>";
+				$numeroAnticipo = (int) mysqli_insert_id($linkbd);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, $numeroAnticipo);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaAnticipo, 'Pago por Anticipo');
+				$detalleAnticipo = "Pago por Anticipo del cliente $_POST[cliente]";
+				if ($_POST['modoRecaudo'] == 'caja') {
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, (float) $_POST['valorTotal'], 0.0));
+				} elseif ($_POST['modoRecaudo'] == 'banco') {
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, (float) $_POST['valorTotal'], 0.0));
+				}
+				//debito va con la cuenta que trae de la parametrización
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowConceptoContable['cuenta'], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, 0.0, (float) $_POST['valorTotal']));
+				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
+				if ($resultado['status']) {
+					mysqli_commit($linkbd);
+					echo "<script>despliegamodalm('visible','1','Se ha almacenado el pago con exito');</script>";
+				} else {
+					mysqli_rollback($linkbd);
+					echo "<script>despliegamodalm('visible','2',encodeURIComponent(" . json_encode('No se guardó el pago: ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "));</script>";
+				}
 			} else {
+				mysqli_rollback($linkbd);
 				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar el recibo de pago, contacte con soporte');</script>";
 			}
 		}
