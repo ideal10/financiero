@@ -1,11 +1,13 @@
-# Catálogo de cuentas NICSP › Buscar
+# Catálogo de cuentas NICSP
 
-Esta guía describe la pantalla **Buscar** del catálogo de cuentas NICSP
-(`/contabilidad/recursos/catalogo-cuentas/buscar`). Ya estaba en Vue; se
-rehízo para que **cargue más rápido sin cambiar lo que muestra**. Crear y Ver
-siguen como estaban (`catalogo_cuentas.js` y `CatalogoCuentasModel`).
+Esta guía describe las pantallas del catálogo de cuentas NICSP
+(`/contabilidad/recursos/catalogo-cuentas/buscar`, `.../crear` y
+`.../ver/{cuenta}`). Ya estaban en Vue. **Buscar** se rehízo para que cargue
+más rápido sin cambiar lo que muestra; **Crear** y **Ver** se corrigieron para
+crear las cuentas con las reglas de la pantalla legacy
+(`cont-cuentasaddnicsp.php`).
 
-## Qué hace
+## Buscar
 
 Lista las cuentas de `cuentasnicsp` con su número, descripción, tipo,
 naturaleza y estado, ordenadas por número. Sin paginación, como antes.
@@ -29,7 +31,7 @@ Eliminar (auxiliares: no se borra si la usa un comprobante,
 
 **Excel:** las cuentas de la búsqueda actual.
 
-## Por qué era lenta
+### Por qué era lenta
 
 1. **La consulta de "Con auxiliares"** unía `cuentasnicsp` consigo misma con
    `cn2.cuenta LIKE CONCAT(cn1.cuenta, '%')`, que compara cada cuenta con
@@ -40,7 +42,7 @@ Eliminar (auxiliares: no se borra si la usa un comprobante,
    el componente `app-button`, que trae los ~17 íconos del sistema y oculta
    los que no usa: miles de filas ponían más de cien mil nodos en la página.
 
-## Cómo lo hace ahora
+### Cómo lo hace ahora
 
 - `ChartOfAccountsRepository::search()` lee el catálogo una vez, con los
   filtros como parámetros de una consulta preparada. En "Con auxiliares" lee
@@ -53,7 +55,7 @@ Eliminar (auxiliares: no se borra si la usa un comprobante,
   con solo su ícono.
 - Los filtros y la búsqueda se piden en paralelo al abrir.
 
-## Qué cambió
+### Qué cambió
 
 Las filas, su orden y las acciones son los mismos. Cambió lo siguiente:
 
@@ -69,6 +71,56 @@ Las filas, su orden y las acciones son los mismos. Cambió lo siguiente:
 - **Consultas preparadas:** antes los filtros y el número de cuenta iban
   pegados en el SQL, y Anular comparaba el número sin comillas.
 - Los espacios al inicio y al final de los filtros de texto no cuentan.
+- **Nuevo** solo sale con el permiso de crear.
+
+## Crear
+
+Al salir del número de cuenta, la pantalla lo revisa y llena la naturaleza y
+el tipo. Las reglas (`NewAccountRules`) son las de la pantalla legacy:
+
+- solo dígitos, y que la cuenta no exista;
+- el largo debe ser el de un nivel activo de `nivelesctasing` (1, 2, 4, 6 y
+  9 posiciones en las bases conocidas);
+- desde el segundo nivel, debe existir la cuenta del nivel de arriba;
+- las clases 2, 3 y 4 son **crédito**, las demás **débito** (se puede
+  cambiar);
+- el nivel activo más largo es **Auxiliar**, los demás **Mayor**. El tipo no
+  se puede cambiar: lo da el número;
+- una cuenta mayor se guarda sin centro de costo ni tercero (`N`), una
+  auxiliar con ambos (`S`). Queda activa.
+
+Al guardar, el servidor revisa todo de nuevo (`ChartOfAccountsEditor`) y abre
+Ver de la cuenta nueva.
+
+## Ver
+
+Muestra la cuenta y deja cambiar su descripción y su naturaleza; el número y
+el tipo no cambian. Guardar exige el permiso de actualizar.
+
+## Qué se corrigió en Crear y Ver
+
+- **Cuentas vacías o repetidas:** guardar no revisaba nada en el servidor. Si
+  la revisión del número llegaba después de abrir la confirmación de guardar,
+  se guardaba una cuenta sin número; también se podía repetir una cuenta.
+- **Cuenta mayor del segundo nivel:** una cuenta de 2 dígitos no revisaba que
+  existiera la de 1 dígito (la condición miraba los dígitos del nivel, no el
+  largo de la cuenta).
+- **Centro de costo y tercero:** se guardaban en `S` también en las cuentas
+  mayores. En las bases locales quedaron así 31 mayores de `financiero` y
+  una de `aguas_castillo`; no se cambiaron.
+- **Tipo:** salía de fijar el nivel 5 como auxiliar, y se podía cambiar a
+  mano. Ahora sale del nivel activo más largo y no se puede cambiar.
+- **Números con letras** (`11a5`) pasaban la revisión si el largo coincidía.
+- **Ver con tipo en mayúsculas:** en las bases que guardan `MAYOR` y
+  `AUXILIAR` (como `aguas_castillo`) el tipo salía vacío.
+- **Descripción:** se le quitaban las tildes, la ñ, las comas, los punto y
+  coma y otros caracteres. Ahora se guarda como se escribe (sin espacios
+  sobrantes), como ya están muchos nombres del catálogo (2.195 de 6.312 en
+  `santa_rosalia_alcal` tienen tilde o ñ).
+- **Consultas preparadas:** el número iba pegado en el SQL y al actualizar se
+  comparaba sin comillas.
+- **Permisos:** crear exige el permiso de crear (`w`) y actualizar el de
+  actualizar (`u`) de la opción; antes no se revisaban.
 
 ## Cómo se comprobó
 
@@ -77,6 +129,11 @@ base de datos (mayores con y sin auxiliares, número igual, `AUXILIAR` en
 mayúsculas, repetidas), los filtros, el Excel y, sobre una base desechable,
 la búsqueda contra la consulta legacy tal cual con doce combinaciones de
 filtros, Anular y Eliminar.
+
+Crear y Ver tienen sus tests en `NewAccountRulesTest` (sin base: cada regla
+y cada mensaje) y `ChartOfAccountsEditorTest` (base desechable: creación de
+mayores y auxiliares, revisión al guardar, actualización y tipo en
+mayúsculas).
 
 Además se comparó la consulta legacy con la clase nueva en las seis bases
 locales (de 782 a 6.312 cuentas), con cinco búsquedas por base: las mismas
@@ -87,15 +144,15 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 
 | Pieza | Archivo |
 |---|---|
-| Búsqueda y acciones | `app/Accounting/ChartOfAccounts/ChartOfAccountsRepository.php` |
+| Búsqueda, acciones y lectura/escritura | `app/Accounting/ChartOfAccounts/ChartOfAccountsRepository.php` |
+| Crear y actualizar | `app/Accounting/ChartOfAccounts/ChartOfAccountsEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
 | Catálogo con auxiliares | `app/Accounting/ChartOfAccounts/ChartOfAccountsSelection.php` |
 | Filtros | `app/Accounting/ChartOfAccounts/ChartOfAccountsFilters.php` |
 | Excel | `app/Accounting/ChartOfAccounts/ChartOfAccountsSpreadsheet.php` |
 | Controlador | `Controladores/Contabilidad/Recursos/CatalogoCuentas.php` |
-| Vista | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php` |
-| Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` |
+| Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php` |
+| Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver) |
 | Tests | `tests/Unit/Accounting/ChartOfAccounts/` |
 
-Quedaron retirados (con nota `RETIRED`, sin borrar) los métodos de búsqueda,
-Anular y Eliminar de `CatalogoCuentasModel` y la vista
-`catalogo-cuentas-excel-buscar.php`.
+Quedaron retirados (con nota `RETIRED`, sin borrar) `CatalogoCuentasModel`
+y la vista `catalogo-cuentas-excel-buscar.php`.
