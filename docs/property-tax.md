@@ -139,13 +139,25 @@ the bridge account, cash account and environmental-surcharge setting from
 
 All require the inbound bearer token (`ams_require_inbound_token()`).
 
+Every voucher is written through `App\Accounting\Voucher\VoucherStore`, so it
+must balance, its type and number must be free among active vouchers, and its
+period must be open. The endpoints that write or void a voucher, but for the
+electronic payments, **require `user_document`**: the ID document of the AMS
+user who made the change (`App\Treasury\PropertyTax\Accounting\AmsUser`).
+The voucher is written only if that user's period is open in financiero
+(`dominios` `PERMISO_MODIFICA_DOC`, as for a financiero user); otherwise, or
+without `user_document`, the endpoint answers 422 with the reason. Electronic
+payments (`electronic-payment-voucher.php`, `ica-electronic-payment-voucher.php`)
+are the one exception: nobody in AMS makes them, so they skip the
+closed-period check (`WriteGuard::amsElectronicPayment()`).
+
 | Endpoint | AMS caller | Does | Writes |
 |---|---|---|---|
 | `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt; idempotent on `electronic_payment_id` | receipt tables, `ams_electronic_payment_vouchers` |
 | `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
 | `agreement-payment-voucher-reversal.php` | same | Voids the type 34 voucher and its receipts | same |
-| `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void | vouchers, `ams_settlement_vouchers` |
-| `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void | same |
+| `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |
+| `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void (header and lines); requires `user_document` | same |
 | `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Mirror**: writes the invoice into `tesoliquidapredial` / `_det` / `_desc` (deleted at the cutover) | gen-1 mirror |
 | `property-tax-liquidation-state.php` | `SyncPropertyTaxLiquidation` | Sets the mirror's state (S open, P paid, N annulled) and `tesoprediosavaluos.pago` | gen-1 mirror |
 | `treasury-parameters.php` | none (retired) | Statute article texts, treasurer, clearance signer; AMS now keeps them in its document settings | — |
