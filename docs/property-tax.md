@@ -153,7 +153,7 @@ closed-period check (`WriteGuard::amsElectronicPayment()`).
 
 | Endpoint | AMS caller | Does | Writes |
 |---|---|---|---|
-| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt; idempotent on `electronic_payment_id` | receipt tables, `ams_electronic_payment_vouchers` |
+| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt, linked to its voucher (`id_comp`); idempotent on `electronic_payment_id`; no `user_document` | receipt tables, `ams_electronic_payment_vouchers` |
 | `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
 | `agreement-payment-voucher-reversal.php` | same | Voids the type 34 voucher and its receipts | same |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |

@@ -6,6 +6,7 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
+use App\Accounting\Voucher\WriteGuard;
 use App\Http\JsonResponse;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
@@ -127,7 +128,9 @@ try {
         (string) $input['payer_identification'],
         (string) $input['debit_account'],
         (int) $input['payable_consecutive'],
-        $currentYear
+        $currentYear,
+        // Nobody in AMS makes an electronic payment: the one write that skips the closed period.
+        WriteGuard::amsElectronicPayment()
     );
 
     $stmt = $con->prepare('INSERT INTO ams_electronic_payment_vouchers (electronic_payment_id, id_recibos, created_at) VALUES (?, ?, NOW())');
