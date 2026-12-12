@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Accounting\Voucher;
 
 use App\Accounting\ClosedPeriod;
+use App\Audit\AuditContext;
 use mysqli;
 
 /**
@@ -25,12 +26,13 @@ final class VoucherChanges
     }
 
     /**
-     * Replaces the voucher's lines, date and concept.
+     * Replaces the voucher's lines, date and concept, logged in the audit
+     * log when $audit is given.
      *
      * @param  list<VoucherLine>  $lines
      * @return string|null why it was not saved, null when it was
      */
-    public function update(string $user, string $type, string $number, string $date, string $concept, array $lines): ?string
+    public function update(string $user, string $type, string $number, string $date, string $concept, array $lines, ?AuditContext $audit = null): ?string
     {
         $stored = $this->stored($type, $number);
         $error = VoucherChangeRules::updateError(
@@ -45,17 +47,19 @@ final class VoucherChanges
             return $error;
         }
 
-        (new VoucherEditor($this->connection))->update($type, $number, $date, $concept, $lines);
+        $entry = $audit === null ? null : VoucherAudit::edited($audit, $this->before($stored, $type), $date, $concept, $lines);
+        (new VoucherEditor($this->connection))->update($type, $number, $date, $concept, $lines, $entry);
 
         return null;
     }
 
     /**
-     * Marks the voucher annulled.
+     * Marks the voucher annulled, logged in the audit log when $audit is
+     * given.
      *
      * @return string|null why it was not annulled, null when it was
      */
-    public function annul(string $user, string $type, string $number): ?string
+    public function annul(string $user, string $type, string $number, ?AuditContext $audit = null): ?string
     {
         $stored = $this->stored($type, $number);
         $error = VoucherChangeRules::annulError($stored, $this->vouchers->fixedFlag($type))
@@ -64,7 +68,8 @@ final class VoucherChanges
             return $error;
         }
 
-        (new VoucherEditor($this->connection))->annul($type, $number);
+        $entry = $audit === null ? null : VoucherAudit::annulled($audit, $this->before($stored, $type));
+        (new VoucherEditor($this->connection))->annul($type, $number, $entry);
 
         return null;
     }
@@ -76,6 +81,14 @@ final class VoucherChanges
     private function stored(string $type, string $number): ?VoucherHeader
     {
         return $number === '' ? null : $this->vouchers->header($type, $number);
+    }
+
+    /**
+     * The stored voucher with its type name and lines, for the audit log.
+     */
+    private function before(VoucherHeader $stored, string $type): VoucherExport
+    {
+        return new VoucherExport($stored, $this->vouchers->typeName($type) ?? '', $this->vouchers->lines($type, $stored->number, new VoucherNames($this->connection)));
     }
 
     /**
