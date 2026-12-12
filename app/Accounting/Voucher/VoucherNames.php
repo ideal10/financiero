@@ -90,4 +90,15 @@ final class VoucherNames
 
         return $this->costCenterNames[$id];
     }
+
+    /**
+     * The name of the user with this document (`usuarios`), empty when there
+     * is none.
+     */
+    public function user(string $document): string
+    {
+        $rows = Query::select($this->connection, 'SELECT nom_usu FROM usuarios WHERE cc_usu = ? LIMIT 1', [$document]);
+
+        return (string) ($rows[0]['nom_usu'] ?? '');
+    }
 }
