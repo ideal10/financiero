@@ -67,6 +67,20 @@ final class ListingSpreadsheetTest extends TestCase
         $this->assertSame('A6:F10', $sheet->getAutoFilter()->getRange());
     }
 
+    public function test_a_bold_row_keeps_its_stripe_and_is_not_a_band(): void
+    {
+        $rows = [
+            ListingSpreadsheet::row(['2026-03-15', '1', '1', 'Mayor', 10, null], ListingSpreadsheet::BOLD),
+            ListingSpreadsheet::row(['2026-03-15', '2', '2', 'Auxiliar', 10, null]),
+        ];
+
+        $sheet = (new ListingSpreadsheet(new Issuer('Municipio', '800'), 'Listado', '', self::COLUMNS, $rows, '12/12/2026 09:00'))->build()->getActiveSheet();
+
+        $this->assertTrue($sheet->getStyle('D7')->getFont()->getBold());
+        $this->assertFalse($sheet->getStyle('D8')->getFont()->getBold());
+        $this->assertSame(10.0, (float) $sheet->getCell('E7')->getValue());
+    }
+
     public function test_an_empty_listing_keeps_its_heading_and_totals(): void
     {
         $sheet = (new ListingSpreadsheet(new Issuer('Municipio', '800'), 'Listado', '', self::COLUMNS, [], '12/12/2026 09:00', totals: ['label' => 'TOTAL', 'values' => [4 => 0]]))->build()->getActiveSheet();
