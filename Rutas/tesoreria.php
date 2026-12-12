@@ -74,6 +74,8 @@
     $router->setRoute("tesoreria/recaudos/recibos-caja/crear/","Tesoreria/Recaudos/ReciboCaja/crear");
     $router->setRoute("tesoreria/recaudos/recibos-caja/buscar/","Tesoreria/Recaudos/ReciboCaja/buscar");
     $router->setRoute("tesoreria/recaudos/recibos-caja/ver/","Tesoreria/Recaudos/ReciboCaja/ver");
+    $router->setRoute("tesoreria/recaudos/anular-recibos-caja/buscar/","Tesoreria/Recaudos/AnularReciboCaja/buscar");
+    $router->setRoute("tesoreria/recaudos/anular-recibos-caja/ver/","Tesoreria/Recaudos/AnularReciboCaja/ver");
 
     //Otros recaudos
     $router->setRoute("tesoreria/ingresos/otros-recaudos/ver/","Tesoreria/Ingresos/OtrosRecaudos/ver");

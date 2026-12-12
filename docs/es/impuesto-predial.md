@@ -218,10 +218,14 @@ desde ese módulo.
   presupuesto con `tesoingresos_predial_det` y `conceptoscontables_det`.
 - **Ver / imprimir** (`teso-recibocajaver.php`, `teso-pdfrecaja01.php`): leen el
   recibo, el espejo y las tablas de acuerdos gen-1.
-- **Anular** (`teso-anularecibocaja.php`, activa), **Buscar**
-  (`teso-buscarecibocaja.php`) y **búsqueda para reflejar**
+- **Anular** (`tesoreria/recaudos/anular-recibos-caja`,
+  `App\Treasury\CashReceipt\Annulment`, que reemplazó a
+  `teso-anularecibocaja.php`; ver [anular-recibo-caja.md](anular-recibo-caja.md)),
+  **Buscar** (`teso-buscarecibocaja.php`) y **búsqueda para reflejar**
   (`cont-buscarecibocaja-reflejar.php`): anulan con `ReceiptAnnulment`, primero
-  en AMS y después comprobantes, presupuesto, espejo y recibo.
+  en AMS y después comprobantes, presupuesto, espejo y recibo. Anular rechaza
+  los recibos de abonos a acuerdos (`tesoabono`), cuyo número de liquidación
+  no es una factura.
 - **Cierre diario** (`teso-cierrecaja.php`, `teso-cierrecajaver.php`): leen
   recibos, el detalle por vigencia del espejo y `tesoabono`; escriben
   `tesocierrecaja`.
@@ -412,8 +416,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | Archivo | Estado | Tablas | Escribe |
 |---|---|---|---|
 | `Modelos/Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCajaModel.php` | sin menú activo | `tesoliquidapredial` | — |
-| `teso-anularecibocaja.php` | activo | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
-| `teso-anularrecibover.php` | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
+| `teso-anularecibocaja.php` (ahora `App\Treasury\CashReceipt\Annulment`) | activo | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
+| `teso-anularrecibover.php` (ahora `App\Treasury\CashReceipt\Annulment`) | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `teso-bancopredial.php` | retirado | `bancopredial` | `bancopredial` |
 | `teso-buscarecibocaja-rg.php` | retirado | `tesoliquidapredial` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoreciboscaja` |
 | `teso-buscarecibocaja.php` | activo | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
