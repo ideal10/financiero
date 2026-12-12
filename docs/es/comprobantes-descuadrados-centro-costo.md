@@ -85,8 +85,8 @@ revisarlos con contabilidad:
    $_POST['fecha2']`, en `dd/mm/aaaa`). La segunda y la tercera consulta
    comparan `fecha BETWEEN 'aaaa-mm-dd' AND 'dd/mm/aaaa'`; MariaDB no puede
    leer `dd/mm/aaaa` como fecha y la comparación nunca se cumple. Es el mismo
-   error que se corrigió en Comprobantes descuadrados. Los errores 2 a 4 solo
-   se verían si se corrige este.
+   error de Comprobantes descuadrados, que también se conserva. Los errores 2
+   a 4 solo se verían si se corrige este.
 2. **Las filas de cuenta vacía y sin líneas salían corridas una columna.**
    No tenían celda de centro de costo, así que el débito caía bajo "CC" y el
    crédito bajo "Débito". La pantalla nueva las pondría en su columna.

@@ -13,9 +13,9 @@ enum UnbalancedVoucherIssue: string
     /** Its debits and credits, rounded to cents, differ. */
     case Unbalanced = 'unbalanced';
 
-    /** One of its lines has a blank account: a warning, with no amounts. */
+    /** One of its lines has a blank account. */
     case BlankAccount = 'blank_account';
 
-    /** It has no lines at all: a warning, with no amounts. */
+    /** It has no lines at all. */
     case NoLines = 'no_lines';
 }
