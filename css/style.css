@@ -767,6 +767,30 @@ table.table.table-base{
 }
 
 /*
+ * The same pages when their last block, modals aside, is a set of tabs
+ * (.nav-tabs-content) whose open tab ends in a table (radicar-destino-crear,
+ * radicar-destino-ver...): the open tab fills the window below the tabs and
+ * its table takes the space left. Switching tabs restretches the new one.
+ */
+.content-display:has(> .page-content > .nav-tabs-content > .nav-content.active > .table-responsive:last-child):has(> .page-content > .nav-tabs-content:last-child, > .page-content > .nav-tabs-content + .modal){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .nav-tabs-content > .nav-content.active > .table-responsive:last-child):has(> .nav-tabs-content:last-child, > .nav-tabs-content + .modal),
+.page-content > .nav-tabs-content:is(:last-child, :has(+ .modal)):has(> .nav-content.active > .table-responsive:last-child),
+.page-content > .nav-tabs-content:is(:last-child, :has(+ .modal)) > .nav-content.active:has(> .table-responsive:last-child){
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.page-content > .nav-tabs-content:is(:last-child, :has(+ .modal)) > .nav-content.active > .table-responsive:last-child{
+    flex: 1 1 0;
+    min-height: min(18rem, 30vh);
+    height: auto !important;
+    max-height: none !important;
+}
+
+/*
  * Vue pages built as section > article > .bg-white (acti-buscaterceros...),
  * or section > article.bg-white (trans-registro-automotor-buscar...), whose
  * last block is a table, or a table and its pagination: the same stretch, so
