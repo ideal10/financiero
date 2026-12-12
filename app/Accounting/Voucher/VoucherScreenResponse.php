@@ -1,0 +1,156 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Accounting\Voucher;
+
+use App\Pagination;
+
+/**
+ * The JSON the voucher screens' script (assets/js/Contabilidad/Procesos/
+ * comprobante.js) reads: the legacy key names, which that script and the
+ * legacy exports depend on, are only written here.
+ */
+final class VoucherScreenResponse
+{
+    /**
+     * A voucher as `dataComprobante` answers it.
+     *
+     * @param  list<VoucherLine>  $lines
+     * @param  list<string>  $numbers
+     * @param  array{type: string, number: string}|null  $reversal
+     * @return array{status: true, arr_cabecera: array<string, string>, arr_items: list<array<string, string>>, consecutivos: list<array{id: string}>, rev_comprobante: array{tipo_comp: string, numerotipo: string}|false, fijo: string|null}
+     */
+    public static function voucher(VoucherHeader $header, array $lines, array $numbers, ?array $reversal, ?string $fixedFlag): array
+    {
+        return [
+            'status' => true,
+            'arr_cabecera' => [
+                'numerotipo' => $header->number,
+                'tipo_comp' => $header->type,
+                'fecha' => $header->date,
+                'concepto' => $header->concept,
+                'estado' => $header->status,
+            ],
+            'arr_items' => array_map(self::line(...), $lines),
+            'consecutivos' => array_map(fn (string $number): array => ['id' => $number], $numbers),
+            'rev_comprobante' => $reversal === null ? false : ['tipo_comp' => $reversal['type'], 'numerotipo' => $reversal['number']],
+            'fijo' => $fixedFlag,
+        ];
+    }
+
+    /**
+     * The categories and cost centers the search form opens with.
+     *
+     * @param  list<array{id: string, name: string}>  $categories
+     * @param  list<array{code: string, name: string}>  $costCenters
+     * @return array{categorias: list<array{id: string, nombre: string}>, centro_costos: list<array{id_cc: string, nombre: string}>}
+     */
+    public static function searchOptions(array $categories, array $costCenters): array
+    {
+        return [
+            'categorias' => array_map(fn (array $category): array => ['id' => $category['id'], 'nombre' => $category['name']], $categories),
+            'centro_costos' => array_map(fn (array $costCenter): array => ['id_cc' => $costCenter['code'], 'nombre' => $costCenter['name']], $costCenters),
+        ];
+    }
+
+    /**
+     * @param  list<array{code: string, name: string, fixed: string}>  $types
+     * @return array{tipo_comprobantes: list<array{codigo: string, nombre: string, fijo: string}>}
+     */
+    public static function types(array $types): array
+    {
+        return ['tipo_comprobantes' => array_map(fn (array $type): array => ['codigo' => $type['code'], 'nombre' => $type['name'], 'fijo' => $type['fixed']], $types)];
+    }
+
+    /**
+     * @param  array{rows: list<array{code: string, name: string, nature: string, type: string}>, pagination: Pagination}  $page
+     * @return array{data: list<array{cuenta: string, nombre: string, naturaleza: string, tipo: string}>, start_page: int, limit_page: int, total_pages: int}
+     */
+    public static function accounts(array $page): array
+    {
+        return self::pickerPage(
+            array_map(fn (array $row): array => ['cuenta' => $row['code'], 'nombre' => $row['name'], 'naturaleza' => $row['nature'], 'tipo' => $row['type']], $page['rows']),
+            $page['pagination'],
+        );
+    }
+
+    /**
+     * @param  array{rows: list<array{document: string, name: string|null}>, pagination: Pagination}  $page
+     * @return array{data: list<array{cedulanit: string, nombre: string|null}>, start_page: int, limit_page: int, total_pages: int}
+     */
+    public static function thirdParties(array $page): array
+    {
+        return self::pickerPage(
+            array_map(fn (array $row): array => ['cedulanit' => $row['document'], 'nombre' => $row['name']], $page['rows']),
+            $page['pagination'],
+        );
+    }
+
+    /**
+     * The name of a typed account, which must be auxiliary.
+     *
+     * @param  array{name: string, type: string}|null  $account
+     * @return array{status: true, nombre: string}|array{status: false, msg: string}
+     */
+    public static function accountName(?array $account): array
+    {
+        if ($account === null) {
+            return ['status' => false, 'msg' => 'Este número de cuenta no existe'];
+        }
+
+        if ($account['type'] !== 'Auxiliar' && $account['type'] !== 'AUXILIAR') {
+            return ['status' => false, 'msg' => 'Este número de cuenta no es auxiliar'];
+        }
+
+        return ['status' => true, 'nombre' => $account['name']];
+    }
+
+    /**
+     * The name of a typed third party.
+     *
+     * @return array{status: true, nombre: string}|array{status: false, msg: string}
+     */
+    public static function thirdPartyName(?string $name): array
+    {
+        return $name === null
+            ? ['status' => false, 'msg' => 'Este tercero no esta creado en el sistema']
+            : ['status' => true, 'nombre' => $name];
+    }
+
+    /**
+     * The line as the screen's table reads it, the names after their codes.
+     *
+     * @return array<string, string>
+     */
+    private static function line(VoucherLine $line): array
+    {
+        return [
+            'numero_cuenta' => $line->account,
+            'documento' => $line->thirdParty,
+            'centro_costo' => $line->costCenter,
+            'detalle' => $line->detail,
+            'valor_debito' => $line->debit,
+            'valor_credito' => $line->credit,
+            'cuenta' => $line->account.' - '.$line->accountName,
+            'tercero' => $line->thirdParty.' - '.$line->thirdPartyName,
+            'nombre_centro_costo' => $line->costCenter.' - '.$line->costCenterName,
+            'valor_debito_format' => number_format((float) $line->debit, 2),
+            'valor_credito_format' => number_format((float) $line->credit, 2),
+        ];
+    }
+
+    /**
+     * @param  list<array<string, string|null>>  $rows
+     * @return array{data: list<array<string, string|null>>, start_page: int, limit_page: int, total_pages: int}
+     */
+    private static function pickerPage(array $rows, Pagination $pagination): array
+    {
+        return [
+            'data' => $rows,
+            'start_page' => $pagination->startPage(),
+            'limit_page' => $pagination->limitPage(),
+            'total_pages' => $pagination->totalPages(),
+        ];
+    }
+}

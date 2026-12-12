@@ -1,4 +1,13 @@
 <?php
+use App\Accounting\ClosedPeriod;
+use App\Accounting\CostCenterRepository;
+use App\Accounting\Voucher\VoucherEditor;
+use App\Accounting\Voucher\VoucherNames;
+use App\Accounting\Voucher\VoucherPickerSearch;
+use App\Accounting\Voucher\VoucherRepository;
+use App\Accounting\Voucher\VoucherScreenRequest;
+use App\Accounting\Voucher\VoucherScreenResponse;
+use App\Database;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class Comprobante extends Controllers{
@@ -159,70 +168,38 @@ class Comprobante extends Controllers{
         die();   
     }
 
+    /**
+     * The account picker: POST search, limite_pagina and pagina_actual.
+     */
     public function cuentasContables() {
-        if(!empty($_SESSION)) {
-            $campoBusqueda = $_POST['search'];
-            $limitePagina = $_POST['limite_pagina'];
-            $paginaActual = $_POST['pagina_actual'];
-            $request = $this->model->getAllCuentas($campoBusqueda, $limitePagina, $paginaActual);
-            $total_paginas = $request['total'];
-            $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
-            if ($startPage + CANT_BTNS - 1 > $total_paginas) {
-                $startPage = max(1, $total_paginas - CANT_BTNS + 1);
-            }
-            $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-            $arrResponse = [
-                "data" => $request["data"],
-                "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-            ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $page = VoucherScreenRequest::pickerPage($_POST);
+        $search = (new VoucherPickerSearch(Database::mysqli()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $this->respond(VoucherScreenResponse::accounts($search));
     }
 
+    /**
+     * The name of a typed account: POST cuenta.
+     */
     public function nombreCuentaContable() {
-        if(!empty($_SESSION)) {
-            $cuenta = replaceChar(strClean($_POST['cuenta']));
-            $arrResponse = $this->model->getNameCuentaContable($cuenta);
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
+        $this->respond(VoucherScreenResponse::accountName((new VoucherNames(Database::mysqli()))->account($account)));
     }
 
+    /**
+     * The third party picker: POST search, limite_pagina and pagina_actual.
+     */
     public function terceros() {
-        if(!empty($_SESSION)) {
-            $campoBusqueda = $_POST['search'];
-            $limitePagina = $_POST['limite_pagina'];
-            $paginaActual = $_POST['pagina_actual'];
-            $request = $this->model->getAllTerceros($campoBusqueda, $limitePagina, $paginaActual);
-            $total_paginas = $request['total'];
-            $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
-            if ($startPage + CANT_BTNS - 1 > $total_paginas) {
-                $startPage = max(1, $total_paginas - CANT_BTNS + 1);
-            }
-            $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-            $arrResponse = [
-                "data" => $request["data"],
-                "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-            ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $page = VoucherScreenRequest::pickerPage($_POST);
+        $search = (new VoucherPickerSearch(Database::mysqli()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $this->respond(VoucherScreenResponse::thirdParties($search));
     }
 
+    /**
+     * The name of a typed third party: POST documento.
+     */
     public function nombreTercero() {
-        if(!empty($_SESSION)) {
-            $documento = replaceChar(strClean($_POST['documento']));
-            $dataTercero = getTercero($documento);
-    
-            if (!empty($dataTercero)) {
-                $arrResponse = ["status" => true, "nombre" => $dataTercero['nombre']];
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Este tercero no esta creado en el sistema"];
-            }
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $document = replaceChar(strClean($_POST['documento'] ?? ''));
+        $this->respond(VoucherScreenResponse::thirdPartyName((new VoucherNames(Database::mysqli()))->thirdParty($document)));
     }
 
     public function cargueFormato() {
@@ -324,91 +301,91 @@ class Comprobante extends Controllers{
         die();
     }
 
+    /**
+     * The categories and cost centers the search form opens with.
+     */
     public function getInitialSearch() {
-        if (!empty($_SESSION)) {
-            $arrResponse = ["categorias" => $this->model->getAllCategorias(), "centro_costos" => getAllCentroCostos()];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $connection = Database::mysqli();
+        $this->respond(VoucherScreenResponse::searchOptions(
+            (new VoucherRepository($connection))->categories(),
+            (new CostCenterRepository($connection))->active(),
+        ));
     }
 
+    /**
+     * The voucher types of a category: POST categoria.
+     */
     public function tipoComprobantes() {
-        if (!empty($_SESSION)) {
-            $categoria = $_POST['categoria'];
-            $arrResponse = ["tipo_comprobantes" => getAllTipoComprobantes($categoria)];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $this->respond(VoucherScreenResponse::types((new VoucherRepository(Database::mysqli()))->types((string) ($_POST['categoria'] ?? ''))));
     }
 
+    /**
+     * A voucher with its lines, the numbers of its type and its reversal:
+     * POST tipo_comprobante and consecutivo, the last voucher of the type
+     * when consecutivo is empty.
+     */
     public function dataComprobante() {
-        if (!empty($_SESSION)) {
-            $tipoComprobante = $_POST['tipo_comprobante'];
-            $consecutivo = $_POST['consecutivo'];
+        $connection = Database::mysqli();
+        $vouchers = new VoucherRepository($connection);
+        $type = (string) ($_POST['tipo_comprobante'] ?? '');
 
-            $arrCabecera = $this->model->getCabeceraComprobanteContable($tipoComprobante, $consecutivo);
-            $bloqueEditar = $this->model->getFijo($tipoComprobante);
-            if (!empty($arrCabecera)) {
-                $revComprobante = $this->model->existeRevComprobante($tipoComprobante, $arrCabecera['numerotipo']);
-                $arrItems = $this->model->getDetalleComprobante($tipoComprobante, $arrCabecera['numerotipo']);
-                $consecutivos = $this->model->getAllConsecs($tipoComprobante);
-                $arrResponse = ["status" => true, "arr_cabecera" => $arrCabecera, "arr_items" => $arrItems, "consecutivos" => $consecutivos, "rev_comprobante" => $revComprobante, "fijo" => $bloqueEditar];
-            }
-            else {
-                $arrResponse = ["status" => false];
-            }
-            
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        $fixedFlag = $vouchers->fixedFlag($type);
+        $header = $vouchers->header($type, (string) ($_POST['consecutivo'] ?? ''));
+        if ($header === null) {
+            $this->respond(['status' => false]);
         }
-        die();
+
+        $this->respond(VoucherScreenResponse::voucher(
+            $header,
+            $vouchers->lines($type, $header->number, new VoucherNames($connection)),
+            $vouchers->numbers($type),
+            $vouchers->reversal($type, $header->number),
+            $fixedFlag,
+        ));
     }
 
+    /**
+     * Replaces the voucher's lines, date and concept: POST tipo_comprobante,
+     * consecutivo, fecha, concepto and items (JSON), when the user may
+     * change documents of that date.
+     */
     public function update() {
-        if (!empty($_SESSION)) {
-            $tipoComprobante = $_POST['tipo_comprobante'];
-            $consecutivo = $_POST['consecutivo'];
-            $fecha = $_POST['fecha'];
-            $concepto = replaceChar(strClean($_POST['concepto']));
-            $items = json_decode($_POST['items'], true);
-
-            if (checkBlock($_SESSION['cedulausu'], $fecha)) {
-                if ($this->model->deleteComprobanteDet($tipoComprobante, $consecutivo)) {
-                    if ($this->model->insertComprobanteDet($tipoComprobante, $consecutivo, $fecha, $items)) {
-                        $this->model->updateComprobanteCab($tipoComprobante, $consecutivo, $fecha, $concepto);
-                        $arrResponse = ["status" => true, "msg" => "Comprobante actualizado con exito!"];    
-                    } else {
-                        $arrResponse = ["status" => false, "msg" => "Error al actualizar comprobante"];    
-                    }
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "Error al actualizar comprobante"];
-                }
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!"];
-            }
-            
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        $connection = Database::mysqli();
+        $date = (string) ($_POST['fecha'] ?? '');
+        if (! (new ClosedPeriod($connection))->isOpenFor((string) $_SESSION['cedulausu'], $date)) {
+            $this->respond(['status' => false, 'msg' => 'Fecha de comprobante se encuentra bloqueada!']);
         }
-        die();
+
+        (new VoucherEditor($connection))->update(
+            (string) ($_POST['tipo_comprobante'] ?? ''),
+            (string) ($_POST['consecutivo'] ?? ''),
+            $date,
+            replaceChar(strClean($_POST['concepto'] ?? '')),
+            VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+        );
+        $this->respond(['status' => true, 'msg' => 'Comprobante actualizado con exito!']);
     }
 
+    /**
+     * Annuls the voucher: POST tipo_comprobante, consecutivo and fecha, when
+     * the user may change documents of that date.
+     */
     public function anular() {
-        if (!empty($_SESSION)) {
-            $tipoComprobante = $_POST['tipo_comprobante'];
-            $consecutivo = $_POST['consecutivo'];
-            $fecha = $_POST['fecha'];
-
-            if (checkBlock($_SESSION['cedulausu'], $fecha)) {
-                if ($this->model->anulaComprobante($tipoComprobante, $consecutivo)) {
-                    $arrResponse = ["status" => true, "msg" => "Comprobante anulado con exito!"];    
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "Error al anular comprobante"];    
-                }
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Fecha de comprobante se encuentra bloqueada!"];
-            }
-
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        $connection = Database::mysqli();
+        if (! (new ClosedPeriod($connection))->isOpenFor((string) $_SESSION['cedulausu'], (string) ($_POST['fecha'] ?? ''))) {
+            $this->respond(['status' => false, 'msg' => 'Fecha de comprobante se encuentra bloqueada!']);
         }
+
+        (new VoucherEditor($connection))->annul((string) ($_POST['tipo_comprobante'] ?? ''), (string) ($_POST['consecutivo'] ?? ''));
+        $this->respond(['status' => true, 'msg' => 'Comprobante anulado con exito!']);
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }
