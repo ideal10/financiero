@@ -80,14 +80,12 @@ final class VoucherRepository
 
     /**
      * The number the next voucher of this type gets: one after the highest,
-     * 1 for the first. Only a preview: VoucherEditor::create() takes it
-     * again when it saves.
+     * 1 for the first. Only a preview: VoucherStore::create() takes it
+     * again, under a lock, when it saves.
      */
     public function nextNumber(string $type): string
     {
-        $rows = Query::select($this->connection, 'SELECT MAX(numerotipo) AS last_number FROM comprobante_cab WHERE tipo_comp = ?', [$type]);
-
-        return (string) ((int) ($rows[0]['last_number'] ?? 0) + 1);
+        return (string) ((new VoucherReader($this->connection))->lastNumber((int) $type) + 1);
     }
 
     /**

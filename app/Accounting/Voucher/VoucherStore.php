@@ -277,7 +277,7 @@ final class VoucherStore
                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, '1', ?, ?, ?, ?, ?, ?, ?)",
                 [
                     $key->lineVoucherId(), $line->account, $line->thirdParty, $line->costCenter, $line->detail, $line->cheque,
-                    $line->debit, $line->credit, $fiscalYear, $key->type, $key->number,
+                    self::storedAmount($line->debit), self::storedAmount($line->credit), $fiscalYear, $key->type, $key->number,
                     $line->assetNumber, $line->quantity, $line->warehouseLocation, $line->cadastralCode,
                 ],
             );
@@ -366,6 +366,12 @@ final class VoucherStore
         if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1 || ! checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
             throw new InvalidVoucherWrite('La fecha del comprobante no es válida.');
         }
+    }
+
+    /** A blank amount, as the screens post an empty side, is 0. */
+    private static function storedAmount(string $amount): string
+    {
+        return trim($amount) === '' ? '0' : $amount;
     }
 
     /**

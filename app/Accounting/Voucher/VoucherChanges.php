@@ -11,14 +11,14 @@ use mysqli;
 
 /**
  * Creates a voucher from the Crear screen, or saves or annuls one from the
- * voucher search screen, once it passes VoucherChangeRules and the user may
- * change documents of its date: when saving, of both its stored and new
- * dates, so a voucher of a closed period can neither be moved out of it nor
- * into it.
+ * voucher search screen, once it passes VoucherChangeRules. VoucherStore
+ * checks that the user may change documents of its dates: when saving, of
+ * both its stored and new dates, so a voucher of a closed period can neither
+ * be moved out of it nor into it.
  */
 final class VoucherChanges
 {
-    public const string CLOSED_PERIOD = 'Fecha de comprobante se encuentra bloqueada!';
+    public const string CLOSED_PERIOD = WriteGuard::CLOSED_PERIOD;
 
     private readonly VoucherRepository $vouchers;
 
@@ -36,8 +36,7 @@ final class VoucherChanges
      */
     public function create(string $user, string $type, string $date, string $concept, array $lines, ?AuditContext $audit = null): VoucherHeader|string
     {
-        $error = VoucherChangeRules::createError($type, $this->vouchers->fixedFlag($type), $date, $concept, $lines)
-            ?? $this->closedPeriodError($user, [$date]);
+        $error = VoucherChangeRules::createError($type, $this->vouchers->fixedFlag($type), $date, $concept, $lines);
         if ($error !== null) {
             return $error;
         }
@@ -45,7 +44,11 @@ final class VoucherChanges
         $typeName = (string) $this->vouchers->typeName($type);
         $entry = $audit === null ? null : fn (VoucherHeader $header): AuditEntry => VoucherAudit::created($audit, new VoucherExport($header, $typeName, $lines));
 
-        return (new VoucherEditor($this->connection))->create($type, $date, $concept, $lines, $entry);
+        try {
+            return $this->editor($user)->create($type, $date, $concept, $lines, $entry);
+        } catch (InvalidVoucherWrite $e) {
+            return $e->getMessage();
+        }
     }
 
     /**
@@ -65,13 +68,17 @@ final class VoucherChanges
             $date,
             $concept,
             $lines,
-        ) ?? $this->closedPeriodError($user, [$stored->date, $date]);
+        );
         if ($error !== null) {
             return $error;
         }
 
         $entry = $audit === null ? null : VoucherAudit::edited($audit, $this->before($stored, $type), $date, $concept, $lines);
-        (new VoucherEditor($this->connection))->update($type, $number, $date, $concept, $lines, $entry);
+        try {
+            $this->editor($user)->update($type, $number, $date, $concept, $lines, $entry);
+        } catch (InvalidVoucherWrite $e) {
+            return $e->getMessage();
+        }
 
         return null;
     }
@@ -85,14 +92,17 @@ final class VoucherChanges
     public function annul(string $user, string $type, string $number, ?AuditContext $audit = null): ?string
     {
         $stored = $this->stored($type, $number);
-        $error = VoucherChangeRules::annulError($stored, $this->vouchers->fixedFlag($type))
-            ?? $this->closedPeriodError($user, [$stored->date]);
+        $error = VoucherChangeRules::annulError($stored, $this->vouchers->fixedFlag($type));
         if ($error !== null) {
             return $error;
         }
 
         $entry = $audit === null ? null : VoucherAudit::annulled($audit, $this->before($stored, $type));
-        (new VoucherEditor($this->connection))->annul($type, $number, $entry);
+        try {
+            $this->editor($user)->annul($type, $number, $entry);
+        } catch (InvalidVoucherWrite $e) {
+            return $e->getMessage();
+        }
 
         return null;
     }
@@ -114,18 +124,8 @@ final class VoucherChanges
         return new VoucherExport($stored, $this->vouchers->typeName($type) ?? '', $this->vouchers->lines($type, $stored->number, new VoucherNames($this->connection)));
     }
 
-    /**
-     * @param  list<string>  $dates
-     */
-    private function closedPeriodError(string $user, array $dates): ?string
+    private function editor(string $user): VoucherEditor
     {
-        $period = new ClosedPeriod($this->connection);
-        foreach ($dates as $date) {
-            if (! $period->isOpenFor($user, $date)) {
-                return self::CLOSED_PERIOD;
-            }
-        }
-
-        return null;
+        return new VoucherEditor($this->connection, WriteGuard::forUser(new ClosedPeriod($this->connection), $user));
     }
 }
