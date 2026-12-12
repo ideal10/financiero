@@ -6,13 +6,15 @@ namespace App\Accounting\Voucher;
 
 use App\Accounting\ClosedPeriod;
 use App\Audit\AuditContext;
+use App\Audit\AuditEntry;
 use mysqli;
 
 /**
- * Saves or annuls a voucher from the voucher search screen once the stored
- * voucher passes VoucherChangeRules and the user may change documents of
- * its stored date, and, when saving, of the new one: a voucher of a closed
- * period can neither be moved out of it nor into it.
+ * Creates a voucher from the Crear screen, or saves or annuls one from the
+ * voucher search screen, once it passes VoucherChangeRules and the user may
+ * change documents of its date: when saving, of both its stored and new
+ * dates, so a voucher of a closed period can neither be moved out of it nor
+ * into it.
  */
 final class VoucherChanges
 {
@@ -23,6 +25,27 @@ final class VoucherChanges
     public function __construct(private readonly mysqli $connection)
     {
         $this->vouchers = new VoucherRepository($connection);
+    }
+
+    /**
+     * Creates an active voucher with the next number of its type, logged in
+     * the audit log when $audit is given.
+     *
+     * @param  list<VoucherLine>  $lines
+     * @return VoucherHeader|string the saved voucher, or why it was not saved
+     */
+    public function create(string $user, string $type, string $date, string $concept, array $lines, ?AuditContext $audit = null): VoucherHeader|string
+    {
+        $error = VoucherChangeRules::createError($type, $this->vouchers->fixedFlag($type), $date, $concept, $lines)
+            ?? $this->closedPeriodError($user, [$date]);
+        if ($error !== null) {
+            return $error;
+        }
+
+        $typeName = (string) $this->vouchers->typeName($type);
+        $entry = $audit === null ? null : fn (VoucherHeader $header): AuditEntry => VoucherAudit::created($audit, new VoucherExport($header, $typeName, $lines));
+
+        return (new VoucherEditor($this->connection))->create($type, $date, $concept, $lines, $entry);
     }
 
     /**

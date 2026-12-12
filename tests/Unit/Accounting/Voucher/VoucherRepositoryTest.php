@@ -42,6 +42,37 @@ final class VoucherRepositoryTest extends TestCase
         $this->assertSame(['6', '9', '10'], array_column($repository->types(''), 'code'));
     }
 
+    public function test_the_crear_screen_lists_the_active_types_made_by_hand(): void
+    {
+        $con = $this->voucherDatabase();
+        $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES
+            ('NOTA 10', 'S', '10', 'N', '5', 1), ('NOTA 9', 'S', '9', 'N', '5', 1), ('INACTIVA', 'N', '8', 'N', '5', 1), ('EGRESO', 'S', '6', 'S', '1', 1)");
+
+        $this->assertSame([['code' => '9', 'name' => 'NOTA 9'], ['code' => '10', 'name' => 'NOTA 10']], (new VoucherRepository($con))->creatableTypes());
+    }
+
+    public function test_it_reads_the_category_of_a_type(): void
+    {
+        $con = $this->voucherDatabase();
+        $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES ('NOTA', 'S', '16', 'N', '5', 1)");
+        $repository = new VoucherRepository($con);
+
+        $this->assertSame('5', $repository->category('16'));
+        $this->assertNull($repository->category('17'));
+    }
+
+    public function test_the_next_number_follows_the_highest_of_the_type(): void
+    {
+        $con = $this->voucherDatabase();
+        foreach ([9, 100, 10] as $number) {
+            $this->seedVoucher($con, 16, $number);
+        }
+        $repository = new VoucherRepository($con);
+
+        $this->assertSame('101', $repository->nextNumber('16'));
+        $this->assertSame('1', $repository->nextNumber('17'));
+    }
+
     public function test_the_fixed_flag_compares_the_code_as_a_number(): void
     {
         $con = $this->voucherDatabase();

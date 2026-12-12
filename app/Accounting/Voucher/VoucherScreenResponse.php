@@ -40,6 +40,44 @@ final class VoucherScreenResponse
     }
 
     /**
+     * The voucher types and cost centers the Crear form opens with.
+     *
+     * @param  list<array{code: string, name: string}>  $types
+     * @param  list<array{code: string, name: string}>  $costCenters
+     * @return array{tipo_comprobantes: list<array{codigo: string, nombre: string}>, centro_costos: list<array{id_cc: string, nombre: string}>}
+     */
+    public static function createOptions(array $types, array $costCenters): array
+    {
+        return [
+            'tipo_comprobantes' => array_map(fn (array $type): array => ['codigo' => $type['code'], 'nombre' => $type['name']], $types),
+            'centro_costos' => self::costCenters($costCenters),
+        ];
+    }
+
+    /**
+     * The result of saving a new voucher: where the screen goes to see it.
+     *
+     * @return array{status: true, msg: string, categoria: string, consecutivo: string}
+     */
+    public static function created(VoucherHeader $header, string $category): array
+    {
+        return ['status' => true, 'msg' => 'Comprobante contable guardado con exito!', 'categoria' => $category, 'consecutivo' => $header->number];
+    }
+
+    /**
+     * The lines of a loaded template, or why it was refused.
+     *
+     * @param  list<VoucherLine>|string  $lines
+     * @return array{status: true, data: list<array<string, string>>}|array{status: false, msg: string}
+     */
+    public static function templateLines(array|string $lines): array
+    {
+        return is_string($lines)
+            ? ['status' => false, 'msg' => $lines]
+            : ['status' => true, 'data' => array_map(self::line(...), $lines)];
+    }
+
+    /**
      * The categories and cost centers the search form opens with.
      *
      * @param  list<array{id: string, name: string}>  $categories
@@ -50,7 +88,7 @@ final class VoucherScreenResponse
     {
         return [
             'categorias' => array_map(fn (array $category): array => ['id' => $category['id'], 'nombre' => $category['name']], $categories),
-            'centro_costos' => array_map(fn (array $costCenter): array => ['id_cc' => $costCenter['code'], 'nombre' => $costCenter['name']], $costCenters),
+            'centro_costos' => self::costCenters($costCenters),
         ];
     }
 
@@ -138,6 +176,15 @@ final class VoucherScreenResponse
             'valor_debito_format' => number_format((float) $line->debit, 2),
             'valor_credito_format' => number_format((float) $line->credit, 2),
         ];
+    }
+
+    /**
+     * @param  list<array{code: string, name: string}>  $costCenters
+     * @return list<array{id_cc: string, nombre: string}>
+     */
+    private static function costCenters(array $costCenters): array
+    {
+        return array_map(fn (array $costCenter): array => ['id_cc' => $costCenter['code'], 'nombre' => $costCenter['name']], $costCenters);
     }
 
     /**

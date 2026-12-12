@@ -31,6 +31,22 @@ final class VoucherChangeRulesTest extends TestCase
         $this->assertSame(VoucherChangeRules::ANNULLED_OR_REVERSED, VoucherChangeRules::updateError($this->active(), 'N', true, '2024-01-01', 'PAGO', $this->balanced()));
     }
 
+    public function test_a_balanced_voucher_of_a_type_made_by_hand_may_be_created(): void
+    {
+        $this->assertNull(VoucherChangeRules::createError('16', 'N', '2024-01-01', 'PAGO', $this->balanced()));
+    }
+
+    public function test_creating_is_refused_in_the_order_the_crear_screen_checks(): void
+    {
+        $this->assertSame(VoucherChangeRules::HEADER_REQUIRED, VoucherChangeRules::createError('', null, '2024-01-01', 'PAGO', []));
+        $this->assertSame(VoucherChangeRules::HEADER_REQUIRED, VoucherChangeRules::createError('16', 'N', '', 'PAGO', $this->balanced()));
+        $this->assertSame(VoucherChangeRules::HEADER_REQUIRED, VoucherChangeRules::createError('16', 'N', '2024-01-01', ' ', []));
+        $this->assertSame(VoucherChangeRules::TYPE_NOT_FOUND, VoucherChangeRules::createError('99', null, '2024-01-01', 'PAGO', $this->balanced()));
+        $this->assertSame(VoucherChangeRules::TYPE_NOT_CREATABLE, VoucherChangeRules::createError('6', 'S', '2024-01-01', 'PAGO', $this->balanced()));
+        $this->assertSame(VoucherChangeRules::NO_LINES, VoucherChangeRules::createError('16', 'N', '2024-01-01', 'PAGO', []));
+        $this->assertSame(VoucherChangeRules::UNBALANCED, VoucherChangeRules::createError('16', 'N', '2024-01-01', 'PAGO', [new VoucherLine('1', '1', '01', 'X', '10', '0')]));
+    }
+
     public function test_the_balance_is_compared_in_cents(): void
     {
         $this->assertTrue(VoucherChangeRules::isBalanced([

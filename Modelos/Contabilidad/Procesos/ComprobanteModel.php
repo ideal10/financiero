@@ -1,13 +1,11 @@
 <?php
 
 /**
- * Only the Crear screen still uses this model: getConsecutivoComprobante(),
- * existeCuentaContable(), existeCentroCosto(), getCategoriaComprobante() and
- * insertComprobante().
- *
- * RETIRED: every other method. The Buscar screen and the account and third
- * party pickers now read and write through App\Accounting\Voucher, with
- * prepared statements and the same results.
+ * RETIRED: nothing calls this model any more. The Crear and Buscar screens,
+ * the template loader and the account and third party pickers read and
+ * write through App\Accounting\Voucher, with prepared statements, one
+ * transaction per change and the audit log. It is kept because the
+ * Comprobante controller's base class still loads it.
  */
 class ComprobanteModel extends Mysql {
     public $nivelCuenta;

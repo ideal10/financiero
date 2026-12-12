@@ -10,14 +10,41 @@ use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
 
 /**
- * The audit entries of the voucher search screen: an edit, with the header
- * before and after and the lines it had and has, and an annulment, with the
- * voucher it annulled. The reference is "type-number".
+ * The audit entries of the voucher screens: a creation, with the voucher
+ * and its lines, an edit, with the header before and after and the lines it
+ * had and has, and an annulment, with the voucher it annulled. The
+ * reference is "type-number".
  */
 final class VoucherAudit
 {
     /** The function its entries are listed under in the audit report. */
     public const string FUNCTION_NAME = 'Comprobante contable';
+
+    /**
+     * @param  VoucherExport  $voucher  the voucher as it was saved
+     */
+    public static function created(AuditContext $context, VoucherExport $voucher): AuditEntry
+    {
+        return new AuditEntry(
+            $context,
+            AuditAction::Create,
+            self::FUNCTION_NAME,
+            self::reference($voucher->header),
+            new AuditDetail(
+                [
+                    'Comprobante' => self::typeLabel($voucher),
+                    'Número' => $voucher->header->number,
+                    'Fecha' => $voucher->displayDate(),
+                    'Concepto' => $voucher->header->concept,
+                    'Total débito' => self::money($voucher->totalDebit()),
+                    'Total crédito' => self::money($voucher->totalCredit()),
+                    'Líneas' => (string) count($voucher->lines),
+                ],
+                ['Cuenta', 'Tercero', 'Centro de costo', 'Detalle', 'Débito', 'Crédito'],
+                array_map(fn (array $row): array => array_slice($row, 1), self::rows('', $voucher->lines)),
+            ),
+        );
+    }
 
     /**
      * @param  VoucherExport  $before  the stored voucher before the change

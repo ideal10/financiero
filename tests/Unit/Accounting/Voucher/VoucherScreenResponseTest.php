@@ -96,4 +96,30 @@ final class VoucherScreenResponseTest extends TestCase
             VoucherScreenResponse::thirdParties(['rows' => [['document' => '1001', 'name' => 'ANA']], 'pagination' => new Pagination(1, 1, 25)]),
         );
     }
+
+    public function test_the_crear_form_options_have_the_legacy_keys(): void
+    {
+        $this->assertSame(
+            ['tipo_comprobantes' => [['codigo' => '16', 'nombre' => 'NOTA']], 'centro_costos' => [['id_cc' => '01', 'nombre' => 'CENTRAL']]],
+            VoucherScreenResponse::createOptions([['code' => '16', 'name' => 'NOTA']], [['code' => '01', 'name' => 'CENTRAL']]),
+        );
+    }
+
+    public function test_a_created_voucher_tells_the_screen_where_to_find_it(): void
+    {
+        $this->assertSame(
+            ['status' => true, 'msg' => 'Comprobante contable guardado con exito!', 'categoria' => '5', 'consecutivo' => '11'],
+            VoucherScreenResponse::created(new VoucherHeader('11', '16', '2024-05-05', 'NUEVO', '1'), '5'),
+        );
+    }
+
+    public function test_template_lines_are_table_rows_or_the_refusal(): void
+    {
+        $loaded = VoucherScreenResponse::templateLines([new VoucherLine('110505001', '1001', '01', 'PAGO', '10', '0', 'CAJA', 'ANA', 'CENTRAL')]);
+
+        $this->assertTrue($loaded['status']);
+        $this->assertSame('110505001 - CAJA', $loaded['data'][0]['cuenta']);
+        $this->assertSame('10.00', $loaded['data'][0]['valor_debito_format']);
+        $this->assertSame(['status' => false, 'msg' => 'No existe'], VoucherScreenResponse::templateLines('No existe'));
+    }
 }

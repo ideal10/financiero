@@ -3,6 +3,7 @@ use App\Accounting\CostCenterRepository;
 use App\Audit\AuditContext;
 use App\Accounting\Voucher\VoucherChanges;
 use App\Accounting\Voucher\VoucherExport;
+use App\Accounting\Voucher\VoucherHeader;
 use App\Accounting\Voucher\VoucherNames;
 use App\Accounting\Voucher\VoucherPdf;
 use App\Accounting\Voucher\VoucherPickerSearch;
@@ -10,6 +11,7 @@ use App\Accounting\Voucher\VoucherRepository;
 use App\Accounting\Voucher\VoucherScreenRequest;
 use App\Accounting\Voucher\VoucherScreenResponse;
 use App\Accounting\Voucher\VoucherSpreadsheet;
+use App\Accounting\Voucher\VoucherTemplate;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -61,6 +63,11 @@ class Comprobante extends Controllers{
             die();
         }
     }
+    /**
+     * RETIRED: no route reaches this action and its view
+     * (comprobante-ver.php) does not exist; the Buscar screen shows, edits
+     * and annuls a voucher.
+     */
     public function ver($params){
         $this->requirePermission('r');
         if(!empty($_SESSION)){  
@@ -113,18 +120,16 @@ class Comprobante extends Controllers{
         }
     }
 
+    /**
+     * The Excel template the Crear screen loads lines from.
+     */
     public function excelFormato(){
         $this->requirePermission('w');
-        if(!empty($_SESSION)){
-            $data['titulo_pagina'] = "FORMATO CARGUE DE COMPROBANTE CONTABLE";
-            $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] ="formato_comprobante_manual_".random_int(0, mt_getrandmax())*1000;;
-            $data['data'] = $_POST['data'];
-            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-formato-crear",$data,true);
-        }else{
-            header("location: ".URL);
-            die();
-        }
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.VoucherTemplate::FILE_NAME.'.xlsx"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter(VoucherTemplate::build(), 'Xlsx')->save('php://output');
+        die();
     }
 
     /**
@@ -167,24 +172,26 @@ class Comprobante extends Controllers{
     /* --------------------------
                 METODOS
     --------------------------- */
+    /**
+     * The voucher types made by hand and the active cost centers the Crear
+     * form opens with.
+     */
     public function getInitialData() {
         $this->requirePermission('w', json: true);
-        if(!empty($_SESSION)) {
-            $arrResponse = ["tipo_comprobantes" => getAllTipoComprobantes('', 'N'), "centro_costos" => getAllCentroCostos(), "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $connection = Database::mysqli();
+        $this->respond(VoucherScreenResponse::createOptions(
+            (new VoucherRepository($connection))->creatableTypes(),
+            (new CostCenterRepository($connection))->active(),
+        ));
     }
 
+    /**
+     * The number the next voucher of a type would get: POST
+     * tipo_comprobante. Saving takes it again.
+     */
     public function getConsecutivo() {
         $this->requirePermission('w', json: true);
-        if(!empty($_SESSION)) {
-            $tipoComprobante = strClean($_POST['tipo_comprobante']);
-            $consecutivo = $this->model->getConsecutivoComprobante($tipoComprobante);
-            $arrResponse = ["consecutivo" => $consecutivo];    
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
-        die();   
+        $this->respond(['consecutivo' => (new VoucherRepository(Database::mysqli()))->nextNumber((string) ($_POST['tipo_comprobante'] ?? ''))]);
     }
 
     /**
@@ -225,105 +232,53 @@ class Comprobante extends Controllers{
         $this->respond(VoucherScreenResponse::thirdPartyName((new VoucherNames(Database::mysqli()))->thirdParty($document)));
     }
 
+    /**
+     * The lines of a filled template: POST file. Every account must be
+     * auxiliary and every third party and cost center must exist.
+     */
     public function cargueFormato() {
         $this->requirePermission('w', json: true);
-        if (!empty($_SESSION)) {
-            $data = [];
-            $error = false;
-            $tmpfname = $_FILES['file']['tmp_name'];
-            $excelReader = IOFactory::createReaderForFile($tmpfname);
-            $excelObj = $excelReader->load($tmpfname);
-            $hojaDatos = $excelObj->getSheet(0);
-            $lastRowFormatos = $hojaDatos->getHighestRow();
-
-            for ($i=4; $i <= $lastRowFormatos ; $i++) {
-                $cuenta = (int) $hojaDatos->getCell("A$i")->getValue();
-                $tercero = (int) $hojaDatos->getCell("B$i")->getValue();
-                $centroCosto = str_pad($hojaDatos->getCell("C$i")->getValue(), 2, "0", STR_PAD_LEFT); //Agregar un cero por delante
-                $detalle = replaceChar(strClean($hojaDatos->getCell("D$i")->getValue())); //Limpiar
-                $valorDebito = round($hojaDatos->getCell("E$i")->getValue(), 2); //redondear a dos cifras
-                $valorCredito = round($hojaDatos->getCell("F$i")->getValue(), 2); //redondear a dos cifras
-
-                $requestCuenta = $this->model->existeCuentaContable($cuenta);
-                if (empty($requestCuenta)) {
-                    $error = true;
-                    $arrResponse = ["status" => false, "msg" => "La cuenta $cuenta en la fila $i no existe en el catálogo de cuentas o no corresponde a una cuenta auxiliar. Por favor, verifique la información e intente nuevamente."];
-                    goto salir;
-                }
-
-                $requestTercero = getTercero($tercero);
-                if (empty($requestTercero)) {
-                    $error = true;
-                    $arrResponse = ["status" => false, "msg" => "El tercero $tercero en la fila $i no existe en la base de datos de terceros del sistema. Por favor, verifique la información e intente nuevamente."];
-                    goto salir;
-                }
-
-                $requestCentroCosto = $this->model->existeCentroCosto($centroCosto);
-                if (empty($requestCentroCosto)) {
-                    $error = true;
-                    $arrResponse = ["status" => false, "msg" => "El centro de costo $centroCosto en la fila $i no esta creado en el sistema. Por favor, verifique la información e intente nuevamente."];
-                    goto salir;
-                }
-
-                $nombreCuenta = $requestCuenta['nombre'];
-                $nombreTercero = $requestTercero['nombre'];
-                $nombreCentroCosto = $requestCentroCosto['nombre'];
-
-                $arrTemp = [
-                    "numero_cuenta" => $cuenta,
-                    "cuenta" => $cuenta . " - " . $nombreCuenta,
-                    "documento" => $tercero,
-                    "tercero" => $tercero . " - " . $nombreTercero,
-                    "nombre_centro_costo" => $nombreCentroCosto,
-                    "centro_costo" => $centroCosto,
-                    "detalle" => $detalle,
-                    "valor_debito" => $valorDebito,
-                    "valor_debito_format" => number_format($valorDebito, 2),
-                    "valor_credito" => $valorCredito,
-                    "valor_credito_format" => number_format($valorCredito, 2)
-                ];
-                
-                array_push($data, $arrTemp);
-            }
-
-            if ($error == false) {
-                //Se genera un error en las validaciones
-                $arrResponse = ["status" => true, "data" => $data];
-            }
-
-            salir:
-
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        try {
+            $sheet = IOFactory::load((string) ($_FILES['file']['tmp_name'] ?? ''))->getSheet(0);
+        } catch (Throwable $e) {
+            $this->respond(['status' => false, 'msg' => 'El archivo no se pudo leer; por favor, utiliza nuestra plantilla.']);
         }
-        die();
+
+        $this->respond(VoucherScreenResponse::templateLines(VoucherTemplate::read(
+            $sheet,
+            new VoucherNames(Database::mysqli()),
+            fn (string $text): string => replaceChar(strClean($text)),
+        )));
     }
 
+    /**
+     * Creates the voucher with the next number of its type: POST
+     * tipo_comprobante, fecha, concepto and items (JSON). The type must be
+     * one made by hand, the voucher balanced, and the user allowed to
+     * change documents of its date (see VoucherChanges). Nothing is saved
+     * when a write fails.
+     */
     public function save() {
         $this->requirePermission('w', json: true);
-        if (!empty($_SESSION)) {
-            $arrCab = [
-                "tipo_comprobante" => $_POST['tipo_comprobante'],
-                "fecha" => $_POST['fecha'],
-                "concepto" => replaceChar(strClean($_POST['concepto']))
-            ];
-            if (checkBlock($_SESSION['cedulausu'], $arrCab['fecha'])) {
-                $arrItems = json_decode($_POST['items'], true);
-    
-                $requestSave = $this->model->insertComprobante($arrCab, $arrItems);
-    
-                if ($requestSave['status']) {
-                    $categoria = $this->model->getCategoriaComprobante($arrCab['tipo_comprobante']);
-                    $arrResponse = ["status" => true, "msg" => "Comprobante contable guardado con exito!", "categoria" => $categoria, "consecutivo" => $requestSave['consecutivo']];
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "Error al guardar el comprobante"];
-                }
-            } else {
-                $arrResponse = ["status" => false, "msg" => "La fecha seleccionada se encuentra bloqueada por el administrador"];
-            }
-
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        $connection = Database::mysqli();
+        $type = (string) ($_POST['tipo_comprobante'] ?? '');
+        try {
+            $result = (new VoucherChanges($connection))->create(
+                (string) $_SESSION['cedulausu'],
+                $type,
+                (string) ($_POST['fecha'] ?? ''),
+                replaceChar(strClean($_POST['concepto'] ?? '')),
+                VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+                $this->auditContext(),
+            );
+        } catch (Throwable $e) {
+            error_log('Comprobante contable: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error al guardar el comprobante']);
         }
-        die();
+
+        $this->respond($result instanceof VoucherHeader
+            ? VoucherScreenResponse::created($result, (string) (new VoucherRepository($connection))->category($type))
+            : ['status' => false, 'msg' => $result]);
     }
 
     /**

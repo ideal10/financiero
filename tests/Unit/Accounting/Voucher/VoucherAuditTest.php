@@ -35,6 +35,19 @@ final class VoucherAuditTest extends TestCase
         $this->assertSame(['Nueva', '240501001', '1001', '01', 'Pago', '$0.00', '$2,000.00'], $entry->detail->rows[3]);
     }
 
+    public function test_a_creation_logs_the_voucher_and_its_lines(): void
+    {
+        $entry = VoucherAudit::created($this->context(), VoucherExportFixture::export());
+
+        $this->assertSame(AuditAction::Create, $entry->action);
+        $this->assertSame('16-9', $entry->reference);
+        $this->assertSame('16 - NOTA CONTABLE', $entry->detail?->header['Comprobante']);
+        $this->assertSame('$1,500.75', $entry->detail->header['Total crédito']);
+        $this->assertSame(['Cuenta', 'Tercero', 'Centro de costo', 'Detalle', 'Débito', 'Crédito'], $entry->detail->columns);
+        $this->assertCount(count(VoucherExportFixture::export()->lines), $entry->detail->rows);
+        $this->assertCount(6, $entry->detail->rows[0]);
+    }
+
     public function test_an_annulment_logs_the_voucher_it_annulled(): void
     {
         $entry = VoucherAudit::annulled($this->context(), VoucherExportFixture::export());

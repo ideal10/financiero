@@ -6,6 +6,7 @@ namespace Tests\Unit\Accounting\Voucher;
 
 use App\Accounting\Voucher\VoucherChangeRules;
 use App\Accounting\Voucher\VoucherChanges;
+use App\Accounting\Voucher\VoucherHeader;
 use App\Accounting\Voucher\VoucherLine;
 use App\Audit\AuditContext;
 use mysqli;
@@ -25,6 +26,55 @@ final class VoucherChangesTest extends TestCase
 
         $this->assertNull((new VoucherChanges($con))->update('100', '16', '9', '2024-05-05', 'NUEVO', $this->balanced()));
         $this->assertSame(['2024-05-05', 'NUEVO'], $con->query('SELECT fecha, concepto FROM comprobante_cab WHERE tipo_comp = 16 AND numerotipo = 9')->fetch_row());
+        $this->assertSame('2', $con->query('SELECT COUNT(*) FROM comprobante_det')->fetch_row()[0]);
+    }
+
+    public function test_a_valid_voucher_is_created_with_the_next_number(): void
+    {
+        $con = $this->database();
+
+        $header = (new VoucherChanges($con))->create('100', '16', '2024-05-05', 'NUEVO', $this->balanced());
+
+        $this->assertInstanceOf(VoucherHeader::class, $header);
+        $this->assertSame('11', $header->number);
+        $this->assertSame(['2024-05-05', 'NUEVO', '1'], $con->query('SELECT fecha, concepto, estado FROM comprobante_cab WHERE tipo_comp = 16 AND numerotipo = 11')->fetch_row());
+        $this->assertSame(
+            [['16', '11', '1', '10', '0', '1', '2024'], ['16', '11', '2', '0', '10', '1', '2024']],
+            $con->query('SELECT tipo_comp, numerotipo, cuenta, valdebito, valcredito, estado, vigencia FROM comprobante_det ORDER BY id_det')->fetch_all(),
+        );
+    }
+
+    public function test_a_creation_the_rules_or_the_closed_period_refuse_writes_nothing(): void
+    {
+        $con = $this->database();
+        $changes = new VoucherChanges($con);
+
+        $this->assertSame(VoucherChangeRules::TYPE_NOT_CREATABLE, $changes->create('100', '6', '2024-05-05', 'NUEVO', $this->balanced()));
+        $this->assertSame(VoucherChangeRules::TYPE_NOT_FOUND, $changes->create('100', '99', '2024-05-05', 'NUEVO', $this->balanced()));
+        $this->assertSame(VoucherChangeRules::UNBALANCED, $changes->create('100', '16', '2024-05-05', 'NUEVO', [new VoucherLine('1', '1', '01', 'X', '5', '0')]));
+        $this->assertSame(VoucherChanges::CLOSED_PERIOD, $changes->create('100', '16', '2022-12-31', 'NUEVO', $this->balanced()));
+        $this->assertSame(VoucherChanges::CLOSED_PERIOD, $changes->create('200', '16', '2024-05-05', 'NUEVO', $this->balanced()));
+
+        $this->assertSame('4', $con->query('SELECT COUNT(*) FROM comprobante_cab')->fetch_row()[0]);
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM comprobante_det')->fetch_row()[0]);
+    }
+
+    public function test_a_creation_is_logged_and_undone_when_its_audit_fails(): void
+    {
+        $con = $this->database();
+        $context = new AuditContext(1, 6, 42, '10.0.0.1', '2026-12-11 10:30:00');
+
+        (new VoucherChanges($con))->create('100', '16', '2024-05-05', 'NUEVO', $this->balanced(), $context);
+        $this->assertSame([['crear', '16-11']], $con->query('SELECT accion, consecutivo FROM auditoria')->fetch_all());
+        $this->assertStringContainsString('NOTA', (string) $con->query('SELECT detalle FROM auditoria')->fetch_row()[0]);
+
+        $con->query('DROP TABLE auditoria');
+        try {
+            (new VoucherChanges($con))->create('100', '16', '2024-05-06', 'OTRO', $this->balanced(), $context);
+            $this->fail('The creation should have failed.');
+        } catch (Throwable) {
+        }
+        $this->assertSame('0', $con->query("SELECT COUNT(*) FROM comprobante_cab WHERE concepto = 'OTRO'")->fetch_row()[0]);
         $this->assertSame('2', $con->query('SELECT COUNT(*) FROM comprobante_det')->fetch_row()[0]);
     }
 
