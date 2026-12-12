@@ -38,7 +38,11 @@ auxiliares.
 (el ícono se ve tenue cuando no tiene). La ventana permite escribirla,
 guardarla y limpiarla, como la ventana legacy `notascontabilidad.php`.
 
-**Excel:** exporta lo que muestra la pantalla.
+**Excel:** descarga `variaciones_relativas.xlsx`, recalculado en el servidor
+con los filtros del último **Generar**: la entidad, la vigencia frente a la
+anterior y el periodo, todas las cuentas con las columnas de la tabla (el
+porcentaje como número con formato de porcentaje), las cuentas mayores en
+negrilla y la fila de totales.
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 `cont-estadocomprobantes`). La página legacy no revisaba permisos.
@@ -109,8 +113,10 @@ mismos. Cambió lo siguiente:
 - **Excel:** el Excel legacy calculaba la variación al revés (anterior menos
   actual, sobre el saldo actual), escribía el porcentaje sin formato y ponía
   en negrilla las cuentas de menos de 9 dígitos. Ahora tiene las mismas
-  columnas, fórmulas, negrillas y totales que la pantalla, con el encabezado
-  de la entidad, en la paleta del sistema y en `.xlsx`.
+  columnas, fórmulas, negrillas y totales que la pantalla, en el Excel de
+  listados compartido (`App\Spreadsheet\ListingSpreadsheet`): encabezado de
+  la entidad, paleta de la interfaz, encabezados fijos con filtro y `.xlsx`.
+  Las cuentas sin variación ya no se sombrean: su porcentaje sale en 0,00 %.
 - **Doble clic:** abre el auxiliar con el último día real del mes; la página
   legacy le pasaba el día 31.
 - **Notas:** una ventana de la pantalla reemplaza al iframe. Se guardan con

@@ -10,7 +10,6 @@
  */
 import { crearReporte } from "./reporte_comprobantes.js";
 
-const urlControlador = base_url + "/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas";
 const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
 
 /** The note length the legacy window asked for (it did not enforce it). */
@@ -30,17 +29,9 @@ Vue.createApp({
             ...base.data.call(this),
             arrVigencias: [],
             arrPeriodos: [],
-            objGenerado: null,
             objNota: null,
             minimoNota,
         };
-    },
-    watch: {
-        ...base.watch,
-        /** The filters the report on screen was generated with, for the Excel and the notes. */
-        objReporte() {
-            this.objGenerado = { ...this.objFiltros };
-        },
     },
     methods: {
         ...base.methods,
@@ -53,28 +44,6 @@ Vue.createApp({
                 this.arrPeriodos = objData.periodos;
                 this.objFiltros.vigencias ||= String(objData.vigencias[0] ?? "");
             }
-        },
-
-        /** The Excel of the report on screen, in another tab. */
-        exportar() {
-            if (!this.objGenerado) {
-                Swal.fire("Atención!", "Genere el reporte primero.", "warning");
-                return;
-            }
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlControlador + "/exportar";
-            Object.entries(this.objGenerado).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
         },
 
         /** A detail account's ledger over the report's period, in another tab, as the legacy double click did. */
