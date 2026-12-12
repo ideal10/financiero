@@ -14,7 +14,16 @@ use App\Pdf\Issuer;
 use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
+/**
+ * Contabilidad > Procesos > Comprobantes: the Crear and Buscar screens of
+ * the accounting voucher. Every action needs the menu option's permission:
+ * read to see, search and export; write to create; update to save changes;
+ * delete to annul.
+ */
 class Comprobante extends Controllers{
+    /** The menu option the screens hang from, which carries their permissions. */
+    private const string OPTION = 'contabilidad/procesos/comprobantes/buscar';
+
     public function __construct(){
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -30,9 +39,10 @@ class Comprobante extends Controllers{
                 VISTAS
     --------------------------- */
     public function crear(){
+        $this->requirePermission('w');
         if(!empty($_SESSION)){
             $data['botones'] = [
-                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                "guardar" => ["mostrar"=>checkPermiso('w', self::OPTION),"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
@@ -51,10 +61,11 @@ class Comprobante extends Controllers{
         }
     }
     public function ver($params){
+        $this->requirePermission('r');
         if(!empty($_SESSION)){  
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
-                "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
+                "nuevo" => ["mostrar"=>checkPermiso('w', self::OPTION),"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
+                "guardar" => ["mostrar"=>checkPermiso('u', self::OPTION),"funcion"=>"update()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
                 "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
@@ -75,10 +86,11 @@ class Comprobante extends Controllers{
         }
     }
     public function buscar($params){
+        $this->requirePermission('r');
         if(!empty($_SESSION)){
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
-                "guardar" => ["mostrar"=>true,"funcion"=>"update()"],
+                "nuevo" => ["mostrar"=>checkPermiso('w', self::OPTION),"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
+                "guardar" => ["mostrar"=>checkPermiso('u', self::OPTION),"funcion"=>"update()"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
@@ -86,6 +98,8 @@ class Comprobante extends Controllers{
             ];
             $data['titulo_pagina'] = "Comprobante Contable";
             $data['nombre_tipo_pagina'] = "Buscar";
+            $data['puede_editar'] = checkPermiso('u', self::OPTION);
+            $data['puede_anular'] = checkPermiso('d', self::OPTION);
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "cont";
             $data['consecutivo'] = $params;
@@ -99,6 +113,7 @@ class Comprobante extends Controllers{
     }
 
     public function excelFormato(){
+        $this->requirePermission('w');
         if(!empty($_SESSION)){
             $data['titulo_pagina'] = "FORMATO CARGUE DE COMPROBANTE CONTABLE";
             $data['modulo'] = "CONTABILIDAD";
@@ -115,6 +130,7 @@ class Comprobante extends Controllers{
      * The Excel of the stored voucher: POST tipo_comprobante and consecutivo.
      */
     public function excelBuscar() {
+        $this->requirePermission('r');
         $connection = Database::mysqli();
         $export = $this->storedVoucher($connection);
 
@@ -131,6 +147,7 @@ class Comprobante extends Controllers{
      * The PDF of the stored voucher: POST tipo_comprobante and consecutivo.
      */
     public function pdfBuscar() {
+        $this->requirePermission('r');
         $connection = Database::mysqli();
         $export = $this->storedVoucher($connection);
 
@@ -150,6 +167,7 @@ class Comprobante extends Controllers{
                 METODOS
     --------------------------- */
     public function getInitialData() {
+        $this->requirePermission('w', json: true);
         if(!empty($_SESSION)) {
             $arrResponse = ["tipo_comprobantes" => getAllTipoComprobantes('', 'N'), "centro_costos" => getAllCentroCostos(), "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -158,6 +176,7 @@ class Comprobante extends Controllers{
     }
 
     public function getConsecutivo() {
+        $this->requirePermission('w', json: true);
         if(!empty($_SESSION)) {
             $tipoComprobante = strClean($_POST['tipo_comprobante']);
             $consecutivo = $this->model->getConsecutivoComprobante($tipoComprobante);
@@ -171,6 +190,7 @@ class Comprobante extends Controllers{
      * The account picker: POST search, limite_pagina and pagina_actual.
      */
     public function cuentasContables() {
+        $this->requirePermission('r', json: true);
         $page = VoucherScreenRequest::pickerPage($_POST);
         $search = (new VoucherPickerSearch(Database::mysqli()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
         $this->respond(VoucherScreenResponse::accounts($search));
@@ -180,6 +200,7 @@ class Comprobante extends Controllers{
      * The name of a typed account: POST cuenta.
      */
     public function nombreCuentaContable() {
+        $this->requirePermission('r', json: true);
         $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
         $this->respond(VoucherScreenResponse::accountName((new VoucherNames(Database::mysqli()))->account($account)));
     }
@@ -188,6 +209,7 @@ class Comprobante extends Controllers{
      * The third party picker: POST search, limite_pagina and pagina_actual.
      */
     public function terceros() {
+        $this->requirePermission('r', json: true);
         $page = VoucherScreenRequest::pickerPage($_POST);
         $search = (new VoucherPickerSearch(Database::mysqli()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
         $this->respond(VoucherScreenResponse::thirdParties($search));
@@ -197,11 +219,13 @@ class Comprobante extends Controllers{
      * The name of a typed third party: POST documento.
      */
     public function nombreTercero() {
+        $this->requirePermission('r', json: true);
         $document = replaceChar(strClean($_POST['documento'] ?? ''));
         $this->respond(VoucherScreenResponse::thirdPartyName((new VoucherNames(Database::mysqli()))->thirdParty($document)));
     }
 
     public function cargueFormato() {
+        $this->requirePermission('w', json: true);
         if (!empty($_SESSION)) {
             $data = [];
             $error = false;
@@ -274,6 +298,7 @@ class Comprobante extends Controllers{
     }
 
     public function save() {
+        $this->requirePermission('w', json: true);
         if (!empty($_SESSION)) {
             $arrCab = [
                 "tipo_comprobante" => $_POST['tipo_comprobante'],
@@ -304,6 +329,7 @@ class Comprobante extends Controllers{
      * The categories and cost centers the search form opens with.
      */
     public function getInitialSearch() {
+        $this->requirePermission('r', json: true);
         $connection = Database::mysqli();
         $this->respond(VoucherScreenResponse::searchOptions(
             (new VoucherRepository($connection))->categories(),
@@ -315,6 +341,7 @@ class Comprobante extends Controllers{
      * The voucher types of a category: POST categoria.
      */
     public function tipoComprobantes() {
+        $this->requirePermission('r', json: true);
         $this->respond(VoucherScreenResponse::types((new VoucherRepository(Database::mysqli()))->types((string) ($_POST['categoria'] ?? ''))));
     }
 
@@ -324,6 +351,7 @@ class Comprobante extends Controllers{
      * when consecutivo is empty.
      */
     public function dataComprobante() {
+        $this->requirePermission('r', json: true);
         $connection = Database::mysqli();
         $vouchers = new VoucherRepository($connection);
         $type = (string) ($_POST['tipo_comprobante'] ?? '');
@@ -352,6 +380,7 @@ class Comprobante extends Controllers{
      * voucher is left as it was when a write fails.
      */
     public function update() {
+        $this->requirePermission('u', json: true);
         try {
             $error = (new VoucherChanges(Database::mysqli()))->update(
                 (string) $_SESSION['cedulausu'],
@@ -377,6 +406,7 @@ class Comprobante extends Controllers{
      * change documents of its stored date (see VoucherChanges).
      */
     public function anular() {
+        $this->requirePermission('d', json: true);
         $error = (new VoucherChanges(Database::mysqli()))->annul(
             (string) $_SESSION['cedulausu'],
             (string) ($_POST['tipo_comprobante'] ?? ''),
@@ -406,6 +436,20 @@ class Comprobante extends Controllers{
         }
 
         return $export;
+    }
+
+    private function requirePermission(string $permission, bool $json = false): void
+    {
+        if (checkPermiso($permission, self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
     }
 
     /**

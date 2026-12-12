@@ -55,6 +55,9 @@ const app = ({
             arrCategorias: [],
             selectCategoria: [],
             bloqueoEditar: '',
+            txtFijo: '',
+            puedeEditar: false,
+            puedeAnular: false,
             txtGuardado: '',
             txtEstado: '1',
             arrConsecutivos: [],
@@ -64,6 +67,8 @@ const app = ({
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.puedeEditar = this.$refs.puedeEditar?.value === '1';
+        this.puedeAnular = this.$refs.puedeAnular?.value === '1';
         if(intPageVal == 2){
             this.getInitialSearch();
         }else if(intPageVal == 3){
@@ -453,7 +458,9 @@ const app = ({
             if (objData.status) {
                 this.intConsecutivo = objData.arr_cabecera.numerotipo;
                 this.txtEstado = objData.arr_cabecera.estado;
-                this.bloqueoEditar = objData.fijo;
+                // Sin permiso de actualizar, el comprobante se muestra como no editable.
+                this.txtFijo = objData.fijo;
+                this.bloqueoEditar = this.puedeEditar ? objData.fijo : "S";
                 this.txtFecha = objData.arr_cabecera.fecha;
                 this.txtConcepto = objData.arr_cabecera.concepto;
                 this.arrItems = objData.arr_items;
@@ -465,6 +472,7 @@ const app = ({
                 this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
                 this.txtEstado = "1";
                 this.bloqueoEditar = "S";
+                this.txtFijo = "";
                 this.arrItems = this.arrConsecutivos = this.arrReversion = [];
                 this.floatDiferencia = this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
             }

@@ -1,5 +1,6 @@
 <?php headerAdmin($data);?>
-<input type="hidden" ref="">
+<input type="hidden" ref="puedeEditar" value="<?= ! empty($data['puede_editar']) ? '1' : '0' ?>">
+<input type="hidden" ref="puedeAnular" value="<?= ! empty($data['puede_anular']) ? '1' : '0' ?>">
 <div>
     <div class="d-flex">
         <div class="form-control w-50">
@@ -65,7 +66,7 @@
             <h4 class="text-center mb-0 mt-0">{{ $formatNumber(floatDiferencia) }}</h4>
         </div>
 
-        <div class="form-control justify-between w-15" v-if="bloqueoEditar == 'N'">
+        <div class="form-control justify-between w-15" v-if="txtFijo == 'N' && puedeAnular">
             <label class="form-label" for=""></label>
             <button type="button" class="btn btn-danger btn-sm m-0" @click="anular()">Anular</button>
         </div>
