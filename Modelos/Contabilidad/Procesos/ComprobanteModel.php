@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * Only the Crear screen still uses this model: getConsecutivoComprobante(),
+ * existeCuentaContable(), existeCentroCosto(), getCategoriaComprobante() and
+ * insertComprobante().
+ *
+ * RETIRED: every other method. The Buscar screen and the account and third
+ * party pickers now read and write through App\Accounting\Voucher, with
+ * prepared statements and the same results.
+ */
 class ComprobanteModel extends Mysql {
     public $nivelCuenta;
     public function __construct(){

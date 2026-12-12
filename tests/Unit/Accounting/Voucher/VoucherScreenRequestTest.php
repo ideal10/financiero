@@ -1,0 +1,47 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Accounting\Voucher;
+
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherScreenRequest;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+
+final class VoucherScreenRequestTest extends TestCase
+{
+    public function test_posted_lines_keep_their_amounts_as_text_with_every_digit(): void
+    {
+        $items = json_encode([
+            ['numero_cuenta' => '110505001', 'cuenta' => '110505001 - CAJA', 'documento' => '1001', 'centro_costo' => '01', 'detalle' => 'CAJA', 'valor_debito' => '123456789012.345678', 'valor_credito' => '0'],
+            ['numero_cuenta' => '2405', 'documento' => 1001, 'centro_costo' => '02', 'detalle' => 'PAGO', 'valor_debito' => 0, 'valor_credito' => 1234567890123.45],
+            ['numero_cuenta' => '2405'],
+        ]);
+
+        $this->assertEquals([
+            new VoucherLine('110505001', '1001', '01', 'CAJA', '123456789012.345678', '0'),
+            new VoucherLine('2405', '1001', '02', 'PAGO', '0', '1234567890123.45'),
+            new VoucherLine('2405', '', '', '', '', ''),
+        ], VoucherScreenRequest::lines((string) $items));
+    }
+
+    public function test_anything_but_a_json_list_gives_no_lines(): void
+    {
+        $this->assertSame([], VoucherScreenRequest::lines('not json'));
+        $this->assertSame([], VoucherScreenRequest::lines(''));
+        $this->assertSame([], VoucherScreenRequest::lines('"text"'));
+    }
+
+    public function test_the_picker_page_is_read_as_numbers(): void
+    {
+        $this->assertSame(['per_page' => 25, 'page' => 3], VoucherScreenRequest::pickerPage(['limite_pagina' => '25', 'pagina_actual' => '3']));
+    }
+
+    public function test_an_empty_page_size_is_rejected_as_the_legacy_search_failed_on_it(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        VoucherScreenRequest::pickerPage(['limite_pagina' => '', 'pagina_actual' => '1']);
+    }
+}
