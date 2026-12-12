@@ -4,35 +4,48 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Accounting\PeriodMovements;
 
+use App\Accounting\PeriodMovements\PeriodMovementsCriteria;
 use App\Accounting\PeriodMovements\PeriodMovementsEntry;
 use App\Accounting\PeriodMovements\PeriodMovementsResult;
 use App\Accounting\PeriodMovements\PeriodMovementsSpreadsheet;
 use App\Pdf\Issuer;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PHPUnit\Framework\TestCase;
 
 final class PeriodMovementsSpreadsheetTest extends TestCase
 {
-    public function test_the_excel_lists_each_line_under_the_legacy_headings_with_no_totals(): void
+    public function test_the_excel_lists_each_voucher_with_its_lines_under_matching_headings(): void
     {
-        $entry = new PeriodMovementsEntry(true, '2026-03-10', '5', 'Recibo', '2', '2', '111005001', 'BANCO UNO', '01', '1001', 'ANA PEREZ', 'Abono', 250.5, 0.0);
-        $movements = new PeriodMovementsResult([$entry], 250.5, 0.0);
+        $movements = new PeriodMovementsResult([
+            new PeriodMovementsEntry(true, '2026-03-10', '5', 'Recibo', '2', '0002', '111005001', 'BANCO UNO', '01', '1001', 'ANA PEREZ', 'Abono', 250.5, 0.0),
+            new PeriodMovementsEntry(false, '2026-03-10', '5', 'Recibo', '2', '0002', '410505', 'INGRESOS', '01', '1001', 'ANA PEREZ', 'Abono', 0.0, 250.5),
+        ], 250.5, 250.5);
 
-        $sheet = (new PeriodMovementsSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $movements, '01/03/2026 - 31/03/2026'))->build()->getActiveSheet();
+        $sheet = (new PeriodMovementsSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $movements, new PeriodMovementsCriteria('2026-03-01', '2026-03-31', '5'), 'Recibo', '12/12/2026 09:00'))->build()->getActiveSheet();
 
-        $this->assertSame(['MUNICIPIO - 800123-1', 'MOVIMIENTOS CONTABLES - Periodo: 01/03/2026 - 31/03/2026'], [$sheet->getCell('A1')->getValue(), $sheet->getCell('A2')->getValue()]);
+        $this->assertSame('MOVIMIENTOS POR PERIODO', $sheet->getCell('B3')->getValue());
+        $this->assertSame('Del 01/03/2026 al 31/03/2026   ·   Tipo de comprobante: Recibo   ·   Generado el 12/12/2026 09:00', $sheet->getCell('B4')->getValue());
         $this->assertSame(
-            ['FECHA', 'TIPO COMPROBANTE', 'NO COMPROBANTE', 'CC', 'CUENTA', 'NOMBRE CUENTA', 'TERCERO', 'NOMBRE TERCERO', 'DETALLE', 'DEBITOS', 'CREDITOS'],
-            $sheet->rangeToArray('A3:K3', null, false, false)[0],
+            ['Fecha', 'Tipo comprobante', 'Número comprobante', 'Cuenta', 'Nombre cuenta', 'CC', 'Tercero', 'Nombre tercero', 'Detalle', 'Débitos', 'Créditos'],
+            $sheet->rangeToArray('A6:K6', null, false, false)[0],
         );
-        // As in the legacy export, the account sits under CC, its name under CUENTA and the cost center under NOMBRE CUENTA.
-        $this->assertSame(['2026-03-10', 'Recibo', '2', '111005001', 'BANCO UNO', '01', '1001', 'ANA PEREZ', 'Abono', 250.5, 0.0], $sheet->rangeToArray('A4:K4', null, false, false)[0]);
-        $this->assertSame(4, $sheet->getHighestRow());
+        $this->assertSame('10/03/2026', $sheet->getCell('A7')->getFormattedValue());
+        $this->assertSame('Recibo', $sheet->getCell('B7')->getValue());
+        $this->assertSame('0002', $sheet->getCell('C7')->getValue());
+        $this->assertSame(
+            ['10/03/2026', 'Recibo', '0002', '111005001', 'BANCO UNO', '01', '1001', 'ANA PEREZ', 'Abono', '250.50', '0.00'],
+            $sheet->rangeToArray('A8:K8', null, true, true)[0],
+        );
+        $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('D8')->getDataType());
+        $this->assertSame('TOTAL 2 MOVIMIENTOS', $sheet->getCell('A10')->getValue());
+        $this->assertSame([250.5, 250.5], [$sheet->getCell('J10')->getValue(), $sheet->getCell('K10')->getValue()]);
     }
 
-    public function test_an_empty_report_has_only_the_headings(): void
+    public function test_an_empty_report_keeps_its_heading_and_totals(): void
     {
-        $sheet = (new PeriodMovementsSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), new PeriodMovementsResult([], 0.0, 0.0), ''))->build()->getActiveSheet();
+        $sheet = (new PeriodMovementsSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), new PeriodMovementsResult([], 0.0, 0.0), new PeriodMovementsCriteria('2026-03-01', '2026-03-31'), '', '12/12/2026 09:00'))->build()->getActiveSheet();
 
-        $this->assertSame(3, $sheet->getHighestRow());
+        $this->assertStringContainsString('Tipo de comprobante: Todos', (string) $sheet->getCell('B4')->getValue());
+        $this->assertSame('TOTAL 0 MOVIMIENTOS', $sheet->getCell('A7')->getValue());
     }
 }

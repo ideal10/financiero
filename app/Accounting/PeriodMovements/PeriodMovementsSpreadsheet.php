@@ -5,68 +5,102 @@ declare(strict_types=1);
 namespace App\Accounting\PeriodMovements;
 
 use App\Pdf\Issuer;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use App\Spreadsheet\ListingSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
 
 /**
- * The Movimientos por Periodo report as the legacy "Exportar Excel"
- * (cont-auxiliarmovimientosexcel.php) laid it out: two title rows and one row
- * per voucher line, with no totals and no voucher rows. As there, the
- * headings do not match the columns from the fourth on: CC holds the
- * account, CUENTA the account name and NOMBRE CUENTA the cost center.
+ * The Excel of Movimientos por periodo, in the interface palette (see
+ * ListingSpreadsheet): the entity, the title and the filters on top; a band
+ * per voucher (its date, type and number, as the screen shows it) over its
+ * lines, each with every column so the sheet can be filtered and sorted;
+ * and the period's debits and credits at the bottom. The legacy export
+ * labelled the fourth to sixth columns wrongly; here each heading names its
+ * column.
+ *
+ *     $spreadsheet = (new PeriodMovementsSpreadsheet($issuer, $result, $criteria, 'Recibo de caja', '12/12/2026 10:30', Branding::logoPath()))->build();
  */
 final readonly class PeriodMovementsSpreadsheet
 {
-    public const string FILE_NAME = 'contabilidadmovimientos.xls';
+    public const string FILE_NAME = 'movimientos_por_periodo.xlsx';
 
-    private const array HEADINGS = ['FECHA', 'TIPO COMPROBANTE', 'NO COMPROBANTE', 'CC', 'CUENTA', 'NOMBRE CUENTA', 'TERCERO', 'NOMBRE TERCERO', 'DETALLE', 'DEBITOS', 'CREDITOS'];
+    private const array COLUMNS = [
+        ['title' => 'Fecha', 'width' => 11, 'type' => ListingSpreadsheet::DATE],
+        ['title' => 'Tipo comprobante', 'width' => 22],
+        ['title' => 'Número comprobante', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Cuenta', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Nombre cuenta', 'width' => 30],
+        ['title' => 'CC', 'width' => 6, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Tercero', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Nombre tercero', 'width' => 30],
+        ['title' => 'Detalle', 'width' => 40],
+        ['title' => 'Débitos', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+        ['title' => 'Créditos', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+    ];
 
     /**
-     * @param  string  $period  as the legacy screen sent it ("01/03/2026 - 31/03/2026")
+     * @param  string  $voucherTypeName  the name of the filtered voucher type, blank for every type
+     * @param  string  $generatedAt  when the file was made, as shown under the title
+     * @param  string  $logoPath  the entity logo, left out when the file does not exist
      */
-    public function __construct(private Issuer $issuer, private PeriodMovementsResult $movements, private string $period)
+    public function __construct(
+        private Issuer $issuer,
+        private PeriodMovementsResult $movements,
+        private PeriodMovementsCriteria $criteria,
+        private string $voucherTypeName,
+        private string $generatedAt,
+        private string $logoPath = '',
+    ) {
+    }
+
+    /**
+     * The filters as the exports print them, e.g. "Del 01/03/2026 al
+     * 31/03/2026   ·   Tipo de comprobante: Recibo de caja".
+     */
+    public static function filterLabel(PeriodMovementsCriteria $criteria, string $voucherTypeName): string
     {
+        $date = fn (string $value): string => implode('/', array_reverse(explode('-', $value)));
+
+        return 'Del '.$date($criteria->dateFrom).' al '.$date($criteria->dateTo)
+            .'   ·   Tipo de comprobante: '.($criteria->voucherType === '' ? 'Todos' : ($voucherTypeName !== '' ? $voucherTypeName : $criteria->voucherType));
     }
 
     public function build(): Spreadsheet
     {
-        $spreadsheet = new Spreadsheet();
-        $spreadsheet->getProperties()->setCreator('IDEAL 10')->setTitle('Movimientos por periodo');
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('MOVIMIENTOS');
-
-        foreach (["{$this->issuer->name} - {$this->issuer->taxId}", "MOVIMIENTOS CONTABLES - Periodo: {$this->period}"] as $index => $title) {
-            $row = $index + 1;
-            $sheet->mergeCells("A{$row}:K{$row}");
-            $sheet->setCellValue("A{$row}", $title);
-            $sheet->getStyle("A{$row}")->getFont()->setBold(true);
-            $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle("A{$row}")->getFill()->setFillType('solid')->getStartColor()->setRGB($row === 1 ? 'CCCCCC' : 'CCDDEE');
-        }
-        $sheet->fromArray(self::HEADINGS, null, 'A3');
-        $sheet->getStyle('A3:K3')->getFill()->setFillType('solid')->getStartColor()->setRGB('0066FF');
-        $sheet->getStyle('A3:K3')->getFont()->setBold(true);
-
-        $row = 3;
+        $rows = [];
         foreach ($this->movements->entries as $entry) {
-            $row++;
-            $texts = [$entry->date, $entry->voucherTypeName, $entry->voucherNumber, $entry->account, $entry->accountName, $entry->costCenter, $entry->thirdParty, $entry->thirdPartyName, $entry->detail];
-            foreach ($texts as $index => $text) {
-                $sheet->setCellValueExplicit(chr(ord('A') + $index).$row, $text, DataType::TYPE_STRING);
+            if ($entry->startsVoucher) {
+                $rows[] = ListingSpreadsheet::row([$entry->date, $entry->voucherTypeName, $entry->voucherNumber], ListingSpreadsheet::GROUP);
             }
-            $sheet->setCellValueExplicit("J{$row}", $entry->debit, DataType::TYPE_NUMERIC);
-            $sheet->setCellValueExplicit("K{$row}", $entry->credit, DataType::TYPE_NUMERIC);
+            $rows[] = ListingSpreadsheet::row([
+                $entry->date,
+                $entry->voucherTypeName,
+                $entry->voucherNumber,
+                $entry->account,
+                $entry->accountName,
+                $entry->costCenter,
+                $entry->thirdParty,
+                $entry->thirdPartyName,
+                $entry->detail,
+                $entry->debit,
+                $entry->credit,
+            ]);
         }
-        if ($row > 3) {
-            $sheet->getStyle("J4:K{$row}")->getNumberFormat()->setFormatCode('#,##0.00');
-        }
-        $sheet->getStyle("A3:K{$row}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-        foreach (range('A', 'K') as $column) {
-            $sheet->getColumnDimension($column)->setAutoSize(true);
-        }
+        $lines = count($this->movements->entries);
 
-        return $spreadsheet;
+        return (new ListingSpreadsheet(
+            $this->issuer,
+            'Movimientos por periodo',
+            self::filterLabel($this->criteria, $this->voucherTypeName),
+            self::COLUMNS,
+            $rows,
+            $this->generatedAt,
+            totals: [
+                'label' => $lines === 1 ? 'TOTAL 1 MOVIMIENTO' : "TOTAL {$lines} MOVIMIENTOS",
+                'values' => [9 => $this->movements->totalDebits, 10 => $this->movements->totalCredits],
+            ],
+            logoPath: $this->logoPath,
+            sheetName: 'Movimientos',
+            subject: 'Contabilidad',
+        ))->build();
     }
 }
