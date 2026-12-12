@@ -2,11 +2,7 @@
     headerAdmin($data); 
     $e = \App\Html::escape(...);
     $modules = $data['modules'] ?? [];
-    $homeData = json_encode([
-        'options' => $data['searchOptions'] ?? [],
-        'favorites' => $data['favorites'] ?? [],
-        'favoritesLimit' => \App\Home\FavoriteOptions::LIMIT,
-    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    $homeData = json_encode(['favorites' => $data['favorites'] ?? []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     $panelLimit = 5;
     $tasks = $data['tasks'] ?? [];
     $events = $data['eventos'] ?? [];
@@ -22,29 +18,11 @@
     ];
 ?>
 <div class="home" data-home="<?=$e($homeData)?>">
-    <div class="home-search" v-cloak>
-        <div class="home-search-box">
-            <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
-            <input ref="homeSearch" type="search" v-model="searchQuery" placeholder="Buscar una opción del menú" aria-label="Buscar una opción del menú" autocomplete="off"
-                @input="selectedIndex = 0" @keydown.down.prevent="moveSelection(1)" @keydown.up.prevent="moveSelection(-1)" @keydown.enter.prevent="openSelected" @keydown.esc="searchQuery = ''">
-            <kbd title="Pulse / para buscar">/</kbd>
-        </div>
-        <ul v-if="searchQuery.trim() !== ''" class="home-search-results">
-            <li v-for="(option, index) in searchResults" :key="option.id" :class="{'is-selected': index === selectedIndex}" @mouseenter="selectedIndex = index">
-                <a :href="option.url"><span class="home-search-name">{{ option.name }}</span><span class="home-search-module">{{ option.module }}</span></a>
-                <button type="button" class="home-star" :class="{'is-on': isFavorite(option.id)}" :title="isFavorite(option.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'" @click="toggleFavorite(option)">
-                    <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></svg>
-                </button>
-            </li>
-            <li v-if="!searchResults.length" class="home-search-empty">No hay opciones que coincidan.</li>
-        </ul>
-    </div>
-
     <div v-if="favorites.length" class="home-favorites" v-cloak>
-        <span class="home-favorites-title">Favoritos</span>
+        <span class="home-favorites-title" title="Fíjelas con la estrella del Buscar de la barra">Favoritos</span>
         <span v-for="option in favorites" :key="option.id" class="home-favorite">
             <a :href="option.url" :title="option.module">{{ option.name }}</a>
-            <button type="button" title="Quitar de favoritos" @click="toggleFavorite(option)">&times;</button>
+            <button type="button" title="Quitar de favoritos" @click="unpinFavorite(option)">&times;</button>
         </span>
     </div>
 

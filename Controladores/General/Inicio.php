@@ -41,15 +41,10 @@
                     static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
                 ))->cards($_SESSION['navegacion'] ?? []);
                 $connection = \App\Database::mysqli();
-                $data['searchOptions'] = \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? []);
-                /* No favourites while opciones_favoritas does not exist yet: a
-                   session started before the login ran its migration. */
-                try {
-                    $pinned = (new \App\Home\FavoriteOptionRepository($connection))->forUser((int) ($_SESSION['id'] ?? 0));
-                } catch (\RuntimeException) {
-                    $pinned = [];
-                }
-                $data['favorites'] = \App\Home\FavoriteOptions::shown($pinned, $data['searchOptions']);
+                $data['favorites'] = \App\Home\FavoriteOptions::shown(
+                    \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository($connection)),
+                    \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? [])
+                );
                 $feed = new \App\Home\HomeFeedRepository($connection);
                 $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
                 $data['publications'] = $feed->publications();
@@ -163,7 +158,9 @@
                 die();
             }
             $pin ? $favorites->add($userId, $optionId) : $favorites->remove($userId, $optionId);
-            echo json_encode(["status"=>true,"favorites"=>\App\Home\FavoriteOptions::shown($favorites->forUser($userId), $visible)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+            $pinned = $favorites->forUser($userId);
+            \App\Home\PinnedOptionCache::replace($_SESSION, $pinned);
+            echo json_encode(["status"=>true,"favorites"=>\App\Home\FavoriteOptions::shown($pinned, $visible)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             die();
         }
 

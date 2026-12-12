@@ -54,6 +54,21 @@ final class NavButtonsTemplateTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_each_search_option_has_a_star_lit_when_the_user_pinned_it(): void
+    {
+        $_SESSION['id'] = '7';
+        $_SESSION['favoriteOptionIds'] = ['user' => 7, 'ids' => [31]];
+        $_SESSION['opciones'] = [
+            ['id_opcion' => '30', 'url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => true],
+            ['id_opcion' => '31', 'url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => true],
+        ];
+
+        $html = $this->render();
+
+        $this->assertStringContainsString('<button type="button" class="menu-search-star" data-option-id="30" title="Agregar a favoritos" aria-pressed="false" onclick="toggleOptionFavorite(this)">', $html);
+        $this->assertStringContainsString('<button type="button" class="menu-search-star is-on" data-option-id="31" title="Quitar de favoritos" aria-pressed="true"', $html);
+    }
+
     public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
     {
         $html = $this->render(['guardar' => ['mostrar' => true, 'nombre' => '', 'url' => '', 'funcion' => 'save()']]);

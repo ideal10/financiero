@@ -1129,6 +1129,46 @@ function searchUserOption(){
 	
 }
 
+/*
+ * Favourite options: the star of a toolbar search result pins or unpins it
+ * through Inicio::favorito(). The answer, the favourites the home page shows
+ * now, is announced as an "option-favorites" event, which lights the stars
+ * here and redraws the favourites of the home page (assets/js/inicio.js).
+ */
+async function setOptionFavorite(optionId, favorite){
+	const appUrl = typeof base_url !== "undefined" ? base_url : getUrl();
+	const formData = new FormData();
+	formData.append("optionId", optionId);
+	formData.append("favorite", favorite ? "1" : "0");
+	let result;
+	try {
+		const response = await fetch(appUrl + "/General/Inicio/favorito", {method: "POST", body: formData});
+		result = await response.json();
+	} catch (error) {
+		result = {status: false, msg: "No se pudo guardar el favorito. Intente de nuevo."};
+	}
+	if (result.status) {
+		document.dispatchEvent(new CustomEvent("option-favorites", {detail: result.favorites}));
+	} else if (window.Swal) {
+		Swal.fire("Favoritos", result.msg, "warning");
+	} else {
+		alert(result.msg);
+	}
+	return result;
+}
+function toggleOptionFavorite(button){
+	setOptionFavorite(button.dataset.optionId, !button.classList.contains("is-on"));
+}
+document.addEventListener("option-favorites", function(event){
+	const pinned = new Set(event.detail.map((option) => String(option.id)));
+	document.querySelectorAll(".menu-search-star").forEach(function(star){
+		const isOn = pinned.has(star.dataset.optionId);
+		star.classList.toggle("is-on", isOn);
+		star.setAttribute("aria-pressed", isOn ? "true" : "false");
+		star.title = isOn ? "Quitar de favoritos" : "Agregar a favoritos";
+	});
+});
+
 async function validRutaPermiso(){
 	const response = await fetch(getUrl()+"/General/Inicio/validarPermisos");
     const flag = await response.json();

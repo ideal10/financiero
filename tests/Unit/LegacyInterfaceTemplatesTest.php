@@ -234,6 +234,22 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     }
 
     #[RunInSeparateProcess]
+    public function test_each_menu_search_option_has_a_star_lit_when_the_user_pinned_it(): void
+    {
+        $_SESSION['id'] = '7';
+        $_SESSION['favoriteOptionIds'] = ['user' => 7, 'ids' => [31]];
+        $_SESSION['opciones'] = [
+            ['id_opcion' => '30', 'url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
+            ['id_opcion' => '31', 'url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 1],
+        ];
+
+        $html = $this->render('legacyMenuSearch');
+
+        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a><button type="button" class="menu-search-star" data-option-id="30" title="Agregar a favoritos" aria-pressed="false" onclick="toggleOptionFavorite(this)">', $html);
+        $this->assertStringContainsString('<button type="button" class="menu-search-star is-on" data-option-id="31" title="Quitar de favoritos" aria-pressed="true"', $html);
+    }
+
+    #[RunInSeparateProcess]
     public function test_the_menu_search_renders_without_options_in_the_session(): void
     {
         $html = $this->render('legacyMenuSearch');
