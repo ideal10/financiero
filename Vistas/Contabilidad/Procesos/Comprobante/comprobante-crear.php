@@ -1,23 +1,23 @@
 <?php headerAdmin($data);?>
 <div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-40">
-            <multiselect tag="tipo"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getConsecutivo()" 
-                :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
+    <div class="d-flex">
+        <div class="w-50">
+            <multiselect tag="tipo" title="Tipo comprobante" required="true" all="false" search="true" format="-" :values="['codigo']" :showup="['nombre']" @change="getConsecutivo()"
+                :options="arrTipoComprobantes" v-model="selectTipoComprobante">
                 <template v-slot="{options}">
-                    <multiselect-option v-for="(data,index) in options"  :key="data.codigo || index"  :checked="data.is_checked" :tag="'tipo'+(data.codigo !== undefined ? data.codigo : index)" :data="data">
+                    <multiselect-option v-for="(data,index) in options" :key="data.codigo || index" :checked="data.is_checked" :tag="'tipo'+(data.codigo !== undefined ? data.codigo : index)" :data="data">
                         {{data.nombre}}
                     </multiselect-option>
                 </template>
             </multiselect>
         </div>
-        <div class="form-control w-15">
+        <div class="form-control w-25">
             <label class="form-label">Número:</label>
             <input type="text" class="text-center" :value="intConsecutivo" title="El número se asigna al guardar" readonly>
         </div>
-        <div class="form-control w-15">
+        <div class="form-control w-25">
             <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="txtFecha" class="text-center">
+            <input type="date" class="text-center" v-model="txtFecha">
         </div>
     </div>
     <div class="d-flex">
@@ -28,58 +28,60 @@
     </div>
 
     <h2 class="titulos m-0 mt-2">Cargue con plantilla</h2>
-    <div class="d-flex flex-wrap">
+    <div class="d-flex">
         <div class="form-control w-50">
             <label class="form-label">Plantilla diligenciada (.xlsx):</label>
             <input type="file" id="inputFileElementId" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" @change="capturarFormato($event)">
         </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" class="btn btn-primary" @click="cargueFormato()">Cargar plantilla</button>
+        <div class="form-control justify-end w-25">
+            <button type="button" class="btn btn-primary w-100" @click="cargueFormato()">Cargar plantilla</button>
         </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" class="btn btn-secondary" title="Descargar la plantilla en blanco" @click="descargarFormato()">Descargar plantilla</button>
+        <div class="form-control justify-end w-25">
+            <button type="button" class="btn btn-secondary w-100" title="Descargar la plantilla en blanco" @click="descargarFormato()">Descargar plantilla</button>
         </div>
     </div>
 
     <h2 class="titulos m-0 mt-2">Agregar línea</h2>
-    <div class="d-flex flex-wrap">
-        <div class="form-control w-40">
+    <div class="d-flex">
+        <div class="form-control w-50">
             <label class="form-label">Cuenta contable<span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text" class="w-40 me-1 colordobleclik" title="Doble clic para buscar la cuenta" v-model="txtNumeroCuenta" @dblclick="despliegaModal('Cuentas')" @change="searchNombre('Cuenta', txtNumeroCuenta)" autocomplete="off">
+                <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar la cuenta" v-model="txtNumeroCuenta" @dblclick="despliegaModal('Cuentas')" @change="searchNombre('Cuenta', txtNumeroCuenta)" autocomplete="off">
                 <input type="text" :value="txtNombreCuenta" readonly>
             </div>
         </div>
-        <div class="form-control w-40">
+        <div class="form-control w-50">
             <label class="form-label">Tercero<span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text" class="w-40 me-1 colordobleclik" title="Doble clic para buscar el tercero" v-model="txtDocumentoTercero" @dblclick="despliegaModal('Terceros')" @change="searchNombre('Tercero', txtDocumentoTercero)" autocomplete="off">
+                <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar el tercero" v-model="txtDocumentoTercero" @dblclick="despliegaModal('Terceros')" @change="searchNombre('Tercero', txtDocumentoTercero)" autocomplete="off">
                 <input type="text" :value="txtNombreTercero" readonly>
             </div>
         </div>
-        <div class="form-control">
+    </div>
+    <div class="d-flex">
+        <div class="form-control w-50">
             <label class="form-label">Centro de costo<span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="selectCentroCosto">
                 <option value="">Seleccione ...</option>
                 <option v-for="item in arrCentroCostos" :key="item.id_cc" :value="item.id_cc">{{ item.id_cc }} - {{ item.nombre }}</option>
             </select>
         </div>
-    </div>
-    <div class="d-flex flex-wrap">
-        <div class="form-control">
-            <label class="form-label">Detalle<span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" v-model="txtDetalle" placeholder="Descripción de la línea">
-        </div>
-        <div class="form-control w-15">
+        <div class="form-control w-25">
             <label class="form-label">Débito:</label>
             <input type="text" class="text-right" v-model="floatValorDebitoFormat" inputmode="decimal" @input="formatInputNumber('floatValorDebitoFormat', 'floatValorDebito')" @keyup.enter="addItem()">
         </div>
-        <div class="form-control w-15">
+        <div class="form-control w-25">
             <label class="form-label">Crédito:</label>
             <input type="text" class="text-right" v-model="floatValorCreditoFormat" inputmode="decimal" @input="formatInputNumber('floatValorCreditoFormat', 'floatValorCredito')" @keyup.enter="addItem()">
         </div>
-        <div class="form-control justify-end" style="width: auto;">
-            <button type="button" class="btn btn-primary" @click="addItem()">Agregar</button>
+    </div>
+    <div class="d-flex">
+        <div class="form-control w-75">
+            <label class="form-label">Detalle<span class="text-danger fw-bolder">*</span>:</label>
+            <input type="text" v-model="txtDetalle" placeholder="Descripción de la línea" @keyup.enter="addItem()">
+        </div>
+        <div class="form-control justify-end w-25">
+            <button type="button" class="btn btn-primary w-100" @click="addItem()">Agregar línea</button>
         </div>
     </div>
 
