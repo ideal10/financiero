@@ -59,7 +59,9 @@ ningún recibo.
    la fecha.
 2. Escribe el recibo (`teso_ingreso_bienes_servicios`, movimiento `201`), con
    la cuenta de caja (la de `tesoparametros`) o la del banco elegido.
-3. Escribe el comprobante tipo 42 (`comprobante_cab`) con totales en 0.
+3. Escribe el comprobante tipo 42 con `App\Accounting\Voucher\VoucherStore`, con
+   totales en 0. Si sus líneas no cuadran no se guarda nada; sin líneas no se
+   escribe comprobante.
 4. Por cada línea de la liquidación escribe la línea `D` del recibo y, en
    `comprobante_det`, la **causación**: débito a la cuenta de caja o banco y
    crédito a la cuenta débito de la parametrización más antigua del concepto
@@ -152,10 +154,10 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Al guardar (contabilidad)
 
-1. **No revisa el periodo cerrado** (`bloqueos()`) antes de escribir el
-   comprobante.
-2. **No hay transacción** y el número es `MAX + 1`: si algo falla a mitad, o
-   dos usuarios guardan a la vez, queda un recibo a medias.
+1. **Corregido:** revisa el periodo cerrado del usuario (`bloqueos()`) antes
+   de escribir.
+2. **Corregido:** todo se guarda en una transacción; un número que ya tiene
+   comprobante activo se rechaza. El número sigue siendo `MAX + 1`.
 3. **El encabezado del comprobante queda con totales en 0.**
 4. **Cada línea de causación resta todas las retenciones**: las agregadas y
    las no IVA de la liquidación. Con varias líneas se restan varias veces y

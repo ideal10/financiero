@@ -58,8 +58,11 @@ Sin concepto de IVA la tasa es 0.
 
 1. Revisa el periodo cerrado del usuario (`bloqueos()`, `App\Accounting\ClosedPeriod`).
 2. Toma el número siguiente: `MAX(id_recaudo) + 1`.
-3. Escribe el comprobante tipo **41** (`comprobante_cab`) con débitos y créditos
-   iguales a la suma de los netos. Sin causación, el concepto empieza con
+3. Escribe el comprobante tipo **41** con `App\Accounting\Voucher\VoucherStore`:
+   débitos y créditos del encabezado iguales a la suma de sus líneas. Si las
+   líneas no cuadran no se guarda nada ("La diferencia del comprobante debe
+   ser siempre 0…"). Sin líneas (sin causación, o ingresos sin concepto
+   contable) no se escribe comprobante. Sin causación, el concepto empieza con
    "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".
 4. Con causación, por cada línea escribe en `comprobante_det`:
    - la **causación**: una línea por cada cuenta del concepto contable del
@@ -162,7 +165,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 2. **Se contabilizan todas las parametrizaciones del concepto.** Se toman
    todas las cuentas del concepto contable con fecha inicial anterior a la
    liquidación, no solo la vigente: si el concepto se reparametrizó, la
-   causación se duplica.
+   causación se duplica. **Corregido en parte:** si eso descuadra el
+   comprobante, la liquidación ya no se guarda.
 3. **Las retenciones se contabilizan una vez por cada línea**, con su valor
    completo: con dos líneas, cada retención queda dos veces en el comprobante
    (pero una sola vez en la liquidación).
@@ -174,8 +178,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 6. **La cuenta del IVA es la parametrización más antigua**, no la vigente; y
    si no hay cuenta `IG` para el centro de costo, la línea se escribe con
    cuenta y centro de costo vacíos.
-7. **Los totales del comprobante son solo los netos**: no incluyen IVA ni
-   retenciones.
+7. **Corregido:** los totales del comprobante ya no son solo los netos; son
+   la suma de sus líneas.
 8. **El centro de costo de la liquidación casi siempre queda vacío**: el
    selector se limpia al agregar cada línea y lo que se guarda en
    `tesobienesservicios.cc` es lo que tenga al momento de guardar.
@@ -190,9 +194,9 @@ que tesorería y contabilidad decidan cuáles corregir.
 12. **El valor de la retención no se calcula**: lo digita el usuario, sin
     relación con el porcentaje. El porcentaje se propone solo si el campo
     está vacío, así que al cambiar de retención queda el anterior.
-13. **No hay transacción** y el número es `MAX + 1`: si algo falla a mitad,
-    o dos usuarios guardan a la vez, quedan datos a medias o un comprobante
-    sin liquidación.
+13. **Corregido:** todo se guarda en una transacción, y un número que ya
+    tiene comprobante activo se rechaza, así que no quedan datos a medias ni
+    comprobantes duplicados. El número sigue siendo `MAX + 1`.
 14. **Después de guardar el formulario sigue igual** y volver a pulsar
     Guardar crea otra liquidación con los mismos datos.
 15. **El contribuyente no se valida**: se guarda aunque no exista o esté

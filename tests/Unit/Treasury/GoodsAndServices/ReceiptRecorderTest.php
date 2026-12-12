@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
+use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\GoodsAndServices\Receipt;
 use App\Treasury\GoodsAndServices\ReceiptCatalog;
@@ -125,7 +128,7 @@ final class ReceiptRecorderTest extends TestCase
         ], $withheld);
     }
 
-    public function test_a_receipt_without_settlement_saves_its_header(): void
+    public function test_a_receipt_without_settlement_writes_no_voucher(): void
     {
         $con = $this->database();
 
@@ -133,7 +136,22 @@ final class ReceiptRecorderTest extends TestCase
 
         $this->assertSame([['5', '1969-12-31', '1969', '0', '0']], $this->rows($con, 'SELECT id_recibos, fecha, vigencia, id_recaudo, neto_pagar FROM teso_ingreso_bienes_servicios WHERE id_recibos = 5'));
         $this->assertSame([], $this->voucherLines($con));
-        $this->assertSame([['1']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
+    }
+
+    public function test_a_closed_period_saves_nothing(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE dominios SET valor_final = '2026-04-01'");
+
+        try {
+            $this->record($con, $this->receipt([$this->line('01', 1000.0)]));
+            $this->fail('It saved in a closed period.');
+        } catch (InvalidVoucherWrite $e) {
+            $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
+        }
+
+        $this->assertSame([['0'], ['1']], [$this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab')[0], $this->rows($con, 'SELECT COUNT(*) FROM teso_ingreso_bienes_servicios')[0]]);
     }
 
     public function test_saving_writes_the_audit_log(): void
@@ -141,7 +159,7 @@ final class ReceiptRecorderTest extends TestCase
         $con = $this->database();
 
         (new ReceiptRecorder($con, new ReceiptCatalog($con)))
-            ->record($this->receipt([$this->line('01', 1000.0)]), new AuditContext(4, 1930, 1, '10.0.0.1', '2026-03-10 09:30:00'));
+            ->record($this->receipt([$this->line('01', 1000.0)]), $this->guard($con), new AuditContext(4, 1930, 1, '10.0.0.1', '2026-03-10 09:30:00'));
 
         $this->assertSame([['4', '1930', '1', 'crear', '10.0.0.1', 'Ingreso bienes y servicios', '2026-03-10 09:30:00', '5']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo FROM auditoria'));
         $this->assertStringContainsString('Cuenta|110505', $this->rows($con, 'SELECT detalle FROM auditoria')[0][0]);
@@ -162,6 +180,7 @@ final class ReceiptRecorderTest extends TestCase
         $con->query("INSERT INTO teso_ingreso_bienes_servicios (id_recibos, id_recaudo, estado) VALUES (4, 1, 'S')");
         $con->query("INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, tipo, estado) VALUES (12, 4, 'D', 'S')");
         $con->query("INSERT INTO tesoparametros (cuentacaja) VALUES ('110505')");
+        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', 'jdoe', '1900-01-01', '')");
         $con->query("INSERT INTO tesoingresos_ventas VALUES ('01', 'SOFTWARE', 'S', 'S', '', '', 'S', '01')");
         $con->query("INSERT INTO tesoingresos_ventas_det (codigo, concepto, cuentapres, vigencia) VALUES ('01', '03', '', '2026')");
         $con->query("INSERT INTO conceptoscontables VALUES ('01', 'IVA GENERADO', '4', 'IG', '19')");
@@ -189,7 +208,12 @@ final class ReceiptRecorderTest extends TestCase
 
     private function record(mysqli $con, Receipt $receipt): int
     {
-        return (new ReceiptRecorder($con, new ReceiptCatalog($con)))->record($receipt);
+        return (new ReceiptRecorder($con, new ReceiptCatalog($con)))->record($receipt, $this->guard($con));
+    }
+
+    private function guard(mysqli $con): WriteGuard
+    {
+        return WriteGuard::forUser(new ClosedPeriod($con), 'jdoe');
     }
 
     /**

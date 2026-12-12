@@ -1,5 +1,8 @@
 <?php
 
+use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -174,8 +177,12 @@ class IngresoBienesServicios extends Controllers
 
         $connection = Database::mysqli();
         try {
-            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(Receipt::fromInput($_POST), $this->auditContext());
-        } catch (InvalidReceipt $e) {
+            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(
+                Receipt::fromInput($_POST),
+                WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')),
+                $this->auditContext(),
+            );
+        } catch (InvalidReceipt|InvalidVoucherWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
