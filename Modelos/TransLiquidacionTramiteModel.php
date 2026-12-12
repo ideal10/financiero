@@ -283,7 +283,7 @@
                                 $debito = $det['valcredito'];
                                 $credito = $det['valdebito'];
                                 $numeroTipo = $det['numerotipo'];
-                                $tipoComp = "20".$det['tipo_comp'];
+                                $tipoComp = (string) (\App\Accounting\Voucher\VoucherRepository::REVERSAL_TYPE_OFFSET + (int) $det['tipo_comp']);
                                 $idComp = $tipoComp." ".$numeroTipo;
                                 $detalle = "Reversion ".$det['detalle'];
                                 $sqlInsertDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
