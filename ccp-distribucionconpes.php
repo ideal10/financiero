@@ -399,6 +399,8 @@ date_default_timezone_set("America/Bogota");
 
 
 				$consec = 0;
+				/* The CONPES document and its voucher (type 24, through VoucherStore) are written in one transaction. */
+				$linkbd->begin_transaction();
 				$sqlr = "insert into presuconpes (nombre_conpes,fecha,tipo_conpes,vigencia,estado) values('" . $_POST['concepto'] . "','$fechaf',''," . $vigusu . ",'S')";
 				mysqli_query($linkbd, $sqlr);
 				$idconsig = mysqli_insert_id($linkbd);
@@ -406,10 +408,8 @@ date_default_timezone_set("America/Bogota");
 				//*********************CREACION DEL COMPROBANTE CONTABLE ***************************	
 				//***busca el consecutivo del comprobante contable
 				//***cabecera comprobante
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,24,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-				mysqli_query($linkbd, $sqlr);
-				$idcomp = mysqli_insert_id($linkbd);
-				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(24, (int) $consec);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					//***** BUSQUEDA INGRESO ********
@@ -436,8 +436,7 @@ date_default_timezone_set("America/Bogota");
 									$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 									$valordeb = 0;
 								}
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','" . $rowc[4] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dccs'][$x] . "','CONPES " . $_POST['dncoding'][$x] . "',''," . str_replace(",", ".", $valordeb) . "," . str_replace(",", ".", $valorcred) . ",'1','" . $vigusu . "')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], 'CONPES ' . $_POST['dncoding'][$x], (float) str_replace(",", ".", (string) $valordeb), (float) str_replace(",", ".", (string) $valorcred)));
 								//echo "Conc: $sqlr <br>";
 							}
 							if ($_POST['dmovs'][$x] == 'D') {
@@ -449,13 +448,21 @@ date_default_timezone_set("America/Bogota");
 									$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 									$valordeb = 0;
 								}
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','" . $rowc[4] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dccs'][$x] . "','CONPES " . $_POST['dncoding'][$x] . "',''," . str_replace(",", ".", $valordeb) . "," . str_replace(",", ".", $valorcred) . ",'1','" . $vigusu . "')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], 'CONPES ' . $_POST['dncoding'][$x], (float) str_replace(",", ".", (string) $valordeb), (float) str_replace(",", ".", (string) $valorcred)));
 								//echo "Conc: $sqlr <br>";
 							}
 						}
 					}
 				}
+				try {
+					$comprobanteGuardado = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					echo "<input type='hidden' name='ncomp' value='$comprobanteGuardado->headerId'>";
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					$comprobanteGuardado = null;
+					$linkbd->rollback();
+					echo "<script>despliegamodalm('visible', '2', " . json_encode($e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				}
+				if ($comprobanteGuardado !== null) {
 				//************ insercion de cabecera consignaciones ************
 				//************** insercion de consignaciones **************
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
@@ -474,7 +481,9 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				//************** insercion de consignaciones **************
+				$linkbd->commit();
 				echo "<script>despliegamodalm('visible','1','Se ha almacenado el eocumento conpes con Exito ');</script>";
+				}
 			} else {
 				echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
 			}
