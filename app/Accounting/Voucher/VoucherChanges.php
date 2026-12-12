@@ -10,7 +10,8 @@ use mysqli;
 /**
  * Saves or annuls a voucher from the voucher search screen once the stored
  * voucher passes VoucherChangeRules and the user may change documents of
- * its date.
+ * its stored date, and, when saving, of the new one: a voucher of a closed
+ * period can neither be moved out of it nor into it.
  */
 final class VoucherChanges
 {
@@ -39,7 +40,7 @@ final class VoucherChanges
             $date,
             $concept,
             $lines,
-        ) ?? $this->closedPeriodError($user, [$date]);
+        ) ?? $this->closedPeriodError($user, [$stored->date, $date]);
         if ($error !== null) {
             return $error;
         }
@@ -52,13 +53,13 @@ final class VoucherChanges
     /**
      * Marks the voucher annulled.
      *
-     * @param  string  $date  the date the screen shows for it
      * @return string|null why it was not annulled, null when it was
      */
-    public function annul(string $user, string $type, string $number, string $date): ?string
+    public function annul(string $user, string $type, string $number): ?string
     {
-        $error = VoucherChangeRules::annulError($this->stored($type, $number), $this->vouchers->fixedFlag($type))
-            ?? $this->closedPeriodError($user, [$date]);
+        $stored = $this->stored($type, $number);
+        $error = VoucherChangeRules::annulError($stored, $this->vouchers->fixedFlag($type))
+            ?? $this->closedPeriodError($user, [$stored->date]);
         if ($error !== null) {
             return $error;
         }
