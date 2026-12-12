@@ -1,4 +1,9 @@
 <?php
+/**
+ * RETIRED: CatalogoCuentas::excelBuscar() builds the Excel with
+ * App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet, in the
+ * interface palette and for the filters of the search.
+ */
     use PhpOffice\PhpSpreadsheet\IOFactory;
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Style\Alignment;
