@@ -87,10 +87,11 @@ ventana y Excel en la barra.
 Lista todos los radicados de la búsqueda actual (no solo la página en
 pantalla), con las mismas columnas que antes: código radicado, fecha, RP,
 vigencia, número de contrato, cédula/NIT, tercero, objeto, valor y estado
-(`S` Activo, `N` Anulado, cualquier otro Reversado). Ahora va en la paleta de
-la interfaz: entidad con logo, título y filtros arriba, filas alternadas, los
-anulados en gris, el total de los activos al final, encabezado fijo con
-filtros y hoja horizontal a una página de ancho.
+(`S` Activo, `N` Anulado, cualquier otro Reversado). Usa el Excel de
+listados común (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo,
+título y filtros arriba, filas alternadas, los anulados y reversados en gris,
+el total de los activos al final (con una nota de cuántos quedan fuera),
+encabezado fijo con filtros y hoja horizontal a una página de ancho.
 
 ## Qué cambió
 
