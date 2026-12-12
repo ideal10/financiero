@@ -300,8 +300,13 @@ class ConciliacionBancaria extends Controllers
             die();
         }
 
-        $spreadsheet = (new ReconciliationSpreadsheet($export))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        $spreadsheet = (new ReconciliationSpreadsheet(
+            Issuer::current(Database::mysqli()),
+            $export,
+            $this->now()->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.ReconciliationSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
