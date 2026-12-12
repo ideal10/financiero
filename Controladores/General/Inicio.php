@@ -37,6 +37,9 @@
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
+                $data['modules'] = (new \App\Home\HomeModules(
+                    static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
+                ))->cards($_SESSION['navegacion'] ?? []);
                 $data['publicaciones'] = $this->model->selectPublicaciones();
                 $data['tareas'] = $this->model->selectTareas();
                 $agendaConnection = \App\Database::mysqli();

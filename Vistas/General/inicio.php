@@ -8,52 +8,26 @@
     $tiposEvento = $data['tiposEvento'] ?? [];
     $prioridadesEvento = $data['prioridadesEvento'] ?? [];
 	$totalPublicacion = is_array($arrPublicacion) ? count($arrPublicacion) : 0;
-    $niveles = 2;
-    $cantidadModulos = 7;
-    $modulos = $_SESSION['navegacion'] ?? [];
-    $totalModulos = is_array($modulos) ? count($modulos) : 0;
-    $indiceModulo = 0;
+    $modules = $data['modules'] ?? [];
+    $e = \App\Html::escape(...);
 ?>
-<div class="home ms-3 me-3 mb-3 d-flex flex-column justify-between">
-    <div class="home-modules">
-        <?php for ($i=1; $i <= $niveles ; $i++) { ?>
-        <div class="home-modules-row d-flex justify-between">
-            <?php for ($j=1; $j <=  $cantidadModulos ; $j++) { 
-                if(isset($modulos[$indiceModulo])){
-                    $modulo = $modulos[$indiceModulo];
-                    if($modulo['r']){
-            ?>
-                <a href="<?=$modulo['full_ruta']?>" class="card position-relative m-3" title="<?=\App\Html::escape($modulo['descripcion'])?>">
-                    <img class="img-cover" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$modulo['img']) ?? media()."/img/".$modulo['img'])?>" alt="<?=$modulo['nombre']?>" >
-                    <div class="card-body text-center">
-                        <div class="card-description">
-                            <div>
-                                <h2><?=$modulo['nombre']?></h2>
-                            </div>
-                            <div class="card-cta">
-                                <div class="card-text"><p class="mb-4"><?=$modulo['descripcion']?></p></div>
-                                <button type="button" class="btn btn-primary">Entrar</button>
-                            </div>
-                        </div>
-                    </div>
-                </a>
-            <?php  }else{ ?>
-                <div class="card position-relative m-3" title="<?=\App\Html::escape($modulo['descripcion'])?>">
-                    <img class="img-cover img-disabled" src="<?=htmlspecialchars(\App\Storage::uploads()->urlIfExists("assets/img/".$modulo['img']) ?? media()."/img/".$modulo['img'])?>" alt="<?=$modulo['nombre']?>" >
-                    <div class="card-body text-center">
-                        <div class="card-description disabled">
-                            <div>
-                                <h2><?=$modulo['nombre']?></h2>
-                            </div>
-                            <div class="card-cta">
-                                <div class="card-text"><p class="mb-4"><?=$modulo['descripcion']?></p></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <?php  } } $indiceModulo++;}?>
-        </div>
-        <?php }?>
+<div class="home">
+    <div class="home-grid">
+        <?php foreach ($modules as $module) {
+            $cardBody = '<img src="'.$e($module['imageUrl']).'" alt="'.$e($module['name']).'" loading="lazy">'
+                .'<div class="home-card-body">'
+                .'<h2 class="home-card-name"><span>'.$e($module['name']).'</span>'
+                .($module['canOpen'] ? '' : '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm120-560h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z"/></svg>')
+                .'</h2>'
+                .'<p class="home-card-description">'.$e($module['description']).'</p>'
+                .'</div>';
+        ?>
+            <?php if ($module['canOpen']) { ?>
+            <a href="<?=$e($module['href'])?>" class="home-card" title="<?=$e($module['description'])?>"><?=$cardBody?></a>
+            <?php } else { ?>
+            <div class="home-card is-disabled" title="<?=$e($module['name'].': sin acceso')?>" aria-disabled="true"><?=$cardBody?></div>
+            <?php } ?>
+        <?php } ?>
     </div>
 
     <div class="info-content d-flex gap-4 justify-between border-radius m-3 mb-0 bg-white">
