@@ -134,14 +134,14 @@ JSON, salvo `excel`.
 Antes era la página de resultados en pantalla con estilos básicos. Ahora:
 
 - trae **todos** los recibos de la búsqueda, no solo la página visible;
-- usa la paleta de la interfaz, con el escudo, el nombre y NIT de la
-  entidad, los filtros y la hora;
+- usa el Excel de listados común (`App\Spreadsheet\ListingSpreadsheet`),
+  con el escudo, el nombre y NIT de la entidad, los filtros y la hora;
 - fechas y valores son fechas y números de Excel (antes el formato de número
   caía en otra columna);
 - tiene tipo, documento, contribuyente, dirección, concepto, valor,
   liquidación y estado (Activo, Pago, Anulado, Reversado);
-- los anulados y reversados van en gris y fuera del total, que es una
-  fórmula;
+- los anulados y reversados van en gris y fuera del total, con una nota de
+  cuántos quedan fuera;
 - el encabezado queda fijo y con filtros, y se imprime horizontal, a una
   página de ancho.
 
