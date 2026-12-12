@@ -99,8 +99,6 @@ const app = {
             arrBotones: [],
             arrData: [],
             strMensaje: "",
-            /** Whether there is a search to repeat: one in the address or the last one, coming back from Ver. */
-            isBusquedaGuardada: filtros.has("numero"),
             estados: {
                 S: { texto: "Activo", clase: "badge-success" },
                 N: { texto: "Anulado", clase: "badge-danger" },
@@ -121,8 +119,8 @@ const app = {
             this.getDatosIniciales();
         } else if (pageType === 2) {
             this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3 && this.isBusquedaGuardada) {
-            // Only a search coming back from Ver runs on opening; otherwise it waits for Buscar.
+        } else if (pageType === 3) {
+            // Searches on opening: the current month, or the last search coming back from Ver.
             this.getSearch(this.intPagina);
         }
     },

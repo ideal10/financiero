@@ -37,7 +37,7 @@ Tiene tres pantallas:
   letras. Al guardar abre el recibo en Ver.
 - **Buscar** (`/tesoreria/recaudos/recibos-caja/buscar`): por número de
   recibo, rango de fechas y tipo de recaudo, paginado. Propone las fechas
-  del primer día del mes a hoy y busca al dar Buscar (al volver de Ver
+  del primer día del mes a hoy y busca al abrir (al volver de Ver
   repite la búsqueda anterior); doble clic abre el
   recibo. Tiene Excel (todos los resultados) y CSV (la página en pantalla).
 - **Ver** (`/tesoreria/recaudos/recibos-caja/ver/{número}`): el recibo, sus
@@ -284,8 +284,8 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
 - **Crear lista las liquidaciones pendientes del tipo de recaudo** (estado
   `S`, el mismo criterio con el que acepta una), con búsqueda y paginación.
   Antes había que conocer el número.
-- **Buscar propone el mes actual hasta hoy.** Antes abría con las fechas
-  vacías.
+- **Buscar abre con los recibos del mes actual hasta hoy.** Antes abría
+  con las fechas vacías y había que dar Buscar.
 - **Las flechas de Ver saltan los números sin recibo.** Antes iban al
   número ±1 y, en un hueco de la numeración, mostraban la pantalla vacía.
 - **Un recibo que no existe** muestra "El recibo N no existe."
