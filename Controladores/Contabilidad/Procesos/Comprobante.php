@@ -1,12 +1,17 @@
 <?php
 use App\Accounting\CostCenterRepository;
 use App\Accounting\Voucher\VoucherChanges;
+use App\Accounting\Voucher\VoucherExport;
 use App\Accounting\Voucher\VoucherNames;
+use App\Accounting\Voucher\VoucherPdf;
 use App\Accounting\Voucher\VoucherPickerSearch;
 use App\Accounting\Voucher\VoucherRepository;
 use App\Accounting\Voucher\VoucherScreenRequest;
 use App\Accounting\Voucher\VoucherScreenResponse;
+use App\Accounting\Voucher\VoucherSpreadsheet;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class Comprobante extends Controllers{
@@ -106,44 +111,39 @@ class Comprobante extends Controllers{
         }
     }
 
+    /**
+     * The Excel of the stored voucher: POST tipo_comprobante and consecutivo.
+     */
     public function excelBuscar() {
-        if(!empty($_SESSION)){
-            $data['titulo_pagina'] = "COMPROBANTE CONTABLE";
-            $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] ="comprobante_contable_".$_POST['consecutivo'];
-            $data['data'] = [
-                "tipo_comprobante" => $_POST['tipo_comprobante'],
-                "consecutivo" => $_POST['consecutivo'],
-                "fecha" => $_POST['fecha'],
-                "items" => $_POST['items']
-            ];
-            
-            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-excel-buscar",$data,true);
-        }else{
-            header("location: ".URL);
-            die();
-        }
+        $connection = Database::mysqli();
+        $export = $this->storedVoucher($connection);
+
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new VoucherSpreadsheet(Issuer::current($connection), $export, date('d/m/Y H:i'), Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="'.$export->fileName().'.xlsx"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
+    /**
+     * The PDF of the stored voucher: POST tipo_comprobante and consecutivo.
+     */
     public function pdfBuscar() {
-        if(!empty($_SESSION)){
-            $data['titulo_pagina'] = "COMPROBANTE CONTABLE";
-            $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] ="comprobante_contable_";
-            $data['data'] = [
-                "categoria" => $_POST['categoria'],
-                "tipo_comprobante" => $_POST['tipo_comprobante'],
-                "consecutivo" => $_POST['consecutivo'],
-                "fecha" => $_POST['fecha'],
-                "concepto" => $_POST['concepto'],
-                "estado" => $_POST['estado'],
-                "items" => $_POST['items']
-            ];
-            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-pdf-buscar",$data,true);
-        }else{
-            header("location: ".URL);
-            die();
-        }
+        $connection = Database::mysqli();
+        $export = $this->storedVoucher($connection);
+
+        $pdf = new VoucherPdf(
+            Issuer::current($connection),
+            $export,
+            (new VoucherNames($connection))->user((string) ($_SESSION['cedulausu'] ?? '')),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+        );
+        $pdf->render()->Output($export->fileName().'.pdf', 'I');
+        die();
     }
 
     /* --------------------------
@@ -386,6 +386,26 @@ class Comprobante extends Controllers{
         $this->respond($error === null
             ? ['status' => true, 'msg' => 'Comprobante anulado con exito!']
             : ['status' => false, 'msg' => $error]);
+    }
+
+    /**
+     * The voucher posted for export, as it is stored; a short message
+     * instead when there is none.
+     */
+    private function storedVoucher(mysqli $connection): VoucherExport
+    {
+        $export = VoucherExport::load(
+            new VoucherRepository($connection),
+            new VoucherNames($connection),
+            (string) ($_POST['tipo_comprobante'] ?? ''),
+            (string) ($_POST['consecutivo'] ?? ''),
+        );
+        if ($export === null) {
+            echo 'El comprobante no existe.';
+            die();
+        }
+
+        return $export;
     }
 
     /**

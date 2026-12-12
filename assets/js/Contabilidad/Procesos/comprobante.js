@@ -55,6 +55,7 @@ const app = ({
             arrCategorias: [],
             selectCategoria: [],
             bloqueoEditar: '',
+            txtGuardado: '',
             txtEstado: '1',
             arrConsecutivos: [],
             txtReversion: [],
@@ -459,6 +460,7 @@ const app = ({
                 this.arrConsecutivos = objData.consecutivos;
                 this.arrReversion = objData.rev_comprobante;
                 this.calcularTotales();
+                this.txtGuardado = this.estadoComprobante();
             } else {
                 this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
                 this.txtEstado = "1";
@@ -522,8 +524,18 @@ const app = ({
                 const objData = await response.json();
                 
                 this.isLoading = false;
+                if (objData.status) {
+                    this.txtGuardado = this.estadoComprobante();
+                }
                 Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
             }
+        },
+
+        // Lo que se guarda del comprobante, para saber si hay cambios sin guardar.
+        estadoComprobante() {
+            return JSON.stringify([this.txtFecha, this.txtConcepto, this.arrItems.map((item) => [
+                item.numero_cuenta, item.documento, item.centro_costo, item.detalle, String(item.valor_debito), String(item.valor_credito),
+            ])]);
         },
 
         async anular() {
@@ -593,31 +605,35 @@ const app = ({
                 return false;
             }
 
-            let urlExport ="";
-            const form = document.createElement("form");
-            form.method ="post";
-            form.target="_blank";
-            if(type=="excel"){
-                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/excelBuscar"
-            }else if(type=="pdf"){
-                urlExport = base_url+"/Contabilidad/Procesos/Comprobante/pdfBuscar"
+            if (this.estadoComprobante() !== this.txtGuardado) {
+                const result = await Swal.fire({
+                    title: "Hay cambios sin guardar",
+                    text: "Se exportará el comprobante tal como está guardado.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, exportar",
+                    cancelButtonText: "No, cancelar"
+                });
+                if (!result.isConfirmed) {
+                    return false;
+                }
             }
 
-            form.action=urlExport;
-            function addField(name,value){
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = base_url + "/Contabilidad/Procesos/Comprobante/" + (type == "excel" ? "excelBuscar" : "pdfBuscar");
+            const addField = (name, value) => {
                 const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
+                input.type = "hidden";
+                input.name = name;
                 input.value = value;
                 form.appendChild(input);
-            }
-            addField("categoria", Array.isArray(this.selectCategoria) ? (this.selectCategoria[0] ?? "") : this.selectCategoria);
-            addField("tipo_comprobante", Array.isArray(this.selectTipoComprobante) ? (this.selectTipoComprobante[0] ?? "") : this.selectTipoComprobante);
-            addField("consecutivo",this.intConsecutivo);
-            addField("fecha",this.txtFecha);
-            addField("concepto",this.txtConcepto);
-            addField("estado",this.txtEstado);
-            addField("items",JSON.stringify(this.arrItems));
+            };
+            addField("tipo_comprobante", tipoComprobante);
+            addField("consecutivo", this.intConsecutivo);
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

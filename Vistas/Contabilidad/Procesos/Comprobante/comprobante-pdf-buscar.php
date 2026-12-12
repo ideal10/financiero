@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED: the PDF of the voucher search screen is now
+ * App\Accounting\Voucher\VoucherPdf, built from the stored voucher instead of
+ * the lines the browser posted; Comprobante::pdfBuscar() no longer renders
+ * this view.
+ */
 class MYPDF extends TCPDF {
     private $intConsecutivo;
     private $strFecha;

@@ -67,6 +67,17 @@ final class VoucherRepository
     }
 
     /**
+     * The name of the voucher type, null when it does not exist. The code is
+     * compared as a number, as fixedFlag() does.
+     */
+    public function typeName(string $type): ?string
+    {
+        $rows = Query::select($this->connection, 'SELECT nombre FROM tipo_comprobante WHERE codigo = ? + 0', [$type]);
+
+        return isset($rows[0]) ? (string) $rows[0]['nombre'] : null;
+    }
+
+    /**
      * The voucher of this type and number, or the one with the highest
      * number when $number is empty.
      */
