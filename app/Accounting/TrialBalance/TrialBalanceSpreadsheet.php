@@ -33,7 +33,7 @@ final readonly class TrialBalanceSpreadsheet
     ];
 
     /** Accounts shorter than this show in bold. */
-    private const int DETAIL_DIGITS = 9;
+    public const int DETAIL_DIGITS = 9;
 
     /**
      * @param  string  $generatedAt  when the file was made, as shown under the title

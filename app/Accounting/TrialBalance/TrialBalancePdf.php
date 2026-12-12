@@ -35,12 +35,15 @@ final readonly class TrialBalancePdf
     public function build(): ListingPdf
     {
         $rows = array_map(fn (TrialBalanceLine $line): array => [
-            $line->accountCode,
-            TitleCase::convert($line->accountName),
-            self::amount($line->openingBalance),
-            self::amount($line->debits),
-            self::amount($line->credits),
-            self::amount($line->closingBalance),
+            'cells' => [
+                $line->accountCode,
+                TitleCase::convert($line->accountName),
+                self::amount($line->openingBalance),
+                self::amount($line->debits),
+                self::amount($line->credits),
+                self::amount($line->closingBalance),
+            ],
+            'kind' => strlen($line->accountCode) < TrialBalanceSpreadsheet::DETAIL_DIGITS ? 'bold' : '',
         ], $this->report->lines);
 
         return new ListingPdf(

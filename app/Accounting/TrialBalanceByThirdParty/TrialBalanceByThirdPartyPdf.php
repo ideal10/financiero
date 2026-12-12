@@ -46,7 +46,11 @@ final readonly class TrialBalanceByThirdPartyPdf
         foreach ($balance->lines as $line) {
             $thirdParties = $this->result->thirdPartiesOf($line);
             $cells = [$line->accountCode, TitleCase::convert($line->accountName), $amount($line->openingBalance), $amount($line->debits), $amount($line->credits), $amount($line->closingBalance)];
-            $rows[] = $balance->isDetail($line) && $thirdParties !== [] ? ['cells' => $cells, 'kind' => 'group'] : $cells;
+            $rows[] = ['cells' => $cells, 'kind' => match (true) {
+                ! $balance->isDetail($line) => 'bold',
+                $thirdParties !== [] => 'group',
+                default => '',
+            }];
             foreach ($thirdParties as $entry) {
                 $rows[] = [$entry->thirdParty, TitleCase::convert($entry->thirdPartyName), '', $amount($entry->debits), $amount($entry->credits), ''];
             }
