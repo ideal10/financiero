@@ -110,6 +110,14 @@ final class NavButtonsTemplateTest extends TestCase
         $this->assertStringContainsString("if (search && !search.contains(event.target)) {\n\t\tsearch.querySelector(\".menu-search-container\")?.classList.add(\"d-none\");", $script);
     }
 
+    public function test_the_favourites_button_is_laid_out_like_the_other_toolbar_buttons(): void
+    {
+        $html = $this->render(['nuevo' => ['mostrar' => true, 'nombre' => '', 'url' => '']]);
+
+        $this->assertMatchesRegularExpression('~<button type="button" [^>]*class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">\s*<span>Nuevo</span>\s*<svg~', $html);
+        $this->assertMatchesRegularExpression('~<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center h-100" title="Opciones favoritas"[^>]*>\s*<span>Favoritos</span>\s*<svg~', $html);
+    }
+
     public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
     {
         $html = $this->render(['guardar' => ['mostrar' => true, 'nombre' => '', 'url' => '', 'funcion' => 'save()']]);

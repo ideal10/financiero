@@ -433,9 +433,9 @@ table.table.table-base{
 .menu-favorites > .btn{
     white-space: nowrap;
 }
-.menu-favorites > .btn svg{
-    width: 1.1rem;
-    height: 1.1rem;
+/* The toolbar rules size and space the star like the other buttons' icons; only its colour differs. */
+.group-btn .menu-favorites > .btn svg,
+.group-btn .menu-favorites > .btn:hover svg{
     fill: var(--color-warning) !important;
 }
 .menu-favorites-panel{

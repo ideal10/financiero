@@ -20,8 +20,10 @@ $starButton = static function (array $option, bool $isPinned) use ($starIcon): s
 ?>
 <div class="menu-shortcuts d-flex gap-2">
     <div class="dropdown-container menu-favorites">
-        <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1 h-100" title="Opciones favoritas" aria-haspopup="true" onclick="this.nextElementSibling.classList.toggle('d-none')">
-            <?= $starIcon ?><span>Favoritos</span>
+        <?php /* Laid out like the other toolbar buttons: the label, then the icon. */ ?>
+        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center h-100" title="Opciones favoritas" aria-haspopup="true" onclick="this.nextElementSibling.classList.toggle('d-none')">
+            <span>Favoritos</span>
+            <?= $starIcon ?>
         </button>
         <?php /* Its own classes, not .dropdown-content, which the legacy css2/css3 style as a big menu. */ ?>
         <div class="menu-favorites-panel d-none">
