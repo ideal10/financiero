@@ -616,8 +616,11 @@ date_default_timezone_set("America/Bogota");
 					$meslnomina = mesletras($_POST['periodo']);
 					$id = $_POST['idliq'];
 					$idcomp = selconsecutivo('humnomina_aprobado', 'id_aprob');
+					/* The approval and its voucher (type 4, through VoucherStore) are written in one transaction. */
+					$linkbd->begin_transaction();
 					$sqlr = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,id_rp,persoaprobo,estado) VALUES ('$idcomp','$id','$fechaf','" . $_POST['rp'] . "','" . $_SESSION['usuario'] . "','S')";
 					if (!mysqli_query($linkbd, $sqlr)) {
+						$linkbd->rollback();
 						echo "<script>despliegamodalm('visible','2','No se pudo aprobrar la nomina');</script>";
 					} else {
 						$sqlr = "UPDATE humnomina SET estado='P' WHERE id_nom='$id'";
@@ -1148,13 +1151,19 @@ date_default_timezone_set("America/Bogota");
 							}
 						}
 						$descripgen = "CAUSACION $id MES $meslnomina";
-						$sqlcc = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($id, 4, '$fechaf', '$descripgen', 0, 0, 0, 0, '1')";
-						mysqli_query($linkbd, $sqlcc);
+						$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $id);
+						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen);
 						for ($x = 0; $x < count($listacuentas); $x++) {
-							$sqlcd = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '" . $listadetalles[$x] . "', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '" . $_POST['vigencia'] . "')";
-							mysqli_query($linkbd, $sqlcd);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
 						}
-						echo "<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
+						$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						if ($resultadoComprobante['status']) {
+							$linkbd->commit();
+							echo "<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";
+						} else {
+							$linkbd->rollback();
+							echo "<script>despliegamodalm('visible', '2', " . json_encode($resultadoComprobante['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+						}
 					}
 				} else {
 					echo "
