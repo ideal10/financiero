@@ -35,9 +35,10 @@ final class PurchaseDestinationSpreadsheetTest extends TestCase
         $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('E7')->getDataType());
         $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('F7')->getDataType());
         $this->assertSame('Anulado', $sheet->getCell('J8')->getValue());
-        $this->assertSame('B91C1C', $sheet->getStyle('J8')->getFont()->getColor()->getRGB());
+        $this->assertSame('64748B', $sheet->getStyle('J8')->getFont()->getColor()->getRGB());
+        $this->assertSame(DataType::TYPE_NUMERIC, $sheet->getCell('B7')->getDataType());
         $this->assertSame('TOTAL 2 RADICADOS', $sheet->getCell('A10')->getValue());
-        $this->assertEqualsWithDelta(1000000.0, $sheet->getCell('I10')->getCalculatedValue(), 0.001);
+        $this->assertSame(1000000.0, $sheet->getCell('I10')->getValue());
         $this->assertSame('1 radicado anulado o reversado, fuera del total', $sheet->getCell('A11')->getValue());
         $this->assertSame('A7', $sheet->getFreezePane());
         $this->assertSame('A6:J9', $sheet->getAutoFilter()->getRange());
