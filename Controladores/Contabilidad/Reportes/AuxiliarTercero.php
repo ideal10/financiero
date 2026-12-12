@@ -2,6 +2,8 @@
 
 use App\Accounting\CostCenterRepository;
 use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCalculator;
+use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCriteria;
+use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsPdf;
 use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsRequest;
 use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsResult;
 use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsSpreadsheet;
@@ -9,6 +11,7 @@ use App\Accounting\ThirdPartySearch;
 use App\Accounting\UserFiscalYear;
 use App\Database;
 use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -90,32 +93,47 @@ class AuxiliarTercero extends Controllers
 
         $report = $this->withFormatted($result->toArray(), self::TOTALS);
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
-        $report['exported_totals'] = $result->exportedTotals();
         $this->respond(['status' => true, 'data' => $report]);
     }
 
     /**
-     * POST the filters to get the Excel. The PDF is pdfauxiliarcuentacon.php,
-     * which every auxiliary screen posts to.
+     * POST the filters and formato (excel or pdf): the report recomputed with
+     * the filters of the last Generar.
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $result = $this->calculate($_POST);
+            $criteria = $this->criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
+        $connection = Database::mysqli();
+        $result = (new ThirdPartyMovementsCalculator($connection))->calculate($criteria);
+        $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
-        $period = trim((string) ($_POST['fecha'] ?? '')).' - '.trim((string) ($_POST['fecha2'] ?? ''));
-        $spreadsheet = (new ThirdPartyMovementsSpreadsheet(Issuer::current(Database::mysqli()), $result, $period))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        if ((string) ($_POST['formato'] ?? '') === 'pdf') {
+            $pdf = (new ThirdPartyMovementsPdf(
+                Issuer::current($connection),
+                $criteria,
+                $result,
+                Branding::logoPath(),
+                (string) ($_SESSION['nickusu'] ?? ''),
+                (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                $now,
+            ))->build();
+            $pdf->render()->Output(ThirdPartyMovementsPdf::FILE_NAME, 'I');
+            die();
+        }
+
+        $spreadsheet = (new ThirdPartyMovementsSpreadsheet(Issuer::current($connection), $criteria, $result, $now, Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.ThirdPartyMovementsSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
@@ -130,17 +148,24 @@ class AuxiliarTercero extends Controllers
     }
 
     /**
+     * @param  array<string, mixed>  $input
+     */
+    private function calculate(array $input): ThirdPartyMovementsResult
+    {
+        return (new ThirdPartyMovementsCalculator(Database::mysqli()))->calculate($this->criteria($input));
+    }
+
+    /**
      * The opening balance starts on the signed-in user's fiscal year, as the
      * legacy screen's `vigencia_usuarios()` did.
      *
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): ThirdPartyMovementsResult
+    private function criteria(array $input): ThirdPartyMovementsCriteria
     {
-        $connection = Database::mysqli();
-        $fiscalYear = (new UserFiscalYear($connection))->of((string) ($_SESSION['cedulausu'] ?? ''));
+        $fiscalYear = (new UserFiscalYear(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
 
-        return (new ThirdPartyMovementsCalculator($connection))->calculate(ThirdPartyMovementsRequest::criteria($input, $fiscalYear));
+        return ThirdPartyMovementsRequest::criteria($input, $fiscalYear);
     }
 
     /**

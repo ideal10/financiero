@@ -178,44 +178,13 @@ const app = {
             this.objReporte = null;
         },
 
-        /**
-         * The Excel recomputes the report on the server with the filters of
-         * the last Generar; the PDF is pdfauxiliarcuentacon.php, shared by
-         * every auxiliary screen, which reads the rows from the form. It gets
-         * the fields the legacy screen posted: the third party's name as
-         * ncuenta (and no cuenta), the name in terceros[] and the dates as
-         * dd/mm/aaaa.
-         */
+        /** The Excel and the PDF, which recompute the report on the server with the filters of the last Generar. */
         exportar(formato) {
             if (!this.objGenerado) {
                 Swal.fire("Atención!", "Genere el auxiliar primero.", "warning");
                 return;
             }
-            if (formato !== "pdf") {
-                this.enviar(urlControlador + "/exportar", { ...this.objGenerado, formato });
-                return;
-            }
-            const columna = (campo) => this.objReporte.entries.map((movimiento) => movimiento[campo]);
-            const fechaLegacy = (fecha) => fecha.split("-").reverse().join("/");
-            const totales = this.objReporte.exported_totals;
-            this.enviar(base_url + "/pdfauxiliarcuentacon.php", {
-                ncuenta: this.objReporte.third_party_name,
-                fecha: fechaLegacy(this.objGenerado.fecha),
-                fecha2: fechaLegacy(this.objGenerado.fecha2),
-                "fechas[]": columna("date"),
-                "tipocomps[]": columna("voucher_type_name"),
-                "ncomps[]": columna("voucher_number"),
-                "ccs[]": columna("cost_center"),
-                "terceros[]": columna("third_party_name"),
-                "saldanteriores[]": columna("exported_balance_before"),
-                "debitos[]": columna("debit"),
-                "creditos[]": columna("credit"),
-                "nuevosaldos[]": columna("exported_balance_after"),
-                totiniciales: totales.opening_balance,
-                sumadebitos: totales.total_debits,
-                sumacreditos: totales.total_credits,
-                totnuevosaldos: totales.closing_balance,
-            });
+            this.enviar(urlControlador + "/exportar", { ...this.objGenerado, formato });
         },
 
         /** Posts the fields to a new tab; array values go as repeated fields. */
