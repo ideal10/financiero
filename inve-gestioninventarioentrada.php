@@ -4244,13 +4244,19 @@ if ($_POST['oculto'] == "2") {
 	$resTipoComp = mysqli_query($linkbd, $sqlrTipoComp);
 	$rowTipoComp = $resTipoComp instanceof \mysqli_result ? mysqli_fetch_row($resTipoComp) : null;
 	if ($rowTipoComp[0] != '' && $rowTipoComp[0] != 0) {
+		/* The movement and its voucher (through VoucherStore) are written in one transaction. */
+		$linkbd->begin_transaction();
+		$voucherKey = null;
 		$sqlr = "insert into almginventario (consec,fecha,tipomov,tiporeg,codmov,valortotal,usuario,estado,nombre,bodega1,bodega2,vigenciadoc,cc) values ('$codinv','$fechaf','$_POST[tipomov]','$_POST[tipoentra]','$_POST[docum]','$sumvalortotal','$_SESSION[cedulausu]','S','$_POST[nombre]', '$_POST[codbod]', '$numacta','$vigusu','$_POST[centrocosto]')";
 		if (!mysqli_query($linkbd, $sqlr)) {
+			$linkbd->rollback();
 			echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		} else {
 			if ($_POST['tipomov'] == 1) {
 				$tercero = view("SELECT nit FROM configbasica LIMIT 1");
 				$tercero = explode('-', $tercero[0]['nit']);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $rowTipoComp[0], (int) $codinv);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['nombre']);
 				switch ($_POST['tipoentra']) {
 
 					case 1:
@@ -4262,16 +4268,13 @@ if ($_POST['oculto'] == "2") {
 							$res = mysqli_query($linkbd, $sqlr) or die($varinventario1 = 1);
 							//CONCEPTO CONTABLE OTRAS ENTRADAS POR COMPRA DEBITO
 							if ($_POST['cuentacon'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $tercero[0] . "','" . $_POST['dcc'][$x] . "','" . $_POST['nombre'] . "','','" . round($_POST['valortotal1'][$x], 2) . "','0','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $tercero[0], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], (float) round($_POST['valortotal1'][$x], 2), 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable1 = 1;
 							}
 
 							if ($_POST['cuentacre'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacre'][$x] . "','" . $tercero[0] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','0','" . round($_POST['valortotal1'][$x], 2) . "','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								echo $sqlr;
-								mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacre'][$x], (string) $tercero[0], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], 0.0, (float) round($_POST['valortotal1'][$x], 2), ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable2 = 1;
 							}
@@ -4282,57 +4285,10 @@ if ($_POST['oculto'] == "2") {
 							mysqli_query($linkbd, $sqlru);
 							$valoregreso = $_POST['dvalores'][$x] - $_POST['dvdisponible'][$x];
 						}
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'1')";
-						mysqli_query($linkbd, $sqlr) or die($varcontable3 = 1);
 						if ($varcontable1 != 0 || $varcontable2 != 0 || $varcontable3 != 0 || $varinventario1 != 0) {
 							echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 						}
 
-						/* $solicitud=$_POST[docum];
-					$sql="SELECT ccpetrp.tercero FROM contrasoladquisiciones,ccpetcdp,ccpetrp WHERE contrasoladquisiciones.codsolicitud='$solicitud' AND  contrasoladquisiciones.codcdp=ccpetcdp.consvigencia AND ccpetcdp.tipo_mov=201 AND ccpetcdp.vigencia='$vigusu' AND ccpetrp.idcdp = ccpetcdp.consvigencia AND ccpetrp.vigencia ='$vigusu' AND ccpetrp.tipo_mov=201  ";
-					$res=mysqli_query($sql,$linkbd);
-					$row = mysqli_fetch_row($res);
-					if(!is_null($row[0]) && !empty($row[0]))
-						$tercero=$row[0];
-					else
-						$tercero=0;
-				
-						$sql="SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.tipo='AE' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
-						$res = mysqli_query($sql,$linkbd);
-						$conceptoscont = mysqli_fetch_row($res);
-						$total = 0;
-						$totalcab=$varcontable1=$varcontable2=$varcontable3=$varinventario1=0;
-						for($x=0;$x<count($_POST[codinard]);$x++)
-						{
-							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$conceptoscont[0]."','".$_POST[dcc][$x]."')";
-							$res=mysqli_query($sqlr,$linkbd) or die($varinventario1=1);
-
-							//DEBITO
-							if($_POST[cuentacon][$x]!=""){
-								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$_POST[cuentacon][$x]."','".$tercero."','".$_POST[dcc][$x]."','$_POST[nombre]','','".$_POST[valtotd][$x]."','0','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
-								mysqli_query($sqlr,$linkbd) or die($varcontable1=1);
-							}else{
-								$varcontable1=1;
-							}
-							
-							//CREDITO
-							if($conceptoscont[2]!=""){
-								$sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('$rowTipoComp[0] $codinv','".$conceptoscont[2]."','".$tercero."','".$_POST[dcc][$x]."','$_POST[nombre]','','0','".$_POST[valtotd][$x]."','1','$vigusu','$rowTipoComp[0]','$codinv','".$_POST[codinard][$x]."','".$_POST[cantidadd][$x]."')";
-								mysqli_query($sqlr,$linkbd) or die($varcontable2=1);
-							}else{
-								$varcontable2=1;
-							}
-							
-							$total += (double)($_POST[valtotd][$x]);
-						}
-
-						$sqlr="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$total,$total,0,'1')";
-						mysqli_query($sqlr,$linkbd) or die($varcontable3=1);
-						
-						if($varcontable1!=0 || $varcontable2!=0 || $varcontable3!=0 ||$varinventario1!=0)
-						{
-						echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
-						} */
 						break;
 					case 3: //***ENTRADA POR TRASLADOS
 						for ($x = 0; $x < $_POST['contad']; $x++) {
@@ -4360,29 +4316,25 @@ if ($_POST['oculto'] == "2") {
 							$codentrada = mysqli_insert_id($linkbd);
 							//DOBLE PARTIDA CONTABLE TRASLADOS
 							if ($_POST['cuentacon'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal2'][$x] . "','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $tercero[0], (string) $_POST['codcc'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal2'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable1 = 1;
 							}
 							if ($_POST['cuentacre'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacre'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal2'][$x] . "','0','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacre'][$x], (string) $tercero[0], (string) $_POST['codcc'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal2'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable2 = 1;
 							}
 
 							//DOBLE PARTIDA CONTABLE TRASLADOS
 							if ($_POST['cuentacon'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc2'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal2'][$x] . "','0','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable3 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $tercero[0], (string) $_POST['codcc2'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal2'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable3 = 1;
 							}
 
 							if ($_POST['cuentacre'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacre'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc2'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal2'][$x] . "','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable4 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacre'][$x], (string) $tercero[0], (string) $_POST['codcc2'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal2'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable4 = 1;
 							}
@@ -4392,8 +4344,6 @@ if ($_POST['oculto'] == "2") {
 							mysqli_query($linkbd, $sqlr);
 						}
 
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$totalcc,$totalcc,0,'1')";
-						mysqli_query($linkbd, $sqlr) or die($varcontable5 = 1);
 						if ($varcontable1 != 0 || $varcontable2 != 0 || $varcontable3 != 0 || $varcontable4 != 0 || $varcontable5 != 0 || $varinventario1 != 0 || $varinventario2 != 0 || $varinventario3 != 0 || $varinventario4 != 0) {
 							echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 						}
@@ -4411,14 +4361,12 @@ if ($_POST['oculto'] == "2") {
 
 							//DEBITO
 							if ($_POST['cuentacon'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','" . round($_POST['valortotal1'][$x], 2) . "','0','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], (float) round($_POST['valortotal1'][$x], 2), 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							}
 
 							//CREDITO
 							if ($conceptoscont[2] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $conceptoscont[2] . "','" . $_POST['tercero'] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','0','" . round($_POST['valortotal1'][$x], 2) . "','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $conceptoscont[2], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], 0.0, (float) round($_POST['valortotal1'][$x], 2), ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							}
 
 
@@ -4431,8 +4379,6 @@ if ($_POST['oculto'] == "2") {
 
 
 
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'1')";
-						mysqli_query($linkbd, $sqlr) or die($varcontable3 = 1);
 						if ($varcontable1 != 0 || $varcontable2 != 0 || $varcontable3 != 0 || $varinventario1 != 0) {
 							echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 						}
@@ -4461,15 +4407,13 @@ if ($_POST['oculto'] == "2") {
 								$res = mysqli_query($linkbd, $sqlr) or die($varinventario1 = 1);
 								//CONCEPTO CONTABLE OTRAS ENTRADAS POR COMPRA DEBITO
 								if ($_POST['cuentacon'][$x] != "") {
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $tercero[0] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal1'][$x] . "','0','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-									mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $tercero[0], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal1'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 								} else {
 									$varcontable1 = 1;
 								}
 
 								if ($_POST['cuentacre'][$x] != "") {
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacre'][$x] . "','" . $tercero[0] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal1'][$x] . "','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-									mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacre'][$x], (string) $tercero[0], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal1'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 								} else {
 									$varcontable2 = 1;
 								}
@@ -4480,8 +4424,6 @@ if ($_POST['oculto'] == "2") {
 								mysqli_query($linkbd, $sqlru);
 								$valoregreso = $_POST['dvalores'][$x] - $_POST['dvdisponible'][$x];
 							}
-							$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'1')";
-							mysqli_query($linkbd, $sqlr) or die($varcontable3 = 1);
 							if ($varcontable1 != 0 || $varcontable2 != 0 || $varcontable3 != 0 || $varinventario1 != 0) {
 								echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 							}
@@ -4501,16 +4443,14 @@ if ($_POST['oculto'] == "2") {
 							$res = mysqli_query($linkbd, $sqlr) or die($varinventario1 = 1);
 							//DEBITO
 							if ($_POST['cuentacon'][$x] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal1'][$x] . "','0','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal1'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable1 = 1;
 							}
 
 							//CREDITO
 							if ($conceptoscont[2] != "") {
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $conceptoscont[2] . "','" . $_POST['tercero'] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal1'][$x] . "','1','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $conceptoscont[2], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal1'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							} else {
 								$varcontable2 = 1;
 							}
@@ -4521,8 +4461,6 @@ if ($_POST['oculto'] == "2") {
 						$sqlr = "UPDATE almactoajusteent SET valorsaldo=valorsaldo-" . $sumvalortotal . " WHERE tipo_mov='1" . $_POST['tipoentra'] . "' AND consecutivo=" . $_POST['docum'];
 						mysqli_query($linkbd, $sqlr);
 
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,$rowTipoComp[0],'$fechaf','$_POST[nombre]',0,$sumvalortotal,$sumvalortotal,0,'1')";
-						mysqli_query($linkbd, $sqlr) or die($varcontable3 = 1);
 						if ($varcontable1 != 0 || $varcontable2 != 0 || $varcontable3 != 0 || $varinventario1 != 0) {
 							echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 						}
@@ -4531,6 +4469,10 @@ if ($_POST['oculto'] == "2") {
 			} else {
 				$tercero = view("SELECT nit FROM configbasica LIMIT 1");
 				$tercero = explode('-', $tercero[0]['nit']);
+				/* The reversal is written as a complete voucher through VoucherStore: the entry's voucher type + 2000, the entry's number. */
+				$sqlrTipoCompOriginal = "SELECT tipo_comp FROM almtipomov WHERE tipom='1' AND codigo='$_POST[tipoentra]'";
+				$rowTipoCompOriginal = ($legacyQueryResult = mysqli_query($linkbd, $sqlrTipoCompOriginal)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
+				$tipoCompReversion = (int) ($rowTipoCompOriginal[0] ?? 0) + \App\Accounting\Voucher\VoucherKey::REVERSAL_TYPE_OFFSET;
 				switch ($_POST['tipoentra']) {
 					//**** Reversion de entrada por traslado
 					case 3:
@@ -4541,21 +4483,17 @@ if ($_POST['oculto'] == "2") {
 							$sql = "UPDATE almtraslados SET estado='R' WHERE coddocumento='$codinv' ";
 							mysqli_query($linkbd, $sqlr);
 
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey($tipoCompReversion, (int) $codinv);
+							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['nombre']);
 							for ($x = 0; $x < $_POST['contadcc']; $x++) {
 								//DOBLE PARTIDA CONTABLE TRASLADOS
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal2'][$x] . "','0','2','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacre'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal2'][$x] . "','2','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $tercero[0], (string) $_POST['codcc'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal2'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacre'][$x], (string) $tercero[0], (string) $_POST['codcc'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal2'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 								//DOBLE PARTIDA CONTABLE TRASLADOS
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc2'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal2'][$x] . "','2','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable3 = 1);
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacre'][$x] . "','" . $tercero[0] . "','" . $_POST['codcc2'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal2'][$x] . "','0','2','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-								mysqli_query($linkbd, $sqlr) or die($varcontable4 = 1);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $tercero[0], (string) $_POST['codcc2'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal2'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacre'][$x], (string) $tercero[0], (string) $_POST['codcc2'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal2'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 							}
 
-							$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES ($codinv,52,'$fechaf','$_POST[nombre]',0,$totalcc,$totalcc,0,'2')";
-							mysqli_query($linkbd, $sqlr) or die($varcontable5 = 1);
 							if ($varcontable1 != 0 || $varcontable2 != 0 || $varcontable3 != 0 || $varcontable4 != 0 || $varcontable5 != 0 || $varinventario1 != 0 || $varinventario2 != 0 || $varinventario3 != 0 || $varinventario4 != 0) {
 								echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 							}
@@ -4567,6 +4505,8 @@ if ($_POST['oculto'] == "2") {
 						//Se inserta el comprobante de reversion total
 						$sql = "INSERT INTO almginventario_revtotal(coddocumento,detalle,movimiento) VALUES ($codinv,'" . $_POST['nombre'] . "','" . $_POST['tipomov'] . "')";
 						if (mysqli_query($linkbd, $sql)) {
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey($tipoCompReversion, (int) $codinv);
+							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['nombre']);
 
 							for ($x = 0; $x < count((array) $_POST['codinard']); $x++) {
 								//DOBLE PARTIDA CONTABLE TRASLADOS
@@ -4576,13 +4516,11 @@ if ($_POST['oculto'] == "2") {
 
 								if ($_POST['cuentacon'][$x] != "") {
 									//DEBITO
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $_POST['cuentacon'][$x] . "','" . $_POST['dtercero'][$x] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','0','" . $_POST['valortotal1'][$x] . "','2','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-									mysqli_query($linkbd, $sqlr) or die($varcontable1 = 1);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacon'][$x], (string) $_POST['dtercero'][$x], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], 0.0, (float) $_POST['valortotal1'][$x], ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 								}
 								if ($conceptoscont[2] != "") {
 									//CREDITO
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion) VALUES ('$rowTipoComp[0] $codinv','" . $conceptoscont[2] . "','" . $_POST['dtercero'][$x] . "','" . $_POST['dcc'][$x] . "','$_POST[nombre]','','" . $_POST['valortotal1'][$x] . "','0','2','$vigusu','$rowTipoComp[0]','$codinv','" . $_POST['codinard'][$x] . "','" . $_POST['cantidadd'][$x] . "','" . $_POST['codbodd'][$x] . "')";
-									mysqli_query($linkbd, $sqlr) or die($varcontable2 = 1);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $conceptoscont[2], (string) $_POST['dtercero'][$x], (string) $_POST['dcc'][$x], (string) $_POST['nombre'], (float) $_POST['valortotal1'][$x], 0.0, ['asset_number' => (float) $_POST['codinard'][$x], 'quantity' => (float) $_POST['cantidadd'][$x], 'warehouse_location' => (string) $_POST['codbodd'][$x]]));
 								}
 							}
 						}
@@ -4590,9 +4528,24 @@ if ($_POST['oculto'] == "2") {
 				}
 			}
 			//**FIN entrada en transito
-			echo "<script>
+			$resultadoComprobante = ['status' => true, 'msg' => ''];
+			if ($voucherKey !== null) {
+				if ($draft->lines() === []) {
+					/* No lines (no accounts, or a movement without accounting): no voucher is written. */
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+				} else {
+					$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				}
+			}
+			if ($resultadoComprobante['status']) {
+				$linkbd->commit();
+				echo "<script>
 				despliegamodalm('visible','1','Se ha almacenado la Gestion de Inventario con Exito');
 			</script>";
+			} else {
+				$linkbd->rollback();
+				echo "<script>despliegamodalm('visible', '2', " . json_encode($resultadoComprobante['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+			}
 		}
 	} else {
 		echo "<script>
