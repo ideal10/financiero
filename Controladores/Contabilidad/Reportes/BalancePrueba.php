@@ -48,7 +48,6 @@ class BalancePrueba extends Controllers
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
             'pdf' => ['mostrar' => true, 'funcion' => "exportar('pdf')"],
             'excel' => ['mostrar' => true, 'funcion' => "exportar('excel')"],
-            'csv' => ['mostrar' => true, 'funcion' => "exportar('csv')"],
         ];
         $data['titulo_pagina'] = 'Balance de prueba';
         $data['nombre_tipo_pagina'] = 'Reporte';
@@ -98,7 +97,7 @@ class BalancePrueba extends Controllers
     }
 
     /**
-     * POST the filters and formato (pdf, excel or csv): the report as a file.
+     * POST the filters and formato (pdf or excel): the report as a file.
      */
     public function exportar(): void
     {
@@ -127,7 +126,6 @@ class BalancePrueba extends Controllers
 
         match ($_POST['formato'] ?? '') {
             'excel' => $this->excel($report, $connection),
-            'csv' => $this->csv($result, $criteria->level),
             default => $this->pdf($report, $connection),
         };
     }
@@ -162,22 +160,6 @@ class BalancePrueba extends Controllers
         header('Content-Disposition: attachment;filename="'.TrialBalanceSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
-        die();
-    }
-
-    /**
-     * The CSV the legacy screen wrote on every query: semicolons, three
-     * decimals with a comma.
-     */
-    private function csv(TrialBalanceResult $result, int $level): never
-    {
-        header('Content-Type: text/csv; charset=utf-8');
-        header("Content-Disposition: attachment;filename=\"balanceprueba-nivel{$level}.csv\"");
-        $amount = fn (float $value): string => number_format($value, 3, ',', '');
-        echo "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n";
-        foreach ($result->lines as $line) {
-            echo implode(';', [$line->accountCode, $line->accountName, $amount($line->openingBalance), $amount($line->debits), $amount($line->credits), $amount($line->closingBalance)])."\r\n";
-        }
         die();
     }
 
