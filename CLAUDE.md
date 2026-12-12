@@ -76,8 +76,11 @@ refactors and are never deleted. Dead or duplicated code is flagged with a
 - Keep queries in repository or service classes under `app/`, scoped by the
   caller's inputs (user, tenant, fiscal year), not read from globals inside
   the class. Pass `$_SESSION` / `$_POST` values in from the page.
-- Writes to `comprobante_cab` / `comprobante_det` must be guarded by the
-  closed-period check (`bloqueos()` in `funciones.inc`).
+- Write `comprobante_cab` / `comprobante_det` only through
+  `App\Accounting\Voucher\VoucherStore` (legacy screens: `setComprobanteCab()`
+  / `setComprobanteDet()` then `guardarComprobante()`). It enforces the
+  closed period, balance, unique active number and complete lines; see
+  [docs/es/comprobantes.md](docs/es/comprobantes.md).
 
 ## Tests
 
