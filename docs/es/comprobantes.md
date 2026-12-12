@@ -45,6 +45,12 @@ se escribe nada.
    (total = débitos).
 9. **Una transacción por operación.** Si el llamador ya abrió una en la misma
    conexión mysqli, la escritura entra en ella.
+10. **Conciliación bancaria cerrada.** Un comprobante con alguna línea
+    marcada en `conciliacion_cierre` (el id de `conciliacion_cierres`) no se
+    refleja, edita, anula, borra ni cambia de banco hasta reabrir la
+    conciliación. Cerrar y reabrir ponen y quitan la marca con
+    `markReconciliationClosed()` y `clearReconciliationClosure()`; ver
+    [conciliacion-bancaria.md](conciliacion-bancaria.md).
 
 Una prueba (`VoucherStoreIsTheOnlyWriterTest`) falla si algún archivo de
 `app/` o `api/` distinto de `VoucherStore.php` escribe en `comprobante_*`.
@@ -79,6 +85,7 @@ completo.
 | `guardarComprobante($tipo, $numero)` | Escribe el borrador para el usuario de la sesión; devuelve `['status', 'msg']` |
 | `LegacyVoucherDrafts::saveAll($con, $guard)` | Escribe todos los borradores abiertos (un documento con varios comprobantes) |
 | `anularComprobante($tipo, $numero)` | Anula cabecera y líneas para el usuario de la sesión |
+| `LegacyVoucherDrafts::reflectForUser($key, $con, $cedula, $activo)` | Reflejar: reescribe el comprobante y, si el documento está anulado, lo anula (cabecera y líneas) en la misma transacción |
 
 Una pantalla que llama `setComprobanteCab()` y no llama
 `guardarComprobante()` **no guarda el comprobante**. Si el documento se guarda
@@ -86,38 +93,77 @@ con PDO, se guarda en una transacción y se revierte cuando el comprobante es
 rechazado, para no dejar documentos sin comprobante.
 
 Ya usan este camino: aprobación de nómina (4) y su reflejar, egresos de nómina
-(17) y su reflejar, pago a terceros (12) y, en transporte, la declaración del
-impuesto vehicular (87) y su recaudo (88).
+(17) y su reflejar, pago a terceros (12), el reflejar de traslados (10,
+`cont-trasladosreflejar.php`) y, en transporte, la declaración del impuesto
+vehicular (87) y su recaudo (88).
+
+En Tesorería también pasan por la interfaz:
+
+| Archivo | Comprobante |
+|---|---|
+| `teso-editaconsignaciones.php` | Consignaciones (8) |
+| `teso-editaidentificar.php` | Ingresos por identificar (35) |
+| `teso-editasinidentificar.php` | Recaudos sin identificar (27) |
+| `teso-editarecaudotransferencia.php` | Recaudo por transferencia (14); antes escribía solo líneas, sin cabecera |
+| `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
+| `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |
+| `teso-editapagoterceros.php`, `teso-editapagotercerosvigant.php`, `teso-pagoterceros-editar.php` | Pago a terceros (12 y 15) |
+| `teso-recibocajabancover.php` (RETIRED) | Recibo de caja (5) |
+| `vue/tesoreria/teso-notasbancarias_new.php` | Notas bancarias (9) |
+| `Modelos/Tesoreria/Ica/RetencionesModel.php` | Retenciones ICA (43) |
+| `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | Reconocimiento de liquidaciones de predial (1) |
+| `Modelos/Tesoreria/Recaudos/LiquidacionesModel.php` | Liquidaciones de ingresos internos y transferencias (26 y 28); sin causación no queda comprobante |
+| `Modelos/Tesoreria/Recaudos/RecaudosModel.php` | Recaudos de ingresos internos y transferencias (25 y 14) |
+| `tesoreria/models/DevolucionComisionModel.php` | Devolución de comisiones (49) |
+
+En Contabilidad pasan por la interfaz todas las páginas de reflejar vivas
+(`cont-*-reflejar*.php`, `cont-reflejaractivo.php`,
+`cont-reflejarRetencionIca.php`), las pantallas viejas de comprobantes
+(`cont-comprobantes.php`, `cont-buscacomprobantes.php`) y los buscadores de
+cierre de costos y de resultados (`contabilidad_vue/.../cont-buscarCierre*.php`).
+Un documento que no requiere causación contable ya no deja una cabecera sin
+líneas: no queda comprobante, y al reflejarlo se borra el que había.
+
+En todas, el documento y su comprobante se guardan en la misma
+transacción: si el comprobante se rechaza, el documento tampoco se guarda y
+la pantalla muestra el motivo. Un documento anulado deja anuladas la
+cabecera y las líneas.
+
+Desde diciembre de 2026 pasan también por la interfaz las demás páginas,
+modelos y controladores vivos: Tesorería (caja menor, pago a terceros,
+egresos, giro de cheques, traslados, industria y comercio, pago de nómina,
+causación y reconocimiento de predial, recaudos, consignaciones, ingresos por
+identificar, abonos de predial, legalización de comisiones), servicios
+públicos (recaudos, acuerdos de pago, anticipos, facturación, sus reflejar,
+comparaciones y reversas), transporte, almacén, activos fijos, aprobación de
+nómina de gestión humana y la distribución CONPES.
+
+Cambios de comportamiento comunes a esa migración:
+
+- Un comprobante descuadrado, en periodo cerrado, con un número ya activo o
+  en una conciliación cerrada se rechaza, y el documento no se guarda.
+- Anular deja en estado 0 la cabecera **y** las líneas, con sus valores.
+  Antes varias pantallas ponían los valores en 0 o anulaban solo la cabecera.
+- Las reversas son comprobantes completos de tipo `original + 2000` (2003,
+  2006, 2010, 2025, 2026, 2027, 2028, 2029, 2030, 2034, 2035, 2040, 2046,
+  2050…); antes algunas eran líneas sin cabecera o una segunda cabecera del
+  tipo original con estado 2.
+- Un documento sin líneas contables no deja una cabecera vacía.
 
 ## Escritores legacy que quedan
 
-Inventario a diciembre de 2026: 322 archivos fuera de `app/`, `api/` y
-`tests/` escriben en `comprobante_*` con SQL propio.
+Ninguna página, modelo o controlador vivo escribe ya en `comprobante_*` con
+SQL propio. Lo que queda son 149 archivos que no se tocan:
 
-- **131** usan `conectar_bd()` o `mysql_*`: fallan en PHP 8 y no se tocan.
-- **191** siguen vivos. De ellos, **61** reflejan (borran las líneas y las
-  reinsertan) y solo **62** revisan el cierre contable.
+- **118** usan `conectar_bd()` o `mysql_*`: fallan en PHP 8.
+- **31** están marcados `RETIRED`.
 
-| Área | Archivos vivos |
-|---|---|
-| Raíz `teso-*` | 72 |
-| Raíz `cont-*` | 34 |
-| `Modelos/` | 17 |
-| Raíz `serv-*` | 16 |
-| `tesoreria/` | 15 |
-| `almacen/` | 9 |
-| `activos_fijos/`, `servicios_publicos/` | 6 cada una |
-| `transporte/`, `vue/` | 3 cada una |
-| Otros | 9 |
+`teso-trasladosver.php` es uno de los primeros: su guardado falla en PHP 8 y
+conserva sus INSERT a `comprobante_*`.
 
-Orden de la fase siguiente: primero los que reflejan con mysqli, por módulo
-(Tesorería, luego Contabilidad), porque al borrar y reinsertar líneas pierden
-cualquier marca que se agregue a `comprobante_det`. Nunca los de
-`conectar_bd()`.
-
-Los ingresos internos y la liquidación de trámites de tránsito escriben la
-reversa solo en `comprobante_det`, sin cabecera; su tipo ya es
-`original + 2000`, pero la cabecera queda para cuando se migren.
+`comprobante_rev` (el vínculo entre un comprobante y su reversa en servicios
+públicos) no es parte de la interfaz; se escribe en la misma transacción que
+la reversa.
 
 ## Datos malos que ya existen
 
