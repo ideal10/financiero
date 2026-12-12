@@ -3,7 +3,7 @@
     <div class="d-flex">
         <div class="form-control w-25">
             <label class="form-label m-0" for="">Número cuenta<span class="text-danger fw-bolder">*</span></label>
-            <input type="text" v-model="txtCuenta" @change="validaCuentaContable()">
+            <input type="text" inputmode="numeric" v-model="txtCuenta" @change="validaCuentaContable()">
         </div>
 
         <div class="form-control">
@@ -22,7 +22,7 @@
 
         <div class="form-control w-50">
             <label class="form-label m-0" for="">Tipo<span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectTipo">
+            <select v-model="selectTipo" disabled title="Lo da el número de la cuenta">
                 <option value="">Seleccione</option>
                 <option value="Mayor">Mayor</option>
                 <option value="Auxiliar">Auxiliar</option>

@@ -1,4 +1,9 @@
 <?php
+/**
+ * RETIRED: Catálogo de cuentas NICSP (Buscar, Crear and Ver) runs on
+ * App\Accounting\ChartOfAccounts; nothing calls these methods. The
+ * Controllers base still instantiates the model while the file exists.
+ */
 class CatalogoCuentasModel extends Mysql
 {
     public function __construct()
