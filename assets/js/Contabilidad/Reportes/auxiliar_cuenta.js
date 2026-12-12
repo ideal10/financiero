@@ -184,42 +184,14 @@ const app = {
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
         },
 
-        /**
-         * The Excel exports recompute the ledger on the server; the PDF is
-         * pdfauxiliarcuentacon.php, shared by every auxiliary screen, which
-         * reads the rows from the form.
-         */
+        /** The Excel and the PDF, which recompute the ledger on the server with the filters of the last Generar. */
         exportar(formato) {
             if (!this.objGenerado) {
                 Swal.fire("Atención!", "Genere el auxiliar primero.", "warning");
                 return;
             }
-            if (formato !== "pdf") {
-                this.enviar(urlControlador + "/exportar", { ...this.objGenerado, formato });
-                return;
-            }
-            const reporte = this.objReporte;
-            const columna = (campo) => reporte.entries.map((movimiento) => movimiento[campo]);
-            this.enviar(base_url + "/pdfauxiliarcuentacon.php", {
-                cuenta: reporte.account,
-                ncuenta: reporte.account_name,
-                fecha: this.objGenerado.fecha,
-                fecha2: this.objGenerado.fecha2,
-                "fechas[]": columna("date"),
-                "tipocomps[]": columna("voucher_type_name"),
-                "ncomps[]": columna("voucher_number"),
-                "ccs[]": columna("cost_center"),
-                "terceros[]": columna("third_party"),
-                "nterceros[]": columna("third_party_name"),
-                "saldanteriores[]": columna("exported_balance_before"),
-                "debitos[]": columna("debit"),
-                "creditos[]": columna("credit"),
-                "nuevosaldos[]": columna("exported_balance_after"),
-                totiniciales: reporte.exported_totals.opening_balance,
-                sumadebitos: reporte.exported_totals.total_debits,
-                sumacreditos: reporte.exported_totals.total_credits,
-                totnuevosaldos: reporte.exported_totals.closing_balance,
-            });
+            const ruta = formato === "pdf" ? "/pdf" : "/exportar";
+            this.enviar(urlControlador + ruta, { ...this.objGenerado, formato });
         },
 
         /** Posts the fields to a new tab; array values go as repeated fields. */

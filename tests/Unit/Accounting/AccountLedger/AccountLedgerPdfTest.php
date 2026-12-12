@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Accounting\AccountLedger;
+
+use App\Accounting\AccountLedger\AccountLedgerCriteria;
+use App\Accounting\AccountLedger\AccountLedgerEntry;
+use App\Accounting\AccountLedger\AccountLedgerPdf;
+use App\Accounting\AccountLedger\AccountLedgerResult;
+use App\Pdf\Issuer;
+use PHPUnit\Framework\TestCase;
+
+final class AccountLedgerPdfTest extends TestCase
+{
+    public function test_it_lays_out_the_entries_on_landscape_pages(): void
+    {
+        $entries = array_map(
+            fn (int $voucher): AccountLedgerEntry => new AccountLedgerEntry('2026-03-10', 5, 'Recibo', (string) $voucher, '111005001', 'BANCO UNO', '01', '1001', 'ANA PEREZ', 'Pago', 100.0 * $voucher, 100.0, 0.0, 100.0 * ($voucher + 1)),
+            range(1, 80),
+        );
+        $ledger = new AccountLedgerResult('111005001', 'BANCO UNO', 100.0, $entries, 8000.0, 0.0, 8100.0);
+        $criteria = new AccountLedgerCriteria('111005001', '2026-03-01', '2026-03-31', '01', consolidated: true);
+
+        $pdf = (new AccountLedgerPdf(new Issuer('Municipio', '1'), $criteria, $ledger, null, 'jdoe', '10.0.0.1', '12/12/2026 10:00'))->build();
+        $pdf->render();
+
+        $this->assertGreaterThan($pdf->getPageHeight(), $pdf->getPageWidth());
+        $this->assertGreaterThan(1, $pdf->getNumPages());
+        $this->assertStringStartsWith('%PDF-', $pdf->Output('', 'S'));
+    }
+
+    public function test_it_renders_an_empty_ledger(): void
+    {
+        $ledger = new AccountLedgerResult('', '', 0.0, [], 0.0, 0.0, 0.0);
+        $criteria = new AccountLedgerCriteria('111005001', '2026-03-01', '2026-03-31');
+
+        $pdf = (new AccountLedgerPdf(new Issuer('', ''), $criteria, $ledger))->build();
+
+        $this->assertStringStartsWith('%PDF-', $pdf->render()->Output('', 'S'));
+    }
+}

@@ -88,12 +88,22 @@ exportaciones usan siempre todos los movimientos.
   y **Cierre**. Resumido y Sin reversión vienen marcados, como en la página
   legacy.
 
-**Exportaciones:**
+**Exportaciones** (recalculan el auxiliar con los filtros del último Generar):
 
-- PDF: `pdfauxiliarcuentacon.php`, el que comparten las demás pantallas de
-  auxiliares;
-- "Exportar Excel" y "Exportar Excel Ant", con las columnas de los dos Excel
-  legacy.
+- PDF (`auxiliar_cuenta.pdf`), en el formato nuevo de documentos
+  (`App\Pdf\ListingPdf`), horizontal: el periodo en el encabezado, la cuenta,
+  el centro de costo y las opciones en recuadros, una fila por movimiento
+  (fecha, comprobante, tercero, detalle, centro de costo, saldo anterior,
+  débito, crédito y nuevo saldo) y los totales. Antes era
+  `pdfauxiliarcuentacon.php`, que armaba las filas con los campos del
+  formulario;
+- "Exportar Excel" (`auxiliar_cuenta.xlsx`) y "Exportar Excel Ant"
+  (`auxiliar_cuenta_detallado.xlsx`, que agrega la cuenta y su nombre), en la
+  paleta de la interfaz (`App\Spreadsheet\ListingSpreadsheet`): entidad con
+  logo, título y filtros arriba, encabezados fijos con filtro, celdas con su
+  tipo (fecha, texto para comprobantes y terceros, montos) y los totales
+  (saldo anterior, débitos, créditos y nuevo saldo en el primero; débitos y
+  créditos en el segundo). Antes eran `.xls` con estilos propios.
 
 **Otras opciones:**
 
@@ -119,7 +129,8 @@ exportaciones usan siempre todos los movimientos.
 | `cont-balancepruebanicsp.php` | Redirige al balance nuevo. La opción del menú sigue apuntando a ella. |
 | `cont-auxiliarcuenta.php` | Redirige al auxiliar nuevo y **conserva su contrato** `?cod=&fec=dd/mm/aaaa&fec1=dd/mm/aaaa`, que usan unas 20 pantallas. Acepta además `cc`, `consolidado`, `cierre`, `resumido` y `sin_reversion`. |
 | `cont-balancepruebanicspexcel.php`, `cont-auxiliarcuentaexcel_new.php` | Retirados: ya nadie los llama. |
-| `cont-auxiliarcuentaexcel.php`, `pdfauxiliarcuentacon.php`, `pdfbalance.php` | Siguen igual: otras pantallas los usan. |
+| `cont-auxiliarcuentaexcel.php` | Retirado: ya nadie lo llama. |
+| `pdfauxiliarcuentacon.php`, `pdfbalance.php` | Siguen igual: otras pantallas los usan; el auxiliar ya no usa `pdfauxiliarcuentacon.php`. |
 
 Las dos páginas conservan su código debajo del `exit`, solo como registro.
 
@@ -229,7 +240,7 @@ tests.
 | Filtros y origen del balance | `TrialBalanceRequest`, `TrialBalanceSource` |
 | Exportaciones del balance | `TrialBalanceReport`, `TrialBalancePdf`, `TrialBalanceSpreadsheet` |
 | Cálculo del auxiliar | `app/Accounting/AccountLedger/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
-| Filtros y Excel del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet` |
+| Filtros y exportaciones del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet`, `AccountLedgerPdf` |
 | Compartido | `App\Accounting\AccountSearch` (buscador de cuentas), `App\Accounting\CostCenterRepository` |
 | Controladores | `Controladores/Contabilidad/Reportes/BalancePrueba.php` y `AuxiliarCuenta.php` |
 | Rutas | `Rutas/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
