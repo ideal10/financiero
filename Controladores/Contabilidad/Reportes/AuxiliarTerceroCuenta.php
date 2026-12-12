@@ -9,6 +9,7 @@ use App\Accounting\ThirdPartyLedger\ThirdPartyLedgerSpreadsheet;
 use App\Accounting\ThirdPartySearch;
 use App\Database;
 use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -106,23 +107,30 @@ class AuxiliarTerceroCuenta extends Controllers
         $this->requirePermission();
 
         try {
-            $result = $this->calculate($_POST);
+            $criteria = ThirdPartyLedgerRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
+        $connection = Database::mysqli();
+        $result = (new ThirdPartyLedgerCalculator($connection))->calculate($criteria);
 
         if (($_POST['formato'] ?? '') === 'csv') {
             $this->csv($result);
         }
 
-        $period = trim((string) ($_POST['fecha'] ?? '')).' - '.trim((string) ($_POST['fecha2'] ?? ''));
-        $spreadsheet = (new ThirdPartyLedgerSpreadsheet(Issuer::current(Database::mysqli()), $result, $period))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        $spreadsheet = (new ThirdPartyLedgerSpreadsheet(
+            Issuer::current($connection),
+            $criteria,
+            $result,
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.ThirdPartyLedgerSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 

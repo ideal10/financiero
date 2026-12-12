@@ -42,8 +42,13 @@ Como en la página legacy:
 
 **Exportaciones** (con los filtros del último Generar):
 
-- Excel, con las columnas del Excel legacy
-  (`cont-auxiliartercerocuentaexcel_new.php`);
+- Excel (`auxiliar_tercero_cuenta.xlsx`), en la paleta de la interfaz
+  (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
+  (tercero, cuentas, periodo y centro de costo) arriba, el saldo inicial, cada
+  línea con su fecha, comprobante, centro de costo, cuenta y su nombre,
+  detalle, tercero y su nombre, saldo anterior, débito, crédito y nuevo saldo,
+  encabezados fijos con filtro, celdas con su tipo (fecha, texto para
+  comprobantes, cuentas y terceros, montos) y los totales al final;
 - CSV, con el formato del que la página legacy escribía en cada consulta.
 
 La página legacy no tenía botón de PDF (la función existía, pero nada la
@@ -134,10 +139,8 @@ con contabilidad:
 8. **CSV:** la columna `SALDO ANT` trae el nuevo saldo (la página legacy
    actualizaba la variable antes de escribirla) y la columna `TERCERO` trae el
    nombre, no el documento.
-9. **Excel:** la columna `CONCEPTO` trae el detalle de la línea, y la cuenta va
-   unida a su nombre en la columna `CUENTA`.
-10. **Una cuenta Mayor muestra "Cuenta incorrecta"**, porque el nombre solo se
-    busca entre las auxiliares, aunque el rango funciona igual.
+9. **Una cuenta Mayor muestra "Cuenta incorrecta"**, porque el nombre solo se
+   busca entre las auxiliares, aunque el rango funciona igual.
 
 ## Qué cambió
 
@@ -149,8 +152,10 @@ Los números son los mismos. Cambió lo siguiente:
   página legacy aceptaba fechas con `/` que luego no traían nada.
 - **CSV:** se genera al exportarlo. La página legacy lo escribía en
   `archivos/` en cada consulta, y el botón fallaba si no se había generado.
-- **Excel:** ajusta el ancho de todas las columnas (la página legacy olvidaba
-  la de débito).
+- **Excel:** es un `.xlsx` en la paleta de la interfaz. En el Excel legacy la
+  columna `CONCEPTO` traía el detalle y la cuenta iba unida a su nombre en
+  `CUENTA`; ahora cada encabezado nombra su columna (la cuenta y su nombre
+  van aparte, el detalle en `Detalle`) y lleva el saldo inicial.
 - **Código muerto:** la página legacy armaba, sin ejecutarlo, un
   `UPDATE comprobante_det SET centrocosto='04'` del tercero en cada línea. No
   se trasladó.
