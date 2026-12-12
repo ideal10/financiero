@@ -8,8 +8,8 @@
             <li onclick="window.location.href='<?= URL ?>/cont-compsincuenta.php'">Comprobantes sin cuenta contable</li>
             <li onclick="window.location.href='<?= URL ?>/cont-compsinutilizar.php'">Comprobantes sin utilizar</li>
             <li onclick="window.location.href='<?= URL ?>/cont-companulados.php'">Comprobantes anulados</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-compincompleto.php'">Comprobantes incompletos</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-compcompleto.php'">Comprobantes completos</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos'">Comprobantes incompletos</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-completos'">Comprobantes completos</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales'">Razonabilidad saldos finales</li>
             <li onclick="window.location.href='<?= URL ?>/cont-variacionesRelativas.php'">Variaciones relativas</li>
             <li onclick="window.location.href='<?= URL ?>/cont-cuentasdiferentesvig.php'">Cuentas no auxiliares</li>
