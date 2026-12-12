@@ -29,9 +29,17 @@ que se baja; los totales y las exportaciones usan siempre todas.
 
 **Exportaciones** (con los filtros del último Generar):
 
-- PDF, con `pdfauxiliarcuentacon.php`, el mismo de los otros auxiliares, con
-  los campos que le mandaba la página legacy;
-- Excel, con las columnas del Excel legacy (`cont-auxiliarmovimientosexcel.php`);
+- PDF (`movimientos_por_periodo.pdf`), en el formato nuevo de documentos
+  (`App\Pdf\ListingPdf`), horizontal: el periodo y el tipo de comprobante en
+  el encabezado, una banda por comprobante (fecha, tipo y número) sobre sus
+  líneas (cuenta, centro de costo, tercero, detalle, débito y crédito) y los
+  totales;
+- Excel (`movimientos_por_periodo.xlsx`), en la paleta de la interfaz
+  (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
+  arriba, una banda por comprobante y cada línea con todas sus columnas (para
+  filtrar y ordenar), encabezados fijos con filtro, celdas con su tipo (fecha,
+  texto para cuentas y números de comprobante, montos) y el total de débitos y
+  créditos al final;
 - CSV, con el formato del que la página legacy escribía en cada consulta.
 
 **Doble clic** sobre el número de comprobante de la fila del comprobante: lo
@@ -49,7 +57,7 @@ así, genera el reporte de una vez.
 |---|---|
 | `cont-auxiliarmovimientos.php` | Redirige a la pantalla nueva. No recibía parámetros por URL. |
 | `cont-auxiliarmovimientosexcel.php` | Sigue igual: `cont-expcompman.php` todavía lo usa. |
-| `pdfauxiliarcuentacon.php` | Sigue igual. |
+| `pdfauxiliarcuentacon.php` | Sigue igual para otras pantallas; esta ya no lo usa. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`)
 apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
@@ -94,17 +102,9 @@ revisarlos con contabilidad:
    vacío. Con códigos repetidos (`5` y `05`) se toma el primero que devuelve la
    base de datos.
 4. **Una cuenta Mayor o un tercero que no existe** salen con el nombre vacío.
-5. **Excel:** los encabezados no coinciden con las columnas desde la cuarta:
-   bajo `CC` va la cuenta, bajo `CUENTA` el nombre de la cuenta y bajo
-   `NOMBRE CUENTA` el centro de costo. No lleva totales ni filas de
-   comprobante.
-6. **CSV:** la columna `NOM CUENTA` repite el código de la cuenta, y nada va
+5. **CSV:** la columna `NOM CUENTA` repite el código de la cuenta, y nada va
    entre comillas, así que un `;` o un salto de línea en el detalle corre las
    columnas de esa fila.
-7. **PDF:** es el del auxiliar por cuenta, así que dice "AUXILIAR CUENTA
-   CONTABLE" con "Cuenta:" vacío, las líneas no muestran su cuenta ni su
-   detalle, y las columnas y los totales de saldo anterior y nuevo saldo van en
-   0,00.
 
 ## Qué cambió
 
@@ -118,8 +118,16 @@ Las líneas, el orden y los montos son los mismos. Cambió lo siguiente:
 - **Tipo de comprobante:** el servidor exige un código numérico.
 - **Exportaciones:** se piden después de Generar. La página legacy exportaba el
   formulario aunque estuviera vacío.
-- **Excel:** es un `.xls` real con formato numérico. La página legacy mandaba
-  una tabla HTML con extensión `.xls`.
+- **Excel:** es un `.xlsx` en la paleta de la interfaz. La página legacy
+  mandaba una tabla HTML con extensión `.xls`, cuyos encabezados no
+  coincidían con las columnas desde la cuarta (bajo `CC` iba la cuenta, bajo
+  `CUENTA` el nombre y bajo `NOMBRE CUENTA` el centro de costo), sin totales
+  ni filas de comprobante. Ahora cada encabezado nombra su columna, y lleva
+  las bandas de comprobante y los totales.
+- **PDF:** lo genera el servidor con los filtros del último Generar. Antes era
+  `pdfauxiliarcuentacon.php`, el del auxiliar por cuenta: decía "AUXILIAR
+  CUENTA CONTABLE" con "Cuenta:" vacío, las líneas no mostraban su cuenta ni
+  su detalle, y las columnas de saldo anterior y nuevo saldo iban en 0,00.
 - **CSV:** se genera al exportarlo con los filtros del último Generar. La página
   legacy lo escribía en `archivos/{usuario}movimientos-periodo.csv` en cada
   consulta, y el botón bajaba el último que hubiera, aunque los filtros
@@ -141,14 +149,15 @@ uno intermedio y del penúltimo; los días y meses con comprobantes de
 encabezado repetido; sin tipo, con los tres tipos más usados de cada periodo,
 con 7, 102 y uno inexistente; hasta 59.345 líneas. Dio **igual en todos los
 casos**: líneas, orden, filas de comprobante, nombres, montos en pantalla,
-totales con los 14 dígitos que iban al PDF y el CSV byte a byte.
+totales con los 14 dígitos que iban al PDF legacy y el CSV byte a byte.
 
 ## Dónde vive el código
 
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/PeriodMovements/`: `PeriodMovementsCalculator`, `PeriodMovementsCriteria`, `PeriodMovementsEntry`, `PeriodMovementsResult` |
-| Filtros y exportaciones | `PeriodMovementsRequest`, `PeriodMovementsSpreadsheet`, `PeriodMovementsCsv` |
+| Filtros y exportaciones | `PeriodMovementsRequest`, `PeriodMovementsSpreadsheet`, `PeriodMovementsPdf`, `PeriodMovementsCsv` |
+| Formato del Excel y del PDF | `App\Spreadsheet\ListingSpreadsheet`, `App\Pdf\ListingPdf` |
 | Compartido | `App\Accounting\LegacyNames` |
 | Controlador | `Controladores/Contabilidad/Reportes/MovimientosPeriodo.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/movimientos-periodo` |
