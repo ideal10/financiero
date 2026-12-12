@@ -1284,6 +1284,43 @@ li.is-selected > .menu-search-star svg,
 .filters-edge-folded .filters-handle svg{
     transform: rotate(180deg);
 }
+/*
+ * Report rows marked with a status (the legacy "Convenciones"): a pastel
+ * background and a stripe of the status colour on the left edge, and the
+ * legend that explains them, as dots, at the right of the table title.
+ * Pick the colour with .status-orange, .status-amber, .status-teal or
+ * .status-red on the row and on the legend item.
+ */
+.status-orange{ --status: #e8833a; --status-bg: #fde8d7; }
+.status-amber{ --status: #e0a800; --status-bg: #fdf3cf; }
+.status-teal{ --status: #2fb3b0; --status-bg: #d6f4f3; }
+.status-red{ --status: #dc3545; --status-bg: #fbdcdf; }
+.table tbody tr.row-status > td{
+    background-color: var(--status-bg);
+}
+.table tbody tr.row-status > td:first-child{
+    box-shadow: inset 4px 0 0 var(--status);
+}
+.status-legend{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+.status-legend > span{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.status-legend > span::before{
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background-color: var(--status);
+}
 
 /*
  * The top bar runs edge to edge above the sidebar. Pages print it inside the
