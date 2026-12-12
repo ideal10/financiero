@@ -65,6 +65,7 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes/","Contabilidad/Herramientas/EstadoComprobantes/CuentasNoExistentes/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas/","Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-negativos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/variaciones-relativas/","Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte");
 
 
     /* Reflejar documentos */

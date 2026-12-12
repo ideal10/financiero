@@ -1,3 +1,14 @@
+<?php
+/**
+ * RETIRED: the Excel of the legacy Variaciones relativas screen, which
+ * computed the variation the other way round. The new screen
+ * (contabilidad/herramientas/estado-comprobantes/variaciones-relativas)
+ * exports what it shows through
+ * App\Accounting\RelativeVariations\RelativeVariationsSpreadsheet. Only
+ * cont-variacionesRelativas.php posted here, so the page is kept only as a
+ * record. See docs/es/variaciones-relativas.md.
+ */
+?>
 <?php  
 	use PhpOffice\PhpSpreadsheet\Cell\DataType;
 	use PhpOffice\PhpSpreadsheet\IOFactory;
