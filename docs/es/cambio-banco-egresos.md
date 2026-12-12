@@ -32,6 +32,18 @@ Tiene dos pantallas:
   - *Pagos modificados*: el historial de cambios, filtrando además por orden de pago.
 
   Doble clic en una fila abre el egreso.
+
+  **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
+  la búsqueda (no solo la página), en el Excel de listados del sistema
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  - Egresos: egreso, orden de pago (o nómina), cédula/NIT, tercero, fecha,
+    valor, concepto y estado, con el total;
+  - Cambios: egreso, orden de pago (o nómina), tercero, fechas del egreso y del
+    cambio, usuario, cuentas anterior y nueva, formas de pago anterior y nueva,
+    y causa.
+
+  El archivo es `cambio_banco_egresos.xlsx` (o
+  `cambio_banco_egresos_nomina.xlsx`; `_cambios` para el historial).
 - **Ver** (`/tesoreria/cambio-banco/egresos/ver/{egreso}`): los datos del egreso,
   su orden de pago y sus rubros, el formulario del cambio y, si ya lo tiene, el
   pago anterior. Las flechas pasan al egreso anterior o siguiente.
@@ -120,6 +132,7 @@ Los campos que solo lee el código nuevo tienen nombres en inglés.
 | Método | Recibe | Responde |
 |---|---|---|
 | `getBuscar` | `tipo` (`egresos` o `cambios`), `buscar`, `tercero`, `pagina`, `por_pagina` | `data` y la paginación (`start_page`, `limit_page`, `total_pages`, `total_records`, `page`) |
+| `excel` | `data`: JSON con `tipo` (`egresos` o `cambios`), `buscar` y `tercero` | El `.xlsx` de la pestaña (no JSON) |
 | `getDatos` | `egreso` | `egreso`, `vecinos`, `cuentas`, `valor_letras`, `puede_guardar` |
 | `guardar` | `egreso`, `forma_pago`, `cuenta`, `referencia`, `causa` | `status` y `msg` |
 

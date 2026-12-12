@@ -32,6 +32,18 @@ Tiene dos pantallas:
     liquidación.
 
   Doble clic en una fila abre el recibo.
+
+  **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
+  la búsqueda (no solo la página), en el Excel de listados del sistema
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  - Recibos: recibo, liquidación, recaudado (caja o banco), cédula/NIT, tercero,
+    fecha, valor, concepto y estado; los anulados y reversados salen en gris y
+    fuera del total;
+  - Cambios: recibo, tercero, fecha del recibo, fecha y hora del cambio,
+    usuario, cuentas anterior y nueva, y causa.
+
+  El archivo es `cambio_banco_ingresos_internos.xlsx` (`_cambios` para el
+  historial).
 - **Ver** (`/tesoreria/cambio-banco/ingresos-internos/ver/{recibo}`): los datos
   del recibo, la cuenta bancaria, la causa del cambio, los cambios anteriores y el
   detalle de ingresos (`tesosinreciboscaja_det` con los nombres de
@@ -68,7 +80,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 | Rutas | `Rutas/tesoreria.php`: `tesoreria/cambio-banco/ingresos-internos/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoIngresoInterno/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_ingreso_interno.js` |
-| Tests | `tests/Unit/Treasury/BankChange/InternalIncomeBankChangeRepositoryTest.php` |
+| Tests | `tests/Unit/Treasury/BankChange/InternalIncomeBankChangeRepositoryTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 
@@ -91,6 +103,7 @@ responden JSON.
 | Método | Recibe | Responde |
 |---|---|---|
 | `getBuscar` | `tipo` (`recibos` o `cambios`), `buscar`, `tercero`, `pagina`, `por_pagina` | `data` y la paginación |
+| `excel` | `data`: JSON con `tipo` (`recibos` o `cambios`), `buscar` y `tercero` | El `.xlsx` de la pestaña (no JSON) |
 | `getDatos` | `recibo` | `recibo`, `vecinos`, `cuentas`, `puede_guardar` |
 | `guardar` | `recibo`, `cuenta`, `causa` | `status` y `msg` |
 

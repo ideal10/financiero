@@ -33,6 +33,18 @@ Tiene dos pantallas:
     liquidación.
 
   Doble clic en una fila abre el recaudo.
+
+  **Exportar Excel** baja la pestaña que está en pantalla con todas las filas de
+  la búsqueda (no solo la página), en el Excel de listados del sistema
+  (`App\Spreadsheet\ListingSpreadsheet`, armado por `BankChangeSpreadsheet`):
+  - Recaudos: recaudo, liquidación, medio de pago, cédula/NIT, tercero, fecha,
+    valor, concepto y estado; los anulados y reversados salen en gris y fuera
+    del total;
+  - Cambios: recaudo, tercero, fecha del recaudo, fecha y hora del cambio,
+    usuario, cuentas anterior y nueva, y causa.
+
+  El archivo es `cambio_banco_recaudos_transferencia.xlsx` (`_cambios` para el
+  historial).
 - **Ver** (`/tesoreria/cambio-banco/recaudos-transferencia/ver/{recaudo}`): los
   datos del recaudo, la cuenta bancaria, la causa del cambio, los cambios
   anteriores y el detalle de ingresos (`tesorecaudotransferencia_det` con los
@@ -72,7 +84,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recaudo se puede cambiar.
 | Rutas | `Rutas/tesoreria.php`: `tesoreria/cambio-banco/recaudos-transferencia/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_recaudo_transferencia.js` |
-| Tests | `tests/Unit/Treasury/BankChange/TransferCollectionBankChangeRepositoryTest.php` y `TransferCollectionBankChangeRequestTest.php` |
+| Tests | `tests/Unit/Treasury/BankChange/TransferCollectionBankChangeRepositoryTest.php`, `TransferCollectionBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 
@@ -95,6 +107,7 @@ y responden JSON.
 | Método | Recibe | Responde |
 |---|---|---|
 | `getBuscar` | `tipo` (`recaudos` o `cambios`), `buscar`, `tercero`, `pagina`, `por_pagina` | `data` y la paginación |
+| `excel` | `data`: JSON con `tipo` (`recaudos` o `cambios`), `buscar` y `tercero` | El `.xlsx` de la pestaña (no JSON) |
 | `getDatos` | `recaudo` | `recaudo`, `vecinos`, `cuentas`, `puede_guardar` |
 | `guardar` | `recaudo`, `cuenta`, `causa` | `status` y `msg` |
 
