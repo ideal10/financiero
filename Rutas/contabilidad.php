@@ -40,6 +40,9 @@
     $router->setRoute("contabilidad/reportes/auxiliar-cuentas/","Contabilidad/Reportes/AuxiliarCuentas/reporte");
     $router->setRoute("contabilidad/reportes/balance-prueba-terceros/","Contabilidad/Reportes/BalancePruebaTerceros/reporte");
     $router->setRoute("contabilidad/reportes/informe-conciliacion/","Contabilidad/Reportes/InformeConciliacion/reporte");
+    $router->setRoute("contabilidad/reportes/libros-oficiales/menu/","Contabilidad/Reportes/LibrosOficiales/menu");
+    $router->setRoute("contabilidad/reportes/libro-mayor/","Contabilidad/Reportes/LibroMayor/reporte");
+    $router->setRoute("contabilidad/reportes/libro-diario/","Contabilidad/Reportes/LibroDiario/reporte");
     $router->setRoute("contabilidad/reportes/estados-financieros/menu/","Contabilidad/Reportes/EstadosFinancieros/menu");
     $router->setRoute("contabilidad/reportes/estados-financieros/situacion-financiera/","Contabilidad/Reportes/EstadosFinancieros/situacionFinanciera");
     $router->setRoute("contabilidad/reportes/estados-financieros/resultados/","Contabilidad/Reportes/EstadosFinancieros/resultados");

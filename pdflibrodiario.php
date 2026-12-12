@@ -1,4 +1,13 @@
 <?php
+/**
+ * RETIRED: the PDF of the legacy Libro diario, which printed the rows the
+ * screen posted. The new screen (contabilidad/reportes/libro-diario) exports
+ * it through App\Accounting\GeneralJournal\GeneralJournalPdf. Only
+ * cont-librodiario.php posted here, so the page is kept only as a record.
+ * See docs/es/libros-oficiales.md.
+ */
+?>
+<?php
 //V 1000 12/12/16 
 require_once('tcpdf/tcpdf_include.php');
 require('comun.inc');
