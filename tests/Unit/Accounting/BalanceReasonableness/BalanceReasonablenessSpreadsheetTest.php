@@ -4,32 +4,44 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Accounting\BalanceReasonableness;
 
+use App\Accounting\BalanceReasonableness\BalanceReasonablenessCriteria;
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessLine;
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessResult;
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessSpreadsheet;
+use App\Pdf\Issuer;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PHPUnit\Framework\TestCase;
 
 final class BalanceReasonablenessSpreadsheetTest extends TestCase
 {
-    public function test_it_lists_the_opening_and_chip_balances_and_marks_the_six_digit_accounts_that_differ(): void
+    public function test_it_lists_the_screen_columns_with_the_parent_accounts_in_bold(): void
     {
-        $sheet = (new BalanceReasonablenessSpreadsheet(new BalanceReasonablenessResult([
-            new BalanceReasonablenessLine('1110', 'Depósitos', 1500.4, 900.0, false, false),
-            new BalanceReasonablenessLine('111005', 'Cuenta corriente', 1500.5, 900.0, false, false),
-            new BalanceReasonablenessLine('240101', 'Nacionales', -800.2, -1.0, false, false, '-800'),
-            new BalanceReasonablenessLine('111005001', 'Banco uno', 1500.5, 900.0, true, false),
-        ])))->build()->getActiveSheet();
+        $result = new BalanceReasonablenessResult([
+            new BalanceReasonablenessLine('1110', 'Depósitos', 1500.4, 900.25, false, false),
+            new BalanceReasonablenessLine('111005001', 'Banco uno', 1500.5, -900.25, true, true),
+        ]);
 
-        $this->assertSame('VALIDAR SALDOS CHIP', $sheet->getCell('A1')->getValue());
-        $this->assertSame(['Trimestre', null, 'Vigencia', null], $sheet->rangeToArray('A2:D2', null, false, false)[0]);
-        $this->assertSame(['Cuenta', 'Nombre', 'Saldo Inicial Balance', 'Saldo Final CHIP'], $sheet->rangeToArray('A3:D3')[0]);
+        $sheet = (new BalanceReasonablenessSpreadsheet(new Issuer('Municipio', '800'), $result, new BalanceReasonablenessCriteria('2026-01-01', '2026-03-31', '01'), '01 - Central', '12/12/2026 09:00'))->build()->getActiveSheet();
+
+        $this->assertSame('RAZONABILIDAD SALDOS FINALES', $sheet->getCell('B3')->getValue());
+        $this->assertSame('Del 01/01/2026 al 31/03/2026   ·   Centro de costo: 01 - Central   ·   Generado el 12/12/2026 09:00', $sheet->getCell('B4')->getValue());
+        $this->assertSame(['Cuenta', 'Nombre', 'Saldo final', 'Estado saldo'], $sheet->rangeToArray('A6:D6', null, false, false)[0]);
         $this->assertSame([
-            ['1110', 'Depósitos', 1500.0, 0.0],
-            ['111005', 'Cuenta corriente', 1501.0, 0.0],
-            ['240101', 'Nacionales', -800.0, -800.0],
-            ['111005001', 'Banco uno', 1501.0, 0.0],
-        ], $sheet->rangeToArray('A4:D7', null, false, false));
-        $fills = array_map(fn (int $row): string => $sheet->getStyle("A{$row}")->getFill()->getFillType() ?? 'none', [4, 5, 6, 7]);
-        $this->assertSame(['none', 'solid', 'none', 'none'], $fills);
+            ['1110', 'Depósitos', 900.25, null],
+            ['111005001', 'Banco uno', -900.25, 'Revisar saldo o naturaleza de la cuenta'],
+        ], $sheet->rangeToArray('A7:D8', null, false, false));
+        $this->assertSame(DataType::TYPE_STRING, $sheet->getCell('A7')->getDataType());
+        $this->assertTrue($sheet->getStyle('A7')->getFont()->getBold());
+        $this->assertFalse($sheet->getStyle('A8')->getFont()->getBold());
+        $this->assertSame('2 cuentas', $sheet->getCell('A9')->getValue());
+        $this->assertSame('1 cuenta para revisar', $sheet->getCell('A10')->getValue());
+    }
+
+    public function test_every_cost_center_is_named_in_the_filters(): void
+    {
+        $criteria = new BalanceReasonablenessCriteria('2026-01-01', '2026-12-31');
+
+        $this->assertSame('Del 01/01/2026 al 31/12/2026   ·   Centro de costo: Todos', BalanceReasonablenessSpreadsheet::filterLabel($criteria, ''));
+        $this->assertSame('Del 01/01/2026 al 31/12/2026   ·   Centro de costo: 07', BalanceReasonablenessSpreadsheet::filterLabel(new BalanceReasonablenessCriteria('2026-01-01', '2026-12-31', '07'), ''));
     }
 }
