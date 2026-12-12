@@ -139,28 +139,34 @@ class BalancePrueba extends Controllers
 
     private function pdf(TrialBalanceReport $report, mysqli $connection): never
     {
-        date_default_timezone_set('America/Bogota');
-        $pdf = new TrialBalancePdf(
+        $pdf = (new TrialBalancePdf(
             Issuer::current($connection),
             $report,
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
-            date('d/m/Y H:i'),
-        );
-        $pdf->render()->Output('balance_de_prueba.pdf', 'I');
+            $this->now(),
+        ))->build();
+        $pdf->render()->Output(TrialBalancePdf::FILE_NAME, 'I');
         die();
     }
 
     private function excel(TrialBalanceReport $report, mysqli $connection): never
     {
-        date_default_timezone_set('America/Bogota');
-        $spreadsheet = (new TrialBalanceSpreadsheet(Issuer::current($connection), $report, date('d/m/Y H:i'), Branding::logoPath()))->build();
+        $spreadsheet = (new TrialBalanceSpreadsheet(Issuer::current($connection), $report, $this->now(), Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.TrialBalanceSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
+    }
+
+    /**
+     * When the file is made, in Bogotá time, as the exports print it.
+     */
+    private function now(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
     }
 
     /**
