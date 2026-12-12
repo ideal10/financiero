@@ -1,6 +1,7 @@
 <?php
 
 use App\Accounting\BankReconciliation\BankReconciliationCalculator;
+use App\Accounting\BankReconciliation\BankReconciliationCriteria;
 use App\Accounting\BankReconciliation\BankReconciliationLine;
 use App\Accounting\BankReconciliation\BankReconciliationPdf;
 use App\Accounting\BankReconciliation\BankReconciliationRequest;
@@ -99,43 +100,41 @@ class InformeConciliacion extends Controllers
     }
 
     /**
-     * POST fechai, fechaf (the date filters, for the header) and filas (JSON,
-     * the rows on the screen), as the legacy screen posted them.
+     * POST fechai and fechaf (Y-m-d), the filters of the last Buscar: the
+     * report is computed again and laid out on the shared listing PDF.
      */
     public function pdf(): void
     {
         $this->requirePermission();
 
-        date_default_timezone_set('America/Bogota');
-        $pdf = new BankReconciliationPdf(
-            Issuer::current(Database::mysqli()),
-            $this->postedLines(),
-            $this->dayMonthYear($this->input('fechai')),
-            $this->dayMonthYear($this->input('fechaf')),
-            date('d/m/Y'),
+        [$connection, $criteria, $lines] = $this->exportedReport();
+        $pdf = (new BankReconciliationPdf(
+            Issuer::current($connection),
+            $lines,
+            $criteria,
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
-        );
-        $pdf->render()->Output('reporte_conciliacion.pdf', 'I');
+            $this->now(),
+        ))->build();
+        $pdf->render()->Output(BankReconciliationPdf::FILE_NAME, 'I');
         die();
     }
 
     /**
-     * POST fechai, fechaf (the date filters, for the header) and filas (JSON,
-     * the rows on the screen), as the legacy screen posted them.
+     * POST fechai and fechaf (Y-m-d), the filters of the last Buscar: the
+     * report is computed again and written to the shared listing Excel.
      */
     public function excel(): void
     {
         $this->requirePermission();
 
-        date_default_timezone_set('America/Bogota');
+        [$connection, $criteria, $lines] = $this->exportedReport();
         $spreadsheet = (new BankReconciliationSpreadsheet(
-            Issuer::current(Database::mysqli()),
-            $this->postedLines(),
-            $this->input('fechai'),
-            $this->input('fechaf'),
-            date('d/m/Y H:i'),
+            Issuer::current($connection),
+            $lines,
+            $criteria,
+            $this->now(),
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -143,6 +142,31 @@ class InformeConciliacion extends Controllers
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
+    }
+
+    /**
+     * The report of the posted filters, for the exports; invalid filters
+     * answer 422 with the reason.
+     *
+     * @return array{mysqli, BankReconciliationCriteria, list<BankReconciliationLine>}
+     */
+    private function exportedReport(): array
+    {
+        try {
+            $criteria = BankReconciliationRequest::criteria($_POST);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+        $connection = Database::mysqli();
+
+        return [$connection, $criteria, (new BankReconciliationCalculator($connection))->calculate($criteria)];
+    }
+
+    private function now(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
     }
 
     /**
@@ -155,33 +179,6 @@ class InformeConciliacion extends Controllers
         $folder = $domainCode ? "informacion/extractos/{$domainCode}/" : 'informacion/extractos/'; // @storage-path
 
         return Storage::uploads()->url($folder.basename($file));
-    }
-
-    /**
-     * @return list<BankReconciliationLine>
-     */
-    private function postedLines(): array
-    {
-        $rows = json_decode($this->input('filas'), true);
-
-        return array_map(
-            BankReconciliationLine::fromInput(...),
-            is_array($rows) ? array_values(array_filter($rows, 'is_array')) : [],
-        );
-    }
-
-    /**
-     * A Y-m-d date as d/m/Y, the way the legacy screen's filters held it;
-     * anything else as it came.
-     */
-    private function dayMonthYear(string $date): string
-    {
-        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
-    }
-
-    private function input(string $key): string
-    {
-        return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
     private function requirePermission(bool $json = false): void

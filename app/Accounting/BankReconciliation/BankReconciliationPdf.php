@@ -4,52 +4,55 @@ declare(strict_types=1);
 
 namespace App\Accounting\BankReconciliation;
 
-use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\ListingPdf;
 
 /**
- * The PDF of the Informe Conciliación screen on landscape pages: the rows the
- * screen shows, numbered, with their amounts and status, under the period of
- * the screen's date filters (the legacy pdfreporteconciliacion.php printed
- * the same columns).
+ * The PDF of the Informe Conciliación screen on the shared listing layout
+ * (see ListingPdf): the period in the header, a box per status with how many
+ * accounts have it, one numbered row per bank account with its amounts and
+ * status, and the sums of every account.
  *
- *     $pdf = new BankReconciliationPdf($issuer, $lines, '01/10/2026', '31/10/2026', '11/12/2026', Branding::logoPath(), 'jdoe', '10.0.0.1');
- *     $pdf->render()->Output('reporte_conciliacion.pdf', 'I');
+ *     $pdf = (new BankReconciliationPdf($issuer, $lines, $criteria, Branding::logoPath(), 'jdoe', '10.0.0.1', '11/12/2026 10:30'))->build();
+ *     $pdf->render()->Output(BankReconciliationPdf::FILE_NAME, 'I');
  */
-final class BankReconciliationPdf extends DocumentPdf
+final readonly class BankReconciliationPdf
 {
-    protected const string ORIENTATION = 'L';
+    public const string FILE_NAME = 'informe_conciliacion_bancaria.pdf';
 
     /**
      * @param  list<BankReconciliationLine>  $lines
-     * @param  string  $dateFrom  as the header prints it (d/m/Y)
-     * @param  string  $dateTo  as the header prints it (d/m/Y)
-     * @param  string  $printedOn  d/m/Y
      */
     public function __construct(
-        Issuer $issuer,
-        private readonly array $lines,
-        private readonly string $dateFrom,
-        private readonly string $dateTo,
-        private readonly string $printedOn,
-        ?string $logoPath = null,
-        string $printedBy = '',
-        string $ipAddress = '',
+        private Issuer $issuer,
+        private array $lines,
+        private BankReconciliationCriteria $criteria,
+        private ?string $logoPath = null,
+        private string $printedBy = '',
+        private string $ipAddress = '',
+        private string $printedAt = '',
     ) {
-        parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
-
-        $this->SetTitle('Reporte conciliación');
-        $this->SetSubject('Contabilidad');
     }
 
-    public function render(): self
+    public function build(): ListingPdf
     {
-        $this->AddPage();
-        $this->table(
+        $date = fn (string $value): string => implode('/', array_reverse(explode('-', $value)));
+        $sum = fn (callable $amount): string => BankReconciliationLine::money(array_sum(array_map($amount, $this->lines)));
+        $count = count($this->lines);
+        $counts = BankReconciliationSpreadsheet::statusCounts($this->lines);
+
+        return new ListingPdf(
+            $this->issuer,
+            'Informe conciliación bancaria',
             [
-                ['label' => 'Item', 'width' => 12.0, 'align' => 'C'],
-                ['label' => 'Cuenta cont.', 'width' => 24.0, 'align' => 'C'],
-                ['label' => 'Banco', 'width' => $this->contentWidth() - 186.0, 'align' => 'L'],
+                'Desde' => $date($this->criteria->dateFrom),
+                'Hasta' => $date($this->criteria->dateTo),
+                'Cuentas' => (string) $count,
+            ],
+            [
+                ['label' => 'N°', 'width' => 12.0, 'align' => 'C'],
+                ['label' => 'Cuenta contable', 'width' => 24.0, 'align' => 'C'],
+                ['label' => 'Banco'],
                 ['label' => 'Saldo extracto', 'width' => 31.0, 'align' => 'R'],
                 ['label' => 'Saldo extracto calc', 'width' => 31.0, 'align' => 'R'],
                 ['label' => 'Diferencia', 'width' => 31.0, 'align' => 'R'],
@@ -66,24 +69,25 @@ final class BankReconciliationPdf extends DocumentPdf
                 BankReconciliationLine::money($line->bookBalance),
                 $line->status->label(),
             ], array_keys($this->lines), $this->lines),
-            null,
-            7.0,
+            [
+                'label' => $count === 1 ? 'TOTAL 1 CUENTA' : "TOTAL {$count} CUENTAS",
+                'values' => [
+                    $sum(fn (BankReconciliationLine $line): float => $line->statementBalance),
+                    $sum(fn (BankReconciliationLine $line): float => $line->calculatedBalance),
+                    $sum(fn (BankReconciliationLine $line): float => $line->difference),
+                    $sum(fn (BankReconciliationLine $line): float => $line->bookBalance),
+                    '',
+                ],
+            ],
+            array_map(fn (BankReconciliationStatus $status, int $statusCount): array => [
+                'label' => $status->label(),
+                'value' => (string) $statusCount,
+                'align' => 'C',
+            ], BankReconciliationStatus::cases(), $counts),
+            logoPath: $this->logoPath,
+            printedBy: $this->printedBy,
+            ipAddress: $this->ipAddress,
+            printedAt: $this->printedAt,
         );
-
-        return $this;
-    }
-
-    protected function documentTitle(): string
-    {
-        return "Reporte conciliación {$this->dateFrom} al {$this->dateTo}";
-    }
-
-    protected function headerFields(): array
-    {
-        return [
-            'Desde' => $this->dateFrom,
-            'Hasta' => $this->dateTo,
-            'Impreso' => $this->printedOn,
-        ];
     }
 }
