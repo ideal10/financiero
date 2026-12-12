@@ -26,20 +26,19 @@
         </span>
     </div>
 
-    <div class="home-grid" v-pre>
+    <div class="home-modules" v-pre>
         <?php foreach ($modules as $module) {
-            $cardBody = '<img src="'.$e($module['imageUrl']).'" alt="'.$e($module['name']).'" loading="lazy">'
-                .'<div class="home-card-body">'
-                .'<h2 class="home-card-name"><span>'.$e($module['name']).'</span>'
-                .($module['canOpen'] ? '' : '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm120-560h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80Z"/></svg>')
-                .'</h2>'
-                .'<p class="home-card-description">'.$e($module['description']).'</p>'
+            $cover = '<img src="'.$e($module['imageUrl']).'" alt="'.$e($module['name']).'">'
+                .'<div class="home-module-overlay">'
+                .'<h2>'.$e($module['name']).'</h2>'
+                .'<div class="home-module-text"><p>'.$e($module['description']).'</p></div>'
+                .($module['canOpen'] ? '<span class="btn btn-primary">Entrar</span>' : '')
                 .'</div>';
         ?>
             <?php if ($module['canOpen']) { ?>
-            <a href="<?=$e($module['href'])?>" class="home-card" title="<?=$e($module['description'])?>"><?=$cardBody?></a>
+            <a href="<?=$e($module['href'])?>" class="home-module" title="<?=$e($module['description'])?>"><?=$cover?></a>
             <?php } else { ?>
-            <div class="home-card is-disabled" title="<?=$e($module['name'].': sin acceso')?>" aria-disabled="true"><?=$cardBody?></div>
+            <div class="home-module is-disabled" title="<?=$e($module['description'])?>" aria-disabled="true"><?=$cover?></div>
             <?php } ?>
         <?php } ?>
     </div>
@@ -49,6 +48,9 @@
         <section class="home-panel">
             <header class="home-panel-header">
                 <h2><?=$e($panel['title'])?> <span class="home-panel-count"><?=$panel['total']?></span></h2>
+                <?php if ($panel['total'] > $panelLimit) { ?>
+                <a class="home-panel-more" href="<?=URL?>/<?=$panel['screen']?>" target="_blank">Ver todo (<?=$panel['total']?>)</a>
+                <?php } ?>
                 <button type="button" class="btn btn-primary" onclick="mypop=window.open('<?=URL?>/<?=$panel['screen']?>','','');mypop.focus()">Crear +</button>
             </header>
             <?php if ($panel['total'] === 0) { ?>
@@ -71,9 +73,6 @@
                 </a></li>
                 <?php } } ?>
             </ul>
-            <?php if ($panel['total'] > $panelLimit) { ?>
-            <a class="home-panel-more" href="<?=URL?>/<?=$panel['screen']?>" target="_blank">Ver todo (<?=$panel['total']?>)</a>
-            <?php } ?>
             <?php } ?>
         </section>
         <?php } ?>

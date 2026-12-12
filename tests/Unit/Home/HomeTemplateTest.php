@@ -21,10 +21,23 @@ final class HomeTemplateTest extends TestCase
             ['name' => 'Nómina', 'description' => 'Liquidación', 'imageUrl' => '/img/nomina.webp', 'href' => 'http://app/principal/modulo/nomina', 'canOpen' => false],
         ]]);
 
-        $this->assertStringContainsString('<a href="http://app/principal/modulo/tesoreria" class="home-card" title="Recaudo y pagos">', $html);
-        $this->assertStringContainsString('<div class="home-card is-disabled" title="Nómina: sin acceso" aria-disabled="true">', $html);
+        $this->assertStringContainsString('<a href="http://app/principal/modulo/tesoreria" class="home-module" title="Recaudo y pagos">', $html);
+        $this->assertStringContainsString('<div class="home-module is-disabled" title="Liquidación" aria-disabled="true">', $html);
         $this->assertStringNotContainsString('principal/modulo/nomina', $html);
-        $this->assertSame(2, substr_count($html, '<h2 class="home-card-name">'));
+        $this->assertSame(2, substr_count($html, '<div class="home-module-overlay"><h2>'));
+        $this->assertSame(1, substr_count($html, '<span class="btn btn-primary">Entrar</span>'));
+    }
+
+    public function test_every_module_gets_a_card_even_past_two_rows_of_seven(): void
+    {
+        $modules = array_map(
+            static fn (int $n): array => ['name' => "Módulo {$n}", 'description' => '', 'imageUrl' => "/img/{$n}.webp", 'href' => "http://app/m{$n}", 'canOpen' => true],
+            range(1, 16)
+        );
+
+        $html = $this->render(['modules' => $modules]);
+
+        $this->assertSame(16, substr_count($html, 'class="home-module"'));
     }
 
     public function test_module_text_is_escaped(): void
@@ -33,7 +46,7 @@ final class HomeTemplateTest extends TestCase
             ['name' => '<b>Contabilidad</b>', 'description' => 'Balances "y" más', 'imageUrl' => '/img/a.webp?x=1&y=2', 'href' => 'http://app/m', 'canOpen' => true],
         ]]);
 
-        $this->assertStringContainsString('<span>&lt;b&gt;Contabilidad&lt;/b&gt;</span>', $html);
+        $this->assertStringContainsString('<h2>&lt;b&gt;Contabilidad&lt;/b&gt;</h2>', $html);
         $this->assertStringContainsString('alt="&lt;b&gt;Contabilidad&lt;/b&gt;"', $html);
         $this->assertStringContainsString('src="/img/a.webp?x=1&amp;y=2"', $html);
         $this->assertStringContainsString('title="Balances &quot;y&quot; más"', $html);
@@ -88,7 +101,7 @@ final class HomeTemplateTest extends TestCase
         $this->assertSame(['favorites' => [$option]], json_decode(html_entity_decode($match[1] ?? '', ENT_QUOTES, 'UTF-8'), true));
         $this->assertStringContainsString('<div v-if="favorites.length" class="home-favorites" v-cloak>', $html);
         $this->assertStringContainsString('@click="unpinFavorite(option)"', $html);
-        $this->assertStringContainsString('<div class="home-grid" v-pre>', $html);
+        $this->assertStringContainsString('<div class="home-modules" v-pre>', $html);
         $this->assertStringNotContainsString('type="search"', $html);
     }
 
