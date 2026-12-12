@@ -6,7 +6,6 @@ namespace App\Treasury\CashReceipt;
 
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
-use App\Treasury\BankChange\ReceiptType;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -18,8 +17,9 @@ use PhpOffice\PhpSpreadsheet\Worksheet\PageSetup;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * The Excel of the Recibo de caja Buscar screen (teso-buscarecibocaja.php),
- * in the interface palette: the entity (with its logo), the title and the
+ * The Excel of the screens that list cash receipts, Recibo de caja › Buscar
+ * (teso-buscarecibocaja.php) and Anular recibo de caja
+ * (teso-anularecibocaja.php), in the interface palette: the entity (with its logo), the title and the
  * filters on top, then one striped row per receipt with its taxpayer, address,
  * value and status (the annulled and reversed ones in grey), and the totals of
  * the others at the bottom. Every receipt of the search is listed, not only
@@ -27,6 +27,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * prints landscape, one page wide.
  *
  *     $spreadsheet = (new CashReceiptSpreadsheet($issuer, $search, $rows, '11/12/2026 10:30'))->build();
+ *     $spreadsheet = (new CashReceiptSpreadsheet($issuer, $annulmentSearch, $rows, $now, title: 'ANULAR RECIBOS DE CAJA'))->build();
  */
 final readonly class CashReceiptSpreadsheet
 {
@@ -66,13 +67,15 @@ final readonly class CashReceiptSpreadsheet
      * @param  list<array{number: string, concept: string, date: string, third_party: string, third_party_name: string, address: string, value: float, settlement: string, type: string, type_label: string, status: string}>  $rows  as CashReceiptRepository::search() returns them
      * @param  string  $generatedAt  when the file was made, as shown under the title
      * @param  string  $logoPath  the entity logo, left out when the file does not exist
+     * @param  string  $title  the title under the entity
      */
     public function __construct(
         private Issuer $issuer,
-        private CashReceiptSearch $search,
+        private CashReceiptFilters $search,
         private array $rows,
         private string $generatedAt,
         private string $logoPath = '',
+        private string $title = 'RECIBOS DE CAJA',
     ) {
     }
 
@@ -97,23 +100,11 @@ final readonly class CashReceiptSpreadsheet
     }
 
     /**
-     * What the rows were searched by: the number, the dates (only when both
-     * were given, as they only filter then) and the type.
+     * What the rows were searched by, as the filters describe it.
      */
     public function filterLabel(): string
     {
-        $filters = [];
-        if ($this->search->number !== '') {
-            $filters[] = 'Recibo: '.$this->search->number;
-        }
-        if ($this->search->hasDateRange()) {
-            $filters[] = 'Del '.self::displayDate($this->search->dateFrom).' al '.self::displayDate($this->search->dateTo);
-        }
-        if ($this->search->type !== '') {
-            $filters[] = 'Tipo: '.ReceiptType::labelOf($this->search->type);
-        }
-
-        return $filters === [] ? 'Sin filtros' : implode('   ·   ', $filters);
+        return $this->search->filterLabel();
     }
 
     public static function statusLabel(string $status): string
@@ -127,7 +118,7 @@ final readonly class CashReceiptSpreadsheet
         $lines = [
             1 => [$this->issuer->name, 14, true, Palette::HEADER_TEXT],
             2 => ['NIT '.$this->issuer->taxId, 10, false, Palette::MUTED],
-            3 => ['RECIBOS DE CAJA', 12, true, Palette::PRIMARY],
+            3 => [$this->title, 12, true, Palette::PRIMARY],
             4 => [$this->filterLabel().'   ·   Generado el '.$this->generatedAt, 9, false, Palette::MUTED],
         ];
         foreach ($lines as $row => [$text, $size, $bold, $color]) {
@@ -278,13 +269,6 @@ final readonly class CashReceiptSpreadsheet
         $page->setHorizontalCentered(true);
         $sheet->getPageMargins()->setTop(0.5)->setBottom(0.6)->setLeft(0.4)->setRight(0.4);
         $sheet->getHeaderFooter()->setOddFooter('&L&8'.str_replace('&', '&&', $this->issuer->name).'&R&8Página &P de &N');
-    }
-
-    private static function displayDate(string $date): string
-    {
-        $parts = explode('-', $date);
-
-        return count($parts) === 3 ? "{$parts[2]}/{$parts[1]}/{$parts[0]}" : $date;
     }
 
     /**
