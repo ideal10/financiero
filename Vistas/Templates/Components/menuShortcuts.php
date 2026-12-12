@@ -3,8 +3,9 @@
  * Toolbar shortcuts of every page, printed by navButtons.php (MVC screens)
  * and legacyMenuSearch.php (legacy screens): the favourite options and the
  * menu option search. Both list only the options the user may open. The
- * star of a search result pins or unpins it (toggleOptionFavorite() in
- * css/programas.js, which also redraws the favourites list).
+ * search is filtered by searchUserOption() in css/programas.js, and the
+ * star of a result pins or unpins it (toggleOptionFavorite(), which also
+ * redraws the favourites list).
  */
 $shortcutOptions = \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? []);
 $pinnedOptionIds = \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository(\App\Database::mysqli()));
@@ -35,10 +36,11 @@ $starButton = static function (array $option, bool $isPinned) use ($starIcon): s
     </div>
     <div class="form-control d-flex flex-column menu-search">
         <input type="search" placeholder="Buscar" oninput="searchUserOption()" id="searchInputOption" class="h-100">
-        <ul class="menu-search-container w-100 p-1 mt-0 border border-radius d-none">
+        <ul class="menu-search-container d-none">
             <?php foreach ($shortcutOptions as $option) { ?>
-            <li class="p-1 border-radius"><a class="d-block" href="<?= $escape($option['url']) ?>"><?= $escape($option['name']) ?></a><?= $starButton($option, in_array($option['id'], $pinnedOptionIds, true)) ?></li>
+            <li><a href="<?= $escape($option['url']) ?>"><span class="menu-search-name"><?= $escape($option['name']) ?></span><span class="menu-search-module"><?= $escape($option['module']) ?></span></a><?= $starButton($option, in_array($option['id'], $pinnedOptionIds, true)) ?></li>
             <?php } ?>
+            <li class="menu-search-empty d-none">No hay opciones que coincidan.</li>
         </ul>
     </div>
 </div>

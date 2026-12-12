@@ -1109,25 +1109,86 @@ function toggleMenu(){
 		}
 	} catch (e) {}
 }
-function searchUserOption(){
-	let input = document.querySelector("#searchInputOption").value;
-	const container = document.querySelector(".menu-search-container");
-	container.classList.add("d-none");
-
-	if(input != ""){
-		input = input.toLowerCase();
-		container.classList.remove("d-none");
-		const options = document.querySelectorAll(".menu-search-container li");
-		for(let i = 0; i < options.length;i++){
-			options[i].classList.add("d-none");
-			const option = options[i].children[0];
-			if(option.innerHTML.toLowerCase().includes(input)){
-				options[i].classList.remove("d-none");
-			}
-		}
-	}
-	
+/*
+ * Toolbar search (Vistas/Templates/Components/menuShortcuts.php): shows the
+ * options whose name or module holds every word typed, ignoring case and
+ * accents, marks the first word in each name, and says so when nothing
+ * matches. The arrow keys pick a result, Enter opens it (the first one when
+ * none is picked) and Escape closes the list.
+ */
+function menuSearchText(text){
+	return String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
+function menuSearchResults(container){
+	return container.querySelectorAll("li:not(.menu-search-empty)");
+}
+function searchUserOption(){
+	const input = document.querySelector("#searchInputOption");
+	const container = document.querySelector(".menu-search-container");
+	const words = menuSearchText(input.value).split(/\s+/).filter(Boolean);
+	container.classList.toggle("d-none", words.length === 0);
+	let shown = 0;
+	menuSearchResults(container).forEach(function(item){
+		if (item.dataset.search === undefined) {
+			item.dataset.search = menuSearchText(item.querySelector("a").textContent);
+		}
+		const matches = words.length > 0 && words.every((word) => item.dataset.search.includes(word));
+		item.classList.toggle("d-none", !matches);
+		item.classList.remove("is-selected");
+		if (matches) {
+			shown++;
+			markMenuSearchName(item.querySelector(".menu-search-name"), words[0]);
+		}
+	});
+	container.querySelector(".menu-search-empty")?.classList.toggle("d-none", shown > 0);
+}
+/* Wraps the first match of the word in the name in a <mark>; each letter
+   folds to one letter without its accent, so the positions line up. */
+function markMenuSearchName(name, word){
+	if (!name) {
+		return;
+	}
+	if (name.dataset.name === undefined) {
+		name.dataset.name = name.textContent;
+	}
+	const letters = [...name.dataset.name];
+	const at = letters.map(menuSearchText).join("").indexOf(word);
+	if (at < 0) {
+		name.textContent = name.dataset.name;
+		return;
+	}
+	const mark = document.createElement("mark");
+	mark.textContent = letters.slice(at, at + word.length).join("");
+	name.replaceChildren(letters.slice(0, at).join(""), mark, letters.slice(at + word.length).join(""));
+}
+document.addEventListener("keydown", function(event){
+	if (event.target.id !== "searchInputOption") {
+		return;
+	}
+	const container = document.querySelector(".menu-search-container");
+	const visible = [...menuSearchResults(container)].filter((item) => !item.classList.contains("d-none"));
+	const selected = visible.findIndex((item) => item.classList.contains("is-selected"));
+	if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+		event.preventDefault();
+		if (!visible.length) {
+			return;
+		}
+		const next = event.key === "ArrowDown"
+			? (selected + 1) % visible.length
+			: (selected <= 0 ? visible.length : selected) - 1;
+		visible.forEach((item, index) => item.classList.toggle("is-selected", index === next));
+		visible[next].scrollIntoView({block: "nearest"});
+	} else if (event.key === "Enter") {
+		const target = visible[Math.max(selected, 0)];
+		if (target) {
+			event.preventDefault();
+			window.location.href = target.querySelector("a").href;
+		}
+	} else if (event.key === "Escape") {
+		event.target.value = "";
+		container.classList.add("d-none");
+	}
+});
 
 /*
  * Favourite options: the star of a toolbar search result pins or unpins it

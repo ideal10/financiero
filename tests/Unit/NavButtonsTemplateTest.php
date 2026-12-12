@@ -48,7 +48,7 @@ final class NavButtonsTemplateTest extends TestCase
 
         $html = $this->render();
 
-        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a>', $html);
+        $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php"><span class="menu-search-name">Ingresos</span>', $html);
         $this->assertStringNotContainsString('Egresos', $html);
         $this->assertStringNotContainsString('Sin permiso', $html);
     }
@@ -86,9 +86,10 @@ final class NavButtonsTemplateTest extends TestCase
 
         $this->assertMatchesRegularExpression('~<ul class="menu-favorites-list">\s*</ul>~', $html);
         $this->assertStringContainsString('<span class="menu-favorites-count">0</span>', $html);
+        $this->assertStringContainsString('<li class="menu-search-empty d-none">No hay opciones que coincidan.</li>', $html);
         $this->assertStringContainsString('<p class="menu-favorites-empty"><svg', $html);
         $this->assertStringContainsString('Marque una opción con la estrella del Buscar para tenerla aquí.</p>', $html);
-        $this->assertStringContainsString('href="https://demo.test/x.php?a=1&amp;b=2">&lt;b&gt;Ingresos&lt;/b&gt;</a>', $html);
+        $this->assertStringContainsString('href="https://demo.test/x.php?a=1&amp;b=2"><span class="menu-search-name">&lt;b&gt;Ingresos&lt;/b&gt;</span>', $html);
     }
 
     public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
