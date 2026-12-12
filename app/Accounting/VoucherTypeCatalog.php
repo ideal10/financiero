@@ -73,14 +73,17 @@ final class VoucherTypeCatalog
 
     /**
      * The first voucher type of any status whose code equals the type as a
-     * number, as the legacy `codigo=$tipo` read it.
+     * number, as the legacy `codigo=$tipo` read it; with $orderedByCode, the
+     * first by code, as the screens that added `ORDER BY codigo` read it.
      *
      * @return array{name: string, code: string, category: string}
      */
-    public function byNumericCode(string $type): array
+    public function byNumericCode(string $type, bool $orderedByCode = false): array
     {
-        return $this->numericTypes[$type] ??= self::opening(
-            Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null,
+        $order = $orderedByCode ? ' ORDER BY codigo' : '';
+
+        return $this->numericTypes[$order.$type] ??= self::opening(
+            Query::select($this->entity, "SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0{$order}", [$type])[0] ?? null,
         );
     }
 
