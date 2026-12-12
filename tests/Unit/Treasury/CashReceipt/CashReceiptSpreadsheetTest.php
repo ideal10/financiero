@@ -69,7 +69,7 @@ final class CashReceiptSpreadsheetTest extends TestCase
         $sheet = (new CashReceiptSpreadsheet(new Issuer('M', '1'), new CashReceiptSearch('1'), [], ''))->build()->getActiveSheet();
 
         $this->assertSame('TOTAL 0 RECIBOS', $sheet->getCell('A7')->getValue());
-        $this->assertSame(0, $sheet->getCell('H7')->getCalculatedValue());
+        $this->assertSame(0.0, $sheet->getCell('H7')->getValue());
         $this->assertNull($sheet->getCell('A8')->getValue());
     }
 
