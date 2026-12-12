@@ -220,9 +220,9 @@ final class LegacyInterfaceTemplatesTest extends TestCase
     public function test_the_menu_search_lists_only_the_options_the_user_can_read(): void
     {
         $_SESSION['opciones'] = [
-            ['url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
-            ['url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 0],
-            ['url' => 'https://demo.test/teso-sin-permiso.php', 'nom_opcion' => 'Sin permiso'],
+            ['id_opcion' => '30', 'url' => 'https://demo.test/teso-ingresos.php', 'nom_opcion' => 'Ingresos', 'r' => 1],
+            ['id_opcion' => '31', 'url' => 'https://demo.test/teso-egresos.php', 'nom_opcion' => 'Egresos', 'r' => 0],
+            ['id_opcion' => '32', 'url' => 'https://demo.test/teso-sin-permiso.php', 'nom_opcion' => 'Sin permiso'],
         ];
 
         $html = $this->render('legacyMenuSearch');
@@ -247,6 +247,24 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $this->assertStringContainsString('href="https://demo.test/teso-ingresos.php">Ingresos</a><button type="button" class="menu-search-star" data-option-id="30" title="Agregar a favoritos" aria-pressed="false" onclick="toggleOptionFavorite(this)">', $html);
         $this->assertStringContainsString('<button type="button" class="menu-search-star is-on" data-option-id="31" title="Quitar de favoritos" aria-pressed="true"', $html);
+        preg_match('~<ul class="menu-favorites-list">(.*?)</ul>~s', $html, $favourites);
+        $this->assertStringContainsString('<a class="d-block" href="https://demo.test/teso-egresos.php" title="">Egresos</a>', $favourites[1] ?? '');
+        $this->assertStringNotContainsString('Ingresos', $favourites[1] ?? '');
+        $this->assertStringContainsString('<p class="menu-favorites-empty d-none">', $html);
+    }
+
+    #[RunInSeparateProcess]
+    public function test_without_favourites_the_list_says_how_to_add_one_and_names_are_escaped(): void
+    {
+        $_SESSION['id'] = '7';
+        $_SESSION['favoriteOptionIds'] = ['user' => 7, 'ids' => []];
+        $_SESSION['opciones'] = [['id_opcion' => '30', 'url' => 'https://demo.test/x.php?a=1&b=2', 'nom_opcion' => '<b>Ingresos</b>', 'r' => 1]];
+
+        $html = $this->render('legacyMenuSearch');
+
+        $this->assertMatchesRegularExpression('~<ul class="menu-favorites-list">\s*</ul>~', $html);
+        $this->assertStringContainsString('<p class="menu-favorites-empty">Marque una opción con la estrella del Buscar para tenerla aquí.</p>', $html);
+        $this->assertStringContainsString('href="https://demo.test/x.php?a=1&amp;b=2">&lt;b&gt;Ingresos&lt;/b&gt;</a>', $html);
     }
 
     #[RunInSeparateProcess]

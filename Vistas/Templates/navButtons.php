@@ -47,8 +47,6 @@
     $reflejar = $reflejarEvento."=".'"'.$reflejarFuncion.'"';
     $anular = $anularEvento."=".'"'.$anularFuncion.'"';
     $estado = $estadoEvento."=".'"'.$estadoFuncion.'"';
-
-    $opciones = $_SESSION["opciones"] ?? [];
 ?>
 <div style="height:1px;width:100%;" class="bg-white"></div>
 <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow " id="newNavStyle">
@@ -163,13 +161,5 @@
         <?php } ?>
     </div>
 
-    <div class="form-control w-25 d-flex flex-column menu-search">
-        <input type="search" placeholder="Buscar" oninput="searchUserOption()" id="searchInputOption" class="h-100">
-        <ul class="menu-search-container w-100 p-1 mt-0 border border-radius d-none">
-            <?php /* The star pins the option to the home page favourites. */ $pinnedIds = \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository(\App\Database::mysqli())); ?>
-            <?php foreach($opciones as $opcion){ if(!empty($opcion["r"])){?>
-            <li class="p-1 border-radius"><a  class="d-block" href="<?= $opcion["url"] ?>"><?= $opcion["nom_opcion"] ?></a><?php if (isset($opcion['id_opcion'])) { $isPinned = in_array((int) $opcion['id_opcion'], $pinnedIds, true); ?><button type="button" class="menu-search-star<?= $isPinned ? ' is-on' : '' ?>" data-option-id="<?= (int) $opcion['id_opcion'] ?>" title="<?= $isPinned ? 'Quitar de favoritos' : 'Agregar a favoritos' ?>" aria-pressed="<?= $isPinned ? 'true' : 'false' ?>" onclick="toggleOptionFavorite(this)"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></svg></button><?php } ?></li>
-            <?php } }?>
-        </ul>
-    </div>
+    <?php require __DIR__.'/Components/menuShortcuts.php'; ?>
 </div>

@@ -2,7 +2,6 @@
     headerAdmin($data); 
     $e = \App\Html::escape(...);
     $modules = $data['modules'] ?? [];
-    $homeData = json_encode(['favorites' => $data['favorites'] ?? []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
     $panelLimit = 5;
     $tasks = $data['tasks'] ?? [];
     $events = $data['eventos'] ?? [];
@@ -17,15 +16,7 @@
         ['title' => 'Publicaciones', 'total' => count($publications), 'screen' => 'mipg-historial_publicaciones.php', 'empty' => 'No hay publicaciones.'],
     ];
 ?>
-<div class="home" data-home="<?=$e($homeData)?>">
-    <div v-if="favorites.length" class="home-favorites" v-cloak>
-        <span class="home-favorites-title" title="Fíjelas con la estrella del Buscar de la barra">Favoritos</span>
-        <span v-for="option in favorites" :key="option.id" class="home-favorite">
-            <a :href="option.url" :title="option.module">{{ option.name }}</a>
-            <button type="button" title="Quitar de favoritos" @click="unpinFavorite(option)">&times;</button>
-        </span>
-    </div>
-
+<div class="home">
     <div class="home-modules" v-pre>
         <?php foreach ($modules as $module) {
             $cover = '<img src="'.$e($module['imageUrl']).'" alt="'.$e($module['name']).'">'

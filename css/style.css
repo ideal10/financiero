@@ -435,6 +435,57 @@ table.table.table-base{
     color:var(--color-primary);
 }
 /*
+ * Toolbar shortcuts (Components/menuShortcuts.php): the favourites button,
+ * whose list opens under it aligned to its right edge, and the search,
+ * which takes the rest of a quarter of the toolbar.
+ */
+.menu-shortcuts{
+    width: 25%;
+    min-width: 18rem;
+}
+.menu-shortcuts .menu-search{
+    flex: 1;
+    min-width: 0;
+}
+.menu-favorites > .btn{
+    white-space: nowrap;
+}
+.menu-favorites > .btn svg{
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: var(--color-warning);
+}
+.menu-favorites-content{
+    right: 0;
+    width: 18rem;
+    max-height: 300px;
+    overflow: auto;
+    background-color: var(--color-white);
+}
+.menu-favorites-list{
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.menu-favorites-list li{
+    display: flex;
+    align-items: center;
+}
+.menu-favorites-list li:hover{
+    background-color: var(--color-secondary);
+    color: var(--color-primary);
+}
+.menu-favorites-list li > a{
+    flex: 1;
+    min-width: 0;
+}
+.menu-favorites-empty{
+    margin: 0;
+    padding: 0.5rem;
+    color: var(--color-black-light);
+    font-size: 0.85rem;
+}
+/*
  * Star of a toolbar search result (navButtons.php, legacyMenuSearch.php): it
  * pins the option to the home page favourites.
  */
@@ -589,8 +640,8 @@ table.table.table-base{
 
 /*
  * Home page (principal/inicio): it fits the window instead of scrolling.
- * The favourites row and the tasks, agenda and publications panels take
- * their height and the module cards share the rest, seven to a row.
+ * The tasks, agenda and publications panels take their height and the
+ * module cards share the rest, seven to a row.
  */
 .content-display:has(.home){
     display: flex;
@@ -608,48 +659,6 @@ table.table.table-base{
     display: flex;
     flex-direction: column;
     margin: 0 1rem 1rem;
-}
-/* Favourites: the pinned options, as chips with a button to unpin them. */
-.home-favorites{
-    padding: 0.5rem 1rem 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-.home-favorites-title{
-    color: var(--color-black-light);
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-.home-favorite{
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--color-secondary);
-    border-radius: 999px;
-    background-color: var(--color-green-cyan);
-    font-size: 0.85rem;
-}
-.home-favorite a{
-    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-    color: var(--color-success);
-    font-weight: 600;
-    text-decoration: none;
-}
-.home-favorite a:hover{
-    text-decoration: underline;
-}
-.home-favorite button{
-    padding: 0 0.6rem 0 0.25rem;
-    border: 0;
-    background: transparent;
-    color: var(--color-black-light);
-    font-size: 1rem;
-    line-height: 1.6rem;
-    cursor: pointer;
-}
-.home-favorite button:hover{
-    color: var(--color-danger);
 }
 /*
  * Module cards: seven to a row, the rows sharing the height left between

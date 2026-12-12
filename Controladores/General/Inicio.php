@@ -41,10 +41,6 @@
                     static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
                 ))->cards($_SESSION['navegacion'] ?? []);
                 $connection = \App\Database::mysqli();
-                $data['favorites'] = \App\Home\FavoriteOptions::shown(
-                    \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository($connection)),
-                    \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? [])
-                );
                 $feed = new \App\Home\HomeFeedRepository($connection);
                 $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
                 $data['publications'] = $feed->publications();

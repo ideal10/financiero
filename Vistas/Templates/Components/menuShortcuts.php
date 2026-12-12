@@ -1,0 +1,42 @@
+<?php
+/**
+ * Toolbar shortcuts of every page, printed by navButtons.php (MVC screens)
+ * and legacyMenuSearch.php (legacy screens): the favourite options and the
+ * menu option search. Both list only the options the user may open. The
+ * star of a search result pins or unpins it (toggleOptionFavorite() in
+ * css/programas.js, which also redraws the favourites list).
+ */
+$shortcutOptions = \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? []);
+$pinnedOptionIds = \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository(\App\Database::mysqli()));
+$favoriteOptions = \App\Home\FavoriteOptions::shown($pinnedOptionIds, $shortcutOptions);
+$starIcon = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></svg>';
+$escape = \App\Html::escape(...);
+$starButton = static function (array $option, bool $isPinned) use ($starIcon): string {
+    return '<button type="button" class="menu-search-star'.($isPinned ? ' is-on' : '').'" data-option-id="'.$option['id'].'"'
+        .' title="'.($isPinned ? 'Quitar de favoritos' : 'Agregar a favoritos').'" aria-pressed="'.($isPinned ? 'true' : 'false').'"'
+        .' onclick="toggleOptionFavorite(this)">'.$starIcon.'</button>';
+};
+?>
+<div class="menu-shortcuts d-flex gap-2">
+    <div class="dropdown-container menu-favorites">
+        <button type="button" class="btn btn-white btn-primary-hover d-flex align-items-center gap-1 h-100" title="Opciones favoritas" aria-haspopup="true" onclick="this.nextElementSibling.classList.toggle('d-none')">
+            <?= $starIcon ?><span>Favoritos</span>
+        </button>
+        <div class="dropdown-content menu-favorites-content border border-radius p-1 d-none">
+            <ul class="menu-favorites-list">
+                <?php foreach ($favoriteOptions as $option) { ?>
+                <li class="p-1 border-radius"><a class="d-block" href="<?= $escape($option['url']) ?>" title="<?= $escape($option['module']) ?>"><?= $escape($option['name']) ?></a><?= $starButton($option, true) ?></li>
+                <?php } ?>
+            </ul>
+            <p class="menu-favorites-empty<?= $favoriteOptions === [] ? '' : ' d-none' ?>">Marque una opción con la estrella del Buscar para tenerla aquí.</p>
+        </div>
+    </div>
+    <div class="form-control d-flex flex-column menu-search">
+        <input type="search" placeholder="Buscar" oninput="searchUserOption()" id="searchInputOption" class="h-100">
+        <ul class="menu-search-container w-100 p-1 mt-0 border border-radius d-none">
+            <?php foreach ($shortcutOptions as $option) { ?>
+            <li class="p-1 border-radius"><a class="d-block" href="<?= $escape($option['url']) ?>"><?= $escape($option['name']) ?></a><?= $starButton($option, in_array($option['id'], $pinnedOptionIds, true)) ?></li>
+            <?php } ?>
+        </ul>
+    </div>
+</div>

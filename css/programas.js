@@ -1131,9 +1131,10 @@ function searchUserOption(){
 
 /*
  * Favourite options: the star of a toolbar search result pins or unpins it
- * through Inicio::favorito(). The answer, the favourites the home page shows
- * now, is announced as an "option-favorites" event, which lights the stars
- * here and redraws the favourites of the home page (assets/js/inicio.js).
+ * through Inicio::favorito(). The answer, the favourites the toolbar lists
+ * now, is announced as an "option-favorites" event, which redraws the
+ * favourites list of the toolbar and lights the stars of the search
+ * (Vistas/Templates/Components/menuShortcuts.php).
  */
 async function setOptionFavorite(optionId, favorite){
 	const appUrl = typeof base_url !== "undefined" ? base_url : getUrl();
@@ -1160,7 +1161,30 @@ function toggleOptionFavorite(button){
 	setOptionFavorite(button.dataset.optionId, !button.classList.contains("is-on"));
 }
 document.addEventListener("option-favorites", function(event){
-	const pinned = new Set(event.detail.map((option) => String(option.id)));
+	const favorites = event.detail;
+	const pinned = new Set(favorites.map((option) => String(option.id)));
+	document.querySelectorAll(".menu-favorites-content").forEach(function(content){
+		const list = content.querySelector(".menu-favorites-list");
+		const star = document.querySelector(".menu-favorites > button svg");
+		list.replaceChildren(...favorites.map(function(option){
+			const item = document.createElement("li");
+			item.className = "p-1 border-radius";
+			const link = document.createElement("a");
+			link.className = "d-block";
+			link.href = option.url;
+			link.title = option.module;
+			link.textContent = option.name;
+			const button = document.createElement("button");
+			button.type = "button";
+			button.className = "menu-search-star";
+			button.dataset.optionId = option.id;
+			button.setAttribute("onclick", "toggleOptionFavorite(this)");
+			button.append(star.cloneNode(true));
+			item.append(link, button);
+			return item;
+		}));
+		content.querySelector(".menu-favorites-empty").classList.toggle("d-none", favorites.length > 0);
+	});
 	document.querySelectorAll(".menu-search-star").forEach(function(star){
 		const isOn = pinned.has(star.dataset.optionId);
 		star.classList.toggle("is-on", isOn);

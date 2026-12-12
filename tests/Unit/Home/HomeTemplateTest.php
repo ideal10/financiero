@@ -91,18 +91,14 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringNotContainsString('marquee', $html);
     }
 
-    public function test_the_favourites_reach_vue_in_an_escaped_attribute_without_a_search_box(): void
+    public function test_the_home_page_leaves_the_favourites_and_the_search_to_the_toolbar(): void
     {
-        $option = ['id' => 30, 'name' => 'Recibo "de" caja', 'url' => 'http://app/teso-recibocaja.php', 'module' => 'Tesorería'];
+        $html = $this->render([]);
 
-        $html = $this->render(['favorites' => [$option]]);
-
-        preg_match('~<div class="home" data-home="([^"]*)">~', $html, $match);
-        $this->assertSame(['favorites' => [$option]], json_decode(html_entity_decode($match[1] ?? '', ENT_QUOTES, 'UTF-8'), true));
-        $this->assertStringContainsString('<div v-if="favorites.length" class="home-favorites" v-cloak>', $html);
-        $this->assertStringContainsString('@click="unpinFavorite(option)"', $html);
-        $this->assertStringContainsString('<div class="home-modules" v-pre>', $html);
+        $this->assertStringContainsString('<div class="home">', $html);
+        $this->assertStringNotContainsString('favorites', $html);
         $this->assertStringNotContainsString('type="search"', $html);
+        $this->assertStringContainsString('<div class="home-modules" v-pre>', $html);
     }
 
     /**
