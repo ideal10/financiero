@@ -1,6 +1,23 @@
 <?php
+
+use App\Accounting\ChartOfAccounts\ChartOfAccountsFilters;
+use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;
+use App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet;
+use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Contabilidad > Recursos > Catálogo de cuentas NICSP. Buscar, its Excel and
+ * its Anular / Eliminar actions run on App\Accounting\ChartOfAccounts; Crear
+ * and Ver still use CatalogoCuentasModel.
+ */
 class CatalogoCuentas extends Controllers
 {
+    /** The menu option the screens hang from, which carries their permissions. */
+    private const string OPTION = 'contabilidad/recursos/catalogo-cuentas/buscar';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -69,13 +86,12 @@ class CatalogoCuentas extends Controllers
                 "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
                 "excel" => ["mostrar" => true, "funcion" => "exportExcel()"],
-                "pdf" => ["mostrar" => false, "funcion" => "exportData('buscar')"],
             ];
             $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['vue'] = true;
-            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
+            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas_buscar.js";
             $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar", $data, true);
         } else {
             header("location: " . URL);
@@ -83,18 +99,28 @@ class CatalogoCuentas extends Controllers
         }
     }
 
-    public function excelBuscar()
+    /**
+     * POST the Buscar filters (see ChartOfAccountsFilters::fromInput()):
+     * every account they find, as an Excel file.
+     */
+    public function excelBuscar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['titulo_pagina'] = "CATALOGO DE CUENTAS CONTABLES";
-            $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] = "catalogo_cuentas_contables";
-            $data['data'] = $_POST['data'];
-            $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-excel-buscar", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $connection = Database::mysqli();
+        $filters = ChartOfAccountsFilters::fromInput($_POST);
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new ChartOfAccountsSpreadsheet(
+            Issuer::current($connection),
+            $filters,
+            (new ChartOfAccountsRepository($connection))->search($filters),
+            date('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.ChartOfAccountsSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /* --------------------------
@@ -167,69 +193,50 @@ class CatalogoCuentas extends Controllers
         die();
     }
 
-    public function getInitialSearch()
+    /**
+     * The options of the Naturaleza and Estado filters.
+     */
+    public function getInitialSearch(): void
     {
-        if (!empty($_SESSION)) {
-            $arrResponse = ["naturalezas" => $this->model->getNaturalezas(), "estados" => $this->model->getEstados()];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $repository = new ChartOfAccountsRepository(Database::mysqli());
+        $this->respond(['naturalezas' => $repository->natures(), 'estados' => $repository->statuses()]);
     }
 
-    public function getDataSearch()
+    /**
+     * POST the Buscar filters (see ChartOfAccountsFilters::fromInput()):
+     * every account they find.
+     */
+    public function getDataSearch(): void
     {
-        if (!empty($_SESSION)) {
-            $cuenta = $_POST['search_cuenta'];
-            $descripcion = $_POST['search_descripcion'];
-            $naturaleza = $_POST['select_naturaleza'];
-            $estado = $_POST['select_estado'];
-            $tipoCatalogo = $_POST['select_tipo_catalogo'];
-            $limitePagina = $_POST['limite_pagina'];
-            $paginaActual = $_POST['pagina_actual'];
-
-            $request = $this->model->getAllCuentas($cuenta, $descripcion, $naturaleza, $estado, $tipoCatalogo, $limitePagina, $paginaActual);
-            $total_paginas = $request['total'];
-            $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
-            if ($startPage + CANT_BTNS - 1 > $total_paginas) {
-                $startPage = max(1, $total_paginas - CANT_BTNS + 1);
-            }
-            $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
-            $arrResponse = [
-                "data" => $request["data"],
-                "start_page" => $startPage,
-                "limit_page" => $limitPages,
-                "total_pages" => $total_paginas
-            ];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
+        $this->respond(['data' => (new ChartOfAccountsRepository(Database::mysqli()))->search(ChartOfAccountsFilters::fromInput($_POST))]);
     }
 
-    public function cambioEstado()
+    /**
+     * POST cuenta and tipo: 0 deactivates the account (Anular), 1 deletes it
+     * (Eliminar) unless a voucher or an accounting concept uses it. Both need
+     * the delete permission of the option, as their buttons do.
+     */
+    public function cambioEstado(): void
     {
-        if (!empty($_SESSION)) {
-            $cuenta = $_POST['cuenta'];
-            $tipo = $_POST['tipo'];
-
-            if ($tipo == 0) {
-                $request = $this->model->cambiarEstado($cuenta);
-                if ($request) {
-                    $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "Error al poder desactivar cuenta contable"];
-                }
-            } else if ($tipo == 1) {
-                $request = $this->model->eliminarCuenta($cuenta);
-                if ($request) {
-                    $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "La cuenta ha sido usada en comprobantes o en parametrizaciones"];
-                }
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        if (!checkPermiso('d', self::OPTION)) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
         }
-        die();
+
+        $code = is_scalar($_POST['cuenta'] ?? null) ? trim((string) $_POST['cuenta']) : '';
+        $action = is_scalar($_POST['tipo'] ?? null) ? (string) $_POST['tipo'] : '';
+        $repository = new ChartOfAccountsRepository(Database::mysqli());
+
+        if ($action === '0') {
+            $repository->deactivate($code);
+            $this->respond(['status' => true]);
+        }
+        if ($action === '1') {
+            $this->respond($repository->delete($code)
+                ? ['status' => true]
+                : ['status' => false, 'msg' => 'La cuenta ha sido usada en comprobantes o en parametrizaciones']);
+        }
+
+        $this->respond(['status' => false, 'msg' => 'Acción no válida']);
     }
 
     public function getInitialView()
@@ -265,6 +272,16 @@ class CatalogoCuentas extends Controllers
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }
