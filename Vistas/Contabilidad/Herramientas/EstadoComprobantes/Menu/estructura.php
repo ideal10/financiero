@@ -11,7 +11,7 @@
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos'">Comprobantes incompletos</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-completos'">Comprobantes completos</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales'">Razonabilidad saldos finales</li>
-            <li onclick="window.location.href='<?= URL ?>/cont-variacionesRelativas.php'">Variaciones relativas</li>
+            <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/variaciones-relativas'">Variaciones relativas</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares'">Cuentas no auxiliares</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes'">Cuentas no existentes en el catálogo</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas'">Cabeceras repetidas</li>
