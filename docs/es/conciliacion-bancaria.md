@@ -39,6 +39,10 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
    - Excel "No conciliados".
    - Excel "Todos".
    - El interruptor *Exportar conciliados* decide qué comprobantes salen.
+   - El Excel (`conciliacion_bancaria.xlsx`) usa el Excel de listados común
+     (`ListingSpreadsheet`): la cuenta y el periodo bajo el título, cada
+     sección ("No conciliados", "Conciliados") en su franja con su total de
+     débitos y créditos, y los saldos de la pantalla en las notas del final.
 
 ## Dónde vive el código
 
@@ -148,8 +152,10 @@ Se mantienen a propósito; cada uno tiene su prueba.
 - Consultas preparadas, en lugar de SQL interpolado.
 - El PDF usa el diseño pastel (`DocumentPdf`). Se llama
   `conciliacion_bancaria.pdf`; antes era `declaracion_retenciones.pdf`. Las
-  firmas van en tarjetas y ya no se superponen al contenido. El Excel conserva
-  las celdas y colores legacy.
+  firmas van en tarjetas y ya no se superponen al contenido. El Excel es el
+  de listados común, en xlsx: fechas y valores con su tipo, encabezado fijo y
+  con filtros; los saldos que el legacy ponía en las filas 1 a 8 van en las
+  notas del final.
 - La auditoría general usa siempre la opción `cont-buscaconciliacion`. Antes
   tomaba la última opción que la sesión hubiera abierto.
 - Se quitaron cosas que no hacían nada:
