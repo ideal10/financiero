@@ -50,6 +50,7 @@ const app = ({
             floatValorCreditoFormat: '0',
             arrItems: [],
             inputFile: "",
+            isCabeceraOculta: false,
             /* Vista */
             /* Buscar */
             arrCategorias: [],
@@ -344,6 +345,7 @@ const app = ({
 
         async save() {
             if (this.selectTipoComprobante.length == 0 || this.intConsecutivo == "" || this.txtFecha == "" || this.txtConcepto == "") {
+                this.isCabeceraOculta = false;
                 Swal.fire("Atención!","Los campos con (*) en la cabecera del comprobante contable son obligatorios","warning");
                 return false;
             }
