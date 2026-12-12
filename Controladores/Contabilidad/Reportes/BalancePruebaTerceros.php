@@ -2,9 +2,9 @@
 
 use App\Accounting\AccountSearch;
 use App\Accounting\CostCenterRepository;
-use App\Accounting\TrialBalance\TrialBalancePdf;
-use App\Accounting\TrialBalance\TrialBalanceReport;
+use App\Accounting\TrialBalance\TrialBalanceCriteria;
 use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyCalculator;
+use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyPdf;
 use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyRequest;
 use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyResult;
 use App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartySpreadsheet;
@@ -102,8 +102,8 @@ class BalancePruebaTerceros extends Controllers
     }
 
     /**
-     * POST the filters and formato (pdf, excel or csv): the report as a file,
-     * as the legacy screen exported it.
+     * POST the filters and formato (pdf, excel or csv): the report as a file.
+     * The CSV keeps the legacy screen's layout.
      */
     public function exportar(): void
     {
@@ -118,25 +118,11 @@ class BalancePruebaTerceros extends Controllers
             die();
         }
 
-        $totals = $result->balance->exportedTotals();
-        $report = new TrialBalanceReport(
-            $criteria->accountFrom,
-            $criteria->accountTo,
-            date('d/m/Y', (int) strtotime($criteria->dateFrom)),
-            date('d/m/Y', (int) strtotime($criteria->dateTo)),
-            '',
-            $result->rows(),
-            $totals['opening_balance'],
-            $totals['debits'],
-            $totals['credits'],
-            $totals['closing_balance'],
-        );
-
         $connection = Database::mysqli();
         match ($_POST['formato'] ?? '') {
-            'excel' => $this->excel($report, $connection),
+            'excel' => $this->excel($result, $criteria, $connection),
             'csv' => $this->csv($result, $criteria->level),
-            default => $this->pdf($report, $connection),
+            default => $this->pdf($result, $criteria, $connection),
         };
     }
 
@@ -148,32 +134,37 @@ class BalancePruebaTerceros extends Controllers
         return (new TrialBalanceByThirdPartyCalculator(Database::mysqli()))->calculate(TrialBalanceByThirdPartyRequest::criteria($input));
     }
 
-    /**
-     * The PDF of pdfbalance.php, which the legacy screen posted its rows to.
-     */
-    private function pdf(TrialBalanceReport $report, mysqli $connection): never
+    private function pdf(TrialBalanceByThirdPartyResult $result, TrialBalanceCriteria $criteria, mysqli $connection): never
     {
-        date_default_timezone_set('America/Bogota');
-        $pdf = new TrialBalancePdf(
+        $pdf = (new TrialBalanceByThirdPartyPdf(
             Issuer::current($connection),
-            $report,
+            $result,
+            $criteria,
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
-            date('d/m/Y H:i'),
-        );
-        $pdf->render()->Output('balance_de_prueba.pdf', 'I');
+            $this->now(),
+        ))->build();
+        $pdf->render()->Output(TrialBalanceByThirdPartyPdf::FILE_NAME, 'I');
         die();
     }
 
-    private function excel(TrialBalanceReport $report, mysqli $connection): never
+    private function excel(TrialBalanceByThirdPartyResult $result, TrialBalanceCriteria $criteria, mysqli $connection): never
     {
-        $spreadsheet = (new TrialBalanceByThirdPartySpreadsheet(Issuer::current($connection), $report))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        $spreadsheet = (new TrialBalanceByThirdPartySpreadsheet(Issuer::current($connection), $result, $criteria, $this->now(), Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.TrialBalanceByThirdPartySpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
+    }
+
+    /**
+     * When the file is made, in Bogotá time, as the exports print it.
+     */
+    private function now(): string
+    {
+        return (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
     }
 
     /**
