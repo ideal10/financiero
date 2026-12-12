@@ -29,12 +29,20 @@ final class TrialBalanceSpreadsheetTest extends TestCase
         $this->assertSame('Del 01/01/2026 al 31/03/2026   ·   Cuentas: Todas   ·   Centro de costo: Todos', $this->sheet($this->report())->getCell('B4')->getValue());
     }
 
-    public function test_one_row_per_account_with_the_code_as_text_and_the_amounts_as_numbers(): void
+    public function test_one_row_per_account_with_the_code_and_the_amounts_as_numbers(): void
     {
         $sheet = $this->sheet($this->report());
 
-        $this->assertSame(['111005001', 'BANCO UNO', 100.0, 50.0, 25.0, 125.0], $sheet->rangeToArray('A9:F9', null, false, false)[0]);
+        $this->assertSame([111005001.0, 'BANCO UNO', 100.0, 50.0, 25.0, 125.0], $sheet->rangeToArray('A9:F9', null, false, false)[0]);
+        $this->assertSame('0', $sheet->getStyle('A9')->getNumberFormat()->getFormatCode());
         $this->assertSame('#,##0.00;[Red]-#,##0.00', $sheet->getStyle('C9')->getNumberFormat()->getFormatCode());
+    }
+
+    public function test_a_code_that_is_not_a_plain_number_stays_as_text(): void
+    {
+        $report = new TrialBalanceReport('', '', '01/01/2026', '31/03/2026', '', [new TrialBalanceLine('1110-A', 'OTRA', 0.0, 0.0, 0.0, 0.0)], 0.0, 0.0, 0.0, 0.0);
+
+        $this->assertSame('1110-A', $this->sheet($report)->getCell('A8')->getValue());
     }
 
     public function test_the_mayor_accounts_are_bold_and_every_other_row_is_striped(): void
