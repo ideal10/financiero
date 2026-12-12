@@ -6,7 +6,6 @@ namespace Tests\Unit\Accounting\Voucher;
 
 use App\Accounting\Voucher\VoucherLine;
 use App\Accounting\Voucher\VoucherScreenRequest;
-use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
 final class VoucherScreenRequestTest extends TestCase
@@ -38,10 +37,9 @@ final class VoucherScreenRequestTest extends TestCase
         $this->assertSame(['per_page' => 25, 'page' => 3], VoucherScreenRequest::pickerPage(['limite_pagina' => '25', 'pagina_actual' => '3']));
     }
 
-    public function test_an_empty_page_size_is_rejected_as_the_legacy_search_failed_on_it(): void
+    public function test_all_shows_every_match_and_a_missing_page_is_the_first(): void
     {
-        $this->expectException(InvalidArgumentException::class);
-
-        VoucherScreenRequest::pickerPage(['limite_pagina' => '', 'pagina_actual' => '1']);
+        $this->assertSame(['per_page' => null, 'page' => 1], VoucherScreenRequest::pickerPage(['limite_pagina' => '', 'pagina_actual' => '1']));
+        $this->assertSame(['per_page' => null, 'page' => 1], VoucherScreenRequest::pickerPage(['limite_pagina' => '0']));
     }
 }

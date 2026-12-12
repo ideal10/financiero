@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Accounting\Voucher;
 
-use InvalidArgumentException;
-
 /**
  * Reads what the voucher screens' script posts, under the legacy key names
  * it sends.
@@ -39,23 +37,22 @@ final class VoucherScreenRequest
     }
 
     /**
-     * The picker's page size and page. "Todo" posts an empty page size,
-     * which the legacy search never answered either.
+     * The picker's page size and page. "Todo" posts an empty page size, which
+     * shows every match on one page (null); a missing or invalid page is the
+     * first.
      *
      * @param  array<string, mixed>  $post
-     * @return array{per_page: int, page: int}
-     *
-     * @throws InvalidArgumentException when either is not a number
+     * @return array{per_page: int|null, page: int}
      */
     public static function pickerPage(array $post): array
     {
         $perPage = $post['limite_pagina'] ?? '';
         $page = $post['pagina_actual'] ?? '';
-        if (! is_numeric($perPage) || ! is_numeric($page)) {
-            throw new InvalidArgumentException('The page size and page must be numbers.');
-        }
 
-        return ['per_page' => (int) $perPage, 'page' => (int) $page];
+        return [
+            'per_page' => is_numeric($perPage) && (int) $perPage > 0 ? (int) $perPage : null,
+            'page' => is_numeric($page) ? (int) $page : 1,
+        ];
     }
 
     /**
