@@ -1114,7 +1114,7 @@ function toggleMenu(){
  * options whose name or module holds every word typed, ignoring case and
  * accents, marks the first word in each name, and says so when nothing
  * matches. The arrow keys pick a result, Enter opens it (the first one when
- * none is picked) and Escape closes the list.
+ * none is picked) and Escape closes the list, as a click outside does.
  */
 function menuSearchText(text){
 	return String(text ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -1298,12 +1298,27 @@ document.addEventListener("click",function(event){
 
 window.addEventListener("load", function(){
     getNavInfo();
+});
 
-	const menuSearchContainer = document.querySelector(".menu-search-container");
-	if(menuSearchContainer){
-		menuSearchContainer.addEventListener("mouseleave", function() {
-			menuSearchContainer.classList.add("d-none");
-		});
+/*
+ * The toolbar search results close on a click outside the search (Escape
+ * closes them too, see searchUserOption()) and open again when the search
+ * box, still holding text, is clicked or focused.
+ */
+document.addEventListener("click", function(event){
+	const search = document.querySelector(".menu-search");
+	if (search && !search.contains(event.target)) {
+		search.querySelector(".menu-search-container")?.classList.add("d-none");
+	}
+});
+document.addEventListener("focusin", function(event){
+	if (event.target.id === "searchInputOption" && event.target.value.trim() !== "") {
+		searchUserOption();
+	}
+});
+document.addEventListener("click", function(event){
+	if (event.target.id === "searchInputOption" && event.target.value.trim() !== "") {
+		searchUserOption();
 	}
 });
 

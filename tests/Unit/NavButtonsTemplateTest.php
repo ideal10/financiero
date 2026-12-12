@@ -102,6 +102,14 @@ final class NavButtonsTemplateTest extends TestCase
         $this->assertStringContainsString('min-width: min(20rem, calc(100vw - 2rem));', $panel[1] ?? '');
     }
 
+    public function test_the_search_results_close_on_a_click_outside_not_when_the_mouse_leaves(): void
+    {
+        $script = (string) file_get_contents(dirname(__DIR__, 2).'/css/programas.js');
+
+        $this->assertStringNotContainsString('"mouseleave"', $script);
+        $this->assertStringContainsString("if (search && !search.contains(event.target)) {\n\t\tsearch.querySelector(\".menu-search-container\")?.classList.add(\"d-none\");", $script);
+    }
+
     public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
     {
         $html = $this->render(['guardar' => ['mostrar' => true, 'nombre' => '', 'url' => '', 'funcion' => 'save()']]);
