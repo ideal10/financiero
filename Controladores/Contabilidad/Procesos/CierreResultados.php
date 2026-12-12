@@ -1,5 +1,6 @@
 <?php
 
+use App\Accounting\ClosedPeriod;
 use App\Accounting\CostCenterRepository;
 use App\Accounting\ResultsClosing\ResultsClosingCalculator;
 use App\Accounting\ResultsClosing\ResultsClosingCriteria;
@@ -8,6 +9,8 @@ use App\Accounting\ResultsClosing\ResultsClosingRequest;
 use App\Accounting\ResultsClosing\ResultsClosingResult;
 use App\Accounting\ResultsClosing\ResultsClosingVoucher;
 use App\Accounting\UserFiscalYear;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\WriteGuard;
 use App\Database;
 
 /**
@@ -138,7 +141,9 @@ class CierreResultados extends Controllers
         $number = null;
         if ($voucher !== null) {
             try {
-                $number = (new ResultsClosingRecorder($connection))->record($voucher, $criteria, $result->lines);
+                $number = (new ResultsClosingRecorder($connection))->record($voucher, $criteria, $result->lines, WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')));
+            } catch (InvalidVoucherWrite $e) {
+                $this->respond(['status' => false, 'msg' => $e->getMessage()]);
             } catch (Throwable $e) {
                 error_log('Cierre de resultados: '.$e->getMessage());
                 $this->respond(['status' => false, 'msg' => 'No se pudo guardar el comprobante de cierre.']);

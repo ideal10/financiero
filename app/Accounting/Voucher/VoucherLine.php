@@ -34,8 +34,9 @@ final readonly class VoucherLine
     }
 
     /**
-     * A line to write, from amounts as numbers. The amounts are kept as
-     * decimal text with up to 2 decimals, as the columns are compared.
+     * A line to write, from amounts as numbers, kept as decimal text with
+     * up to 10 decimals so the sums computed in the database are stored as
+     * they were.
      *
      * @param  array{cheque?: string, asset_number?: float, quantity?: float, warehouse_location?: string|null, cadastral_code?: string}  $extra
      */
@@ -81,7 +82,7 @@ final readonly class VoucherLine
 
     private static function amount(float $value): string
     {
-        $text = rtrim(rtrim(number_format($value, 2, '.', ''), '0'), '.');
+        $text = rtrim(rtrim(number_format($value, 10, '.', ''), '0'), '.');
 
         return $text === '-0' ? '0' : $text;
     }

@@ -1,10 +1,13 @@
 <?php
 
+use App\Accounting\ClosedPeriod;
 use App\Accounting\CostCenterRepository;
 use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferCalculator;
 use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferRecorder;
 use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferRequest;
 use App\Accounting\UserFiscalYear;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\WriteGuard;
 use App\Database;
 
 /**
@@ -106,7 +109,9 @@ class CierrePredial extends Controllers
         $number = null;
         if ($save) {
             try {
-                $number = (new PropertyTaxTransferRecorder($connection))->record($criteria, $result->lines);
+                $number = (new PropertyTaxTransferRecorder($connection))->record($criteria, $result->lines, WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')));
+            } catch (InvalidVoucherWrite $e) {
+                $this->respond(['status' => false, 'msg' => $e->getMessage()]);
             } catch (Throwable $e) {
                 error_log('Cierre predial y bomberil: '.$e->getMessage());
                 $this->respond(['status' => false, 'msg' => 'No se pudo guardar el comprobante de cierre.']);
