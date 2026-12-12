@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Accounting\ChartOfAccounts;
+
+use App\Accounting\ChartOfAccounts\ChartOfAccountsEditor;
+use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;
+use App\Accounting\ChartOfAccounts\InvalidAccount;
+use mysqli;
+use PHPUnit\Framework\TestCase;
+use Tests\Unit\ThrowawayDatabase;
+
+final class ChartOfAccountsEditorTest extends TestCase
+{
+    use ThrowawayDatabase;
+
+    public function test_check_gives_what_the_new_account_will_be(): void
+    {
+        $editor = new ChartOfAccountsEditor(new ChartOfAccountsRepository($this->chart()));
+
+        $this->assertSame(['nature' => 'DEBITO', 'type' => 'Auxiliar'], $editor->check(' 111005003 '));
+        $this->assertSame(['nature' => 'CREDITO', 'type' => 'Mayor'], $editor->check('2401'));
+    }
+
+    public function test_it_creates_a_mayor_account_without_cost_center_or_third_party(): void
+    {
+        $con = $this->chart();
+
+        $account = (new ChartOfAccountsEditor(new ChartOfAccountsRepository($con)))->create('2401', "  CUENTAS   por pagar, \u{00E1}reas  ", 'credito');
+
+        $this->assertSame(['code' => '2401', 'name' => 'CUENTAS por pagar, áreas', 'nature' => 'CREDITO', 'type' => 'Mayor'], $account);
+        $this->assertSame(['2401', 'CUENTAS por pagar, áreas', 'CREDITO', 'N', 'N', 'Mayor', 'S'], $this->stored($con, '2401'));
+    }
+
+    public function test_it_creates_an_auxiliary_account_with_cost_center_and_third_party(): void
+    {
+        $con = $this->chart();
+
+        (new ChartOfAccountsEditor(new ChartOfAccountsRepository($con)))->create('111005003', 'BANCO TRES', 'DEBITO');
+
+        $this->assertSame(['111005003', 'BANCO TRES', 'DEBITO', 'S', 'S', 'Auxiliar', 'S'], $this->stored($con, '111005003'));
+    }
+
+    public function test_saving_checks_the_code_again(): void
+    {
+        $con = $this->chart();
+        $editor = new ChartOfAccountsEditor(new ChartOfAccountsRepository($con));
+
+        foreach (['' => 'Digite el número de la cuenta contable', '111005001' => 'Esta cuenta contable ya ha sido creada', '111006001' => 'No tiene una cuenta mayor creada'] as $code => $message) {
+            try {
+                $editor->create((string) $code, 'NOMBRE', 'DEBITO');
+                $this->fail("{$code} should be refused");
+            } catch (InvalidAccount $e) {
+                $this->assertSame($message, $e->getMessage());
+            }
+        }
+        $this->assertSame('7', $con->query('SELECT COUNT(*) FROM cuentasnicsp')->fetch_row()[0]);
+    }
+
+    public function test_the_name_and_the_nature_are_required(): void
+    {
+        $editor = new ChartOfAccountsEditor(new ChartOfAccountsRepository($this->chart()));
+
+        $this->expectExceptionObject(new InvalidAccount('Todos los campos con (*) son obligatorios'));
+        $editor->create('2401', 'NOMBRE', 'OTRA');
+    }
+
+    public function test_an_empty_name_is_refused(): void
+    {
+        $editor = new ChartOfAccountsEditor(new ChartOfAccountsRepository($this->chart()));
+
+        $this->expectExceptionObject(new InvalidAccount('Todos los campos con (*) son obligatorios'));
+        $editor->update('1110', '   ', 'DEBITO');
+    }
+
+    public function test_it_updates_only_the_name_and_the_nature(): void
+    {
+        $con = $this->chart();
+
+        (new ChartOfAccountsEditor(new ChartOfAccountsRepository($con)))->update('111005002', 'BANCO NUEVO', 'CREDITO');
+
+        $this->assertSame(['111005002', 'BANCO NUEVO', 'CREDITO', 'S', 'S', 'AUXILIAR', 'N'], $this->stored($con, '111005002'));
+        $this->assertSame(['111005001', 'BANCO UNO', 'DEBITO', 'S', 'S', 'Auxiliar', 'S'], $this->stored($con, '111005001'));
+    }
+
+    public function test_updating_a_missing_account_is_refused(): void
+    {
+        $editor = new ChartOfAccountsEditor(new ChartOfAccountsRepository($this->chart()));
+
+        $this->expectExceptionObject(new InvalidAccount('Información de cuenta contable no encontrada'));
+        $editor->update('999', 'NOMBRE', 'DEBITO');
+    }
+
+    public function test_find_spells_the_type_as_the_screen_options(): void
+    {
+        $repository = new ChartOfAccountsRepository($this->chart());
+
+        $this->assertSame(['code' => '111005002', 'name' => 'BANCO VIEJO', 'nature' => 'DEBITO', 'type' => 'Auxiliar', 'status' => 'N'], $repository->find('111005002'));
+        $this->assertSame('Mayor', $repository->find('111005')['type']);
+        $this->assertNull($repository->find('0111005002'));
+    }
+
+    private function chart(): mysqli
+    {
+        $con = $this->throwawayDatabase();
+        $con->query('CREATE TABLE cuentasnicsp (cuenta VARCHAR(20) NOT NULL, nombre VARCHAR(400) NOT NULL, naturaleza VARCHAR(10) NOT NULL, centrocosto VARCHAR(1) NOT NULL, tercero VARCHAR(1) NOT NULL, tipo VARCHAR(10) NOT NULL, estado VARCHAR(1) NOT NULL) DEFAULT CHARSET=utf8 COLLATE=utf8_general_ci');
+        $con->query("INSERT INTO cuentasnicsp VALUES
+            ('1', 'ACTIVO', 'DEBITO', 'N', 'N', 'Mayor', 'S'),
+            ('11', 'EFECTIVO', 'DEBITO', 'N', 'N', 'Mayor', 'S'),
+            ('1110', 'DEPOSITOS', 'DEBITO', 'N', 'N', 'Mayor', 'S'),
+            ('111005', 'CUENTA CORRIENTE', 'DEBITO', 'N', 'N', 'MAYOR', 'S'),
+            ('111005001', 'BANCO UNO', 'DEBITO', 'S', 'S', 'Auxiliar', 'S'),
+            ('111005002', 'BANCO VIEJO', 'DEBITO', 'S', 'S', 'AUXILIAR', 'N'),
+            ('24', 'CUENTAS POR PAGAR', 'CREDITO', 'N', 'N', 'Mayor', 'S')");
+        $con->query('CREATE TABLE nivelesctasing (id_nivel INT NOT NULL, digitos INT NOT NULL, estado VARCHAR(1) NOT NULL, posiciones INT NOT NULL)');
+        $con->query("INSERT INTO nivelesctasing VALUES (1, 1, 'S', 1), (2, 1, 'S', 2), (3, 2, 'S', 4), (4, 2, 'S', 6), (5, 3, 'S', 9)");
+
+        return $con;
+    }
+
+    /**
+     * @return list<string>|null
+     */
+    private function stored(mysqli $con, string $code): ?array
+    {
+        return $con->query("SELECT cuenta, nombre, naturaleza, centrocosto, tercero, tipo, estado FROM cuentasnicsp WHERE cuenta = '{$code}'")->fetch_row();
+    }
+}

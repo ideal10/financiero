@@ -9,8 +9,9 @@ use mysqli;
 
 /**
  * The NICSP chart of accounts (`cuentasnicsp`) as Catálogo de cuentas NICSP
- * › Buscar lists and changes it: the search, the options of its filters,
- * and the Anular (deactivate) and Eliminar actions of its rows.
+ * lists and changes it: the search of Buscar, the options of its filters and
+ * the Anular (deactivate) and Eliminar actions of its rows, and the accounts
+ * Crear adds and Ver reads and updates (see ChartOfAccountsEditor).
  */
 final class ChartOfAccountsRepository
 {
@@ -103,6 +104,68 @@ final class ChartOfAccountsRepository
         Query::execute($this->connection, 'DELETE FROM cuentasnicsp WHERE cuenta = ?', [$code]);
 
         return true;
+    }
+
+    /**
+     * The levels of the chart (`nivelesctasing`), active or not.
+     *
+     * @return list<AccountLevel>
+     */
+    public function levels(): array
+    {
+        return array_map(
+            AccountLevel::fromRow(...),
+            Query::select($this->connection, 'SELECT id_nivel, digitos, posiciones, estado FROM nivelesctasing ORDER BY id_nivel'),
+        );
+    }
+
+    public function exists(string $code): bool
+    {
+        return (bool) Query::select($this->connection, 'SELECT EXISTS(SELECT 1 FROM cuentasnicsp WHERE cuenta = ?) AS existe', [$code])[0]['existe'];
+    }
+
+    /**
+     * The account as Ver shows it, its type spelled as the Tipo options
+     * ("Mayor", "Auxiliar") whatever its case in the table.
+     *
+     * @return array{code: string, name: string, nature: string, type: string, status: string}|null
+     */
+    public function find(string $code): ?array
+    {
+        $rows = Query::select($this->connection, 'SELECT cuenta, nombre, naturaleza, tipo, estado FROM cuentasnicsp WHERE cuenta = ? LIMIT 1', [$code]);
+        if ($rows === []) {
+            return null;
+        }
+
+        $account = self::fromRow($rows[0]);
+        foreach ([ChartOfAccountsEditor::MAYOR, ChartOfAccountsEditor::AUXILIARY] as $type) {
+            if (strcasecmp(rtrim($account['type']), $type) === 0) {
+                $account['type'] = $type;
+            }
+        }
+
+        return $account;
+    }
+
+    /**
+     * Adds an active account; a Mayor one takes neither cost center nor
+     * third party, an auxiliary one takes both.
+     *
+     * @param  array{code: string, name: string, nature: string, type: string}  $account
+     */
+    public function insert(array $account): void
+    {
+        $takesDetail = $account['type'] === ChartOfAccountsEditor::AUXILIARY ? 'S' : 'N';
+        Query::execute(
+            $this->connection,
+            "INSERT INTO cuentasnicsp (cuenta, nombre, naturaleza, centrocosto, tercero, tipo, estado) VALUES (?, ?, ?, ?, ?, ?, 'S')",
+            [$account['code'], $account['name'], $account['nature'], $takesDetail, $takesDetail, $account['type']],
+        );
+    }
+
+    public function update(string $code, string $name, string $nature): void
+    {
+        Query::execute($this->connection, 'UPDATE cuentasnicsp SET nombre = ?, naturaleza = ? WHERE cuenta = ?', [$name, $nature, $code]);
     }
 
     /**
