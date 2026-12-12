@@ -47,14 +47,16 @@ mes actual. La fecha final no se digita: al cambiar la inicial pasa a ser el
 (`cont-conciliacionNuevo.php?cod=&fec=&fec1=`) en otra ventana, con las fechas
 de los filtros.
 
-**Exportar PDF / Excel:** las filas de la pantalla (ninguna antes de Buscar),
-con las fechas de los filtros en el encabezado. El Excel
-(`BankReconciliationSpreadsheet`) va en la paleta de la interfaz: la entidad
-con su logo, el título y el periodo arriba; una fila numerada por cuenta con
-los valores como números, la diferencia en rojo y el estado con los colores
-de la pantalla; al final los totales (fórmulas) y cuántas cuentas hay de cada
+**Exportar PDF / Excel:** piden antes Buscar y recalculan el informe en el
+servidor con las fechas de la última búsqueda. El Excel
+(`BankReconciliationSpreadsheet`, sobre el Excel de listados común
+`ListingSpreadsheet`) lleva la entidad con su logo, el título y el periodo
+arriba; una fila numerada por cuenta con los valores como números y el estado
+como texto; al final los totales y una nota con cuántas cuentas hay de cada
 estado. El encabezado queda fijo y con filtros, y se imprime horizontal a una
-página de ancho.
+página de ancho. El PDF (`BankReconciliationPdf`, sobre `ListingPdf`) lleva el
+periodo en el encabezado, un recuadro por estado con su número de cuentas, las
+mismas filas y los totales.
 
 La URL queda con los filtros (`?fechai=&fechaf=`) y, abierta así, busca de
 una vez.
@@ -82,8 +84,8 @@ Todos son `POST` a `/Contabilidad/Reportes/InformeConciliacion/<método>`.
 |---|---|---|
 | `getDatos` | — | `fechai`, `fechaf` (primer y último día del mes) |
 | `getReporte` | `fechai`, `fechaf` (Y-m-d) | `data`: las filas, con los valores formateados (`*_formato`) y `statement_url` |
-| `pdf` | `fechai`, `fechaf`, `filas` (JSON, las de la pantalla) | el PDF |
-| `excel` | `fechai`, `fechaf`, `filas` (JSON, las de la pantalla) | `conciliacion bancaria.xlsx` |
+| `pdf` | `fechai`, `fechaf` (los de la última búsqueda) | `informe_conciliacion_bancaria.pdf` |
+| `excel` | `fechai`, `fechaf` (los de la última búsqueda) | `informe_conciliacion_bancaria.xlsx` |
 
 ## Cómo se comparó con la página legacy
 
@@ -163,11 +165,10 @@ que contabilidad decida cuáles corregir.
 12. **El doble clic usa las fechas que estén en el filtro**, no las de la
     búsqueda que se ve: si se cambió la fecha después de buscar, abre la
     conciliación de otro periodo.
-13. **El PDF y el Excel llevan en el encabezado las fechas del filtro**, no
-    las de la búsqueda; las filas son las de la pantalla. Antes de buscar, el PDF y el
-    Excel salen vacíos.
-14. **El PDF y el Excel se arman con lo que envía el navegador**, como en la
-    página legacy: no se recalculan en el servidor.
+13. La página legacy armaba el PDF y el Excel con las filas que enviaba el
+    navegador, bajo las fechas del filtro aunque se hubieran cambiado después
+    de buscar, y antes de buscar salían vacíos. Ahora se recalculan en el
+    servidor con las fechas de la última búsqueda (ver abajo).
 
 ## Qué cambió respecto a la página legacy
 
@@ -180,11 +181,15 @@ No cambia lo que se calcula ni lo que se muestra. Cambia:
 - **Estado:** se muestra en su propia columna, además del color de la fila.
   Las filas "Sin Conciliar" que sí tenían conciliación ya no toman el color
   de la fila alterna.
-- **PDF:** usa el diseño común (`App\Pdf\DocumentPdf`). El legacy decía
-  "FECHA IMPRESION" seguido de un campo que no existía.
-- **Excel:** los valores son números (antes texto "$1.234,56", que no se
-  podía sumar ni ordenar), con totales, encabezado de la entidad y periodo, y
-  colores por estado.
+- **PDF:** usa el diseño de listados común (`App\Pdf\ListingPdf`), con
+  totales y el conteo por estado. El legacy decía "FECHA IMPRESION" seguido
+  de un campo que no existía.
+- **Excel:** el de listados común (`App\Spreadsheet\ListingSpreadsheet`), en
+  xlsx: los valores son números (antes texto "$1.234,56", que no se podía
+  sumar ni ordenar), con totales, conteo por estado, encabezado de la entidad
+  y periodo.
+- **Exportar** recalcula en el servidor con las fechas de la última búsqueda;
+  antes de buscar pide generar el informe.
 - **Enter en la fecha** ya no dice "Debe ingresar fechas para el informe"
   con las fechas puestas (enviaba el formulario sin buscar).
 - **Fechas inválidas:** se rechazan con un mensaje. Antes, una fecha mal
