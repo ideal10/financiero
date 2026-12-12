@@ -445,7 +445,7 @@ table.table.table-base{
     z-index: 1001;
     width: max-content;
     min-width: 13rem;
-    max-width: 18rem;
+    max-width: min(18rem, calc(100vw - 2rem));
     padding: 0.35rem;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
@@ -535,7 +535,8 @@ table.table.table-base{
 }
 /*
  * Toolbar search results (Components/menuShortcuts.php), in a panel like the
- * favourites one: one compact row per option with its module below and the
+ * favourites one, aligned to the right edge of the search box so a panel
+ * wider than the box grows to the left instead of past the window: one compact row per option with its module below and the
  * typed text marked, the row picked with the arrow keys highlighted, and a
  * message when nothing matches. The star of a row pins the option to the
  * favourites; it stays faint until the row is hovered or the option pinned.
@@ -543,10 +544,10 @@ table.table.table-base{
 .menu-search-container{
     position: absolute;
     top: calc(100% + 6px);
-    left: 0;
+    right: 0;
     z-index: 1001;
     width: 100%;
-    min-width: 20rem;
+    min-width: min(20rem, calc(100vw - 2rem));
     max-height: 22rem;
     margin: 0;
     padding: 0.35rem;

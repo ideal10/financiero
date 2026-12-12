@@ -92,6 +92,16 @@ final class NavButtonsTemplateTest extends TestCase
         $this->assertStringContainsString('href="https://demo.test/x.php?a=1&amp;b=2"><span class="menu-search-name">&lt;b&gt;Ingresos&lt;/b&gt;</span>', $html);
     }
 
+    public function test_the_search_results_grow_to_the_left_of_the_search_box_not_past_the_window(): void
+    {
+        $css = (string) file_get_contents(dirname(__DIR__, 2).'/css/style.css');
+        preg_match('~\n\.menu-search-container\{(.*?)\}~s', $css, $panel);
+
+        $this->assertStringContainsString('right: 0;', $panel[1] ?? '');
+        $this->assertStringNotContainsString('left:', $panel[1] ?? '');
+        $this->assertStringContainsString('min-width: min(20rem, calc(100vw - 2rem));', $panel[1] ?? '');
+    }
+
     public function test_hidden_buttons_are_left_out_and_shown_ones_use_their_default_label(): void
     {
         $html = $this->render(['guardar' => ['mostrar' => true, 'nombre' => '', 'url' => '', 'funcion' => 'save()']]);
