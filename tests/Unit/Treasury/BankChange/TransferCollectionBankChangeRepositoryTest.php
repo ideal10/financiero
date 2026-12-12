@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\BankChange;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankAccountDirectory;
 use App\Treasury\BankChange\BankChangeSearch;
@@ -171,7 +172,7 @@ final class TransferCollectionBankChangeRepositoryTest extends TestCase
         $con->query("UPDATE comprobante_det SET cuenta = '111009' WHERE tipo_comp = 14 AND numerotipo = 900 AND cuenta = '111001' LIMIT 1");
 
         try {
-            $repository->record($request, $current, '1098', '2026-12-10 09:30:00');
+            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new ClosedPeriod($con), '1098'));
             $this->fail('A stale change was saved.');
         } catch (InvalidBankChange $e) {
             $this->assertStringContainsString('cambió mientras lo editaba', $e->getMessage());
@@ -285,6 +286,9 @@ final class TransferCollectionBankChangeRepositoryTest extends TestCase
             ('111001', 'Recaudo anulado', 14, 902),
             ('111005', 'Recaudo antiguo', 14, 904),
             ('111001', 'Recibo de caja 900', 5, 900)");
+        // The active header of every voucher, which VoucherStore checks before moving its lines.
+        $con->query('CREATE TABLE comprobante_cab (id_comp INT AUTO_INCREMENT PRIMARY KEY, numerotipo DOUBLE, tipo_comp INT, fecha DATE, concepto VARCHAR(300), estado VARCHAR(1)) ENGINE=InnoDB');
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) SELECT DISTINCT numerotipo, tipo_comp, '2026-12-01', '', '1' FROM comprobante_det");
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1098', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '5555', '2026-06-30', '2026')");

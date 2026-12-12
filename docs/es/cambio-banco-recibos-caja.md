@@ -147,6 +147,10 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   el banco y la caja queda descargada sin ese ingreso. El sistema no lo puede
   revisar, porque la consignación no dice qué recibos incluye.
 - **Periodo cerrado:** la página legacy no lo revisaba.
+- **Comprobante:** las líneas se mueven con
+  `App\Accounting\Voucher\VoucherStore::reassignLines()`, que exige un
+  comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
+  y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.
 - **Historial:** se perdían los cambios de usuarios que ya no existen en
   `usuarios` (`INNER JOIN`). Ahora se muestran con su documento.

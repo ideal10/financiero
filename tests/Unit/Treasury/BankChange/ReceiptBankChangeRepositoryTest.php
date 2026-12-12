@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\BankChange;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankAccountDirectory;
 use App\Treasury\BankChange\BankChangeSearch;
@@ -166,6 +168,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
     public function test_the_change_history_lists_the_logged_changes_newest_first(): void
     {
         $con = $this->database();
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (701, 5, '2026-04-02', '', '1')");
         $this->recorder($con)->record($this->form(), '1098', $this->audit());
         $this->recorder($con)->record($this->form(['recibo' => '701', 'cuenta' => '111001']), '4444', $this->audit());
 
@@ -178,6 +181,22 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
         $this->assertSame(['4444', 'SUMINISTROS SAS', '2026-04-02'], [$all['rows'][0]->user, $all['rows'][0]->thirdPartyName, $all['rows'][0]->receiptDate]);
         $this->assertSame([701], array_map(fn ($row) => $row->receipt, $bySettlement['rows']));
         $this->assertSame([700], array_map(fn ($row) => $row->receipt, $byThirdParty['rows']));
+    }
+
+    public function test_a_receipt_without_an_active_voucher_is_refused(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 5 AND numerotipo = 700");
+
+        try {
+            $this->recorder($con)->record($this->form(), '1098', $this->audit());
+            $this->fail('The bank of a receipt without an active voucher was changed.');
+        } catch (InvalidBankChange $e) {
+            $this->assertSame(VoucherStore::NOT_FOUND, $e->getMessage());
+        }
+
+        $this->assertSame('111001', $con->query('SELECT cuentabanco FROM tesoreciboscaja WHERE id_recibos = 700')->fetch_row()[0]);
+        $this->assertSame('0', $con->query('SELECT COUNT(*) FROM tesoreciboscaja_banco')->fetch_row()[0]);
     }
 
     public function test_nothing_is_saved_in_a_closed_period(): void
@@ -255,7 +274,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
         $con->query("UPDATE tesoreciboscaja SET cuentabanco = '111005' WHERE id_recibos = 700");
 
         try {
-            $repository->record($request, $current, '1098', '2026-12-10 09:30:00');
+            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new ClosedPeriod($con), '1098'));
             $this->fail('A stale change was saved.');
         } catch (InvalidBankChange $e) {
             $this->assertStringContainsString('cambió mientras lo editaba', $e->getMessage());
@@ -387,6 +406,9 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
             ('110505', 'Ingreso costo impresión', 5, 703),
             ('410507', 'Certificados', 5, 703),
             ('111001', 'Pago Banco egreso 700', 6, 700)");
+        // The active header of every voucher, which VoucherStore checks before moving its lines.
+        $con->query('CREATE TABLE comprobante_cab (id_comp INT AUTO_INCREMENT PRIMARY KEY, numerotipo DOUBLE, tipo_comp INT, fecha DATE, concepto VARCHAR(300), estado VARCHAR(1)) ENGINE=InnoDB');
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) SELECT DISTINCT numerotipo, tipo_comp, '2026-12-01', '', '1' FROM comprobante_det");
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES

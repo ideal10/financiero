@@ -176,6 +176,10 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   de banco del comprobante aunque no hubiera cambio.
 - **Periodo cerrado:** antes la página no decía nada y no guardaba. Ahora muestra
   el motivo.
+- **Comprobante:** las líneas se mueven con
+  `App\Accounting\Voucher\VoucherStore::reassignLines()`, que exige un
+  comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
+  y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Egresos no activos:** antes se podía cambiar un egreso anulado navegando con
   las flechas. Ahora solo se cambian los activos.
 - **Egresos pagados por caja** (`pago = 'caja'`): la página legacy no tenía esa

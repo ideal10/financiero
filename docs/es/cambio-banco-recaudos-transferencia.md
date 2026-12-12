@@ -142,6 +142,10 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   recaudo quedaba con una cuenta bancaria aunque su comprobante no tenía línea de
   banco que mover. Ahora se bloquean y la pantalla explica por qué.
 - **Periodo cerrado:** la página legacy no lo revisaba.
+- **Comprobante:** las líneas se mueven con
+  `App\Accounting\Voucher\VoucherStore::reassignLines()`, que exige un
+  comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
+  y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.
 - **Historial:** se perdían los cambios de usuarios que ya no existen en
   `usuarios` (`INNER JOIN`). Ahora se muestran con su documento.
