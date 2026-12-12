@@ -32,6 +32,10 @@ final class VoucherPickerSearchTest extends TestCase
         $this->assertSame(['240501001'], array_column($search->accounts('2405', 2, 2)['rows'], 'code'));
         $this->assertSame(['110505001', '152405', '152405001'], array_column($search->accounts('muebles', 25, 1)['rows'], 'code'));
         $this->assertCount(4, $search->accounts('', 25, 1)['rows']);
+
+        $all = $search->accounts('', null, 3);
+        $this->assertCount(4, $all['rows']);
+        $this->assertSame(1, $all['pagination']->totalPages());
     }
 
     public function test_third_parties_match_the_start_of_their_document_or_a_part_of_their_name(): void
@@ -48,5 +52,6 @@ final class VoucherPickerSearchTest extends TestCase
         $page = $search->thirdParties('', 2, 2);
         $this->assertSame(['892000812'], array_column($page['rows'], 'document'));
         $this->assertSame(2, $page['pagination']->totalPages());
+        $this->assertCount(3, $search->thirdParties('', null, 1)['rows']);
     }
 }
