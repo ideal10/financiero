@@ -6,6 +6,7 @@ namespace Tests\Unit\Treasury\CashReceipt;
 
 use AMS\ApiException;
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\VoucherChangeRules;
 use App\Audit\AuditContext;
 use App\Treasury\CashReceipt\CashReceipt;
 use App\Treasury\CashReceipt\CashReceiptCatalog;
@@ -185,7 +186,7 @@ final class CashReceiptRecorderTest extends TestCase
         $this->assertSame(8, $number);
         $this->assertSame([['1500', 31]], $this->amsPayments);
         $this->assertSame(
-            [['8', '0', '31', '1500', '1', 'Predial Cod Catastral No 01020003 000 001', '']],
+            [['8', '1', '31', '1500', '1', 'Predial Cod Catastral No 01020003 000 001', '']],
             $this->rows($con, 'SELECT id_recibos, id_comp, id_recaudo, valor, tipo, descripcion, tipo_mov FROM tesoreciboscaja WHERE id_recibos = 8'),
         );
         $this->assertSame([['P']], $this->rows($con, 'SELECT estado FROM tesoliquidapredial'));
@@ -209,6 +210,35 @@ final class CashReceiptRecorderTest extends TestCase
             $this->assertSame('No se pudo registrar el recibo de pago en AMS, intente de nuevo.', $e->getMessage());
         }
         $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
+        $this->assertSame([['0'], ['S']], [$this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab')[0], $this->rows($con, 'SELECT estado FROM tesoliquidapredial')[0]]);
+    }
+
+    public function test_a_property_tax_receipt_whose_voucher_cannot_be_saved_is_not_paid_in_ams(): void
+    {
+        $con = $this->database();
+        $this->propertyTax($con);
+        $con->query("DELETE FROM conceptoscontables_det WHERE tipo = 'PR'");
+
+        try {
+            $this->record($con, $this->receipt('1', '31'));
+            $this->fail('A receipt without voucher lines was saved.');
+        } catch (InvalidCashReceipt $e) {
+            $this->assertSame(VoucherChangeRules::NO_LINES, $e->getMessage());
+        }
+
+        $this->assertSame([], $this->amsPayments);
+        $this->assertSame([], $this->rows($con, 'SELECT * FROM tesoreciboscaja WHERE tipo = 1'));
+    }
+
+    public function test_an_industry_number_with_an_active_voucher_is_refused(): void
+    {
+        $con = $this->database();
+        $this->industryAndCommerce($con);
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (20, 5, '2026-01-01', 'X', 0, 0, 0, 0, '1')");
+
+        $this->expectException(InvalidCashReceipt::class);
+
+        $this->record($con, $this->receipt('2', '50', screenNumber: '20'));
     }
 
     public function test_an_industry_receipt_takes_the_screen_number_and_marks_every_installment_with_its_voucher(): void
@@ -281,6 +311,11 @@ final class CashReceiptRecorderTest extends TestCase
         $this->insert($con, 'tesoliquidapredial', ['idpredial' => 31, 'codigocatastral' => '01020003', 'vigencia' => '2026', 'tercero' => '900', 'totaliquida' => 1500, 'concepto' => 'Predial', 'estado' => 'S', 'ord' => '000', 'tot' => '001']);
         $this->insert($con, 'tesoliquidapredial_det', ['idpredial' => 31, 'vigliquidada' => '2026', 'predial' => 1500, 'totaliquidavig' => 1500, 'estado' => 'S']);
         $this->insert($con, 'tesoingresos_predial', ['codigo' => '01', 'nombre' => 'Predial vigente']);
+        $this->insert($con, 'tesoingresos_predial_det', ['codigo' => '01', 'concepto' => '20', 'porcentaje' => '100', 'cuentapres' => '1.1.01', 'estado' => 'S', 'vigencia' => '2026', 'fuente' => '1.2.1']);
+        $this->insert($con, 'conceptoscontables_det', [
+            'codigo' => '20', 'tipo' => 'PR', 'tipocuenta' => 'N', 'cuenta' => '410205', 'cc' => '01',
+            'debito' => 'S', 'credito' => 'N', 'estado' => 'S', 'modulo' => '4', 'fechainicial' => '2022-01-01',
+        ]);
         $this->insert($con, 'tesoprediosavaluos', ['codigocatastral' => '01020003', 'vigencia' => '2026', 'pago' => 'N']);
     }
 

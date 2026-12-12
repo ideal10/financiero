@@ -64,13 +64,14 @@ Comunes a los tres tipos:
 **Predial:**
 
 1. Rechaza la liquidación si ya tiene un recibo activo.
-2. Registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`). Si AMS
-   lo rechaza no guarda nada.
-3. Escribe el recibo: su número es el que le da la base. Pone la
+2. Escribe el recibo: su número es el que le da la base. Pone la
    liquidación en `P` y marca pagados los años (`tesoprediosavaluos`).
-4. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
+3. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
    concepto (predial, sobretasa ambiental y bomberil, intereses, descuentos,
    alumbrado, papelería), en `App\Treasury\CashReceipt\PropertyTaxPosting`.
+   El recibo guarda en `id_comp` el id de su comprobante.
+4. Al final registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`).
+   Si AMS lo rechaza, o si algo local falló antes, no queda nada guardado.
 
 **Industria y Comercio:**
 
@@ -90,6 +91,13 @@ Comunes a los tres tipos:
 3. Pone el recaudo en `P`.
 
 Al final escribe el detalle (`tesoreciboscaja_det`) y la nota.
+
+Todo se guarda en una transacción. El comprobante tipo 5 se escribe con
+`App\Accounting\Voucher\VoucherStore` cuando ya están todas sus líneas: los
+débitos y créditos del encabezado son la suma de sus líneas, y se rechaza
+(sin guardar nada) un comprobante sin líneas (falta parametrización), uno
+cuyas líneas no cuadran, o un número que ya tiene un comprobante tipo 5
+activo.
 
 Los permisos son los de la opción del menú (`teso-recibocaja`): `r` para
 abrir, buscar, ver, el Excel y la nota, `w` para guardar.
@@ -188,8 +196,9 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Al guardar (todos)
 
-1. **No hay transacción:** si algo falla a mitad, queda un recibo a medias.
-   En Predial el pago ya quedó en AMS.
+1. **Corregido:** todo se guarda en una transacción y en Predial el pago se
+   registra en AMS al final, así que ya no quedan recibos a medias ni pagos
+   en AMS sin recibo.
 2. **La cuenta contable es la de la última parametrización anterior a la
    fecha del recibo**, sin contar la del mismo día, y un concepto sin
    parametrización usa la fecha del concepto anterior.
@@ -201,8 +210,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 5. **El detalle repite la línea del año actual:** se agrega otra vez al
    final, con el ingreso del último año.
-6. **El comprobante queda ligado por el último id insertado:** los años
-   anteriores se ligan con `id_comp` 0 o con el id de otra fila.
+6. **Corregido:** el recibo de predial queda ligado a su comprobante
+   (`id_comp`), no al último id insertado.
 7. **Los ingresos (vigencia actual o anterior) se eligen por la vigencia de
    la pantalla**, no por la fecha del recibo.
 8. Varias descripciones del comprobante tienen errores de texto
@@ -211,7 +220,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 ### Industria y Comercio
 
 9. **Se puede guardar otra vez para la misma declaración:** la validación de
-   duplicado siempre pasa.
+   duplicado siempre pasa. **Corregido en parte:** un número de pantalla que
+   ya tiene comprobante tipo 5 activo se rechaza.
 10. **El comprobante y el detalle usan el número de la pantalla**, no el que
     la base le da al recibo, que puede ser otro.
 11. **El `id_comp` del comprobante se escribe en todos los recibos de la

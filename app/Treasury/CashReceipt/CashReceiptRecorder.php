@@ -6,12 +6,17 @@ namespace App\Treasury\CashReceipt;
 
 use AMS\ApiException;
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Treasury\BankChange\ReceiptType;
 use Closure;
 use mysqli;
 use RuntimeException;
+use Throwable;
 
 /**
  * Saves a cash receipt as the Guardar button of teso-recibocaja.php did:
@@ -22,10 +27,7 @@ use RuntimeException;
  *
  * It writes the same rows as the legacy screen, including what the legacy
  * screen got wrong, so a fix is a deliberate change:
- * - there is no transaction;
- * - a property tax receipt is first recorded in AMS, and its number is the
- *   one the database gives it, and its voucher id ends up as described in
- *   PropertyTaxPosting;
+ * - a property tax receipt's number is the one the database gives it;
  * - an industry and commerce receipt may be saved again for the same
  *   settlement (its duplicate check always passed), its voucher and detail
  *   take the number shown on the screen, and its voucher id is written on
@@ -38,7 +40,14 @@ use RuntimeException;
  * What changed: a receipt is only saved with an active settlement, and the
  * number shown on the screen must still be free (the legacy screen silently
  * refused to save until it was reloaded); a failed insert stops the save
- * instead of being skipped.
+ * instead of being skipped. Everything is saved in one transaction, and the
+ * voucher goes through VoucherStore once its lines are posted: its header
+ * totals are the sums of its lines, a voucher without lines or whose lines do
+ * not balance is refused, a type 5 number that already has an active voucher
+ * is refused, and every receipt (property tax included) keeps the id of its
+ * own voucher. A property tax receipt is recorded in AMS last, right before
+ * the commit, so a receipt that cannot be saved is never paid in AMS, and a
+ * payment AMS refuses leaves nothing saved.
  */
 final class CashReceiptRecorder
 {
@@ -71,6 +80,21 @@ final class CashReceiptRecorder
             throw new InvalidCashReceipt("El recibo {$receipt->screenNumber} ya existe; se asignó el siguiente número, guarde de nuevo.");
         }
 
+        $this->connection->begin_transaction();
+        try {
+            $number = $this->save($receipt, $userId, $userNick, $userName, $fee, $audit);
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+
+        return $number;
+    }
+
+    private function save(CashReceipt $receipt, string $userId, string $userNick, string $userName, ?ReceiptFee $fee, ?AuditContext $audit): int
+    {
         $fee ??= $this->catalog->receiptFee(date('Y'));
         $settlement = $this->catalog->settlement($receipt->type, $receipt->settlement, $receipt->fiscalYear, $fee);
         if (! $settlement->found) {
@@ -107,27 +131,24 @@ final class CashReceiptRecorder
             CashReceiptLedger::text($total), $receipt->type->value, $concept, $userNick, $movement,
         ];
         $lines = $settlement->lines;
+        $guard = WriteGuard::forUser($this->closedPeriod, $userId);
 
         switch ($receipt->type) {
             case ReceiptType::PropertyTax:
                 $this->refuseDuplicate($ledger, $settlement, 'Ya Existe un Recibo de Caja para esta Liquidacion Predial');
                 try {
-                    ($this->recordPropertyTaxPayment)(CashReceiptLedger::text($total), (int) $settlement->number);
-                } catch (ApiException) {
-                    throw new InvalidCashReceipt('No se pudo registrar el recibo de pago en AMS, intente de nuevo.');
-                }
-                try {
                     $number = (string) $this->insertReceipt($ledger, $receiptRow('0', ''));
                 } catch (RuntimeException $e) {
-                    throw new InvalidCashReceipt("El pago SI quedó registrado en AMS, pero no se pudo guardar el recibo de caja local: {$e->getMessage()}. Reporte este error para reconciliar manualmente.");
+                    throw new InvalidCashReceipt("No se pudo guardar el recibo de caja: {$e->getMessage()}");
                 }
                 $ledger->update("UPDATE tesoliquidapredial SET estado = 'P' WHERE idpredial = ?", [$settlement->number]);
                 $this->markYearsPaid($ledger, $settlement->number);
                 $context = $header($number);
-                $this->voucherHeader($ledger, $context, $concept, $total);
                 $posting = new PropertyTaxPosting($ledger, $this->catalog, $this->catalog->chargesEnvironmentalSurcharge());
                 $lines = [...$lines, ...$posting->post($context, $settlement->number, $fee, $settlement->lines)];
                 $this->markYearsPaid($ledger, $settlement->number);
+                $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
+                $ledger->update('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?', [$voucherId, $number]);
                 break;
 
             case ReceiptType::IndustryAndCommerce:
@@ -138,8 +159,6 @@ final class CashReceiptRecorder
                 }
                 $number = $receipt->screenNumber;
                 $context = $header($number);
-                $voucherId = $this->voucherHeader($ledger, $context, $concept, $total);
-                $ledger->update("UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '2'", [$voucherId, $settlement->number]);
                 $ledger->update(
                     $settlement->installment == $settlement->installments
                         ? "UPDATE tesoindustria SET estado = 'P', pagos = ? WHERE id_industria = ?"
@@ -147,6 +166,8 @@ final class CashReceiptRecorder
                     [$settlement->installment, $settlement->number],
                 );
                 (new IndustryAndCommercePosting($ledger))->post($context, $settlement->number, $lines, $settlement->value, $receipt->bankAccountNumber);
+                $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
+                $ledger->update("UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '2'", [$voucherId, $settlement->number]);
                 break;
 
             case ReceiptType::Other:
@@ -154,8 +175,8 @@ final class CashReceiptRecorder
                 $highest = $ledger->select('SELECT MAX(id_recibos) AS maximo FROM tesoreciboscaja')[0]['maximo'] ?? null;
                 $number = (string) ((int) $highest + 1);
                 $context = $header($number);
-                $voucherId = $this->voucherHeader($ledger, $context, $concept, $total);
                 (new OtherCollectionPosting($ledger))->post($context, $lines, $fee);
+                $voucherId = $this->writeVoucher($ledger, $context, $concept, $guard);
                 try {
                     $this->insertReceipt($ledger, $receiptRow($voucherId, '101'));
                 } catch (RuntimeException $e) {
@@ -178,6 +199,14 @@ final class CashReceiptRecorder
 
         if ($audit !== null) {
             (new AuditLog($this->connection))->record(CashReceiptAudit::created($audit, (int) $number, $receipt, $settlement, $concept, $debitAccount, $lines, $cashBoxName));
+        }
+
+        if ($receipt->type === ReceiptType::PropertyTax) {
+            try {
+                ($this->recordPropertyTaxPayment)(CashReceiptLedger::text($total), (int) $settlement->number);
+            } catch (ApiException) {
+                throw new InvalidCashReceipt('No se pudo registrar el recibo de pago en AMS, intente de nuevo.');
+            }
         }
 
         return (int) $number;
@@ -209,18 +238,28 @@ final class CashReceiptRecorder
     }
 
     /**
-     * The voucher's header: zero total, the receipt's total as debit and
-     * credit.
+     * Writes the voucher with the lines posted to the ledger: zero total,
+     * the sums of its lines as debit and credit.
      *
      * @return int the voucher's id
+     *
+     * @throws InvalidCashReceipt when the voucher store refuses it
      */
-    private function voucherHeader(CashReceiptLedger $ledger, PostingContext $context, string $concept, int|float $total): int
+    private function writeVoucher(CashReceiptLedger $ledger, PostingContext $context, string $concept, WriteGuard $guard): int
     {
-        return $ledger->insert(
-            "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, ?, ?, 0, ?, ?, 0, '1')",
-            [$context->number, PostingContext::VOUCHER_TYPE, $context->date, $concept, CashReceiptLedger::text($total), CashReceiptLedger::text($total)],
-        );
+        try {
+            return (new VoucherStore($this->connection))->create(
+                PostingContext::VOUCHER_TYPE,
+                (int) $context->number,
+                $context->date,
+                $concept,
+                $ledger->voucherLines(),
+                HeaderTotals::DebitCredit,
+                $guard,
+            )->headerId;
+        } catch (InvalidVoucherWrite $e) {
+            throw new InvalidCashReceipt($e->getMessage());
+        }
     }
 
     /**

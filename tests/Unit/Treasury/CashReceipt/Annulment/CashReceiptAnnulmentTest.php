@@ -16,7 +16,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Annulling from Anular recibo de caja does what teso-anularecibocaja.php
- * did, its quirks included, but for receipts of agreement payments.
+ * did, its quirks included, but for receipts of agreement payments, receipts
+ * already annulled and the voucher, which VoucherStore annuls keeping its
+ * amounts.
  */
 final class CashReceiptAnnulmentTest extends TestCase
 {
@@ -31,15 +33,16 @@ final class CashReceiptAnnulmentTest extends TestCase
     /** What AMS answers. */
     private int $amsStatus = 200;
 
-    public function test_a_property_tax_receipt_is_reversed_in_ams_then_voided_and_reopened_locally(): void
+    public function test_a_property_tax_receipt_is_voided_reopened_locally_and_reversed_in_ams(): void
     {
         $con = $this->database();
 
         $this->annulment($con)->annul('10', self::USER);
 
         $this->assertSame([31], $this->reversed);
-        $this->assertSame([['0', '0', '0']], $this->rows($con, "SELECT total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp = 5 AND numerotipo = 10"));
-        $this->assertSame([['0', '0']], $this->rows($con, "SELECT valdebito, valcredito FROM comprobante_det WHERE id_comp = '5 10'"));
+        $this->assertSame([['1700', '1700', '0']], $this->rows($con, "SELECT total_debito, total_credito, estado FROM comprobante_cab WHERE tipo_comp = 5 AND numerotipo = 10"));
+        $this->assertSame([['1700', '0', '0']], $this->rows($con, "SELECT valdebito, valcredito, estado FROM comprobante_det WHERE id_comp = '5 10'"));
+        $this->assertSame([['1']], $this->rows($con, "SELECT estado FROM comprobante_det WHERE id_comp = '5 11'"));
         $this->assertSame([['1700', '1700', '1']], $this->rows($con, 'SELECT total_debito, total_credito, estado FROM comprobante_cab WHERE numerotipo = 11'), 'Other vouchers are untouched.');
         $this->assertSame('S', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
         $this->assertSame('N,N', $this->value($con, "SELECT GROUP_CONCAT(pago ORDER BY vigencia) FROM tesoprediosavaluos WHERE codigocatastral = '01020003'"));
@@ -89,6 +92,8 @@ final class CashReceiptAnnulmentTest extends TestCase
 
         $this->assertRefused($con, '10', self::USER, 'No se pudo reversar el pago en AMS, intente de nuevo.');
         $this->assertSame([['1700', '1']], $this->rows($con, 'SELECT total_debito, estado FROM comprobante_cab WHERE numerotipo = 10'));
+        $this->assertSame([['1']], $this->rows($con, "SELECT estado FROM comprobante_det WHERE id_comp = '5 10'"));
+        $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
     }
 
     public function test_an_invoice_ams_has_no_receipt_for_is_still_annulled(): void
@@ -101,15 +106,30 @@ final class CashReceiptAnnulmentTest extends TestCase
         $this->assertSame('N', $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 10'));
     }
 
-    public function test_an_annulled_receipt_is_annulled_again_as_the_legacy_screen_did(): void
+    public function test_an_annulled_receipt_is_refused_and_not_reversed_in_ams_again(): void
     {
         $con = $this->database();
         $con->query("UPDATE tesoreciboscaja SET estado = 'N' WHERE id_recibos = 10");
 
-        $this->annulment($con)->annul('10', self::USER);
+        try {
+            $this->annulment($con)->annul('10', self::USER);
+            $this->fail('An annulled receipt was annulled again.');
+        } catch (InvalidCashReceipt $e) {
+            $this->assertSame('El recibo 10 ya está anulado.', $e->getMessage());
+        }
 
-        $this->assertSame([31], $this->reversed);
-        $this->assertSame('S', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
+        $this->assertSame([], $this->reversed);
+        $this->assertSame('P', $this->value($con, 'SELECT estado FROM tesoliquidapredial WHERE idpredial = 31'));
+    }
+
+    public function test_a_receipt_without_an_active_voucher_is_still_annulled(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE comprobante_cab SET estado = '0' WHERE numerotipo = 11");
+
+        $this->annulment($con)->annul('11', self::USER);
+
+        $this->assertSame('N', $this->value($con, 'SELECT estado FROM tesoreciboscaja WHERE id_recibos = 11'));
     }
 
     public function test_an_unknown_receipt_is_refused(): void
@@ -168,8 +188,8 @@ final class CashReceiptAnnulmentTest extends TestCase
         $con = $this->annulmentDatabase();
         $this->insert($con, 'dominios', ['nombre_dominio' => 'PERMISO_MODIFICA_DOC', 'valor_inicial' => self::USER, 'valor_final' => '2026-01-01']);
         foreach ([10, 11] as $number) {
-            $this->insert($con, 'comprobante_cab', ['numerotipo' => $number, 'tipo_comp' => 5, 'total_debito' => 1700, 'total_credito' => 1700, 'estado' => '1']);
-            $this->insert($con, 'comprobante_det', ['id_comp' => "5 {$number}", 'valdebito' => 1700, 'valcredito' => 0]);
+            $this->insert($con, 'comprobante_cab', ['numerotipo' => $number, 'tipo_comp' => 5, 'fecha' => '2026-03-10', 'total_debito' => 1700, 'total_credito' => 1700, 'estado' => '1']);
+            $this->insert($con, 'comprobante_det', ['id_comp' => "5 {$number}", 'tipo_comp' => 5, 'numerotipo' => $number, 'valdebito' => 1700, 'valcredito' => 0, 'estado' => '1']);
         }
         $this->insert($con, 'pptorecibocajappto', ['cuenta' => '1.1.01', 'idrecibo' => 10, 'valor' => 1700, 'vigencia' => '2026']);
 

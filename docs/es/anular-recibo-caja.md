@@ -33,18 +33,25 @@ Tiene dos pantallas:
 2. Revisa el periodo cerrado (`bloqueos()`, `App\Accounting\ClosedPeriod`): si
    el usuario no puede modificar documentos de la fecha del recibo, responde
    "No Tiene los Permisos para Modificar este Documento".
-3. Rechaza los recibos de abonos a acuerdos de pago (lo único nuevo).
-4. Predial: pide a AMS reversar el pago de la factura
-   (`ReceiptAnnulment::reverseInAms()`); si AMS falla, no cambia nada.
-5. Pone en cero y en estado `0` el comprobante tipo 5 del recibo y sus líneas.
-6. Reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1
-   (`ReceiptAnnulment::reopenLocally()`), la liquidación de ICA
-   (`tesoindustria.estado = 'S'`) o el recaudo (`tesorecaudos.estado = 'S'`).
-7. Marca el recibo `N` y vuelve a buscar.
+3. Rechaza los recibos de abonos a acuerdos de pago y los recibos ya
+   anulados ("El recibo N ya está anulado.").
+4. En una transacción:
+   1. anula el comprobante tipo 5 del recibo con
+      `App\Accounting\Voucher\VoucherStore`: estado `0` en el encabezado y en
+      todas sus líneas, **conservando los valores**. Si el recibo no tiene
+      comprobante activo, sigue sin él;
+   2. reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1
+      (`ReceiptAnnulment::reopenLocally()`), la liquidación de ICA
+      (`tesoindustria.estado = 'S'`) o el recaudo (`tesorecaudos.estado = 'S'`);
+   3. marca el recibo `N`;
+   4. Predial: pide a AMS reversar el pago de la factura
+      (`ReceiptAnnulment::reverseInAms()`). Si AMS falla, se deshace todo.
+5. Vuelve a buscar.
 
 ## Conexiones con AMS
 
-- **Anular un recibo de predial llama a AMS** antes de tocar nada local:
+- **Anular un recibo de predial llama a AMS** al final, antes de confirmar
+  los cambios locales:
   `DELETE /property-tax/invoices/{id_recaudo}/payment-receipt`. Un 404 (AMS
   no tiene esa factura o no tiene recibo activo) deja seguir; otro error
   detiene la anulación. Los recibos de acuerdos gen-1 y los de ICA y otros
@@ -130,17 +137,17 @@ código como registro):
    `pptorecibocajappto` y los ingresos de `pptocuentaspptoinicial` quedan
    como estaban. El recibo queda anulado y el ingreso sigue contado. (El
    Buscar legacy de Recibo de caja sí lo hacía.)
-2. **No revisa que el recibo siga activo:** anular dos veces (doble envío)
-   vuelve a llamar a AMS, vuelve a reabrir la liquidación y, en un acuerdo
-   gen-1, vuelve a descontar una cuota pagada.
+2. **Corregido:** un recibo ya anulado se rechaza, así que anular dos veces
+   ya no vuelve a llamar a AMS ni a descontar una cuota.
 3. **Basta el permiso de lectura** de la opción para anular.
 4. **Lista y deja anular los documentos de reversión** (movimiento `301`),
    que Recibo de caja › Buscar excluye.
 5. **ICA reabre las dos filas de la declaración:** `tesoindustria` se
    actualiza por `id_industria`, así que también pasa a `S` la fila de su
    reversión (movimiento `401`) si existe.
-6. Las líneas del recibo (`tesoreciboscaja_det`) y el estado de las líneas
-   del comprobante no cambian; solo sus valores.
+6. Las líneas del recibo (`tesoreciboscaja_det`) no cambian. **Corregido:**
+   las líneas del comprobante ya no quedan activas en cero; quedan en estado
+   `0` con sus valores, igual que el encabezado.
 
 ### Buscar
 

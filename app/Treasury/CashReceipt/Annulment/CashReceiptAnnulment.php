@@ -5,24 +5,36 @@ declare(strict_types=1);
 namespace App\Treasury\CashReceipt\Annulment;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherReader;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Query;
 use App\Treasury\CashReceipt\InvalidCashReceipt;
 use App\Treasury\PropertyTax\ReceiptAnnulment;
 use mysqli;
+use Throwable;
 
 /**
  * Annuls a cash receipt as Anular recibo de caja (teso-anularecibocaja.php)
- * did: when the user may change documents of its date, AMS reverses the
- * invoice payment of a property tax receipt first, and only then the receipt's
- * voucher (comprobante type 5) is zeroed and voided, what it paid is reopened
- * (the property tax mirror or agreement installment, the industry and commerce
- * settlement or the other collection) and the receipt is marked 'N'.
+ * did: when the user may change documents of its date, the receipt's voucher
+ * (comprobante type 5) is annulled, what it paid is reopened (the property
+ * tax mirror or agreement installment, the industry and commerce settlement
+ * or the other collection), the receipt is marked 'N', and AMS reverses the
+ * invoice payment of a property tax receipt.
  *
  * As on the legacy screen, the budget (type 16 voucher, pptorecibocajappto)
- * is left as it was, and the receipt is annulled again even when it already
- * is. The one rule the legacy screen lacked: a receipt of an agreement
- * payment is refused, because its settlement number is the payment's and
- * not an invoice's, so AMS would be asked to reverse another invoice.
+ * is left as it was. What changed:
+ * - a receipt of an agreement payment is refused, because its settlement
+ *   number is the payment's and not an invoice's, so AMS would be asked to
+ *   reverse another invoice;
+ * - an annulled receipt is refused, instead of being reversed in AMS again;
+ * - the voucher is annulled through VoucherStore: header and lines in state
+ *   '0', keeping their amounts (the legacy screen zeroed them and left the
+ *   lines active);
+ * - everything is done in one transaction, and AMS is asked last, right
+ *   before the commit, so a failure anywhere leaves everything as it was.
  */
 final readonly class CashReceiptAnnulment
 {
@@ -43,7 +55,7 @@ final readonly class CashReceiptAnnulment
     {
         $row = Query::select(
             $this->connection,
-            'SELECT id_recibos, fecha, CAST(id_recaudo AS CHAR) AS id_recaudo, tipo FROM tesoreciboscaja WHERE id_recibos = ?',
+            'SELECT id_recibos, fecha, CAST(id_recaudo AS CHAR) AS id_recaudo, tipo, estado FROM tesoreciboscaja WHERE id_recibos = ?',
             [$number],
         )[0] ?? null;
         if ($row === null) {
@@ -55,19 +67,48 @@ final readonly class CashReceiptAnnulment
         if (! $this->closedPeriod->isOpenFor($user, (string) $row['fecha'])) {
             throw new InvalidCashReceipt('No Tiene los Permisos para Modificar este Documento');
         }
+        if ((string) $row['estado'] === 'N') {
+            throw new InvalidCashReceipt("El recibo {$number} ya está anulado.");
+        }
         if ($this->repository->isAgreementPayment($number)) {
             throw new InvalidCashReceipt("El recibo {$number} es de un abono a un acuerdo de pago de predial, que AMS administra. Anúlelo reversando el abono, no desde esta pantalla.");
         }
 
         // The tesoreciboscaja row by position, as ReceiptAnnulment reads it.
         $receipt = [0 => $number, 4 => self::number($row['id_recaudo']), 10 => $type];
-        $amsError = $this->propertyTax->reverseInAms($receipt);
-        if ($amsError !== null) {
-            throw new InvalidCashReceipt($amsError);
-        }
+        $guard = WriteGuard::forUser($this->closedPeriod, $user);
 
-        Query::execute($this->connection, "UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = '5' AND numerotipo = ?", [$number]);
-        Query::execute($this->connection, 'UPDATE comprobante_det SET valdebito = 0, valcredito = 0 WHERE id_comp = ?', ["5 {$number}"]);
+        $this->connection->begin_transaction();
+        try {
+            $this->annulLocally($receipt, $guard);
+            $amsError = $this->propertyTax->reverseInAms($receipt);
+            if ($amsError !== null) {
+                throw new InvalidCashReceipt($amsError);
+            }
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+    }
+
+    /**
+     * @param  array{0: string, 4: string, 10: string}  $receipt
+     *
+     * @throws InvalidCashReceipt when the voucher store refuses the annulment
+     */
+    private function annulLocally(array $receipt, WriteGuard $guard): void
+    {
+        [$number, $type] = [$receipt[0], $receipt[10]];
+        $key = new VoucherKey(5, (int) $number);
+        if ((new VoucherReader($this->connection))->activeHeaderExists($key)) {
+            try {
+                (new VoucherStore($this->connection))->annul($key, $guard);
+            } catch (InvalidVoucherWrite $e) {
+                throw new InvalidCashReceipt($e->getMessage());
+            }
+        }
         $this->propertyTax->reopenLocally($receipt);
         if ($type === '2') {
             Query::execute($this->connection, "UPDATE tesoindustria SET estado = 'S' WHERE id_industria = ?", [$receipt[4]]);
