@@ -77,4 +77,22 @@ final class VoucherDraft
 
         return $store->create($this->key->type, $this->key->number, $this->date, $this->concept, $this->lines, HeaderTotals::DebitCredit, $guard);
     }
+
+    /**
+     * Writes the voucher again from its document (a reflect page): written
+     * as save() does, then annulled, header and lines, when the document is
+     * annulled. The caller runs it inside a transaction, so a refusal of
+     * either step leaves the stored voucher as it was.
+     *
+     * @throws InvalidVoucherWrite
+     */
+    public function reflect(VoucherStore $store, WriteGuard $guard, bool $isActive): StoredVoucher
+    {
+        $stored = $this->save($store, $guard);
+        if (! $isActive) {
+            $store->annul($this->key, $guard);
+        }
+
+        return $stored;
+    }
 }

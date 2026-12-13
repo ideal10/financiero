@@ -102,10 +102,9 @@ final class LegacyVoucherDrafts
             $connection->begin_transaction();
         }
         try {
-            self::save($key, $connection, $guard);
-            if (! $isActive) {
-                (new VoucherStore($connection))->annul($key, $guard);
-            }
+            $draft = self::get($key);
+            unset(self::$drafts[self::id($key)]);
+            $draft->reflect(new VoucherStore($connection), $guard, $isActive);
             if ($ownsTransaction) {
                 $connection->commit();
             }
