@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar traslados bancarios - contabilidad now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad.php,
+ * App\Accounting\TreasuryVoucherComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menu
+ * (which forwards to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-tesoreria-contabilidad.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

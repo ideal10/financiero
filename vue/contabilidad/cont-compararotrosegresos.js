@@ -1,3 +1,15 @@
+/**
+ * RETIRED: the endpoint of the legacy Comparar traslados bancarios, pagos
+ * recaudos terceros and pagos otros egresos - contabilidad pages
+ * (cont-comparartrasladosbancos.php, cont-compararrecaudoterceros.php and
+ * cont-compararotrosegresos.php), which now forward to
+ * contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios,
+ * comparar-recaudo-terceros and comparar-otros-egresos
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad.php,
+ * App\Accounting\TreasuryVoucherComparison). Nothing else calls it. The code
+ * below is kept only as a record.
+ * See docs/es/comparar-tesoreria-contabilidad.md.
+ */
 var app = new Vue({ 
 	el: '#myapp',
 	data:{

@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar pagos recaudos terceros - contabilidad now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad.php,
+ * App\Accounting\TreasuryVoucherComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menu
+ * (which forwards to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-tesoreria-contabilidad.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

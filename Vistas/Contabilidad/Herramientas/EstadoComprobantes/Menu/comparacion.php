@@ -11,9 +11,9 @@
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosClasificar-contabilidad.php'">Comparar recaudo por clasificar - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosTransferencias-contabilidad.php'">Comparar recaudo por transferencias - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-recibocajasp-cont.php'">Comparar recaudo servicios públicos - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparartrasladosbancos.php'">Comparar traslados bancarios - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-compararrecaudoterceros.php'">Comparar pagos recaudos terceros - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-compararotrosegresos.php'">Comparar pagos otros egresos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios'">Comparar traslados bancarios - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros'">Comparar pagos recaudos terceros - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos'">Comparar pagos otros egresos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-retencionica-contabilidad.php'">Comparar retenciones ICA - contabilidad</li>
             </ol>
         </div>

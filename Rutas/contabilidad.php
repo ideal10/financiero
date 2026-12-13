@@ -71,6 +71,9 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/variaciones-relativas/","Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios/","Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/trasladosBancarios");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros/","Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/recaudoTerceros");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos/","Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/otrosEgresos");
 
     $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 
