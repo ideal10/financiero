@@ -312,7 +312,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 	<table class='inicio'>
 		<tr>

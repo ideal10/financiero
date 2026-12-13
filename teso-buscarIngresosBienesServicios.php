@@ -159,10 +159,10 @@ exit;
 			$_POST['fechafin'] =  date("d/m/Y");
 		}
 		if ($_GET['numpag'] != "") {
-			if ($_POST['oculto'] != 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) != 2) {
 				$_POST['numres'] = $_GET['limreg'];
-				$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-				$_POST['nummul'] = $_GET['numpag'] - 1;
+				$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+				$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 			}
 		} else {
 			if ($_POST['nummul'] == "") {

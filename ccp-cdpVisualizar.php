@@ -572,7 +572,7 @@ date_default_timezone_set("America/Bogota");
                         <tr>
                             <td class="saludo1"><input type="hidden" value="1" name="oculto">Solicita:</td>
                             <?php
-                            if (($_POST['numrp'] == 0) && ($_POST['estadoc'] == 'ACTIVO')) {
+                            if ((\App\LegacyNumber::of($_POST['numrp']) == 0) && ($_POST['estadoc'] == 'ACTIVO')) {
                                 echo "
                                             <td colspan='8'>
                                                 <input type='text' name='solicita' id='solicita' onKeyUp='return tabular(event,this)' style='width:100%;' value='" . $_POST['solicita'] . "'>
@@ -687,7 +687,7 @@ date_default_timezone_set("America/Bogota");
                             $iter1 = $iter2;
                             $iter2 = $aux;
                             $gas = $gas;
-                            $cuentagas = $cuentagas + $gas;
+                            $cuentagas = $cuentagas + \App\LegacyNumber::of($gas);
                             $_POST['cuentagas2'] = $cuentagas;
                             $total = number_format((float) ($total ?? 0), 2, $_SESSION["spdecimal"], "");
                             $_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);

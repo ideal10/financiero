@@ -148,7 +148,7 @@ if (session_status() === PHP_SESSION_NONE) {
             </tr>
         </table>
         <?php
-        if ($_POST['oculto'] == 2) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
         ?>
             <div class="subpantallap" style="height:62.2%;width:99.6%; overflow-x:hidden;">
                 <table class='inicio'>

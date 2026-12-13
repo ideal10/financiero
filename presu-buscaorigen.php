@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
 			$_POST['numpos'] = (float)$_GET['limreg'] * ((float)$_GET['numpag'] - 1);
 			$_POST['nummul'] = (float)$_GET['numpag'] - 1;
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+			if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {

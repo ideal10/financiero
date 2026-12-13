@@ -280,7 +280,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['dnvars'][] = $row2[2];
 			$_POST['dadjs'][] = $row2[1];
 			$_POST['estadosub'][] = $row2[4];
-			$_POST['contdet'] = $_POST['contdet'] + 1;
+			$_POST['contdet'] = \App\LegacyNumber::of($_POST['contdet']) + 1;
 		}
 		//*****************************************************************
 		if ($_POST['cambioestado'] != "") {

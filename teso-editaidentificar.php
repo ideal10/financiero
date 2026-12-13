@@ -582,7 +582,7 @@ titlepag();
 									 			</td>
 									 			
 									 		</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -636,15 +636,15 @@ titlepag();
 								$porce = $rowi[5];
 								if ($_POST['cc'] == $rowc[5]) {
 									if ($rowc[7] == 'S') {
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										//echo "-Valor:".$_POST[dvalores][$x];
 										$valordeb = 0;
 										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 										//									echo "<br>".$sqlr;
-										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
 										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
-										$vi = $_POST['dvalores'][$x] * ($porce / 100);
+										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									}
 								}
 								//echo "Conc: $sqlr <br>";

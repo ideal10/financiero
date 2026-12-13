@@ -1470,10 +1470,10 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         $negrilla = " ";
                         $puntero = "style=\"cursor: hand\" ";
                         $dobleclick = "ondblclick='direccionaCuentaGastos(this)'";
-                        $_POST['tsaldoant'] += $row[3];
-                        $_POST['tdebito'] += $row[4];
-                        $_POST['tcredito'] += $row[5];
-                        $_POST['tsaldofinal'] += $row[6];
+                        $_POST['tsaldoant'] = \App\LegacyNumber::of($_POST['tsaldoant']) + ($row[3]);
+                        $_POST['tdebito'] = \App\LegacyNumber::of($_POST['tdebito']) + ($row[4]);
+                        $_POST['tcredito'] = \App\LegacyNumber::of($_POST['tcredito']) + ($row[5]);
+                        $_POST['tsaldofinal'] = \App\LegacyNumber::of($_POST['tsaldofinal']) + ($row[6]);
                     }
                     echo "<tr class='$co' $puntero text-rendering: optimizeLegibility; $dobleclick>
 							<td $negrilla >$row[1]</td>

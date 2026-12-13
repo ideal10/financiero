@@ -376,7 +376,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
                     }
                 }
                 $oculto = $_POST['oculto'];
-                if ($_POST['gencom'] == 1) {
+                if (\App\LegacyNumber::of($_POST['gencom']) == 1) {
                     //**** creamos tabla temporal para almacenar el comprobante
                     $sqlr = "create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),tercero varchar(30),cc varchar(4),debito double,credito double)";
                     mysqli_query($linkbd, $sqlr);
@@ -541,7 +541,7 @@ if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
             </table>
         </div>
         <?php
-        if ($_POST['oculto'] == 2) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
             echo "
 					<div class='subpantallac4'>
 						<table class='inicio'>";

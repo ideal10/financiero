@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			//Variables ocultas para información de tablas
 			unset($_POST['idrecibo']);
 			unset($_POST['idrecaudo']);
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			//Se actualizan a vacio las variables
 
 			$recibos = "";

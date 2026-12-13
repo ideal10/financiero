@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 		<!-- <div class="loading" id="divcarga"><span>Cargando...</span></div> -->
 		<?php
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		if ($_POST['reglas'] == 1) {
+		if (\App\LegacyNumber::of($_POST['reglas']) == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
@@ -181,7 +181,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
 		}
-		if ($_POST['oculto'] == 1) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
 		?>
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:11%;">
 					<?php
 
-					if ($_POST['pasos'] > 1) {
+					if (\App\LegacyNumber::of($_POST['pasos']) > 1) {
 					?>
 						<input type="text" name="vigencias" value="<?php echo $_POST['vigencias'] ?>" style="width:98%;" readonly>
 					<?php
@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo3" style="width:6%;">Periodo:</td>
 				<td style="width:14%;">
 					<?php
-					if ($_POST['pasos'] > 1) {
+					if (\App\LegacyNumber::of($_POST['pasos']) > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 
-			if ($_POST['vchip'] == 1) {
+			if (\App\LegacyNumber::of($_POST['vchip']) == 1) {
 				//**** para sacar la consulta del balance se necesitan estos datos ********
 				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 				$oculto = $_POST['oculto'];
@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos2'>Credito</td>
 									<td class='titulos2'>Saldo Final</td>
 							</tr>";
-					$tam = $niveles[$_POST['nivel'] - 1];
+					$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 					$crit1 = " and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 					$sqlr2 = "select distinct cuenta,tipo from cuentasnicsp where estado ='S' and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
 					$rescta = mysqli_query($linkbd, $sqlr2);
@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 						$pctasb["$row[0]"][3] = 0;
 					}
 					$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
-					$tam = $niveles[$_POST['nivel'] - 1];
+					$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 					//echo "tc:".count($pctas);
 					//******MOVIMIENTOS PERIODO
 					$sqlr3 = "SELECT DISTINCT
@@ -542,12 +542,12 @@ date_default_timezone_set("America/Bogota");
 							//$_POST[tdebito]+=$row[4];
 							//$_POST[tcredito]+=$row[5];
 						}
-						if ($niveles[$_POST['nivel'] - 1] == strlen($row[1])) {
+						if ($niveles[\App\LegacyNumber::of($_POST['nivel']) - 1] == strlen($row[1])) {
 							$negrilla = " ";
-							$_POST['tsaldoant'] += $row[3];
-							$_POST['tdebito'] += $row[4];
-							$_POST['tcredito'] += $row[5];
-							$_POST['tsaldofinal'] += $row[6];
+							$_POST['tsaldoant'] = \App\LegacyNumber::of($_POST['tsaldoant']) + ($row[3]);
+							$_POST['tdebito'] = \App\LegacyNumber::of($_POST['tdebito']) + ($row[4]);
+							$_POST['tcredito'] = \App\LegacyNumber::of($_POST['tcredito']) + ($row[5]);
+							$_POST['tsaldofinal'] = \App\LegacyNumber::of($_POST['tsaldofinal']) + ($row[6]);
 						}
 						echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\"onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td $negrilla>$row[1]</td>
@@ -609,7 +609,7 @@ date_default_timezone_set("America/Bogota");
 					</div>
 				<?php
 			}
-			if ($_POST['gbalance'] == 1 && $_POST['gchip'] != '1') {
+			if (\App\LegacyNumber::of($_POST['gbalance']) == 1 && $_POST['gchip'] != '1') {
 				$fechab = date('Y-m-d');
 				$sqlr = "Delete from chipcarga_cab where vigencia=$_POST[vigencias] and periodo=$_POST[periodo]";
 				mysqli_query($linkbd, $sqlr);
@@ -636,7 +636,7 @@ date_default_timezone_set("America/Bogota");
 			//***** PASO 3 ****			 
 			//**** FIN PASO 3 ****
 			//***** PASO 3 ****		 
-			if ($_POST['gbalance'] == 1) {
+			if (\App\LegacyNumber::of($_POST['gbalance']) == 1) {
 				?>
 					<div class="subpantalla">
 						<table class="inicio">
@@ -714,16 +714,16 @@ date_default_timezone_set("America/Bogota");
 								$saldoinicial = $_POST['saldoinic'][$x];
 								$debitos = $_POST['debitosc'][$x];
 								$creditos = $_POST['creditosc'][$x];
-								$salfinal = ($saldoinicial + $debitos - $creditos);
+								$salfinal = (\App\LegacyNumber::of($saldoinicial) + \App\LegacyNumber::of($debitos) - \App\LegacyNumber::of($creditos));
 								if (substr($_POST['cuentac'][$x], 0, 1) > 1)
-									$saldoinicial = abs($saldoinicial);
+									$saldoinicial = abs(\App\LegacyNumber::of($saldoinicial));
 								else
 									$saldoinicial = $saldoinicial;
 								$salfinal = abs($salfinal);
 								$salfinal = $salfinal * $signo;
 								if ($ch == 1) {
 									$ncuentas = substr($_POST['cuentac'][$x], 0, 1) . "." . substr($_POST['cuentac'][$x], 1, 1) . "." . substr($_POST['cuentac'][$x], 2, 2) . "." . substr($_POST['cuentac'][$x], 4, 2);
-									fputs($Descriptor1, "D;" . $ncuentas . ";" . abs(round($saldoinicial)) . ";" . round($debitos) . ";" . round($creditos) . ";" . round($salfinal) . ";" . round($salfinal) . ";0\r\n");
+									fputs($Descriptor1, "D;" . $ncuentas . ";" . abs(round(\App\LegacyNumber::of($saldoinicial))) . ";" . round(\App\LegacyNumber::of($debitos)) . ";" . round(\App\LegacyNumber::of($creditos)) . ";" . round($salfinal) . ";" . round($salfinal) . ";0\r\n");
 									$chk = "checked";
 									//echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
 								}
@@ -731,7 +731,7 @@ date_default_timezone_set("America/Bogota");
 								if ($ch2 == 1) {
 									//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000; 
 									$ncuentas = substr($_POST['cuentac'][$x], 0, 1) . "." . substr($_POST['cuentac'][$x], 1, 1) . "." . substr($_POST['cuentac'][$x], 2, 2) . "." . substr($_POST['cuentac'][$x], 4, 2);
-									fputs($Descriptor1, "D;" . $ncuentas . ";" . abs(round($saldoinicial)) . ";" . round($debitos) . ";" . round($creditos) . ";" . round($salfinal) . ";0;" . round($salfinal) . ";\r\n");
+									fputs($Descriptor1, "D;" . $ncuentas . ";" . abs(round(\App\LegacyNumber::of($saldoinicial))) . ";" . round(\App\LegacyNumber::of($debitos)) . ";" . round(\App\LegacyNumber::of($creditos)) . ";" . round($salfinal) . ";0;" . round($salfinal) . ";\r\n");
 									$chk2 = "checked";
 									//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";
 								}

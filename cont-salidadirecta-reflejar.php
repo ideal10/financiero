@@ -475,7 +475,7 @@
 									<input name='ccd[]' value='" . $_POST['ccd'][$x] . "' type='hidden'>
 								</td>
 							</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['valtotal'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['valtotal'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;

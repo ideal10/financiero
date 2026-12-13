@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			//Variables ocultas para información de tablas
 			unset($_POST['recaudocc']);
 			unset($_POST['recaudocc1']);
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 
 		echo "</table></tbody></div><script>document.getElementById('divcarga').style.display='none';</script>";
 
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$recibos = "";
 			$recibosfallidos = "";
 
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 					$resdes = mysqli_query($linkbd, $sqlr);
 					$valordes = 0;
 					while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_assoc($resdes) : null) {
-						if ($_POST['iva'] > 0 && $rowdes['tercero'] == 1) {
+						if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['tercero'] == 1) {
 							$valordes = round($rowRetencion[3] * ($rowdes['porcentaje'] / 100), 0);
 						} else {
 							$valordes = round(($rowRetencion[3]) * ($rowdes['porcentaje'] / 100), 0);

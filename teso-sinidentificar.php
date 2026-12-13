@@ -518,7 +518,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 								<td style='width:20%;'>" . @$_POST['dvalores'][$x] . "</td>
 								<td style='width:2%;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$aux = $iter;
 					$iter = $iter2;
@@ -580,13 +580,13 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 									$porce = $rowi[5];
 									if ($_POST['cc'] == $rowc[5]) {
 										if ($rowc[6] == 'N') {
-											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-											$vi = $_POST['dvalores'][$x] * ($porce / 100);
+											$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										}
 									}
 								}
@@ -617,7 +617,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 								$resi = mysqli_query($linkbd, $sqlri);
 								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									$porce = $rowi[5];
-									$vi = $_POST['dvalores'][$x] * ($porce / 100);
+									$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								}
 								echo "<table  class='inicio'><tr><td class='tamano01'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 										<script>
@@ -661,13 +661,13 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 							$porce = $rowi[5];
 							if ($rowc[6] == 'N') {
-								$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+								$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valordeb = 0;
 								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
-								$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+								$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valorcred = 0;
 								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
-								$vi = $_POST['dvalores'][$x] * ($porce / 100);
+								$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 							}
 						}
 					}
@@ -699,7 +699,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						$resi = mysqli_query($linkbd, $sqlri);
 						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							$porce = $rowi[5];
-							$vi = $_POST['dvalores'][$x] * ($porce / 100);
+							$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 						}
 						echo "<table  class='inicio'><tr><td class='tamano01'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 								<script>

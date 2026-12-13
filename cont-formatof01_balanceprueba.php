@@ -266,7 +266,7 @@ date_default_timezone_set("America/Bogota");
 				//fputs($Descriptor1,"CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				echo "<table class='inicio' ><tr><td colspan='6' class='titulos'>Balance de Prueba</td></tr>";
 				echo "<tr><td class='titulos2'>Codigo</td><td class='titulos2'>Cuenta</td><td class='titulos2'>Saldo Anterior</td><td class='titulos2'>Debito</td><td class='titulos2'>Credito</td><td class='titulos2'>Saldo Final</td></tr>";
-				$tam = $niveles[$_POST['nivel'] - 1];
+				$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 				$crit1 = " and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 				$sqlr2 = "select distinct cuenta,tipo from cuentas where estado ='S'  and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
 				$rescta = mysqli_query($linkbd, $sqlr2);
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 					$pctasb["$row[0]"][3] = 0;
 				}
 				$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
-				$tam = $niveles[$_POST['nivel'] - 1];
+				$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 				//echo "tc:".count($pctas);
 				//******MOVIMIENTOS PERIODO
 				$sqlr3 = "SELECT DISTINCT
@@ -425,12 +425,12 @@ date_default_timezone_set("America/Bogota");
 						//$_POST[tdebito]+=$row[4];
 						//$_POST[tcredito]+=$row[5];
 					}
-					if ($niveles[$_POST['nivel'] - 1] == strlen($row[1])) {
+					if ($niveles[\App\LegacyNumber::of($_POST['nivel']) - 1] == strlen($row[1])) {
 						$negrilla = " ";
-						$_POST['tsaldoant'] += $row[3];
-						$_POST['tdebito'] += $row[4];
-						$_POST['tcredito'] += $row[5];
-						$_POST['tsaldofinal'] += $row[6];
+						$_POST['tsaldoant'] = \App\LegacyNumber::of($_POST['tsaldoant']) + ($row[3]);
+						$_POST['tdebito'] = \App\LegacyNumber::of($_POST['tdebito']) + ($row[4]);
+						$_POST['tcredito'] = \App\LegacyNumber::of($_POST['tcredito']) + ($row[5]);
+						$_POST['tsaldofinal'] = \App\LegacyNumber::of($_POST['tsaldofinal']) + ($row[6]);
 					}
 					echo "
 						<tr class='$co' text-rendering: optimizeLegibility; ondblclick='direccionaCuentaGastos(this)'>

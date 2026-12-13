@@ -656,7 +656,7 @@ date_default_timezone_set("America/Bogota");
 			$metascert = "";
 			for ($x = 0; $x < $_POST['contadorsol']; $x++) {
 				if ($_POST['aceptab'][$x]) {
-					$meta = $_POST["matmetas$x"][$_POST['niveles'] - 1];
+					$meta = $_POST["matmetas$x"][\App\LegacyNumber::of($_POST['niveles']) - 1];
 					$metascert .= ($meta . "-");
 				}
 			}

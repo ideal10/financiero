@@ -555,7 +555,7 @@ date_default_timezone_set("America/Bogota");
         $_POST['valorretencion'] = $row[12];
         $_POST['base'] = $row[14];
         $_POST['iva'] = $row[15];
-        $_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+        $_POST['valorcheque'] = \App\LegacyNumber::of($_POST['valoregreso']) - \App\LegacyNumber::of($_POST['valorretencion']);
         ?>
         <input type="hidden" id="redondeo_miles" name="redondeo_miles" value="<?php echo $_POST['redondeo_miles']; ?>">
         <div class="tabsic">
@@ -722,7 +722,7 @@ date_default_timezone_set("America/Bogota");
                             <td colspan="11" class="titulos">Detalle Orden de Pago</td>
                         </tr>
                         <?php
-                        if ($_POST['inicia'] == 1) {
+                        if (\App\LegacyNumber::of($_POST['inicia']) == 1) {
                             $checkint = 'checked';
                         } else {
                             $checkint = '';
@@ -813,7 +813,7 @@ date_default_timezone_set("America/Bogota");
                             echo " >$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
 										</tr>";
 
-                            $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+                            $_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
                             $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 
                             $aux = $iter;
@@ -1039,14 +1039,14 @@ date_default_timezone_set("America/Bogota");
 
                                     $val2 = 0;
                                     $val2 = $rowdes['porcentaje'];
-                                    if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
+                                    if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['terceros'] == 1) {
                                         $val1 = $_POST['dvalores'][$j];
                                         $val3 = $_POST['ddesvalores'][$x];
-                                        $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 2);
+                                        $valordes = round((\App\LegacyNumber::divide($val1, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 2);
                                     } else {
                                         $val1 = $_POST['dvalores'][$j];
                                         $val3 = $_POST['ddesvalores'][$x];
-                                        $valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 2);
+                                        $valordes = round((\App\LegacyNumber::divide($val1, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 2);
                                     }
                                     $nomDescuento = $_POST['dndescuentos'][$x];
 
@@ -1221,17 +1221,17 @@ date_default_timezone_set("America/Bogota");
                             $resCc = mysqli_query($linkbd_V7, $sqlrCc);
                             $rowCc = $resCc instanceof \mysqli_result ? mysqli_fetch_row($resCc) : null;
                             $cc = $rowCc[0];
-                            if ($_POST['dvalores'][$x] > 0 && $_POST['cuentaCredito'][$x] != 'N/A') {
+                            if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $_POST['cuentaCredito'][$x] != 'N/A') {
 
                                 if ($cuentaIvaDesc != '') {
-                                    $valorDesc = round(($_POST['dvalores'][$x] / $_POST['valor']) * $_POST['iva'], 2);
+                                    $valorDesc = round((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['valor'])) * \App\LegacyNumber::of($_POST['iva']), 2);
                                 }
 
-                                $valorCred = $_POST['dvalores'][$x] - $valorDesc;
+                                $valorCred = \App\LegacyNumber::of($_POST['dvalores'][$x]) - $valorDesc;
                                 $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $_POST['cuentaCredito'][$x] . "','" . $_POST['tercero'] . "','" . $cc . "','Causacion " . $_POST['dncuentas'][$x] . "','',0,'" . $valorCred . "','1','" . $vigusu . "')";
                                 mysqli_query($linkbd_V7, $sqlr);
 
-                                $valorDeb = $_POST['dvalores'][$x] - $valorDesc;
+                                $valorDeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) - $valorDesc;
                                 $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $_POST['cuentaDebito'][$x] . "','" . $_POST['tercero'] . "','" . $cc . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $valorDeb . ",0,'1','" . $vigusu . "')";
                                 mysqli_query($linkbd_V7, $sqlr);
                                 if ($valorDesc > 0) {

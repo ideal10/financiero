@@ -390,7 +390,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						if ($_POST['oculto'] == '6') {
 							$posi = $_POST['elimina'];
 							if ($_POST['vareliminadas'] != '') {
-								$_POST['vareliminadas'] = $_POST['vareliminadas'] + "<->" + $_POST['iddetalle'][$posi];
+								$_POST['vareliminadas'] = \App\LegacyNumber::of($_POST['vareliminadas']) + "<->" + \App\LegacyNumber::of($_POST['iddetalle'][$posi]);
 								echo "<script>document.getElementById('vareliminadas').value=document.getElementById('vareliminadas').value + '<->' + " . $_POST['iddetalle'][$posi] . ";</script>";
 							} else {
 								echo "<script>document.getElementById('vareliminadas').value=" . $_POST['iddetalle'][$posi] . ";</script>";

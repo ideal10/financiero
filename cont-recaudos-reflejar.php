@@ -387,10 +387,10 @@ date_default_timezone_set("America/Bogota");
 										<input name='dncoding[]' value='{$_POST['dncoding'][$x]}' type='hidden'>{$_POST['dncoding'][$x]}
 									</td>
 									<td align='right'>
-										<input name='dvalores[]' value='{$_POST['dvalores'][$x]}' type='hidden'>" . number_format($_POST['dvalores'][$x], 2, ',', '.') . "
+										<input name='dvalores[]' value='{$_POST['dvalores'][$x]}' type='hidden'>" . (\App\LegacyNumber::isArgument($_POST['dvalores'][$x]) ? number_format(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2, ',', '.') : null) . "
 									</td>
 								</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;
@@ -485,7 +485,7 @@ date_default_timezone_set("America/Bogota");
 												while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 													$porce = $rowi[5];
 													if ($rowc[6] == 'S') {
-														$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+														$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 														$valorcred = 0;
 														$cuentaCredito = $rowc[4];
 													} else {
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
 																$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('2 $consec','".$cuentaCredito."','".$_POST[tercero]."','".$rowc[5]."','Causacion ".strtoupper($_POST[dncoding][$x])."','',".$valordeb.",'0','1','".$_POST[vigencia]."')";
 																//mysql_query($sqlr,$linkbd);
 															} */
-														$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+														$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 														$valordeb = 0;
 													}
 													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('2 $_POST[idcomp]','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Causacion " . $_POST['dncoding'][$x] . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
@@ -515,7 +515,7 @@ date_default_timezone_set("America/Bogota");
 								$infoDetalle = [];
 								foreach ($_POST['dcoding'] as $i => $codigoDetalle) {
 									$nombreDetalle = $_POST['dncoding'][$i];
-									$valoresDetalle = number_format($_POST['dvalores'][$i], 2, ',', '.');
+									$valoresDetalle = (\App\LegacyNumber::isArgument($_POST['dvalores'][$i]) ? number_format(\App\LegacyNumber::of($_POST['dvalores'][$i]), 2, ',', '.') : null);
 
 									$infoDetalle[] = "$codigoDetalle
 										|$nombreDetalle

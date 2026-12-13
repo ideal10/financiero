@@ -287,7 +287,7 @@ ini_set('max_execution_time', 100000);
 			}
 		}
 		$_POST['tasamora'] = $tasamoratoria[0];
-		if ($_POST['tasamora'] == 0) {
+		if (\App\LegacyNumber::of($_POST['tasamora']) == 0) {
 			echo "<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";
 		}
 		$_POST['tasa'] = 0;
@@ -619,7 +619,7 @@ ini_set('max_execution_time', 100000);
 
 							$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
-							$tasaintdiaria = ($_POST['tasamora'] / 100);
+							$tasaintdiaria = (\App\LegacyNumber::divide($_POST['tasamora'], 100));
 							$cuentavigencias = 0;
 							$tdescuentos = 0;
 							$totalpagar = 0;
@@ -634,10 +634,10 @@ ini_set('max_execution_time', 100000);
 							$base = $r[2];
 							$tasaxmil = $r[8];
 							//$_POST[vavaluo]=$row[2];
-							$valorperiodo = $base * ($tasaxmil / 1000) - $base * ($tasaxmil / 1000) * ($_POST['deduccion'] / 100);
+							$valorperiodo = $base * ($tasaxmil / 1000) - $base * ($tasaxmil / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100));
 							//echo "$valorperiodo=$base*($row2[5]/1000)-$base*($row2[5]/1000)*($_POST[deduccion]/100) </br>";
 							$tasav = $row2[5];
-							$predial = round($base * ($tasaxmil / 1000) - $base * ($tasaxmil / 1000) * ($_POST['deduccion'] / 100), 2);
+							$predial = round($base * ($tasaxmil / 1000) - $base * ($tasaxmil / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)), 2);
 
 							$sqlr1 = "
 									SELECT DISTINCT TB1.vigencia,TB1.codigocatastral,TB1.avaluo,TB1.pago,TB1.estado,TB1.tipopredio,TB1.estratos,TB1.areacon, TB1.tasa_bomberil
@@ -670,9 +670,9 @@ ini_set('max_execution_time', 100000);
 									$res2 = mysqli_query($linkbd, $sqlr2);
 									$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 									$base = $r[2];
-									$valorperiodo = $base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * ($_POST['deduccion'] / 100);
+									$valorperiodo = $base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100));
 									$tasav = $row2[0];
-									$predial = round($base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * ($_POST['deduccion'] / 100), 2);
+									$predial = round($base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)), 2);
 									if ($_POST['aplicapredial'] == 'S') {
 										$sqlrp = "select distinct * from tesoprediosavaluos where tesoprediosavaluos.codigocatastral='$r[1]' and vigencia=" . ($r[0] - 1) . " ";
 										//echo $sqlrp;
@@ -720,8 +720,8 @@ ini_set('max_execution_time', 100000);
 										$totalintereses = 0;
 										$tdescuentos = 0;
 										$sidescuentos = 1;
-										if ($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)) {
-											$pdescuento = $_POST['descuento'] / 100;
+										if ($vigusu == $r[0] && (\App\LegacyNumber::of($_POST['descuento']) > 0 or $condes == 1)) {
+											$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 											$tdescuentos += round(($predial) * $pdescuento, 0);
 										} elseif ($interespredial == 'inicioanio') //Si se cuentan los dias desde el principio del a�o 
 										{
@@ -768,8 +768,8 @@ ini_set('max_execution_time', 100000);
 										$totalintereses = 0;
 										$tdescuentos = 0;
 										$sidescuentos = 1;
-										if ($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)) {
-											$pdescuento = $_POST['descuento'] / 100;
+										if ($vigusu == $r[0] && (\App\LegacyNumber::of($_POST['descuento']) > 0 or $condes == 1)) {
+											$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 											$tdescuentos += round(($predial) * $pdescuento, 0);
 										} elseif ($interespredial == 'inicioanio') //Si se cuentan los dias desde el principio del a�o 
 										{
@@ -840,13 +840,13 @@ ini_set('max_execution_time', 100000);
 														$tasa_bomberil = $r3[5];
 													}
 
-													if ($_POST['basepredial'] == 1) {
+													if (\App\LegacyNumber::of($_POST['basepredial']) == 1) {
 														/* $valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100)); */
 														$valoringreso[0] = round($base * ($tasa_bomberil / 1000), 0);
 														/* $valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST['deduccion']/100)); */
 														$valoringresos += round($base * ($tasa_bomberil / 1000), 0);
 													}
-													if ($_POST['basepredial'] == 2) {
+													if (\App\LegacyNumber::of($_POST['basepredial']) == 2) {
 														$baseParaBomberilAmbiental = 0;
 														$baseParaBomberilAmbiental = $predial;
 														$valoringreso[0] = round($baseParaBomberilAmbiental * ($tasa_bomberil / 100), 0);
@@ -972,13 +972,13 @@ ini_set('max_execution_time', 100000);
 												}
 											}
 											if ($r3[2] == '24') {
-												if ($_POST['basepredialamb'] == 1) {
-													$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+												if (\App\LegacyNumber::of($_POST['basepredialamb']) == 1) {
+													$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 													if ($_POST['cobro_ambiental'] != 'S') {
-														$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+														$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 													}
 												}
-												if ($_POST['basepredialamb'] == 2) {
+												if (\App\LegacyNumber::of($_POST['basepredialamb']) == 2) {
 													$baseParaBomberilAmbiental = 0;
 													$baseParaBomberilAmbiental = $predial - $tdescuentos;
 													$valoringreso[1] = round($baseParaBomberilAmbiental * ($r3[5] / 100), 0);
@@ -1116,8 +1116,8 @@ ini_set('max_execution_time', 100000);
 									if ($_POST['tcobroalumbrado'] == 'S' && $_POST['tipop'] == 'rural') {
 										$alumbrado = 1;
 										if ($r[0] > '2016') {
-											$valorAlumbrado = round($base * ($_POST['vcobroalumbrado'] / 1000), 0);
-											$valoringresos += round($base * ($_POST['vcobroalumbrado'] / 1000), 0);
+											$valorAlumbrado = round($base * (\App\LegacyNumber::divide($_POST['vcobroalumbrado'], 1000)), 0);
+											$valoringresos += round($base * (\App\LegacyNumber::divide($_POST['vcobroalumbrado'], 1000)), 0);
 										}
 									}
 									$otros += $valoringresos;
@@ -1239,7 +1239,7 @@ ini_set('max_execution_time', 100000);
 									}
 									$descipred = 0;
 									if ($r[0] <= $_POST['vigmaxdescint'] && $_POST['aplicadescint'] == 'S') {
-										$descipred = $ipredial * ($_POST['porcdescint'] / 100) + $intereses[0] * ($_POST['porcdescint'] / 100) + $intereses[1] * ($_POST['porcdescint'] / 100);
+										$descipred = $ipredial * (\App\LegacyNumber::divide($_POST['porcdescint'], 100)) + $intereses[0] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100)) + $intereses[1] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100));
 										//$descipred=$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100);
 									}
 									$totalpredial = round($predial + $otros + $totalintereses - $descipred + $ipredial, 0);
@@ -1299,12 +1299,12 @@ ini_set('max_execution_time', 100000);
 						$conta = 0;
 						for ($xy = 0; $xy < $varconta; $xy++) {
 							if ($_POST['dcodcatas'][$xy] == $_POST['dcodcatas'][$xx]) {
-								$sumatotal = $sumatotal + $_POST['dhavaluos'][$xy];
+								$sumatotal = $sumatotal + \App\LegacyNumber::of($_POST['dhavaluos'][$xy]);
 								$conta += 1;
 							}
 						}
 						$sumafinal = $sumatotal;
-						if ($sumafinal >= $_POST['deudasuperior']  && $_POST['dvigencias'][$xx] > $_POST['tipov'] - $cantidad && $_POST['dvigencias'][$xx] <= $_POST['tipov']) {
+						if ($sumafinal >= $_POST['deudasuperior']  && $_POST['dvigencias'][$xx] > \App\LegacyNumber::of($_POST['tipov']) - \App\LegacyNumber::of($cantidad) && $_POST['dvigencias'][$xx] <= $_POST['tipov']) {
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;

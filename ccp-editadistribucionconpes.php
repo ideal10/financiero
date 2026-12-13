@@ -391,7 +391,7 @@ date_default_timezone_set("America/Bogota");
 				if (isset($_POST['dcoding'])) {
 					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						echo "<tr><td class='saludo1'><input name='dmovs[]' value='" . $_POST['dmovs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='4' readonly><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='" . $_POST['dterceros'][$x] . "' type='text' size='10' readonly><input name='dnterceros[]' value='" . $_POST['dnterceros'][$x] . "' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
-						$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					}
 
@@ -462,10 +462,10 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST['dmovs'][$x] == 'A') {
 									$porce = $rowi[5];
 									if ($rowc[6] == 'S') {
-										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
 									} else {
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valordeb = 0;
 									}
 									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','" . $rowc[4] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dccs'][$x] . "','CONPES " . $_POST['dncoding'][$x] . "',''," . str_replace(",", ".", $valordeb) . "," . str_replace(",", ".", $valorcred) . ",'1','" . $vigusu . "')";
@@ -475,10 +475,10 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST['dmovs'][$x] == 'D') {
 									$porce = $rowi[5];
 									if ($rowc[7] == 'S') {
-										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
 									} else {
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valordeb = 0;
 									}
 									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('24 $consec','" . $rowc[4] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dccs'][$x] . "','CONPES " . $_POST['dncoding'][$x] . "',''," . str_replace(",", ".", $valordeb) . "," . str_replace(",", ".", $valorcred) . ",'1','" . $vigusu . "')";

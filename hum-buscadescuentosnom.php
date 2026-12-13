@@ -173,8 +173,8 @@ date_default_timezone_set("America/Bogota");
 		if ($_GET['numpag'] != "") {
 			if ($_POST['oculto'] == '') {
 				$_POST['numres'] = $_GET['limreg'];
-				$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-				$_POST['nummul'] = $_GET['numpag'] - 1;
+				$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+				$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 			}
 		} else {
 			if ($_POST['nummul'] == "") {
@@ -266,12 +266,12 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$crit4 = "";
 			}
-			if ($_POST['cel01'] == 0) {
+			if (\App\LegacyNumber::of($_POST['cel01']) == 0) {
 				$cl01 = 'titulos3';
 				$ord01 = $ico01 = "";
 			} else {
 				$cl01 = 'celactiva';
-				if ($_POST['cel01'] == 1) {
+				if (\App\LegacyNumber::of($_POST['cel01']) == 1) {
 					$ord01 = "ORDER BY id ASC";
 					$ico01 = "<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 				} else {
@@ -279,12 +279,12 @@ date_default_timezone_set("America/Bogota");
 					$ico01 = "<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 				}
 			}
-			if ($_POST['cel02'] == 0) {
+			if (\App\LegacyNumber::of($_POST['cel02']) == 0) {
 				$cl02 = 'titulos3';
 				$ord02 = $ico02 = "";
 			} else {
 				$cl02 = 'celactiva';
-				if ($_POST['cel02'] == 1) {
+				if (\App\LegacyNumber::of($_POST['cel02']) == 1) {
 					$ord02 = "ORDER BY descripcion ASC";
 					$ico02 = "<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 				} else {
@@ -292,12 +292,12 @@ date_default_timezone_set("America/Bogota");
 					$ico02 = "<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 				}
 			}
-			if ($_POST['cel03'] == 0) {
+			if (\App\LegacyNumber::of($_POST['cel03']) == 0) {
 				$cl03 = 'titulos3';
 				$ord03 = $ico03 = "";
 			} else {
 				$cl03 = 'celactiva';
-				if ($_POST['cel03'] == 1) {
+				if (\App\LegacyNumber::of($_POST['cel03']) == 1) {
 					$ord03 = "ORDER BY empleado ASC";
 					$ico03 = "<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 				} else {
@@ -305,12 +305,12 @@ date_default_timezone_set("America/Bogota");
 					$ico03 = "<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 				}
 			}
-			if ($_POST['cel04'] == 0) {
+			if (\App\LegacyNumber::of($_POST['cel04']) == 0) {
 				$cl04 = 'titulos3';
 				$ord04 = $ico04 = "";
 			} else {
 				$cl04 = 'celactiva';
-				if ($_POST['cel04'] == 1) {
+				if (\App\LegacyNumber::of($_POST['cel04']) == 1) {
 					$ord04 = "ORDER BY nombrefun ASC";
 					$ico04 = "<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 				} else {
@@ -318,12 +318,12 @@ date_default_timezone_set("America/Bogota");
 					$ico04 = "<img src='imagenes/bullet_arrow_down.png' style='width:24px;'/>";
 				}
 			}
-			if ($_POST['cel05'] == 0) {
+			if (\App\LegacyNumber::of($_POST['cel05']) == 0) {
 				$cl05 = 'titulos3';
 				$ord05 = $ico05 = "";
 			} else {
 				$cl05 = 'celactiva';
-				if ($_POST['cel05'] == 1) {
+				if (\App\LegacyNumber::of($_POST['cel05']) == 1) {
 					$ord05 = " ORDER BY fecha ASC";
 					$ico05 = "<img src='imagenes/bullet_arrow_up.png' style='width:24px;'/>";
 				} else {
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM humvistadescuentos WHERE estado <> '' $crit1 $crit2 $crit3 $crit4";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT " . $_POST['numpos'] . ", " . $_POST['numres'];
 			} else {
@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px'>";
@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST['numpos'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -414,7 +414,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				$sqlrct = "SELECT COUNT(1) FROM humnominaretenemp WHERE id = '$row[0]' AND estado = 'P' AND tipo_des = 'DS'";
 				$resct = mysqli_query($linkbd, $sqlrct);
 				$rowct = $resct instanceof \mysqli_result ? mysqli_fetch_row($resct) : null;

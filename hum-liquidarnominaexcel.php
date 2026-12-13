@@ -391,7 +391,7 @@
 		->setCellValueExplicit ("A$i", $_POST['codpara'][$ii], DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['codnpara'][$ii], DataType :: TYPE_STRING)
 		->setCellValueExplicit ("C$i", (float) $_POST['porpara'][$ii], DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("D$i", (float) round ($_POST['valpara'][$ii],0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+		->setCellValueExplicit ("D$i", (float) round (\App\LegacyNumber::of($_POST['valpara'][$ii]),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
 		->setCellValueExplicit ("E$i", $tipoaporte, DataType ::  TYPE_STRING);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 		$i++;

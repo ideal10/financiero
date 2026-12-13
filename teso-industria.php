@@ -434,7 +434,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			case 6:
 				$check6 = 'checked';
 		}
-		if ($_POST['sinavisos'] == 1) {
+		if (\App\LegacyNumber::of($_POST['sinavisos']) == 1) {
 			$chkav = " checked ";
 		} else {
 			$chkav = " ";
@@ -899,7 +899,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								if ($row[2] == '05') {
 									$_POST['avisos'] = round((ceil($row[5] * ((float)$_POST['industria'] / 100))) / 1000, 0) * 1000; //ho
 								}
-								if ($_POST['sinavisos'] != 1) {
+								if (\App\LegacyNumber::of($_POST['sinavisos']) != 1) {
 									$_POST['id21'] = $_POST['avisos'];
 									$valavisos = $_POST['avisos'];
 								} else {
@@ -1380,7 +1380,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 				//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 				if ($_POST['tpcalculo'] == '1') {
 					$limite = $_POST['salariomin'];
-					if ($_POST['sinavisos'] == 1) {
+					if (\App\LegacyNumber::of($_POST['sinavisos']) == 1) {
 						if ($minima == 1) {
 							$_POST['industria'] = (float)$_POST['industria'] + (float)$_POST['avisos'] + (float)$_POST['id19'];
 							$_POST['avisos'] = 0;
@@ -1483,7 +1483,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								$totalretencionavisos = (float)$_POST['retenciones'] - $totalica;
 							} else {
 								$totalretencionavisos = $totalavisos;
-								if ($totalbombe > 0) {
+								if (\App\LegacyNumber::of($totalbombe) > 0) {
 									$restem3 = (float)$totalbombe + $restem2;
 									if ($restem3 > 0) {
 										$totalbombe = $restem3;
@@ -1513,12 +1513,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$consec = selconsecutivo("tesoindustria", "id_industria");
 						$_POST['idcomp'] = $consec;
 						$idliquidacion = $_POST['idcomp'];
-						if ($_POST['consorcio'] == 1) {
+						if (\App\LegacyNumber::of($_POST['consorcio']) == 1) {
 							$n1check = 'S';
 						} else {
 							$n1check = 'N';
 						}
-						if ($_POST['actipataut'] == 1) {
+						if (\App\LegacyNumber::of($_POST['actipataut']) == 1) {
 							$n2check = 'S';
 						} else {
 							$n2check = 'N';
@@ -1596,7 +1596,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								switch ($row[0]) {
 									case '00': { //************Sanciones
-										if ($_POST['id31'] > 0) {
+										if (\App\LegacyNumber::of($_POST['id31']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1629,10 +1629,10 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 												if ($row2[6] == 'S') {
 													//anticipo vigencia actual
-													if ($_POST['antivigact'] > 0) {
+													if (\App\LegacyNumber::of($_POST['antivigact']) > 0) {
 														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Actual", 0.0, (float) $_POST['antivigact']));
 													}
-													if ($totalretencionica > 0) { //retenciones
+													if (\App\LegacyNumber::of($totalretencionica) > 0) { //retenciones
 														$cuenta_retencionica = $row2[4];
 													}
 												}
@@ -1640,7 +1640,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										} //
 									}
 									case '04': { //*****pago voluntario
-										if($_POST['id39'] > 0){
+										if(\App\LegacyNumber::of($_POST['id39']) > 0){
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1660,7 +1660,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case '05': { //************avisos
-										if ($_POST['avisos'] > 0) {
+										if (\App\LegacyNumber::of($_POST['avisos']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1684,7 +1684,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case '06': { //*********bomberil ********
-										if ($_POST['bomberil'] > 0) {
+										if (\App\LegacyNumber::of($_POST['bomberil']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1726,7 +1726,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case 'P10': { //descuentos sobretasa bomberil
-										if ($_POST['id36c'] > 0) {
+										if (\App\LegacyNumber::of($_POST['id36c']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1746,14 +1746,14 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case 'P11': { //RETENCIONES INDUSTRIA Y COMERCIO 
-										if ($_POST['retenciones'] > 0) {
+										if (\App\LegacyNumber::of($_POST['retenciones']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 												if ($row2[3] == 'N') {
 													if ($row2[6] == 'N') {
 														//si el total es negativo
-														if ($totalretencionica > 0) {
+														if (\App\LegacyNumber::of($totalretencionica) > 0) {
 															$valordeb = $totalretencionica;
 															$valorcred = 0;
 															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $valordeb, (float) $valorcred));
@@ -1783,7 +1783,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case 'P12': { //Anticipo vigencia Actual
-										if ($_POST['antivigact'] > 0) {
+										if (\App\LegacyNumber::of($_POST['antivigact']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1798,7 +1798,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case 'P13B': { //Anticipo vigencia Anterior
-										if ($_POST['antivigant'] > 0) {
+										if (\App\LegacyNumber::of($_POST['antivigant']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P13' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1806,13 +1806,13 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 													if ($row2[6] == 'N') {
 														//si el total es negativo
 														if ($sumtop < 0) {
-															if ($_POST['industria'] > 0) {
+															if (\App\LegacyNumber::of($_POST['industria']) > 0) {
 																$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce  ICA con el saldo del contribuyente", (float) $totalica, 0.0));
 															}
-															if ($_POST['bomberil'] > 0) {
+															if (\App\LegacyNumber::of($_POST['bomberil']) > 0) {
 																$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce Bomberil con el saldo del contribuyente", (float) $totalbombe, 0.0));
 															}
-															if ($_POST['avisos'] > 0) {
+															if (\App\LegacyNumber::of($_POST['avisos']) > 0) {
 																$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce Avisos con el saldo del contribuyente", (float) $totalavisos, 0.0));
 															}
 														} else {
@@ -1826,7 +1826,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case 'P14': { //descuento industria y comercio
-										if ($totaldesica > 0) {
+										if (\App\LegacyNumber::of($totaldesica) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -1846,7 +1846,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 										}
 									}break;
 									case 'P15': { //descuento avisos y tableros
-										if ($_POST['id36b'] > 0) {
+										if (\App\LegacyNumber::of($_POST['id36b']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial<='$fechaf')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {

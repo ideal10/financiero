@@ -161,7 +161,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 
-					if ($_POST['oculto'] == 2) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 						$subio = '';
 						if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 							$archivo = $_FILES['archivotexto']['name'];

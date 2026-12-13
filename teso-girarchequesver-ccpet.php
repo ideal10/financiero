@@ -887,7 +887,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 			<td><input name='drecursos[]' value='" . $nfuente . "' type='hidden' >$nfuente</td>
 			<td style='text-align:right;'><input name='dvalores[]' value='" . $row2[4] . "' type='hidden' readonly>$row2[4]</td>
 		</tr>";
-                    $_POST['totalc'] = $_POST['totalc'] + $row2[4];
+                    $_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $row2[4];
                     $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                     $aux = $iter;
                     $iter = $iter2;

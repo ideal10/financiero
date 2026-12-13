@@ -452,7 +452,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<input type='hidden' name='fechafinal' id='fechafinal' value='$rowcorte[2]'/>
 					";
             $c = $totalfact = $bancliente = 0;
-            $totalcli = $_POST['facturaFinal'] - $_POST['facturas'] + 1;
+            $totalcli = \App\LegacyNumber::of($_POST['facturaFinal']) - \App\LegacyNumber::of($_POST['facturas']) + 1;
             for ($x = $_POST['facturas']; $x <= $_POST['facturaFinal']; $x++) {
 
                 $totalfact++;

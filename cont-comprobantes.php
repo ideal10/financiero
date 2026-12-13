@@ -661,8 +661,8 @@ date_default_timezone_set("America/Bogota");
                     $deb = $_POST['ddebitos'][$x];
                     /* $cred=$cred;
                                          $deb=$deb; */
-                    $cuentacred = (float)($cuentacred + $cred);
-                    $cuentadeb = (float)($cuentadeb + $deb);
+                    $cuentacred = (float)($cuentacred + \App\LegacyNumber::of($cred));
+                    $cuentadeb = (float)($cuentadeb + \App\LegacyNumber::of($deb));
                     $diferencia = round(($cuentadeb - $cuentacred), 2);
                     $total = number_format(floatval($total), 2, ",", "");
                     $_POST['cuentadeb'] = $cuentadeb;

@@ -424,7 +424,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					$creditos = [];
 					$nuevosaldos = [];
 
-					if ($nresumido == 1) {
+					if (\App\LegacyNumber::of($nresumido) == 1) {
 						$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, 
 								det.cuenta, det.tercero, det.centrocosto, det.detalle, 
 								SUM(det.valdebito), SUM(det.valcredito) 

@@ -94,7 +94,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 					<select name="ages">
 						<option value="">Seleccione...</option>
 						<?php
-						$x = $_POST['vigenciaact'] + 1;
+						$x = \App\LegacyNumber::of($_POST['vigenciaact']) + 1;
 						echo "<option value='$x' >$x</option>";
 						?>
 					</select>

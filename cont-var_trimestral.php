@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		if ($_POST['reglas'] == 1) {
+		if (\App\LegacyNumber::of($_POST['reglas']) == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:11%;">
 					<?php
 
-					if ($_POST['pasos'] > 1) {
+					if (\App\LegacyNumber::of($_POST['pasos']) > 1) {
 					?>
 						<input type="text" name="vigencias" value="<?php echo $_POST['vigencias'] ?>" style="width:98%;" readonly>
 					<?php
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo3" style="width:6%;">Periodo:</td>
 				<td style="width:14%;">
 					<?php
-					if ($_POST['pasos'] > 1) {
+					if (\App\LegacyNumber::of($_POST['pasos']) > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
@@ -339,7 +339,7 @@ date_default_timezone_set("America/Bogota");
 
 
 
-			if ($_POST['genbal'] == 1 && $_POST['gbalance'] == 0) {
+			if (\App\LegacyNumber::of($_POST['genbal']) == 1 && \App\LegacyNumber::of($_POST['gbalance']) == 0) {
 				//**** para sacar la consulta del balance se necesitan estos datos ********
 				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 				$oculto = $_POST['oculto'];
@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
 
 					$mes1 = substr($_POST['periodo'], 1, 2);
 					$mes2 = substr($_POST['periodo'], 3, 2);
-					$vig = $_POST['vigencias'] - 1;
+					$vig = \App\LegacyNumber::of($_POST['vigencias']) - 1;
 					$numero = cal_days_in_month(CAL_GREGORIAN, $mes2, $vig);
 
 					$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $_POST['vigencias'];
@@ -453,7 +453,7 @@ date_default_timezone_set("America/Bogota");
 									<td align='center' class='titulos2'>Variacion Porcentual</td>
 									<td align='center' class='titulos2'>Notas</td>
 							</tr>";
-					$tam = $niveles[$_POST['nivel'] - 1];
+					$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 					$crit1 = " and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 					$sqlr2 = "select distinct cuenta,tipo from cuentasnicsp where estado ='S' and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
 					$rescta = mysqli_query($linkbd_v7, $sqlr2);
@@ -469,7 +469,7 @@ date_default_timezone_set("America/Bogota");
 						$pctasb["$row[0]"][3] = 0;
 					}
 					$rescta instanceof \mysqli_result ? mysqli_free_result($rescta) : null;
-					$tam = $niveles[$_POST['nivel'] - 1];
+					$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 					// MOVIMIENTOS DEL PERIODO
 					$sqlr3 = "SELECT DISTINCT
 						SUBSTR(comprobante_det.cuenta,1,$tam),
@@ -789,7 +789,7 @@ date_default_timezone_set("America/Bogota");
 							//$_POST[tdebito]+=$row[4];
 							//$_POST[tcredito]+=$row[5];
 						}
-                        $vigChip = $_POST['vigencias'] - 1;
+                        $vigChip = \App\LegacyNumber::of($_POST['vigencias']) - 1;
                         $sqlc = "select * from cuentasaldos where cuenta='$row[cuenta]' and trimestre='$_POST[nperiodo]' and vigencia='$vigChip'";
                         $resc = mysqli_query($linkbd_v7, $sqlc);
                         $rowc = $resc instanceof \mysqli_result ? mysqli_fetch_assoc($resc) : null;
@@ -800,7 +800,7 @@ date_default_timezone_set("America/Bogota");
                             $row["saldofinal"] = abs($row["saldofinal"]);
                         }
 						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];
-						if ($niveles[$_POST['nivel'] - 1] == strlen($row["cuenta"])) {
+						if ($niveles[\App\LegacyNumber::of($_POST['nivel']) - 1] == strlen($row["cuenta"])) {
 							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . $totalrelativo . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
 							$sq = "SELECT cuenta FROM conta_notas WHERE vigencia='$_POST[vigencias]' AND cuenta='" . $row['cuenta'] . "' AND periodo='$_POST[periodo]'";
 							$re = mysqli_query($linkbd_v7, $sq);
@@ -810,8 +810,8 @@ date_default_timezone_set("America/Bogota");
 							}
 
 							$negrilla = " ";
-							$_POST['tsaldoant'] += $rowc["saldofinal"];
-							$_POST['tsaldofinal'] += $row["saldofinal"];
+							$_POST['tsaldoant'] = \App\LegacyNumber::of($_POST['tsaldoant']) + ($rowc["saldofinal"]);
+							$_POST['tsaldofinal'] = \App\LegacyNumber::of($_POST['tsaldofinal']) + ($row["saldofinal"]);
 						}
 						$total = (($row["saldofinal"] - $rowc["saldofinal"]) / $rowc["saldofinal"]) * 100;
 						$estilo = '';
@@ -861,7 +861,7 @@ date_default_timezone_set("America/Bogota");
 					//echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 				}
 
-				if ($_POST['vchip'] == 1) {
+				if (\App\LegacyNumber::of($_POST['vchip']) == 1) {
 			?>
 					<div class="inicio">
 						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
@@ -877,7 +877,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 			}
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
-			if ($_POST['gbalance'] == 1 && $_POST['gchip'] != '1') {
+			if (\App\LegacyNumber::of($_POST['gbalance']) == 1 && $_POST['gchip'] != '1') {
 				$fechab = date('Y-m-d');
 				$sqlr = "Delete from chipcarga_cab where vigencia=$_POST[vigencias] and periodo=$_POST[periodo]";
 				mysqli_query($linkbd_v7, $sqlr);

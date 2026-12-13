@@ -94,7 +94,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST['numpos'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$nomter = buscatercero($row[6]);
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 					<td>$con2</td>
 					<td>$row[0]</td>
@@ -161,7 +161,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>

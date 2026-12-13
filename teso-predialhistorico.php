@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 					<td class="titulos2">Accion</td>
 				</tr>
 				<?php
-				if ($_POST['oculto'] == 1) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 					$saludo1 = 'saludo1a';
 					$saludo2 = 'saludo2';
 					$sqlr = "SELECT * FROM tesopredioshistorico WHERE cedulacatastral='$_POST[codcat]' order by fecha desc";

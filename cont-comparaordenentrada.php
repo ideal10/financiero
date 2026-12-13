@@ -116,7 +116,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		</table>
 
 		<?php
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			echo "
 						<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
 			<table class='inicio' align='center'>

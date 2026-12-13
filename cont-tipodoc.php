@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
                 $mxa = selconsecutivo('tipo_comprobante', 'id_tipo');
 
                 $codigoReversar = 0;
-                $codigoReversar = 2000 + $_POST['codigo'];
+                $codigoReversar = 2000 + \App\LegacyNumber::of($_POST['codigo']);
                 $nombreReversar = "Reversion $_POST[nombre]";
                 $mxa2 = $mxa + 1;
 

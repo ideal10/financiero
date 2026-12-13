@@ -443,7 +443,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 						}
 
 						// Factura anterior + saldo/interés anterior por servicio (evita N+1 por servicio)
-						$corteAnterior = $corte - 1;
+						$corteAnterior = \App\LegacyNumber::of($corte) - 1;
 						$facturaAnt = '';
 						$saldoInteresPrevPorServicio = [];
 						$sqlFacturaAntCliente = "SELECT numero_facturacion
@@ -527,7 +527,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 							$servicio[$ind] = $rowServicios[0];
 
 							if ($rowAsignacionServicio[0] != '') {
-								if ($corte == 1) //cargar saldos iniciales al kardex
+								if (\App\LegacyNumber::of($corte) == 1) //cargar saldos iniciales al kardex
 								{
 									$saldoInicial = 0;
 

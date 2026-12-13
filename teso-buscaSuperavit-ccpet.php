@@ -198,8 +198,8 @@ date_default_timezone_set("America/Bogota");
 	if (@$_GET['numpag'] != "") {
 		if (@$_POST['oculto'] != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if (@$_POST['nummul'] == "") {
@@ -286,7 +286,7 @@ date_default_timezone_set("America/Bogota");
 			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			@$_POST['numtop'] = $ntr;
 
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 			$cond2 = "";
 

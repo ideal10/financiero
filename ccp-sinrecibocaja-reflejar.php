@@ -385,7 +385,7 @@ date_default_timezone_set("America/Bogota");
                                         <input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
                                     </td>
                                 </tr>";
-                            $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+                            $_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
                             $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
                             $aux = $iter;
                             $iter = $iter2;
@@ -432,7 +432,7 @@ date_default_timezone_set("America/Bogota");
                                     { */
                                 if ($rowi[6] != "") {
                                     $porce = $rowi[5];
-                                    $valor = round($_POST['dvalores'][$x] * ($porce / 100), 2);
+                                    $valor = round(\App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100), 2);
 
                                     if ($valor > 0) {
                                         $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND estado = 'S'";

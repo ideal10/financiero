@@ -223,7 +223,7 @@ $altura = $_GET['altura'];
 				$_POST['manex'][] = $row[2];
 				$_POST['mestad'][] = $row[5];
 				$_POST['mobliga'][] = $row[4];;
-				$_POST['contdet'] = $_POST['contdet'] + 1;
+				$_POST['contdet'] = \App\LegacyNumber::of($_POST['contdet']) + 1;
 				$_POST['mbloqueo'][] = $rowf[0];
 			}
 		}
@@ -236,7 +236,7 @@ $altura = $_GET['altura'];
 		$row = $resp ? mysqli_fetch_row($resp) : null;
 		$_POST['submodalidad'] = strtoupper($row[0]);
 		if ($_POST['agregadet'] == '1') {
-			if ($_POST['contdet'] == 1) {
+			if (\App\LegacyNumber::of($_POST['contdet']) == 1) {
 				$contb = 0;
 				unset($_POST['manex']);
 				unset($_POST['mestad']);
@@ -253,7 +253,7 @@ $altura = $_GET['altura'];
 					$_POST['esfijo'][] = "N";
 					$contb++;
 				}
-				$_POST['contdet'] = $_POST['contdet'] + $contb;
+				$_POST['contdet'] = \App\LegacyNumber::of($_POST['contdet']) + $contb;
 			}
 			$_POST['manex'][] = $_POST['anexos'];
 			$_POST['mestad'][] = $_POST['estado'];
@@ -374,7 +374,7 @@ $altura = $_GET['altura'];
 					<td class="titulos2">Eliminar</td>
 				</tr>
 				<?php
-				if ($_POST['ocuestado'] == 1) {
+				if (\App\LegacyNumber::of($_POST['ocuestado']) == 1) {
 					if ($_POST['estado'] == 'S') {
 						echo "<script>document.form2.obligatorio.value='S';document.form2.obligatorio.disabled=true;</script>";
 					} else {

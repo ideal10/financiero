@@ -151,7 +151,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadanexobusca.php")) {
 			$_POST['oculto'] = "5";
 		}
 		if ($_POST['agregadet'] == '1') {
-			if ($_POST['contdet'] == 1) {
+			if (\App\LegacyNumber::of($_POST['contdet']) == 1) {
 				$contb = 0;
 				$sqlr = "SELECT id FROM contraanexos WHERE Fijo='S' ORDER BY id";
 				$resp = mysqli_query($linkbd, $sqlr);
@@ -162,7 +162,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadanexobusca.php")) {
 					$_POST['mbloqueo'][] = "S";
 					$contb++;
 				}
-				$_POST['contdet'] = $_POST['contdet'] + $contb;
+				$_POST['contdet'] = \App\LegacyNumber::of($_POST['contdet']) + $contb;
 			}
 			$_POST['manex'][] = $_POST['anexos'];
 			$_POST['mestad'][] = $_POST['estado'];
@@ -313,7 +313,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadanexobusca.php")) {
 					<td class="titulos2">Eliminar</td>
 				</tr>
 				<?php
-				if ($_POST['ocuestado'] == 1) {
+				if (\App\LegacyNumber::of($_POST['ocuestado']) == 1) {
 					if ($_POST['estado'] == 'S') {
 						echo "<script>document.form2.obligatorio.value='S';document.form2.obligatorio.disabled=true;</script>";
 					} else {

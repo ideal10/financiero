@@ -335,7 +335,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<?php
-				if ($_POST['medioDePago'] != 2) {
+				if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 				?>
 					<td style="width:10%;" class="saludo1">Recaudado:</td>
 					<td colspan="3">
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:10%;' >" . $_POST['dseccion'][$x] . "</td>
                                 <td style='width:15%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
                             </tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 				$resultado = convertir($_POST['totalc']);
@@ -465,7 +465,7 @@ date_default_timezone_set("America/Bogota");
 			$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 			$linkbd->begin_transaction();
 			//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-			if ($_POST['medioDePago'] != 2) {
+			if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "SELECT * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
@@ -484,10 +484,10 @@ date_default_timezone_set("America/Bogota");
 						while ($rowc = $resc instanceof \mysqli_result ? mysqli_fetch_row($resc) : null) {
 							$porce = $rowi[5];
 							if ($rowc[6] == "S") {
-								$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+								$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valordeb = 0;
 								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-								$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+								$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valorcred = 0;
 								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 							}
@@ -517,11 +517,11 @@ date_default_timezone_set("America/Bogota");
 							$porce = $rowi[5];
 							if ($seccionP['id_cc'] == $rowc[5]) {
 								if ($rowc[6] == 'S') {
-									$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+									$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valordeb = 0;
 									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 									//echo "<br>".$sqlr;
-									$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+									$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valorcred = 0;
 									$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[medioDePagosgr]' AND estado='S'";
 									$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
@@ -534,7 +534,7 @@ date_default_timezone_set("America/Bogota");
 									$_POST['nbanco'] = $rowBanco[4];
 									$_POST['ter'] = $rowBanco[5];
 									$_POST['cb'] = $rowBanco[2];
-									$vi = $_POST['dvalores'][$x] * ($porce / 100);
+									$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								}
 							}
 						}

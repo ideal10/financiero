@@ -400,10 +400,10 @@ date_default_timezone_set("America/Bogota");
 							<td>
 								<select name="tperiodo" id="tperiodo" style="width:100%;">
 									<option value="-1">Seleccione ....</option>
-									<option value="30" <?php if ($_POST['tperiodo'] == 30) {
+									<option value="30" <?php if (\App\LegacyNumber::of($_POST['tperiodo']) == 30) {
 															echo "SELECTED";
 														} ?>>MENSUAL</option>
-									<option value="15" <?php if ($_POST['tperiodo'] == 15) {
+									<option value="15" <?php if (\App\LegacyNumber::of($_POST['tperiodo']) == 15) {
 															echo "SELECTED";
 														} ?>>QUINCENAL</option>
 								</select>

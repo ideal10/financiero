@@ -82,7 +82,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
 		<div class="subpantallac5" style="height:69%; width:99.6%; margin-top:0px; overflow-x:hidden" id="divdet">
 			<?php
 
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				//echo "bloqueo ".$_POST[bloqueo]." " ;
 				if ($_POST['bloqueo'] == 'S') {
 					$sqlr = "update admbloqueoanio set bloqueado='N' where anio=" . $_POST['anio'] . ";";

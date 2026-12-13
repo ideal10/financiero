@@ -352,7 +352,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			case 6:
 				$check6 = 'checked';
 		}
-		if ($_POST['sinavisos'] == 1) {
+		if (\App\LegacyNumber::of($_POST['sinavisos']) == 1) {
 			$chkav = " checked ";
 		} else {
 			$chkav = " ";
@@ -807,7 +807,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							if ($row[2] == '05') {
 								$_POST['avisos'] = round((ceil($row[5] * ((float)$_POST['industria'] / 100))) / 1000, 0) * 1000; //ho
 							}
-							if ($_POST['sinavisos'] != 1) {
+							if (\App\LegacyNumber::of($_POST['sinavisos']) != 1) {
 								$_POST['id21'] = $_POST['avisos'];
 								$valavisos = $_POST['avisos'];
 							} else {
@@ -1171,7 +1171,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 			if ($_POST['tpcalculo'] == '1') {
 				$limite = $_POST['salariomin'];
-				if ($_POST['sinavisos'] == 1) {
+				if (\App\LegacyNumber::of($_POST['sinavisos']) == 1) {
 					if ($minima == 1) {
 						$_POST['industria'] = (float)$_POST['industria'] + (float)$_POST['avisos'] + (float)$_POST['id19'];
 						$_POST['avisos'] = 0;
@@ -1283,7 +1283,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$totalretencionavisos = (float)$_POST['retenciones'] - $totalica;
 					} else {
 						$totalretencionavisos = $totalavisos;
-						if ($totalbombe > 0) {
+						if (\App\LegacyNumber::of($totalbombe) > 0) {
 							$restem3 = (float)$totalbombe + $restem2;
 							if ($restem3 > 0) {
 								$totalbombe = $restem3;
@@ -1310,12 +1310,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 				}
 			
 				$idliquidacion = $_POST['idcomp'];
-				if ($_POST['consorcio'] == 1) {
+				if (\App\LegacyNumber::of($_POST['consorcio']) == 1) {
 					$n1check = 'S';
 				} else {
 					$n1check = 'N';
 				}
-				if ($_POST['actipataut'] == 1) {
+				if (\App\LegacyNumber::of($_POST['actipataut']) == 1) {
 					$n2check = 'S';
 				} else {
 					$n2check = 'N';

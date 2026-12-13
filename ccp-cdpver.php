@@ -510,7 +510,7 @@ date_default_timezone_set("America/Bogota");
                     $iter1 = $iter2;
                     $iter2 = $aux;
                     $gas = $gas;
-                    $cuentagas = $cuentagas + $gas;
+                    $cuentagas = $cuentagas + \App\LegacyNumber::of($gas);
                     $_POST['cuentagas2'] = $cuentagas;
                     $total = number_format((float) ($total ?? 0), 2, $_SESSION["spdecimal"], "");
                     $_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);

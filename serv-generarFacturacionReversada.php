@@ -300,7 +300,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
         for ($x = 0; $x < count((array) $_POST['servicio']); $x++) {
             if ($_POST["valcheck$x"] == 'S') {
                 $vlsino = 'S';
-                $valorTotal = $valorTotal + $_POST['valor'][$x];
+                $valorTotal = $valorTotal + \App\LegacyNumber::of($_POST['valor'][$x]);
             } else {
                 $vlsino = 'N';
             }

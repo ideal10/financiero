@@ -229,10 +229,10 @@ titlepag();
 	$_POST['codmov'] = $_GET['codigo'];
 	?>
 	<?php
-	if ($_POST['oculto'] == 0) {
+	if (\App\LegacyNumber::of($_POST['oculto']) == 0) {
 		$linkbd = conectar_v7();
-		if ($_GET['tm'] > 2)
-			$vartm = $_GET['tm'] - 2;
+		if (\App\LegacyNumber::of($_GET['tm']) > 2)
+			$vartm = \App\LegacyNumber::of($_GET['tm']) - 2;
 		else
 			$vartm = $_GET['tm'];
 		$sqlr = "select * from almtipomov where almtipomov.codigo='$_GET[codigo]' and tipom='$vartm'";
@@ -310,7 +310,7 @@ titlepag();
 				</td>
 				<td class="saludo1">Codigo Tipo Mov.:</td>
 				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" style="width:90%" value="<?php if ($_POST['tipom'] == "") echo 3;
-																													else echo $_POST['tipom'] + 2; ?>" readonly=readonly></td>
+																													else echo \App\LegacyNumber::of($_POST['tipom']) + 2; ?>" readonly=readonly></td>
 				<td class="saludo1">Codigo Reversi&oacute;n:</td>
 				<td valign="middle" style="width:10%"><input type="text" id="numrev" name="numrev" value="<?php echo $_POST['numrev'] ?>" style="width:90%" readonly=readonly></td>
 			</tr>
@@ -344,7 +344,7 @@ titlepag();
 		if (!mysqli_query($linkbd, $sqlr)) {
 			echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		} else {
-			$sqlr = "update almtipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='" . ($_POST['tipom'] + 2) . "'";
+			$sqlr = "update almtipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='" . (\App\LegacyNumber::of($_POST['tipom']) + 2) . "'";
 			//echo $sqlr;
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";

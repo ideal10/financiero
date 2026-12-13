@@ -475,7 +475,7 @@ date_default_timezone_set("America/Bogota");
 								" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "
 							</td>
 						</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 
 					$aux = $co;
@@ -550,7 +550,7 @@ date_default_timezone_set("America/Bogota");
 							$resi = mysqli_query($linkbd, $sqlri);
 							while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 								$porce = $rowi[5];
-								$vi = $_POST['dvalores'][$x] * ($porce / 100);
+								$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 								if ($rowi[6] != "") {
 
@@ -593,7 +593,7 @@ date_default_timezone_set("America/Bogota");
 									}
 
 									if ($columna == 'S') {
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valordeb = 0;
 
 										if ($rowc[3] == 'N') {
@@ -601,7 +601,7 @@ date_default_timezone_set("America/Bogota");
 											$respto = mysqli_query($linkbd, $sqlrpto);
 											$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 
-											$vi = $_POST['dvalores'][$x] * ($porce / 100);
+											$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('25 $concecc','" . $cuentacont . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
 											mysqli_query($linkbd, $sqlr);

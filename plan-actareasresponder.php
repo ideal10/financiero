@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case "CN":
 						$_POST['lecesc'][] = "CN";
-						$_POST['numconsulta'] = $_POST['numconsulta'] + 1;
+						$_POST['numconsulta'] = \App\LegacyNumber::of($_POST['numconsulta']) + 1;
 						$_POST['connoln']++;
 						break;
 					case "LN":
@@ -329,7 +329,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['connoln']--;
 			}
 			if ($_POST['lecesc'][$posi] == "CN") {
-				$_POST['numconsulta'] = $_POST['numconsulta'] - 1;
+				$_POST['numconsulta'] = \App\LegacyNumber::of($_POST['numconsulta']) - 1;
 			}
 			if ($_POST['docres'][$posi] == $_POST['numrespon']) {
 				$_POST['numrespon'] = "";
@@ -731,7 +731,7 @@ date_default_timezone_set("America/Bogota");
 															}
 															if ($_POST['numrespon'] != "") {
 																echo "hidden";
-															} elseif ($_POST['numconsulta'] != 0) {
+															} elseif (\App\LegacyNumber::of($_POST['numconsulta']) != 0) {
 																echo "hidden";
 															} ?>>Contestar</option>
 										<option value="AR" <?php if ($_POST['proceso'] == "AR") {
@@ -741,7 +741,7 @@ date_default_timezone_set("America/Bogota");
 																echo "hidden";
 															} elseif ($_POST['numrespon'] != "") {
 																echo "hidden";
-															} elseif ($_POST['numconsulta'] != 0) {
+															} elseif (\App\LegacyNumber::of($_POST['numconsulta']) != 0) {
 																echo "hidden";
 															} ?>>Redirigir</option>
 										<option value="CN" <?php if ($_POST['proceso'] == "CN") {
@@ -963,7 +963,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$_POST['oculto'] == "0";
-			if ($_POST['estrad'] == 0) {
+			if (\App\LegacyNumber::of($_POST['estrad']) == 0) {
 				$sqlr = "UPDATE planacradicacion SET estado2='2' WHERE numeror='" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
 				mysqli_query($linkbd, $sqlr);
 			}
@@ -994,7 +994,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "UPDATE planacradicacion SET archivos = '$numid', narchivosad = '" . $_POST['mararcori2'] . "' WHERE numeror='" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
 			$res = (mysqli_query($linkbd, $sqlr));
 			$_POST['oculto'] == "0";
-			if ($_POST['estrad'] == 0) {
+			if (\App\LegacyNumber::of($_POST['estrad']) == 0) {
 				$sqlr = "UPDATE planacradicacion SET estado2='2' WHERE numeror='" . $_POST['oculid'] . "' AND tipot='" . $_POST['tiprad'] . "'";
 				mysqli_query($linkbd, $sqlr);
 			}
@@ -1021,7 +1021,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "UPDATE planacresponsables SET respuesta='Realizo Consulta', idhistory='$conhis', horresp='$horain' WHERE codigo='" . $_POST['oculres'] . "'";
 			$res = (mysqli_query($linkbd, $sqlr));
 			$_POST['oculto'] == "0";
-			if ($_POST['estrad'] == 0) {
+			if (\App\LegacyNumber::of($_POST['estrad']) == 0) {
 				$sqlr = "UPDATE planacradicacion SET estado2='2' WHERE numeror='" . $_POST['oculid'] . "'";
 				mysqli_query($linkbd, $sqlr);
 			}

@@ -624,7 +624,7 @@ if ($_POST['agregadet'] == '1') {
 
 		/* echo $totalAgregado."<br>";
 							echo $_POST['valor']."<br>"; */
-		$tot = $totalAgregado + $_POST['valor'];
+		$tot = $totalAgregado + \App\LegacyNumber::of($_POST['valor']);
 		if ($tot > $_POST['valorac2']) {
 			echo "<script>despliegamodalm('visible','2','El valor que va agregar no puede ser mas al valor del acuerdo.')</script>";
 		} else {
@@ -663,7 +663,7 @@ if ($_POST['oculto'] == '3') {
 			<td colspan="8" class="titulos">Detalle</td>
 		</tr>
 		<?php
-		if ($_POST['todos'] == 1)
+		if (\App\LegacyNumber::of($_POST['todos']) == 1)
 			$checkt = 'checked';
 		else
 			$checkt = '';
@@ -689,7 +689,7 @@ if ($_POST['oculto'] == '3') {
 			if ($ch == '1') {
 				$chk = "checked";
 				//echo "ch:$x".$chk;
-				$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalor'][$x];
+				$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalor'][$x]);
 				// $_POST[totalcf]=number_format($_POST[totalc],2,".",",");
 			}
 			echo "

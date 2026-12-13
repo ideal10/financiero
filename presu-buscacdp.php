@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
                     $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
                     $con = 1;
-                    if ($_POST['iddeshff'] == 1) {
+                    if (\App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                         $tff01 = 9;
                         $tff02 = 10;
                     } else {
@@ -315,7 +315,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Objeto</td>
                                     <td class='titulos2' style='width:7%'>Fecha</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && \App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
                                     
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img $imgsem style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && \App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
                         echo "
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
-                    if ($_POST['iddeshff'] == 1) {
+                    if (\App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                         $tff01 = 10;
                         $tff02 = 11;
                     } else {
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Detalle</td>
                                     <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && \App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -428,7 +428,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[7]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && \App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
                         echo "
@@ -453,7 +453,7 @@ date_default_timezone_set("America/Bogota");
                     $resp = mysqli_query($linkbd, $sqlr);
                     $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
                     $con = 1;
-                    if ($_POST['iddeshff'] == 1) {
+                    if (\App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                         $tff01 = 10;
                         $tff02 = 11;
                     } else {
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
                                     <td class='titulos2'>Detalle</td>
                                     <td class='titulos2' style='width:14%'>Fecha Reintegro</td>
                                     <td class='titulos2' style='width:4%'>Estado</td>";
-                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && \App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                         echo "<td class='titulos2' style='width:4%'>Deshacer</td>";
                     }
                     echo "<td class='titulos2' style='width:4%'>Ver</td></tr>";
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
                                     <td>$row[7]</td>
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[3])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && \App\LegacyNumber::of($_POST['iddeshff']) == 1) {
                             echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
                         }
                         echo "

@@ -284,7 +284,7 @@ $filtro3 = $_GET['filtro3'];
 			$_POST['idterc'] = $rowter[7];
 			$_POST['estadop'] = $row[5];
 			$_POST['ncuotas'] = $row[6];
-			if ($_POST['tipomov'] == 3) {
+			if (\App\LegacyNumber::of($_POST['tipomov']) == 3) {
 				$_POST['ncorreccion'] = $row[7];
 			}
 			if ($row[8] == 'S') {
@@ -534,10 +534,10 @@ $filtro3 = $_GET['filtro3'];
 							<td class="saludo1">.: E-mail:</td>
 							<td colspan="3"><input type="text" name="email" id="email" value="<?php echo $_POST['email'] ?>" style="width:100%;" onKeyUp="return tabular(event,this)" readonly></td>
 							<td colspan="4">
-								.: Es consorcio o Uni&oacute;n Temp. :&nbsp;<input type="checkbox" name="consorcio" id="consorcio" class="defaultcheckbox" value="<?php echo $_POST['consorcio']; ?>" <?php if ($_POST['consorcio'] == 1) {
+								.: Es consorcio o Uni&oacute;n Temp. :&nbsp;<input type="checkbox" name="consorcio" id="consorcio" class="defaultcheckbox" value="<?php echo $_POST['consorcio']; ?>" <?php if (\App\LegacyNumber::of($_POST['consorcio']) == 1) {
 																																																			echo "checked";
 																																																		} ?> disabled />&nbsp;&nbsp;
-								.: Realiza actividades a trav&eacute;s de Pat. Aut.:&nbsp;<input type="checkbox" name="actipataut" id="actipataut" class="defaultcheckbox" value="<?php echo $_POST['actipataut']; ?>" <?php if ($_POST['actipataut'] == 1) {
+								.: Realiza actividades a trav&eacute;s de Pat. Aut.:&nbsp;<input type="checkbox" name="actipataut" id="actipataut" class="defaultcheckbox" value="<?php echo $_POST['actipataut']; ?>" <?php if (\App\LegacyNumber::of($_POST['actipataut']) == 1) {
 																																																							echo "checked";
 																																																						} ?> disabled />
 							</td>
@@ -686,7 +686,7 @@ $filtro3 = $_GET['filtro3'];
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;
-							$totaldes = $totaldes + ($_POST['dvalores'][$x]);
+							$totaldes = $totaldes + (\App\LegacyNumber::of($_POST['dvalores'][$x]));
 						}
 						echo "
 									<tr class='titulos2'>
@@ -953,7 +953,7 @@ $filtro3 = $_GET['filtro3'];
 						<td colspan='7'>" . $_POST['letras'] . "</td>
 					</tr>";
 
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				$sqlr = "UPDATE tesoindustria SET tipoIngreso = '" . $_POST['tipo_impuesto'] . "' WHERE id_industria = '" . $_POST['idcomp'] . "'";
 				mysqli_query($linkbd, $sqlr);
 

@@ -381,7 +381,7 @@ date_default_timezone_set("America/Bogota");
 			$resar = mysqli_query($linkbd, $sqlrar);
 			while ($resar && ($rowar = mysqli_fetch_row($resar))) {
 				$_POST['nomarchivo'][] = $rowar[0];
-				$_POST['banmlg'] = $_POST['banmlg'] + 1;
+				$_POST['banmlg'] = \App\LegacyNumber::of($_POST['banmlg']) + 1;
 			}
 			$sqlres = "SELECT usuariocon,fechasig,estado,codcargo FROM planacresponsables WHERE codradicacion = '" . $_POST['oculid'] . "' ORDER BY codigo ASC";
 			$resre = mysqli_query($linkbd, $sqlres);
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['actescritura'] = "si";
 					$_POST['tirespuesta'] = 1;
 				}
-				$_POST['ban01'] = $_POST['ban01'] + 1;
+				$_POST['ban01'] = \App\LegacyNumber::of($_POST['ban01']) + 1;
 				$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='$rowre[0]' AND est_usu='1'";
 				$resfun = mysqli_query($linkbd, $sqlfun);
 				$numfun = $resfun ? mysqli_num_rows($resfun) : null;

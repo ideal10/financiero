@@ -190,11 +190,11 @@ $pdf->Cell(155, 4, 'Retenciones', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '-' . number_format((float) ($_POST['retenciones'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Descuentos', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '-' . number_format((float) ($_POST['id36'] ?? 0)), 0, 1, 'R');
-if ($_POST['id26'] > 0) {
+if (\App\LegacyNumber::of($_POST['id26']) > 0) {
     $pdf->Cell(155, 4, 'Menos valor de exención o exoneración sobre el impuesto y no sobre los ingresos ', 0, 0, 'L'); //descrip
     $pdf->Cell(32, 4, '-' . $_POST['id26'], 0, 1, 'R');
 }
-if ($_POST['id28'] > 0) {
+if (\App\LegacyNumber::of($_POST['id28']) > 0) {
     $pdf->Cell(155, 4, 'Menos Autorretenciones ', 0, 0, 'L'); //descrip
     $pdf->Cell(32, 4, '-' . $_POST['id28'], 0, 1, 'R');
 }

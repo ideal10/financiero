@@ -394,7 +394,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;'>" . $_POST['acuentaCaja'][$x] . "</td>
 								<td class='icobut' style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)'></td>
                             </tr>";
-					$_POST['total'] += $_POST['avalor'][$x];
+					$_POST['total'] = \App\LegacyNumber::of($_POST['total']) + (\App\LegacyNumber::of($_POST['avalor'][$x]));
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;

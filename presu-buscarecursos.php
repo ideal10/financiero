@@ -126,10 +126,10 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if ($_POST['nummul'] == "") {
@@ -208,13 +208,13 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$_POST['numtop'] = $ntr;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			$sqlr = "SELECT * FROM pptorecursos " . $crit1 . " ORDER BY pptorecursos.codigo " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
-			$numcontrol = $_POST['nummul'] + 1;
-			$i = ($_POST['nummul'] * $_POST['numres']) + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
+			$i = (\App\LegacyNumber::of($_POST['nummul']) * \App\LegacyNumber::of($_POST['numres'])) + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+			if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {

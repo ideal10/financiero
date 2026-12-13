@@ -557,7 +557,7 @@ if (!checkPermisoLegacy("w", "serv-menuFacturacionNew.php")) {
 
 							//Consultar estado de factura a anterior cliente
 							if ($corte != '1') {
-								$corteAnterior = $corte - 1;
+								$corteAnterior = \App\LegacyNumber::of($corte) - 1;
 								$sqlConsultaFacturaAnterior = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
 								//echo $sqlConsultaFacturaAnterior;
 

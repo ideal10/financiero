@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 					<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
 				</svg>
 			</button>
-			<button type="button" <?php if ($_POST['oculto'] == 2) {
+			<button type="button" <?php if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 							echo "src='imagenes/print.png' title='Imprimir' onClick='pdf()' class='mgbt' style='width:29px;'";
 						} else {
 							echo "src='imagenes/printd.png' class='mgbt1' style='width:29px;'";
@@ -1000,7 +1000,7 @@ date_default_timezone_set("America/Bogota");
 					$co2 = $aux;
 					$gas = $_POST['dgastos'][$x];
 					$gas = $gas;
-					$_POST['cuentagas'] = $_POST['cuentagas'] + $gas;
+					$_POST['cuentagas'] = \App\LegacyNumber::of($_POST['cuentagas']) + \App\LegacyNumber::of($gas);
 					$resultado = convertir($_POST['cuentagas']);
 					$_POST['letras'] = $resultado . " Pesos";
 				}

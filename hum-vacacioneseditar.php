@@ -270,7 +270,7 @@ $scrtop = 20 * (int) $totreg;
 		}
 		$pf[] = [];
 		$pfcp = [];
-		if ($_POST['vactodos'] == 1) {
+		if (\App\LegacyNumber::of($_POST['vactodos']) == 1) {
 			$checkt = " checked";
 		} else {
 			$checkt = " ";
@@ -417,8 +417,8 @@ $scrtop = 20 * (int) $totreg;
 				}
 				if ($_POST['oculto'] == '4') {
 					$totaldias = $_POST['diasperiodo'];
-					$saldia = $_POST['salbas'] / 30;
-					$saldo1 = $saldia * $totaldias;
+					$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
+					$saldo1 = $saldia * \App\LegacyNumber::of($totaldias);
 					$_POST['idinca'][] = "";
 					$_POST['viginca'][] = $_POST['vigenciat'];
 					$_POST['mesinca'][] = $_POST['periodo'];
@@ -452,8 +452,8 @@ $scrtop = 20 * (int) $totreg;
 								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valorinca'][$x] ?? 0), 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
-					$sumtotal += $_POST['valorinca'][$x];
+					$_POST['totaldiasinca'] = \App\LegacyNumber::of($_POST['totaldiasinca']) + (\App\LegacyNumber::of($_POST['diasinca'][$x]));
+					$sumtotal += \App\LegacyNumber::of($_POST['valorinca'][$x]);
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
@@ -490,7 +490,7 @@ $scrtop = 20 * (int) $totreg;
 			</table>
 		</div>
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'], $fecha);
 			$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'], $fecha);

@@ -753,7 +753,7 @@
 										<input name='dvalores[]' value='{$_POST['dvalores'][$x]}' type='hidden'>
 									</td>
 								</tr>";
-							$totalpagar += $_POST['dvalores'][$x];
+							$totalpagar += \App\LegacyNumber::of($_POST['dvalores'][$x]);
 						}
 						$_POST['valorretencion'] = $totaldes;
 						$resultado = convertir($totalpagar);
@@ -820,7 +820,7 @@
 							$cuentaDebRete = '';
 							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
-								$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
+								$valorEgreso = (\App\LegacyNumber::of($_POST['totalDescuentos']) > 0) ? round(\App\LegacyNumber::of($_POST['dvalores'][$x]) - ((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['totalpago2'])) * \App\LegacyNumber::of($_POST['totalDescuentos'])), 2) : round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2);
 
 								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcon'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", (float) $valorEgreso, 0.0, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
 
@@ -919,7 +919,7 @@
 							$infoDetalle = [];
 
 							foreach ($_POST['dndescuentos'] as $i => $nombreDetalle) {
-								$valoresDetalle = number_format($_POST['dfvalores'][$i], 2, ',', '.');
+								$valoresDetalle = (\App\LegacyNumber::isArgument($_POST['dfvalores'][$i]) ? number_format(\App\LegacyNumber::of($_POST['dfvalores'][$i]), 2, ',', '.') : null);
 
 								$infoDetalle[] = "$nombreDetalle
 									|$valoresDetalle";

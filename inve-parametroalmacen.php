@@ -266,7 +266,7 @@ titlepag();
 		echo "</table>";
 		?>
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$sql = "DELETE FROM almparametros";
 			mysqli_query($linkbd, $sql);
 			$fecha = date("d/m/Y");

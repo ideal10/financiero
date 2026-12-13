@@ -261,7 +261,7 @@ $filnum = $_GET['filnum'];
 				<td class="tamano01" style="width:2.5cm;">Fecha:</td>
 				<td style="width:12%;">
 					<?php
-					if ($_POST['npagos'] > 0) {
+					if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 						echo "<input type'=text' name='fecha' id='fc_1198971545' value='" . $_POST['fecha'] . "' onKeyUp='return tabular(event,this)' class='tamano02' style='width:100%;' readonly>";
 					} else {
 						echo "<input type='text' name='fecha' id='fc_1198971545' title='DD/MM/YYYY' maxlength='10' value='" . $_POST['fecha'] . "' onKeyUp='return tabular(event,this)' style='width:100%;' onKeyDown=\"mascara(this,'/',patron,true)\" onDblClick=\"displayCalendarFor('fc_1198971545');\" class='colordobleclik' autocomplete='off' onChange=''";
@@ -269,7 +269,7 @@ $filnum = $_GET['filnum'];
 					?>
 				</td>
 				<td class="tamano01" style="width:2.5cm">Descripci&oacute;n:</td>
-				<td><input type="text" name="nombre" style="width:100%;" value="<?php echo $_POST['nombre'] ?>" onKeyUp="return tabular(event,this)" class="tamano02" <?php if ($_POST['npagos'] > 0) {
+				<td><input type="text" name="nombre" style="width:100%;" value="<?php echo $_POST['nombre'] ?>" onKeyUp="return tabular(event,this)" class="tamano02" <?php if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 																																											echo 'readonly';
 																																										} ?> /></td>
 
@@ -303,7 +303,7 @@ $filnum = $_GET['filnum'];
 			</tr>
 			<tr>
 				<td class="tamano01" style="width:2.5cm;">Funcionario:</td>
-				<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:100%;" autocomplete="off" <?php if ($_POST['npagos'] > 0) {
+				<td style="width:15%"><input type="text" name="tercero" id="tercero" onKeyUp="return tabular(event,this)" onChange="buscater(event)" value="<?php echo $_POST['tercero'] ?>" style="width:100%;" autocomplete="off" <?php if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 																																																										echo 'readonly';
 																																																									} else {
 																																																										echo " onDblClick=\"despliegamodal2('visible');\" class='colordobleclik'";
@@ -311,7 +311,7 @@ $filnum = $_GET['filnum'];
 				<td colspan="5"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero'] ?>" style="width:100%;" readonly /></td>
 				<td style="width:2.5cm;" class="tamano01">Modo de Pago:</td>
 				<td style="width:8%">
-					<select name="modopago" onChange="document.form2.submit();" style="width:100%" <?php if ($_POST['npagos'] > 0) {
+					<select name="modopago" onChange="document.form2.submit();" style="width:100%" <?php if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 																										echo 'disabled';
 																									} ?>>
 						<?php
@@ -335,7 +335,7 @@ $filnum = $_GET['filnum'];
 				<td class="tamano01">Retencion:</td>
 				<td colspan="3">
 					<?php
-					if ($_POST['npagos'] > 0) {
+					if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 						$verono = 'disabled';
 					} else {
 						$verono = '';
@@ -383,7 +383,7 @@ $filnum = $_GET['filnum'];
 				</td>
 				<td class="tamano01">Tipo de Pago:</td>
 				<td colspan="4">
-					<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;" <?php if ($_POST['npagos'] > 0) {
+					<select name="variablepago" id="variablepago" class="tamano02" style="width:100%;" <?php if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 																											echo 'disabled';
 																										} ?>>
 						<option value="-1">Seleccione ....</option>
@@ -414,12 +414,12 @@ $filnum = $_GET['filnum'];
 				<td class="tamano01">Deuda:</td>
 				<td>
 					<input type="hidden" name="deuda" id="deuda" value="<?php echo $_POST['deuda'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)">
-					<input type="text" name="vldeuda" id="vldeuda" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('deuda','vldeuda');return tabular(event,this);" value="<?php echo $_POST['vldeuda']; ?>" style='text-align:right; width: 100%' onBlur="calculacuota();" <?php if ($_POST['npagos'] > 0) {
+					<input type="text" name="vldeuda" id="vldeuda" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min='0' onKeyUp="sinpuntitos('deuda','vldeuda');return tabular(event,this);" value="<?php echo $_POST['vldeuda']; ?>" style='text-align:right; width: 100%' onBlur="calculacuota();" <?php if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 																																																																													echo 'readonly';
 																																																																												} ?> />
 				</td>
 				<td class="tamano01" style="width:9%;">Cuotas:</td>
-				<td style="width:10%;"><input type="text" name="cuotas" id="cuotas" value="<?php echo @$_POST['cuotas'] ?>" class="tamano02" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="calculacuota();" style="width: 100%;" <?php if ($_POST['npagos'] > 0) {
+				<td style="width:10%;"><input type="text" name="cuotas" id="cuotas" value="<?php echo @$_POST['cuotas'] ?>" class="tamano02" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="calculacuota();" style="width: 100%;" <?php if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 																																																																						echo 'readonly';
 																																																																					} ?> /></td>
 				<td class="tamano01" style="width:9%;">Valor Cuota:</td>
@@ -447,7 +447,7 @@ $filnum = $_GET['filnum'];
 					<td>Cuenta P.</td>
 				</tr>
 				<?php
-				if ($_POST['npagos'] > 0) {
+				if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					$cont = 1;
@@ -528,7 +528,7 @@ $filnum = $_GET['filnum'];
 				} else {
 					$valswhabilitar = 'H';
 				}
-				if ($_POST['npagos'] > 0) {
+				if (\App\LegacyNumber::of($_POST['npagos']) > 0) {
 					$sqlr = "UPDATE humretenempleados SET habilitado = '$valswhabilitar' WHERE id = '" . $_POST['codigo'] . "'";
 				} else {
 					$sqlr = "UPDATE humretenempleados SET descripcion = '" . $_POST['nombre'] . "', id_retencion = '" . $_POST['retencion'] . "', fecha = '$fechaf', empleado = '" . $_POST['tercero'] . "', deuda = '" . $_POST['deuda'] . "', ncuotas = '" . $_POST['cuotas'] . "', valorcuota = '" . $_POST['vcuotas'] . "', habilitado = '$valswhabilitar', tipopago = '" . $_POST['variablepago'] . "', modo_pago = '" . $_POST['modopago'] . "'  WHERE id = '" . $_POST['codigo'] . "'";

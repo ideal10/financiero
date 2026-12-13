@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechaini'] = $_POST['fechafin'] = date("d/m/Y");
 			$result = mysqli_query($linkbd, "SHOW TABLES LIKE 'infogeneral'");
 			$_POST['tableExists'] = $result instanceof \mysqli_result ? mysqli_num_rows($result) : null;
-			if ($_POST['tableExists'] > 0) {
+			if (\App\LegacyNumber::of($_POST['tableExists']) > 0) {
 				$_POST['conexion'] = 'L';
 			}
 		}
@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:25%"><input type="search" name="fechafin" id="fc_1198971546" class="tamano02" value="<?php echo  $_POST['fechafin']; ?>" title="DD/MM/YYYY" style="width:25%;height:30px;" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" />&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971546');" title="Calendario" class="icobut" /></td>
 				<td>
 					<?php
-					if ($_POST['tableExists'] > 0) {
+					if (\App\LegacyNumber::of($_POST['tableExists']) > 0) {
 						echo "
 								<select name='conexion' id='conexion' class='tamano02' style='width:100%;float:left;text-transform:uppercase;'>
 									<option value='L' ";

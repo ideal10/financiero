@@ -1426,7 +1426,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</tr>
 
 								<?php
-								if ($_POST['agregaFuente'] == 1) {
+								if (\App\LegacyNumber::of($_POST['agregaFuente']) == 1) {
 
 									$validacion = 0;
 

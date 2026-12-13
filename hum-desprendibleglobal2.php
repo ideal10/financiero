@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<div class="subpantalla" style="height:68.5%; width:99.6%; ">
 			<?php
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				echo "<table class='inicio'>
 						<tr><td colspan='25' class='titulos'>Nominas liquidadas</td></tr>
 						<tr>

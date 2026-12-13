@@ -219,7 +219,7 @@
 			</thead>
 			<tbody style='height:55vh;'>
 			<?php
-				if ($_POST['oculto'] == 2) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 					$fechaf = $_POST['fechaReflejar'];
 					$idRefleja = $_POST['var1'];
 					$intValorTotal = $_POST['valorReflejar'];

@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 
 					$gas = $_POST['dgastos'][$x];
-					$_POST['cuentagas'] = $_POST['cuentagas'] + $gas;
+					$_POST['cuentagas'] = \App\LegacyNumber::of($_POST['cuentagas']) + \App\LegacyNumber::of($gas);
 					$resultado = convertir($_POST['cuentagas']);
 					$_POST['letras'] = $resultado . " PESOS";
 					$aux = $co;

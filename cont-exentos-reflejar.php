@@ -402,7 +402,7 @@ date_default_timezone_set("America/Bogota");
 								$res2 = mysqli_query($linkbd, $sqlr2);
 								$row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
 								$base = $_POST['pavaluo'][$x];
-								$predial = $base * ($row2[0] / 1000);
+								$predial = \App\LegacyNumber::of($base) * ($row2[0] / 1000);
 								$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
 
 								$res3 = mysqli_query($linkbd, $sqlr2);

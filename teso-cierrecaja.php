@@ -375,7 +375,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 					<?php
 					$oculto = $_POST['oculto'];
 					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-					if ($_POST['oculto'] == 0 && $_POST['fechac'] != '') {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 0 && $_POST['fechac'] != '') {
 						$crit1 = " ";
 						$crit2 = " ";
 						if ($_POST['fechac'] != "") {

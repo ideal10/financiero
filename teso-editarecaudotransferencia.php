@@ -307,7 +307,7 @@ $linkbd_v7->set_charset("utf8");
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 
-			if ($_POST['tabgroup1'] == 1) {
+			if (\App\LegacyNumber::of($_POST['tabgroup1']) == 1) {
 				$check1 = "checked";
 			}
 			if (!$_POST['oculto']) {
@@ -374,7 +374,7 @@ $linkbd_v7->set_charset("utf8");
 				$res_liq = mysqli_query($linkbd_v7, $sqlr_liq);
 				$row_liq = ($res_liq ? mysqli_fetch_row($res_liq) : null);
 				$_POST['medioDePago'] = $row_liq[0];
-				if ($_POST['medioDePago'] != 2) {
+				if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 					$sqlr_ban = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '" . $_POST['cb'] . "'";
 					$res_ban = mysqli_query($linkbd_v7, $sqlr_ban);
 					$row_ban = ($res_ban ? mysqli_fetch_row($res_ban) : null);
@@ -481,7 +481,7 @@ $linkbd_v7->set_charset("utf8");
 
 								<tr>
 									<?php
-									if ($_POST['medioDePago'] != 2) {
+									if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 									?>
 										<td class="saludo1">Recaudado:</td>
 										<td style="width:10%">
@@ -675,7 +675,7 @@ $linkbd_v7->set_charset("utf8");
 												<input name='dvalores[]' class='inpnovisibles' value='" . $_POST['dvalores'][$x] . "' type='text'  style='width:100%;'>
 											</td>
 										</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -728,7 +728,7 @@ $linkbd_v7->set_charset("utf8");
 						mysqli_query($linkbd_v7, $sqlr);
 
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						if ($_POST['medioDePago'] != 2) {
+						if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "SELECT concepto, porcentaje, cuentapres FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = $_POST[vigencia]";
@@ -740,12 +740,12 @@ $linkbd_v7->set_charset("utf8");
 									foreach ($cuentasContables as $cuentaCont) {
 										$porce = $rowi[1];
 										if ($cuentaCont[2] == 'S') {
-											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
-											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
@@ -773,12 +773,12 @@ $linkbd_v7->set_charset("utf8");
 									foreach ($cuentasContables as $cuentaCont) {
 										$porce = $rowi[1];
 										if ($cuentaCont[2] == 'S') {
-											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
-											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 
 											$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[mediodepagosgr]' AND estado='S'";

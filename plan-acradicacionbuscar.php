@@ -606,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 					ob_flush();
 					usleep(5);
 				}
-				if ($_POST['numtop'] == 0) {
+				if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 					echo "
 						<table class='inicio'>
 							<tr>

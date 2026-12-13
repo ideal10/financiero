@@ -128,7 +128,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 					<select name="ages">
 						<option value="">Seleccione...</option>
 						<?php
-						for ($x = ($_POST['vigenciaact'] - 20); $x <= ($_POST['vigenciaact'] + 5); $x++) {
+						for ($x = (\App\LegacyNumber::of($_POST['vigenciaact']) - 20); $x <= (\App\LegacyNumber::of($_POST['vigenciaact']) + 5); $x++) {
 
 							if ($_POST['ages'] == $x) {
 								echo "<option value='$x' SELECTED>$x</option>";
@@ -317,7 +317,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 								<td style='width:15%;text-align:Center;'>
 									<select name='vigt[]'>
 										<option value=''>Seleccione...</option>";
-					for ($x = ($_POST['vigenciaact'] - 20); $x <= ($_POST['vigenciaact'] + 5); $x++) {
+					for ($x = (\App\LegacyNumber::of($_POST['vigenciaact']) - 20); $x <= (\App\LegacyNumber::of($_POST['vigenciaact']) + 5); $x++) {
 						if ($vig == $x) {
 							echo "<option value='$x' SELECTED>$x</option>";
 						} else {

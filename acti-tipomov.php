@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 				<td></td>
 				<td class="saludo1">Codigo Tipo Mov.:</td>
 				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST['tipom'] == "") echo 3;
-																											else echo $_POST['tipom'] + 2; ?>" readonly=readonly></td>
+																											else echo \App\LegacyNumber::of($_POST['tipom']) + 2; ?>" readonly=readonly></td>
 
 				<td width="119" class="saludo1">Codigo Reversi&oacute;n:</td>
 				<td valign="middle"><input type="text" id="numrev" name="numrev" size="10" value="<?php echo $_POST['numrev'] ?>" readonly=readonly></td>
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 		if (!mysqli_query($linkbd, $sqlr)) {
 			echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 		} else {
-			$sqlr = "insert into acti_tipomov (codigo,tipom,nombre,estado) values ('$_POST[numero]','" . ($_POST['tipom'] + 2) . "','$_POST[nombre]','S')";
+			$sqlr = "insert into acti_tipomov (codigo,tipom,nombre,estado) values ('$_POST[numero]','" . (\App\LegacyNumber::of($_POST['tipom']) + 2) . "','$_POST[nombre]','S')";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 			} else {

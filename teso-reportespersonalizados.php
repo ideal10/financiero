@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
             <table class='inicio' align='center'>
                 <?php
 
-                if ($_POST['bc'] == 1) {
+                if (\App\LegacyNumber::of($_POST['bc']) == 1) {
 
                     if ($pos == true) {
                         if ($_POST['fechai'] == '' || $_POST['fechaf'] == '') {

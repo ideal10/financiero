@@ -380,7 +380,7 @@
 					$terceroAjuste = (string) ($rowsp['documento'] ?? '');
 					$ccAjuste = (string) ($rowServicio[1] ?? '');
 					$detalleAjuste = (string) ($rowsp['concepto'] ?? '');
-					if ($_POST['diferencia'] > 0) {
+					if (\App\LegacyNumber::of($_POST['diferencia']) > 0) {
 						$valorAjuste = (float) $_POST['diferencia'];
 						$lineasAjuste = [
 							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
@@ -388,7 +388,7 @@
 						];
 					} else {
 
-						$_POST['diferencia'] = $_POST['diferencia'] * -1;
+						$_POST['diferencia'] = \App\LegacyNumber::of($_POST['diferencia']) * -1;
 						$valorAjuste = (float) $_POST['diferencia'];
 						$lineasAjuste = [
 							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),

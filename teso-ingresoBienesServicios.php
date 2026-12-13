@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 			</svg>
 		</button>
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			echo "
 					<button type='button' onclick='pdf()' class='btn btn-danger btn-danger-hover d-flex justify-between align-items-center'>
 						<span>Exportar PDF</span>
@@ -402,9 +402,9 @@ date_default_timezone_set("America/Bogota");
 				$_POST['dndescuentos'][] = $rownr[0];
 				$_POST['dndesiva'][] = $rownr[1];
 				if ($rownr[1] == '1') {
-					$_POST['reteiva'] = $_POST['reteiva'] + $rowrt[2];
+					$_POST['reteiva'] = \App\LegacyNumber::of($_POST['reteiva']) + $rowrt[2];
 				} else {
-					$_POST['retegeneral'] = $_POST['retegeneral'] + $rowrt[2];
+					$_POST['retegeneral'] = \App\LegacyNumber::of($_POST['retegeneral']) + $rowrt[2];
 				}
 			}
 		}
@@ -553,7 +553,7 @@ date_default_timezone_set("America/Bogota");
 											<td style='width: 15%;text-align:center;''>" . $_POST['dfuente'][$x] . "</td>
 											<td style='width: 15%;text-align:right;'>" . number_format((float) ($_POST['dvalorestt'][$x] ?? 0), 2, ".", ",") . "</td>
 										</tr>";
-								$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalorestt'][$x];
+								$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalorestt'][$x]);
 								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							}
 							$resultado = convertir($_POST['totalc'], "PESOS");
@@ -696,9 +696,9 @@ date_default_timezone_set("America/Bogota");
 										echo "
 													<td style='width:5%;'></td>
 												</tr>";
-										$_POST['tdescuentosn'] += $_POST['ddesvalores'][$x];
+										$_POST['tdescuentosn'] = \App\LegacyNumber::of($_POST['tdescuentosn']) + (\App\LegacyNumber::of($_POST['ddesvalores'][$x]));
 									}
-									$totaldes += $_POST['ddesvalores'][$x];
+									$totaldes += \App\LegacyNumber::of($_POST['ddesvalores'][$x]);
 									$aux = $iter;
 									$iter = $iter2;
 									$iter2 = $aux;
@@ -760,8 +760,8 @@ date_default_timezone_set("America/Bogota");
 									$rowiva = ($resiva ? mysqli_fetch_row($resiva) : null);
 									$porceniva = $rowiva[0];
 									$valtotaliva = $_POST['dvaliva'][$x];
-									$granvalortotal += $valtotaliva;
-									if ($valtotaliva > 0) {
+									$granvalortotal += \App\LegacyNumber::of($valtotaliva);
+									if (\App\LegacyNumber::of($valtotaliva) > 0) {
 										echo "
 												<input type='hidden' name='dcodiva[]' value='$codiva'>
 												<input type='hidden' name='ddesiva[]' value='$rowiva[1]' >
@@ -833,8 +833,8 @@ date_default_timezone_set("America/Bogota");
 					$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '" . $_POST['dcoding'][$x] . "', '" . $_POST['dncoding'][$x] . "', 'D', '0', '" . $_POST['dvalorestt'][$x] . "', '" . $_POST['dncc'][$x] . "', '" . $_POST['dfuente'][$x] . "', 'S')";
 					mysqli_query($linkbd, $sql);
 
-					$valdescuento = $_POST['total_retencion1'] - $_POST['tdescuentosn'];
-					$valorconta = $_POST['dvalores'][$x] - abs($valdescuento) - $_POST['retegeneral'];
+					$valdescuento = \App\LegacyNumber::of($_POST['total_retencion1']) - \App\LegacyNumber::of($_POST['tdescuentosn']);
+					$valorconta = \App\LegacyNumber::of($_POST['dvalores'][$x]) - abs($valdescuento) - \App\LegacyNumber::of($_POST['retegeneral']);
 
 
 					$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '" . $_POST['dncc'][$x] . "', 'Causación " . strtoupper($_POST['dncoding'][$x]) . "', '', '$valorconta', '0', '1', '$vigencia')";
@@ -858,7 +858,7 @@ date_default_timezone_set("America/Bogota");
 					$coddetalle = selconsecutivo('teso_ingreso_bienes_servicios_det', 'id_det');
 					$sql = "INSERT INTO teso_ingreso_bienes_servicios_det (id_det, id_recibos, codigo, nombre, tipo, porcentaje, valor, cc, fuente, estado) VALUES ('$coddetalle', '$codingreso', '" . $_POST['dcodiva'][$x] . "', '" . $_POST['ddesiva'][$x] . "', 'I', '" . $_POST['dporiva'][$x] . "', '" . $_POST['dvaliva'][$x] . "', '" . $_POST['dncc'][0] . "', '" . $_POST['dfuente'][0] . "', 'S')";
 					mysqli_query($linkbd, $sql);
-					$valorcesiva = $_POST['dvaliva'][$x] - $_POST['reteiva'];
+					$valorcesiva = \App\LegacyNumber::of($_POST['dvaliva'][$x]) - \App\LegacyNumber::of($_POST['reteiva']);
 					$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '" . $_POST['dncc'][0] . "', 'Iva " . strtoupper($_POST['ddesiva'][$x]) . "', '', '$valorcesiva', '0', '1', '$vigencia')";
 					mysqli_query($linkbd, $sqlr);
 

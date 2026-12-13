@@ -239,7 +239,7 @@ setlocale(LC_ALL, "es_ES");
 					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 				</svg>
 			</button>
-			<button type="button" style="width:29px;height:25px;" <?php if ($_POST['oculto'] == 2) { ?> onClick="pdf()" <?php } ?> class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+			<button type="button" style="width:29px;height:25px;" <?php if (\App\LegacyNumber::of($_POST['oculto']) == 2) { ?> onClick="pdf()" <?php } ?> class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
 				<span>Exportar PDF</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 					<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
@@ -341,7 +341,7 @@ setlocale(LC_ALL, "es_ES");
 				}
 			}
 			$_POST['tasamora'] = $tasamoratoria[0];
-			if ($_POST['tasamora'] == 0) {
+			if (\App\LegacyNumber::of($_POST['tasamora']) == 0) {
 				echo "<script>despliegamodalm('visible','2','LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR');</script>";
 			}
 			$_POST['tasa'] = 0;
@@ -534,7 +534,7 @@ setlocale(LC_ALL, "es_ES");
 				$res2 = mysqli_query($linkbd, $sqlr2);
 				while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 					$_POST['tasa'] = $row2[0];
-					$_POST['predial'] = ($row2[0] / 1000) * $_POST['vavaluo'];
+					$_POST['predial'] = ($row2[0] / 1000) * \App\LegacyNumber::of($_POST['vavaluo']);
 					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 				}
 			}
@@ -761,7 +761,7 @@ setlocale(LC_ALL, "es_ES");
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaav'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
-				$tasaintdiaria = ($_POST['tasamora'] / 100);
+				$tasaintdiaria = (\App\LegacyNumber::divide($_POST['tasamora'], 100));
 				$valoringreso[0] = 0;
 				$valoringreso[1] = 0;
 				$intereses[1] = 0;
@@ -874,8 +874,8 @@ setlocale(LC_ALL, "es_ES");
 						$in = 0;
 						if ($cuentavigencias > 1) {
 							$diasd = 0;
-							if (($_POST['descuento'] > 0 or $condes == 1) && $vigusu == $r[0]) {
-								$pdescuento = $_POST['descuento'] / 100;
+							if ((\App\LegacyNumber::of($_POST['descuento']) > 0 or $condes == 1) && $vigusu == $r[0]) {
+								$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 
 								if ($_POST['descuentoConDeuda'] == 'S') {
 									$tdescuentos = round(($predial) * $pdescuento, 0);
@@ -948,8 +948,8 @@ setlocale(LC_ALL, "es_ES");
 							$totalintereses = 0;
 							$tdescuentos = 0;
 							$sidescuentos = 1;
-							if ($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)) {
-								$pdescuento = $_POST['descuento'] / 100;
+							if ($vigusu == $r[0] && (\App\LegacyNumber::of($_POST['descuento']) > 0 or $condes == 1)) {
+								$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 								$tdescuentos += round(($predial) * $pdescuento, 0);
 							} elseif ($interespredial == 'inicioanio') //Si se cuentan los dias desde el principio del a�o 
 							{
@@ -1039,14 +1039,14 @@ setlocale(LC_ALL, "es_ES");
 											$tasa_bomberil = $r3[5];
 										}
 
-										if ($_POST['basepredial'] == 1) {
+										if (\App\LegacyNumber::of($_POST['basepredial']) == 1) {
 
 											//$valoringreso[0]=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
 											$valoringreso[0] = round($base * ($tasa_bomberil / 1000), 0);
 											//$valoringresos+=round($base*($r3[5]/1000),0)-($base*($r3[5]/1000)*($_POST[deduccion]/100));
 											$valoringresos += round($base * ($tasa_bomberil / 1000), 0);
 										}
-										if ($_POST['basepredial'] == 2) {
+										if (\App\LegacyNumber::of($_POST['basepredial']) == 2) {
 											$baseParaBomberilAmbiental = 0;
 											$baseParaBomberilAmbiental = $predial;
 											$valoringreso[0] = round($baseParaBomberilAmbiental * ($tasa_bomberil / 100), 0);
@@ -1188,13 +1188,13 @@ setlocale(LC_ALL, "es_ES");
 									}
 								}
 								if ($r3[2] == '24') {
-									if ($_POST['basepredialamb'] == 1) {
-										$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+									if (\App\LegacyNumber::of($_POST['basepredialamb']) == 1) {
+										$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 										if ($_POST['cobro_ambiental'] != 'S') {
-											$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+											$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 										}
 									}
-									if ($_POST['basepredialamb'] == 2) {
+									if (\App\LegacyNumber::of($_POST['basepredialamb']) == 2) {
 										$baseParaBomberilAmbiental = 0;
 										$baseParaBomberilAmbiental = $predial - $tdescuentos;
 										$valoringreso[1] = round($baseParaBomberilAmbiental * ($r3[5] / 100), 0);
@@ -1326,8 +1326,8 @@ setlocale(LC_ALL, "es_ES");
 						if ($_POST['tcobroalumbrado'] == 'S' && $_POST['tipop'] == 'rural') {
 							$alumbrado = 1;
 							if ($r[0] > '2016') {
-								$valorAlumbrado = round($base * ($_POST['vcobroalumbrado'] / 1000), 0);
-								$valoringresos += round($base * ($_POST['vcobroalumbrado'] / 1000), 0);
+								$valorAlumbrado = round($base * (\App\LegacyNumber::divide($_POST['vcobroalumbrado'], 1000)), 0);
+								$valoringresos += round($base * (\App\LegacyNumber::divide($_POST['vcobroalumbrado'], 1000)), 0);
 							}
 						}
 						$otros += $valoringresos;
@@ -1461,10 +1461,10 @@ setlocale(LC_ALL, "es_ES");
 						$descintbomberil = 0;
 						$descintambiental = 0;
 						if ($r[0] <= $_POST['vigmaxdescint'] && $_POST['aplicadescint'] == 'S') {
-							$descipred = $ipredial * ($_POST['porcdescint'] / 100) + $intereses[0] * ($_POST['porcdescint'] / 100) + $intereses[1] * ($_POST['porcdescint'] / 100);
-							$descintpredial = $ipredial * ($_POST['porcdescint'] / 100);
-							$descintbomberil = $intereses[0] * ($_POST['porcdescint'] / 100);
-							$descintambiental = $intereses[1] * ($_POST['porcdescint'] / 100);
+							$descipred = $ipredial * (\App\LegacyNumber::divide($_POST['porcdescint'], 100)) + $intereses[0] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100)) + $intereses[1] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100));
+							$descintpredial = $ipredial * (\App\LegacyNumber::divide($_POST['porcdescint'], 100));
+							$descintbomberil = $intereses[0] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100));
+							$descintambiental = $intereses[1] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100));
 						}
 						$totalpredial = round($predial + $otros + $totalintereses - $descipred + $ipredial, 0);
 						//echo "$predial+$otros+$totalintereses-$descipred+$ipredial <br>";
@@ -1537,7 +1537,7 @@ setlocale(LC_ALL, "es_ES");
 										<td style='text-align:right;'>" . number_format((float) ($diasd ?? 0), 0) . "</td>
 										<td><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this,$xpm)' $chk></td>
 									</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['davaluos'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $co;
 							$co = $co2;
@@ -1584,7 +1584,7 @@ setlocale(LC_ALL, "es_ES");
 			require_once __DIR__ . '/vendor/autoload.php';
 			\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Facturas (ams-treasury/invoices)');
 			$user = $_SESSION['cedulausu'];
-			if ($_POST['var1'] != 0) {
+			if (\App\LegacyNumber::of($_POST['var1']) != 0) {
 				for ($y = 0; $y < count((array) $_POST['dselvigencias']); $y++) {
 					for ($x = 0; $x < count((array) $_POST['dvigencias']); $x++) {
 						if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
@@ -1607,7 +1607,7 @@ setlocale(LC_ALL, "es_ES");
 					}
 				}
 			}
-			if ($_POST['var2'] != 0) {
+			if (\App\LegacyNumber::of($_POST['var2']) != 0) {
 				$sqlr = "UPDATE tesoautorizapredial SET estado='N' WHERE id_auto='$_POST[var2]'";
 				//mysqli_query($linkbd,$sqlr);
 				$sqlr = "UPDATE tesoautorizapredial_det SET estado='N' WHERE idpredial='$_POST[var2]'";

@@ -174,7 +174,7 @@ if (!checkPermisoLegacy("w", "inve-buscaunidadmedida.php")) {
 				</table>
 				<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST['oculto'] == 2) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 
 					if ($_POST['nombre'] != "") {
 						$nr = "1";

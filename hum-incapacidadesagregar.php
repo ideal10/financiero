@@ -325,7 +325,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$pf[] = [];
 		$pfcp = [];
-		if ($_POST['vactodos'] == 1) {
+		if (\App\LegacyNumber::of($_POST['vactodos']) == 1) {
 			$checkt = " checked";
 		} else {
 			$checkt = " ";
@@ -510,9 +510,9 @@ date_default_timezone_set("America/Bogota");
 							switch ($_POST['porcinca']) {
 								case 1: {
 										$totaldias = $_POST['diasperiodo'];
-										$saldia = $_POST['salbas'] / 30;
-										$diasalmin = ($_POST['salmin'] / 30);
-										if ($totaldias > 2) {
+										$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
+										$diasalmin = (\App\LegacyNumber::divide($_POST['salmin'], 30));
+										if (\App\LegacyNumber::of($totaldias) > 2) {
 											$saldo1 = $saldia * 2;
 											$saldia2 = ($saldia * 66.667) / 100;
 											if ($saldia2 >= $diasalmin) {
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 											} else {
 												$saldia2g = $diasalmin;
 											}
-											$saldo2 = $saldia2g * ($totaldias - 2);
+											$saldo2 = $saldia2g * (\App\LegacyNumber::of($totaldias) - 2);
 											//100%
 											$_POST['viginca'][] = $_POST['vigenciat'];
 											$_POST['mesinca'][] = $_POST['periodo'];
@@ -532,13 +532,13 @@ date_default_timezone_set("America/Bogota");
 											//66,667%
 											$_POST['viginca'][] = $_POST['vigenciat'];
 											$_POST['mesinca'][] = $_POST['periodo'];
-											$_POST['diasinca'][] = $totaldias - 2;
+											$_POST['diasinca'][] = \App\LegacyNumber::of($totaldias) - 2;
 											$_POST['valordiainca'][] = $saldia2g;
 											$_POST['valorinca'][] = round($saldo2);
 											$_POST['porvinca'][] = 66.667;
 											$_POST['tipinca'][] = $_POST['tipoinca'];
 										} else {
-											$saldo1 = ($saldia) * $totaldias;
+											$saldo1 = ($saldia) * \App\LegacyNumber::of($totaldias);
 											$_POST['viginca'][] = $_POST['vigenciat'];
 											$_POST['mesinca'][] = $_POST['periodo'];
 											$_POST['diasinca'][] = $totaldias;
@@ -550,16 +550,16 @@ date_default_timezone_set("America/Bogota");
 									}
 									break;
 								case 2: {
-										$saldia = $_POST['salbas'] / 30;
+										$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
 										$totaldias = $_POST['diasperiodo'];
-										$diasalmin = ($_POST['salmin'] / 30);
+										$diasalmin = (\App\LegacyNumber::divide($_POST['salmin'], 30));
 										$saldia2 = ($saldia * 66.667) / 100;
 										if ($saldia2 >= $diasalmin) {
 											$saldia2g = $saldia2;
 										} else {
 											$saldia2g = $diasalmin;
 										}
-										$saldo2 = $saldia2g * ($totaldias);
+										$saldo2 = $saldia2g * (\App\LegacyNumber::of($totaldias));
 										//66,667%
 										$_POST['viginca'][] = $_POST['vigenciat'];
 										$_POST['mesinca'][] = $_POST['periodo'];
@@ -571,16 +571,16 @@ date_default_timezone_set("America/Bogota");
 									}
 									break;
 								case 3: {
-										$saldia = $_POST['salbas'] / 30;
+										$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
 										$totaldias = $_POST['diasperiodo'];
-										$diasalmin = ($_POST['salmin'] / 30);
+										$diasalmin = (\App\LegacyNumber::divide($_POST['salmin'], 30));
 										$saldia2 = ($saldia * 50) / 100;
 										if ($saldia2 >= $diasalmin) {
 											$saldia2g = $saldia2;
 										} else {
 											$saldia2g = $diasalmin;
 										}
-										$saldo2 = $saldia2g * ($totaldias);
+										$saldo2 = $saldia2g * (\App\LegacyNumber::of($totaldias));
 										//50%
 										$_POST['viginca'][] = $_POST['vigenciat'];
 										$_POST['mesinca'][] = $_POST['periodo'];
@@ -616,8 +616,8 @@ date_default_timezone_set("America/Bogota");
 						case "LM":
 						case "LP": {
 								$totaldias = $_POST['diasperiodo'];
-								$saldia = $_POST['salbas'] / 30;
-								$saldo1 = $saldia * $totaldias;
+								$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
+								$saldo1 = $saldia * \App\LegacyNumber::of($totaldias);
 								//100%
 								$_POST['viginca'][] = $_POST['vigenciat'];
 								$_POST['mesinca'][] = $_POST['periodo'];
@@ -659,8 +659,8 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valorinca'][$x] ?? 0), 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
-					$sumtotal += $_POST['valorinca'][$x];
+					$_POST['totaldiasinca'] = \App\LegacyNumber::of($_POST['totaldiasinca']) + (\App\LegacyNumber::of($_POST['diasinca'][$x]));
+					$sumtotal += \App\LegacyNumber::of($_POST['valorinca'][$x]);
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
@@ -714,7 +714,7 @@ date_default_timezone_set("America/Bogota");
 						</script>";
 			}
 		}
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$consec = selconsecutivo('hum_incapacidades', 'num_inca');
 			echo "<script>document.getElementById('idcomp').value='$consec'</script>;";
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'], $fecha);

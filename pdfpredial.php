@@ -315,7 +315,7 @@
 		$cont=0;
 		while($cont<count((array) $_POST['dvigencias'])){
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
-				$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+				$interes=\App\LegacyNumber::of($_POST['dinteres1'][$cont])+\App\LegacyNumber::of($_POST['dipredial'][$cont]);
 				$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
 				$pdf->Cell(15,4,'PREDIAL',0,0,'L');
 				$pdf->Cell($avaluoi,4,number_format((float) ($_POST['dvaloravaluo'][$cont] ?? 0),2,',','.'),0,0,'R');
@@ -604,7 +604,7 @@
 			$cont=0;
 			while($cont<count((array) $_POST['dvigencias'])){
 				if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
-					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+					$interes=\App\LegacyNumber::of($_POST['dinteres1'][$cont])+\App\LegacyNumber::of($_POST['dipredial'][$cont]);
 					$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
 					$pdf->Cell(15,4,'PREDIAL',0,0,'L');
 					$pdf->Cell($avaluoi,4,number_format((float) ($_POST['dvaloravaluo'][$cont] ?? 0),2,',','.'),0,0,'R');

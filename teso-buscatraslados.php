@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
             </tr>
         </table>
         <?php
-        if ($_POST['oculto'] == 2) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
             $sqlr = "SELECT * FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['var1'] . "'";
             $resp = mysqli_query($linkbd, $sqlr);
             $row = ($resp ? mysqli_fetch_row($resp) : null);

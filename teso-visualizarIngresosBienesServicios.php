@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 										";
 							for ($x = 0; $x < count((array) $_POST['codigos']); $x++) {
 
-								$total += $_POST['valores'][$x];
+								$total += \App\LegacyNumber::of($_POST['valores'][$x]);
 								echo "											
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>" . $_POST['codigos'][$x] . "</td>
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 										";
 							for ($x = 0; $x < count((array) $_POST['codigos2']); $x++) {
 
-								$total2 += $_POST['valores2'][$x];
+								$total2 += \App\LegacyNumber::of($_POST['valores2'][$x]);
 								echo "											
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>" . $_POST['codigos2'][$x] . "</td>
@@ -453,7 +453,7 @@ date_default_timezone_set("America/Bogota");
 										";
 							for ($x = 0; $x < count((array) $_POST['codigos3']); $x++) {
 
-								$total3 += $_POST['valores3'][$x];
+								$total3 += \App\LegacyNumber::of($_POST['valores3'][$x]);
 								echo "											
 											<tr class='$iter'>
 												<td style='width: 5%;text-align:center;''>" . $_POST['codigos3'][$x] . "</td>

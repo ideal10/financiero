@@ -388,7 +388,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 		}
 		//*****************************************************************
 
-		if ($_POST['bana01'] > 0) {
+		if (\App\LegacyNumber::of($_POST['bana01']) > 0) {
 			$_POST['bloqueo1'] = "";
 			$_POST['bloqueo2'] = "disabled";
 			$_POST['bloqueo3'] = "disabled";
@@ -396,7 +396,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$_POST['bloqueo5'] = "disabled";
 			$_POST['bloqueo6'] = "disabled";
 		}
-		if ($_POST['bana06'] > 0) {
+		if (\App\LegacyNumber::of($_POST['bana06']) > 0) {
 			$_POST['bloqueo1'] = "disabled";
 			$_POST['bloqueo2'] = "disabled";
 			$_POST['bloqueo3'] = "disabled";
@@ -404,7 +404,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$_POST['bloqueo5'] = "disabled";
 			$_POST['bloqueo6'] = "";
 		}
-		if ($_POST['bana02'] > 0) {
+		if (\App\LegacyNumber::of($_POST['bana02']) > 0) {
 			$_POST['bloqueo1'] = "disabled";
 			$_POST['bloqueo2'] = "";
 			$_POST['bloqueo3'] = "disabled";
@@ -412,7 +412,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$_POST['bloqueo5'] = "disabled";
 			$_POST['bloqueo6'] = "disabled";
 		}
-		if ($_POST['bana03'] > 0) {
+		if (\App\LegacyNumber::of($_POST['bana03']) > 0) {
 			$_POST['bloqueo1'] = "disabled";
 			$_POST['bloqueo2'] = "disabled";
 			$_POST['bloqueo3'] = "";
@@ -420,7 +420,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$_POST['bloqueo5'] = "disabled";
 			$_POST['bloqueo6'] = "disabled";
 		}
-		if ($_POST['bana04'] > 0) {
+		if (\App\LegacyNumber::of($_POST['bana04']) > 0) {
 			$_POST['bloqueo1'] = "disabled";
 			$_POST['bloqueo2'] = "disabled";
 			$_POST['bloqueo3'] = "disabled";
@@ -428,7 +428,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$_POST['bloqueo5'] = "disabled";
 			$_POST['bloqueo6'] = "disabled";
 		}
-		if ($_POST['bana05'] > 0) {
+		if (\App\LegacyNumber::of($_POST['bana05']) > 0) {
 			$_POST['bloqueo1'] = "disabled";
 			$_POST['bloqueo2'] = "disabled";
 			$_POST['bloqueo3'] = "disabled";

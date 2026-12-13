@@ -121,7 +121,7 @@ date_default_timezone_set("America/Bogota");
 		<div class="loading" id="divcarga"><span>Cargando...</span></div>
 		<?php
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		if ($_POST['reglas'] == 1) {
+		if (\App\LegacyNumber::of($_POST['reglas']) == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
@@ -130,7 +130,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['oculto'] = 1;
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
-		if ($_POST['oculto'] == 1) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
 		$vact = (int) $vigusu;
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallap" style="height:62.2%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				$_POST['cuenta1'] = '1';
 				$_POST['cuenta2'] = '9999999999999';
 				$horaini = date('h:i:s');
@@ -256,12 +256,12 @@ date_default_timezone_set("America/Bogota");
 				//TRIMESTRE Y VIGENCIA CHIP
 				$arrper = ['', 'Ene-Mar', 'Abr-Jun', 'Jul-Sep', 'Oct-Dic'];
 				if ($_POST['nperiodo'] != "") {
-					if ($_POST['nperiodo'] > 1) {
-						$trimchip = $_POST['nperiodo'] - 1;
+					if (\App\LegacyNumber::of($_POST['nperiodo']) > 1) {
+						$trimchip = \App\LegacyNumber::of($_POST['nperiodo']) - 1;
 						$vigchip = $_POST['vigencias'];
 					} else {
 						$trimchip = 4;
-						$vigchip = $_POST['vigencias'] - 1;
+						$vigchip = \App\LegacyNumber::of($_POST['vigencias']) - 1;
 					}
 				}
 				//FIN CHIP
@@ -635,10 +635,10 @@ date_default_timezone_set("America/Bogota");
 						$negrilla = " ";
 						$puntero = 'cursor: hand';
 						$dobleclick = "ondblclick='direccionaCuentaGastos(this)'";
-						$_POST['tsaldoant'] += $row[3];
-						$_POST['tdebito'] += $row[4];
-						$_POST['tcredito'] += $row[5];
-						$_POST['tsaldofinal'] += $row[6];
+						$_POST['tsaldoant'] = \App\LegacyNumber::of($_POST['tsaldoant']) + ($row[3]);
+						$_POST['tdebito'] = \App\LegacyNumber::of($_POST['tdebito']) + ($row[4]);
+						$_POST['tcredito'] = \App\LegacyNumber::of($_POST['tcredito']) + ($row[5]);
+						$_POST['tsaldofinal'] = \App\LegacyNumber::of($_POST['tsaldofinal']) + ($row[6]);
 					}
 					$sqlc = "select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
 					$resc = mysqli_query($linkbd_v7, $sqlc);

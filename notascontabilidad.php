@@ -67,7 +67,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['periodo'] = $_GET['periodo1'];
 		$num_cuenta = $_GET['cuenta'];
 		$saldo = $_GET['saldo'];
-		$saldo1 = round($saldo, 2);
+		$saldo1 = round(\App\LegacyNumber::of($saldo), 2);
 		$vigenciaNota = $_GET['vigencia'];
 		$vigencia = $vigenciaNota == '' ? vigencia_usuarios($_SESSION['cedulausu']) : $vigenciaNota;
 		$sql = "SELECT notas FROM conta_notas WHERE vigencia='$vigencia' AND cuenta='$num_cuenta' AND periodo='$_POST[periodo]'";

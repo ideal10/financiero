@@ -478,7 +478,7 @@ ini_set('max_execution_time', 3600);
 				fclose($Descriptor1);
 				echo "</table>";
 			}
-			if ($_POST['oculto'] == 2 || $_POST['oculto'] == 3) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2 || \App\LegacyNumber::of($_POST['oculto']) == 3) {
 				//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
@@ -493,7 +493,7 @@ ini_set('max_execution_time', 3600);
 						mysqli_query($linkbd, $sqlr);
 						//  echo "<br>".$sqlr;
 					}
-					if ($_POST['oculto'] == 3) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 						// $sqlr="select distinct * from exogena_det where id_exo=$id group by concepto,tercero order by concepto,tercero";
 						$sqlr = "SELECT DISTINCT concepto, tercero, sum(valor), sum(retefte), sum(reteiva) FROM exogena_det_2276 WHERE id_exo=$_POST[idexo] GROUP BY concepto,tercero ORDER BY concepto, tercero";
 						$resp = mysqli_query($linkbd, $sqlr);

@@ -407,7 +407,7 @@ date_default_timezone_set("America/Bogota");
 												<td style='width: 15%;text-align:center;''>" . $_POST['dfuente'][$x] . "</td>
 												<td style='width: 15%;text-align:right;'>" . number_format((float) ($_POST['dvalorestt'][$x] ?? 0), 2, ".", ",") . "</td>
 											</tr>";
-								$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalorestt'][$x];
+								$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalorestt'][$x]);
 								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							}
 							$resultado = convertir($_POST['totalc'], "PESOS");
@@ -454,7 +454,7 @@ date_default_timezone_set("America/Bogota");
 
 							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
-								$total2 += $_POST['ddesvalores'][$x];
+								$total2 += \App\LegacyNumber::of($_POST['ddesvalores'][$x]);
 								echo "		
 											<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "'>
 											<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
@@ -511,8 +511,8 @@ date_default_timezone_set("America/Bogota");
 									$rowiva = ($resiva ? mysqli_fetch_row($resiva) : null);
 									$porceniva = $rowiva[0];
 									$valtotaliva = $_POST['dvaliva'][$x];
-									$granvalortotal += $valtotaliva;
-									if ($valtotaliva > 0) {
+									$granvalortotal += \App\LegacyNumber::of($valtotaliva);
+									if (\App\LegacyNumber::of($valtotaliva) > 0) {
 										echo "
 												<input type='hidden' name='dcodiva[]' value='$codiva'>
 												<input type='hidden' name='ddesiva[]' value='$rowiva[1]' >
@@ -590,7 +590,7 @@ date_default_timezone_set("America/Bogota");
 				/* $valdescuento = isset($_POST['ddesvalores']) ? array_reduce($_POST['ddesvalores'], function($carry, $item) {
 								return $carry + (is_numeric($item) ? (float)$item : 0);
 							}, 0) : 0; */
-				$valorconta = $_POST['dvalores'][$x] - abs($_POST['total_retencionG']) - $_POST['retencionesAB'] - $_POST['retegeneral'];
+				$valorconta = \App\LegacyNumber::of($_POST['dvalores'][$x]) - abs(\App\LegacyNumber::of($_POST['total_retencionG'])) - \App\LegacyNumber::of($_POST['retencionesAB']) - \App\LegacyNumber::of($_POST['retegeneral']);
 
 				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), (float) $valorconta, 0.0));
 
@@ -608,7 +608,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			for ($x = 0; $x < count((array) $_POST['dcodiva']); $x++) {
-				$valorcesiva = $_POST['dvaliva'][$x] - $_POST['reteiva'];
+				$valorcesiva = \App\LegacyNumber::of($_POST['dvaliva'][$x]) - \App\LegacyNumber::of($_POST['reteiva']);
 				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][0], "Iva " . strtoupper($_POST['ddesiva'][$x]), (float) $valorcesiva, 0.0));
 
 				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "IG " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorcesiva));

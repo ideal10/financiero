@@ -195,7 +195,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$_POST['codigo'] = $row[0];
 	}
 
-	if (($_POST['oculto'] != 2)) {
+	if ((\App\LegacyNumber::of($_POST['oculto']) != 2)) {
 		$sqlr = "select * from dominios where dominios.valor_inicial='$_POST[codigo]' and nombre_dominio='unidad_medida'";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);

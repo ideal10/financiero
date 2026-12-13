@@ -279,7 +279,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 			$_POST['valororden'] = $row[10];
 			$_POST['retenciones'] = $row[12];
 			$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
-			$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
+			$_POST['valorpagar'] = \App\LegacyNumber::of($_POST['valororden']) - \App\LegacyNumber::of($_POST['retenciones']);
 			$_POST['bop'] = "";
 			$_POST['medioDePago'] = $row[19];
 			if ($_POST['medioDePago'] == '') {
@@ -677,7 +677,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 			<td><input name='drecursos[]' value='" . $nfuente . "' type='hidden' >$nfuente</td>
 			<td style='text-align:right;'><input name='dvalores[]' value='" . $row2[4] . "' type='hidden' readonly>$row2[4]</td>
 		</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $row2[4];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $row2[4];
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 					$aux = $iter;
 					$iter = $iter2;

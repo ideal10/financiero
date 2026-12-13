@@ -433,7 +433,7 @@ titlepag();
 					$_POST['dcuentas'][] = $_POST['cuenta'];
 					$_POST['dncuentas'][] = $_POST['ncuenta'];
 					$_POST['dccs'][] = $_POST['cc'];
-					if ($_POST['debcred'] == 1) {
+					if (\App\LegacyNumber::of($_POST['debcred']) == 1) {
 						$_POST['dcreditos'][] = 'N';
 						$_POST['ddebitos'][] = "S";
 					} else {

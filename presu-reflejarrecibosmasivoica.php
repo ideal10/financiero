@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 				</thead>
 				<tbody>
 					<?php
-					if ($_POST['oculto'] == 3) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 						unset($_POST['estado1cc']);
 						unset($_POST['estado2cc']);
 						unset($_POST['fechacc']);
@@ -341,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2b';
 					$ntr2 = count((array) $_POST['recaudocc']);
 					for ($k = 0; $k < $ntr2; $k++) {
-						if ($_POST['oculto'] == 4) {
+						if (\App\LegacyNumber::of($_POST['oculto']) == 4) {
 							$valtesoreria = $_POST['valtotaltescc'][$k];
 							$numliquidacion = $_POST['liquidaicacc'][$k];
 							$industria = $avisos = $bomberil = 0;

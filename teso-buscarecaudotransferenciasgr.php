@@ -161,7 +161,7 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallap" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				$sqlr = "select * from tesorecaudotransferenciasgr where id_recaudo=$_POST[var1]  ";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);

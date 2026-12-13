@@ -286,7 +286,7 @@
 	$detalle = $_POST["concepto"];
 	$valorPago = $_POST["valorpagar"];
 	$retenciones = (float) $_POST["retencion"];
-	$valorAPagar = $valorPago - $retenciones;
+	$valorAPagar = \App\LegacyNumber::of($valorPago) - $retenciones;
 	$arrNombreDescuentos = $_POST["dndescuentos"];
 	$arrValorDescuentos = $_POST["dfvalores"];
 

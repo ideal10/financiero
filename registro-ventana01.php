@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 				$saldoRP = generaSaldoRP($row[1], $row[0]);
 				if ($saldoRP != 0) {
 					$detalle = $row[2];
-					$con2 = $con + $_POST['numpos'];
+					$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 					echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]','$row[0]')\" style='text-transform:uppercase'>
 							<td>$con2</td>

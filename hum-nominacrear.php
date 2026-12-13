@@ -739,7 +739,7 @@ date_default_timezone_set("America/Bogota");
 						$respfs = mysqli_query($linkbd, $sqlrfs);
 						$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 						$fondosol = 0;
-						if ($_POST['tipofondosol'] == 0) {
+						if (\App\LegacyNumber::of($_POST['tipofondosol']) == 0) {
 							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 						} else {
 							$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
@@ -1101,7 +1101,7 @@ date_default_timezone_set("America/Bogota");
 							$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 							$fondosol = 0;
 							if ($rowic[5] != '180') {
-								if ($_POST['tipofondosol'] == 0) {
+								if (\App\LegacyNumber::of($_POST['tipofondosol']) == 0) {
 									$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 								} else {
 									$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
@@ -1391,7 +1391,7 @@ date_default_timezone_set("America/Bogota");
 							$respfs = mysqli_query($linkbd, $sqlrfs);
 							$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 							$fondosol = 0;
-							if ($_POST['tipofondosol'] == 0) {
+							if (\App\LegacyNumber::of($_POST['tipofondosol']) == 0) {
 								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 							} else {
 								$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
@@ -1674,7 +1674,7 @@ date_default_timezone_set("America/Bogota");
 							$respfs = mysqli_query($linkbd, $sqlrfs);
 							$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 							$fondosol = 0;
-							if ($_POST['tipofondosol'] == 0) {
+							if (\App\LegacyNumber::of($_POST['tipofondosol']) == 0) {
 								$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 							} else {
 								$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
@@ -2027,7 +2027,7 @@ date_default_timezone_set("America/Bogota");
 						$respfs = mysqli_query($linkbd, $sqlrfs);
 						$rowfs = $respfs instanceof \mysqli_result ? mysqli_fetch_row($respfs) : null;
 						$fondosol = 0;
-						if ($_POST['tipofondosol'] == 0) {
+						if (\App\LegacyNumber::of($_POST['tipofondosol']) == 0) {
 							$fondosol = round((($rowfs[3] / 2) / 100) * (round($veribc02, -3, \RoundingMode::HalfTowardsZero)), -2) * 2;
 						} else {
 							$fondosol = ceil(((($rowfs[3] / 2) / 100) * round($veribc02, -3, \RoundingMode::HalfTowardsZero)) / 100) * 200;
@@ -2997,8 +2997,8 @@ date_default_timezone_set("America/Bogota");
 		$sql = "SELECT num_liq FROM hum_prenomina WHERE codigo = '" . $_POST['idpreli'] . "'";
 		$res = mysqli_query($linkbd, $sql);
 		$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
-		if (($_POST['oculto'] == 2) && ($row[0] == "0")) {
-			if (($_POST['oculto'] == 2)) {
+		if ((\App\LegacyNumber::of($_POST['oculto']) == 2) && ($row[0] == "0")) {
+			if ((\App\LegacyNumber::of($_POST['oculto']) == 2)) {
 				$_POST['idcomp'] = selconsecutivo('humnomina', 'id_nom');
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";

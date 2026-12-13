@@ -66,13 +66,13 @@
                     $sqlr="SELECT * FROM terceros WHERE estado='S' $crit1 ";
                     $resp = mysqli_query($linkbd, $sqlr);
 					$_POST['numtop']=$resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+					$nuncilumnas=ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos],$_POST[numres]";}
 					$sqlr="SELECT * FROM terceros WHERE estado='S' $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2 $cond2";
                     $resp = mysqli_query($linkbd, $sqlr);
                     $con=1;
-					$numcontrol=$_POST['nummul']+1;
+					$numcontrol=\App\LegacyNumber::of($_POST['nummul'])+1;
 					if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1"))
 					{
 						$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -83,7 +83,7 @@
 						$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if(($_POST['numpos']==0)||($_POST['numres']=="-1"))
+					if((\App\LegacyNumber::of($_POST['numpos'])==0)||($_POST['numres']=="-1"))
 					{
 						$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -112,7 +112,7 @@
                     $iter2='saludo2';
                     while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
                     {
-						$con2=$con+ $_POST['numpos'];
+						$con2=$con+ \App\LegacyNumber::of($_POST['numpos']);
                         if ($row[11]=='31'){$ntercero=$row[5];}
                         else {$ntercero=$row[3].' '.$row[4].' '.$row[1].' '.$row[2];}
                         echo"<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td>$con2</td><td>".strtoupper($row[5])."</td><td>".strtoupper($row[3])."</td><td>".strtoupper($row[4])."</td><td >".strtoupper($row[1])."</td><td>".strtoupper($row[2])."<td>$row[12]</td></tr>";
@@ -121,7 +121,7 @@
                         $iter=$iter2;
                         $iter2=$aux;
                     }
-					if ($_POST['numtop']==0)
+					if (\App\LegacyNumber::of($_POST['numtop'])==0)
 					{
 						echo "
 						<table class='inicio'>

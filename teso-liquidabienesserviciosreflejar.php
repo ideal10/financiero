@@ -528,7 +528,7 @@ date_default_timezone_set("America/Bogota");
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
-								$_POST['totalc'] = $_POST['totalc'] + $totalgr;
+								$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $totalgr;
 								$x++;
 							}
 							$resultado = convertir($_POST['totalc']);
@@ -606,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<input type="hidden" name="agregadetdes" value="0">
 						<?php
-						if ($_POST['calculaRetencion'] == 0) {
+						if (\App\LegacyNumber::of($_POST['calculaRetencion']) == 0) {
 							//$_POST['ddescuentos'] = [];
 							//$_POST['dndescuentos'] = [];
 							//$_POST['dporcentajes'] = [];

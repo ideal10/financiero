@@ -172,10 +172,10 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if ($_POST['nummul'] == "") {
@@ -237,7 +237,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 				$sqlr = "SELECT * FROM acti_construccion WHERE estado='S'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+				$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 				$cond2 = "";
 				if ($_POST['numres'] != "-1") {
@@ -245,7 +245,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 				}
 				$sqlr = "SELECT acti_construccion.orden, acti_construccion.fecha, acti_construccion.descripcion,acti_construccion.supervisor, actiubicacion.nombre, acti_tipo_cab.nombre FROM (acti_construccion LEFT JOIN actiubicacion ON acti_construccion.secretaria=actiubicacion.id_cc) LEFT JOIN acti_tipo_cab ON acti_construccion.tipo=acti_tipo_cab.id WHERE acti_construccion.estado='S' ORDER BY acti_construccion.orden";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$numcontrol = $_POST['nummul'] + 1;
+				$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 
 				$con = 1;
 				echo "
@@ -331,7 +331,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 					$iter2 = $aux;
 					$filas++;
 				}
-				if ($_POST['numtop'] == 0) {
+				if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 					echo "
 						<table class='inicio'>
 							<tr>

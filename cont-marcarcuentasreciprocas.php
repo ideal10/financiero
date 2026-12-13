@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 		<div class="loading" id="divcarga"><span>Cargando...</span></div>
 		<?php
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		if ($_POST['reglas'] == 1) {
+		if (\App\LegacyNumber::of($_POST['reglas']) == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['oculto'] = 1;
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
-		if ($_POST['oculto'] == 1) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
 		$vact = $vigusu;
@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
 		}
-		if ($_POST['ncuen'] == 1) {
+		if (\App\LegacyNumber::of($_POST['ncuen']) == 1) {
 			if (!empty($_POST['cuenta'])) {
 				$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuenta'] . "%' order by cuenta";
 				$res = mysqli_query($linkbd_v7, $sqlr);

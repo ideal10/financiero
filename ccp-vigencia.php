@@ -145,7 +145,7 @@ $linkbd->set_charset("utf8");
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$sqlr = "select count(*) from dominios where nombre_dominio='VIGENCIA_RG' and  ('$_POST[vigenciai]' between valor_inicial and valor_final or '$_POST[vigenciaf]' between valor_inicial and valor_final)";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$nreg = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;

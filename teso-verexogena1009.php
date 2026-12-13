@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 			App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 			fclose($Descriptor1);
 			echo "</table>";
-			if ($_POST['oculto'] == 2 || $_POST['oculto'] == 3) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2 || \App\LegacyNumber::of($_POST['oculto']) == 3) {
 				//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				//$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "insert into exogena_det_1009 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($_POST[idexo],'" . $_POST['conexogena'][$x] . "','" . $_POST['egresos'][$x] . "','" . $_POST['ordenes'][$x] . "','" . $_POST['fechas'][$x] . "','" . $_POST['terceros'][$x] . "','" . $_POST['conceptos'][$x] . "','" . $_POST['valoresb'][$x] . "','" . $_POST['valores'][$x] . "','" . $_POST['valoresiv'][$x] . "','" . $_POST['estados'][$x] . "')";
 						mysqli_query($linkbd, $sqlr);
 					}
-					if ($_POST['oculto'] == 3) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 						$sqlr = "select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {

@@ -701,17 +701,17 @@ date_default_timezone_set("America/Bogota");
 								<input name='adqduracion1[]' value='" . $_POST['adqduracion1'][$k] . "' type='hidden' >
 								<input name='adqduracion2[]' value='" . $_POST['adqduracion2'][$k] . "' type='hidden' >
 									";
-					if ($_POST['adqduracion1'][$k] > 1) {
+					if (\App\LegacyNumber::of($_POST['adqduracion1'][$k]) > 1) {
 						echo $_POST['adqduracion1'][$k] . " Dias ";
-					} elseif ($_POST['adqduracion1'][$k] == 1) {
+					} elseif (\App\LegacyNumber::of($_POST['adqduracion1'][$k]) == 1) {
 						echo $_POST['adqduracion1'][$k] . " Dia ";
 					}
-					if ($_POST['adqduracion1'][$k] > 1 && $_POST['adqduracion2'][$k] > 1) {
+					if (\App\LegacyNumber::of($_POST['adqduracion1'][$k]) > 1 && \App\LegacyNumber::of($_POST['adqduracion2'][$k]) > 1) {
 						echo " y ";
 					}
-					if ($_POST['adqduracion2'][$k] > 1) {
+					if (\App\LegacyNumber::of($_POST['adqduracion2'][$k]) > 1) {
 						echo $_POST['adqduracion2'][$k] . " Meses";
-					} elseif ($_POST['adqduracion2'][$k] == 1) {
+					} elseif (\App\LegacyNumber::of($_POST['adqduracion2'][$k]) == 1) {
 						echo $_POST['adqduracion2'][$k] . " Mes";
 					}
 					echo "

@@ -447,7 +447,7 @@ titlepag();
 											echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 											$_POST['porcentaje'] = $row[5];
 											$_POST['nretencion'] = $row[1] . " - " . $row[2];
-											if ($_POST['porcentaje'] > 0) {
+											if (\App\LegacyNumber::of($_POST['porcentaje']) > 0) {
 												if ($_POST['manual'] != "0") {
 													if ($row[7] != '1') {
 														//$_POST['vporcentaje'] = round((doubleVal($_POST['base'])*doubleVal($_POST['porcentaje']))/100);
@@ -459,7 +459,7 @@ titlepag();
 												}
 											} else {
 												$ro = '';
-												if ($_POST['vporcentaje'] == 0) {
+												if (\App\LegacyNumber::of($_POST['vporcentaje']) == 0) {
 													$ro = '';
 												} else {
 													$ro = 'readonly';
@@ -499,7 +499,7 @@ titlepag();
 							</td>
 						</tr>
 						<?php
-						if ($_POST['calculaRetencion'] == 0) {
+						if (\App\LegacyNumber::of($_POST['calculaRetencion']) == 0) {
 							$_POST['ddescuentos'] = [];
 							$_POST['dndescuentos'] = [];
 							$_POST['dporcentajes'] = [];
@@ -584,7 +584,7 @@ titlepag();
 											<td>" . ($_POST['ddesvalores'][$x]) . "</td>
 											<td><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
 										</tr>";
-								$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
+								$totaldes = $totaldes + (\App\LegacyNumber::of($_POST['ddesvalores'][$x]));
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
@@ -665,7 +665,7 @@ titlepag();
 									<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
 								</td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$aux = $iter;
 					$iter = $iter2;

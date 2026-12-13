@@ -121,10 +121,10 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			if ($_GET['numpag'] != "") {
 				$oculto = $_POST['oculto'];
-				if ($oculto != 2) {
+				if (\App\LegacyNumber::of($oculto) != 2) {
 					$_POST['numres'] = $_GET['limreg'];
-					$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-					$_POST['nummul'] = $_GET['numpag'] - 1;
+					$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+					$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 				}
 			} else {
 				if ($_POST['nummul'] == "") {
@@ -156,7 +156,7 @@ date_default_timezone_set("America/Bogota");
 				</table>
 				<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 					<?php
-					if ($_POST['oculto'] == 2) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 						require_once __DIR__ . '/vendor/autoload.php';
 						\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Prescripcion (ams-treasury/forgiveness)');
 						$sqlr = "UPDATE tesoprescripciones SET estado='N' WHERE id=$_POST[var1]";
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 					$resp = mysqli_query($linkbd, $sqlr);
 					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr;
-					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+					$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 					$cond2 = "";
 					if ($_POST['numres'] != "-1") {
 						$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
@@ -192,7 +192,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select tpr.estado,tp.documento,tpr.id,tpr.fecha,tpr.resolucion,tpr.cedulacatastral,tp.nombrepropietario,tp.tipopredio from tesopredios tp, tesoprescripciones tpr where tpr.cedulacatastral=tp.cedulacatastral and tp.estado='S' $crit1 group by tpr.id order by id desc";
 					$resp = mysqli_query($linkbd, $sqlr);
 
-					$numcontrol = $_POST['nummul'] + 1;
+					$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 					if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+					if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 					} else {

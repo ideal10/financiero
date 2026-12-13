@@ -187,7 +187,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		</table>
 
 		<?php
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			echo "
 					<div class='subpanta' style='width:100%; margin-top:0px; overflow-x:hidden;overflow-y:scroll' id='divdet'>
 						<table class='inicio' align='center'>
