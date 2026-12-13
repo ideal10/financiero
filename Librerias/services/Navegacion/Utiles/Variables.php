@@ -2739,7 +2739,7 @@
 						"nombre"=>"Gestion Plan de Desarrollo",
 						"comando"=>"EPB",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-plandesarrollobusca",
 					],
 					[
@@ -2763,7 +2763,7 @@
 						"nombre"=>"Tareas Spid",
 						"comando"=>"EPE",
 						"orden"=>6,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-tareasbuscar",
 					],
 					[
@@ -4079,7 +4079,7 @@
 						"nombre"=>"Programar clasificadores presupuestales",
 						"comando"=>"PHE",
 						"orden"=>5,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-programarclasificadorpresupuestal",
 					],
 					[
@@ -4795,7 +4795,7 @@
 						"nombre"=>"Prioridades Agenda",
 						"comando"=>"EAB",
 						"orden"=>13,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-prioridadesbuscar",
 					],
 					[
@@ -5055,7 +5055,7 @@
 						"nombre"=>"Codigos CGR",
 						"comando"=>"PAL",
 						"orden"=>9,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"presu-codigoscgr",
 					],
 					[
@@ -5063,7 +5063,7 @@
 						"nombre"=>"Codigos FUT",
 						"comando"=>"PAK",
 						"orden"=>10,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"presu-codigosfut",
 					],
 					[
