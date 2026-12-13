@@ -18,7 +18,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         if($totalRecords > 0){
@@ -111,7 +111,7 @@
             ORDER BY au.id";
 
             $totalRecords = $con->select($sqlTotal)['total'];
-            $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $con->select_all($sql);
             $total = count(is_countable($request) ? $request : (array) $request);
@@ -246,7 +246,7 @@
             }
         }
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
 
@@ -393,7 +393,7 @@
             }
         }
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
 
@@ -532,7 +532,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -567,7 +567,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -599,7 +599,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -751,7 +751,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -818,7 +818,7 @@
             $data['valor_format'] = formatNum($data['valor']);
         }
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -848,7 +848,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -880,7 +880,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -917,7 +917,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -953,7 +953,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -985,7 +985,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -1017,7 +1017,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -1049,7 +1049,7 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -1221,7 +1221,7 @@
 
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -1340,7 +1340,7 @@
         unset($pro);
 
         $totalRecords = $con->select($sqlTotal)['total'];
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -1413,7 +1413,7 @@
             "cargo" => "BENEFICIARIO"
         ]);
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
@@ -1467,7 +1467,7 @@
             "estado" => "S"   // o "s" si tu BD usa minúscula
         ]);
 
-        $totalPages = intval($totalRecords > 0 && $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         
         $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));

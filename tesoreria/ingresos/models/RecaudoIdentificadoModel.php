@@ -143,7 +143,7 @@ class RecaudoIdentificadoModel extends Mysql{
         $total_registros = $this->select($sql_total)["valortotal"];
         
 
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         return ["data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData];
 
