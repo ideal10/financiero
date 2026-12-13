@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# Interactive dev environment setup for Financiero (standalone, no AMS needed).
+#
+#   docker/dev/bin/setup            menu (wizard, start/stop, logs, shells, ...)
+#   docker/dev/bin/setup wizard     first-time setup
+#   docker/dev/bin/setup --yes      first-time setup with every default, no prompts
+#   docker/dev/bin/setup <action>   wizard|up|down|rebuild|status|logs|shell|db-shell|import-db|ams
+#
+# Pure bash. Reuses compose.yaml, ./sail and ams-configure; nothing is
+# duplicated from them.
+
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+cd "$ROOT"
+# shellcheck source=../lib/ui.sh
+. "$ROOT/docker/dev/lib/ui.sh"
+
+ACTION=''
+for arg in "$@"; do
+    case "$arg" in
+        --yes|-y) UI_YES=1 ;;
+        -h|--help) sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) ACTION="$arg" ;;
+    esac
+done
+
+compose() { docker compose "$@"; }
+in_app() { compose exec -T -u www-data -e HOME=/var/www app "$@"; }
+
+preflight() {
+    command -v docker >/dev/null || ui_die "docker is not installed (https://docs.docker.com/engine/install/)."
+    docker compose version >/dev/null 2>&1 || ui_die "the docker compose plugin is missing."
+    docker info >/dev/null 2>&1 || ui_die "cannot reach the docker daemon (is it running, are you in the docker group?)."
+    ui_ok "docker $(docker --version | sed 's/[^0-9.]*\([0-9.]*\).*/\1/') with compose $(docker compose version --short)"
+}
+
+configure_env() {
+    [ -f .env ] || { cp .env.example .env; ui_ok "created .env from .env.example"; }
+
+    local uid gid
+    uid=$(id -u); gid=$(id -g)
+    local WWWUSER_ WWWGROUP_ APP_PORT_ DB_PORT_ XDEBUG_ DBN DBU DBP
+    ui_ask WWWUSER_ "Host UID the container should run as" "${WWWUSER:-$(env_get .env WWWUSER)}"
+    [ -n "$WWWUSER_" ] || WWWUSER_=$uid
+    ui_ask WWWGROUP_ "Host GID" "$(env_get .env WWWGROUP)"
+    [ -n "$WWWGROUP_" ] || WWWGROUP_=$gid
+    ui_ask APP_PORT_ "Host port for the app (Apache)" "$(env_get .env APP_PORT)"
+    [ -n "$APP_PORT_" ] || APP_PORT_=8000
+    ui_ask DB_PORT_ "Host port for MariaDB" "$(env_get .env FORWARD_DB_PORT)"
+    [ -n "$DB_PORT_" ] || DB_PORT_=3307
+    XDEBUG_="$(env_get .env XDEBUG_MODE)"
+    ui_choose XDEBUG_ "Xdebug mode" off debug develop "debug,develop"
+    ui_ask DBN "Database name" "$(env_get .env DB_DATABASE)"; [ -n "$DBN" ] || DBN=financiero
+    ui_ask DBU "Database user" "$(env_get .env DB_USERNAME)"; [ -n "$DBU" ] || DBU=financiero
+    ui_ask DBP "Database password" "$(env_get .env DB_PASSWORD)" secret; [ -n "$DBP" ] || DBP=financiero
+
+    env_set .env WWWUSER "$WWWUSER_"
+    env_set .env WWWGROUP "$WWWGROUP_"
+    env_set .env APP_PORT "$APP_PORT_"
+    env_set .env FORWARD_DB_PORT "$DB_PORT_"
+    env_set .env XDEBUG_MODE "$XDEBUG_"
+    env_set .env XDEBUG_CLIENT_PORT "${XDEBUG_CLIENT_PORT:-9003}"
+    env_set .env DB_HOST db
+    env_set .env DB_PORT 3306
+    env_set .env DB_DATABASE "$DBN"
+    env_set .env DB_USERNAME "$DBU"
+    env_set .env DB_PASSWORD "$DBP"
+    ui_ok ".env updated (app http://localhost:$APP_PORT_, db 127.0.0.1:$DB_PORT_)"
+}
+
+wait_for_db() {
+    local i
+    for i in $(seq 1 60); do
+        [ "$(compose ps --format '{{.Health}}' db 2>/dev/null)" = healthy ] && return 0
+        sleep 2
+    done
+    return 1
+}
+
+action_up() {
+    ui_run "Starting containers" compose up -d
+    ui_run "Waiting for MariaDB to be healthy" wait_for_db || ui_die "db never became healthy (docker compose logs db)"
+}
+
+action_deps() {
+    ui_run "composer install" in_app composer install --no-interaction --prefer-dist --no-progress
+    # node_modules is committed on this branch: `npm ci` would rewrite
+    # tracked files, so only install when it isn't part of the checkout.
+    if git ls-files --error-unmatch node_modules/.package-lock.json >/dev/null 2>&1; then
+        ui_info "node_modules is tracked in git, skipping npm"
+    elif [ -f package-lock.json ]; then
+        ui_run "npm ci" in_app npm ci
+    else
+        ui_run "npm install" in_app npm install
+    fi
+}
+
+action_import_db() {
+    local dump=''
+    ui_ask dump "Path to a .sql or .sql.gz dump to import (blank to skip)" ""
+    [ -n "$dump" ] || { ui_info "skipping dump import"; return 0; }
+    [ -f "$dump" ] || ui_die "no such file: $dump"
+    local user pass name
+    user=$(env_get .env DB_USERNAME); pass=$(env_get .env DB_PASSWORD); name=$(env_get .env DB_DATABASE)
+    ui_info "importing into $name (this can take a while)"
+    if [[ "$dump" == *.gz ]]; then
+        gunzip -c "$dump" | compose exec -T db mariadb -u"$user" -p"$pass" "$name"
+    else
+        compose exec -T db mariadb -u"$user" -p"$pass" "$name" <"$dump"
+    fi
+    ui_ok "dump imported"
+}
+
+action_ams() {
+    local scheme host port token
+    ui_info "Values come from AMS: php artisan financiero:ensure-service-token <tenant> --scheme --host --port"
+    ui_ask scheme "AMS scheme" "http"
+    ui_ask host "AMS host (tenant subdomain is prefixed at runtime)" "localhost"
+    ui_ask port "AMS port" "80"
+    ui_ask token "AMS token (blank to skip)" "" secret
+    [ -n "$token" ] || { ui_info "skipping AMS bridge"; return 0; }
+    in_app php ams-configure --scheme="$scheme" --host="$host" --port="$port" --token="$token"
+    ui_ok "ams-configure wrote .env (AMS_INBOUND_TOKEN is printed above, give it to AMS)"
+}
+
+action_status() {
+    compose ps
+    local port; port=$(env_get .env APP_PORT); port=${port:-80}
+    local code; code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/" || true)
+    if [ "$code" = 200 ] || [ "$code" = 302 ]; then ui_ok "app answers on http://localhost:$port/ ($code)"
+    else ui_warn "app on http://localhost:$port/ returned '${code:-none}'"; fi
+}
+
+action_wizard() {
+    UI_STEP_TOTAL=6
+    ui_banner "Financiero dev setup" "PHP 7.4 + Apache · MariaDB"
+    ui_step "Checking prerequisites"; preflight
+    ui_step "Configuring .env"; configure_env
+    ui_step "Building the dev image"; ui_run "docker compose build app" compose build app
+    ui_step "Starting the stack"; action_up
+    ui_step "Installing dependencies"; action_deps
+    ui_step "Optional extras"
+    if ui_confirm "Import a database dump?" n; then action_import_db; fi
+    if ui_confirm "Configure the AMS bridge now?" n; then action_ams; fi
+    echo
+    action_status
+    ui_ok "done. Shell: docker/dev/bin/setup shell · logs: docker/dev/bin/setup logs"
+}
+
+menu() {
+    local choice=''
+    ui_banner "Financiero dev" "pick an action"
+    ui_choose choice "What do you want to do?" \
+        "wizard   — first-time setup" "up       — start containers" "down     — stop containers" \
+        "rebuild  — rebuild the image and restart" "status   — containers and health" \
+        "logs     — follow logs" "shell    — shell in the app container" "db-shell — MariaDB shell" \
+        "import-db — import a dump" "ams      — configure the AMS bridge" "quit"
+    ACTION="${choice%% *}"
+}
+
+[ -n "$ACTION" ] || { ui_interactive && menu || ACTION=wizard; }
+
+case "$ACTION" in
+    wizard) action_wizard ;;
+    up) preflight; action_up ;;
+    down) compose down ;;
+    rebuild) ui_run "Rebuilding image" compose build app; action_up ;;
+    status) action_status ;;
+    logs) compose logs -f ;;
+    shell) compose exec -u www-data -e HOME=/var/www app bash ;;
+    db-shell) compose exec db mariadb -u"$(env_get .env DB_USERNAME)" -p"$(env_get .env DB_PASSWORD)" "$(env_get .env DB_DATABASE)" ;;
+    import-db) action_import_db ;;
+    ams) action_ams ;;
+    quit) ;;
+    *) ui_die "unknown action: $ACTION (see --help)" ;;
+esac
