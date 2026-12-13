@@ -4,6 +4,7 @@ use App\Accounting\ClosedPeriod;
 use App\Accounting\CostCenterRepository;
 use App\Accounting\LegacyNames;
 use App\Accounting\ThirdPartySearch;
+use App\Accounting\Voucher\InvalidVoucherWrite;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -229,7 +230,7 @@ class LiquidacionBienesServicios extends Controllers
         try {
             $number = (new SettlementRecorder($connection, new ClosedPeriod($connection), new SettlementCatalog($connection)))
                 ->record(Settlement::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
-        } catch (InvalidSettlement $e) {
+        } catch (InvalidSettlement|InvalidVoucherWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 

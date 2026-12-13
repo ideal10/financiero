@@ -153,38 +153,15 @@ const app = {
         },
 
         /**
-         * The Excel and the CSV recompute the report on the server with the
-         * filters of the last Generar; the PDF is pdfauxiliarcuentacon.php,
-         * shared by every auxiliary screen, which reads the rows from the
-         * form. It gets the fields the legacy screen posted and the PDF
-         * reads: no account, no balances and the dates as dd/mm/aaaa.
+         * The Excel, the CSV and the PDF recompute the report on the server
+         * with the filters of the last Generar.
          */
         exportar(formato) {
             if (!this.objGenerado) {
                 Swal.fire("Atención!", "Genere el auxiliar primero.", "warning");
                 return;
             }
-            if (formato !== "pdf") {
-                this.enviar(urlControlador + "/exportar", { ...this.objGenerado, formato });
-                return;
-            }
-            const columna = (campo) => this.objReporte.entries.map((movimiento) => movimiento[campo]);
-            const fechaLegacy = (fecha) => fecha.split("-").reverse().join("/");
-            const totales = this.objReporte.exported_totals;
-            this.enviar(base_url + "/pdfauxiliarcuentacon.php", {
-                fecha: fechaLegacy(this.objGenerado.fecha),
-                fecha2: fechaLegacy(this.objGenerado.fecha2),
-                "fechas[]": columna("date"),
-                "tipocomps[]": columna("voucher_type_name"),
-                "ncomps[]": columna("voucher_number"),
-                "ccs[]": columna("cost_center"),
-                "terceros[]": columna("third_party"),
-                "nterceros[]": columna("third_party_name"),
-                "debitos[]": columna("debit"),
-                "creditos[]": columna("credit"),
-                sumadebitos: totales.total_debits,
-                sumacreditos: totales.total_credits,
-            });
+            this.enviar(urlControlador + "/exportar", { ...this.objGenerado, formato });
         },
 
         /** Posts the fields to a new tab; array values go as repeated fields. */

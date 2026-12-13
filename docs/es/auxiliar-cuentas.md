@@ -39,11 +39,15 @@ de 100 en 100 a medida que se baja; los totales y el Excel usan siempre todas.
 
 Las tres casillas empiezan apagadas, como en la página legacy.
 
-**Exportación:** Excel, el mismo de la página legacy
-(`cont-auxiliarcuentaexcel.php`, que es también el "Exportar Excel Ant" del
-auxiliar por cuenta): todas las líneas de todas las cuentas, con la cuenta y su
-nombre, sin filas de cuenta ni totales. Recalcula el auxiliar con los filtros
-del último **Generar**. La página legacy no tenía botón de PDF.
+**Exportación:** Excel (`auxiliar_cuentas.xlsx`), en la paleta de la interfaz
+(`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
+arriba; las columnas del Excel legacy (`cont-auxiliarcuentaexcel.php`, el
+"Exportar Excel Ant" del auxiliar por cuenta), con una banda por cuenta sobre
+sus movimientos y una fila con sus débitos, créditos y saldo final;
+encabezados fijos con filtro, celdas con su tipo (fecha, texto para cuentas,
+comprobantes y terceros, montos) y los totales de débitos y créditos al final.
+Recalcula el auxiliar con los filtros del último **Generar**. La página legacy
+no tenía botón de PDF.
 
 **Doble clic** sobre el número de comprobante: lo abre en otra pestaña
 (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`),
@@ -57,7 +61,7 @@ y, abierta así, genera el auxiliar de una vez.
 | Página | Ahora |
 |---|---|
 | `cont-auxiliarcuentas.php` | Redirige a la pantalla nueva. Ninguna pantalla la abría con parámetros; con su `?cod=&fec=&fec1=` la cuenta final quedaba vacía y no encontraba nada. |
-| `cont-auxiliarcuentaexcel.php` | Sigue igual: lo genera `App\Accounting\AccountLedger\AccountLedgerSpreadsheet::buildDetailed()`. |
+| `cont-auxiliarcuentaexcel.php` | Retirado: ya nadie lo llama (era también el "Exportar Excel Ant" del auxiliar por cuenta). |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`)
 apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
@@ -153,10 +157,11 @@ Los números son los mismos. Cambió lo siguiente:
 - **Cuenta final:** al salir del campo busca su nombre. En la página legacy
   daba un error de JavaScript (usaba un campo `bc2` que no existía) y el
   nombre solo llegaba desde el buscador.
-- **Excel:** es un `.xls` real con formato numérico y se pide después de
+- **Excel:** es un `.xlsx` en la paleta de la interfaz y se pide después de
   Generar. La página legacy mandaba una tabla HTML con extensión `.xls` armada
-  con los campos ocultos del formulario, sin escapar: un apóstrofo en el
-  detalle o en un nombre cortaba el valor.
+  con los campos ocultos del formulario, sin escapar (un apóstrofo en el
+  detalle o en un nombre cortaba el valor), sin filas de cuenta ni totales.
+  Ahora lleva una banda y un subtotal por cuenta y los totales.
 - **Botones:** no está **Agenda**, que la barra de la interfaz nueva no tiene,
   y **Duplicar pantalla** abre esta pantalla (el legacy abría una ventana
   vacía, porque usaba una variable que nunca se definía). La página legacy
@@ -184,8 +189,8 @@ Las líneas de un mismo día se compararon sin su orden (ver "Qué cambió").
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/AccountRangeLedger/`: `AccountRangeLedgerCalculator`, `AccountRangeLedgerCriteria`, `AccountRangeLedgerAccount`, `AccountRangeLedgerResult` |
-| Filtros | `AccountRangeLedgerRequest` |
-| Compartido | `App\Accounting\AccountLedger\AccountLedgerEntry` (cada línea), `AccountLedgerSpreadsheet` (Excel), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch` |
+| Filtros y Excel | `AccountRangeLedgerRequest`, `AccountRangeLedgerSpreadsheet` |
+| Compartido | `App\Accounting\AccountLedger\AccountLedgerEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch` |
 | Controlador | `Controladores/Contabilidad/Reportes/AuxiliarCuentas.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentas/reporte.php` |

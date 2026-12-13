@@ -399,21 +399,20 @@ date_default_timezone_set("America/Bogota");
 
 			$numecomp = $numecomp + 1;
 			$np1 = 0;
+			/* Each block of 40 properties is a type 1 voucher, numbered by VoucherStore and written in one transaction: closed period, balance. */
+			$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd_v7);
+			$voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']);
+			$errorCausacion = null;
+			$linkbd_v7->begin_transaction();
 			for ($x = 0; $x < $numecomp; $x++) {
-				$sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp=1 ";
-				$res = mysqli_query($linkbd_v7, $sqlr);
-				//echo $sqlr;
-				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
-					$maximo = $r[0];
-				}
-				$maximo += 1;
-
-				$sqlr2 = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($maximo,'1','$fechaf','CAUSACION PREDIAL VIGENCIA $_POST[vigencias]',0,0,0,0,'1')";
-
-				if (mysqli_query($linkbd_v7, $sqlr2)) {
+				$lineasCausacion = [];
+				{
 					$lim = $x * 40;
 					$limite = 40 + $lim;
 					for ($xy = $lim; $xy < $limite; $xy++) {
+						if ($xy >= count((array) $_POST['codcatastral'])) {
+							break;
+						}
 						$sqlre = "SELECT * FROM comprobante_det WHERE detalle LIKE '%$_POST[codcatastral][$xy]%' AND tipo_comp='1' AND vigencia='$_POST[vigencias]'";
 						$rs3 = mysqli_query($linkbd_v7, $sqlre);
 						$row2 = ($rs3 ? mysqli_fetch_row($rs3) : null);
@@ -428,12 +427,10 @@ date_default_timezone_set("America/Bogota");
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','" . $row2[4] . "','" . $_POST['tercero'][$xy] . "','" . $row2[5] . "','CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'] . "',''," . $_POST['bomberil'][$xy] . ",0,'1','" . $_POST['vigencias'] . "')";
-										mysqli_query($linkbd_v7, $sqlr);
+										$lineasCausacion[] = \App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['bomberil'][$xy], 0.0);
 									}
 									if ($row2[6] == 'N') {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','" . $row2[4] . "','" . $_POST['tercero'][$xy] . "','" . $row2[5] . "','CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'] . "','',0," . $_POST['bomberil'][$xy] . ",'1','" . $_POST['vigencias'] . "')";
-										mysqli_query($linkbd_v7, $sqlr);
+										$lineasCausacion[] = \App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['bomberil'][$xy]);
 									}
 								}
 							}
@@ -447,12 +444,10 @@ date_default_timezone_set("America/Bogota");
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','" . $row2[4] . "','" . $_POST['tercero'][$xy] . "','" . $row2[5] . "','CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'] . "',''," . $_POST['ambiental'][$xy] . ",0,'1','" . $_POST['vigencias'] . "')";
-										mysqli_query($linkbd_v7, $sqlr);
+										$lineasCausacion[] = \App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['ambiental'][$xy], 0.0);
 									}
 									if ($row2[6] == 'N') {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','" . $row2[4] . "','" . $_POST['tercero'][$xy] . "','" . $row2[5] . "','CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'] . "','',0," . $_POST['ambiental'][$xy] . ",'1','" . $_POST['vigencias'] . "')";
-										mysqli_query($linkbd_v7, $sqlr);
+										$lineasCausacion[] = \App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['ambiental'][$xy]);
 									}
 
 									//echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$ambiental</td></tr>";
@@ -468,12 +463,10 @@ date_default_timezone_set("America/Bogota");
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','" . $row2[4] . "','" . $_POST['tercero'][$xy] . "','" . $row2[5] . "','CAUSACION PREDIAL COD CAT $" . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'] . "',''," . $_POST['predial'][$xy] . ",0,'1','" . $_POST['vigencias'] . "')";
-										mysqli_query($linkbd_v7, $sqlr);
+										$lineasCausacion[] = \App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION PREDIAL COD CAT $" . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['predial'][$xy], 0.0);
 									}
 									if ($row2[6] == 'N') {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('1 $maximo','" . $row2[4] . "','" . $_POST['tercero'][$xy] . "','" . $row2[5] . "','CAUSACION PREDIAL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'] . "','',0," . $_POST['predial'][$xy] . ",'1','" . $_POST['vigencias'] . "')";
-										mysqli_query($linkbd_v7, $sqlr);
+										$lineasCausacion[] = \App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION PREDIAL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['predial'][$xy]);
 									}
 									//	echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$bomberil</td></tr>";
 								}
@@ -481,8 +474,21 @@ date_default_timezone_set("America/Bogota");
 						}
 						$np1 += 1;
 					}
-				} else {
 				}
+				if ($lineasCausacion !== []) {
+					try {
+						$voucherStore->create(1, null, $fechaf, "CAUSACION PREDIAL VIGENCIA " . $_POST['vigencias'], $lineasCausacion, \App\Accounting\Voucher\HeaderTotals::Zero, $voucherGuard);
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$errorCausacion = $e->getMessage();
+						break;
+					}
+				}
+			}
+			if ($errorCausacion === null) {
+				$linkbd_v7->commit();
+			} else {
+				$linkbd_v7->rollback();
+				echo "<script>alert(" . json_encode('No se guardó la causación: ' . $errorCausacion, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 			}
 		}
 		?>

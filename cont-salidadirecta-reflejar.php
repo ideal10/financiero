@@ -535,17 +535,16 @@
 							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 							//***busca el consecutivo del comprobante contable
 							if ($_POST['estadoc'] == 'ANULADO') {
-								$sqlr = "update comprobante_cab set estado=0 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
-								mysqli_query($linkbd, $sqlr);
-								$sqlr = "update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=65 and numerotipo=$_POST[idcomp]";
-								mysqli_query($linkbd, $sqlr);
+								/* The voucher (type 65) is annulled through VoucherStore, header and lines. */
+								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(65, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
+								if (! $resultado['status']) {
+									echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+								}
 							} else {
-								$sqlr = "delete from comprobante_det where id_comp='65 $_POST[idcomp]'";
-								mysqli_query($linkbd, $sqlr);
-								//echo $_POST[causacion];
-								//$sqlr="update comprobante_det set tercero='$_POST[tercero]' where id_comp='11 $_POST[idcomp]'";
-								$sqlr = "delete from comprobante_cab where tipo_comp=65 and numerotipo=$_POST[idcomp]";
-								mysqli_query($linkbd, $sqlr);
+								/* The inventory concepts and the voucher (type 65, through VoucherStore) are written in one transaction. */
+								$voucherKey = new \App\Accounting\Voucher\VoucherKey(65, (int) $_POST['idcomp']);
+								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+								$linkbd->begin_transaction();
 
 								//***cabecera comprobante
 								//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
@@ -561,19 +560,34 @@
 									//COMPROBANTE DEBITO
 									$sql = "SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='" . $_POST['ccd'][$x] . "' AND T3.fechainicial<'" . $fechaf . "' AND T2.codigo='" . $_POST['agcuen'][$x] . "' ORDER BY T3.fechainicial DESC LIMIT 1";
 									$row = view($sql);
-									$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','" . $_POST['cuentaCredito'] . "','" . $_POST['tercero'] . "','" . $_POST['ccd'][$x] . "','$_POST[concepto]','" . $_POST['valtotal'][$x] . "',0,1,'$_POST[anioact]','65','$_POST[idcomp]','" . $_POST['codart'][$x] . "','" . $_POST['cantidad'][$x] . "')";
-									echo $sql . "<br>";
-									view($sql);
+									$extra = ['asset_number' => (float) $_POST['codart'][$x], 'quantity' => (float) $_POST['cantidad'][$x]];
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaCredito'], (string) $_POST['tercero'], (string) $_POST['ccd'][$x], (string) $_POST['concepto'], (float) $_POST['valtotal'][$x], 0.0, $extra));
 
 									//COMPROBANTE CREDITO
 									$ginv = substr($_POST['codart'][$x], 0, 4);
 									$sql = "SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='" . $ginv . "' AND T2.fechainicial<'" . $fechaf . "' ORDER BY T2.fechainicial DESC LIMIT 1";
 									$row = view($sql);
-									$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo) VALUES ('65 $_POST[idcomp]','" . $_POST['agcuen'][$x] . "','" . $_POST['tercero'] . "','" . $row[0]['cc'] . "','$_POST[concepto]',0,'" . $_POST['valtotal'][$x] . "',1,'$_POST[anioact]','65','$_POST[idcomp]','" . $_POST['codart'][$x] . "','" . $_POST['cantidad'][$x] . "')";
-									view($sql);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['agcuen'][$x], (string) $_POST['tercero'], (string) ($row[0]['cc'] ?? ''), (string) $_POST['concepto'], 0.0, (float) $_POST['valtotal'][$x], $extra));
 								}
-								$sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','65','$fechaf','$_POST[concepto]','0','" . round($_POST['totalalm']) . "','" . round($_POST['totalalm']) . "','0','1')";
-								view($sql);
+								if ($draft->lines() === []) {
+									/* No lines: no voucher is written, the stored one is deleted. */
+									\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+									$resultado = ['status' => true, 'msg' => ''];
+									if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+										try {
+											(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+										} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+											$resultado = ['status' => false, 'msg' => $e->getMessage()];
+										}
+									}
+								} else {
+									$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+								}
+								if (! $resultado['status']) {
+									$linkbd->rollback();
+									echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+								} else {
+								$linkbd->commit();
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 				?>
 								<script>
@@ -582,6 +596,7 @@
 									document.form2.valor.value = 0;
 								</script>
 							<?php
+								}
 							}
 						} else {
 							?>

@@ -59,6 +59,7 @@
                     $strMovimiento = strClean($_POST['movimiento']);
                     $strFecha = $_POST['fecha'];
                     $strFechaRev = $_POST['fecha_rev'];
+                    $this->strVoucherUser = (string) $_SESSION['cedulausu'];
 
                     if($strMovimiento == "201"){
                         if(empty($arrData) || empty($arrData['cuenta']) || empty($arrData['acuerdo']) || empty($arrData['abono'])){
@@ -68,6 +69,8 @@
                             try {
                                 $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$request);
+                            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                                $arrResponse = array("status"=>false,"msg"=>"No se guardó el abono: ".$e->getMessage());
                             } catch (\Throwable $e) {
                                 $arrResponse = array("status"=>false,"msg"=>$this->errorMessage($e));
                             }
@@ -82,6 +85,8 @@
                             try {
                                 $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
                                 $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$request);
+                            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                                $arrResponse = array("status"=>false,"msg"=>"No se reversó el abono: ".$e->getMessage());
                             } catch (\Throwable $e) {
                                 $arrResponse = array("status"=>false,"msg"=>$this->errorMessage($e));
                             }

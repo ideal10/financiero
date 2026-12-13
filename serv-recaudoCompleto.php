@@ -806,6 +806,11 @@ date_default_timezone_set("America/Bogota");
                 }
             }
 
+            /* The payment, its ledger movements and its voucher (type 30, numbered as the receipt) are saved together through VoucherStore. */
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey(30, (int) $consecutivo);
+            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaPago, "Pago de corte $_POST[corte] de la factura numero $_POST[numeroFactura]");
+            $linkbd->begin_transaction();
+
             $sqlConsultaTipoCobro = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE corte = $_POST[corte] AND numero_facturacion = '$_POST[numeroFactura]' AND tipo_movimiento = '101' ORDER BY id_tipo_cobro";
             $resConsultaTipoCobro = mysqli_query($linkbd, $sqlConsultaTipoCobro);
 
@@ -843,17 +848,14 @@ date_default_timezone_set("America/Bogota");
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", (float) $cargoFijo, 0.0));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", (float) $cargoFijo, 0.0));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                                 //debito va con la cuenta que trae de la parametrización
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', 0, '$cargoFijo', '1' ,'$fecha[3]')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", 0.0, (float) $cargoFijo));
                             }
                         }
                         break;
@@ -878,16 +880,13 @@ date_default_timezone_set("America/Bogota");
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', '$consumoBasico', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", (float) $consumoBasico, 0.0));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', '$consumoBasico', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", (float) $consumoBasico, 0.0));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', 0, '$consumoBasico', '1' ,'$fecha[3]')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", 0.0, (float) $consumoBasico));
                             }
                         }
                         break;
@@ -912,16 +911,13 @@ date_default_timezone_set("America/Bogota");
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', 0, '$consumoConLectura', '1' ,'$fecha[3]')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", 0.0, (float) $consumoConLectura));
                             }
                         }
                         break;
@@ -955,17 +951,14 @@ date_default_timezone_set("America/Bogota");
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', '$otroCobro', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', '$otroCobro', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                                 //debito va con la cuenta que trae de la parametrización
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', 0, '$otroCobro', '1' ,'$fecha[3]')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
                             }
                         }
                         break;
@@ -996,17 +989,14 @@ date_default_timezone_set("America/Bogota");
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //aquí la banco o caja
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', 0, '$subsidio', '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio", 0.0, (float) $subsidio));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', 0, '$subsidio', '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio", 0.0, (float) $subsidio));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                                 //aqui va le cuenta 13
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$cuentaTrece','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', '$subsidio', 0, '1', $fecha[3])";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaTrece, (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio", (float) $subsidio, 0.0));
                             }
                         }
                         break;
@@ -1036,17 +1026,14 @@ date_default_timezone_set("America/Bogota");
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion', '', '$contribucion', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", (float) $contribucion, 0.0));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion', '', '$contribucion', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", (float) $contribucion, 0.0));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                                 //debito va con la cuenta que trae de la parametrización
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion', '', 0, '$contribucion', '1' ,'$fecha[3]')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", 0.0, (float) $contribucion));
                             }
                         }
 
@@ -1074,17 +1061,14 @@ date_default_timezone_set("America/Bogota");
                                 if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                     //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                     if ($_POST['modoRecaudo'] == 'caja') {
-                                        $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
-                                        mysqli_query($linkbd, $sqlr);
+                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $deudaInicial, 0.0));
                                     } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                        $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
-                                        mysqli_query($linkbd, $sqlr);
+                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $deudaInicial, 0.0));
                                     }
                                 }
                                 if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                                     //debito va con la cuenta que trae de la parametrización
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', 0, '$deudaInicial', '1' ,'$fecha[3]')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", 0.0, (float) $deudaInicial));
                                 }
                             }
                         }
@@ -1110,16 +1094,13 @@ date_default_timezone_set("America/Bogota");
                         $cuentaPuente = $cuentapp[0][0];
 
                         if ($_POST['modoRecaudo'] == 'caja') {
-                            $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago', '', '$acuerdoPago', 0, '1', $fecha[3])";
-                            mysqli_query($linkbd, $sqlr);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago", (float) $acuerdoPago, 0.0));
                         } elseif ($_POST['modoRecaudo'] == 'banco') {
-                            $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago', '', '$acuerdoPago', 0, '1', $fecha[3])";
-                            mysqli_query($linkbd, $sqlr);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago", (float) $acuerdoPago, 0.0));
                         }
 
 
-                        $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $cuentaPuente . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago', '', 0, '$acuerdoPago', '1' ,'$fecha[3]')";
-                        mysqli_query($linkbd, $sqlr);
+                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Acuerdo de Pago", 0.0, (float) $acuerdoPago));
                         break;
 
                     case 10:
@@ -1143,17 +1124,14 @@ date_default_timezone_set("America/Bogota");
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $deudaInicial, 0.0));
                                 } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$deudaInicial', 0, '1', $fecha[3])";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $deudaInicial, 0.0));
                                 }
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                                 //debito va con la cuenta que trae de la parametrización
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', 0, '$deudaInicial', '1' ,'$fecha[3]')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", 0.0, (float) $deudaInicial));
                             }
                         }
                         break;
@@ -1177,16 +1155,13 @@ date_default_timezone_set("America/Bogota");
 
                         //credito la cuenta credito va contra la caja o banco depende que elija la persona
                         if ($_POST['modoRecaudo'] == 'caja') {
-                            $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Interes Mora', '', '$interesMora', 0, '1', $fecha[3])";
-                            mysqli_query($linkbd, $sqlr);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Interes Mora", (float) $interesMora, 0.0));
                         } elseif ($_POST['modoRecaudo'] == 'banco') {
-                            $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Interes Mora', '', '$interesMora', 0, '1', $fecha[3])";
-                            mysqli_query($linkbd, $sqlr);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Interes Mora", (float) $interesMora, 0.0));
                         }
 
                         //debito va con la cuenta que trae de la parametrización
-                        $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Interes Mora', '', 0, '$interesMora', '1' ,'$fecha[3]')";
-                        mysqli_query($linkbd, $sqlr);
+                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Interes Mora", 0.0, (float) $interesMora));
 
                         break;
                 }
@@ -1221,26 +1196,18 @@ date_default_timezone_set("America/Bogota");
                         if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                             //credito la cuenta credito va contra la caja o banco depende que elija la persona
                             if ($_POST['modoRecaudo'] == 'caja') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', '$otroCobro', 0, '1', $fecha[3])";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
                             } elseif ($_POST['modoRecaudo'] == 'banco') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$_POST[cuentaBancaria]','$rowTerceros[0]','$rowServicio[0]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', '$otroCobro', 0, '1', $fecha[3])";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $rowTerceros[0], (string) $rowServicio[0], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
                             }
                         }
                         if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
                             //debito va con la cuenta que trae de la parametrización
-                            $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', 0, '$otroCobro', '1' ,'$fecha[3]')";
-                            mysqli_query($linkbd, $sqlr);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Pago factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
                         }
                     }
                 }
             }
-
-            $totalCabecera = $cargoFijo + $consumoBasico + $consumoConLectura + $otroCobro + $contribucion;
-
-            $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$codigoComprobante', '$fechaPago', 'Pago de corte $_POST[corte] de la factura numero $_POST[numeroFactura]', $totalCabecera, $totalCabecera, '1') ";
-            mysqli_query($linkbd, $sqlComprobanteCabecera);
 
             // if($_POST['modoRecaudo'] == 'banco')
             // {
@@ -1266,8 +1233,23 @@ date_default_timezone_set("America/Bogota");
             }
 
             if (mysqli_query($linkbd, $sqlReciboCaja)) {
-                echo "<script>despliegamodalm('visible','1','Se ha almacenado el pago con exito');</script>";
+                if ($draft->lines() === []) {
+                    /* Nothing to account for: no voucher is written, as the store refuses an empty one. */
+                    \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                    $voucherResult = ['status' => true, 'msg' => ''];
+                } else {
+                    $voucherResult = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+                }
+                if ($voucherResult['status']) {
+                    $linkbd->commit();
+                    echo "<script>despliegamodalm('visible','1','Se ha almacenado el pago con exito');</script>";
+                } else {
+                    $linkbd->rollback();
+                    echo "<script>despliegamodalm('visible','2'," . json_encode($voucherResult['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+                }
             } else {
+                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                $linkbd->rollback();
                 echo "<script>despliegamodalm('visible','2','No se pudo ejecutar el recibo de pago, contacte con soporte');</script>";
             }
         }

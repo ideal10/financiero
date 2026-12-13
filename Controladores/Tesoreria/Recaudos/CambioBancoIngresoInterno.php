@@ -3,11 +3,15 @@
 use App\Accounting\ClosedPeriod;
 use App\Audit\AuditContext;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use App\Treasury\BankChange\BankAccountDirectory;
 use App\Treasury\BankChange\BankChangeSearch;
+use App\Treasury\BankChange\BankChangeSpreadsheet;
 use App\Treasury\BankChange\InvalidBankChange;
 use App\Treasury\BankChange\InternalIncomeBankChangeRecorder;
 use App\Treasury\BankChange\InternalIncomeBankChangeRepository;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Cambio de banco > Modificar banco ingresos internos: moves an
@@ -47,6 +51,7 @@ class CambioBancoIngresoInterno extends Controllers
         $this->requirePermission('r');
 
         $data['botones'] = [
+            'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'atras' => ['mostrar' => true, 'url' => URL.'/tesoreria/cambio-banco/menu'],
         ];
@@ -97,6 +102,35 @@ class CambioBancoIngresoInterno extends Controllers
             'data' => array_map(fn ($row) => $row->toArray(), $result['rows']),
             ...$result['pagination']->toArray(),
         ]);
+    }
+
+    /**
+     * POST data, the search as JSON (tipo recibos|cambios, buscar, tercero): the
+     * Excel of the tab on screen, with every row of the search and not only
+     * the page.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $input = json_decode((string) ($_POST['data'] ?? ''), true);
+        $input = is_array($input) ? $input : [];
+        $filters = BankChangeSearch::fromInput($input);
+        $search = new BankChangeSearch($filters->term, $filters->thirdParty, 1, null);
+        $connection = Database::mysqli();
+        $issuer = Issuer::current($connection);
+        $repository = $this->repository();
+        $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
+        $isChanges = ($input['tipo'] ?? '') === 'cambios';
+        $spreadsheet = ($isChanges
+            ? BankChangeSpreadsheet::receiptChanges($issuer, self::TITLE, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
+            : BankChangeSpreadsheet::internalIncomeReceipts($issuer, self::TITLE, $search, $repository->receipts($search)['rows'], $generatedAt, Branding::logoPath()))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.BankChangeSpreadsheet::fileName('ingresos internos'.($isChanges ? ' cambios' : '')).'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /**

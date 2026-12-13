@@ -20,10 +20,18 @@ class RecaudoIdentificadoModel extends Mysql{
     private $strFechaFinal;
     private $isSsf;
 
-    public function anularComprobanteCab($id){
-        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
-        $arrData = [$id];
-        return $this->update($sql, $arrData);   
+    /**
+     * Annuls the identified collection voucher (type 35), header and lines, for the
+     * user, through the voucher store.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    public function anularComprobanteCab($id, string $strCedula){
+        return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+            new \App\Accounting\Voucher\VoucherKey(35, (int) $id),
+            \App\Database::mysqli(),
+            $strCedula
+        );
     }
 
     public function updateStatus(int $intConsecutivo){

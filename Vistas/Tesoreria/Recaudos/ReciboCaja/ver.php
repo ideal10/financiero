@@ -59,6 +59,10 @@
                 <label class="form-label text-nowrap">Recaudado en:</label>
                 <input type="text" class="text-center" :value="objRecibo.mode == 'banco' ? 'Banco' : 'Caja'" disabled>
             </div>
+            <div v-if="objRecibo.mode != 'banco' && objRecibo.cash_box_name" class="form-control w-35">
+                <label class="form-label">Caja:</label>
+                <input type="text" :value="objRecibo.cash_box_name" :title="objRecibo.cash_box_name" disabled>
+            </div>
             <div v-if="objRecibo.mode == 'banco'" class="form-control w-70">
                 <label class="form-label">Cuenta bancaria:</label>
                 <div class="d-flex">

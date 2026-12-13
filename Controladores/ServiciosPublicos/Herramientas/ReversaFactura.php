@@ -154,6 +154,12 @@
                 $itemsContabilidad = json_decode($_POST['items_contabilidad'], true);
 
                 try {
+                    /*
+                     * The documents are saved in one transaction; the reversal voucher, written
+                     * through VoucherStore, goes last so a refused voucher rolls them all back.
+                     */
+                    $this->model->beginTransaction();
+
                     // 1. Reversa factura actual
                     $requestReversa = $this->model->reversaFactura($formData['numeroFactura']);
                     if (!$requestReversa['status']) {
@@ -173,24 +179,32 @@
                         throw new Exception("Error al insertar datos de factura");
                     }
 
-                    // 4. Reversión contable de la factura
-                    $requestReversaCont = $this->model->reversaContabilidad($formData['numeroFactura'], $formData['fechaReversion'], $formData['documentoCliente'], $itemsContabilidad);
-                    if (!$requestReversaCont) {
-                        throw new Exception("Error al insertar reversion contable de factura");
-                    }
-
                     // 5. Inserta documento de reversion en servicios publicos
                     $documentoId = $this->model->insertDocumentoRev($formData);
                     if ($documentoId < 0) {
                         throw new Exception("Error al insertar datos de documento de reversion");
                     }
-                    
+
+                    // 4. Reversión contable de la factura
+                    $requestReversaCont = $this->model->reversaContabilidad($formData['numeroFactura'], $formData['fechaReversion'], $formData['documentoCliente'], $itemsContabilidad, (string) $_SESSION['cedulausu']);
+                    if (!$requestReversaCont) {
+                        throw new Exception("Error al insertar reversion contable de factura");
+                    }
+
+                    $this->model->commit();
+
                     // 6. Inserta auditoria de movimiento
                     $this->model->auditoria($documentoId);
                     
                     $arrResponse = ["status"=>true,"msg"=>"Guardado ha sido exitoso","id" => $documentoId];   
 
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollBack();
+                    $arrResponse = ["status"=>false,"msg"=>"No se guardó la reversión: ".$e->getMessage()];
                 } catch (Exception $e) {
+                    if ($this->model->inTransaction()) {
+                        $this->model->rollBack();
+                    }
                     $this->model->reversaGuardado($formData);
                     $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage()];   
                 }

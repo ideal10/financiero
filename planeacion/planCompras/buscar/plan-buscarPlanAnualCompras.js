@@ -102,7 +102,24 @@ var app = new Vue({
             document.body.removeChild(form);
         },
         printExcel: function(){
-            window.open('plan-plancomprasexcel.php','_blank')
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = "plan-plancomprasexcel.php";
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("action","excel");
+            addField("data", JSON.stringify(this.arrData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
         formatoNumero: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);

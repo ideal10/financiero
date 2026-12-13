@@ -5,86 +5,95 @@ declare(strict_types=1);
 namespace App\Accounting\TrialBalance;
 
 use App\Pdf\Issuer;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use App\Spreadsheet\ListingSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
 
 /**
- * The trial balance as the legacy Excel export (cont-balancepruebanicspexcel.php)
- * laid it out: the entity, its tax id, the title and the period on top, then
- * one row per account, the accounts shorter than 9 digits in bold.
+ * The Excel of the trial balance, in the interface palette (see
+ * ListingSpreadsheet): the entity, the title, the period, the account range
+ * and the cost center on top, then one row per account with the amounts as
+ * numbers, the accounts shorter than 9 digits (the Mayor ones) in bold as
+ * the legacy Excel had them, and the report's totals at the bottom. The
+ * codes are written as plain numbers (NUMBER), so a lookup against another
+ * sheet matches them; a code that is not all digits stays text.
  *
- *     $sheet = (new TrialBalanceSpreadsheet($issuer, $report))->build();
+ *     $spreadsheet = (new TrialBalanceSpreadsheet($issuer, $report, '11/12/2026 10:30', Branding::logoPath()))->build();
  */
 final readonly class TrialBalanceSpreadsheet
 {
-    public const string FILE_NAME = 'Teso-balanceprueba.xls';
+    public const string FILE_NAME = 'balance de prueba.xlsx';
 
-    private const string TITLE_FILL = '61CBF3';
-
-    private const string HEADER_FILL = '4D93D9';
+    private const array COLUMNS = [
+        ['title' => 'Cuenta', 'width' => 16, 'type' => ListingSpreadsheet::NUMBER],
+        ['title' => 'Nombre cuenta', 'width' => 48],
+        ['title' => 'Saldo inicial', 'width' => 19, 'type' => ListingSpreadsheet::AMOUNT],
+        ['title' => 'Débitos', 'width' => 19, 'type' => ListingSpreadsheet::AMOUNT],
+        ['title' => 'Créditos', 'width' => 19, 'type' => ListingSpreadsheet::AMOUNT],
+        ['title' => 'Saldo final', 'width' => 19, 'type' => ListingSpreadsheet::AMOUNT],
+    ];
 
     /** Accounts shorter than this show in bold. */
-    private const int DETAIL_DIGITS = 9;
+    public const int DETAIL_DIGITS = 9;
 
-    public function __construct(private Issuer $issuer, private TrialBalanceReport $report)
-    {
+    /**
+     * @param  string  $generatedAt  when the file was made, as shown under the title
+     * @param  string  $logoPath  the entity logo, left out when the file does not exist
+     */
+    public function __construct(
+        private Issuer $issuer,
+        private TrialBalanceReport $report,
+        private string $generatedAt = '',
+        private string $logoPath = '',
+    ) {
     }
 
     public function build(): Spreadsheet
     {
-        $spreadsheet = new Spreadsheet();
-        $spreadsheet->getProperties()->setCreator('IDEAL 10')->setTitle('Balance de prueba');
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('BALANCE DE PRUEBA');
+        $rows = array_map(fn (TrialBalanceLine $line): array => ListingSpreadsheet::row([
+            $line->accountCode,
+            $line->accountName,
+            $line->openingBalance,
+            $line->debits,
+            $line->credits,
+            $line->closingBalance,
+        ], strlen($line->accountCode) < self::DETAIL_DIGITS ? ListingSpreadsheet::BOLD : ''), $this->report->lines);
+        $count = count($this->report->lines);
 
-        foreach ([$this->issuer->name, $this->issuer->taxId, 'Balance de prueba', "{$this->report->dateFrom} - {$this->report->dateTo}"] as $index => $title) {
-            $row = $index + 1;
-            $sheet->mergeCells("A{$row}:F{$row}");
-            $sheet->setCellValue("A{$row}", $title);
-            $sheet->getStyle("A{$row}")->getFont()->setName('Arial')->setSize($row === 1 ? 16 : 12)->setBold(true)->getColor()->setARGB('FFFFFFFF');
-            $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
-        }
-        $sheet->getStyle('A1:F4')->getFill()->setFillType('solid')->getStartColor()->setRGB(self::TITLE_FILL);
-
-        $sheet->fromArray(['CUENTA', 'NOMBRE CUENTA', 'SALDO INICIAL', 'DEBITOS', 'CREDITOS', 'SALDO FINAL'], null, 'A5');
-        $sheet->getStyle('A5:F5')->getFill()->setFillType('solid')->getStartColor()->setRGB(self::HEADER_FILL);
-        $sheet->getStyle('A5:F5')->applyFromArray([
-            'borders' => [
-                'top' => ['borderStyle' => Border::BORDER_THICK],
-                'bottom' => ['borderStyle' => Border::BORDER_THICK],
-                'left' => ['borderStyle' => Border::BORDER_THIN],
-                'right' => ['borderStyle' => Border::BORDER_THIN],
+        return (new ListingSpreadsheet(
+            $this->issuer,
+            'Balance de prueba',
+            $this->subtitle(),
+            self::COLUMNS,
+            $rows,
+            $this->generatedAt,
+            totals: [
+                'label' => 'TOTALES',
+                'values' => [
+                    2 => $this->report->totalOpeningBalance,
+                    3 => $this->report->totalDebits,
+                    4 => $this->report->totalCredits,
+                    5 => $this->report->totalClosingBalance,
+                ],
             ],
-            'font' => ['bold' => true, 'size' => 12, 'color' => ['argb' => 'FFFFFFFF']],
-        ]);
+            notes: [$count === 1 ? '1 cuenta' : "{$count} cuentas"],
+            logoPath: $this->logoPath,
+            sheetName: 'Balance de prueba',
+            subject: 'Contabilidad',
+        ))->build();
+    }
 
-        $row = 5;
-        foreach ($this->report->lines as $line) {
-            $row++;
-            $sheet->setCellValueExplicit("A{$row}", (float) $line->accountCode, DataType::TYPE_NUMERIC);
-            $sheet->setCellValueExplicit("B{$row}", $line->accountName, DataType::TYPE_STRING);
-            foreach (['C' => $line->openingBalance, 'D' => $line->debits, 'E' => $line->credits, 'F' => $line->closingBalance] as $column => $amount) {
-                $sheet->setCellValueExplicit("{$column}{$row}", round($amount, 2), DataType::TYPE_NUMERIC);
-            }
-            $sheet->getStyle("A{$row}:F{$row}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-            if (strlen($line->accountCode) < self::DETAIL_DIGITS) {
-                $sheet->getStyle("A{$row}:F{$row}")->getFont()->setBold(true);
-            }
+    /**
+     * The period, the account range and the cost center of the report.
+     */
+    public function subtitle(): string
+    {
+        $parts = [];
+        if ($this->report->dateFrom !== '' || $this->report->dateTo !== '') {
+            $parts[] = "Del {$this->report->dateFrom} al {$this->report->dateTo}";
         }
+        $parts[] = 'Cuentas: '.$this->report->accountRange();
+        $parts[] = 'Centro de costo: '.($this->report->costCenter !== '' ? $this->report->costCenter : 'Todos');
 
-        $sheet->getStyle("A5:F{$row}")->getFont()->setName('Arial')->setSize(9);
-        $sheet->getStyle("C5:F{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-        $sheet->getStyle("C6:F{$row}")->getNumberFormat()->setFormatCode('#,##0.00');
-        $sheet->getStyle("A1:F{$row}")->applyFromArray(['borders' => [
-            'left' => ['borderStyle' => Border::BORDER_THICK],
-            'right' => ['borderStyle' => Border::BORDER_THICK],
-        ]]);
-        foreach (range('A', 'F') as $column) {
-            $sheet->getColumnDimension($column)->setAutoSize(true);
-        }
-
-        return $spreadsheet;
+        return implode('   ·   ', $parts);
     }
 }

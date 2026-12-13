@@ -6,6 +6,12 @@
     require '../../../vendor/autoload.php';
 
     use AMS\PropertyTax;
+    use App\Accounting\ClosedPeriod;
+    use App\Accounting\Voucher\HeaderTotals;
+    use App\Accounting\Voucher\InvalidVoucherWrite;
+    use App\Accounting\Voucher\VoucherLine;
+    use App\Accounting\Voucher\VoucherStore;
+    use App\Accounting\Voucher\WriteGuard;
 
     if (session_status() === PHP_SESSION_NONE) {
         /*ini_set('display_errors', '1');
@@ -31,6 +37,9 @@
         private $intComp;
         private $strTercero;
         private $incremento;
+        /** @var list<VoucherLine> the lines of the voucher being built */
+        private array $arrLineas = [];
+        private ?WriteGuard $guard = null;
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
@@ -59,6 +68,10 @@
                     $total = count(is_countable($request) ? $request : (array) $request);
                     $total_comp = ceil($total/$grupos_det);
                     $index = 0;
+                    // Every group's voucher is written in one transaction: all or none.
+                    $this->guard = WriteGuard::forUser(new ClosedPeriod($this->linkbd), (string) $_SESSION['cedulausu']);
+                    $this->linkbd->begin_transaction();
+                    try {
                     for ($i=0; $i < $total_comp ; $i++) {
                         $progreso = (($i+1)/$total_comp)*100;
                         $progreso = intval($progreso);
@@ -110,8 +123,17 @@
                             }
                             $index++;
                         }
+                        $this->guardarComprobante();
                     }
-                    $arrResponse = ["status"=>true,"msg"=>"Reconocimiento predial guardado"];
+                        $this->linkbd->commit();
+                        $arrResponse = ["status"=>true,"msg"=>"Reconocimiento predial guardado"];
+                    } catch (InvalidVoucherWrite $e) {
+                        $this->linkbd->rollback();
+                        $arrResponse = ["status"=>false,"msg"=>"No se guardó el reconocimiento predial: ".$e->getMessage()];
+                    } catch (\Throwable $e) {
+                        $this->linkbd->rollback();
+                        throw $e;
+                    }
                 }else{
                     $arrResponse = ["status"=>false,"msg"=>"No hay predios para reconocer"];
                 }
@@ -192,61 +214,33 @@
 
             return ["predios"=>$arrPredios,"resultados"=>count($arrPredios)];
         }
-        public function selectConsecutivoComp(){
-            $sql = "SELECT MAX(numerotipo) as consecutivo FROM comprobante_cab WHERE tipo_comp = 1";
-            $request = (($legacyQueryResult = mysqli_query($this->linkbd,$sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null)['consecutivo']+1;
-            return $request;
-        }
+        /** Starts the voucher of a group of properties. */
         public function insertComprobante(){
-            $this->intConsecutivo = $this->selectConsecutivoComp();
+            $this->arrLineas = [];
+            return 1;
+        }
+        /**
+         * Writes the group's voucher (type 1, the next number of the type, taken
+         * by the store under a lock) dated January 15 of the fiscal year.
+         *
+         * @throws InvalidVoucherWrite
+         */
+        public function guardarComprobante(){
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
             $fecha = $this->strVigencia."-01-15";
-            $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
-            VALUES($this->intConsecutivo,1,'$fecha','$strDescripcion',0,0,0,1)";
-            $request = intval(mysqli_query($this->linkbd,$sql));
-            return $request;
+            $stored = (new VoucherStore($this->linkbd))->create($this->intComp, null, $fecha, $strDescripcion, $this->arrLineas, HeaderTotals::Zero, $this->guard);
+            $this->intConsecutivo = $stored->key->number;
+            $this->arrLineas = [];
         }
         public function insertCompDetalleDeb($cedula,$cuenta,$valor,$detalle){
-            $idComprobante =  $this->intComp." ".$this->intConsecutivo;
             $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-            $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
-            vigencia,tipo_comp,numerotipo,cedula_catastral)
-            VALUES('$idComprobante',
-                '$cuenta',
-                '$this->strTercero',
-                '01',
-                '$detalle',
-                $valor,
-                0,
-                1,
-                '$this->strVigencia',
-                $this->intComp,
-                $this->intConsecutivo,
-                '$cedula'
-            )";
-            $request = mysqli_query($this->linkbd,$sql);
-            return $request;
+            $this->arrLineas[] = VoucherLine::of((string) $cuenta, (string) $this->strTercero, '01', $detalle, (float) $valor, 0.0, ['cadastral_code' => (string) $cedula]);
+            return true;
         }
         public function insertCompDetalleCred($cedula,$cuenta,$valor,$detalle){
-            $idComprobante =  $this->intComp." ".$this->intConsecutivo;
             $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-            $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
-            vigencia,tipo_comp,numerotipo,cedula_catastral)
-            VALUES('$idComprobante',
-                '$cuenta',
-                '$this->strTercero',
-                '01',
-                '$detalle',
-                0,
-                $valor,
-                1,
-                '$this->strVigencia',
-                $this->intComp,
-                $this->intConsecutivo,
-                '$cedula'
-            )";
-            $request = mysqli_query($this->linkbd,$sql);
-            return $request;
+            $this->arrLineas[] = VoucherLine::of((string) $cuenta, (string) $this->strTercero, '01', $detalle, 0.0, (float) $valor, ['cadastral_code' => (string) $cedula]);
+            return true;
         }
     }
 ?>

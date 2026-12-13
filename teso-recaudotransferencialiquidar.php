@@ -542,6 +542,7 @@ date_default_timezone_set("America/Bogota");
 			if ($bloq >= 1) {
 				$consec = 0;
 
+				$linkbd->begin_transaction();
 				$sqlr = "insert into tesorecaudotransferencialiquidar (idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal, estado,medio_pago) values('','$fechaf','" . $_POST["vigencia"] . "','$_POST[ter]','$_POST[cb]','" . strtoupper($_POST['concepto']) . "','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[medioDePago]')";
 				mysqli_query($linkbd, $sqlr);
 				$idrec = mysqli_insert_id($linkbd);
@@ -555,9 +556,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - " . $_POST['concepto'];
 				}
 
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,28,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,$_POST[totalc],$_POST[totalc],0,'1')";
-				mysqli_query($linkbd, $sqlr);
-				$idcomp = mysqli_insert_id($linkbd);
+				/* The voucher (type 28, the settlement's number) is written through VoucherStore, in one transaction with the settlement: closed period, balance, unique number. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(28, (int) $consec);
+				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 				echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
 				if ($_POST['causacion'] != '2') {
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -586,14 +588,24 @@ date_default_timezone_set("America/Bogota");
 											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 											$valordeb = 0;
 										}
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('28 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $_POST['dcc'][$x] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 									}
 								}
 							}
 						}
 					}
 				}
+				/* A settlement that does not require accounting causation has no lines and gets no voucher. */
+				if ($draft->lines() === []) {
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$resultado = ['status' => true, 'msg' => ''];
+				} else {
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				}
+				if (!$resultado['status']) {
+					$linkbd->rollback();
+					echo "<script>despliegamodalm('visible','2'," . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} else {
 				//************ insercion de cabecera recaudos ************
 
 				//************** insercion de consignaciones **************
@@ -606,6 +618,8 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo con Exito');</script>";
 					}
+				}
+				$linkbd->commit();
 				}
 			} else {
 				echo "<script>despliegamodalm('visible','2',' La fecha del documento es menor a la fecha de bloqueo.');</script>";

@@ -19,10 +19,18 @@ class GirarChequesModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
-    public function anularComprobanteCab($id){
-        $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? and tipo_comp = 6";
-        $arrData = [$id];
-        return $this->update($sql, $arrData);   
+    /**
+     * Annuls the disbursement (egreso) voucher (type 6), header and lines, for the
+     * user, through the voucher store.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    public function anularComprobanteCab($id, string $strCedula){
+        return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+            new \App\Accounting\Voucher\VoucherKey(6, (int) $id),
+            \App\Database::mysqli(),
+            $strCedula
+        );
     }
     public function updateStatus(int $intConsecutivo){
         $this->intConsecutivo = $intConsecutivo;

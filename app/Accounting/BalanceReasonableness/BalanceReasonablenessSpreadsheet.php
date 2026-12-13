@@ -4,64 +4,91 @@ declare(strict_types=1);
 
 namespace App\Accounting\BalanceReasonableness;
 
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use App\Pdf\Issuer;
+use App\Spreadsheet\ListingSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
 /**
- * The Excel of the Razonabilidad Saldos Finales screen, as the legacy
- * xlsvalidarchip.php wrote it from the screen's rows: each account's name,
- * opening balance (not the closing balance the screen shows) and CHIP closing
- * balance in whole pesos, with the six digit accounts whose two amounts
- * differ in yellow. The legacy screen never posted the quarter and fiscal
- * year that sheet asks for, so they stay blank, as they did.
+ * The Excel of the Razonabilidad Saldos Finales screen, in the interface
+ * palette (see ListingSpreadsheet): the entity, the title and the filters
+ * on top, then every account of the report with the screen's columns
+ * (account, name, closing balance and the review notice), the parent
+ * accounts in bold as the screen shows them, and the count of accounts and
+ * of those to review at the bottom.
+ *
+ * The legacy xlsvalidarchip.php sheet listed the opening balance and an
+ * always empty CHIP balance instead of what the screen showed.
+ *
+ *     $spreadsheet = (new BalanceReasonablenessSpreadsheet($issuer, $result, $criteria, '01 - Central', '12/12/2026 10:30', Branding::logoPath()))->build();
  */
 final readonly class BalanceReasonablenessSpreadsheet
 {
-    public const string FILE_NAME = 'validarchip.xls';
+    public const string FILE_NAME = 'razonabilidad_saldos_finales.xlsx';
 
-    /** The accounts compared against CHIP. */
-    private const int CHIP_DIGITS = 6;
+    /** The notice the screen shows beside the accounts whose balance goes against their nature. */
+    public const string REVIEW_NOTICE = 'Revisar saldo o naturaleza de la cuenta';
 
-    private const string DIFFERENCE_FILL = 'FFFF99';
+    private const array COLUMNS = [
+        ['title' => 'Cuenta', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
+        ['title' => 'Nombre', 'width' => 50],
+        ['title' => 'Saldo final', 'width' => 19, 'type' => ListingSpreadsheet::AMOUNT],
+        ['title' => 'Estado saldo', 'width' => 38],
+    ];
 
-    public function __construct(private BalanceReasonablenessResult $result)
+    /**
+     * @param  string  $costCenterName  the filtered cost center as the filter shows it ("01 - Central"), blank for every cost center
+     * @param  string  $generatedAt  when the file was made, as shown under the title
+     * @param  string  $logoPath  the entity logo, left out when the file does not exist
+     */
+    public function __construct(
+        private Issuer $issuer,
+        private BalanceReasonablenessResult $result,
+        private BalanceReasonablenessCriteria $criteria,
+        private string $costCenterName,
+        private string $generatedAt,
+        private string $logoPath = '',
+    ) {
+    }
+
+    /**
+     * The filters as the sheet prints them, e.g. "Del 01/01/2026 al
+     * 31/03/2026   ·   Centro de costo: 01 - Central".
+     */
+    public static function filterLabel(BalanceReasonablenessCriteria $criteria, string $costCenterName): string
     {
+        $date = fn (string $value): string => implode('/', array_reverse(explode('-', $value)));
+        $costCenter = $criteria->costCenter === '' ? 'Todos' : ($costCenterName !== '' ? $costCenterName : $criteria->costCenter);
+
+        return 'Del '.$date($criteria->dateFrom).' al '.$date($criteria->dateTo).'   ·   Centro de costo: '.$costCenter;
     }
 
     public function build(): Spreadsheet
     {
-        $spreadsheet = new Spreadsheet();
-        $spreadsheet->getProperties()->setCreator('IDEAL 10')->setTitle('Validar saldos CHIP');
-        $sheet = $spreadsheet->getActiveSheet();
-        $sheet->setTitle('VALIDAR SALDOS CHIP');
-
-        $sheet->mergeCells('A1:D1');
-        $sheet->setCellValue('A1', 'VALIDAR SALDOS CHIP');
-        $sheet->getStyle('A1')->getFont()->setBold(true);
-        $sheet->getStyle('A1:D2')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-        $sheet->fromArray(['Trimestre', '', 'Vigencia', ''], null, 'A2');
-        $sheet->fromArray(['Cuenta', 'Nombre', 'Saldo Inicial Balance', 'Saldo Final CHIP'], null, 'A3');
-
-        $row = 4;
+        $rows = [];
+        $toReview = 0;
         foreach ($this->result->lines as $line) {
-            $chip = (float) ($line->chipBalance ?? 0);
-            $sheet->setCellValueExplicit("A{$row}", $line->account, DataType::TYPE_STRING);
-            $sheet->setCellValueExplicit("B{$row}", $line->name, DataType::TYPE_STRING);
-            $sheet->setCellValue("C{$row}", round($line->openingBalance));
-            $sheet->setCellValue("D{$row}", round($chip));
-            if (strlen($line->account) === self::CHIP_DIGITS && number_format($line->openingBalance) !== number_format($chip)) {
-                $sheet->getStyle("A{$row}:D{$row}")->getFill()->setFillType('solid')->getStartColor()->setRGB(self::DIFFERENCE_FILL);
-            }
-            $row++;
+            $rows[] = ListingSpreadsheet::row(
+                [$line->account, $line->name, $line->closingBalance, $line->needsReview ? self::REVIEW_NOTICE : ''],
+                $line->isDetail ? '' : ListingSpreadsheet::BOLD,
+            );
+            $toReview += $line->needsReview ? 1 : 0;
         }
-        if ($row > 4) {
-            $sheet->getStyle('C4:D'.($row - 1))->getNumberFormat()->setFormatCode('#,##0');
-        }
-        foreach (['A' => 14, 'B' => 60, 'C' => 24, 'D' => 20] as $column => $width) {
-            $sheet->getColumnDimension($column)->setWidth($width);
-        }
+        $accounts = count($rows);
 
-        return $spreadsheet;
+        return (new ListingSpreadsheet(
+            $this->issuer,
+            'Razonabilidad saldos finales',
+            self::filterLabel($this->criteria, $this->costCenterName),
+            self::COLUMNS,
+            $rows,
+            $this->generatedAt,
+            notes: [
+                $accounts === 1 ? '1 cuenta' : "{$accounts} cuentas",
+                $toReview === 1 ? '1 cuenta para revisar' : "{$toReview} cuentas para revisar",
+            ],
+            logoPath: $this->logoPath,
+            sheetName: 'Razonabilidad saldos',
+            subject: 'Contabilidad',
+        ))->build();
     }
 }

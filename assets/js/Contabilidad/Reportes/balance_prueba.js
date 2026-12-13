@@ -120,7 +120,7 @@ const app = {
             window.history.replaceState(null, "", urlReporte + "?" + params.toString());
         },
 
-        /** The PDF, the Excel or the CSV of the report on screen. */
+        /** The PDF or the Excel of the report on screen. */
         exportar(formato) {
             if (!this.objGenerado) {
                 Swal.fire("Atención!", "Genere el balance primero.", "warning");

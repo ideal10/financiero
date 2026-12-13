@@ -5,6 +5,8 @@ class ReconocimientoLiquidacionModel extends Mysql {
     private $strFecha;
     private $strVigencia;
     private $strTercero;
+    /** @var list<\App\Accounting\Voucher\VoucherLine> */
+    private $arrLineas = [];
 
     public function __construct(){
         parent::__construct();
@@ -50,10 +52,22 @@ class ReconocimientoLiquidacionModel extends Mysql {
         return $data;
     }
 
-    public function insertDatos($data){
+    /**
+     * Writes one type 1 voucher per settlement not yet recognized, each
+     * with the next number, through VoucherStore for $strUsuario, all of
+     * them in one transaction.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when a voucher is refused (none is written)
+     */
+    public function insertDatos($data, string $strUsuario = ""){
         $nit = configBasica()['nit'];
         $request = $this->selectData($data);
 
+        $con = \App\Database::mysqli();
+        $store = new \App\Accounting\Voucher\VoucherStore($con);
+        $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario);
+        $con->begin_transaction();
+        try {
         foreach ($request as $det) {
             $this->strVigencia = explode("-",$det['fecha'])[0];
             $this->strFecha = $det['fecha'];
@@ -114,6 +128,21 @@ class ReconocimientoLiquidacionModel extends Mysql {
                 $det['ambiente'],
                 $detalle_ambiental
             );
+
+            $store->create(
+                $this->intComp,
+                null,
+                $this->strFecha,
+                "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia,
+                $this->arrLineas,
+                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                $guard
+            );
+        }
+            $con->commit();
+        } catch (\Throwable $e) {
+            $con->rollback();
+            throw $e;
         }
     }
 
@@ -132,74 +161,47 @@ class ReconocimientoLiquidacionModel extends Mysql {
         return $request;
     }
 
-    private function selectConsecutivoComp(){
-        $sql = "SELECT MAX(numerotipo) as consecutivo FROM comprobante_cab WHERE tipo_comp = 1";
-        $request = $this->select($sql)['consecutivo']+1;
-        return $request;
-    }
-
+    /**
+     * Starts the lines of the next voucher; VoucherStore gives it the next
+     * type 1 number when it is written.
+     */
     private function insertComprobante(){
-        $this->intConsecutivo = $this->selectConsecutivoComp();
-
-        $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
-        $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
-        VALUES(?,?,?,?,?,?,?,?)";
-        
-        $request = $this->insert($sql,[$this->intConsecutivo,1,$this->strFecha,$strDescripcion,0,0,0,1]);
-        return $request;
+        $this->arrLineas = [];
     }
 
     private function insertCompDetalleDeb($cedula,$cuenta,$valor,$detalle){
-        $idComprobante =  $this->intComp." ".$this->intConsecutivo;
         $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-        $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
-        vigencia,tipo_comp,numerotipo,cedula_catastral)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
-
-        $request = $this->insert($sql,[
-            $idComprobante,
-            $cuenta,
-            $this->strTercero,
+        $this->arrLineas[] = \App\Accounting\Voucher\VoucherLine::of(
+            (string) $cuenta,
+            (string) $this->strTercero,
             '01',
             $detalle,
-            $valor,
-            0,
-            1,
-            $this->strVigencia,
-            $this->intComp,
-            $this->intConsecutivo,
-            $cedula
-        ]);
-
-        return $request;
+            (float) $valor,
+            0.0,
+            ["cadastral_code"=>(string) $cedula]
+        );
     }
 
     private function insertCompDetalleCred($cedula,$cuenta,$valor,$detalle){
-        $idComprobante =  $this->intComp." ".$this->intConsecutivo;
         $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-        $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
-        vigencia,tipo_comp,numerotipo,cedula_catastral)
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? )";
-
-        $request = $this->insert($sql,[
-            $idComprobante,
-            $cuenta,
-            $this->strTercero,
+        $this->arrLineas[] = \App\Accounting\Voucher\VoucherLine::of(
+            (string) $cuenta,
+            (string) $this->strTercero,
             '01',
             $detalle,
-            0,
-            $valor,
-            1,
-            $this->strVigencia,
-            $this->intComp,
-            $this->intConsecutivo,
-            $cedula
-        ]);
-
-        return $request;
+            0.0,
+            (float) $valor,
+            ["cadastral_code"=>(string) $cedula]
+        );
     }
 
-    public function deleteDatos($data){
+    /**
+     * Deletes the type 1 recognition vouchers of the date range through
+     * VoucherStore for $strUsuario, all of them in one transaction.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when a voucher is refused (none is deleted)
+     */
+    public function deleteDatos($data, string $strUsuario = ""){
         $strFechaInicial = $data['fecha_inicial'];
         $strFechaFinal = $data['fecha_final'];
         $vigencia = explode("-",$strFechaInicial)[0];
@@ -212,9 +214,19 @@ class ReconocimientoLiquidacionModel extends Mysql {
         GROUP BY det.numerotipo";
 
         $comprobantes = array_column($this->select_all($sql),'numerotipo');
-        $comprobantes = implode(",",$comprobantes);
         
-        $this->delete("DELETE FROM comprobante_det WHERE cedula_catastral != '' AND vigencia = $vigencia AND tipo_comp=1");
-        $this->delete("DELETE FROM comprobante_cab WHERE YEAR(fecha) = $vigencia AND tipo_comp=1 AND numerotipo IN ($comprobantes)");
+        $con = \App\Database::mysqli();
+        $store = new \App\Accounting\Voucher\VoucherStore($con);
+        $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario);
+        $con->begin_transaction();
+        try {
+            foreach ($comprobantes as $intNumero) {
+                $store->delete(new \App\Accounting\Voucher\VoucherKey($this->intComp, (int) $intNumero), $guard);
+            }
+            $con->commit();
+        } catch (\Throwable $e) {
+            $con->rollback();
+            throw $e;
+        }
     }
 }

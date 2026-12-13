@@ -21,6 +21,21 @@ final class ReconciliationEntryTest extends TestCase
         $this->assertSame('05/10/2026', $entry->toArray()['date_display']);
     }
 
+    public function test_it_carries_the_code_and_category_the_voucher_screen_opens_it_by(): void
+    {
+        $entry = ReconciliationEntry::fromRow(['tipo_comp' => '6', 'numerotipo' => '11558', 'codigo_comp' => '6', 'categoria_comp' => '3']);
+
+        $this->assertSame(['6', '3'], [$entry->toArray()['voucher_type_code'], $entry->toArray()['voucher_category']]);
+        $this->assertSame(['6', '3'], [$entry->with(true, true, true, '', '')->voucherTypeCode, $entry->with(true, true, true, '', '')->voucherCategory]);
+    }
+
+    public function test_a_type_without_a_row_keeps_the_voucher_s_own_code_and_no_category(): void
+    {
+        $entry = ReconciliationEntry::fromRow(['tipo_comp' => '6', 'numerotipo' => '11558', 'codigo_comp' => null, 'categoria_comp' => null]);
+
+        $this->assertSame(['6', ''], [$entry->voucherTypeCode, $entry->voucherCategory]);
+    }
+
     public function test_marking_it_shows_the_end_of_its_period_as_reconciliation_date(): void
     {
         $entry = $this->entry()->with(true, true, true, '2026-10-01', '2026-10-31');
@@ -60,6 +75,6 @@ final class ReconciliationEntryTest extends TestCase
 
     private function entry(): ReconciliationEntry
     {
-        return new ReconciliationEntry('5 1', '1', '5', '1', 'INGRESO', '2026-10-05', 'X', '10', '111005001', '900', 'T', '01', '', 100.0, 0.0);
+        return new ReconciliationEntry('5 1', '1', '5', '1', 'INGRESO', '2026-10-05', 'X', '10', '111005001', '900', 'T', '01', '', 100.0, 0.0, voucherTypeCode: '5', voucherCategory: '2');
     }
 }

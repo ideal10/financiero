@@ -23,6 +23,8 @@
 
     class Articulo{
         private $linkbd;
+        /** @var \App\Accounting\Voucher\VoucherKey the voucher insertComprobante() opened */
+        private $voucherKey;
         private $strCodigoArticulo;
         private $strCodigoGrupo;
         private $strCodigoCentro;
@@ -87,6 +89,8 @@
                         }
                         $validarBloqueo = $this->validBloqueo($strFecha,$strUsuario);
                         if($validarBloqueo >= 1){
+                            /* The entry and its voucher (through VoucherStore) are written in one transaction. */
+                            $this->linkbd->begin_transaction();
                             $request = $this->insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,
                             $intTotalUsado,$strUsuario,$strDescripcion,$intConsecutivo,$strBodega,$strVigencia,$strCentro,$intConsecEntrada);
                             if($request > 0){
@@ -155,23 +159,31 @@
                                             $arrDetalle[$i]['bodega'],
                                         );
                                     }
-                                    if($intMov == 1){
+                                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($this->voucherKey, $this->linkbd, (string) $strUsuario);
+                                    if(!$resultadoComprobante['status']){
+                                        $this->linkbd->rollback();
+                                        $arrResponse = ["status"=>false,"msg"=>$resultadoComprobante['msg']];
+                                    }else if($intMov == 1){
                                         $request = mysqli_query(
                                             $this->linkbd,
                                             "UPDATE almactoajusteent SET valorsaldo = $intSaldo WHERE consecutivo = $intIdrp");
+                                        $this->linkbd->commit();
                                         $arrResponse = ["status"=>true,"status_comp"=>true,"msg"=>"Datos guardados correctamente"];
                                     }else{
                                         $total = $arrRegistro['total'];
                                         $request = mysqli_query(
                                             $this->linkbd,
                                             "UPDATE almactoajusteent SET valorsaldo = $total WHERE consecutivo = $intIdrp");
+                                        $this->linkbd->commit();
 
                                         $arrResponse = ["status"=>true,"status_comp"=>true,"msg"=>"Datos reversados correctamente"];
                                     }
                                 }else{
-                                    $arrResponse = ["status"=>true,"status_comp"=>false,"msg"=>"Error, datos guardados en almacén pero no en contabilidad."];
+                                    $this->linkbd->rollback();
+                                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo."];
                                 }
                             }else{
+                                $this->linkbd->rollback();
                                 $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténtelo de nuevo."];
                             }
                         }else{
@@ -339,27 +351,35 @@
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }
+        /**
+         * Opens the entry's voucher: insertCompDetalleDeb() and
+         * insertCompDetalleCred() add its lines and save() writes it through
+         * VoucherStore.
+         */
         public function insertComprobante($intConsecutivo,$intTipoComprobante,$strFecha,$strDescripcion,$intTotalUsado,$intEstado,$intConsecEntrada){
-            $sql = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado)
-            VALUES($intConsecutivo,$intTipoComprobante,'$strFecha','$strDescripcion',$intTotalUsado,$intTotalUsado,$intTotalUsado,$intEstado)";
-            $request = mysqli_query($this->linkbd,$sql);
-            return $request;
+            $this->voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $intTipoComprobante, (int) $intConsecutivo);
+            \App\Accounting\Voucher\LegacyVoucherDrafts::open($this->voucherKey, (string) $strFecha, (string) $strDescripcion);
+            return 1;
         }
         public function insertCompDetalleDeb($idComprobante,$cuenta,$tercero,$centro,$detalle,
         $valorDeb,$valorCre,$estado,$vigencia,$tipoComp,$numeroTipo,$codigo,$cantidad,$bodega){
-            $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
-            vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion)
-            VALUES('$idComprobante','$cuenta','$tercero','$centro','$detalle',$valorDeb,$valorCre,$estado,'$vigencia',$tipoComp,$numeroTipo,'$codigo',$cantidad,'$bodega')";
-            $request = mysqli_query($this->linkbd,$sql);
-            return $request;
+            return $this->addCompDetalle($cuenta,$tercero,$centro,$detalle,$valorDeb,$valorCre,$codigo,$cantidad,$bodega);
         }
         public function insertCompDetalleCred($idComprobante,$cuenta,$tercero,$centro,$detalle,
         $valorDeb,$valorCre,$estado,$vigencia,$tipoComp,$numeroTipo,$codigo,$cantidad,$bodega){
-            $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,
-            vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion)
-            VALUES('$idComprobante','$cuenta','$tercero','$centro','$detalle',$valorDeb,$valorCre,$estado,'$vigencia',$tipoComp,$numeroTipo,'$codigo',$cantidad,'$bodega')";
-            $request = mysqli_query($this->linkbd,$sql);
-            return $request;
+            return $this->addCompDetalle($cuenta,$tercero,$centro,$detalle,$valorDeb,$valorCre,$codigo,$cantidad,$bodega);
+        }
+        private function addCompDetalle($cuenta,$tercero,$centro,$detalle,$valorDeb,$valorCre,$codigo,$cantidad,$bodega){
+            \App\Accounting\Voucher\LegacyVoucherDrafts::get($this->voucherKey)->add(\App\Accounting\Voucher\VoucherLine::of(
+                (string) $cuenta,
+                (string) $tercero,
+                (string) $centro,
+                (string) $detalle,
+                (float) $valorDeb,
+                (float) $valorCre,
+                ['asset_number' => (float) $codigo, 'quantity' => (float) $cantidad, 'warehouse_location' => (string) $bodega]
+            ));
+            return true;
         }
     }
 ?>

@@ -8,6 +8,10 @@ use App\Accounting\ResultsClosing\ResultsClosingCriteria;
 use App\Accounting\ResultsClosing\ResultsClosingLine;
 use App\Accounting\ResultsClosing\ResultsClosingRecorder;
 use App\Accounting\ResultsClosing\ResultsClosingVoucher;
+use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherChangeRules;
+use App\Accounting\Voucher\WriteGuard;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -45,20 +49,34 @@ final class ResultsClosingRecorderTest extends TestCase
     {
         $con = $this->database();
 
-        $number = $this->record($con, ResultsClosingVoucher::Transfer, [new ResultsClosingLine('311001001', '800100200', '01', 0.0, 5.5)]);
+        $number = $this->record($con, ResultsClosingVoucher::Transfer, [new ResultsClosingLine('311001001', '800100200', '01', 0.0, 5.5), new ResultsClosingLine('590501001', '800100200', '01', 5.5, 0.0)]);
 
         $this->assertSame(1, $number);
         $this->assertSame('TRASLADO DE SALDOS DE CUENTAS DE UTILIDAD-PERDIDA VIGENCIA 2025', $con->query('SELECT concepto FROM comprobante_cab')->fetch_row()[0]);
         $this->assertSame(['TRASLADO SALDO VIGENCIA 2025', '5.5'], $con->query('SELECT detalle, valcredito FROM comprobante_det')->fetch_row());
     }
 
-    public function test_a_voucher_with_no_lines_is_saved_all_the_same(): void
+    public function test_a_voucher_with_no_lines_is_not_saved(): void
     {
         $con = $this->database();
 
-        $this->record($con, ResultsClosingVoucher::Transfer, []);
+        try {
+            $this->record($con, ResultsClosingVoucher::Transfer, []);
+            $this->fail('A voucher without lines was saved.');
+        } catch (InvalidVoucherWrite $e) {
+            $this->assertSame(VoucherChangeRules::NO_LINES, $e->getMessage());
+        }
 
-        $this->assertSame([1, 0], [(int) $con->query('SELECT COUNT(*) FROM comprobante_cab')->fetch_row()[0], (int) $con->query('SELECT COUNT(*) FROM comprobante_det')->fetch_row()[0]]);
+        $this->assertSame([0, 0], [(int) $con->query('SELECT COUNT(*) FROM comprobante_cab')->fetch_row()[0], (int) $con->query('SELECT COUNT(*) FROM comprobante_det')->fetch_row()[0]]);
+    }
+
+    public function test_a_closed_period_is_refused(): void
+    {
+        $con = $this->database();
+        $con->query("UPDATE dominios SET valor_final = '2030-01-01'");
+
+        $this->expectExceptionObject(new InvalidVoucherWrite(WriteGuard::CLOSED_PERIOD));
+        $this->record($con, ResultsClosingVoucher::Transfer, [new ResultsClosingLine('1', '1001', '01', 1.0, 0.0), new ResultsClosingLine('2', '1001', '01', 0.0, 1.0)]);
     }
 
     public function test_a_line_that_cannot_be_saved_leaves_no_voucher(): void
@@ -80,13 +98,15 @@ final class ResultsClosingRecorderTest extends TestCase
      */
     private function record(mysqli $con, ResultsClosingVoucher $voucher, array $lines): int
     {
-        return (new ResultsClosingRecorder($con))->record($voucher, new ResultsClosingCriteria('2025', '01'), $lines);
+        return (new ResultsClosingRecorder($con))->record($voucher, new ResultsClosingCriteria('2025', '01'), $lines, WriteGuard::forUser(new ClosedPeriod($con), '1001'));
     }
 
     private function database(): mysqli
     {
         $con = $this->throwawayDatabase();
         $this->createVoucherTables($con);
+        $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(100), valor_inicial VARCHAR(100), valor_final VARCHAR(100))');
+        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1001', '2020-01-01')");
 
         return $con;
     }

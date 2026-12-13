@@ -217,6 +217,8 @@ date_default_timezone_set("America/Bogota");
         $comprobante_recaudo = '30';
         $comprobante_recaudo_reversion = 2000 + $comprobante_recaudo;
 
+        mysqli_begin_transaction($linkbd);
+        $cuenta = [];
         //reversa el kardex
         $sqlDetalleFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = '$numero_factura' AND tipo_movimiento = '$movimiento_recaudo' ORDER BY id_tipo_cobro";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
@@ -231,16 +233,6 @@ date_default_timezone_set("America/Bogota");
         }
 
         //reversion contabilidad
-        $sql = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[consecutivo]' AND tipo_comp = '$comprobante_recaudo'";
-        $res = mysqli_query($linkbd, $sql);
-        $row = $res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null;
-
-        $total = $row['total_debito'];
-
-        //guarda comprobante cabecera
-        $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[codigo]', '$comprobante_recaudo_reversion', '$fecha', 'Reversado Recaudo del recibo de caja $_POST[consecutivo]', $total, $total, '1') ";
-        mysqli_query($linkbd, $sqlComprobanteCabecera);
-
         //comprobante detalles
         $sql = "SELECT * FROM comprobante_det WHERE id_comp = '$comprobante_recaudo $_POST[consecutivo]'";
         $res = mysqli_query($linkbd, $sql);
@@ -252,19 +244,6 @@ date_default_timezone_set("America/Bogota");
             $valcredito[] = $row['valcredito'];
         }
 
-        for ($i = 0; $i < count(is_countable($cuenta) ? $cuenta : (array) $cuenta); $i++) {
-            if ($valdebito[$i] != 0) {
-                $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('$comprobante_recaudo_reversion $_POST[codigo]','$cuenta[$i]','$tercero','$cc[$i]','Reversado del recaudo $_POST[consecutivo]','',0,$valdebito[$i],'1' ,'$vigencia')";
-                mysqli_query($linkbd, $query);
-            } elseif ($valcredito[$i] != 0) {
-                $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('$comprobante_recaudo_reversion $_POST[codigo]','$cuenta[$i]','$tercero','$cc[$i]','Reversado del recaudo $_POST7[consecutivo]','','$valcredito[$i]',0,'1' ,'$vigencia')";
-                mysqli_query($linkbd, $query);
-            }
-        }
-
-        $sqlReversar = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('30', '$_POST[consecutivo]', '$comprobante_recaudo_reversion', '$_POST[codigo]')";
-        mysqli_query($linkbd, $sqlReversar);
-
         //cambia estado a pendiente de pago
         $sqlCorte = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numero_factura";
         mysqli_query($linkbd, $sqlCorte);
@@ -272,11 +251,39 @@ date_default_timezone_set("America/Bogota");
         $sqlRecibo = "UPDATE srvrecibo_caja SET estado = 'N' WHERE consecutivo = '$_POST[consecutivo]'";
         mysqli_query($linkbd, $sqlRecibo);
 
+        /*
+         * The reversal voucher (type 2030, numbered as the reversal document) is written through
+         * VoucherStore in the same transaction as the reversal; a refused voucher rolls it all back.
+         */
         $sqlReversarFactura = "INSERT INTO srvreversion_recibo_caja (consecutivo_recibo_caja, fecha, concepto) VALUES ('$_POST[consecutivo]', '$fecha', '$_POST[concepto]')";
 
         if (mysqli_query($linkbd, $sqlReversarFactura)) {
-            echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+            $consecutivoReversion = (int) mysqli_insert_id($linkbd);
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey($comprobante_recaudo_reversion, $consecutivoReversion);
+            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, "Reversado Recaudo del recibo de caja $_POST[consecutivo]");
+            for ($i = 0; $i < count(is_countable($cuenta) ? $cuenta : (array) $cuenta); $i++) {
+                if ($valdebito[$i] != 0) {
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta[$i], (string) $tercero, (string) $cc[$i], "Reversado del recaudo $_POST[consecutivo]", 0.0, (float) $valdebito[$i]));
+                } elseif ($valcredito[$i] != 0) {
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta[$i], (string) $tercero, (string) $cc[$i], "Reversado del recaudo $_POST[consecutivo]", (float) $valcredito[$i], 0.0));
+                }
+            }
+            if ($draft->lines() === []) {
+                /* The original has no lines: no reversal voucher is written (the store refuses an empty one). */
+                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                mysqli_commit($linkbd);
+                echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+            } elseif (($resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? '')))['status']) {
+                $sqlReversar = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('30', '$_POST[consecutivo]', '$comprobante_recaudo_reversion', '$consecutivoReversion')";
+                mysqli_query($linkbd, $sqlReversar);
+                mysqli_commit($linkbd);
+                echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+            } else {
+                mysqli_rollback($linkbd);
+                echo "<script>despliegamodalm('visible','2',encodeURIComponent(" . json_encode('No se pudo ejecutar la peticion: ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "));</script>";
+            }
         } else {
+            mysqli_rollback($linkbd);
             echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion: $e');</script>";
         }
     }

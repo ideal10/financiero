@@ -2,6 +2,13 @@
 
 namespace App\Treasury\PropertyTax\Accounting;
 
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherReader;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use DateTime;
 use InvalidArgumentException;
 use mysqli;
@@ -13,6 +20,9 @@ use Throwable;
  * payment: forgiveness (prescripción, comprobante type 18), exoneration (32)
  * and exemption (exento, 33). Used by api/forgiveness-vouchers.php and
  * api/exemption-vouchers.php and their reversals.
+ *
+ * The voucher is written and voided through VoucherStore, with the AMS
+ * user's closed period (AmsUser).
  *
  * The rules are AMS v0.1's (`PrescripcionController::store`), themselves the
  * legacy screens' (teso-prescripciones.php, teso-exoneracionpredios.php): per
@@ -239,13 +249,14 @@ final class SettlementVoucherAccounting
     }
 
     /**
-     * Writes the voucher and records it. The caller owns the transaction.
-     * Every NOT NULL column is given a value, as AMS v0.1 did, so the inserts
-     * do not depend on the server running without strict SQL mode.
+     * Writes the voucher (VoucherStore, the next number of its type) and
+     * records it. The caller owns the transaction.
      *
      * @param array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}> $lines
      *
      * @return int the voucher number (`numerotipo`)
+     *
+     * @throws InvalidVoucherWrite when the period is closed to the user or the voucher does not balance
      */
     public static function record(
         mysqli $con,
@@ -255,46 +266,24 @@ final class SettlementVoucherAccounting
         string $concept,
         string $date,
         string $thirdParty,
-        string $cadastralCode
+        string $cadastralCode,
+        WriteGuard $guard
     ): int {
-        $result = $con->query("SELECT MAX(numerotipo) AS latest FROM comprobante_cab WHERE tipo_comp = {$voucherType} FOR UPDATE");
-        $voucherNumber = ((int) ($result->fetch_assoc()['latest'] ?? 0)) + 1;
-
-        $totalDebit = array_sum(array_column($lines, 'debit'));
-        $totalCredit = array_sum(array_column($lines, 'credit'));
-
-        $stmt = $con->prepare(
-            'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)'
-        );
-        $stmt->bind_param('iissddd', $voucherNumber, $voucherType, $date, $concept, $totalDebit, $totalDebit, $totalCredit);
-        $stmt->execute();
-
-        $voucherId = "{$voucherType} {$voucherNumber}";
-        $year = substr($date, 0, 4);
-        $stmt = $con->prepare(
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
-                vigencia, tipo_comp, numerotipo, numacti, cantarticulo, cedula_catastral)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, 1, ?, ?, ?, 0, 0, ?)"
-        );
-
-        foreach ($lines as $line) {
-            $stmt->bind_param(
-                'sssssddsiis',
-                $voucherId,
+        $voucherLines = array_map(
+            fn (array $line): VoucherLine => VoucherLine::of(
                 $line['account'],
                 $thirdParty,
                 $line['cost_center'],
                 $line['description'],
-                $line['debit'],
-                $line['credit'],
-                $year,
-                $voucherType,
-                $voucherNumber,
-                $cadastralCode
-            );
-            $stmt->execute();
-        }
+                (float) $line['debit'],
+                (float) $line['credit'],
+                ['cadastral_code' => $cadastralCode]
+            ),
+            $lines
+        );
+        $voucherNumber = (new VoucherStore($con))
+            ->create($voucherType, null, $date, $concept, $voucherLines, HeaderTotals::Full, $guard)
+            ->key->number;
 
         $stmt = $con->prepare(
             'INSERT INTO ams_settlement_vouchers (tipo_comp, ams_consecutive, numerotipo, created_at) VALUES (?, ?, ?, NOW())'
@@ -316,7 +305,7 @@ final class SettlementVoucherAccounting
      *
      * @throws InvalidPayloadException
      */
-    public static function book(mysqli $con, array $input, string $consecutiveField, int $voucherType, string $label): array
+    public static function book(mysqli $con, array $input, string $consecutiveField, int $voucherType, string $label, WriteGuard $guard): array
     {
         $years = self::validate($input, $consecutiveField);
         $amsConsecutive = (int) $input[$consecutiveField];
@@ -359,7 +348,8 @@ final class SettlementVoucherAccounting
                 strtoupper($label) . " No. {$amsConsecutive} COD CAT {$cadastralCode}",
                 $date,
                 $thirdParty,
-                $cadastralCode
+                $cadastralCode,
+                $guard
             );
             $con->commit();
         } catch (Throwable $e) {
@@ -372,14 +362,15 @@ final class SettlementVoucherAccounting
     }
 
     /**
-     * Voids (estado 0) the voucher booked for an AMS document, the way the
-     * legacy annul screens deactivated them. Never touches tesoprediosavaluos:
-     * AMS owns which years are outstanding. Idempotent. Returns the response
-     * body.
+     * Voids (estado 0, header and lines, through VoucherStore) the voucher
+     * booked for an AMS document. Never touches tesoprediosavaluos: AMS owns
+     * which years are outstanding. Idempotent. Returns the response body.
      *
      * @return array<string, mixed>
+     *
+     * @throws InvalidVoucherWrite when the voucher's period is closed to the user
      */
-    public static function reverse(mysqli $con, int $voucherType, int $amsConsecutive): array
+    public static function reverse(mysqli $con, int $voucherType, int $amsConsecutive, WriteGuard $guard): array
     {
         if ($con->query("SHOW TABLES LIKE 'ams_settlement_vouchers'")->num_rows === 0) {
             return ['ok' => true, 'nothing_to_reverse' => true];
@@ -396,18 +387,14 @@ final class SettlementVoucherAccounting
         }
 
         $voucherNumber = $entry['voucher_number'];
-        $voucherId = "{$voucherType} {$voucherNumber}";
+        $key = new VoucherKey($voucherType, $voucherNumber);
 
         $con->begin_transaction();
 
         try {
-            $stmt = $con->prepare('UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp = ? AND numerotipo = ?');
-            $stmt->bind_param('ii', $voucherType, $voucherNumber);
-            $stmt->execute();
-
-            $stmt = $con->prepare("UPDATE comprobante_det SET estado = '0' WHERE id_comp = ?");
-            $stmt->bind_param('s', $voucherId);
-            $stmt->execute();
+            if ((new VoucherReader($con))->activeHeaderExists($key)) {
+                (new VoucherStore($con))->annul($key, $guard);
+            }
 
             $stmt = $con->prepare(
                 'UPDATE ams_settlement_vouchers SET reversed_at = NOW() WHERE tipo_comp = ? AND ams_consecutive = ?'

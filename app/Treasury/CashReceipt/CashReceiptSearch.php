@@ -4,21 +4,19 @@ declare(strict_types=1);
 
 namespace App\Treasury\CashReceipt;
 
+use App\Treasury\BankChange\ReceiptType;
+
 /**
  * The filters of the cash receipt search (teso-buscarecibocaja.php): numero,
  * fecha_inicial and fecha_final (Y-m-d), tipo, pagina and por_pagina.
  *
  * As on the legacy screen, the number is a LIKE pattern without wildcards,
- * the dates only filter when both are given, and nothing is listed until the
- * number or a date is given: the type alone is not enough.
+ * the dates only filter when both are given, nothing is listed until the
+ * number or a date is given (the type alone is not enough), and reversal
+ * documents (movement 301) are left out.
  */
-final readonly class CashReceiptSearch
+final readonly class CashReceiptSearch implements CashReceiptFilters
 {
-    /** The page sizes of the legacy screen; any other value shows every receipt. */
-    public const array PAGE_SIZES = [10, 20, 30, 50, 100];
-
-    public const int DEFAULT_PAGE_SIZE = 10;
-
     /**
      * @param  int|null  $perPage  null shows every receipt
      */
@@ -68,15 +66,73 @@ final readonly class CashReceiptSearch
         return $this->dateFrom !== '' && $this->dateTo !== '';
     }
 
+    public function conditions(): array
+    {
+        $sql = " AND r.tipo_mov != '301'";
+        $parameters = [];
+        if ($this->number !== '') {
+            $sql .= ' AND r.id_recibos LIKE ?';
+            $parameters[] = $this->number;
+        }
+        if ($this->type !== '') {
+            $sql .= ' AND r.tipo = ?';
+            $parameters[] = $this->type;
+        }
+        if ($this->hasDateRange()) {
+            $sql .= ' AND r.fecha BETWEEN ? AND ?';
+            $parameters[] = $this->dateFrom;
+            $parameters[] = $this->dateTo;
+        }
+
+        return ['sql' => $sql, 'parameters' => $parameters];
+    }
+
     /**
-     * The same search with every receipt on one page, for the Excel file.
+     * The number, the dates (only when both were given, as they only filter
+     * then) and the type.
      */
-    public function allRows(): self
+    public function filterLabel(): string
+    {
+        $filters = [];
+        if ($this->number !== '') {
+            $filters[] = 'Recibo: '.$this->number;
+        }
+        if ($this->hasDateRange()) {
+            $filters[] = 'Del '.self::displayDate($this->dateFrom).' al '.self::displayDate($this->dateTo);
+        }
+        if ($this->type !== '') {
+            $filters[] = 'Tipo: '.ReceiptType::labelOf($this->type);
+        }
+
+        return $filters === [] ? 'Sin filtros' : implode('   ·   ', $filters);
+    }
+
+    public function page(): int
+    {
+        return $this->page;
+    }
+
+    public function perPage(): ?int
+    {
+        return $this->perPage;
+    }
+
+    public function allRows(): static
     {
         return new self($this->number, $this->dateFrom, $this->dateTo, $this->type, 1, null);
     }
 
-    private static function isDate(string $date): bool
+    /**
+     * A Y-m-d date as d/m/Y, or as it is when it is not one.
+     */
+    public static function displayDate(string $date): string
+    {
+        $parts = explode('-', $date);
+
+        return count($parts) === 3 ? "{$parts[2]}/{$parts[1]}/{$parts[0]}" : $date;
+    }
+
+    public static function isDate(string $date): bool
     {
         return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
     }

@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;
@@ -144,7 +148,7 @@ final class BankChangeRepository
      *
      * @throws InvalidBankChange when the disbursement got a change meanwhile
      */
-    public function record(BankChangeRequest $request, DisbursementBankDetails $current, string $user, string $changedOn, ?AuditEntry $audit = null): void
+    public function record(BankChangeRequest $request, DisbursementBankDetails $current, string $user, string $changedOn, WriteGuard $guard, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
@@ -158,12 +162,11 @@ final class BankChangeRepository
                 "UPDATE {$this->book->table()} SET banco = ?, cheque = ?, cuentabanco = ?, pago = ? WHERE id_egreso = ? AND tipo_mov = ?",
                 [$request->account->account, $request->reference, $request->account->number, $request->method->value, $current->number, self::MOVEMENT],
             );
-            Query::execute(
-                $this->connection,
-                "UPDATE comprobante_det SET cheque = ?, cuenta = ?
-                  WHERE tipo_comp = ? AND numerotipo = ? AND (detalle LIKE '%banco%' OR detalle LIKE '%Banco%')",
-                [$request->reference, $request->account->account, $this->book->voucherType(), $current->number],
-            );
+            try {
+                (new VoucherStore($this->connection))->reassignLines(new VoucherKey((int) $this->book->voucherType(), (int) $current->number), null, $request->account->account, $guard, cheque: $request->reference, detailLike: '%banco%');
+            } catch (InvalidVoucherWrite $e) {
+                throw new InvalidBankChange($e->getMessage());
+            }
             Query::execute(
                 $this->connection,
                 "INSERT INTO {$this->book->changeTable()} (id_egreso, banco_ant, banco_nu, fecha_mod, usuario, objeto, cheque_ant, cheque_nu, tipo_ant, tipo_nu, cuentabanco_ant, cuentanbanco_nu)

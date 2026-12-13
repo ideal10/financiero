@@ -68,7 +68,7 @@
 					<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path>
 				</svg>
 			</button>
-			<button type="button" onclick="location.href='cont-recibocaja-reflejar.php'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+			<button type="button" onclick="location.href='contabilidad/herramientas/reflejar/recibo-caja/ver'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
 				<span>Atrás</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 					<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
@@ -107,17 +107,16 @@
 				$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null);
-				// AMS is told first; nothing local changes unless it agrees.
+				// Everything local is done in one transaction and AMS is asked last, right
+				// before the commit: nothing local changes unless AMS and the voucher store agree.
 				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
-				$errorAms = $anulacion->reverseInAms($row);
-				if ($errorAms !== null) {
-					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
+				$linkbd->begin_transaction();
+				//********Comprobante contable (tipo 5) anulado por VoucherStore: periodo cerrado, conciliacion cerrada
+				$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(5, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				if (! $resultadoComprobante['status']) {
+					$linkbd->rollback();
+					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>" . htmlspecialchars($resultadoComprobante['msg'], ENT_QUOTES, 'UTF-8') . "</div>";
 				} else {
-					//********Comprobante contable en 000000000000
-					$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='5' and numerotipo=$row[0]";
-					mysqli_query($linkbd, $sqlr);
-					$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='5 $row[0]'";
-					mysqli_query($linkbd, $sqlr);
 					$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='16' and numerotipo=$row[0]";
 					mysqli_query($linkbd, $sqlr);
 					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
@@ -146,6 +145,13 @@
 					}
 					$sqlr = "delete from pptorecibocajappto where idrecibo=$row[0]";
 					$resp = mysqli_query($linkbd, $sqlr);
+					$errorAms = $anulacion->reverseInAms($row);
+					if ($errorAms !== null) {
+						$linkbd->rollback();
+						echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";
+					} else {
+						$linkbd->commit();
+					}
 				}
 			}
 			//if($_POST[oculto])
@@ -247,7 +253,7 @@
 					$ntercero = buscatercero($rowt[0]);
 					fputs($Descriptor1, "$row[0];;$row[2];$rowt[0];$ntercero;$row[8];$row[4];" . $tipos[$row[10] - 1] . ";$row[9]\r\n");
 					echo "
-							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('cont-recibocaja-reflejar.php?idrecibo=$row[0]','_self');\">
+							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase;cursor:pointer' onDblClick=\"window.open('contabilidad/herramientas/reflejar/recibo-caja/ver/$row[0]','_self');\">
 								<td>$row[0]</td>
 								<td>$row[17]</td>
 								<td>$row[2]</td>
@@ -260,7 +266,7 @@
 						echo "<td style='text-align:center;'><img src='imagenes/confirm.png'></td>";
 					if ($row[9] == 'N')
 						echo "<td style='text-align:center;'><img src='imagenes/del3.png'></td>";
-					echo "<td style='text-align:center;'><a href='cont-recibocaja-reflejar.php?idrecibo=$row[0]'><img src='imagenes/buscarep.png'/></a></td>
+					echo "<td style='text-align:center;'><a href='contabilidad/herramientas/reflejar/recibo-caja/ver/$row[0]'><img src='imagenes/buscarep.png'/></a></td>
 							</tr>";
 					$con += 1;
 					$aux = $iter;

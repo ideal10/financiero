@@ -329,26 +329,35 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-anticipos-doce.php")) {
 		<input type="hidden" name="codigoComprobante" id="codigoComprobante" value="0">
 
 		<?php
+		/*
+		 * The repair adds the adjustment lines to the voucher through VoucherStore:
+		 * the active voucher is rewritten with its lines plus the adjustment, or
+		 * created with the adjustment when the payment has none. Answers ['status', 'msg'].
+		 */
+		$repararComprobante = function (\App\Accounting\Voucher\VoucherKey $voucherKey, string $fecha, string $concepto, array $lineas) use ($linkbd): array {
+			$store = new \App\Accounting\Voucher\VoucherStore($linkbd);
+			$guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+			try {
+				$cabecera = $store->reader()->activeHeader($voucherKey);
+				if ($cabecera !== null) {
+					$store->update($voucherKey, $cabecera->date, $cabecera->concept, [...$store->reader()->lines($voucherKey), ...$lineas], $guard);
+				} elseif ($store->reader()->headerDates($voucherKey) === []) {
+					$store->create($voucherKey->type, $voucherKey->number, $fecha, $concepto, $lineas, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guard);
+				} else {
+					return ['status' => false, 'msg' => \App\Accounting\Voucher\VoucherStore::ALREADY_ANNULLED];
+				}
+
+				return ['status' => true, 'msg' => ''];
+			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				return ['status' => false, 'msg' => $e->getMessage()];
+			}
+		};
 		if ($_POST['oculto'] == '3') {
 
 			if ($_POST['codigoComprobante'] != "0") {
 
-				$validacion01 = 1;
-
 				$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo) FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
 				$rowsp = ($legacyQueryResult = mysqli_query($linkbd, $sqlsp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-
-				$vigencia = $rowsp['YEAR(fecha_recaudo)'];
-
-				$sqlcont = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$codigoComprobante'";
-				$rowcont = ($legacyQueryResult = mysqli_query($linkbd, $sqlcont)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-				$validacion01 = ($legacyQueryResult = mysqli_query($linkbd, $sqlcont)) instanceof \mysqli_result ? mysqli_num_rows($legacyQueryResult) : null;
-
-				if ($validacion01 == 0) {
-
-					$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
-					mysqli_query($linkbd, $sqlComprobanteCab);
-				}
 
 				$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
 				$resServicio = mysqli_query($linkbd, $sqlServicio);
@@ -364,28 +373,41 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-anticipos-doce.php")) {
 
 				$cuentaBancaria = "111005001";
 
+				$terceroAjuste = (string) ($rowsp['documento'] ?? '');
+				$ccAjuste = (string) ($rowServicio[1] ?? '');
+				$detalleAjuste = (string) ($rowsp['concepto'] ?? '');
 				if ($_POST['diferencia'] > 0) {
-
-					$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
-					mysqli_query($linkbd, $sqlComprobanteDet);
-
-					$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
-					mysqli_query($linkbd, $sqlComprobanteDet);
+					$valorAjuste = (float) $_POST['diferencia'];
+					$lineasAjuste = [
+						\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+						\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+					];
 				} else {
 
 					$_POST['diferencia'] = $_POST['diferencia'] * -1;
-
-					$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
-					mysqli_query($linkbd, $sqlComprobanteDet);
-
-					$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
-					mysqli_query($linkbd, $sqlComprobanteDet);
+					$valorAjuste = (float) $_POST['diferencia'];
+					$lineasAjuste = [
+						\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+						\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+					];
 				}
+				$resultado = $repararComprobante(new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $_POST['codigoComprobante']), (string) ($rowsp['fecha_recaudo'] ?? ''), $detalleAjuste, $lineasAjuste);
 
-				echo "
+				if ($resultado['status']) {
+					echo "
 							<script>
 								document.form2.submit();
 							</script>";
+				} else {
+					echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error en reflejar',
+									text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "
+								})
+							</script>";
+				}
 			} else {
 
 				echo "
@@ -403,6 +425,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-anticipos-doce.php")) {
 
 			$sqlsp = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo, YEAR(fecha_recaudo), documento, concepto FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 			$ressp = mysqli_query($linkbd, $sqlsp);
+			$erroresReflejo = [];
 			while ($rowsp = $ressp instanceof \mysqli_result ? mysqli_fetch_assoc($ressp) : null) {
 
 				$diferencia = 0;
@@ -418,12 +441,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-anticipos-doce.php")) {
 
 				$diferencia = $rowsp['valor_pago'] - $valorBanco;
 
-				if ($validacion01 == 0) {
-
-					//crea cabecera en comprobantes
-					$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$rowsp[codigo_recaudo]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
-					mysqli_query($linkbd, $sqlComprobanteCab);
-				}
+				/* A payment without a voucher and without a difference gets no voucher: the store refuses one with no lines. */
 
 				if ($diferencia != 0) {
 
@@ -443,33 +461,47 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-anticipos-doce.php")) {
 
 					$cuentaBancaria = "111005001";
 
+					$terceroAjuste = (string) ($rowsp['documento'] ?? '');
+					$ccAjuste = (string) ($rowServicio[1] ?? '');
+					$detalleAjuste = (string) ($rowsp['concepto'] ?? '');
 					if ($diferencia > 0) {
 
 						$diferencia = round($diferencia, 2);
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$diferencia', 0, '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$diferencia', '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
+						$lineasAjuste = [
+							\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, (float) $diferencia, 0.0),
+							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, (float) $diferencia),
+						];
 					} else {
 
 						$diferencia = $diferencia * -1;
 						$diferencia = round($diferencia, 2);
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$diferencia', 0, '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $rowsp[codigo_recaudo]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$diferencia', '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
+						$lineasAjuste = [
+							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, (float) $diferencia, 0.0),
+							\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, (float) $diferencia),
+						];
+					}
+					$resultado = $repararComprobante(new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $rowsp['codigo_recaudo']), (string) $rowsp['fecha_recaudo'], $detalleAjuste, $lineasAjuste);
+					if (!$resultado['status']) {
+						$erroresReflejo[] = $rowsp['codigo_recaudo'] . ': ' . $resultado['msg'];
 					}
 				}
 			}
 
-			echo "
+			if ($erroresReflejo === []) {
+				echo "
 						<script>
 							document.form2.submit();
 						</script>";
+			} else {
+				echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'No se reflejaron algunos comprobantes',
+								text: " . json_encode(implode(' | ', $erroresReflejo), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "
+							}).then(() => document.form2.submit());
+						</script>";
+			}
 		}
 		?>
 

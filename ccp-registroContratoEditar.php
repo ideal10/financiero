@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 								<div class="form-control w-25">
 									<label class="form-label" for="">Banco<span class="text-danger fw-bolder">*</span></label>
 									<div class="d-flex">
-										<input type="number" :value="numCuentaBanco" disabled>
+										<input type="text" :value="numCuentaBanco" disabled>
 									</div>
 								</div>
 							</div>

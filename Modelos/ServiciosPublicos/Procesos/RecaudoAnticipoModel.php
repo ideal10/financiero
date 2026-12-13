@@ -183,79 +183,32 @@ class RecaudoAnticipoModel extends Mysql {
         return $requestId;
     }
 
-    public function insertComprobanteCab(int $recaudoAnticipoId, string $fechaRecaudo, string $codigoUsuario) {
-        $insertCont = "
-            INSERT INTO comprobante_cab (
-                numerotipo,
-                tipo_comp,
-                fecha,
-                concepto,
-                estado
-            ) Values (
-                ?, ?, ?, ?, ?
-            )
-        ";
-
-        $values = [
-            $recaudoAnticipoId,
-            $this->tipoComprobante,
-            "$fechaRecaudo",
-            "Pago por anticipo del usuario $codigoUsuario",
-            "1"
-        ];
-
-        $request = $this->insert($insertCont, $values);
-        return $request;
-    }
-
-    public function insertComprobanteDet(int $recaudoAnticipoId, array $params) {
-        $insertCont = "
-            INSERT INTO comprobante_det (
-                id_comp,
-                cuenta,
-                tercero,
-                centrocosto,
-                detalle,
-                valdebito,
-                valcredito,
-                estado,
-                vigencia
-            ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?
-            )
-        ";
-
+    /**
+     * Writes the advance payment's type 40 voucher (numbered as the payment) through
+     * VoucherStore for $strUsuario.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function insertComprobante(int $recaudoAnticipoId, array $params, string $strUsuario) {
         $cuentaPago = $params['medio_pago'] == 'caja' ? $this->getCuentaCaja() : $params['banco'];
         $centroCostos = $this->getCentroCostosServicio(1);
         $cuentaAnticipo = $this->getCuentaAnticipos("SA", 10, $centroCostos);
-        $vigencia = date('Y', strtotime($params['fecha_recaudo']));
 
-        $valuesDebito = [
-            "$this->tipoComprobante $recaudoAnticipoId",
-            "$cuentaPago",
-            "$params[documento_tercero]",
-            "$centroCostos",
-            "Recaudo por anticipo",
-            $params['total_abono'],
-            0,
-            1,
-            "$vigencia"
+        $lineas = [
+            \App\Accounting\Voucher\VoucherLine::of((string) $cuentaPago, (string) $params['documento_tercero'], (string) $centroCostos, "Recaudo por anticipo", (float) $params['total_abono'], 0.0),
+            \App\Accounting\Voucher\VoucherLine::of((string) $cuentaAnticipo, (string) $params['documento_tercero'], (string) $centroCostos, "Recaudo por anticipo", 0.0, (float) $params['total_abono']),
         ];
 
-        $valuesCredito = [
-            "$this->tipoComprobante $recaudoAnticipoId",
-            "$cuentaAnticipo",
-            "$params[documento_tercero]",
-            "$centroCostos",
-            "Recaudo por anticipo",
-            0,
-            $params['total_abono'],
-            1,
-            "$vigencia"
-        ];
-
-        $this->insert($insertCont, $valuesDebito);
-        $this->insert($insertCont, $valuesCredito);
+        $con = \App\Database::mysqli();
+        (new \App\Accounting\Voucher\VoucherStore($con))->create(
+            (int) $this->tipoComprobante,
+            $recaudoAnticipoId,
+            (string) $params['fecha_recaudo'],
+            "Pago por anticipo del usuario $params[codigo_usuario]",
+            $lineas,
+            \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+        );
         return true;
     }
 
@@ -403,17 +356,18 @@ class RecaudoAnticipoModel extends Mysql {
         return $row;
     }
 
-    public function setEstadoComprobante($id) {
-        $updateEstado = "
-            UPDATE
-                comprobante_cab
-            SET
-                estado = ?
-            WHERE
-                tipo_comp = '$this->tipoComprobante'
-                AND numerotipo = '$id'
-        ";
-        $row = $this->update($updateEstado, ['0']);
-        return $row;
+    /**
+     * Annuls the payment's type 40 voucher (header and lines) through VoucherStore for
+     * $strUsuario; a payment without an active voucher has nothing to annul.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the annulment is refused
+     */
+    public function setEstadoComprobante($id, string $strUsuario) {
+        $con = \App\Database::mysqli();
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $this->tipoComprobante, (int) $id);
+        if ((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)) {
+            (new \App\Accounting\Voucher\VoucherStore($con))->annul($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
+        }
+        return 1;
     }
 }

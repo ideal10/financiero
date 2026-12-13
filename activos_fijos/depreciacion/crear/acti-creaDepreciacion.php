@@ -150,13 +150,14 @@
 
                 if (checkBlock("$_SESSION[cedulausu]", "$fechaDocumento")) {
                     //save cabeceras
+                    /* The depreciation and its voucher (type 78, through VoucherStore) are written together: a refused voucher rolls the depreciation back. */
+                    $this->beginTransaction();
                     $sql_cab_depreciacion = "INSERT INTO actidepactivo_cab (id_dep, mes, vigencia, fecha, estado, tipo_mov) VALUES (?, ?, ?, ?, ?, ?)";
                     $values_cab_depreciacion = [$consecutivo, $mes, "$vigencia", "$fechaDocumento", "S", "201"];
                     $this->insert($sql_cab_depreciacion, $values_cab_depreciacion);
 
-                    $sql_cab_contabilidad = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, estado) VALUES (?, ?, ?, ?, ?, ?)";
-                    $values_cab_contabilidad = [$consecutivo, 78, "$fechaDocumento", "DEPRECIACION DEL MES $mes del año $vigencia", 0, 1];
-                    $this->insert($sql_cab_contabilidad, $values_cab_contabilidad);
+                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(78, (int) $consecutivo);
+                    $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaDocumento, "DEPRECIACION DEL MES $mes del año $vigencia");
 
                     //save detalles
                     foreach ($activos as $activo) {
@@ -171,21 +172,23 @@
                             $sql_cuentas = "SELECT cuenta_debito, cuenta_credito, centro_costos FROM acti_depreciacionactivos_det WHERE tipo = $tipo";
                             $cuentas = $this->select($sql_cuentas);
                             
-                            $sql_det_cont = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti) 
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-                            $value_debito = ["78 $consecutivo", "$cuentas[cuenta_debito]", "$entidad[nit]", "$cuentas[centro_costos]", "Depreciacion activo $activo[placa] $nombre", $activo["valorDepreciarMensual"], 0, "1", "$vigencia", 78, $consecutivo, "$activo[placa]"];
-                            $this->insert($sql_det_cont, $value_debito);
-
-                            $value_credito = ["78 $consecutivo", "$cuentas[cuenta_credito]", "$entidad[nit]", "$cuentas[centro_costos]", "Depreciacion activo $activo[placa] $nombre", 0, $activo["valorDepreciarMensual"], "1", "$vigencia", 78, $consecutivo, "$activo[placa]"];
-                            $this->insert($sql_det_cont, $value_credito);
+                            $extra = ['asset_number' => (float) $activo['placa']];
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas['cuenta_debito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion activo $activo[placa] $nombre", (float) $activo["valorDepreciarMensual"], 0.0, $extra));
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion activo $activo[placa] $nombre", 0.0, (float) $activo["valorDepreciarMensual"], $extra));
 
                             $sql_update = "UPDATE acticrearact_det SET fechaultdep = ? WHERE placa = $activo[placa]";
                             $value_update = ["$fechaDepreciacion"];
                             $this->update($sql_update, $value_update);
                         }
                     }
-                    $arrResponse = ["status"=>true];
+                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    if ($resultadoComprobante['status']) {
+                        $this->commit();
+                        $arrResponse = ["status"=>true];
+                    } else {
+                        $this->rollBack();
+                        $arrResponse = ["status"=>false,"msg"=>$resultadoComprobante['msg']];
+                    }
                 }
                 else {
                     $arrResponse = ["status"=>false,"msg"=>"Fecha de creacion del documento bloqueada"];

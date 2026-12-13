@@ -278,6 +278,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
         $vigencia = $f[3];
         $codigoComprobante = '29';
 
+        /* The invoice and its type 29 voucher are saved together: the voucher goes through VoucherStore and a refusal rolls the invoice back. */
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $_POST['nueva_factura']);
+        mysqli_begin_transaction($linkbd);
+
         $sql = "UPDATE srvreversion_factura SET factura_nueva_reversada = '$_POST[nueva_factura]', fecha_nueva_reversada = '$fecha' WHERE id = '$_POST[id_reversion]' ";
         mysqli_query($linkbd, $sql);
 
@@ -287,6 +291,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
         $id_cliente = $rowConsulta[0];
         $id_corte = $rowConsulta[1];
+        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, "Facturacion corte $id_corte de la factura numero $_POST[nueva_factura]");
 
         $sqlCorteDetalle = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$id_cliente', '$id_corte', '$_POST[nueva_factura]', 'S')";
         mysqli_query($linkbd, $sqlCorteDetalle);
@@ -328,12 +333,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Cargo Fijo", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -355,12 +358,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -383,12 +384,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -418,12 +417,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[1]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[1] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Consumo Basico", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -449,12 +446,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[0] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[0] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Subsidio", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -484,12 +479,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[0] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[0] ?? ''), "Facturacion Corte $id_corte de la factura $_POST[nueva_factura] Exoneracion", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -515,12 +508,10 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
 
                         for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[0] ?? ''), "Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion", 0.0, (float) $_POST['valor'][$x]));
                             }
                             if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
-                                $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[nueva_factura]','" . $concepto[$z][0] . "','$rowTerceros[0]','$rowServicio[0]','Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion','',0," . $_POST['valor'][$x] . ",'1' ,'$vigencia')";
-                                mysqli_query($linkbd, $sqlr);
+                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTerceros[0], (string) ($rowServicio[0] ?? ''), "Facturacion Corte $idcorte de la factura $_POST[nueva_factura] Contribucion", (float) $_POST['valor'][$x], 0.0));
                             }
                         }
                         break;
@@ -528,12 +519,13 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacion01.php")) {
             }
         }
         //cabecera comprobante
-        $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[nueva_factura]', '$codigoComprobante', '$fecha', 'Facturacion corte $id_corte de la factura numero $_POST[nueva_factura]', $valorTotal, $valorTotal, '1') ";
-        $resp = mysqli_query($linkbd, $sqlComprobanteCabecera);
-        if ($resp) {
+        $resp = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
+        if ($resp['status']) {
+            mysqli_commit($linkbd);
             echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
         } else {
-            echo "<script>despliegamodalm('visible','2','No se pudo ejecutar el guardado');</script>";
+            mysqli_rollback($linkbd);
+            echo "<script>despliegamodalm('visible','2',encodeURIComponent(" . json_encode('No se pudo ejecutar el guardado: ' . $resp['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "));</script>";
         }
     }
     ?>

@@ -62,11 +62,14 @@ class ReconocimientoLiquidacion extends Controllers{
                     $this->model->deleteDatos([
                         "fecha_inicial"=>$strFechaInicial,
                         "fecha_final"=>$strFechaFinal,
-                    ]);
+                    ], (string) $_SESSION['cedulausu']);
 
                     $arrResponse = ["status"=>true,"msg"=>"Datos restaurados correctamente."];
                     
                     $this->model->commit();
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollback();
+                    $arrResponse = ["status"=>false,"msg"=>"No se restauró el reconocimiento: ".$e->getMessage()];
                 } catch (Exception $e) {
                     $this->model->rollback();
                     $arrResponse = ["status"=>false,"msg"=>"No se ha podido restaurar, intente de nuevo.","error"=>$e->getMessage()];
@@ -90,11 +93,14 @@ class ReconocimientoLiquidacion extends Controllers{
                     $this->model->insertDatos([
                         "fecha_inicial"=>$strFechaInicial,
                         "fecha_final"=>$strFechaFinal,
-                    ]);
+                    ], (string) $_SESSION['cedulausu']);
 
                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente."];
                     
                     $this->model->commit();
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollback();
+                    $arrResponse = ["status"=>false,"msg"=>"No se guardó el reconocimiento: ".$e->getMessage()];
                 } catch (Exception $e) {
                     $this->model->rollback();
                     $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage()];

@@ -254,7 +254,7 @@ var app = new Vue({
                             
                                 Swal.fire(
                                     'Error!',
-                                    'No se pudo guardar.',
+                                    response.data.msg || 'No se pudo guardar.',
                                     'error'
                                 );
                             }

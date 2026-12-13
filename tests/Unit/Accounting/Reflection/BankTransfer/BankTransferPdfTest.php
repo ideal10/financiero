@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Accounting\Reflection\BankTransfer;
+
+use App\Accounting\Reflection\BankTransfer\BankTransfer;
+use App\Accounting\Reflection\BankTransfer\BankTransferLine;
+use App\Accounting\Reflection\BankTransfer\BankTransferPdf;
+use App\Pdf\Issuer;
+use PHPUnit\Framework\TestCase;
+
+final class BankTransferPdfTest extends TestCase
+{
+    public function test_a_transfer_fits_one_page(): void
+    {
+        $pdf = $this->pdf(3);
+
+        $pdf->render();
+
+        $this->assertSame(1, $pdf->getNumPages());
+        $this->assertStringStartsWith('%PDF-', $pdf->Output('', 'S'));
+    }
+
+    public function test_many_lines_flow_onto_more_pages(): void
+    {
+        $pdf = $this->pdf(80);
+
+        $pdf->render();
+
+        $this->assertGreaterThan(1, $pdf->getNumPages());
+    }
+
+    public function test_an_annulled_transfer_renders_with_its_watermark(): void
+    {
+        $pdf = $this->pdf(1, status: 'N', watermarks: [dirname(__DIR__, 5).'/assets/img/anulado.png']);
+
+        $this->assertStringStartsWith('%PDF-', $pdf->render()->Output('', 'S'));
+    }
+
+    /**
+     * @param  list<string>  $watermarks
+     */
+    private function pdf(int $lines, string $status = 'S', array $watermarks = []): BankTransferPdf
+    {
+        $line = new BankTransferLine(
+            'EXT',
+            '02',
+            'Hospital',
+            '77',
+            '01',
+            'Central',
+            '123',
+            '111005',
+            '900',
+            'Banco Agrario',
+            '01',
+            'Central',
+            '456',
+            '111006',
+            '901',
+            'Bancolombia',
+            1500.0,
+            '111099',
+            '310501',
+            '310502',
+        );
+        $transfer = new BankTransfer(77, '2026-03-10', 'Traslado de fondos', $status, '01', 'Municipio', '01', '242590', array_fill(0, $lines, $line));
+
+        return new BankTransferPdf(new Issuer('Municipio', '1'), $transfer, 'mil quinientos Pesos', null, 'jdoe', '10.0.0.1', $watermarks);
+    }
+}

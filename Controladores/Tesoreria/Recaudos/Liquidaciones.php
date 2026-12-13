@@ -383,7 +383,8 @@ class Liquidaciones extends Controllers{
                                 $detalle, 
                                 $intCausacion, 
                                 $strTercero,
-                                $strTipoLiquidacion
+                                $strTipoLiquidacion,
+                                (string) $_SESSION['cedulausu']
                             );
                             
                             $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;
@@ -404,7 +405,7 @@ class Liquidaciones extends Controllers{
                                     "medio_pago"=>$strMedioPago,
                                     "tipo_liquidacion"=>$strTipoLiquidacion
                                 ];
-                                $this->model->updateDatos($data);
+                                $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
 
                                 $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;
                                 HelperVarios::auditoria($intConsecutivo, 'editar',"",$info);
@@ -416,6 +417,9 @@ class Liquidaciones extends Controllers{
                         }
 
                         $this->model->commit();
+                    }catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollBack();
+                        $arrResponse = ["status" => false, "msg" => "No se guardó la liquidación: ".$e->getMessage()];
                     }catch (\Throwable $th) {
                         $this->model->rollBack();
                         $arrResponse = ["status" => false, "msg" => 'Ha ocurrido un error, intentelo de nuevo.'];
@@ -486,7 +490,7 @@ class Liquidaciones extends Controllers{
                                 "medio_pago"=>$request["medio_pago"],
                                 "tipo_liquidacion"=>$strTipoLiquidacion
                             ];
-                            $this->model->updateDatos($data);
+                            $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
 
                             HelperVarios::auditoria(
                                 $id, 
@@ -502,6 +506,9 @@ class Liquidaciones extends Controllers{
                             $arrResponse = ["status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]];
                         }
                         $this->model->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse = ["status"=>false,"msg"=>"No se reflejó la liquidación: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
@@ -627,7 +634,7 @@ class Liquidaciones extends Controllers{
                                     ]
                                 ];
                                 
-                                $this->model->deleteDatos($id,$strTipoLiquidacion);
+                                $this->model->deleteDatos($id,$strTipoLiquidacion,(string) $_SESSION['cedulausu']);
                                 HelperVarios::auditoria($id, 'anular',"",$info);
                                 $arrResponse = ["status"=>true,"msg"=>"Se ha anulado correctamente."];
                             }else{
@@ -638,6 +645,9 @@ class Liquidaciones extends Controllers{
                         }
     
                         $this->model->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse = ["status"=>false,"msg"=>"No se anuló la liquidación: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];

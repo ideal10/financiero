@@ -335,13 +335,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 
 				$tipoComprobante = 30;
 
-				//Limpia comprobantes
-				$queryClearCab = "DELETE FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$tipoComprobante'";
-				mysqli_query($linkbd, $queryClearCab);
-
-				$queryClearDet = "DELETE FROM comprobante_det WHERE id_comp = '$tipoComprobante $_POST[codigoComprobante]'";
-				mysqli_query($linkbd, $queryClearDet);
-
+				/* The voucher is written again through VoucherStore (it replaces the stored one). */
 				$sqlsp = "SELECT fecha, concepto, YEAR(fecha), id_cliente, numero_cuenta, valor_pago FROM srvrecibo_caja WHERE consecutivo = '$_POST[codigoComprobante]'";
 				$rowsp = ($legacyQueryResult = mysqli_query($linkbd, $sqlsp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
 
@@ -349,21 +343,28 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 				$numeroCuenta = $rowsp['numero_cuenta'];
 				$cuentasp = '131802001';
 				$valor = $rowsp['valor_pago'];
-				$vigencia = $rowsp['YEAR(fecha'];
 
-				$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $tipoComprobante, '$rowsp[fecha]', '$rowsp[concepto]', '1')";
-				mysqli_query($linkbd, $sqlComprobanteCab);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey($tipoComprobante, (int) $_POST['codigoComprobante']);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) ($rowsp['fecha'] ?? ''), (string) ($rowsp['concepto'] ?? ''), replaces: true);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, '02', (string) ($rowsp['concepto'] ?? ''), (float) $valor, 0.0));
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of($cuentasp, (string) $documento, '02', (string) ($rowsp['concepto'] ?? ''), 0.0, (float) $valor));
+				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
 
-				$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComprobante $_POST[codigoComprobante]', '$numeroCuenta', '$documento', '02', '$rowsp[concepto]', '$valor', 0, '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlComprobanteDet);
-
-				$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComprobante $_POST[codigoComprobante]', '$cuentasp', '$documento', '02', '$rowsp[concepto]', 0, '$valor', '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlComprobanteDet);
-
-				echo "
+				if ($resultado['status']) {
+					echo "
 						<script>
 							document.form2.submit();
 						</script>";
+				} else {
+					echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error en reflejar',
+								text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "
+							})
+						</script>";
+				}
 			} else {
 
 				echo "
@@ -383,37 +384,42 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 
 			$sqlsp = "SELECT consecutivo, fecha, concepto, YEAR(fecha), id_cliente, numero_cuenta, valor_pago  FROM srvrecibo_caja WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consecutivo ASC";
 			$ressp = mysqli_query($linkbd, $sqlsp);
+			$erroresReflejo = [];
 			while ($rowsp = $ressp instanceof \mysqli_result ? mysqli_fetch_assoc($ressp) : null) {
 
 				$tipoComprobante = 30;
 
-				//Limpia comprobantes
-				$queryClearCab = "DELETE FROM comprobante_cab WHERE numerotipo = '$rowsp[consecutivo]' AND tipo_comp = '$tipoComprobante'";
-				mysqli_query($linkbd, $queryClearCab);
-
-				$queryClearDet = "DELETE FROM comprobante_det WHERE id_comp = '$tipoComprobante $rowsp[consecutivo]'";
-				mysqli_query($linkbd, $queryClearDet);
-
+				/* Each voucher is written again through VoucherStore (it replaces the stored one). */
 				$documento = encuentraDocumentoTerceroConIdCliente($rowsp['id_cliente']);
 				$numeroCuenta = $rowsp['numero_cuenta'];
 				$cuentasp = '131802001';
 				$valor = $rowsp['valor_pago'];
-				$vigencia = $rowsp['YEAR(fecha'];
 
-				$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$rowsp[consecutivo]', $tipoComprobante, '$rowsp[fecha]', '$rowsp[concepto]', '1')";
-				mysqli_query($linkbd, $sqlComprobanteCab);
-
-				$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComprobante $rowsp[consecutivo]', '$numeroCuenta', '$documento', '02', '$rowsp[concepto]', '$valor', 0, '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlComprobanteDet);
-
-				$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComprobante $rowsp[consecutivo]', '$cuentasp', '$documento', '02', '$rowsp[concepto]', 0, '$valor', '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlComprobanteDet);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey($tipoComprobante, (int) $rowsp['consecutivo']);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $rowsp['fecha'], (string) $rowsp['concepto'], replaces: true);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, '02', (string) $rowsp['concepto'], (float) $valor, 0.0));
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of($cuentasp, (string) $documento, '02', (string) $rowsp['concepto'], 0.0, (float) $valor));
+				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+				if (!$resultado['status']) {
+					$erroresReflejo[] = $rowsp['consecutivo'] . ': ' . $resultado['msg'];
+				}
 			}
 
-			echo "
+			if ($erroresReflejo === []) {
+				echo "
 						<script>
 							document.form2.submit();
 						</script>";
+			} else {
+				echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'No se reflejaron algunos comprobantes',
+								text: " . json_encode(implode(' | ', $erroresReflejo), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "
+							}).then(() => document.form2.submit());
+						</script>";
+			}
 		}
 		?>
 

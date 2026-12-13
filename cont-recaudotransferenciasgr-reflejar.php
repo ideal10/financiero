@@ -758,9 +758,8 @@ date_default_timezone_set("America/Bogota");
                     if ($_POST['tipomovimiento'] == '101') {
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
+                        /* The voucher (type 46) is written through VoucherStore (closed period, balance, closed bank reconciliation), together with the budget lines in one transaction. */
                         //*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-                        $sqlr = "DELETE from comprobante_cab where numerotipo='$_POST[idcomp]' and tipo_comp='46'";
-                        mysqli_query($linkbd, $sqlr);
                         $consec = $_POST['idcomp'];
                         if ($_POST['estadoc'] == 'S') {
                             $esta = 1;
@@ -768,11 +767,10 @@ date_default_timezone_set("America/Bogota");
                             $esta = 0;
                         }
                         //***cabecera comprobante
-                        $sqlr = "INSERT into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,46,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,$_POST[totalc],$_POST[totalc],0,'$esta')";
-                        mysqli_query($linkbd, $sqlr);
-                        $idcomp = mysqli_insert_id($linkbd);
-                        $sqlr = "DELETE from comprobante_det where id_comp=46 and numerotipo=$_POST[idcomp]";
-                        mysqli_query($linkbd, $sqlr);
+                        $voucherKey = new \App\Accounting\Voucher\VoucherKey(46, (int) $consec);
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+                        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+                        $linkbd->begin_transaction();
 
                         for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             $selectCuenta = "SELECT cuentacontable FROM tesomediodepago WHERE id = '" . $_POST['dcoding'][$x] . "' AND estado = 'S' LIMIT 1";
@@ -780,91 +778,10 @@ date_default_timezone_set("America/Bogota");
                             $rowCuenta = $resCuenta instanceof \mysqli_result ? mysqli_fetch_row($resCuenta) : null;
                             $valorcred = $_POST['dvalores'][$x];
                             $valordeb = 0;
-                            $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','" . $rowCuenta[0] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-                            mysqli_query($linkbd, $sqlr);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($rowCuenta[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
                             $valordeb = $_POST['dvalores'][$x];
                             $valorcred = 0;
-                            $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-                            mysqli_query($linkbd, $sqlr);
-
-                            //***** BUSQUEDA INGRESO ********
-                            /* $sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det where codigo='".$_POST['dcoding'][$x]."')";
-                                $resi=mysqli_query($linkbd, $sqlri);
-                                while($rowi=mysqli_fetch_row($resi))
-                                {
-                                    //**** busqueda concepto contable*****
-                                    $sq="select fechainicial from conceptoscontables_det where codigo='".$rowi[2]."' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-                                    $re=mysqli_query($linkbd, $sq);
-                                    while($ro=mysqli_fetch_assoc($re))
-                                    {
-                                        $_POST['fechacausa']=$ro["fechainicial"];
-                                    }
-                                    $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowi[2]." and tipo='C' and fechainicial='".$_POST['fechacausa']."'";
-                                    $resc=mysqli_query($linkbd, $sqlrc);
-                                    while($rowc=mysqli_fetch_row($resc))
-                                    {
-                                        $porce=$rowi[5];
-                                        if($_POST['cc']==$rowc[5])
-                                        {
-                                            if($rowc[6]=='S')
-                                            {
-                                                $valorcred=$_POST['dvalores'][$x];
-                                                $valordeb=0;
-                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowc[4]."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
-                                                mysqli_query($linkbd, $sqlr);
-                                                $valordeb=$_POST['dvalores'][$x];
-                                                $valorcred=0;
-                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
-                                                mysqli_query($linkbd, $sqlr);
-                                            }
-                                        }
-                                    }
-
-                                    if($_POST['tiporet']!='M')
-                                    {
-                                        $sqlSelectRetention = "SELECT TRD.conceptocausa, TRD.conceptosgr FROM tesoretenciones  AS TR, tesoretenciones_det AS TRD WHERE TR.destino='$_POST[tiporet]' AND TR.codigo=TRD.codigo AND TR.estado='S' AND TRD.conceptocausa!='-1' AND TRD.conceptocausa!='' AND TR.tipo='S' LIMIT 1";
-                                        $resConsult = mysqli_query($linkbd, $sqlSelectRetention);
-                                        $rowRetention = mysqli_fetch_row($resConsult);
-
-                                        $sq="select fechainicial from conceptoscontables_det where codigo='".$rowRetention[0]."' and modulo='4' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-                                        $re=mysqli_query($linkbd, $sq);
-                                        while($ro=mysqli_fetch_assoc($re))
-                                        {
-                                            $_POST['fechacausa']=$ro["fechainicial"];
-                                        }
-                                        $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowRetention[0]." and tipo='RE' and fechainicial='".$_POST['fechacausa']."'";
-                                        $resc=mysqli_query($linkbd, $sqlrc);
-                                        while($rowc=mysqli_fetch_row($resc))
-                                        {
-                                            if($rowc[6]=='S')
-                                            {
-                                                $valorcred=$_POST['dvalores'][$x];
-                                                $valordeb=0;
-                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowc[4]."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
-                                                mysqli_query($linkbd, $sqlr);
-                                            }
-                                        }
-
-                                        $sq="select fechainicial from conceptoscontables_det where codigo='".$rowRetention[1]."' and modulo='4' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-                                        $re=mysqli_query($linkbd, $sq);
-                                        while($ro=mysqli_fetch_assoc($re))
-                                        {
-                                            $_POST['fechacausa']=$ro["fechainicial"];
-                                        }
-                                        $sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=".$rowRetention[1]." and tipo='SR' and fechainicial='".$_POST['fechacausa']."'";
-                                        $resc=mysqli_query($linkbd, $sqlrc);
-                                        while($rowc=mysqli_fetch_row($resc))
-                                        {
-                                            if($rowc[4]!='')
-                                            {
-                                                $valorcred=0;
-                                                $valordeb=$_POST['dvalores'][$x];
-                                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowc[4]."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
-                                                mysqli_query($linkbd, $sqlr);
-                                            }
-                                        }
-                                    } 
-                                }*/
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
                         }
                         $sqlr = "DELETE FROM pptoingtranpptosgr WHERE idrecibo = '$consec' AND vigencia='$_POST[vigencia]'";
                         mysqli_query($linkbd, $sqlr);
@@ -889,8 +806,7 @@ date_default_timezone_set("America/Bogota");
                                 $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row1['cuenta'] != '' && $valordes > 0) {
-                                    $sqlr = "INSERT into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','{$row1['cuenta']}','{$_POST['tercero']}' ,'{$_POST['cc']}' , 'Descuento $nomDescuento ','',0,$valordes,'1' ,'{$_POST['vigencia']}')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $_POST['cc'], "Descuento $nomDescuento ", 0.0, (float) $valordes));
                                 }
 
                                 $sq = "SELECT fechainicial from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -903,8 +819,7 @@ date_default_timezone_set("America/Bogota");
                                 $row2 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row2['cuenta'] != '' && $valordes > 0) {
-                                    $sqlr = "INSERT into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','{$row2['cuenta']}','{$_POST['tercero']}' ,'{$_POST['cc']}' , 'Descuento $nomDescuento','',$valordes,0,'1' ,'{$_POST['vigencia']}')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2['cuenta'], (string) $_POST['tercero'], (string) $_POST['cc'], "Descuento $nomDescuento", (float) $valordes, 0.0));
                                 }
 
 
@@ -916,6 +831,25 @@ date_default_timezone_set("America/Bogota");
                                 mysqli_query($linkbd, $sqlr);
                                 /* } */
                             }
+                        }
+                        if ($draft->lines() !== []) {
+                            $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $esta == 1);
+                        } else {
+                            /* Without lines there is no voucher: the stored one is deleted. */
+                            \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                            $resultado = ['status' => true, 'msg' => ''];
+                            try {
+                                if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+                                    (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                                }
+                            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                                $resultado = ['status' => false, 'msg' => $e->getMessage()];
+                            }
+                        }
+                        if ($resultado['status']) {
+                            $linkbd->commit();
+                        } else {
+                            $linkbd->rollback();
                         }
                         //**** AUDITORIA**********************
                         $vigenciaRecaudo = $_POST['vigencia'];
@@ -992,15 +926,19 @@ date_default_timezone_set("America/Bogota");
                             ]
                         ];
 
-                        HelperVarios::auditoria($consec, 'reflejar',"Reflejar recaudos transferencias SGR",$info);
+                        if ($resultado['status']) {
+                            HelperVarios::auditoria($consec, 'reflejar',"Reflejar recaudos transferencias SGR",$info);
+                        }
                     } else {
-                        $sqlr = "UPDATE comprobante_cab SET estado='0' WHERE numerotipo='{$_POST['idcomp']}' and tipo_comp='46'";
-                        mysqli_query($linkbd, $sqlr);
-                        $sqlr = "DELETE from comprobante_det where numerotipo='{$_POST['idcomp']}' and tipo_comp='46'";
-                        mysqli_query($linkbd, $sqlr);
+                        /* The voucher (type 46) is annulled through VoucherStore, header and lines. */
+                        $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(46, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
                     }
 
-                    echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha reflejado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+                    if ($resultado['status']) {
+                        echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha reflejado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+                    } else {
+                        echo "<script>alert(" . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+                    }
                 }
                 ?>
                 <div id="bgventanamodal2">

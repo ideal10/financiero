@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * RETIRED: nothing calls this model any more. The Crear and Buscar screens,
+ * the template loader and the account and third party pickers read and
+ * write through App\Accounting\Voucher, with prepared statements, one
+ * transaction per change and the audit log. It is kept because the
+ * Comprobante controller's base class still loads it.
+ */
 class ComprobanteModel extends Mysql {
     public $nivelCuenta;
     public function __construct(){

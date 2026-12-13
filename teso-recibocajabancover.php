@@ -859,6 +859,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			<?php
 			$descrip = "";
 			if ($_POST['oculto'] == '2') {
+				/* The receipt change and its voucher (type 5, written through VoucherStore below) are saved together or not at all. */
+				$linkbd->begin_transaction();
 				//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
@@ -917,6 +919,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 				if ($bloq >= 1) {
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $_POST['idcomp']);
+					$voucherDraft = null;
 					//************VALIDAR SI YA FUE GUARDADO ************************
 					switch ($_POST['tiporec']) {
 						case 1: //***** PREDIAL *****************************************
@@ -926,10 +930,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
-								$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='5'";
-								mysqli_query($linkbd, $sqlr);
-								$sqlr = "delete from comprobante_det where numerotipo=$_POST[idcomp] and tipo_comp='5'";
-								mysqli_query($linkbd, $sqlr);
 								$sqlr = "delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 								mysqli_query($linkbd, $sqlr);
 								if ($_POST['modorec'] == 'caja') {
@@ -966,8 +966,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</script>
 			<?php
 								//**********************CREANDO COMPROBANTE CONTABLE ********************************
-								$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($concecc,5,'$fechaf','" . $descrip . "',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estadoc]')";
-								mysqli_query($linkbd, $sqlr);
+								$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
 
 								//******parte para el recaudo del cobro por recibo de caja
 
@@ -1007,8 +1006,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														mysqli_query($linkbd, $sqlr);
 														//************ FIN MODIFICACION PPTAL
 
-														$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-														mysqli_query($linkbd, $sqlr);
+														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 														//***cuenta caja o banco
 														if ($_POST['modorec'] == 'caja') {
 															$cuentacb = $_POST['cuentacaja'];
@@ -1020,8 +1018,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$cajas = "";
 															$cbancos = $_POST['banco'];
 														}
-														$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . ",0,'1','" . $_POST['vigencia'] . "')";
-														mysqli_query($linkbd, $sqlr);
+														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 													}
 												}
 											}
@@ -1069,11 +1066,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Impuesto Predial Vigente $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Vigente $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = round($valorcred - $descpredial, 2);
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Impuesto Predial Vigente $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Vigente $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1102,11 +1097,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Ambiental $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Ambiental $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1144,11 +1137,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Bomberil $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred - $descpredial;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Bomberil $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1178,8 +1169,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valorcred = 0;
 															if ($rowc[3] == 'N') {
 																if ($valordeb > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Descuento Pronto Pago Bomberil $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1208,8 +1198,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valorcred = 0;
 															if ($rowc[3] == 'N') {
 																if ($valordeb > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Descuento Pronto Pago Predial $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago Predial $vig", (float) $valordeb, (float) $valorcred));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1238,11 +1227,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Predial $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Predial $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1272,11 +1259,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobretasa Bomberil $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobretasa Bomberil $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1307,11 +1292,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobtretasa Bomberil Otras Vigencias $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobtretasa Bomberil Otras Vigencias $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1342,11 +1325,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobtretasa Ambiental $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobtretasa Ambiental $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1381,8 +1362,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 														}
 														if ($rowc[3] == 'N') {
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Sobtretasa Ambiental $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1427,11 +1407,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Impuesto Predial Otras Vigencias $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred - $tasadesc * $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Impuesto Predial Otras Vigencias $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Otras Vigencias $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1460,11 +1438,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Ambiental $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Ambiental $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1496,11 +1472,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Bomberil $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred - $tasadesc * $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobretasa Bomberil $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1528,8 +1502,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valorcred = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Descuento Pronto Pago $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago $vig", (float) $valordeb, (float) $valorcred));
 																}
 															}
 														}
@@ -1545,11 +1518,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Predial $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Predial $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1580,11 +1551,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobretasa Bomberil $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobretasa Bomberil $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1615,11 +1584,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobtretasa Bomberil Otras Vigencias $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Ingreso Sobtretasa Bomberil Otras Vigencias $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1650,11 +1617,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobtretasa Ambiental $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $cuentacb . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Intereses Sobtretasa Ambiental $vig',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-																	mysqli_query($linkbd, $sqlr);
+																	$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1689,8 +1654,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 														}
 														if ($rowc[3] == 'N') {
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $rowc[4] . "','" . $_POST['tercero'] . "', '" . $rowc[5] . "','Sobtretasa Ambiental $vig',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 															$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1729,8 +1693,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						case 2:  //********** INDUSTRIA Y COMERCIO
 							echo "INDUSTRIA";
 							//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
-							preg_match("/([0-9]{2})\-([0-9]{2})\-([0-9]{4})/", $_POST['fecha'], $fecha);
-							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
+							if (preg_match("/([0-9]{2})\-([0-9]{2})\-([0-9]{4})/", $_POST['fecha'], $fecha)) {
+								$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
+							}
 							$sqlr = "select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 							$res = mysqli_query($linkbd, $sqlr);
 							//echo $sqlr;
@@ -1738,11 +1703,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
-								$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='5'";
-								mysqli_query($linkbd, $sqlr);
-								$sqlr = "delete from comprobante_det where id_comp='5 $_POST[idcomp]'";
-								//echo $sqlr;
-								mysqli_query($linkbd, $sqlr);
 								$sqlr = "delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 								//echo $sqlr;
 								mysqli_query($linkbd, $sqlr);
@@ -1756,11 +1716,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recibo de Caja con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
 									$concecc = $_POST['idcomp'];
 									//*************COMPROBANTE CONTABLE INDUSTRIA
-									$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($concecc,5,'$fechaf','" . $descrip . "',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estadoc]')";
-									mysqli_query($linkbd, $sqlr);
-									$idcomp = mysqli_insert_id($linkbd);
-									$sqlr = "update tesoreciboscaja set id_comp=$idcomp WHERE id_recaudo=$_POST[idrecaudo] and tipo='2'";
-									mysqli_query($linkbd, $sqlr);
+									$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
 									$sqlr = "update tesoindustria set estado='P' WHERE id_industria=$_POST[idrecaudo]";
 									mysqli_query($linkbd, $sqlr);
 									if ($_POST['modorec'] == 'caja') {
@@ -1808,8 +1764,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															mysqli_query($linkbd, $sqlr);
 															//************ FIN MODIFICACION PPTAL
 
-															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 															//***cuenta caja o banco
 															if ($_POST['modorec'] == 'caja') {
 																$cuentacb = $_POST['cuentacaja'];
@@ -1821,8 +1776,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																$cajas = "";
 																$cbancos = $_POST['banco'];
 															}
-															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . ",0,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 														}
 													}
 												}
@@ -1855,8 +1809,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
 															$valorcred = $industria + $sanciones + $intereses;
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $row2[4] . "','" . $_POST['tercero'] . "', '" . $row2[5] . "','Industria y Comercio $_POST[ageliquida]','',0,$valorcred,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio $_POST[ageliquida]", 0.0, (float) $valorcred));
 															//********** CAJA O BANCO
 															//*** retencion ica
 															$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
@@ -1865,8 +1818,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																if ($rowcr[3] == 'N') {
 																	if ($rowcr[6] == 'S') {
 																		$cuentaretencion = $rowcr[4];
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentaretencion . "','" . $_POST['tercero'] . "','" . $row2[5] . "','Retenciones Industria y Comercio',''," . $retenciones . ",0,'1','" . $_POST['vigencia'] . "')";
-																		mysqli_query($linkbd, $sqlr);
+																		$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaretencion, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $retenciones, 0.0));
 																	}
 																}
 															}
@@ -1888,8 +1840,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															} else {
 																$cuentacbr = $cuentacb;
 															}
-															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentacbr . "','" . $_POST['tercero'] . "','" . $row2[5] . "','Industria y Comercio $_POST[modorec]',''," . ($valordeb) . ",$valorcred,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacbr, (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio $_POST[modorec]", (float) ($valordeb), (float) $valorcred));
 
 															$sqlr = "UPDATE pptocuentaspptoinicial set ingresos=ingresos+$industria  WHERE cuenta='$row[6]'   and vigencia=" . $vigusu;
 															mysqli_query($linkbd, $sqlr);
@@ -1908,13 +1859,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
 															$valorcred = $avisos;
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $row2[4] . "','" . $_POST['tercero'] . "', '" . $row2[5] . "','Avisos y Tableros $_POST[ageliquida]','',0,$valorcred,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros $_POST[ageliquida]", 0.0, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $avisos;
 															$valorcred = 0;
-															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $row2[5] . "','Avisos y Tableros $_POST[modorec]',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros $_POST[modorec]", (float) $valordeb, 0.0));
 															$sqlr = "UPDATE pptocuentaspptoinicial set ingresos=ingresos+$avisos  WHERE cuenta='$row[6]'   and vigencia=" . $vigusu;
 															mysqli_query($linkbd, $sqlr);
 															$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc,$avisos,'" . $vigusu . "')";
@@ -1932,13 +1881,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[7] == 'S') {
 															$valordeb = 0;
 															$valorcred = $antivigact;
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $row2[4] . "','" . $_POST['tercero'] . "', '" . $row2[5] . "','ANTICIPO VIGENCIA ACTUAL $_POST[ageliquida]','',0,$valorcred,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ACTUAL $_POST[ageliquida]", 0.0, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $antivigact;
 															$valorcred = 0;
-															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $row2[5] . "','ANTICIPO VIGENCIA ACTUAL $_POST[modorec]','',$valordeb,0,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ACTUAL $_POST[modorec]", (float) $valordeb, 0.0));
 														}
 													}
 												}
@@ -1953,8 +1900,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[7] == 'S') {
 															$valorcred = 0;
 															$valordeb = $antivigant;
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $row2[4] . "','" . $_POST['tercero'] . "', '" . $row2[5] . "','ANTICIPO VIGENCIA ANTERIOR $_POST[ageliquida]','',$valordeb,$valorcred,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ANTERIOR $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $industria - $retenciones - $antivigant;
 															$valorcred = 0;
@@ -1974,13 +1920,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
 															$valorcred = $bomberil;
-															$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '" . $row2[4] . "','" . $_POST['tercero'] . "', '" . $row2[5] . "','Bomberil $_POST[ageliquida]',''," . $valordeb . ",$valorcred,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Bomberil $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $bomberil;
 															$valorcred = 0;
-															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $row2[5] . "','Bomberil $_POST[modorec]',''," . $valordeb . ",0,'1','" . $_POST['vigencia'] . "')";
-															mysqli_query($linkbd, $sqlr);
+															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "Bomberil $_POST[modorec]", (float) $valordeb, 0.0));
 															//***MODIFICAR PRESUPUESTO
 															$sqlr = "UPDATE pptocuentaspptoinicial set ingresos=ingresos+$bomberil  WHERE cuenta=$row[6]   and vigencia=" . $vigusu;
 															mysqli_query($linkbd, $sqlr);
@@ -2000,10 +1944,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							break;
 						case 3: //**************OTROS RECAUDOS
 
-							$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='5'";
-							mysqli_query($linkbd, $sqlr);
-							$sqlr = "delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='5'";
-							mysqli_query($linkbd, $sqlr);
 							$sqlr = "delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 							mysqli_query($linkbd, $sqlr);
 							//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
@@ -2013,9 +1953,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							//***busca el consecutivo del comprobante contable
 							$consec = $_POST['idcomp'];
 							//***cabecera comprobante
-							$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,5,'$fechaf','" . $descrip . "',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estadoc]')";
-							mysqli_query($linkbd, $sqlr);
-							$idcomp = mysqli_insert_id($linkbd);
+							$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
 
 							$sqlr = "delete from pptorecibocajappto where idrecibo=$consec ";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -2054,8 +1992,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												mysqli_query($linkbd, $sqlr);
 												//************ FIN MODIFICACION PPTAL
 
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $consec','" . $cuenta . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-												mysqli_query($linkbd, $sqlr);
+												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
 													$cuentacb = $_POST['cuentacaja'];
@@ -2067,8 +2004,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $consec','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . ",0,'1','" . $_POST['vigencia'] . "')";
-												mysqli_query($linkbd, $sqlr);
+												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 											}
 										}
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo'] and $rowc[7] == 'S') {
@@ -2092,8 +2028,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'" . $vigusu . "')";
 												mysqli_query($linkbd, $sqlr);
 												//************ FIN MODIFICACION PPTAL
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $consec','" . $cuenta . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-												mysqli_query($linkbd, $sqlr);
+												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 												//echo $sqlr."<br>";
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
@@ -2106,8 +2041,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $consec','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . ",0,'1','" . $_POST['vigencia'] . "')";
-												mysqli_query($linkbd, $sqlr);
+												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 											}
 										}
 									}
@@ -2123,8 +2057,31 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$sqlr = "insert into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values($_POST[idcomp],'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 						mysqli_query($linkbd, $sqlr);
 					}
+					$voucherError = null;
+					if ($voucherDraft !== null) {
+						try {
+							$voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+							$storedVoucher = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, $voucherGuard);
+							if (in_array((string) $_POST['estadoc'], ['0', 'N', 'ANULADO'], true)) {
+								(new \App\Accounting\Voucher\VoucherStore($linkbd))->annul($voucherKey, $voucherGuard);
+							}
+							if ($_POST['tiporec'] == 2) {
+								$sqlr = "update tesoreciboscaja set id_comp=$storedVoucher->headerId WHERE id_recaudo=$_POST[idrecaudo] and tipo='2'";
+								mysqli_query($linkbd, $sqlr);
+							}
+						} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+							$voucherError = $e->getMessage();
+						}
+					}
+					if ($voucherError === null) {
+						$linkbd->commit();
+					} else {
+						$linkbd->rollback();
+						echo "<script>despliegamodalm('visible', '2', encodeURIComponent(" . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "));</script>";
+					}
 				} //***bloqueo
 				else {
+					$linkbd->commit();
 					echo "<div class='inicio'><img src='imagenes\alert.png'> No Tiene los Permisos para Modificar este Documento</div>";
 				}
 			} //**fin del oculto

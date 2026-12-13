@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounting\UnpostedVouchers;
 
+use App\Accounting\VoucherTypeCatalog;
 use App\Query;
 use mysqli;
 
@@ -48,11 +49,11 @@ final class UnpostedVouchersCalculator
         '28' => 'cont-recaudotransferencialiquidar-reflejar.php',
     ];
 
-    /** @var array<string, array{name: string, code: string, category: string}> */
-    private array $voucherTypes = [];
+    private readonly VoucherTypeCatalog $catalog;
 
     public function __construct(private readonly mysqli $entity)
     {
+        $this->catalog = new VoucherTypeCatalog($entity);
     }
 
     /**
@@ -124,35 +125,17 @@ final class UnpostedVouchersCalculator
      */
     public function voucherTypes(): array
     {
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre']],
-            Query::select($this->entity, "SELECT codigo, nombre FROM tipo_comprobante WHERE estado = 'S' ORDER BY nombre"),
-        );
+        return $this->catalog->activeTypes();
     }
 
     /**
-     * The first voucher type whose code equals the type as a number, as the
-     * legacy `codigo=$tipo` read it: its name, and the code and category the
-     * voucher screen opens the voucher by. The legacy row wrote them as
-     * JavaScript numbers, so a code or category that is not a number opens
-     * nothing, and neither does a type with no row.
+     * The voucher type as the legacy `codigo=$tipo` read it (see
+     * VoucherTypeCatalog::byNumericCode()).
      *
      * @return array{name: string, code: string, category: string}
      */
     private function voucherType(string $type): array
     {
-        if (! isset($this->voucherTypes[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null;
-            $code = (string) ($row['codigo'] ?? '');
-            $category = (string) ($row['id_cat'] ?? '');
-            $opens = preg_match('/^\d+$/', $code) === 1 && preg_match('/^\d+$/', $category) === 1;
-            $this->voucherTypes[$type] = [
-                'name' => (string) ($row['nombre'] ?? ''),
-                'code' => $opens ? (string) (int) $code : '',
-                'category' => $opens ? (string) (int) $category : '',
-            ];
-        }
-
-        return $this->voucherTypes[$type];
+        return $this->catalog->byNumericCode($type);
     }
 }

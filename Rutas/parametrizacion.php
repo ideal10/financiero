@@ -122,4 +122,7 @@
     $router->setRoute("parametrizacion/planeacion/lineas-estrategicas/buscar/", "Parametrizacion/Planeacion/LineasEstrategicas/buscar");
     $router->setRoute("parametrizacion/planeacion/lineas-estrategicas/crear/", "Parametrizacion/Planeacion/LineasEstrategicas/crear");
     $router->setRoute("parametrizacion/planeacion/lineas-estrategicas/ver/", "Parametrizacion/Planeacion/LineasEstrategicas/ver");
+
+    /* Tesorería */
+    $router->setRoute("parametrizacion/tesoreria/parametros/", "Parametrizacion/Tesoreria/ParametrosTesoreria/editar");
 ?>

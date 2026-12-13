@@ -111,11 +111,9 @@ temporal legacy.
    encontrar los mismos saldos y guarda otro comprobante igual: el resultado
    queda duplicado.
 2. **Se puede trasladar dos veces** sin volver a cerrar. El segundo traslado
-   encuentra la cuenta de cierre en cero y guarda un comprobante **sin
-   líneas**.
-3. **Se guarda un comprobante aunque no haya nada que cerrar**, sin líneas.
-4. **No se revisa el periodo cerrado** del usuario (`bloqueos()`), y basta
-   el permiso de **lectura** de la opción para guardar.
+   encuentra la cuenta de cierre en cero y, sin líneas, ya no guarda nada.
+3. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
+4. Basta el permiso de **lectura** de la opción para guardar. **Corregido:** el comprobante se escribe con `App\Accounting\Voucher\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 5. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
 6. **Tercero vacío** en el crédito de las cuentas con saldo débito (gastos y
@@ -137,8 +135,7 @@ temporal legacy.
     movimientos que no son tipo 13 se cierran contra ella misma.
 12. **Los grupos en cero se listan y suman en los totales**, pero no dan
     líneas.
-13. **El número del comprobante es `MAX + 1`** sin bloqueo: dos cierres al
-    mismo tiempo pueden tomar el mismo número.
+13. **Corregido:** la numeración se toma con bloqueo (`FOR UPDATE`), así que dos cierres simultáneos no repiten número.
 
 ## Lo que cambió
 

@@ -577,14 +577,12 @@ date_default_timezone_set("America/Bogota");
 
 			$codingreso = $_POST['idcomp'];
 
-			$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$codingreso' AND tipo_comp = '42'";
-			mysqli_query($linkbd, $sqlr);
-			$sqlr = "DELETE FROM comprobante_det WHERE id_comp='42 $codingreso'";
-			mysqli_query($linkbd, $sqlr);
+			/* The voucher (type 42) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+			$voucherKey = new \App\Accounting\Voucher\VoucherKey(42, (int) $codingreso);
+			\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $nomconcepto), replaces: true);
+			$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 			$valorconta = 0;
-			$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($codingreso, 42, '$fechaf', '" . strtoupper($nomconcepto) . "', 0, 0, 0, 0, '1')";
-			mysqli_query($linkbd, $sqlr);
 
 			for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 
@@ -594,8 +592,7 @@ date_default_timezone_set("America/Bogota");
 							}, 0) : 0; */
 				$valorconta = $_POST['dvalores'][$x] - abs($_POST['total_retencionG']) - $_POST['retencionesAB'] - $_POST['retegeneral'];
 
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '" . $_POST['dncc'][$x] . "', 'Causación " . strtoupper($_POST['dncoding'][$x]) . "', '', '$valorconta', '0', '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlr);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), (float) $valorconta, 0.0));
 
 				$sqlDetalle = "SELECT cuentapres, concepto FROM tesoingresos_ventas_det WHERE codigo = '" . $_POST['dcoding'][$x] . "'";
 				$resDetalle = mysqli_query($linkbd, $sqlDetalle);
@@ -607,17 +604,14 @@ date_default_timezone_set("America/Bogota");
 				$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 				$cuentaiva = $row1[0];
 
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '" . $_POST['dncc'][$x] . "', 'Causación " . strtoupper($_POST['dncoding'][$x]) . "', '', '0', '$valorconta', '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlr);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][$x], "Causación " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorconta));
 			}
 
 			for ($x = 0; $x < count((array) $_POST['dcodiva']); $x++) {
 				$valorcesiva = $_POST['dvaliva'][$x] - $_POST['reteiva'];
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentadeb', '$numtercero', '" . $_POST['dncc'][0] . "', 'Iva " . strtoupper($_POST['ddesiva'][$x]) . "', '', '$valorcesiva', '0', '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlr);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentadeb, (string) $numtercero, (string) $_POST['dncc'][0], "Iva " . strtoupper($_POST['ddesiva'][$x]), (float) $valorcesiva, 0.0));
 
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '" . $_POST['dncc'][0] . "', 'IG " . strtoupper($_POST['dncoding'][$x]) . "', '', '0', '$valorcesiva', '1', '$vigencia')";
-				mysqli_query($linkbd, $sqlr);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "IG " . strtoupper($_POST['dncoding'][$x]), 0.0, (float) $valorcesiva));
 			}
 			for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 				//$sqlrt = "SELECT id_retencion FROM tesobienesservicios_retenciones WHERE id_orden = '".$_POST['idrecaudo']."' AND id_retencion = '".$_POST['ddestipo'][$x]."'";
@@ -636,14 +630,14 @@ date_default_timezone_set("America/Bogota");
 					$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 					$cuentaretencion = $row1[0];
 
-					$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaiva', '$numtercero', '" . $_POST['dncc'][0] . "', 'Retención " . strtoupper($_POST['dndescuentos'][$x]) . "', '', '0', '" . $_POST['ddesvalores'][$x] . "', '1', '$vigencia')";
-					mysqli_query($linkbd, $sqlr);
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $numtercero, (string) $_POST['dncc'][0], "Retención " . strtoupper($_POST['dndescuentos'][$x]), 0.0, (float) $_POST['ddesvalores'][$x]));
 
-					$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('42 $codingreso', '$cuentaretencion', '$numtercero', '" . $_POST['dncc'][0] . "', 'Retención " . strtoupper($_POST['dncoding'][$x]) . "', '', '" . $_POST['ddesvalores'][$x] . "', '0', '1', '$vigencia')";
-					mysqli_query($linkbd, $sqlr);
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaretencion, (string) $numtercero, (string) $_POST['dncc'][0], "Retención " . strtoupper($_POST['dncoding'][$x]), (float) $_POST['ddesvalores'][$x], 0.0));
 				}
 			}
-			echo "
+			$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+			if ($resultado['status']) {
+				echo "
 						<script>
 							Swal.fire({
 								icon: 'success',
@@ -655,6 +649,18 @@ date_default_timezone_set("America/Bogota");
 								
 							});
 						</script>";
+			} else {
+				echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A'
+							});
+						</script>";
+			}
 		}
 		?>
 		<div id="bgventanamodal2">

@@ -308,6 +308,8 @@
 
         if ($row[0] >= 1) {
 
+            /* The order and its voucher (type 70, through VoucherStore) are written in one transaction. */
+            $linkbd->begin_transaction();
             $sqlActivoCab = "INSERT INTO acticrearact (codigo, fechareg, origen, documento, valor, estado, tipo_mov) VALUES ('$codigoOrden', '$fechaRegistro', '$origen', '$documento', $valorTotal, 'S', '101')";
             mysqli_query($linkbd, $sqlActivoCab);
 
@@ -319,8 +321,8 @@
             //Contabilidad
             $tipoComprobante = "70";
 
-            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$codigoOrden', '$tipoComprobante', '$fechaRegistro', 'Orden de activacion numero $codigoOrden', '$valorTotal', '$valorTotal', '$valorTotal', 0, 1)";
-            mysqli_query($linkbd, $sqlComprobanteCab);
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $codigoOrden);
+            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaRegistro, "Orden de activacion numero $codigoOrden");
 
             if ($_POST['origen'] == 1) {
 
@@ -420,15 +422,21 @@
                 $cuentaDebito = $rowDebito['cuenta_activo'];
 
                 //Debito
-                $queryCompDebito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $codigoOrden', '$cuentaDebito','$nit','$centroCosto','$nombre','','$valor',0,'1','$vigencia','$placa')";
-                mysqli_query($linkbd, $queryCompDebito);
+                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $nit, (string) $centroCosto, (string) $nombre, (float) $valor, 0.0, ['asset_number' => (float) $placa]));
 
                 //Credito
-                $queryCompCredito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) values ('$tipoComprobante $codigoOrden', '$cuentaCredito','$nit','$centroCosto','$nombre','',0,'$valor','1','$vigencia','$placa')";
-                mysqli_query($linkbd, $queryCompCredito);
+                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $nit, (string) $centroCosto, (string) $nombre, 0.0, (float) $valor, ['asset_number' => (float) $placa]));
             }
 
-            $out['insertaBien'] = true;
+            $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+            if ($resultadoComprobante['status']) {
+                $linkbd->commit();
+                $out['insertaBien'] = true;
+            } else {
+                $linkbd->rollback();
+                $out['insertaBien'] = false;
+                $out['msg'] = $resultadoComprobante['msg'];
+            }
         }
     }
 
@@ -582,6 +590,8 @@
         $tipoComprobante = "70";
         $tipoComprobanteRev = "2070";
 
+        /* The reversal annuls the order's voucher (type 70) through VoucherStore, header and lines, in the same transaction as the order. */
+        $linkbd->begin_transaction();
         $sqlActivoCab = "UPDATE acticrearact SET estado = 'R' WHERE codigo = '$orden'";
         mysqli_query($linkbd, $sqlActivoCab);
 
@@ -591,32 +601,15 @@
         $sqlActivosDet = "UPDATE acticrearact_det SET estado = 'R' WHERE codigo = '$orden'";
         mysqli_query($linkbd, $sqlActivosDet);
 
-        $sqlCabacera = "UPDATE comprobante_cab SET estado = '0' WHERE numerotipo = '$orden' AND tipo_comp = '$tipoComprobante'";
-        mysqli_query($linkbd, $sqlCabacera);
-
-        $sqlCabecera = "SELECT concepto FROM comprobante_cab WHERE numerotipo = '$orden' AND tipo_comp = '$tipoComprobante'";
-        $rowCabecera = ($legacyQueryResult = mysqli_query($linkbd, $sqlCabecera)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
-
-        $sqlCabeceraComp = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$orden', '$tipoComprobanteRev', '$fechaRev', '$rowCabecera[0]', '$valor', '$valor', '$valor', 0, 1)";
-        mysqli_query($linkbd, $sqlCabeceraComp);
-
-        $sqlDetalle = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia, numacti, canarticulo, bodega_ubicacion FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$orden'";
-        $resDetalle = mysqli_query($linkbd, $sqlDetalle);
-        while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_row($resDetalle) : null) {
-            
-            if ($rowDetalle[4] > 0) {
-
-                $sqlDebito = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, canarticulo, bodega_ubicacion) VALUES ('$tipoComprobanteRev $orden', '$rowDetalle[0]', '$rowDetalle[1]', '$rowDetalle[2]', '$rowDetalle[3]', 0, $rowDetalle[4], '1', '$rowDetalle[6]', '$tipoComprobanteRev', '$orden', '$rowDetalle[7]', '$rowDetalle[8]', '$rowDetalle[9]')";
-                mysqli_query($linkbd, $sqlDebito);
-            }
-            else if ($rowDetalle[5] > 0) {
-
-                $sqlCredito = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, canarticulo, bodega_ubicacion) VALUES ('$tipoComprobanteRev $orden', '$rowDetalle[0]', '$rowDetalle[1]', '$rowDetalle[2]', '$rowDetalle[3]', $rowDetalle[5], 0, '1', '$rowDetalle[6]', '$tipoComprobanteRev', '$orden', '$rowDetalle[7]', '$rowDetalle[8]', '$rowDetalle[9]')";
-                mysqli_query($linkbd, $sqlCredito);
-            }
+        $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $orden), $linkbd, (string) $_SESSION['cedulausu']);
+        if ($resultadoComprobante['status']) {
+            $linkbd->commit();
+            $out['insertaBien'] = true;
+        } else {
+            $linkbd->rollback();
+            $out['insertaBien'] = false;
+            $out['msg'] = $resultadoComprobante['msg'];
         }
-
-        $out['insertaBien'] = true;
     }
 
     header("Content-type: application/json");

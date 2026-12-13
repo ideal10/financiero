@@ -17,6 +17,8 @@
 		private $arrData;
 		private $strMes;
 		private $ordenar;
+		/** @var list<\App\Accounting\Voucher\VoucherKey> the vouchers insertData() writes */
+		private $arrComprobantes = [];
 
 		public function __construct(){
 			parent::__construct();
@@ -189,7 +191,12 @@
 			return $request;
 		}
 
-		public function insertData(array $data){
+		/**
+		 * Approves the payroll and writes its type 4 vouchers through
+		 * VoucherStore, for $strUsuario: the vouchers and the approval are
+		 * written together or not at all.
+		 */
+		public function insertData(array $data, string $strUsuario = ""){
 			$this->arrData = $data;
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$strFecha = strClean($this->arrData['fecha']);
@@ -198,30 +205,45 @@
 			$this->strMes = getMeses()[$intMes];
 			$this->strFecha = $strFecha;
 			$this->intMovimiento = $this->arrData['movimiento'];
+			$this->arrComprobantes = [];
+			$conComprobantes = \App\Database::mysqli();
 			try {
 				$this->beginTransaction();
+				$conComprobantes->begin_transaction();
 				if($this->arrData['modo'] == 2){
 					$return = $this->insertPlanilla();
 				}else{
 					$return = $this->insertEmpleados();
 				}
+				$guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), $strUsuario);
+				foreach ($this->arrComprobantes as $key) {
+					\App\Accounting\Voucher\LegacyVoucherDrafts::save($key, $conComprobantes, $guard);
+				}
 				$this->commit();
+				$conComprobantes->commit();
 			} catch (Exception $e) {
 				$this->rollback();
+				$conComprobantes->rollback();
+				foreach ($this->arrComprobantes as $key) {
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($key);
+				}
 				$return = $e->getMessage();
 			}
 			return $return;
 		}
 
+		/**
+		 * Opens the type 4 voucher of the approval: insertComprobanteDet()
+		 * adds its lines and insertData() writes it.
+		 */
 		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,int $intTipoComp,$intValor = 0){
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strDescripcion = $strDescripcion;
 			$this->intValor = $intValor;
-			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-			$data = [$this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1];
-			$request = $this->insert($sql,$data);
-			return $request;
+			$key = new \App\Accounting\Voucher\VoucherKey((int) $this->intTipoComp, (int) $this->strLiquidacion);
+			\App\Accounting\Voucher\LegacyVoucherDrafts::open($key, (string) $this->strFecha, $this->strDescripcion);
+			$this->arrComprobantes[] = $key;
+			return 1;
 		}
 
 		public function insertComprobanteDet(int $strLiquidacion,array $arrData){
@@ -229,7 +251,7 @@
 			$arrCuentasSectores = HelperPresupuesto::getCuentasSectores();
 
 			$this->strLiquidacion = $strLiquidacion;
-			$this->intVigenciaV = substr($this->strFecha, 0, 4);
+			$comprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey((int) $this->intTipoComp, (int) $this->strLiquidacion));
 
 			foreach ($arrData as $det) {
 				//Cuenta sector
@@ -303,29 +325,19 @@
 				}
 
 				foreach($arrConcepto as $concepto){
-					$numero_cuenta = "4 ".$this->strLiquidacion;
 					if (!is_array($concepto) || !isset($concepto['cuenta'], $concepto['debito'], $concepto['credito'])) {
-						//$numero_cuenta = "Error Cuenta";
 						continue;
 					}
 					if (!($det['valor_neto'] <= 0 && $det['tipo_pago'] == '01')) {
-						$sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
-						VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-						$data = [
-							$numero_cuenta,
-							$concepto['cuenta'],
-							(isset($concepto['credito']) && $concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento'],
-							$det['centro_costo'] ?? null,
-							$det['detalle'] ?? '',
-							(isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
-							(isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
-							1,
-							$this->intVigenciaV,
-							$this->intTipoComp,
-							$this->strLiquidacion,
-						];
-						$this->insert($sql,$data);
-					}	
+						$comprobante->add(\App\Accounting\Voucher\VoucherLine::of(
+							(string) $concepto['cuenta'],
+							(string) (($concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento']),
+							(string) ($det['centro_costo'] ?? ''),
+							(string) ($det['detalle'] ?? ''),
+							$concepto['debito'] == "S" ? (float) $det['total'] : 0.0,
+							$concepto['credito'] == "S" ? (float) $det['total'] : 0.0
+						));
+					}
 				}
 			}
 		}
@@ -338,7 +350,12 @@
 			return $id;
 		}
 
-		public function updateStatus(int $intConsecutivo, int $strLiquidacion){
+		/**
+		 * Annuls the approval and its type 4 voucher (header and lines,
+		 * through VoucherStore, for $strUsuario). Returns the voucher's
+		 * refusal message when it cannot be annulled.
+		 */
+		public function updateStatus(int $intConsecutivo, int $strLiquidacion, string $strUsuario = ""){
 			$this->intConsecutivo = $intConsecutivo;
 			$this->strLiquidacion = $strLiquidacion;
 			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->intConsecutivo AND estado = 'S'";
@@ -346,8 +363,18 @@
 			$return = "";
 			if(empty($request)){
 				$sql = "UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
-				$this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->intConsecutivo",[0]);
-				$this->delete("DELETE FROM comprobante_det  WHERE tipo_comp = '4' AND numerotipo = $this->intConsecutivo");
+				$conComprobantes = \App\Database::mysqli();
+				$key = new \App\Accounting\Voucher\VoucherKey(4, $this->intConsecutivo);
+				try {
+					if((new \App\Accounting\Voucher\VoucherReader($conComprobantes))->activeHeaderExists($key)){
+						(new \App\Accounting\Voucher\VoucherStore($conComprobantes))->annul(
+							$key,
+							\App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), $strUsuario)
+						);
+					}
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					return $e->getMessage();
+				}
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
 				//$this->update("UPDATE hum_nom_cdp_rp SET estado=? WHERE nomina = $this->strLiquidacion",["S"]);
 				$request = $this->update($sql,['N']);

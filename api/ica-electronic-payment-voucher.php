@@ -7,6 +7,8 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 require __DIR__ . '/../Modelos/Tesoreria/Industria/ContabilidadIcaShared.php';
 
+use App\Accounting\Voucher\WriteGuard;
+
 header('Content-Type: application/json;charset=utf8');
 
 ams_require_inbound_token();
@@ -129,7 +131,8 @@ try {
         (int) $liq['ncuotas']
     );
 
-    $idRecibo = ica_registrar_recibo_caja($linkbd, $liq, $asientos, $cuota, $concepto, $amount, $cuentaDebito, $fecha, $vigenciaPago);
+    // Nobody in AMS makes an electronic payment: the one write that skips the closed period.
+    $idRecibo = ica_registrar_recibo_caja($linkbd, $liq, $asientos, $cuota, $concepto, $amount, $cuentaDebito, $fecha, $vigenciaPago, WriteGuard::amsElectronicPayment());
 
     $stmt = $linkbd->prepare('INSERT INTO ams_ica_payment_vouchers (electronic_payment_id, id_industria, installment, id_recibos, created_at) VALUES (?, ?, ?, ?, NOW())');
     $stmt->bind_param('siii', $paymentId, $idIndustria, $cuota, $idRecibo);

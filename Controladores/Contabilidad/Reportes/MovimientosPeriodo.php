@@ -1,12 +1,15 @@
 <?php
 
 use App\Accounting\PeriodMovements\PeriodMovementsCalculator;
+use App\Accounting\PeriodMovements\PeriodMovementsCriteria;
 use App\Accounting\PeriodMovements\PeriodMovementsCsv;
+use App\Accounting\PeriodMovements\PeriodMovementsPdf;
 use App\Accounting\PeriodMovements\PeriodMovementsRequest;
 use App\Accounting\PeriodMovements\PeriodMovementsResult;
 use App\Accounting\PeriodMovements\PeriodMovementsSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -89,36 +92,80 @@ class MovimientosPeriodo extends Controllers
     }
 
     /**
-     * POST the filters and formato (excel or csv). The PDF is
-     * pdfauxiliarcuentacon.php, which every auxiliary screen posts to.
+     * POST the filters and formato (excel, csv or pdf).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $result = $this->calculate($_POST);
+            $criteria = PeriodMovementsRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
+        $connection = Database::mysqli();
+        $calculator = new PeriodMovementsCalculator($connection);
+        $result = $calculator->calculate($criteria);
+        $format = (string) ($_POST['formato'] ?? '');
 
-        if (($_POST['formato'] ?? '') === 'csv') {
+        if ($format === 'csv') {
             header('Content-Type: text/csv; charset=utf-8');
             header('Content-Disposition: attachment;filename="'.PeriodMovementsCsv::FILE_NAME.'"');
             echo (new PeriodMovementsCsv($result))->build();
             die();
         }
 
-        $legacyDate = fn (string $date): string => implode('/', array_reverse(explode('-', $date)));
-        $period = $legacyDate(trim((string) $_POST['fecha'])).' - '.$legacyDate(trim((string) $_POST['fecha2']));
-        $spreadsheet = (new PeriodMovementsSpreadsheet(Issuer::current(Database::mysqli()), $result, $period))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        $voucherTypeName = $this->voucherTypeName($calculator, $criteria);
+        $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
+
+        if ($format === 'pdf') {
+            $pdf = (new PeriodMovementsPdf(
+                Issuer::current($connection),
+                $result,
+                $criteria,
+                $voucherTypeName,
+                Branding::logoPath(),
+                (string) ($_SESSION['nickusu'] ?? ''),
+                (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                $now->format('d/m/Y H:i'),
+            ))->build();
+            $pdf->render()->Output(PeriodMovementsPdf::FILE_NAME, 'I');
+            die();
+        }
+
+        $spreadsheet = (new PeriodMovementsSpreadsheet(
+            Issuer::current($connection),
+            $result,
+            $criteria,
+            $voucherTypeName,
+            $now->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.PeriodMovementsSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
+    }
+
+    /**
+     * The name of the filtered voucher type, compared as a number as the
+     * report does; blank when the report covers every type.
+     */
+    private function voucherTypeName(PeriodMovementsCalculator $calculator, PeriodMovementsCriteria $criteria): string
+    {
+        if ($criteria->voucherType === '') {
+            return '';
+        }
+        foreach ($calculator->voucherTypes() as $type) {
+            if ((int) $type['code'] === (int) $criteria->voucherType) {
+                return $type['name'];
+            }
+        }
+
+        return '';
     }
 
     /**

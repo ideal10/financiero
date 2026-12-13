@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes sin utilizar now lives at
+ * contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar.php,
+ * App\Accounting\VoucherNumberGaps), which lists the same numbers. No
+ * screen links here with parameters, so this page only forwards. The code
+ * below is kept only as a record. See docs/es/comprobantes-sin-utilizar.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
