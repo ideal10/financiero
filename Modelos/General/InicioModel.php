@@ -43,6 +43,7 @@
             return $request;
         }
 
+        /** RETIRED: Inicio::modulo() finds the module in the session navigation with App\Home\HomeModules::find(). */
         public function selectModulo($params){
             $sql = "SELECT id_modulo,nombre FROM modulos WHERE estado = 1";
             $request = $this->select_all($sql);

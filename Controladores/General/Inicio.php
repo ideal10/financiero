@@ -37,9 +37,7 @@
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
-                $data['modules'] = (new \App\Home\HomeModules(
-                    static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
-                ))->cards($_SESSION['navegacion'] ?? []);
+                $data['modules'] = $this->homeModules()->cards($_SESSION['navegacion'] ?? []);
                 $connection = \App\Database::mysqli();
                 $feed = new \App\Home\HomeFeedRepository($connection);
                 $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
@@ -60,33 +58,33 @@
             }
         }
 
+        /**
+         * The cover page of a module (principal/modulo/{slug}): its image,
+         * name and description. It also leaves the module in the session,
+         * where the sidebar and the toolbar of its screens read it.
+         *
+         * @param  string  $params  the module's path, e.g. contabilidad
+         */
         public function modulo($params){
-            $params = strClean($params);
             getPermisos();
-            if(isset($_SESSION['login'])){
-                $arrModulo = $this->model->selectModulo($params);
-                if(!empty($arrModulo)){
-                    $id = $arrModulo['id_modulo'];
-                    $arrModulo = array_first(is_array($_SESSION['navegacion']) ? array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id']) : []) ;
-
-                    $_SESSION['permisos']['modulo'] = $id;
-                    $_SESSION['permisos']['ruta_modulo'] = $arrModulo['full_ruta'] ?? URL."/principal/modulo/$params";
-                    $_SESSION['modulo'] = $arrModulo;
-
-                    $data['botones'] = [
-                        "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
-                        "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/$params"],
-                    ];
-                    $data['js'] = "modulo.js";
-                    $this->view->getView($this,"modulo",$data);
-                }else{
-                    header("location: ".URL."/principal/inicio");
-                    die();
-                }
-            }else{
+            $module = \App\Home\HomeModules::find($_SESSION['navegacion'] ?? [], strClean((string) $params));
+            if($module === null){
                 header("location: ".URL."/principal/inicio");
                 die();
             }
+
+            $_SESSION['permisos']['modulo'] = $module['id'];
+            $_SESSION['permisos']['ruta_modulo'] = $module['full_ruta'] ?? URL."/principal/modulo/".$module['ruta'];
+            $_SESSION['modulo'] = $module;
+
+            $data['botones'] = [
+                "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/".$module['ruta']],
+            ];
+            $data['cover'] = $this->homeModules()->card($module);
+            /* Nothing on the page is rendered by Vue: it paints with the header. */
+            $data['cloak'] = false;
+            $this->view->getView($this,"modulo",$data);
         }
 
         public function atajo(){
@@ -158,6 +156,17 @@
             \App\Home\PinnedOptionCache::replace($_SESSION, $pinned);
             echo json_encode(["status"=>true,"favorites"=>\App\Home\FavoriteOptions::shown($pinned, $visible)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             die();
+        }
+
+        /**
+         * The module cards, with each cover from the tenant's uploads or,
+         * when it has none, from the bundled images.
+         */
+        private function homeModules(): \App\Home\HomeModules
+        {
+            return new \App\Home\HomeModules(
+                static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
+            );
         }
 
         public function getPublicacion(){
