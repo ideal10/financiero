@@ -12,6 +12,12 @@ WORKDIR /var/www/html
 ENV DEBIAN_FRONTEND=noninteractive \
     TZ=America/Bogota
 
+# Debian 11 is EOL: deb.debian.org no longer serves bullseye-security or
+# bullseye-updates, so a cold `apt-get update` 404s. Use the archive instead
+# (its Release files carry an expired Valid-Until).
+RUN sed -i -E 's#https?://(deb|security)\.debian\.org/debian(-security)?#http://archive.debian.org/debian\2#' /etc/apt/sources.list \
+    && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
+
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
