@@ -853,36 +853,39 @@ titlepag();
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
-						$sqlr = "delete from tesopagotercerosvigant where id_pago=$_POST[idcomp]";
-						mysqli_query($linkbd_v7, $sqlr);
-						$sqlr = "delete from tesopagotercerosvigant_det where id_pago=$_POST[idcomp]";
-						mysqli_query($linkbd_v7, $sqlr);
-						$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp=15";
-						mysqli_query($linkbd_v7, $sqlr);
-						$sqlr = "delete from comprobante_det where numerotipo=$_POST[idcomp] and tipo_comp=15";
-						mysqli_query($linkbd_v7, $sqlr);
-						//**verificacion de guardado anteriormente *****
-						$sqlr = "insert into tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`,fecha) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]' , '$_POST[concepto]','$_POST[cc]','S','$fechaf')";
-						mysqli_query($linkbd_v7, $sqlr);
-						//***busca el consecutivo del comprobante contable
-						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
-						mysqli_query($linkbd_v7, $sqlr);
-						//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
-						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
-							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['dcontable'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
-							//	echo "$sqlr <br>";
+						/* The payment and its voucher (type 15, written through VoucherStore) are saved together or not at all. */
+						$voucherKey = new \App\Accounting\Voucher\VoucherKey(15, (int) $_POST['idcomp']);
+						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+						$chequeTransferencia = $_POST['ncheque'] . $_POST['ntransfe'];
+						$linkbd_v7->begin_transaction();
+						try {
+							$sqlr = "delete from tesopagotercerosvigant where id_pago=$_POST[idcomp]";
 							mysqli_query($linkbd_v7, $sqlr);
+							$sqlr = "delete from tesopagotercerosvigant_det where id_pago=$_POST[idcomp]";
+							mysqli_query($linkbd_v7, $sqlr);
+							//**verificacion de guardado anteriormente *****
+							$sqlr = "insert into tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`,fecha) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]' , '$_POST[concepto]','$_POST[cc]','S','$fechaf')";
+							mysqli_query($linkbd_v7, $sqlr);
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcontable'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST['mes']], (float) $_POST['dvalores'][$x], 0.0, ['cheque' => $chequeTransferencia]));
+								//*** Cuenta BANCO **
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], 0.0, (float) $_POST['dvalores'][$x], ['cheque' => $chequeTransferencia]));
 
-							//*** Cuenta BANCO **
-							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]',0," . $_POST['dvalores'][$x] . ",'1','" . $vigusu . "')";
-							mysqli_query($linkbd_v7, $sqlr);
-							//	echo "$sqlr <br>";	
-
-							$sqlr = "insert into tesopagotercerosvigant_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) values ($_POST[idcomp],'" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "','" . $_POST['dtdescuentos'][$x] . "'," . $_POST['dvalores'][$x] . ",'" . $_POST['dcontable'][$x] . "','S')";
-							mysqli_query($linkbd_v7, $sqlr);
-							//echo "$sqlr <br>";	
+								$sqlr = "insert into tesopagotercerosvigant_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) values ($_POST[idcomp],'" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "','" . $_POST['dtdescuentos'][$x] . "'," . $_POST['dvalores'][$x] . ",'" . $_POST['dcontable'][$x] . "','S')";
+								mysqli_query($linkbd_v7, $sqlr);
+							}
+							\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']));
+							$linkbd_v7->commit();
+							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
+						} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+							$linkbd_v7->rollback();
+							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>No se guardó el pago: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</center></td></tr></table>";
+						} catch (\Throwable $e) {
+							$linkbd_v7->rollback();
+							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							throw $e;
 						}
-						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
 					}
 				}
 				?>

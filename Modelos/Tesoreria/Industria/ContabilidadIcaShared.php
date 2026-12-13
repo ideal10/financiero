@@ -362,12 +362,14 @@ function ica_verificar_balance(array $lineas): void
  * Writes the receipt header, its accounting and budget lines, and advances the
  * liquidation (`pagos`, and `estado` P on the last installment). The caller owns
  * the transaction and must have locked the liquidation (ica_cargar_liquidacion
- * with $paraActualizar). Returns the new receipt id (`id_recibos`).
+ * with $paraActualizar). Returns the new receipt id (`id_recibos`). The type 5
+ * voucher is written through App\Accounting\Voucher\VoucherStore with the
+ * caller's guard.
  *
  * @param  array<string, mixed>  $liq
  * @param  array{lineas: array<int, array<string, mixed>>, presupuesto: array<int, array<string, mixed>>, recibo_det: array<int, array<string, mixed>>}  $asientos
  */
-function ica_registrar_recibo_caja(mysqli $con, array $liq, array $asientos, int $cuota, string $concepto, float $monto, string $cuentaBanco, string $fecha, int $vigenciaPago): int
+function ica_registrar_recibo_caja(mysqli $con, array $liq, array $asientos, int $cuota, string $concepto, float $monto, string $cuentaBanco, string $fecha, int $vigenciaPago, \App\Accounting\Voucher\WriteGuard $guard): int
 {
     $idIndustria = (int) $liq['id_industria'];
     $tercero = (string) $liq['tercero'];
@@ -381,29 +383,24 @@ function ica_registrar_recibo_caja(mysqli $con, array $liq, array $asientos, int
     $stmt->execute();
     $idRecibo = $con->insert_id;
 
-    $tipoComp = ICA_TIPO_COMP_RECIBO_CAJA;
-    $stmt = $con->prepare(
-        'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-         VALUES (?, ?, ?, ?, 0, ?, ?, 0, 1)'
+    $lineas = array_map(
+        fn (array $linea): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(
+            (string) $linea['cuenta'],
+            $tercero,
+            ICA_CENTRO_COSTO,
+            (string) $linea['detalle'],
+            (float) $linea['debito'],
+            (float) $linea['credito']
+        ),
+        $asientos['lineas']
     );
-    $stmt->bind_param('iissdd', $idRecibo, $tipoComp, $fecha, $concepto, $monto, $monto);
-    $stmt->execute();
-    $idComprobante = $con->insert_id;
+    $idComprobante = (new \App\Accounting\Voucher\VoucherStore($con))
+        ->create(ICA_TIPO_COMP_RECIBO_CAJA, $idRecibo, $fecha, $concepto, $lineas, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guard)
+        ->headerId;
 
     $stmt = $con->prepare('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?');
     $stmt->bind_param('ii', $idComprobante, $idRecibo);
     $stmt->execute();
-
-    $idComp = "{$tipoComp} {$idRecibo}";
-    $centroCosto = ICA_CENTRO_COSTO;
-    $stmt = $con->prepare(
-        "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)
-         VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?)"
-    );
-    foreach ($asientos['lineas'] as $linea) {
-        $stmt->bind_param('sssssddi', $idComp, $linea['cuenta'], $tercero, $centroCosto, $linea['detalle'], $linea['debito'], $linea['credito'], $vigenciaPago);
-        $stmt->execute();
-    }
 
     $stmt = $con->prepare(
         "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto)

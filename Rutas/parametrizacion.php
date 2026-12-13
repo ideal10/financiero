@@ -105,4 +105,7 @@
     $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
     $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");
     $router->setRoute("parametrizacion/presupuesto/plantillas-contrato/", "Parametrizacion/Presupuesto/PlantillasContrato/plantillas");
+
+    /* Tesorería */
+    $router->setRoute("parametrizacion/tesoreria/parametros/", "Parametrizacion/Tesoreria/ParametrosTesoreria/editar");
 ?>

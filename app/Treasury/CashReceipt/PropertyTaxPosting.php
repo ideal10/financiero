@@ -12,9 +12,6 @@ namespace App\Treasury\CashReceipt;
  * at its latest version.
  *
  * Kept from the legacy screen, on purpose:
- * - before each year other than the one on the screen it sets the voucher id
- *   (`id_comp`) of every property tax receipt of the settlement to the id of
- *   the last insert, which is 0 when the last query was a SELECT;
  * - after each year on the screen it appends a detail line with the income
  *   of the settlement's last year and the year's total, so the receipt's
  *   detail repeats that year;
@@ -66,9 +63,6 @@ final class PropertyTaxPosting
         $appended = [];
         foreach ($years as $year) {
             $this->isCurrentYear = CashReceiptCatalog::isSameYear((string) $year['vigliquidada'], $context->fiscalYear);
-            if (! $this->isCurrentYear) {
-                $this->ledger->update("UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recaudo = ? AND tipo = '1'", [$this->ledger->lastInsertId(), $settlement]);
-            }
 
             $income = CashReceiptCatalog::propertyTaxIncome($cadastralCode, $this->isCurrentYear);
             $concepts = $this->ledger->select(

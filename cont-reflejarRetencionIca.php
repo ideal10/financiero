@@ -175,12 +175,7 @@ date_default_timezone_set("America/Bogota");
 				if(1==1){
 					$consec = $_POST['var1'];
 
-					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$consec' AND tipo_comp = '43'";
-					mysqli_query($linkbd, $sqlr);
-
-					$sqlr = "DELETE FROM comprobante_det WHERE id_comp='43 $consec' ";
-					mysqli_query($linkbd, $sqlr);
-
+					/* The voucher (type 43) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
 					$sqlr = "SELECT fecha, concepto, valor, banco, tercero, estado, vigencia, sanciones, intereses FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
 					$resp = mysqli_query($linkbd, $sqlr);
 					$row = $resp instanceof \mysqli_result ? mysqli_fetch_object($resp) : null;
@@ -192,8 +187,9 @@ date_default_timezone_set("America/Bogota");
 
 					//********Comprobante contable cabecera
 
-					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '$varEstado')";
-					mysqli_query($linkbd, $sqlr);
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(43, (int) $consec);
+					\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) ($row->fecha ?? ''), strtoupper((string) ($row->concepto ?? '')), replaces: true);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 					$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
 					$resbanco = mysqli_query($linkbd, $sqlbanco);
@@ -211,15 +207,13 @@ date_default_timezone_set("America/Bogota");
 									$valordeb = $row->sanciones;
 									$valorcred = 0;
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$row->tercero','$row2[5]','Sancion Industria y Comercio Banco','','$valordeb','$valorcred', '1','$vigentem')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacbr, (string) $row->tercero, (string) $row2[5], 'Sancion Industria y Comercio Banco', (float) $valordeb, (float) $valorcred));
 
 								} else {
 									$valordeb = 0;
 									$valorcred = $row->sanciones;
 									$cuenta_retencionica = $row2[4];
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','Sancion Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $row->tercero, (string) $row2[5], 'Sancion Industria y Comercio', (float) $valordeb, (float) $valorcred));
 								}
 							}
 						}
@@ -236,15 +230,13 @@ date_default_timezone_set("America/Bogota");
 									$valordeb = $row->intereses;
 									$valorcred = 0;
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$row->tercero','$row2[5]','Intereses Industria y Comercio Banco','','$valordeb','$valorcred', '1','$vigentem')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacbr, (string) $row->tercero, (string) $row2[5], 'Intereses Industria y Comercio Banco', (float) $valordeb, (float) $valorcred));
 
 								} else {
 									$valordeb = 0;
 									$valorcred = $row->intereses;
 									$cuenta_retencionica = $row2[4];
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','intereses Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $row->tercero, (string) $row2[5], 'intereses Industria y Comercio', (float) $valordeb, (float) $valorcred));
 								}
 							}
 						}
@@ -264,20 +256,44 @@ date_default_timezone_set("America/Bogota");
 										$valordeb = $rowdet->valor;
 										$valorcred = 0;
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio Banco','','$rowdet->valor','0', '1','$vigentem')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacbr, (string) $rowdet->tercero, (string) $row2[5], 'Retenciones Industria y Comercio Banco', (float) $rowdet->valor, 0.0));
 
 
 									} else {
 										$valordeb = 0;
 										$valorcred = $rowdet->valor;
 										$cuenta_retencionica = $row2[4];
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $rowdet->tercero, (string) $row2[5], 'Retenciones Industria y Comercio', (float) $valordeb, (float) $valorcred));
 									}
 								}
 							}
 						}
+					}
+					if ($draft->lines() === []) {
+						// No lines: no voucher; the stored one, if any, is removed through the store.
+						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+						$resultado = ['status' => true, 'msg' => ''];
+						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							try {
+								(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+							} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+								$resultado = ['status' => false, 'msg' => $e->getMessage()];
+							}
+						}
+					} else {
+						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $varEstado === 1);
+					}
+					if (! $resultado['status']) {
+						echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A'
+							});
+						</script>";
 					}
 				} else {
 					echo "

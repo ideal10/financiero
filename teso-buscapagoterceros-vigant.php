@@ -279,18 +279,20 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesopagotercerosvigant where id_pago	=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
-				//********Comprobante contable en 000000000000
-
-				mysqli_query($linkbd, $sqlr);
-				/* $sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='15 $row[0]'";
-						mysqli_query($linkbd, $sqlr); */
-
-				$sqlr = "update comprobante_cab set estado='0' where tipo_comp='15' and numerotipo=$row[0]";
-				mysqli_query($linkbd, $sqlr);
-
-				//******** RECIBO DE CAJA ANULAR 'N'	 
-				$sqlr = "update tesopagotercerosvigant set estado='N' where id_pago=$row[0]";
-				mysqli_query($linkbd, $sqlr);
+				/* The payment and its voucher (type 15, annulled through VoucherStore, header and lines) are annulled together or not at all. */
+				if ($row) {
+					$linkbd->begin_transaction();
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(15, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+					if ($resultado['status']) {
+						//******** RECIBO DE CAJA ANULAR 'N'	 
+						$sqlr = "update tesopagotercerosvigant set estado='N' where id_pago=$row[0]";
+						mysqli_query($linkbd, $sqlr);
+						$linkbd->commit();
+					} else {
+						$linkbd->rollback();
+						echo "<script>alert(" . json_encode('No se anuló: ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+					}
+				}
 			}
 			?>
 

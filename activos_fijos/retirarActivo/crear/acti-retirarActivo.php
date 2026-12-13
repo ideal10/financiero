@@ -126,7 +126,6 @@
 
                 if (checkBlock("$_SESSION[cedulausu]", "$fecha")) {
                     $sql_retiro_cab = "INSERT INTO acti_retiro (consecutivo, fecha, descripcion, estado) VALUES (?, ?, ?, ?)";
-                    $sql_comprobante_cab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
     
                     $value_retiro_cab = [
                         $consecutivo,
@@ -135,16 +134,12 @@
                         "S"
                     ];
     
-                    $value_comprobante_cab = [
-                        $consecutivo,
-                        77,
-                        "$fecha",
-                        "$descripcion",
-                        1
-                    ];
-    
+                    /* The retirement and its voucher (type 77, through VoucherStore) are written together: a refused voucher rolls the retirement back. */
+                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(77, (int) $consecutivo);
+                    $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fecha, (string) $descripcion);
+
+                    $this->beginTransaction();
                     $this->insert($sql_retiro_cab, $value_retiro_cab);
-                    $this->insert($sql_comprobante_cab, $value_comprobante_cab);
     
                     foreach ($activos as $activo) {
                         $tipo = substr($activo['placa'],0,6);
@@ -183,95 +178,27 @@
                         $this->update($sql_estado, $value_estado);
                         $this->update($sql_estado_tercero, $value_estado);
     
-                        $sql_comprobante_det = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                        
+                        $detalle = "Retiro del activo $activo[placa] por motivo $activo[motivo]";
+                        $extra = ['asset_number' => (float) $activo['placa']];
                         if ($activo["valorADepreciar"] <> 0) {
-                            $value_debito01 = [
-                                "77 $consecutivo",
-                                "$cuentas_activo[cuenta_activo]",
-                                "$entidad[nit]",
-                                "$cuentas_activo[centro_costos]",
-                                "Retiro del activo $activo[placa] por motivo $activo[motivo]",
-                                $activo["valorDepreciado"],
-                                0,
-                                1,
-                                "$vigencia",
-                                77,
-                                $consecutivo,
-                                "$activo[placa]"
-                            ];
-                            
-                            $value_debito02 = [
-                                "77 $consecutivo",
-                                "$cuentas_activo[cuenta_retiro]",
-                                "$entidad[nit]",
-                                "$cuentas_activo[centro_costos]",
-                                "Retiro del activo $activo[placa] por motivo $activo[motivo]",
-                                $activo["valorADepreciar"],
-                                0,
-                                1,
-                                "$vigencia",
-                                77,
-                                $consecutivo,
-                                "$activo[placa]"
-                            ];
-    
-                            $value_credito = [
-                                "77 $consecutivo",
-                                "$cuentas_depreciacion[cuenta_credito]",
-                                "$entidad[nit]",
-                                "$cuentas_activo[centro_costos]",
-                                "Retiro del activo $activo[placa] por motivo $activo[motivo]",
-                                0,
-                                $activo["valorActivo"],
-                                1,
-                                "$vigencia",
-                                77,
-                                $consecutivo,
-                                "$activo[placa]"
-                            ];
-    
-                            $this->insert($sql_comprobante_det, $value_debito01);
-                            $this->insert($sql_comprobante_det, $value_debito02);
-                            $this->insert($sql_comprobante_det, $value_credito);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_activo['cuenta_activo'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorDepreciado"], 0.0, $extra));
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_activo['cuenta_retiro'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorADepreciar"], 0.0, $extra));
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_depreciacion['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, 0.0, (float) $activo["valorActivo"], $extra));
                         }
                         else {
-                            $value_debito = [
-                                "77 $consecutivo",
-                                "$cuentas_activo[cuenta_activo]",
-                                "$entidad[nit]",
-                                "$cuentas_activo[centro_costos]",
-                                "Retiro del activo $activo[placa] por motivo $activo[motivo]",
-                                $activo["valorDepreciado"],
-                                0,
-                                1,
-                                "$vigencia",
-                                77,
-                                $consecutivo,
-                                "$activo[placa]"
-                            ];
-    
-                            $value_credito = [
-                                "77 $consecutivo",
-                                "$cuentas_depreciacion[cuenta_credito]",
-                                "$entidad[nit]",
-                                "$cuentas_activo[centro_costos]",
-                                "Retiro del activo $activo[placa] por motivo $activo[motivo]",
-                                0,
-                                $activo["valorDepreciado"],
-                                1,
-                                "$vigencia",
-                                77,
-                                $consecutivo,
-                                "$activo[placa]"
-                            ];
-    
-                            $this->insert($sql_comprobante_det, $value_debito);
-                            $this->insert($sql_comprobante_det, $value_credito);
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_activo['cuenta_activo'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, (float) $activo["valorDepreciado"], 0.0, $extra));
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas_depreciacion['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas_activo['centro_costos'], $detalle, 0.0, (float) $activo["valorDepreciado"], $extra));
                         }
                     }
 
-                    $arrResponse = ["status"=>true];
+                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    if ($resultadoComprobante['status']) {
+                        $this->commit();
+                        $arrResponse = ["status"=>true];
+                    } else {
+                        $this->rollBack();
+                        $arrResponse = ["status"=>false, "msgError"=>$resultadoComprobante['msg']];
+                    }
                 }
                 else {
                     $arrResponse = ["status"=>false,""];

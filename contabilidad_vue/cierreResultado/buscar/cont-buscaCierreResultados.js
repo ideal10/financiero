@@ -110,7 +110,7 @@ const app = Vue.createApp({
                 }else{
                   Swal.fire({
                     icon: 'info',
-                    title: 'No Tiene los Permisos para Modificar este Documento.',
+                    title: response.data.msg || 'No Tiene los Permisos para Modificar este Documento.',
                     confirmButtonText: 'Continuar',
                     confirmButtonColor: '#FF121A',
                     timer: 2500

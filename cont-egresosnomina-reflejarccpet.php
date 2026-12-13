@@ -267,23 +267,21 @@ date_default_timezone_set("America/Bogota");
         $bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
         if ($bloq >= 1) {
             //***********crear el contabilidad
+            /* The voucher (type 17) is written through VoucherStore (closed period, balance, closed bank reconciliation), in one transaction with the cheque record. */
             $ideg = $_POST['egreso'];
-            $sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$ideg' AND tipo_comp = '17'";
-            mysqli_query($linkbd, $sqlr);
-            $sqlr = "DELETE FROM comprobante_det WHERE id_comp='17 $ideg' ";
-            mysqli_query($linkbd, $sqlr);
             //************CREACION DEL COMPROBANTE CONTABLE ************************
             $sqlr = "SELECT count(*) FROM tesoegresosnomina WHERE id_egreso='" . $_POST['egreso'] . "' and estado ='S'";
             $res = mysqli_query($linkbd, $sqlr);
             $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
             $nreg = $row[0];
             if ($nreg >= 0) {
+                $linkbd->begin_transaction();
                 $sqlr = "INSERT INTO tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('" . $_POST['ncheque'] . "','$ideg','S','')";
                 mysqli_query($linkbd, $sqlr);
                 //***********crear el contabilidad
-                $sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ('$ideg','17', '$fechaf', '" . $_POST['concepto'] . "', '0', '" . $_POST['valpalgar'] . "', '" . $_POST['valpalgar'] . "', '0', '" . $_POST['estadoc'] . "')";
-                mysqli_query($linkbd, $sqlr);
-                $idcomp = mysqli_insert_id($linkbd);
+                $voucherKey = new \App\Accounting\Voucher\VoucherKey(17, (int) $ideg);
+                \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+                $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
                 $estado_cuentas = 0;
                 for ($y = 0; $y < count((array) $_POST['tedet']); $y++) {
                     switch ($_POST['tedet'][$y]) {
@@ -296,15 +294,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], '');
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Salud Empleador','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Banco Salud Empleador', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "','0','$vnom','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Salud Empleador", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -318,15 +314,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['salud_empleado']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Salud Funcionario','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Funcionario", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Banco Salud Funcionario', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "','0','$vnom','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Salud Funcionario", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -340,15 +334,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['pension_empleado']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Fondo Solidaridad','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo Solidaridad", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Banco Fondo Solidaridad', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "','0','$vnom','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Fondo Solidaridad", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -362,15 +354,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['pension_empleado']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Pension Funcionario','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Funcionario", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Banco Pension Funcionario', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "','0','$vnom','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Pension Funcionario", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -385,15 +375,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['pension_empleador']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Pension Empleador','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Banco Pension Empleador', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "','0','$vnom','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Pension Empleador", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -408,15 +396,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], '');
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago parafiscales $ncppto','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales $ncppto", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago Banco Parafiscales $ncppto', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "','0','$vnom','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Parafiscales $ncppto", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -457,12 +443,9 @@ date_default_timezone_set("America/Bogota");
                                     }
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = $rret[0];
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctaconcepto','" . $_POST['tercero'] . "','$ccosto','Pago $rowdes[0] $nomdescu','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $ccosto, "Pago $rowdes[0] $nomdescu", (float) $vnom, 0.0));
 
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) VALUES ('17 $ideg', '$ctabanco', '" . $_POST['tercero'] . "', '$ccosto', '$desdecuento', '$deschequetransfe', '0', '$vnom', '1', '" . $_POST['vigencia'] . "','0','0')";
-
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctabanco, (string) $_POST['tercero'], (string) $ccosto, (string) $desdecuento, 0.0, (float) $vnom, ['cheque' => (string) $deschequetransfe]));
                                     if (trim($ctaconcepto) == '') {
                                         $estado_cuentas++;
                                     }
@@ -478,22 +461,19 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], '');
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti,cantarticulo) values ('17 $ideg','$ctacont1','" . $_POST['tercero'] . "','" . $_POST['deccs'][$y] . "','Pago $rowdes[0] $ncppto','','$vnom','0','1','" . $_POST['vigencia'] . "','0','0')";
-                                    mysqli_query($linkbd, $sqlr);
+                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $rowdes[0] $ncppto", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     if ($_POST['tipop'] != 'caja') {
                                         $valorp = $_POST['devalores'][$y];
-                                        $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '" . $_POST['banco'] . "', '" . $_POST['tercero'] . "', '" . $_POST['deccs'][$y] . "', 'Pago Banco $rowdes[0] $ncppto', '" . $_POST['cheque'] . " " . $_POST['ntransfe'] . "', '0', '$vnom', '1', '" . $_POST['vigencia'] . "', '0', '0')";
-                                        mysqli_query($linkbd, $sqlr);
+                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $rowdes[0] $ncppto", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                         if (trim($_POST['banco']) == '') {
                                             $estado_cuentas++;
                                         }
                                     } else {
-                                        $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, numacti, cantarticulo) values ('17 $ideg', '" . $_POST['cb'] . "', '" . $_POST['tercero'] . "', '" . $_POST['deccs'][$y] . "', 'Pago Caja " . $_POST['tcta'] . "', '', '0', '$vnom', '1', '" . $_POST['vigencia'] . "', '0', '0')";
-                                        mysqli_query($linkbd, $sqlr);
+                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cb'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Caja " . $_POST['tcta'], 0.0, (float) $vnom));
                                         if (trim($_POST['cb']) == '') {
                                             $estado_cuentas++;
                                         }
@@ -502,7 +482,37 @@ date_default_timezone_set("America/Bogota");
                             }
                     }
                 }
-                if ($estado_cuentas == 0) {
+                if ($draft->lines() !== []) {
+                    $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
+                } else {
+                    /* Without lines there is no voucher (the store writes no empty voucher): the stored one is removed. */
+                    \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                    $resultado = ['status' => true, 'msg' => ''];
+                    try {
+                        if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+                            (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                        }
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $resultado = ['status' => false, 'msg' => $e->getMessage()];
+                    }
+                }
+                if ($resultado['status']) {
+                    $linkbd->commit();
+                } else {
+                    $linkbd->rollback();
+                }
+                if (!$resultado['status']) {
+                    echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: " . json_encode('No se reflejó el egreso de nómina N° ' . $ideg . ': ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A'
+								});
+							</script>";
+                } elseif ($estado_cuentas == 0) {
                     echo "
 							<script>
 								Swal.fire({

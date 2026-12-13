@@ -66,6 +66,9 @@ const app = {
             strTipo: "",
             strLiquidacion: "",
             strModo: "",
+            /** The active cash boxes, the primary one first, and the one chosen. */
+            arrCajas: [],
+            intCaja: null,
             objCuenta: { numero: "", nombre: "" },
             strConcepto: "",
             strNota: "",
@@ -73,6 +76,10 @@ const app = {
             objLiquidacion: liquidacionVacia(),
             strLetras: "",
             strBuscarModal: "",
+            arrLiquidaciones: [],
+            strBuscarLiquidacion: "",
+            intPaginaLiquidacion: 1,
+            intTotalLiquidaciones: 1,
             arrModal: [],
 
             // Buscar: opens on the current month, up to today.
@@ -92,8 +99,6 @@ const app = {
             arrBotones: [],
             arrData: [],
             strMensaje: "",
-            /** Whether there is a search to repeat: one in the address or the last one, coming back from Ver. */
-            isBusquedaGuardada: filtros.has("numero"),
             estados: {
                 S: { texto: "Activo", clase: "badge-success" },
                 N: { texto: "Anulado", clase: "badge-danger" },
@@ -114,8 +119,8 @@ const app = {
             this.getDatosIniciales();
         } else if (pageType === 2) {
             this.getDatos(this.$refs.intConsecutivo.value);
-        } else if (pageType === 3 && this.isBusquedaGuardada) {
-            // Only a search coming back from Ver runs on opening; otherwise it waits for Buscar.
+        } else if (pageType === 3) {
+            // Searches on opening: the current month, or the last search coming back from Ver.
             this.getSearch(this.intPagina);
         }
     },
@@ -175,6 +180,7 @@ const app = {
                 return;
             }
             this.intConsecutivo = objData.consecutivo;
+            this.arrCajas = objData.cajas;
         },
 
         /**
@@ -193,10 +199,15 @@ const app = {
             this.getLiquidacion();
         },
 
-        /** The bank account only stays while Banco is chosen. */
+        /** The bank account only stays while Banco is chosen; Caja proposes the primary box. */
         cambiarModo() {
             if (this.strModo !== "banco") {
                 this.objCuenta = { numero: "", nombre: "" };
+            }
+            if (this.strModo !== "caja") {
+                this.intCaja = null;
+            } else if (this.intCaja === null) {
+                this.intCaja = this.arrCajas.find((caja) => caja.is_primary)?.id ?? null;
             }
         },
 
@@ -247,6 +258,37 @@ const app = {
             this.arrModal = objData.status ? objData.data : [];
         },
 
+        /** Lists the settlements of the chosen type that a receipt can still collect. */
+        abrirLiquidaciones() {
+            if (this.strTipo === "") {
+                this.alerta("Seleccione el tipo de recaudo.");
+                return;
+            }
+            this.strModal = "liquidaciones";
+            this.strBuscarLiquidacion = "";
+            this.buscarLiquidaciones(1);
+        },
+
+        async buscarLiquidaciones(pagina) {
+            this.isLoading = true;
+            const objData = await this.post("getLiquidaciones", { tipo: this.strTipo, buscar: this.strBuscarLiquidacion, pagina });
+            this.isLoading = false;
+            if (!objData.status) {
+                this.arrLiquidaciones = [];
+                this.alerta(objData.msg);
+                return;
+            }
+            this.arrLiquidaciones = objData.data;
+            this.intPaginaLiquidacion = objData.page;
+            this.intTotalLiquidaciones = objData.total_pages;
+        },
+
+        elegirLiquidacion(liquidacion) {
+            this.strLiquidacion = liquidacion.number;
+            this.strModal = "";
+            this.getLiquidacion();
+        },
+
         elegirCuenta(cuenta) {
             this.objCuenta = { numero: cuenta.number, nombre: cuenta.account_name };
             this.strModal = "";
@@ -258,7 +300,7 @@ const app = {
         },
 
         async save() {
-            if (this.strFecha === "" || this.strModo === "" || this.strTipo === "" || (this.strModo === "banco" && this.objCuenta.numero.trim() === "")) {
+            if (this.strFecha === "" || this.strModo === "" || this.strTipo === "" || (this.strModo === "banco" && this.objCuenta.numero.trim() === "") || (this.strModo === "caja" && this.intCaja === null)) {
                 this.alerta("Faltan datos para completar el registro");
                 return;
             }
@@ -275,6 +317,7 @@ const app = {
                 numero: this.intConsecutivo,
                 modo: this.strModo,
                 cuenta: this.objCuenta.numero,
+                cash_box: this.intCaja ?? "",
                 concepto: this.strConcepto,
                 nota: this.strNota,
             });

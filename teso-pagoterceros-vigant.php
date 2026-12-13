@@ -875,6 +875,11 @@
 
 								if ($numerorecaudos == 0) {
 
+									/* The payment and its voucher (type 15, written through VoucherStore) are saved together or not at all. */
+									$voucherKey = new \App\Accounting\Voucher\VoucherKey(15, (int) $_POST['idcomp']);
+									$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+									$linkbd->begin_transaction();
+									try {
 									//************CREACION DEL COMPROBANTE CONTABLE ************************
 									if($_POST['modoPago'] == 'CSF'){
 										$cuentaBanco = $_POST['banco'];
@@ -898,21 +903,16 @@
 
 									App\Storage::attempt(fn () => App\Storage::uploads()->copy($dirorigen, $dirdestino));
 
-									//***busca el consecutivo del comprobante contable
-									$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ({$_POST['idcomp']}, 15, '$fechaf', '{$_POST['concepto']}', 0, $totalpagar, $totalpagar, 0, 1)";
-									mysqli_query($linkbd, $sqlr);
 									$cuentaDebRete = '';
 									for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 										$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 {$_POST['idcomp']}', '{$_POST['dcontable'][$x]}', '{$_POST['tercero']}', '{$_POST['dcc'][$x]}', '{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}', '{$_POST['ncheque']}{$_POST['ntransfe']}', " . $valorEgreso . ", 0, '1', '{$_POST['vigencia']}')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcontable'][$x], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], $_POST['concepto'] . ' - ' . $_POST['dndescuentos'][$x], (float) $valorEgreso, 0.0, ['cheque' => $_POST['ncheque'] . $_POST['ntransfe']]));
 
 										//*** Cuenta BANCO **
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 {$_POST['idcomp']}', '$cuentaBanco', '{$_POST['tercero']}', '{$_POST['dcc'][$x]}', '{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}', '{$_POST['ncheque']}{$_POST['ntransfe']}', 0, " . $valorEgreso . ", '1', '{$_POST['vigencia']}')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBanco, (string) $_POST['tercero'], (string) $_POST['dcc'][$x], $_POST['concepto'] . ' - ' . $_POST['dndescuentos'][$x], 0.0, (float) $valorEgreso, ['cheque' => $_POST['ncheque'] . $_POST['ntransfe']]));
 
 										$tm = strlen($_POST['ddescuentos'][$x]);
 										$sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ({$_POST['idcomp']}, '" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "', '{$_POST['dtdescuentos'][$x]}', {$_POST['dvalores'][$x]}, '{$_POST['dcontable'][$x]}','S')";
@@ -969,24 +969,35 @@
 
 											if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 												if ($valorProcentaje <= 100) {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $_POST[idcomp]','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
-													//echo $sqlr."<br>";
-													mysqli_query($linkbd, $sqlr);
-
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $cuentaDebRete . "','$_POST[tercero]','" . $cc . "','Descuento " . $nomDescuento . "','','" . $valordes . "','0','1', '$_POST[vigencia]')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $nomDescuento, 0.0, (float) $valordes));
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $nomDescuento, (float) $valordes, 0.0));
 												}
 											}
 										}
 										$sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, " . $_POST['idcomp'] . ", '" . $_POST['ddesvaloresRet'][$x] . "', 'S')";
 										mysqli_query($linkbd, $sqlrRet);
 									}
+									\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									$linkbd->commit();
+									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										$linkbd->rollback();
+										\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+										$voucherError = $e->getMessage();
+									} catch (\Throwable $e) {
+										$linkbd->rollback();
+										\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+										throw $e;
+									}
+									if (isset($voucherError)) {
+										echo "<script>despliegamodalm('visible','2'," . json_encode('No se almaceno el Egreso: ' . $voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+									} else {
 									$sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
 									$row_funcion_auditoria = (($__q = mysqli_query($linkbd, $sql_funcion_auditoria)) ? mysqli_fetch_assoc($__q) : null);
 									$conse = $_POST["idcomp"];
 									$intFuncion = $row_funcion_auditoria["id"];
 									insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);
 									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+									}
 									//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
 								} //*** if de guardado
 								else {

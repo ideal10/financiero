@@ -213,7 +213,7 @@ date_default_timezone_set("America/Bogota");
 								<div class="form-control w-25">
 									<label class="form-label" for="">Banco<span class="text-danger fw-bolder">*</span></label>
 									<div class="d-flex">
-										<input type="number" v-model="numCuentaBanco" @dblclick="deployModal('bancos')" class="colordobleclik" readonly>
+										<input type="text" v-model="numCuentaBanco" @dblclick="deployModal('bancos')" class="colordobleclik" readonly>
 									</div>
 								</div>
 							</div>
@@ -711,7 +711,7 @@ date_default_timezone_set("America/Bogota");
 						<div class="modal-body">
 							<div class="d-flex flex-column">
 								<div class="form-control m-0 mb-3">
-									<input type="search" v-model="txtSearchBanco" @keyup="filter('txtModalBanco')" placeholder="Busca por documento o nombre">
+									<input type="search" v-model="txtSearchBanco" @keyup="filter('modalBancoTxt')" placeholder="Busca por documento o nombre">
 								</div>
 							</div>
 							<div class="overflow-auto max-vh-50 overflow-x-hidden">

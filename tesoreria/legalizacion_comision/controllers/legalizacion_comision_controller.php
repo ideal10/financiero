@@ -52,8 +52,13 @@
 
 
                 $result = $this->insert_cab($form);
-                if ($result["id"] > 0) {
+                $arrGuardado = ["status" => false, "msg" => "Error al guardar!"];
+                if ($result !== false && $result["id"] > 0) {
                     $this->insert_det($items, $result["consecutivo"], $codRP, $vigencia, $docBeneficiario, $form["codObligacion"]);
+                    $arrGuardado = $this->save_voucher((int) $result["consecutivo"], (string) $_SESSION["cedulausu"]);
+                    $arrGuardado["msg"] = $arrGuardado["status"] ? "" : "No se guardó la legalización: ".$arrGuardado["msg"];
+                }
+                if ($arrGuardado["status"]) {
                     //Realizar guardado de anexos en la carpeta de legalizaciones (App\Storage)
                     if (!empty($_FILES['pdf_files']) && isset($_FILES['pdf_files']['name']) && is_array($_FILES['pdf_files']['name'])) {
                         $files = $_FILES['pdf_files'];
@@ -89,7 +94,7 @@
                 else {
                     $arrResponse = [
                         "status" => false,
-                        "msg" => "Error al guardar!",
+                        "msg" => $arrGuardado["msg"],
                     ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
@@ -116,9 +121,14 @@
                 $consecutivo = $_POST["consecutivo"];
                 $fecha = $_POST["fecha"];
                 if ($fecha > $fechaBloqueo) {
-                    $request = $this->update_status($consecutivo, "N");
+                    $request = $this->update_status($consecutivo, "N", (string) $_SESSION["cedulausu"]);
 
-                    if ($request) {
+                    if (!$request["status"] && $request["msg"] != "") {
+                        $arrResponse = [
+                            "status" => false,
+                            "msg" => $request["msg"],
+                        ];
+                    } else if ($request["status"]) {
                         $arrResponse = [
                             "status" => true,
                             "msg" => "Anulado existoso!",

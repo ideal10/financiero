@@ -134,7 +134,7 @@
                             "detalles"=>$detalles
                         ];
                         
-                        $idconsignacion =$this->model->insertDatos($datos);
+                        $idconsignacion =$this->model->insertDatos($datos, (string) $_SESSION['cedulausu']);
                         HelperVarios::auditoria($idconsignacion, 'crear');
     
                         $arrResponse = [
@@ -143,6 +143,12 @@
                             "id" =>$idconsignacion
                         ];
                         $this->model->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse = [
+                            "status" => false,
+                            "msg" => "No se guardó la consignación: ".$e->getMessage()
+                        ];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $arrResponse = [
@@ -210,7 +216,7 @@
 
                             $this->model->beginTransaction();
 
-                            $response = $this->model->deleteDatos($id);
+                            $response = $this->model->deleteDatos($id, (string) $_SESSION['cedulausu']);
                             HelperVarios::auditoria($id, 'anular');
 
                             $arrResponse =  [
@@ -220,6 +226,12 @@
 
                             $this->model->commit();
 
+                        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                            $this->model->rollback();
+                            $arrResponse =  [
+                                "status" => false,
+                                "msg"=> "No se anuló la consignación: ".$e->getMessage()
+                            ];
                         } catch (Exception $e) {
                             $this->model->rollback();
                             $arrResponse =  [
@@ -288,7 +300,7 @@
                             "id_consignacioncab"=>$id_consignacioncab
                         ];
                         
-                        $request = $this->model->updateCabecera($arrData); 
+                        $request = $this->model->updateCabecera($arrData, (string) $_SESSION['cedulausu']); 
                         HelperVarios::auditoria($id, 'editar');
                         $arrResponse =  [
                             "status" => true,
@@ -297,6 +309,12 @@
     
                         $this->model->commit();
     
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse =  [
+                            "status" => false,
+                            "msg"=> "No se actualizó la consignación: ".$e->getMessage()
+                        ];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $arrResponse =  [

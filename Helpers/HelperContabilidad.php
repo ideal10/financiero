@@ -35,92 +35,65 @@
             return $request;
         }
 
+        /**
+         * Opens a voucher (see setComprobanteCab() in Librerias/core/Helpers.php):
+         * its lines are added with setComprobanteDet() and it is written by
+         * guardarComprobante().
+         */
         public static function setComprobanteCab($data){
-            $intConsecutivo = $data["consecutivo"];
-            $strFecha = $data["fecha"];
-            $strConcepto = $data["concepto"];
-            $intTotal = $data["total"];
-            $intIdComp = $data["comprobante"];
-            $estado = 1;
-            $reflejar=$data["reflejar"] ?? false;
-            $con = $data["con"] ?? getConexion();
+            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+                new \App\Accounting\Voucher\VoucherKey((int) $data["comprobante"], (int) $data["consecutivo"]),
+                (string) $data["fecha"],
+                (string) $data["concepto"],
+                (bool) ($data["reflejar"] ?? false)
+            );
 
-            if($reflejar){
-                $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = ? AND tipo_comp = ?",[$intConsecutivo,$intIdComp]);
-                $con->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp = ?",[$intConsecutivo,$intIdComp]);
-            }
-
-            $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-            VALUES(?,?,?,?,?,?,?,?,?)";
-
-            $arrData = [$intConsecutivo,$intIdComp,$strFecha,$strConcepto,0,$intTotal,$intTotal,0,$estado];
-            $request = $con->insert($sql,$arrData);
-
-            return $request;
+            return 1;
         }
 
+        /**
+         * Adds to the open voucher one line per account of the accounting
+         * concept, keeping the payroll order in bodega_ubicacion and the
+         * employee in cedula_catastral, as it did. Returns how many lines it
+         * added.
+         */
         public static function setComprobanteDet($data){
-            $con = isset($data["con"]) ? $data["con"] : getConexion();
             $arrConcepto = $data['conceptos'];
-            $intIdConcepto = $data['concepto'];
-            $strCentroCosto = $data['centro'];
-            $intIdComp = $data['comprobante'];
-            $intConsecutivo = $data['consecutivo'];
-            $intValor = $data['valor'];
-            $strTercero = $data['tercero'];
-            $strDescripcion = $data['descripcion'];
-            $strVigencia = $data['vigencia'];
-            $intModulo = $data['modulo'];
-            $strTipo = $data['tipo'];
-            $intEstado = 1;
-            $orden = $data['orden'] != "" ? $data['orden'] : "";
-            $empleado = $data['empleado'] !="" ? $data["empleado"] : "";
+            $arrConcepto = empty($arrConcepto) ? getConceptoDet($data['concepto'],$data['modulo'],$data['tipo'],$data['centro']) : $arrConcepto;
+            $arrConcepto = is_array($arrConcepto) ? $arrConcepto : [];
+            $orden = $data['orden'] ?? "";
+            $empleado = $data['empleado'] ?? "";
 
-            $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
-            $request = 0;
+            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey((int) $data['comprobante'], (int) $data['consecutivo']));
+            $strDescripcion = (string) $data['descripcion'];
+            $lineas = 0;
             foreach($arrConcepto as $concepto){
-                if($concepto["cuenta"] !=""){
-                    $strDescripcion = isset($concepto["descripcion"]) ? $concepto["descripcion"] : $strDescripcion;
-                    $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
-                    $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
-                    $sql="INSERT INTO comprobante_det (
-                        id_comp,
-                        cuenta,
-                        tercero,
-                        centrocosto,
-                        detalle,
-                        valdebito,
-                        valcredito,
-                        estado,
-                        vigencia,
-                        tipo_comp,
-                        numerotipo,
-                        bodega_ubicacion,
-                        cedula_catastral
-                    )
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
-    
-                    $strIdComp = $intIdComp.' '.$intConsecutivo;
-                    $arrValuesDet = [
-                        $strIdComp,
-                        $concepto['cuenta'],
-                        $strTercero,
-                        $strCentroCosto,
-                        $strDescripcion,
-                        $debito,
-                        $credito,
-                        $intEstado,
-                        $strVigencia,
-                        $intIdComp,
-                        $intConsecutivo,
-                        $orden,
-                        $empleado
-                    ];
-    
-                    $request = $con->insert($sql,$arrValuesDet);
+                if(($concepto["cuenta"] ?? "") == ""){
+                    continue;
                 }
+                $strDescripcion = isset($concepto["descripcion"]) ? (string) $concepto["descripcion"] : $strDescripcion;
+                $draft->addByConcept(
+                    [$concepto],
+                    (string) $data['centro'],
+                    (float) $data['valor'],
+                    (string) $data['tercero'],
+                    $strDescripcion,
+                    ['warehouse_location' => (string) $orden, 'cadastral_code' => (string) $empleado]
+                );
+                $lineas++;
             }
-            return $request;
+
+            return $lineas;
+        }
+
+        /**
+         * Writes the voucher opened with setComprobanteCab() for the
+         * session's user.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public static function guardarComprobante($intIdComp, $intConsecutivo){
+            return guardarComprobante($intIdComp, $intConsecutivo);
         }
 
         public static function getCuentaCaja(){

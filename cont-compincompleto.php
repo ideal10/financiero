@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes incompletos now lives at
+ * contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos.php,
+ * App\Accounting\VoucherTotals), which lists the same rows. No screen links
+ * here with parameters, so this page only forwards. The code below is kept
+ * only as a record. See docs/es/comprobantes-incompletos-completos.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

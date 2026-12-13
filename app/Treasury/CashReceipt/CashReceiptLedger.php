@@ -4,25 +4,27 @@ declare(strict_types=1);
 
 namespace App\Treasury\CashReceipt;
 
+use App\Accounting\Voucher\VoucherLine;
 use App\Query;
 use mysqli;
 
 /**
  * The queries a cash receipt is saved with, run as the Recibo de Caja screen
- * ran them, with the two pieces of state the legacy screen carried between
- * them:
+ * ran them, with the piece of state the legacy screen carried between them:
+ * the causation date (`$_POST['fechacausa']`), the latest date of a
+ * concept's parametrization before the receipt's, kept from the previous
+ * concept when a concept has none.
  *
- * - the id of the last insert (mysqli_insert_id()), which a SELECT or an
- *   UPDATE resets to 0: the property tax receipt reads it as its voucher id;
- * - the causation date (`$_POST['fechacausa']`): the latest date of a
- *   concept's parametrization before the receipt's, kept from the previous
- *   concept when a concept has none.
+ * The voucher lines are not inserted here: they are collected, and the
+ * recorder writes the whole voucher through VoucherStore once the posting
+ * is done.
  */
 final class CashReceiptLedger
 {
-    private int $lastInsertId = 0;
-
     private string $causationDate = '';
+
+    /** @var list<VoucherLine> */
+    private array $voucherLines = [];
 
     public function __construct(private readonly mysqli $connection)
     {
@@ -34,10 +36,7 @@ final class CashReceiptLedger
      */
     public function select(string $sql, array $parameters = []): array
     {
-        $rows = Query::select($this->connection, $sql, $parameters);
-        $this->lastInsertId = 0;
-
-        return $rows;
+        return Query::select($this->connection, $sql, $parameters);
     }
 
     /**
@@ -47,9 +46,8 @@ final class CashReceiptLedger
     public function insert(string $sql, array $parameters): int
     {
         Query::execute($this->connection, $sql, $parameters);
-        $this->lastInsertId = (int) $this->connection->insert_id;
 
-        return $this->lastInsertId;
+        return (int) $this->connection->insert_id;
     }
 
     /**
@@ -58,12 +56,6 @@ final class CashReceiptLedger
     public function update(string $sql, array $parameters): void
     {
         Query::execute($this->connection, $sql, $parameters);
-        $this->lastInsertId = 0;
-    }
-
-    public function lastInsertId(): int
-    {
-        return $this->lastInsertId;
     }
 
     /**
@@ -103,16 +95,20 @@ final class CashReceiptLedger
     }
 
     /**
-     * A line of the receipt's voucher. Amounts go as the legacy screen
+     * Adds a line to the receipt's voucher. Amounts go as the legacy screen
      * wrote them into the SQL: PHP numbers or strings, cast to text.
      */
     public function voucherLine(PostingContext $context, string $account, string $costCenter, string $detail, int|float|string|null $debit, int|float|string|null $credit, string $cheque = ''): void
     {
-        $this->insert(
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, '1', ?)",
-            [$context->voucher(), $account, $context->thirdParty, $costCenter, $detail, $cheque, self::text($debit), self::text($credit), $context->fiscalYear],
-        );
+        $this->voucherLines[] = new VoucherLine($account, $context->thirdParty, $costCenter, $detail, self::text($debit), self::text($credit), cheque: $cheque);
+    }
+
+    /**
+     * @return list<VoucherLine> the voucher lines added so far
+     */
+    public function voucherLines(): array
+    {
+        return $this->voucherLines;
     }
 
     /**

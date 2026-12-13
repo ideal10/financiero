@@ -83,16 +83,24 @@
                 return;
             }
 
+            $this->beginTransaction();
             $sqlAnulaSalidaDevolutivos = "UPDATE alm_salida_activos_cab SET estado = ? WHERE consecutivo = $codigo";
             $requestAnulaSalidaDevolutivos = $this->update($sqlAnulaSalidaDevolutivos, ["N"]);
             $sqlAnulaKardex = "UPDATE almginventario SET estado = ? WHERE tipomov = 2 AND tiporeg = 03 AND consec = $codigo";
             $requestKardex = $this->update($sqlAnulaKardex, ['N']);
-            $sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 62 AND numerotipo = $codigo";
-            $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
 
-            if ($requestKardex > 0 && $requestCont > 0 && $requestAnulaSalidaDevolutivos > 0) {
-                $arrResponse = ["status" => true];
+            if ($requestKardex > 0 && $requestAnulaSalidaDevolutivos > 0) {
+                /* The voucher (type 62) is annulled through VoucherStore, header and lines, in the same transaction as the issue. */
+                $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(62, (int) $codigo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                if ($resultadoComprobante['status']) {
+                    $this->commit();
+                    $arrResponse = ["status" => true];
+                } else {
+                    $this->rollBack();
+                    $arrResponse = ["status" => false, "msg" => $resultadoComprobante['msg']];
+                }
             } else {
+                $this->rollBack();
                 $arrResponse = ["status" => false, "msg" => "Error en anular salida de devolutivos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

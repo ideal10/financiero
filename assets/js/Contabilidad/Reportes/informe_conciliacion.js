@@ -22,6 +22,8 @@ const app = {
                 fechaf: params.get("fechaf") ?? "",
             },
             arrLineas: null,
+            /** The filters of the last Buscar, which the exports compute the report with. */
+            objGenerado: null,
             /** The row colours of the legacy screen. */
             colores: { reconciled: "#e2e8f0", in_progress: "#fef3c7", not_reconciled: "" },
             insignias: { reconciled: "badge-success", in_progress: "badge-warning", not_reconciled: "badge-danger" },
@@ -65,6 +67,7 @@ const app = {
                 return;
             }
             this.arrLineas = objData.data;
+            this.objGenerado = { ...this.objFiltros };
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(this.objFiltros).toString());
         },
 
@@ -84,11 +87,15 @@ const app = {
         },
 
         /**
-         * The PDF or the Excel of the rows on the screen (none before Buscar),
-         * under the dates in the filters, as the legacy screen posted them.
+         * The PDF or the Excel, computed again on the server with the filters
+         * of the last Buscar.
          */
         exportar(tipo) {
-            const datos = { ...this.objFiltros, filas: JSON.stringify(this.arrLineas ?? []) };
+            if (!this.objGenerado) {
+                Swal.fire("Atención!", "Genere el informe primero.", "warning");
+                return;
+            }
+            const datos = { ...this.objGenerado };
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";

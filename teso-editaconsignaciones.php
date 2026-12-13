@@ -429,41 +429,52 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 }
 
                 //*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-                //***busca el consecutivo del comprobante contable
-                //***cabecera comprobante
-                $sqlr = "delete from comprobante_cab where tipo_comp=8 and numerotipo=$_POST[idcomp] ";
-                mysqli_query($linkbd, $sqlr);
-                $sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) values ($_POST[idcomp],8,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'$_POST[estado]')";
-                mysqli_query($linkbd, $sqlr);
-                //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-                $sqlr = "delete from comprobante_det where id_comp='8 $_POST[idcomp]'";
-                mysqli_query($linkbd, $sqlr);
+                /* The voucher (type 8) is written through VoucherStore, in one transaction with the consignment: closed period, balance, closed bank reconciliation. */
+                $voucherKey = new \App\Accounting\Voucher\VoucherKey(8, (int) $_POST['idcomp']);
+                \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, (string) $_POST['concepto'], replaces: true);
+                $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
                 for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
+                    $detalle = "Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x];
                     //**** consignacion  BANCARIA*****
-                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $_POST[idcomp]','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1'," . $vigusu . ")";
-                    mysqli_query($linkbd, $sqlr);
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dbancos'][$x], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, (float) $_POST['dvalores'][$x], 0.0));
                     //*** Cuenta CAJA **
-                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $_POST[idcomp]','" . $_POST['cuentacaja'] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1'," . $vigusu . ")";
-                    mysqli_query($linkbd, $sqlr);
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacaja'], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, 0.0, (float) $_POST['dvalores'][$x]));
                 }
-                //************ insercion de cabecera consignaciones ************
-                $sqlr = "update tesoconsignaciones_cab set fecha='$fechaf',estado='S',concepto='$_POST[concepto]' where id_consignacion=$_POST[idcomp] and vigencia=" . $vigusu . "";
-                mysqli_query($linkbd, $sqlr);
-                $sqlr = "select *from tesoconsignaciones_cab where id_CONSIGNACION=$_POST[comp]";
-                $resp = mysqli_query($linkbd, $sqlr);
-                $row = ($resp ? mysqli_fetch_row($resp) : null);
-                $idconsig = $row[0];
-                //************** insercion de consignaciones **************
-                $sqlr = "delete from tesoconsignaciones where id_consignacioncab='$_POST[idcomp]'";
-                mysqli_query($linkbd, $sqlr);
-                for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
-                    $sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago,cheque, valor,estado) values($_POST[idcomp],'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','E',''," . $_POST['dvalores'][$x] . ",'S')";
-                    if (!mysqli_query($linkbd, $sqlr)) {
-                        echo $sqlr;
-                        echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";
-                    } else {
-                        echo "<script>despliegamodalm('visible','3','Se ha almacenado la Consignacion con Exito');</script>";
+                $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+                $linkbd->begin_transaction();
+                try {
+                    \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, $voucherGuard);
+                    if ($_POST['estado'] == '0') {
+                        (new \App\Accounting\Voucher\VoucherStore($linkbd))->annul($voucherKey, $voucherGuard);
                     }
+                    $voucherError = null;
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $linkbd->rollback();
+                    $voucherError = $e->getMessage();
+                }
+                if ($voucherError !== null) {
+                    echo "<script>despliegamodalm('visible','2'," . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+                } else {
+                    //************ insercion de cabecera consignaciones ************
+                    $sqlr = "update tesoconsignaciones_cab set fecha='$fechaf',estado='S',concepto='$_POST[concepto]' where id_consignacion=$_POST[idcomp] and vigencia=" . $vigusu . "";
+                    mysqli_query($linkbd, $sqlr);
+                    $sqlr = "select *from tesoconsignaciones_cab where id_CONSIGNACION=$_POST[comp]";
+                    $resp = mysqli_query($linkbd, $sqlr);
+                    $row = ($resp ? mysqli_fetch_row($resp) : null);
+                    $idconsig = $row[0];
+                    //************** insercion de consignaciones **************
+                    $sqlr = "delete from tesoconsignaciones where id_consignacioncab='$_POST[idcomp]'";
+                    mysqli_query($linkbd, $sqlr);
+                    for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
+                        $sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago,cheque, valor,estado) values($_POST[idcomp],'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','E',''," . $_POST['dvalores'][$x] . ",'S')";
+                        if (!mysqli_query($linkbd, $sqlr)) {
+                            echo $sqlr;
+                            echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";
+                        } else {
+                            echo "<script>despliegamodalm('visible','3','Se ha almacenado la Consignacion con Exito');</script>";
+                        }
+                    }
+                    $linkbd->commit();
                 }
             } else {
                 echo "<script>despliegamodalm('visible','2',' No Tiene los Permisos para Modificar este Documento');</script>";

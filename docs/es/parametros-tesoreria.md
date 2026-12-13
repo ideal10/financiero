@@ -1,0 +1,98 @@
+# Parámetros Tesorería
+
+Esta guía describe la pantalla **Parametrización › Parámetros Tesorería**
+(`/parametrizacion/tesoreria/parametros`), que reemplaza
+`teso-parametrosteso.php`, y las **cajas** que usa el recibo de caja.
+
+## Qué cambió respecto a la página legacy
+
+- **Sin pestañas de Predial ni de Industria y Comercio.** Sus valores
+  (`dominios` BASE_PREDIAL, NORMA_PREDIAL, COBRO_RECIBOS…, y las columnas
+  `bomberil`, `desindustria`, `actreondeoica`… de `tesoparametros`) no se
+  borran: quedan con lo último que se guardó y las pantallas que los leen
+  siguen igual.
+- **Sin** Tarifa mínima industria (`tmindustria`), Nota bancaria con RP
+  (`notabancariarp`), Imprimir beneficiario, tesorero y alcalde
+  (`impbeneficiario`, `imptesorero`, `impalcalde`) ni Cuenta caja menor
+  (`cuentacajamenor`). Sus columnas conservan el valor guardado: las
+  pantallas de ICA, de notas bancarias y de caja menor lo siguen leyendo.
+- **La cuenta caja ahora es una lista de cajas** (ver abajo).
+- **Guardar actualiza solo las columnas de la pantalla.** La página legacy
+  borraba la fila de `tesoparametros` y la volvía a insertar con todo lo que
+  mostraba.
+- El tesorero toma su nombre de `terceros` al guardar, como lo armaba el
+  buscador legacy: razón social si es NIT (tipo 31); si no, apellidos y
+  nombres.
+- La pantalla está en dos bloques (responsable y cuentas) más la tabla de
+  cajas. Cada cuenta dice para qué se usa, los buscadores filtran mientras
+  se escribe, avisa si hay cambios sin guardar y marca en rojo la caja con
+  el problema.
+- Todo el SQL usa sentencias preparadas, se guarda en una transacción y
+  queda en **Administración › Reportes › Auditoría** como "Parámetros de
+  tesorería".
+
+## Campos
+
+| Campo | Dónde se guarda |
+|---|---|
+| Tesorero | `tesoparametros.cc_terorero` y `nombreteso` |
+| Contabiliza retenciones | `tesoparametros.conta_pago` (1 cuentas por pagar, 2 egresos) |
+| Cuenta traslados bancarios | `tesoparametros.cuentatraslado` y `dominios` CUENTA_TRASLADO |
+| Cuenta a miles | `dominios` CUENTA_MILES (cuenta y su nombre) |
+| Cuenta puente | `tesoparametros.cuentapuente` |
+| Cajas | `teso_cajas`; la cuenta de la principal también en `tesoparametros.cuentacaja` |
+
+## Cajas
+
+`teso_cajas` (migración `2026_12_11_000069_create_teso_cajas`) guarda cada
+caja con su nombre, su cuenta contable, si es la principal y si está activa.
+La migración crea "Caja principal" con la cuenta que tenía
+`tesoparametros.cuentacaja`.
+
+- **Agregar caja** añade una fila; la primera queda como principal.
+- Una caja guardada no se borra: se inactiva y deja de salir en el recibo
+  de caja. Los recibos viejos la siguen mostrando.
+- Reglas al guardar: cada caja con nombre y cuenta, sin nombres ni cuentas
+  repetidos, exactamente una principal y activa, y la cuenta de una caja
+  activa debe ser auxiliar y activa en `cuentasnicsp`.
+- Si otro usuario guardó cajas después de abrir la pantalla, pide recargar.
+
+**Recibo de caja:** cuando se recauda en caja, el selector lista las cajas
+activas y propone la principal; el recibo debita la cuenta de la caja
+elegida y la guarda en `tesoreciboscaja.cuentacaja`. Ver muestra la caja.
+
+**Las demás pantallas** (egresos, consignaciones, servicios públicos,
+reflejos…) no eligen caja: siguen leyendo `tesoparametros.cuentacaja`, que es
+la cuenta de la caja principal.
+
+## Dónde vive el código
+
+| Pieza | Archivo |
+|---|---|
+| Dominio | `app/Treasury/Settings/`: `TreasurySettings`, `CashBox`, `TreasurySettingsRepository`, `CashBoxRepository`, `TreasurySettingsAudit`, `InvalidTreasurySettings` |
+| Controlador | `Controladores/Parametrizacion/Tesoreria/ParametrosTesoreria.php` |
+| Ruta | `Rutas/parametrizacion.php`: `parametrizacion/tesoreria/parametros` |
+| Vista | `Vistas/Parametrizacion/Tesoreria/ParametrosTesoreria/editar.php` |
+| Vue | `assets/js/Parametrizacion/Tesoreria/parametros_tesoreria.js` |
+| Pruebas | `tests/Unit/Treasury/Settings/` |
+
+Los permisos son los de la opción del menú (`teso-parametrosteso`): `r`
+para abrir, `w` para guardar.
+
+## Endpoints
+
+Todos son `POST` a `/Parametrizacion/Tesoreria/ParametrosTesoreria/<método>`
+y responden JSON.
+
+| Método | Recibe | Responde |
+|---|---|---|
+| `getDatos` | — | `parametros`, `nombres_cuentas`, `puede_guardar` |
+| `getCuentas` | `buscar` | las cuentas auxiliares del buscador |
+| `getTerceros` | `buscar` | los terceros del buscador |
+| `guardar` | `treasurer`, `withholdings_posted_in`, `transfer_account`, `thousands_account`, `bridge_account`, `cash_boxes` (JSON: `id`, `name`, `account`, `is_primary`, `is_active`) | los parámetros guardados |
+
+## Enlaces viejos
+
+`teso-parametrosteso.php` (la opción del menú) y su copia antigua
+`teso-parametrosteso10.php` quedan como redirecciones marcadas `RETIRED`,
+con su código como registro.

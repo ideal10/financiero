@@ -55,7 +55,13 @@
             $this->delete($sql);
         }
 
-        public function insertDevolucionContabilidad($id, $form) {
+        /**
+         * Writes the type 49 voucher of the refund through VoucherStore for
+         * $strUsuario.
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         */
+        public function insertDevolucionContabilidad($id, $form, string $strUsuario = "") {
             $sql_obligacion = "SELECT cuenta_deb, seccion_presupuestal FROM tesoordenpago_cuenta WHERE id_orden = $form[cod_obligacion] AND estado = 'S'";
             $row_obligacion = $this->select($sql_obligacion);
 
@@ -65,33 +71,35 @@
             $cc = (string) $row_centro_costo["id_cc"];
             $cuenta_credito = (string) $row_obligacion["cuenta_deb"];
 
-            // Preparar consulta SQL
-            $sql_cab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";   
-            $sql_det = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $con = \App\Database::mysqli();
+            (new \App\Accounting\Voucher\VoucherStore($con))->create(
+                $this->tipoComprobante,
+                (int) $id,
+                $form["fecha"],
+                $form["detalle"],
+                [
+                    \App\Accounting\Voucher\VoucherLine::of((string) $form["cuenta_contable"], (string) $form["doc_tercero"], $cc, "Devolucion de comision", (float) $form["valor_devolucion"], 0.0),
+                    \App\Accounting\Voucher\VoucherLine::of($cuenta_credito, (string) $form["doc_tercero"], $cc, "Devolucion de comision", 0.0, (float) $form["valor_devolucion"]),
+                ],
+                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
 
-            // Preparador datos de cabecera
-            $data_cab = [$id, $this->tipoComprobante, $form["fecha"], $form["detalle"], "1"];
-
-            // Preparador datos de detalle
-            $data_debito = ["$this->tipoComprobante $id", $form["cuenta_contable"], $form["doc_tercero"], $cc, "Devolucion de comision", $form["valor_devolucion"], 0, "S", "$this->vigencia"];
-            $data_credito = ["$this->tipoComprobante $id", $cuenta_credito, $form["doc_tercero"], $cc, "Devolucion de comision", 0, $form["valor_devolucion"], "S", "$this->vigencia"];
-
-            $request_cab = $this->insert($sql_cab, $data_cab);
-            $request_deb = $this->insert($sql_det, $data_debito);
-            $request_cred = $this->insert($sql_det, $data_credito);
-
-            if ($request_cab <= 0 || $request_deb <= 0 || $request_cred <= 0) {
-                return 0;
-            } else {
-                return 1;
-            }
+            return 1;
         }
 
-        public function revertirDevolucionContabilidad($id) {
-            $sql_cab = "DELETE FROM comprobante_cab WHERE numerotipo = $id AND tipo_comp = '$this->tipoComprobante'";
-            $this->delete($sql_cab);
-            $sql_det = "DELETE FROM comprobante_det WHERE id_comp = '$this->tipoComprobante $id'";
-            $this->delete($sql_det);
+        /**
+         * Deletes the type 49 voucher of the refund through VoucherStore for
+         * $strUsuario.
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         */
+        public function revertirDevolucionContabilidad($id, string $strUsuario = "") {
+            $con = \App\Database::mysqli();
+            (new \App\Accounting\Voucher\VoucherStore($con))->delete(
+                new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $id),
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
         }
 
         public function insertDevolucionPresupuesto($id, $form) {
@@ -135,12 +143,25 @@
             return ["data"=>$row_devoluciones,"total"=>$total];
         }
 
-        public function anulaDevolucion($id) {
+        /**
+         * Annuls the refund and its type 49 voucher (header and lines,
+         * through VoucherStore, for $strUsuario).
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         */
+        public function anulaDevolucion($id, string $strUsuario = "") {
             $sql_devolucion = "UPDATE teso_devolucion_comision SET estado = ? WHERE id = $id";
-            $sql_contabilidad = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = $id AND tipo_comp = '$this->tipoComprobante'";
             
             $this->update($sql_devolucion, ["N"]);
-            $this->update($sql_contabilidad, ["0"]);
+
+            $con = \App\Database::mysqli();
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $id);
+            if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)){
+                (new \App\Accounting\Voucher\VoucherStore($con))->annul(
+                    $voucherKey,
+                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                );
+            }
         }
 
         public function getDevolucionId($id) {

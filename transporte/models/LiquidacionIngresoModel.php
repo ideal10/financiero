@@ -23,10 +23,22 @@
             parent::__construct();
         }
 
-        public function anularComprobanteCab($id){
-            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
-            $arrData = [$id];
-            return $this->update($sql, $arrData);   
+        /**
+         * Annuls the voucher whose header id is $id (header and lines) through
+         * App\Accounting\Voucher\VoucherStore, for the user $strUsuario.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public function anularComprobanteCab($id, string $strUsuario){
+            $arrComp = $this->select("SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE id_comp = ".intval($id));
+            if(empty($arrComp)){
+                return ["status"=>false,"msg"=>\App\Accounting\Voucher\VoucherStore::NOT_FOUND];
+            }
+            return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+                new \App\Accounting\Voucher\VoucherKey((int) $arrComp['tipo_comp'], (int) $arrComp['numerotipo']),
+                \App\Database::mysqli(),
+                $strUsuario
+            );
         }
         
         public function selectSeccionesPresupuestales(){
@@ -142,11 +154,42 @@
             $this->strConcepto = $strConcepto;
             $this->floatTotal = $floatTotal;
             $this->intIdComp = $comp;
-            $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-            VALUES(?,?,?,?,?,?,?,?,?)";
-            $arrData = [$this->intConsecutivo,$this->intIdComp,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,$estado];
-            $request = $this->insert($sql,$arrData);
-            return $request;
+            // Opens the causation voucher; insertLiquidacionDet() adds its lines and saveComprobanteLiquidacion() writes it.
+            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+                new \App\Accounting\Voucher\VoucherKey((int) $this->intIdComp, $this->intConsecutivo),
+                $this->strFecha,
+                $this->strConcepto
+            );
+            return 1;
+        }
+        /**
+         * Writes the causation voucher opened by insertComprobanteCab() through
+         * App\Accounting\Voucher\VoucherStore and links it to the liquidation
+         * (id_comp). A liquidation that does not require causation has no lines
+         * and gets no voucher (id_comp 0). Called inside the liquidation's
+         * transaction, which the caller rolls back on a refusal.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public function saveComprobanteLiquidacion(int $intConsecutivo,int $intIdRecaudo,string $strUsuario,int $comp = 86){
+            $key = new \App\Accounting\Voucher\VoucherKey($comp, $intConsecutivo);
+            $intIdComp = 0;
+            if(\App\Accounting\Voucher\LegacyVoucherDrafts::get($key)->lines() === []){
+                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($key);
+            }else{
+                try{
+                    $con = \App\Database::mysqli();
+                    $intIdComp = \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+                        $key,
+                        $con,
+                        \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                    )->headerId;
+                }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                    return ["status"=>false,"msg"=>$e->getMessage()];
+                }
+            }
+            $this->update("UPDATE trans_sin_recaudos_cab SET id_comp=? WHERE id_recaudo = $intIdRecaudo",[$intIdComp]);
+            return ["status"=>true,"msg"=>""];
         }
         public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
             insertAuditoria("trans_auditoria","trans_funciones_id",40,"Crear",$intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
@@ -180,20 +223,15 @@
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
-                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                        VALUES (?,?,?,?,?,?,?,?,?)";
-                        $arrValuesDet = [
-                            '86 '.$intConsecLiquid,
-                            $concepto['cuenta'],
-                            $this->strTercero,
-                            $centroCosto,
-                            'Causacion '.$data['nombre'],
-                            $debito,
-                            $credito,
-                            1,
-                            $vigencia
-                        ];
-                        $this->insert($sql,$arrValuesDet);
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey(86, $intConsecLiquid))
+                            ->add(\App\Accounting\Voucher\VoucherLine::of(
+                                (string) $concepto['cuenta'],
+                                $this->strTercero,
+                                $centroCosto,
+                                'Causacion '.$data['nombre'],
+                                (float) $debito,
+                                (float) $credito
+                            ));
                     }
                 }
                 $data['cuenta_clasificadora'] = $data['cuenta_clasificadora'] == "" ? '' : $data['cuenta_clasificadora'];
@@ -215,15 +253,15 @@
             }
             return $request;
         }
-        public function insertLiquidacionDetReflect(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero){
+        public function insertLiquidacionDetReflect(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero,string $strUsuario){
             $this->intConsecutivo = $intConsecutivo;
             $this->intCausacion = $intCausacion;
             $this->strTercero = $strTercero;
             $vigencia = date("Y");
             $request = 0;
 
-            $sqlDelete = "DELETE FROM comprobante_det WHERE tipo_comp = '86' AND numerotipo = '{$this->intConsecutivo}'";
-            $this->delete($sqlDelete);
+            // The voucher's lines are rebuilt and replaced through the store, its header staying.
+            $arrLineas = [];
 
             foreach ($arrData as $data) {
                 //$centroCosto = getCentroCosto($data['centro']['codigo'])['id_cc'];
@@ -242,20 +280,14 @@
                     foreach($arrConcepto as $concepto){
                         $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
                         $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
-                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                        VALUES (?,?,?,?,?,?,?,?,?)";
-                        $arrValuesDet = [
-                            '86 '.$this->intConsecutivo,
-                            $concepto['cuenta'],
+                        $arrLineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                            (string) $concepto['cuenta'],
                             $this->strTercero,
-                            $centroCosto,
+                            (string) $centroCosto,
                             'Causacion '.$data['nombre'],
-                            $debito,
-                            $credito,
-                            1,
-                            $vigencia
-                        ];
-                        $request = $this->insert($sql,$arrValuesDet);
+                            (float) $debito,
+                            (float) $credito
+                        );
                     }
                 }
                 /* $sql="INSERT INTO trans_sin_recaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
@@ -271,9 +303,26 @@
                 ];
                 $request = $this->insert($sql,$arrValues); */
             }
+            $key = new \App\Accounting\Voucher\VoucherKey(86, $this->intConsecutivo);
+            try{
+                $con = \App\Database::mysqli();
+                $store = new \App\Accounting\Voucher\VoucherStore($con);
+                $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario);
+                if($arrLineas !== []){
+                    $store->replaceLines($key, $arrLineas, $guard);
+                    $request = 1;
+                }else if($intCausacion != 1 && $store->reader()->headerDates($key) !== []){
+                    // A liquidation that no longer requires causation has no voucher.
+                    $store->delete($key, $guard);
+                    $this->update("UPDATE trans_sin_recaudos_cab SET id_comp=? WHERE id_recaudo = $this->intConsecutivo AND tipo_mov <> 301",[0]);
+                    $request = 1;
+                }
+            }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                return ["status"=>false,"msg"=>$e->getMessage()];
+            }
             return $request;
         }
-        public function insertReversar(int $intConsecutivo,string $strFecha,string $strConcepto,array $data){
+        public function insertReversar(int $intConsecutivo,string $strFecha,string $strConcepto,array $data,string $strUsuario){
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
@@ -281,63 +330,58 @@
             $sqlValid  = "SELECT * FROM trans_sin_recaudos_cab WHERE tipo_mov = 101 AND estado = 'R' AND id_recaudo='{$this->intConsecutivo}'";
             $requestValid = $this->select($sqlValid);
             if(empty($requestValid)){
-                $this->intIdComp = $this->insertComprobanteCab(
-                    $this->intConsecutivo,
-                    $this->strFecha,
-                    $this->strConcepto,
-                    $data['valortotal'],
-                    2086
-                );
-                if($this->intIdComp > 0){
-                    $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['R']);
-                    if($request == 0){
-                        $return = "recaudo";
-                        return $return;
-                    }
-                    $sql="INSERT INTO trans_sin_recaudos_cab (id_recaudo,id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,tipo_mov)
-                    VALUES(?,?,?,?,?,?,?,?,?)";
-                    $arrData = [$this->intConsecutivo,$this->intIdComp,$this->strFecha,$strYear,$data['tercero'],$data['valortotal'],$this->strConcepto,"R",301];
-                    $request = $this->insert($sql,$arrData);
-                    if($request == 0){
-                        $return = "recaudo_cab";
-                        return $return;
-                    }else{
-                        insertAuditoria("trans_auditoria","trans_funciones_id",40,"Reversar",$this->intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
-                        $arrDetComp = $data['comprobante']['det'];
-                        if(count(is_countable($arrDetComp) ? $arrDetComp : (array) $arrDetComp) > 0){
-                            foreach ($arrDetComp as $det) {
-                                $debito = $det['valcredito'];
-                                $credito = $det['valdebito'];
-                                $numeroTipo = $det['numerotipo'];
-                                $tipoComp = "20".$det['tipo_comp'];
-                                $idComp = $tipoComp." ".$numeroTipo;
-                                $detalle = "Reversion ".$det['detalle'];
-                                $sqlInsertDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
-                                VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-                                $arrValues = [
-                                    $idComp,
-                                    $det['cuenta'],
-                                    $det['tercero'],
-                                    $det['centrocosto'],
-                                    $detalle,
-                                    $debito,
-                                    $credito,
-                                    1,
-                                    $strYear,
-                                    $tipoComp,
-                                    $numeroTipo
-                                ];
-                                $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
-                                if($requestInsertDet == 0){
-                                    $return = "comp_det";
-                                    return $return;
-                                }
-                            }
-                        }
-                        $return = $request;
-                    }
+                // The reversal is kept only when its voucher is written.
+                $this->beginTransaction();
+                $this->intIdComp = 0;
+                $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['R']);
+                if($request == 0){
+                    $this->rollBack();
+                    $return = "recaudo";
+                    return $return;
+                }
+                $sql="INSERT INTO trans_sin_recaudos_cab (id_recaudo,id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,tipo_mov)
+                VALUES(?,?,?,?,?,?,?,?,?)";
+                $arrData = [$this->intConsecutivo,$this->intIdComp,$this->strFecha,$strYear,$data['tercero'],$data['valortotal'],$this->strConcepto,"R",301];
+                $request = $this->insert($sql,$arrData);
+                if($request == 0){
+                    $this->rollBack();
+                    $return = "recaudo_cab";
+                    return $return;
                 }else{
-                    $return = "comp";
+                    insertAuditoria("trans_auditoria","trans_funciones_id",40,"Reversar",$this->intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
+                    $arrDetComp = $data['comprobante']['det'];
+                    if(count(is_countable($arrDetComp) ? $arrDetComp : (array) $arrDetComp) > 0){
+                        // The reversal voucher (type 86 + 2000, the liquidation's number): the causation lines swapped.
+                        $arrLineas = [];
+                        foreach ($arrDetComp as $det) {
+                            $arrLineas[] = new \App\Accounting\Voucher\VoucherLine(
+                                (string) $det['cuenta'],
+                                (string) $det['tercero'],
+                                (string) $det['centrocosto'],
+                                "Reversion ".$det['detalle'],
+                                (string) $det['valcredito'],
+                                (string) $det['valdebito']
+                            );
+                        }
+                        try{
+                            $con = \App\Database::mysqli();
+                            $this->intIdComp = (new \App\Accounting\Voucher\VoucherStore($con))->create(
+                                \App\Accounting\Voucher\VoucherKey::REVERSAL_TYPE_OFFSET + (int) $data['comprobante']['cab']['tipo_comp'],
+                                $this->intConsecutivo,
+                                $this->strFecha,
+                                $this->strConcepto,
+                                $arrLineas,
+                                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                            )->headerId;
+                        }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                            $this->rollBack();
+                            return ["status"=>false,"msg"=>$e->getMessage()];
+                        }
+                        $this->update("UPDATE trans_sin_recaudos_cab SET id_comp=? WHERE id_recaudo='{$this->intConsecutivo}' AND tipo_mov=301",[$this->intIdComp]);
+                    }
+                    $this->commit();
+                    $return = $request;
                 }
             }else{
                 $return = "existe";
@@ -351,8 +395,9 @@
             if(!empty($request)){
                 $sqlCompCab = "SELECT * FROM comprobante_cab WHERE id_comp = {$request['id_comp']}";
                 $arrComp = $this->select($sqlCompCab);
-                $sqlCompDet = "SELECT * FROM comprobante_det WHERE numerotipo = {$arrComp['numerotipo']} AND tipo_comp = {$arrComp['tipo_comp']}";
-                $arrCompDet = $this->select_all($sqlCompDet);
+                // A liquidation that does not require causation has no voucher.
+                $sqlCompDet = !empty($arrComp) ? "SELECT * FROM comprobante_det WHERE numerotipo = {$arrComp['numerotipo']} AND tipo_comp = {$arrComp['tipo_comp']}" : "";
+                $arrCompDet = $sqlCompDet != "" ? $this->select_all($sqlCompDet) : [];
                 $request['comprobante']['cab'] = $arrComp;
                 $request['comprobante']['det'] = $arrCompDet;
             }
@@ -424,12 +469,22 @@
             }
             return $request;
         }
-        public function updateStatus(int $intConsecutivo,int $intComprobante){
+        public function updateStatus(int $intConsecutivo,int $intComprobante,string $strUsuario){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdComp = $intComprobante;
+            // The liquidation is annulled only when its voucher is (header and lines, through the store).
+            $this->beginTransaction();
             $request = $this->update("UPDATE trans_sin_recaudos_cab SET estado=? WHERE id_recaudo='{$this->intConsecutivo}'",['N']);
-            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '86' AND numerotipo = $this->intConsecutivo",[0]);
-            $request = $this->update("UPDATE comprobante_det SET estado = ? WHERE tipo_comp = '86' AND numerotipo = $this->intConsecutivo",[0]);
+            $arrAnulado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+                new \App\Accounting\Voucher\VoucherKey(86, $this->intConsecutivo),
+                \App\Database::mysqli(),
+                $strUsuario
+            );
+            if(!$arrAnulado['status']){
+                $this->rollBack();
+                return $arrAnulado;
+            }
+            $this->commit();
             return $request;
         }
     }

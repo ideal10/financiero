@@ -33,36 +33,22 @@ class LiquidacionesModel extends Mysql {
         $this->intComp = 26;
     }
 
+    /**
+     * Opens the settlement's voucher draft (type 26 or 28); its lines are
+     * added and written by insertLiquidacionDet().
+     */
     public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$tipoLiquidacion,$estado = 1){
         $this->intComp = $this->arrTipoComprobante[$tipoLiquidacion]["comprobante"];
 
-        $sql = "INSERT INTO comprobante_cab(
-            numerotipo,
-            tipo_comp,
-            fecha,
-            concepto,
-            total,
-            total_debito,
-            total_credito,
-            diferencia,
-            estado
-        )
-        VALUES(?,?,?,?,?,?,?,?,?)";
-
-        $arrData = [
-            $intConsecutivo,
-            $this->intComp,
+        \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+            new \App\Accounting\Voucher\VoucherKey((int) $this->intComp, $intConsecutivo),
             $strFecha,
-            $strConcepto,
-            0,
-            $floatTotal,
-            $floatTotal,
-            0,
-            $estado
-        ];
+            $strConcepto
+        );
 
-        $request = $this->insert($sql,$arrData);
-        return $request;
+        // The voucher is written with its lines by insertLiquidacionDet(),
+        // which then stores its header id in the settlement.
+        return 0;
     }
 
     public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago,$tipoLiquidacion){
@@ -85,7 +71,15 @@ class LiquidacionesModel extends Mysql {
         return $request;
     }
 
-    public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero,$tipoLiquidacion){
+    /**
+     * Saves the settlement lines and writes its voucher, opened by
+     * insertComprobanteCab() or updateDatos(), through VoucherStore for
+     * $strUsuario. A settlement without accounting lines (no causation)
+     * has no voucher: on an update the stored one is deleted.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero,$tipoLiquidacion,string $strUsuario = ""){
         $this->strTercero = $strTercero;
         $arrComprobante = $this->arrTipoComprobante[$tipoLiquidacion];
         $this->intComp = $arrComprobante["comprobante"];
@@ -94,10 +88,8 @@ class LiquidacionesModel extends Mysql {
         $vigencia = date("Y");
         $request = 0;
 
-        $this->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp =?",[
-            $intConsecutivo,
-            $this->intComp
-        ]);
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $this->intComp, $intConsecutivo);
+        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
         $this->delete("DELETE FROM $tabla WHERE id_recaudo = ?",[$intConsecutivo]);
         foreach ($arrData as $data) {
@@ -118,22 +110,14 @@ class LiquidacionesModel extends Mysql {
                             }else{
                                 $credito=$data['valor']*($intPorcentaje/100);
                             }
-                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,numerotipo,tipo_comp)
-                            VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-                            $arrValuesDet = [
-                                $this->intComp.' '.$intConsecutivo,
-                                $concepto['cuenta'],
-                                $this->strTercero,
-                                $centroCosto,
+                            $draft->add(\App\Accounting\Voucher\VoucherLine::of(
+                                (string) $concepto['cuenta'],
+                                (string) $this->strTercero,
+                                (string) $centroCosto,
                                 'Causacion '.strtoupper($data['ingreso']['codigo'])." ".$data['ingreso']['nombre'],
-                                $debito,
-                                $credito,
-                                1,
-                                $vigencia,
-                                $intConsecutivo,
-                                $this->intComp
-                            ];
-                            $this->insert($sql,$arrValuesDet);
+                                (float) $debito,
+                                (float) $credito
+                            ));
                         }
                     }
                 }
@@ -152,27 +136,43 @@ class LiquidacionesModel extends Mysql {
             $request = $this->insert($sql,$arrValues);
             
         }
+
+        $con = \App\Database::mysqli();
+        $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario);
+        $intIdComprobante = 0;
+        if($draft->lines() === []){
+            \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+            if($draft->replaces && (new \App\Accounting\Voucher\VoucherReader($con))->headerDates($voucherKey) !== []){
+                (new \App\Accounting\Voucher\VoucherStore($con))->delete($voucherKey, $guard);
+            }
+        }else{
+            $intIdComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $con, $guard)->headerId;
+        }
+        $this->update(
+            "UPDATE {$arrComprobante['cabecera']} SET {$arrComprobante['columna_comp']} = ? WHERE id_recaudo = ?",
+            [$intIdComprobante, $intConsecutivo]
+        );
+
         return $request;
     }
 
-    public function updateDatos($data){
+    /**
+     * Updates the settlement and writes its voucher again, replacing the
+     * stored one (see insertLiquidacionDet()).
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function updateDatos($data, string $strUsuario = ""){
         $arrFecha = explode("-",$data["fecha"]);
         $this->arrComprobante = $this->arrTipoComprobante[$data["tipo_liquidacion"]];
         $this->intComp = $this->arrComprobante["comprobante"];
 
-        $sql = "UPDATE comprobante_cab SET 
-        fecha =?, 
-        total_debito=?,
-        total_credito=? 
-        WHERE numerotipo =? AND tipo_comp =?";
-
-        $this->update($sql,[
+        \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+            new \App\Accounting\Voucher\VoucherKey((int) $this->intComp, (int) $data["consecutivo"]),
             $data["fecha"],
-            $data["total"],
-            $data["total"],
-            $data["consecutivo"],
-            $this->intComp
-        ]);
+            $data["concepto"],
+            replaces: true
+        );
 
         $sql = "UPDATE {$this->arrComprobante['cabecera']} SET 
         fecha=?,
@@ -198,7 +198,8 @@ class LiquidacionesModel extends Mysql {
             $data["detalle"],
             $data["causacion"],
             $data["tercero"],
-            $data["tipo_liquidacion"]
+            $data["tipo_liquidacion"],
+            $strUsuario
         );
     }
 
@@ -330,14 +331,26 @@ class LiquidacionesModel extends Mysql {
         return $request;
     }
 
-    public function deleteDatos(int $id,$tipoLiquidacion){
+    /**
+     * Annuls the settlement and its voucher (header and lines, through
+     * VoucherStore, for $strUsuario).
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function deleteDatos(int $id,$tipoLiquidacion,string $strUsuario = ""){
         $this->arrComprobante = $this->arrTipoComprobante[$tipoLiquidacion];
 
         $sql = "UPDATE {$this->arrComprobante["cabecera"]} SET estado = ? WHERE id_recaudo = ?";
         $this->update($sql,["N",$id]);
 
-        $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
-        $this->update($sql,[0,$id,$this->arrComprobante["comprobante"]]);
+        $con = \App\Database::mysqli();
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $this->arrComprobante["comprobante"], $id);
+        if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)){
+            (new \App\Accounting\Voucher\VoucherStore($con))->annul(
+                $voucherKey,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
+        }
     }
 
     public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){

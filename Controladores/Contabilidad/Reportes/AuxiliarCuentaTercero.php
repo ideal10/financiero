@@ -3,12 +3,14 @@
 use App\Accounting\AccountSearch;
 use App\Accounting\CostCenterRepository;
 use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceCalculator;
+use App\Accounting\ThirdPartyBalance\ThirdPartyBalancePdf;
 use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceRequest;
 use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceResult;
 use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceSpreadsheet;
 use App\Accounting\ThirdPartySearch;
 use App\Database;
 use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -100,38 +102,55 @@ class AuxiliarCuentaTercero extends Controllers
         ];
         $this->respond([
             'status' => true,
-            'lines' => array_map(fn (array $line): array => $this->withExported($this->withFormatted($line, self::AMOUNTS)), $report['lines']),
+            'lines' => array_map(fn (array $line): array => $this->withFormatted($line, self::AMOUNTS), $report['lines']),
             'totals' => $this->withFormatted($totals, self::AMOUNTS),
-            'exported_totals' => $result->exportedTotals(),
         ]);
     }
 
     /**
-     * POST the filters and formato (excel or csv). The PDF is
-     * pdfauxiliarcuentacon.php, which every auxiliary screen posts to.
+     * POST the filters and formato (excel, pdf or csv): the report recomputed
+     * with the filters of the last Generar.
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $result = $this->calculate($_POST);
+            $criteria = ThirdPartyBalanceRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
+        $connection = Database::mysqli();
+        $result = (new ThirdPartyBalanceCalculator($connection))->calculate($criteria);
+        $format = (string) ($_POST['formato'] ?? '');
 
-        if (($_POST['formato'] ?? '') === 'csv') {
+        if ($format === 'csv') {
             $this->csv($result);
         }
 
-        $period = trim((string) ($_POST['fecha'] ?? '')).' - '.trim((string) ($_POST['fecha2'] ?? ''));
-        $spreadsheet = (new ThirdPartyBalanceSpreadsheet(Issuer::current(Database::mysqli()), $result, $period))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
+
+        if ($format === 'pdf') {
+            $pdf = (new ThirdPartyBalancePdf(
+                Issuer::current($connection),
+                $criteria,
+                $result,
+                Branding::logoPath(),
+                (string) ($_SESSION['nickusu'] ?? ''),
+                (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+                $now,
+            ))->build();
+            $pdf->render()->Output(ThirdPartyBalancePdf::FILE_NAME, 'I');
+            die();
+        }
+
+        $spreadsheet = (new ThirdPartyBalanceSpreadsheet(Issuer::current($connection), $criteria, $result, $now, Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.ThirdPartyBalanceSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
@@ -201,22 +220,6 @@ class AuxiliarCuentaTercero extends Controllers
         }
 
         return $row;
-    }
-
-    /**
-     * Adds "exported_{key}" with each amount as the legacy screen handed it
-     * to the PDF.
-     *
-     * @param  array<string, mixed>  $line
-     * @return array<string, mixed>
-     */
-    private function withExported(array $line): array
-    {
-        foreach (self::AMOUNTS as $key) {
-            $line["exported_{$key}"] = ThirdPartyBalanceResult::exportedLineAmount((float) $line[$key]);
-        }
-
-        return $line;
     }
 
     private function requirePermission(bool $json = false): void

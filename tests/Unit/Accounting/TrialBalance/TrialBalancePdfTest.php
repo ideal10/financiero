@@ -8,6 +8,7 @@ use App\Accounting\TrialBalance\TrialBalanceLine;
 use App\Accounting\TrialBalance\TrialBalancePdf;
 use App\Accounting\TrialBalance\TrialBalanceReport;
 use App\Pdf\Issuer;
+use App\Pdf\ListingPdf;
 use PHPUnit\Framework\TestCase;
 
 final class TrialBalancePdfTest extends TestCase
@@ -22,28 +23,34 @@ final class TrialBalancePdfTest extends TestCase
         $this->assertStringStartsWith('%PDF-', $pdf->Output('', 'S'));
     }
 
-    public function test_long_balances_flow_onto_more_pages(): void
+    public function test_long_balances_flow_onto_more_landscape_pages(): void
     {
         $pdf = $this->pdf($this->report(120));
 
         $pdf->render();
 
         $this->assertGreaterThan(2, $pdf->getNumPages());
+        $this->assertGreaterThan($pdf->getPageHeight(), $pdf->getPageWidth());
     }
 
     public function test_it_renders_without_lines_logo_printer_or_contact_details(): void
     {
         $report = TrialBalanceReport::fromRequest([]);
-        $pdf = new TrialBalancePdf(new Issuer('', ''), $report, '/nonexistent/logo.jpg');
+        $pdf = (new TrialBalancePdf(new Issuer('', ''), $report, '/nonexistent/logo.jpg'))->build();
 
         $this->assertStringStartsWith('%PDF-', $pdf->render()->Output('', 'S'));
     }
 
-    private function pdf(TrialBalanceReport $report): TrialBalancePdf
+    public function test_it_formats_the_amounts_as_the_balance_pdfs_print_them(): void
+    {
+        $this->assertSame('1.234.567,89', TrialBalancePdf::amount(1234567.891));
+    }
+
+    private function pdf(TrialBalanceReport $report): ListingPdf
     {
         $issuer = new Issuer('Municipio de Prueba', '800000000', 'Calle 1', '3000000000', 'www.prueba.gov.co', 'hacienda@prueba.gov.co');
 
-        return new TrialBalancePdf($issuer, $report, null, 'jdoe', '10.0.0.1', '04/12/2026 14:30');
+        return (new TrialBalancePdf($issuer, $report, null, 'jdoe', '10.0.0.1', '04/12/2026 14:30'))->build();
     }
 
     private function report(int $lineCount): TrialBalanceReport

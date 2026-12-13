@@ -608,6 +608,7 @@ $linkbd->set_charset("utf8");
 							$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE " . $_POST['concepto'];
 						}
 
+						$linkbd->begin_transaction();
 						$sqlr = "INSERT INTO tesorecaudotransferencia (idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, presupuesto, mediopago) VALUES ($_POST[idrecaudo], '$fechaf', '" . $_POST['vigencia'] . "', '$_POST[ter]', '$_POST[cb]', '" . strtoupper($_POST['concepto']) . "', '$_POST[tercero]', '$_POST[cc]', '$_POST[totalc]', 'S', '$_POST[presupuesto]', '$_POST[medioDePago]')";
 
 						mysqli_query($linkbd, $sqlr);
@@ -616,9 +617,10 @@ $linkbd->set_charset("utf8");
 						$_POST['idcomp'] = $idrec;
 
 
-						$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES (" . $_POST['idcomp'] . ", 14, '$fechaf', '" . strtoupper($_POST['concepto']) . "', 0, $_POST[totalc], $_POST[totalc], 0, 1)";
-
-						mysqli_query($linkbd, $sqlr);
+						/* The voucher (type 14, the collection's number) is written through VoucherStore, in one transaction with the collection: closed period, balance, unique number. */
+						$voucherKey = new \App\Accounting\Voucher\VoucherKey(14, (int) $_POST['idcomp']);
+						\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 						echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
@@ -641,14 +643,12 @@ $linkbd->set_charset("utf8");
 											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 											$valordeb = 0;
 
-											$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)  VALUES ('14 " . $_POST['idcomp'] . "', '" . $cuentaCont[0] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', 'Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "', '', " . $valordeb . ", " . round($valorcred, 2) . ", '1', '" . $_POST['vigencia'] . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
 
 											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
 											$valorcred = 0;
 
-											$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 " . $_POST['idcomp'] . "', '" . $_POST['banco'] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', 'Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "', '', " . round($valordeb, 2) . ", " . $valorcred . ", '1', '" . $_POST['vigencia'] . "')"; //echo $sqlr."<br>";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
 
 											/* $fuenteIngreso = consularFuenteIngresos($rowi[2], $_POST['vigencia']);
 
@@ -675,21 +675,30 @@ $linkbd->set_charset("utf8");
 										if ($cuentaCont[2] == 'S') {
 											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 											$valordeb = 0;
-											$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 " . $_POST['idcomp'] . "', '" . $cuentaCont[0] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', 'Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "', '', " . $valordeb . ", " . round($valorcred, 2) . ", '1', '" . $_POST['vigencia'] . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
 
 											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
 											$valorcred = 0;
 											$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[mediodepagosgr]' AND estado='S'";
 											$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
 											$rowMedioPago = ($resMedioPago ? mysqli_fetch_row($resMedioPago) : null);
-											$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('14 " . $_POST['idcomp'] . "', '" . $rowMedioPago[0] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', 'Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "', '', " . round($valordeb, 2) . ", " . $valorcred . ", '1', '" . $_POST['vigencia'] . "')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
 										}
 									}
 								}
 							}
 						}
+						/* A collection without accounting lines (it does not require accounting causation) gets no voucher. */
+						if ($draft->lines() === []) {
+							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							$resultado = ['status' => true, 'msg' => ''];
+						} else {
+							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						}
+						if (!$resultado['status']) {
+							$linkbd->rollback();
+							echo "<script>despliegamodalm('visible','2'," . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+						} else {
 						//************ insercion de cabecera recaudos ************
 
 
@@ -781,8 +790,10 @@ $linkbd->set_charset("utf8");
 							}
 						}
 
+						$linkbd->commit();
 						if ($idrec) {
 							echo "<script>despliegamodalm('visible','1','Se ha almacenado el Recaudo con Exito');</script>";
+						}
 						}
 					} else {
 						echo "<script>despliegamodalm('visible','2',' La fecha del documento es menor a la fecha de bloqueo.');</script>";

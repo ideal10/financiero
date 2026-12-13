@@ -68,7 +68,7 @@ class ReversionLiquidacionIca extends Controllers
     public function save()
     {
         $cabecera = $this->request['cabecera'];
-        $request = $this->model->insertReversionIndustria($cabecera);
+        $request = $this->model->insertReversionIndustria($cabecera, (string) ($_SESSION['cedulausu'] ?? ""));
         echo json_encode($request, JSON_UNESCAPED_UNICODE);
     }
 }

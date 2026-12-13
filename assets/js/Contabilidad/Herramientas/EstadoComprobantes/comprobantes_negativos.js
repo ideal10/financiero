@@ -1,0 +1,15 @@
+/**
+ * Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes negativos. The report comes from
+ * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos.php,
+ * which computes it through App\Accounting\VoucherIntegrityChecks like the
+ * legacy cont-comprobantesnegativos.php. Opened with ?fecha=&fecha2= (as the screen
+ * leaves its URL after Buscar) it searches right away.
+ */
+import { crearReporte } from "./reporte_comprobantes.js";
+
+Vue.createApp(crearReporte({
+    controlador: "/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos",
+    reporte: "/contabilidad/herramientas/estado-comprobantes/comprobantes-negativos",
+    filtros: ["fecha", "fecha2"],
+})).mount("#myapp");

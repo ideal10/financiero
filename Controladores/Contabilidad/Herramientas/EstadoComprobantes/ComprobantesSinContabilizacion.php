@@ -3,7 +3,11 @@
 use App\Accounting\UnpostedVouchers\UnpostedVouchersCalculator;
 use App\Accounting\UnpostedVouchers\UnpostedVouchersEntry;
 use App\Accounting\UnpostedVouchers\UnpostedVouchersRequest;
+use App\Accounting\VoucherStatus\VoucherStatusReport;
+use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use App\TenantNetwork;
 
 /**
@@ -45,6 +49,7 @@ class ComprobantesSinContabilizacion extends Controllers
         $data['botones'] = [
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
             'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
         ];
         $data['titulo_pagina'] = 'Comprobantes sin contabilización';
@@ -89,6 +94,35 @@ class ComprobantesSinContabilizacion extends Controllers
 
         $entries = (new UnpostedVouchersCalculator(Database::mysqli()))->calculate($criteria);
         $this->respond(['status' => true, 'data' => array_map(fn (UnpostedVouchersEntry $entry): array => $entry->toArray(), $entries)]);
+    }
+
+    /**
+     * POST the filters of the last Buscar: the Excel of the whole report
+     * (see VoucherStatusSpreadsheet).
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        try {
+            $excludesReceipt916 = TenantNetwork::members(['database' => self::RECEIPT_916_DATABASE]) !== [];
+            $criteria = UnpostedVouchersRequest::criteria($_POST, $excludesReceipt916, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        $connection = Database::mysqli();
+        $calculator = new UnpostedVouchersCalculator($connection);
+        (new VoucherStatusSpreadsheet(
+            Issuer::current($connection),
+            VoucherStatusReport::Unposted,
+            VoucherStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, $calculator->voucherTypes(), $criteria->zeroVouchers ? ['Comprobantes en cero'] : []),
+            ['entries' => array_map(fn (UnpostedVouchersEntry $entry): array => $entry->toArray(), $calculator->calculate($criteria))],
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->download();
     }
 
     private function requirePermission(bool $json = false): void

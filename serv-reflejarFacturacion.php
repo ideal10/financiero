@@ -207,6 +207,7 @@ date_default_timezone_set("America/Bogota");
 				$resCorteDetalle = mysqli_query($linkbd, $sqlCorteDetalle);
 				$totalClientes = $resCorteDetalle instanceof \mysqli_result ? mysqli_num_rows($resCorteDetalle) : null; //total Clientes
 				$c = 0;
+				$erroresReflejo = [];
 
 				while ($rowCorteDetalle = $resCorteDetalle instanceof \mysqli_result ? mysqli_fetch_row($resCorteDetalle) : null) {
 					//tercero
@@ -216,14 +217,9 @@ date_default_timezone_set("America/Bogota");
 					$sqlTercero = "SELECT cedulanit FROM terceros WHERE id_tercero = $rowCliente[0]";
 					$rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 
-					$sqlBorrarCab = "DELETE FROM comprobante_cab WHERE tipo_comp = '29' AND numerotipo = '$rowCorteDetalle[0]'";
-					mysqli_query($linkbd, $sqlBorrarCab);
-					$sqlBorrarDet = "DELETE FROM comprobante_det WHERE tipo_comp = '29' AND numerotipo = '$rowCorteDetalle[0]'";
-					mysqli_query($linkbd, $sqlBorrarDet);
-
-
-					$sqlCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$rowCorteDetalle[0]', '29', '$rowDatosFactura[0]', 'Facturacion de la factura numero $rowCorteDetalle[0]', 0, 0, 1)";
-					mysqli_query($linkbd, $sqlCab);
+					/* The type 29 voucher is written again through VoucherStore (it replaces the stored one). */
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(29, (int) $rowCorteDetalle[0]);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $rowDatosFactura[0], "Facturacion de la factura numero $rowCorteDetalle[0]", replaces: true);
 
 					$sqlFacturaUsuario = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowCorteDetalle[0]' AND tipo_movimiento = '101' ORDER BY id_servicio ASC, id_tipo_cobro ASC";
 					$resFacturaUsuario = mysqli_query($linkbd, $sqlFacturaUsuario);
@@ -241,14 +237,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]', '', 0, $rowFacturaUsuario[2], '1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] cargo fijo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -263,14 +257,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]', '', 0, $rowFacturaUsuario[2], '1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] consumo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -285,14 +277,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]', '', $rowFacturaUsuario[3], 0,'1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]", (float) $rowFacturaUsuario[3], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]', '', 0, $rowFacturaUsuario[3], '1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio cargo fijo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[3]));
 									}
 								}
 								break;
@@ -307,14 +297,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]', '', $rowFacturaUsuario[3], 0,'1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]", (float) $rowFacturaUsuario[3], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]', '', 0, $rowFacturaUsuario[3], '1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] subsidio consumo servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[3]));
 									}
 								}
 								break;
@@ -329,14 +317,12 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]', '', 0, $rowFacturaUsuario[2], '1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] contribucion servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
@@ -351,17 +337,33 @@ date_default_timezone_set("America/Bogota");
 								for ($z = 0; $z < count(is_countable($concepto) ? $concepto : (array) $concepto); $z++) {
 									if ($concepto[$z][3] == 'N' and $concepto[$z][2] == 'S') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]', '', $rowFacturaUsuario[2], 0,'1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]", (float) $rowFacturaUsuario[2], 0.0));
 									}
 
 									if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
 
-										$sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('29 $rowCorteDetalle[0]', '" . $concepto[$z][0] . "', '$rowTercero[0]', '$rowServicio[1]', 'Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]', '', 0, $rowFacturaUsuario[2], '1', '$rowDatosFactura[1]')";
-										mysqli_query($linkbd, $sql);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[$z][0], (string) $rowTercero[0], (string) $rowServicio[1], "Facturacion numero $rowCorteDetalle[0] interes servicio $rowServicio[2]", 0.0, (float) $rowFacturaUsuario[2]));
 									}
 								}
 								break;
+						}
+					}
+
+					if ($draft->lines() === []) {
+						/* An invoice without billing lines gets no voucher: the store refuses one with no lines, so a stored one is deleted. */
+						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+						$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+						if ($voucherStore->reader()->headerDates($voucherKey) !== []) {
+							try {
+								$voucherStore->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+							} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+								$erroresReflejo[] = $rowCorteDetalle[0] . ': ' . $e->getMessage();
+							}
+						}
+					} else {
+						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+						if (!$resultado['status']) {
+							$erroresReflejo[] = $rowCorteDetalle[0] . ': ' . $resultado['msg'];
 						}
 					}
 
@@ -376,6 +378,9 @@ date_default_timezone_set("America/Bogota");
 					flush();
 					ob_flush();
 					usleep(5);
+				}
+				if ($erroresReflejo !== []) {
+					echo "<script>despliegamodalm('visible','2',encodeURIComponent(" . json_encode('No se reflejaron algunas facturas: ' . implode(' | ', $erroresReflejo), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "));</script>";
 				}
 			}
 			?>

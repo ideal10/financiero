@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     <span>Recaudo</span><span class="flecha">▼</span>
                 </div>
                 <div class="submenu-contenido" id="sub1">
-                    <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/cont-recibocaja-reflejar.php'">Recibos de Caja</div>
+                    <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/contabilidad/herramientas/reflejar/recibo-caja/ver'">Recibos de Caja</div>
                     <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/contabilidad/herramientas/liquidacion-transferencia/buscar'">Liquidar Recaudo Transferencia</div>
                     <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/contabilidad/herramientas/comprobante-transferencia/buscar'">Recaudo Transferencia</div>
                     <div class="acordeon-opcion" onclick="window.top.location.href='<?=URL?>/cont-recaudos-reflejar.php'">Liquidación otros tributos</div>

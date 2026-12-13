@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;
@@ -173,7 +177,7 @@ final class ReceiptBankChangeRepository
      *
      * @throws InvalidBankChange when the receipt got another bank or cash account meanwhile
      */
-    public function record(ReceiptBankChangeRequest $request, ReceiptBankDetails $current, string $user, string $changedAt, ?AuditEntry $audit = null): void
+    public function record(ReceiptBankChangeRequest $request, ReceiptBankDetails $current, string $user, string $changedAt, WriteGuard $guard, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
@@ -188,11 +192,11 @@ final class ReceiptBankChangeRepository
                 "UPDATE tesoreciboscaja SET cuentabanco = ?, cuentacaja = '', recaudado = ? WHERE id_recibos = ?",
                 [$request->account->account, ReceiptBankDetails::COLLECTED_BY_BANK, $current->number],
             );
-            Query::execute(
-                $this->connection,
-                'UPDATE comprobante_det SET cuenta = ? WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
-                [$request->account->account, self::VOUCHER_TYPE, $current->number, $current->voucherAccount()],
-            );
+            try {
+                (new VoucherStore($this->connection))->reassignLines(new VoucherKey((int) self::VOUCHER_TYPE, (int) $current->number), $current->voucherAccount(), $request->account->account, $guard);
+            } catch (InvalidVoucherWrite $e) {
+                throw new InvalidBankChange($e->getMessage());
+            }
             Query::execute(
                 $this->connection,
                 'INSERT INTO tesoreciboscaja_banco (id_recibos, fecha_mod, usuario, cuentabanco_ant, cuentabanco_nu, concepto, recaudo_ant, recaudo_nu)

@@ -93,8 +93,11 @@
 				$idrp = $_POST['idrp'];
 				$vtercero = $_POST['vtercero'];
 				$vntercero = $_POST['vntercero'];
+				/* The approval and its voucher (type 4, through VoucherStore) are written in one transaction. */
+				$linkbd->begin_transaction();
 				$sqlr="INSERT INTO humnomina_aprobado (id_aprob, id_nom, fecha, id_rp, persoaprobo, estado, tipo_mov, id_cdp, tercero, ntercero, vigencia) VALUES ('$idcomp', '$id', '$fechaf', '$idrp', '".$_SESSION['usuario']."', 'S', '201', '$idcdp', '$vtercero', '$vntercero', '$vigenomina')";
 				if (!mysqli_query($linkbd,$sqlr)){
+					$linkbd->rollback();
 					$errorlt = 1;
 				}else{
 					$sqlr="UPDATE humnomina SET estado = 'P' WHERE id_nom = '$id'"; 
@@ -620,11 +623,18 @@
 						}
 					}
 					$descripgen = "CAUSACION $id MES $meslnomina";
-					$sqlcc="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($id, 4, '$fechaf', '$descripgen', 0, 0, 0, 0, '1')";
-					mysqli_query($linkbd,$sqlcc);
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $id);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen);
 					for ($x=0; $x<count($listacuentas); $x++){
-						$sqlcd = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('4 $id', '$listacuentas[$x]', '$listaterceros[$x]', '$listaccs[$x]', '".$listadetalles[$x]."', '', '$listadebitos[$x]', '$listacreditos[$x]', '1', '".$_POST['vigencia']."')";
-						mysqli_query($linkbd,$sqlcd);
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
+					}
+					$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+					if ($resultadoComprobante['status']) {
+						$linkbd->commit();
+					} else {
+						$linkbd->rollback();
+						$errorlt = 1;
+						$out['msg'] = $resultadoComprobante['msg'];
 					}
 				}
 				$out['errorlt'] = $errorlt;
@@ -765,8 +775,11 @@
 			}break;
 			case 'deshacer':{
 				$errorlt = 0;
+				/* Undoing the approval deletes its voucher (type 4) through VoucherStore, in one transaction with the approval. */
+				$linkbd->begin_transaction();
 				$sqlr ="DELETE FROM humnomina_aprobado WHERE id_aprob = '".$_POST['idcomp']."'";
 				if (!mysqli_query($linkbd,$sqlr)){
+					$linkbd->rollback();
 					$errorlt = 1;
 				}else{
 					$sqlr ="DELETE FROM pptocomprobante_cab WHERE numerotipo = '".$_POST['idnomi']."' AND tipo_comp = '9'";
@@ -777,10 +790,17 @@
 					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnom_presupuestal SET estado = 'S' WHERE id_nom = '".$_POST['idnomi']."'";
 					mysqli_query($linkbd,$sqlr);
-					$sqlr ="DELETE FROM comprobante_cab WHERE numerotipo = '".$_POST['idnomi']."' AND tipo_comp = '4'";
-					mysqli_query($linkbd,$sqlr);
-					$sqlr ="DELETE FROM comprobante_det WHERE numerotipo = '".$_POST['idnomi']."' AND tipo_comp = '4'";
-					mysqli_query($linkbd,$sqlr);
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $_POST['idnomi']);
+					try {
+						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						}
+						$linkbd->commit();
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$linkbd->rollback();
+						$errorlt = 1;
+						$out['msg'] = $e->getMessage();
+					}
 				}
 				$out['errorlt'] = $errorlt;
 			}break;

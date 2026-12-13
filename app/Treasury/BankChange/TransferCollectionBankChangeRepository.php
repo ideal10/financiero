@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;
@@ -151,7 +155,7 @@ final class TransferCollectionBankChangeRepository
      *
      * @throws InvalidBankChange when the collection or its voucher changed meanwhile
      */
-    public function record(TransferCollectionBankChangeRequest $request, TransferCollectionBankDetails $current, string $user, string $changedAt, ?AuditEntry $audit = null): void
+    public function record(TransferCollectionBankChangeRequest $request, TransferCollectionBankDetails $current, string $user, string $changedAt, WriteGuard $guard, ?AuditEntry $audit = null): void
     {
         $voucherAccount = $current->voucherAccount();
         if ($voucherAccount === null) {
@@ -176,11 +180,11 @@ final class TransferCollectionBankChangeRepository
                 'UPDATE tesorecaudotransferencia SET ncuentaban = ?, banco = ? WHERE id_recaudo = ? AND tipo_mov = ?',
                 [$request->account->number, $request->account->bankDocument, $current->number, self::MOVEMENT],
             );
-            Query::execute(
-                $this->connection,
-                'UPDATE comprobante_det SET cuenta = ? WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
-                [$request->account->account, self::VOUCHER_TYPE, $current->number, $voucherAccount],
-            );
+            try {
+                (new VoucherStore($this->connection))->reassignLines(new VoucherKey((int) self::VOUCHER_TYPE, (int) $current->number), $voucherAccount, $request->account->account, $guard);
+            } catch (InvalidVoucherWrite $e) {
+                throw new InvalidBankChange($e->getMessage());
+            }
             Query::execute(
                 $this->connection,
                 'INSERT INTO tesorecaudotransferencia_banco (id_recaudo, fecha, usuario, cuentabanco_ant, cuentabanco_nu, concepto)

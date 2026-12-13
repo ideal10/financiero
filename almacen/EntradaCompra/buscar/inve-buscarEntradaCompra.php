@@ -86,14 +86,22 @@
                 }
             }
 
+            $this->beginTransaction();
             $sqlAnulaKardex = "UPDATE almginventario SET estado = ? WHERE tipomov = 1 AND tiporeg = 01 AND consec = $codigo";
             $requestKardex = $this->update($sqlAnulaKardex, ['N']);
-            $sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 50 AND numerotipo = $codigo";
-            $requestCont = $this->update($sqlAnulaContabilidad, ['0']);
 
-            if ($requestKardex > 0 && $requestCont > 0) {
-                $arrResponse = ["status" => true];
+            if ($requestKardex > 0) {
+                /* The voucher (type 50) is annulled through VoucherStore, header and lines, in the same transaction as the entry. */
+                $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(50, (int) $codigo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                if ($resultadoComprobante['status']) {
+                    $this->commit();
+                    $arrResponse = ["status" => true];
+                } else {
+                    $this->rollBack();
+                    $arrResponse = ["status" => false, "msg" => $resultadoComprobante['msg']];
+                }
             } else {
+                $this->rollBack();
                 $arrResponse = ["status" => false, "msg" => "Error en anular entrada por compra"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

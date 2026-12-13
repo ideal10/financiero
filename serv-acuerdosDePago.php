@@ -413,6 +413,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 			$rowvalidar = $resvalidar instanceof \mysqli_result ? mysqli_fetch_row($resvalidar) : null;
 
 			if (!isset($rowvalidar[0])) {
+				/* The agreement, its ledger movements and its voucher (type 39, numbered as the agreement) are saved together through VoucherStore. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(39, (int) $_POST['codban']);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaAcuerdo, "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]");
+				$linkbd->begin_transaction();
 				$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE id_corte = '$_POST[corte]' AND numero_facturacion = '$_POST[numeroFactura]' ";
 				mysqli_query($linkbd, $sqlCorteDetalles);
 
@@ -526,12 +530,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', '$cargoFijo', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", (float) $cargoFijo, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo', '', 0, '$cargoFijo', '1' ,'$fecha[3]')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", 0.0, (float) $cargoFijo));
 							break;
 
 						case 2: //comprobante det consumo basico
@@ -552,11 +554,9 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'CB', 10, $rowServicio[1], $fechaAcuerdo);
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', '$consumoBasico', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", (float) $consumoBasico, 0.0));
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', 0, '$consumoBasico', '1' ,'$fecha[3]')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", 0.0, (float) $consumoBasico));
 							break;
 
 						case 3: //comprobante det consumo con lectura
@@ -576,11 +576,9 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $fechaAcuerdo);
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', 0, '$consumoConLectura', '1' ,'$fecha[3]')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", 0.0, (float) $consumoConLectura));
 							break;
 
 						case 4: //comprobante det otros cobros
@@ -609,12 +607,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', '$otroCobro', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', 0, '$otroCobro', '1' ,'$fecha[3]')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
 							break;
 
 						case 5: //comprobante det subsidio
@@ -640,12 +636,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$concepto = concepto_cuentasn2($rowSubsidio[0], 'SB', 10, $rowServicio[0], $fechaAcuerdo);
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', 0, '$subsidio', '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio", 0.0, (float) $subsidio));
 
 							//aqui va le cuenta 13
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '" . $concepto[1][0] . "','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Subsidio', '', '$subsidio', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[1][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Subsidio", (float) $subsidio, 0.0));
 							break;
 
 						case 7: //comprobante det contribución
@@ -670,12 +664,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowContribuciones[0], 'SC', 10, $rowServicio[0], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion', '', '$contribucion', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", (float) $contribucion, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion', '', 0, '$contribucion', '1' ,'$fecha[3]')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", 0.0, (float) $contribucion));
 							break;
 
 						case 10:
@@ -696,12 +688,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', '$cargoFijo', 0, '1', $fecha[3])";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $cargoFijo, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial', '', 0, '$cargoFijo', '1' ,'$fecha[3]')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", 0.0, (float) $cargoFijo));
 
 						default:
 
@@ -734,22 +724,14 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 						$concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaAcuerdo);
 
 						//credito la cuenta credito va contra la caja o banco depende que elija la persona	
-						$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', '$otroCobro', 0, '1', $fecha[3])";
-						mysqli_query($linkbd, $sqlr);
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
 
 						//debito va con la cuenta que trae de la parametrización
-						$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]','" . $concepto[0][0] . "','$rowTerceros[0]','$rowServicio[0]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro', '', 0, '$otroCobro', '1' ,'$fecha[3]')";
-						mysqli_query($linkbd, $sqlr);
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
 					}
 				}
 
-				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
-				mysqli_query($linkbd, $sqlr);
-
-				$totalCabecera = $cargoFijo + $consumoBasico + $consumoConLectura + $otroCobro + $contribucion;
-
-				$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$_POST[codban]', '$codigoComprobante', '$fechaAcuerdo', 'Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]', $totalCabecera, $totalCabecera, '1') ";
-				mysqli_query($linkbd, $sqlComprobanteCabecera);
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
 
 				$sqlDetallesFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
 				$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
@@ -764,18 +746,25 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 				}
 
 				if ($_POST['abono'] > 0) {
-					$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaCaja','$rowTerceros[0]','$rowServicio[1]','Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]', '', '$_POST[abono]', 0, '1', $fecha[3])";
-					mysqli_query($linkbd, $sqlr);
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCaja, (string) $rowTerceros[0], (string) $rowServicio[1], "Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]", (float) $_POST['abono'], 0.0));
 
-					$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $_POST[codban]', '$cuentaPuente','$rowTerceros[0]','$rowServicio[1]','Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]', '', 0, '$_POST[abono]', '1', $fecha[3])";
-					mysqli_query($linkbd, $sqlr);
+					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]", 0.0, (float) $_POST['abono']));
 				}
 
 				$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, estado, tipo_movimiento, valor_abono, valor_acuerdo, medio_pago, cuenta) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', 'S', '202', '$_POST[abono]', '$_POST[valorAcuerdo]', '$_POST[modoRecaudo]', '$cuentaCaja')";
 				if (!mysqli_query($linkbd, $sqlAcuerdo)) {
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 				} else {
-					echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					$voucherResult = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+					if ($voucherResult['status']) {
+						$linkbd->commit();
+						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+					} else {
+						$linkbd->rollback();
+						echo "<script>despliegamodalm('visible','2'," . json_encode($voucherResult['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+					}
 				}
 			} else {
 				echo "<script>despliegamodalm('visible','2','El Cliente ya tiene un acuerdo de pago en vigencia.');</script>";

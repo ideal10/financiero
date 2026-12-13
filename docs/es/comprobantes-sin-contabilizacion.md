@@ -39,6 +39,13 @@ documento según su tipo, con `?consecutivo={número}`.
 La URL queda con los filtros (`?fecha=&fecha2=&tipocomprobante=&compcero=`) y,
 abierta así, busca de una vez.
 
+**Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
+entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
+las que la tabla ya pintó), con las columnas de la tabla y el conteo de
+comprobantes; el filtro "Comprobantes en cero" se anota en los filtros. Se
+recalcula en el servidor con los filtros del último **Buscar**; sin buscar,
+avisa.
+
 ## Las páginas legacy
 
 | Página | Ahora |
@@ -153,6 +160,7 @@ conceptos, doble clic y página de reflejar.
 |---|---|
 | Cálculo | `app/Accounting/UnpostedVouchers/`: `UnpostedVouchersCalculator`, `UnpostedVouchersCriteria`, `UnpostedVouchersEntry` |
 | Filtros | `UnpostedVouchersRequest` |
+| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte.php` |

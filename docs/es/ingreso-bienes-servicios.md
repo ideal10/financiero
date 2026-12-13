@@ -32,8 +32,12 @@ Tiene tres pantallas:
   - *IVA*: el concepto de IVA de cada línea gravada.
 - **Buscar** (`/tesoreria/recaudos/bienes-servicios/buscar`): por número de
   recibo, por concepto, por documento del contribuyente o por fechas; doble
-  clic abre el recibo. Exportar Excel envía las filas al exportador
-  compartido `teso-ingresosinternosexcel.php`.
+  clic abre el recibo. El botón **Excel** repite en el servidor la última
+  búsqueda (`App\Treasury\GoodsAndServices\ReceiptSpreadsheet`, sobre el
+  Excel de listados común): la entidad, el título y el filtro arriba; por
+  recibo el número, la liquidación, la fecha, el concepto, el documento y el
+  nombre del contribuyente, el valor y el estado; y al final el total de los
+  activos (los anulados y reversados salen en gris y no suman).
 - **Ver** (`/tesoreria/recaudos/bienes-servicios/ver/{número}`): el recibo,
   su valor en letras, las pestañas Orden de pago, Retenciones e IVA y su PDF.
   Las flechas junto al número abren el recibo anterior o el siguiente (no
@@ -55,7 +59,9 @@ ningún recibo.
    la fecha.
 2. Escribe el recibo (`teso_ingreso_bienes_servicios`, movimiento `201`), con
    la cuenta de caja (la de `tesoparametros`) o la del banco elegido.
-3. Escribe el comprobante tipo 42 (`comprobante_cab`) con totales en 0.
+3. Escribe el comprobante tipo 42 con `App\Accounting\Voucher\VoucherStore`, con
+   totales en 0. Si sus líneas no cuadran no se guarda nada; sin líneas no se
+   escribe comprobante.
 4. Por cada línea de la liquidación escribe la línea `D` del recibo y, en
    `comprobante_det`, la **causación**: débito a la cuenta de caja o banco y
    crédito a la cuenta débito de la parametrización más antigua del concepto
@@ -85,7 +91,7 @@ guardaron. Las páginas legacy no auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/GoodsAndServices/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `InvalidReceipt` |
+| Dominio | `app/Treasury/GoodsAndServices/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `ReceiptSpreadsheet` (Excel de Buscar), `InvalidReceipt` |
 | Controlador | `Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php` |
 | Rutas | `Rutas/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` |
@@ -95,7 +101,7 @@ guardaron. Las páginas legacy no auditaban.
 ## Endpoints
 
 Todos son `POST` a `/Tesoreria/Recaudos/IngresoBienesServicios/<método>` y
-responden JSON, salvo `pdf`.
+responden JSON, salvo `pdf` y `excel`.
 
 | Método | Recibe | Responde |
 |---|---|---|
@@ -104,6 +110,7 @@ responden JSON, salvo `pdf`.
 | `getCuentasBancarias` | `buscar` | las cuentas del selector |
 | `guardar` | `fecha`, `modo`, `cuenta`, `banco`, `liquidacion`, `concepto`, `tercero`, `valor`, `lineas`, `retenciones` (JSON), `reteiva`, `retegeneral` | `consecutivo` |
 | `getBuscar` | `numero`, `concepto`, `documento`, `fecha_inicial`, `fecha_final` | `data` |
+| `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
 | `getDatos` | `recibo` | `recibo`, `letras` |
 | `pdf` | `recibo` | el PDF |
 
@@ -147,10 +154,10 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Al guardar (contabilidad)
 
-1. **No revisa el periodo cerrado** (`bloqueos()`) antes de escribir el
-   comprobante.
-2. **No hay transacción** y el número es `MAX + 1`: si algo falla a mitad, o
-   dos usuarios guardan a la vez, queda un recibo a medias.
+1. **Corregido:** revisa el periodo cerrado del usuario (`bloqueos()`) antes
+   de escribir.
+2. **Corregido:** todo se guarda en una transacción; un número que ya tiene
+   comprobante activo se rechaza. El número sigue siendo `MAX + 1`.
 3. **El encabezado del comprobante queda con totales en 0.**
 4. **Cada línea de causación resta todas las retenciones**: las agregadas y
    las no IVA de la liquidación. Con varias líneas se restan varias veces y
@@ -202,8 +209,9 @@ que tesorería y contabilidad decidan cuáles corregir.
     y, si tiene letras o guiones, no encuentra nada.
 23. **No aparecen los recibos sin líneas**, como los guardados sin
     liquidación.
-24. **El Excel sale con datos erróneos**: concepto y tipo vacíos, valor
-    0.00, el documento del contribuyente en "No Liquid" y sin estado.
+24. **(Corregido)** El Excel salía con datos erróneos (concepto y tipo
+    vacíos, valor 0.00, el documento del contribuyente en "No Liquid" y sin
+    estado). Ver *Qué cambió*.
 25. **Los recibos reversados (estado `R`) no muestran estado.**
 
 ### Ver y PDF
@@ -228,6 +236,13 @@ No cambia lo que se guarda ni lo que se busca. Cambia:
   cualquiera que abriera la página podía guardar.
 - **Valor de la retención:** solo acepta números. Antes un texto hacía caer
   la página.
+- **Excel:** ya no envía las filas al exportador compartido
+  `teso-ingresosinternosexcel.php` (que siguen usando otras pantallas
+  legacy), que las escribía con concepto y tipo vacíos, valor 0.00, el
+  documento en "No Liquid" y sin estado. Ahora el servidor repite la
+  búsqueda y arma el Excel de listados común con las columnas de la tabla,
+  el documento, fechas y valores de Excel, los anulados y reversados en
+  gris y el total de los activos.
 - **PDF:** usa el diseño común (`App\Pdf\DocumentPdf`) y se imprime desde
   Ver. Omite "Cheque/Transf.", que siempre quedaba vacío, y "Hecho por",
   que era el mismo usuario que lo imprimía.

@@ -4,88 +4,78 @@ declare(strict_types=1);
 
 namespace App\Treasury\PaymentOrder;
 
-use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
+use App\Pdf\ListingPdf;
 
 /**
- * Lays out the accounts-payable settlements screen's list of payment orders
- * on landscape pages: one row each, with its fiscal year, budget
- * registration, beneficiary, concept, amount, date and status, and the total.
+ * The PDF of the accounts-payable settlements screen's (liquidaciones CxP)
+ * list of payment orders on the shared listing layout (see ListingPdf): one
+ * row each, with its fiscal year, budget registration, beneficiary,
+ * concept, amount, date and status (annulled ones in grey), and the total.
  *
- *     $pdf = new PaymentOrderListPdf($issuer, $list, '05/12/2026', Branding::logoPath(), 'jdoe', '10.0.0.1', 'Carlos Vega', '05/12/2026 10:30:00');
- *     $pdf->render()->Output('LIQUIDACIONES_CXP.pdf', 'I');
+ *     $pdf = (new PaymentOrderListPdf($issuer, $list, '05/12/2026', Branding::logoPath(), 'jdoe', '10.0.0.1', '05/12/2026 10:30'))->build();
+ *     $pdf->render()->Output(PaymentOrderListPdf::FILE_NAME, 'I');
  */
-final class PaymentOrderListPdf extends DocumentPdf
+final readonly class PaymentOrderListPdf
 {
-    protected const string ORIENTATION = 'L';
+    public const string FILE_NAME = 'liquidaciones_cxp.pdf';
 
+    /**
+     * @param  string  $date  the export date shown in the header
+     */
     public function __construct(
-        Issuer $issuer,
-        private readonly PaymentOrderList $list,
-        private readonly string $date,
-        ?string $logoPath = null,
-        string $printedBy = '',
-        string $ipAddress = '',
-        private readonly string $madeBy = '',
-        private readonly string $printedAt = '',
+        private Issuer $issuer,
+        private PaymentOrderList $list,
+        private string $date,
+        private ?string $logoPath = null,
+        private string $printedBy = '',
+        private string $ipAddress = '',
+        private string $printedAt = '',
     ) {
-        parent::__construct($issuer, $logoPath, $printedBy, $ipAddress);
-
-        $this->SetTitle('Liquidaciones CxP');
-        $this->SetSubject('Liquidaciones CxP');
     }
 
-    public function render(): self
+    public function build(): ListingPdf
     {
-        $this->AddPage();
-        $this->table(
-            [
-                ['label' => 'Orden', 'width' => 14.0, 'align' => 'C'],
-                ['label' => 'Vigencia', 'width' => 14.0, 'align' => 'C'],
-                ['label' => 'RP', 'width' => 14.0, 'align' => 'C'],
-                ['label' => 'Tercero', 'width' => 50.0, 'align' => 'L'],
-                ['label' => 'Detalle', 'width' => $this->contentWidth() - 146.0, 'align' => 'L'],
-                ['label' => 'Valor', 'width' => 24.0, 'align' => 'R'],
-                ['label' => 'Fecha', 'width' => 17.0, 'align' => 'C'],
-                ['label' => 'Estado', 'width' => 13.0, 'align' => 'C'],
-            ],
-            array_map(fn (array $row): array => [
+        $money = fn (float $value): string => number_format($value, 2);
+
+        $rows = array_map(fn (array $row): array => [
+            'cells' => [
                 $row['number'],
                 $row['fiscalYear'],
                 $row['budgetRegistration'],
                 $row['beneficiary'],
                 $row['concept'],
-                $this->money($row['amount']),
+                $money($row['amount']),
                 $row['date'],
                 $row['status'],
-            ], $this->list->rows),
-            ['label' => 'TOTAL', 'values' => [$this->money($this->list->total()), '', '']],
-            6.5,
+            ],
+            'kind' => $row['status'] === 'Anulado' ? 'muted' : '',
+        ], $this->list->rows);
+
+        return new ListingPdf(
+            $this->issuer,
+            'Liquidaciones CxP',
+            [
+                'Fecha' => $this->date,
+                'Liquidaciones' => (string) count($this->list->rows),
+                'Total' => $money($this->list->total()),
+            ],
+            [
+                ['label' => 'Orden de pago', 'width' => 15.0, 'align' => 'C'],
+                ['label' => 'Vigencia', 'width' => 14.0, 'align' => 'C'],
+                ['label' => 'Número RP', 'width' => 15.0, 'align' => 'C'],
+                ['label' => 'Tercero', 'width' => 50.0],
+                ['label' => 'Detalle'],
+                ['label' => 'Valor', 'width' => 25.0, 'align' => 'R'],
+                ['label' => 'Fecha', 'width' => 17.0, 'align' => 'C'],
+                ['label' => 'Estado', 'width' => 16.0, 'align' => 'C'],
+            ],
+            $rows,
+            ['label' => 'TOTAL', 'values' => [$money($this->list->total()), '', '']],
+            logoPath: $this->logoPath,
+            printedBy: $this->printedBy,
+            ipAddress: $this->ipAddress,
+            printedAt: $this->printedAt,
         );
-
-        return $this;
-    }
-
-    protected function documentTitle(): string
-    {
-        return 'Liquidaciones CxP';
-    }
-
-    protected function headerFields(): array
-    {
-        return [
-            'Fecha' => $this->date,
-            'Liquidaciones' => (string) count($this->list->rows),
-            'Total' => $this->money($this->list->total()),
-        ];
-    }
-
-    protected function footerPeople(): array
-    {
-        return array_values(array_filter([
-            $this->madeBy !== '' ? 'Hecho por: '.$this->madeBy : '',
-            ...parent::footerPeople(),
-            $this->printedAt !== '' ? 'Fecha: '.$this->printedAt : '',
-        ]));
     }
 }

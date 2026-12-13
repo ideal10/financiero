@@ -78,6 +78,12 @@
                                     break;
                                 }
                             }
+                            if($arrResponse['status']){
+                                $arrGuardado = guardarComprobante(17,$intId);
+                                if(!$arrGuardado['status']){
+                                    $arrResponse = ["status"=>false,"msg"=>"No se reflejó el egreso ".$intId.": ".$arrGuardado['msg']];
+                                }
+                            }
                         }else{
                             $arrResponse = ["status"=>false,"msg"=>"No se reflejó el egreso, intente de nuevo."];
                         }
@@ -92,15 +98,25 @@
                 if(!empty($request)){
                     foreach ($request as $cab) {
                         if(checkBlock($_SESSION['cedulausu'],$cab['fecha'])){
-                            $requestComp = setComprobanteCab($intId,$cab['fecha'],$cab['concepto'],$cab['valorpago'],17,1,true);
+                            // Each disbursement reflects its own voucher (this used the posted id, rewriting one voucher over and over).
+                            $intEgreso = intval($cab['id_egreso']);
+                            $requestComp = setComprobanteCab($intEgreso,$cab['fecha'],$cab['concepto'],$cab['valorpago'],17,1,true);
                             if($requestComp > 0){
                                 $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
                                 foreach ($cab['detalle'] as $det) {
-                                    $requestDet = setComprobanteDet("",$det['centro_costo'],17,$intId,$det['valor'],$det['tercero'],$det['nombre_tipo'],$cab['vigencia'],2,"",1,$det['conceptos']);
+                                    $requestDet = setComprobanteDet("",$det['centro_costo'],17,$intEgreso,$det['valor'],$det['tercero'],$det['nombre_tipo'],$cab['vigencia'],2,"",1,$det['conceptos']);
                                     if($requestDet < 1){
                                         $arrResponse = ["status"=>false,"msg"=>"No se reflejó el detalle del egreso, intente de nuevo."];
                                         break;
                                     }
+                                }
+                                if(!$arrResponse['status']){
+                                    break;
+                                }
+                                $arrGuardado = guardarComprobante(17,$intEgreso);
+                                if(!$arrGuardado['status']){
+                                    $arrResponse = ["status"=>false,"msg"=>"No se reflejó el egreso ".$intEgreso.": ".$arrGuardado['msg']];
+                                    break;
                                 }
                             }else{
                                 $arrResponse = ["status"=>false,"msg"=>"No se reflejó el egreso ".$cab['id_egreso'].", intente de nuevo."];

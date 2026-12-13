@@ -1,4 +1,9 @@
 <?php
+/**
+ * RETIRED: Catálogo de cuentas NICSP (Buscar, Crear and Ver) runs on
+ * App\Accounting\ChartOfAccounts; nothing calls these methods. The
+ * Controllers base still instantiates the model while the file exists.
+ */
 class CatalogoCuentasModel extends Mysql
 {
     public function __construct()
@@ -37,6 +42,9 @@ class CatalogoCuentasModel extends Mysql
         return true;
     }
 
+    /**
+     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::natures() instead.
+     */
     public function getNaturalezas()
     {
         $sql = "SELECT DISTINCT naturaleza FROM cuentasnicsp";
@@ -44,6 +52,9 @@ class CatalogoCuentasModel extends Mysql
         return $row;
     }
 
+    /**
+     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::statuses() instead.
+     */
     public function getEstados()
     {
         $sql = "SELECT DISTINCT estado FROM cuentasnicsp";
@@ -55,6 +66,9 @@ class CatalogoCuentasModel extends Mysql
         return $row;
     }
 
+    /**
+     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::search(), which gives the same rows without the quadratic self-join instead.
+     */
     public function getAllCuentas($cuenta, $descripcion, $naturaleza, $estado, $tipoCatalogo, $limitePagina, $paginaActual)
     {
         $limit = $inicio = $searchCuenta = $searchDescripcion = $searchNaturaleza = $searchEstado = "";
@@ -141,6 +155,9 @@ class CatalogoCuentasModel extends Mysql
         return ["data" => $row, "total" => $totalPages];
     }
 
+    /**
+     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::deactivate() instead.
+     */
     public function cambiarEstado($cuenta)
     {
         $sql = "UPDATE cuentasnicsp SET estado = ? WHERE cuenta = $cuenta";
@@ -148,6 +165,9 @@ class CatalogoCuentasModel extends Mysql
         return $request;
     }
 
+    /**
+     * RETIRED: Catálogo de cuentas › Buscar uses App\Accounting\ChartOfAccounts\ChartOfAccountsRepository::delete() instead.
+     */
     public function eliminarCuenta($cuenta)
     {
         $sql = "SELECT COUNT(*) AS total FROM comprobante_det WHERE cuenta = '$cuenta'";

@@ -6,6 +6,8 @@
  * legacy cont-razonabilidadsaldofinal.php. Opened with ?fecha=&fecha2=&cc=
  * (as the screen leaves its URL after Generar) it generates right away.
  */
+import { exportarFiltros } from "./reporte_comprobantes.js";
+
 const urlControlador = base_url + "/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales";
 const urlReporte = base_url + "/contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales";
 const urlAuxiliar = base_url + "/contabilidad/reportes/auxiliar-cuenta";
@@ -139,29 +141,9 @@ const app = {
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
         },
 
-        /**
-         * The legacy Validar saldos CHIP Excel of the report last generated,
-         * as the legacy button sent the rows on the screen.
-         */
+        /** The Excel of the whole report, recomputed with the filters of the last Generar. */
         exportar() {
-            if (!this.objGenerado) {
-                Swal.fire("Atención!", "Genere el reporte primero.", "warning");
-                return;
-            }
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = urlControlador + "/exportar";
-            Object.entries(this.objGenerado).forEach(([clave, valor]) => {
-                const input = document.createElement("input");
-                input.type = "hidden";
-                input.name = clave;
-                input.value = valor;
-                form.appendChild(input);
-            });
-            document.body.appendChild(form);
-            form.submit();
-            document.body.removeChild(form);
+            exportarFiltros(urlControlador + "/exportar", this.objGenerado);
         },
 
         /**

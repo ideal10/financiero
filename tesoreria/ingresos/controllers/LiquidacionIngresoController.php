@@ -40,22 +40,30 @@
                                     $strTercero = strClean($_POST['tercero']);
                                     $strMedioPago = strClean($_POST['mediopago']) == "CSF" ? 1 : 2;
                                     $floatTotal = floatval($_POST['total']);
-                                    $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
-                                    $request = $this->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
+                                    // The liquidation is kept only when its voucher (type 26, the liquidation's number) is written.
+                                    $this->beginTransaction();
+                                    $request = $this->insertLiquidacionCab(0,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago);
                                     if($request > 0){
-                                        $request = $this->insertLiquidacionCab($request,$strFecha,$floatTotal,$strConcepto,$strTercero, $strMedioPago);
-                                        if($request > 0){
-                                            $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
-                                            if($request > 0){
-                                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo];
-                                            }else{
-                                                $arrResponse = ["status"=>false,"msg"=>"Error en el detalle"];
-                                            }
+                                        $intConsecutivo = (int) $request;
+                                        $this->openComprobante($intConsecutivo,$strFecha,$strConcepto);
+                                        $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
+                                        $arrGuardado = $request > 0 ? $this->saveComprobante($intConsecutivo,(string) $_SESSION['cedulausu']) : null;
+                                        if($arrGuardado === null){
+                                            \App\Accounting\Voucher\LegacyVoucherDrafts::forget(new \App\Accounting\Voucher\VoucherKey(26,$intConsecutivo));
+                                        }
+                                        if($arrGuardado !== null && $arrGuardado['status']){
+                                            $this->commit();
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados","id"=>$intConsecutivo];
+                                        }else if($arrGuardado !== null){
+                                            $this->rollBack();
+                                            $arrResponse = ["status"=>false,"msg"=>"No se guardó la liquidación: ".$arrGuardado['msg']];
                                         }else{
-                                            $arrResponse =  ["status"=>false,"msg"=>"Error en la cabecera del recaudo"];
+                                            $this->rollBack();
+                                            $arrResponse = ["status"=>false,"msg"=>"Error en el detalle"];
                                         }
                                     }else{
-                                        $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
+                                        $this->rollBack();
+                                        $arrResponse =  ["status"=>false,"msg"=>"Error en la cabecera del recaudo"];
                                     }
                                 }
                             }
@@ -72,18 +80,27 @@
                                 $intId = floatval($_POST['id_rev']);
                                 $request = $this->selectRecaudo($intId);
                                 if(!empty($request)){
-                                    $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request);
-                                    if($requestRev > 0){
+                                    // The reversal is kept only when its voucher is written.
+                                    $this->beginTransaction();
+                                    $requestRev = $this->insertReversar($intId,$strFechaRev,$strConceptoRev,$request,(string) $_SESSION['cedulausu']);
+                                    if(is_numeric($requestRev) && $requestRev > 0){
+                                        $this->commit();
+                                    }else{
+                                        $this->rollBack();
+                                    }
+                                    if(is_numeric($requestRev) && $requestRev > 0){
                                         $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente","id"=>$intId];
-                                    }else if($request == "recaudo"){
+                                    }else if($requestRev === "voucher"){
+                                        $arrResponse = ["status"=>false,"msg"=>"No se guardó la reversión: ".$this->strMsgComprobante];
+                                    }else if($requestRev === "recaudo"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al actualizar cabecera de liquidacion"];
-                                    }else if($request == "recaudo_cab"){
+                                    }else if($requestRev === "recaudo_cab"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de liquidacion"];
-                                    }else if($request == "comp_det"){
+                                    }else if($requestRev === "comp_det"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado"];
-                                    }else if($request == "comp"){
+                                    }else if($requestRev === "comp"){
                                         $arrResponse = ["status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado"];
-                                    }else if($request == "existe"){
+                                    }else if($requestRev === "existe"){
                                         $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro."];
                                     }
                                 }
@@ -159,12 +176,19 @@
                     $estadoCaja = $this->select($sqlCaja);
                     if(($estadoCaja && $estadoCaja['estado'] == "N") || !$estadoCaja){
                         if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                            // The liquidation stays active when its voucher is not annulled.
+                            $this->beginTransaction();
                             $request = $this->updateStatusBuscar($id);
-                            if($request == 1){
-                                $this->anularComprobanteCab($id, 26);
+                            $arrAnulado = $request == 1 ? $this->anularComprobanteCab($id, 26, (string) $_SESSION['cedulausu']) : null;
+                            if($arrAnulado !== null && !$arrAnulado['status']){
+                                $this->rollBack();
+                                $arrResponse = ["status"=>false,"msg"=>$arrAnulado['msg']];
+                            }else if($request == 1){
+                                $this->commit();
                                 insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$id);
                                 $arrResponse = ["status"=>true,"msg"=>"Se anuló correctamente"];
                             }else{
+                                $this->rollBack();
                                 $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo"];
                             }
                         }else{
