@@ -4,7 +4,7 @@
  * Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php, which reads it
  * through App\Treasury\BankChange.
  */
-import { formatNumber } from "../../utils/generales.js";
+import { exportarPost, formatNumber } from "../../utils/generales.js";
 
 const urlControlador = base_url + "/Tesoreria/Recaudos/CambioBancoRecibo";
 const urlBuscar = base_url + "/tesoreria/cambio-banco/recibos-caja/buscar";
@@ -52,6 +52,11 @@ const app = {
         }
     },
     methods: {
+        /** The Excel of the tab on screen, with every row of the search, in another tab. */
+        excel() {
+            exportarPost(urlControlador + "/excel", { tipo: this.strTipo, buscar: this.strBuscar, tercero: this.strTercero });
+        },
+
         changeTab(tipo) {
             if (this.strTipo === tipo) {
                 return;

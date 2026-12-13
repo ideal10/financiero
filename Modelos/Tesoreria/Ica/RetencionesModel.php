@@ -99,6 +99,10 @@
 			return $request;
 		}
 
+		/**
+		 * Opens the type 43 voucher draft of the withholding; its lines are
+		 * added and written by insertComprobanteDet().
+		 */
 		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,string $strFecha,int $intTipoComp,$intValor = 0){
 
 			$this->strLiquidacion = $strLiquidacion;
@@ -107,14 +111,22 @@
 			$this->intTipoComp = $intTipoComp;
 			$this->intValor = (float)($intValor ?? 0);
 
-			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-			$data = [$this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1];
-			$request = $this->insert($sql,$data);
-			return $request;
+			\App\Accounting\Voucher\LegacyVoucherDrafts::open(
+				new \App\Accounting\Voucher\VoucherKey((int) $this->intTipoComp, (int) $this->strLiquidacion),
+				$this->strFecha,
+				$this->strDescripcion
+			);
+			return $this->strLiquidacion;
 		}
 
-		public function insertComprobanteDet(int $strLiquidacion, array $arrData, array $detalles){
+		/**
+		 * Adds the type 43 voucher lines to the draft opened by
+		 * insertComprobanteCab() or updateComprobanteCab() and writes it
+		 * through VoucherStore for $strUsuario.
+		 *
+		 * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+		 */
+		public function insertComprobanteDet(int $strLiquidacion, array $arrData, array $detalles, string $strUsuario = ""){
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strComprobante = '43 '.$strLiquidacion;
 			$this->strFecha = $arrData['fechaSolicitud'];
@@ -131,8 +143,8 @@
 			$this->strCuentaContableBanco = $reBanco['cuenta'] ?? '';
 			
 
-			$sql = "DELETE FROM comprobante_det WHERE id_comp = ? AND tipo_comp = '43'";
-			$this->delete($sql, [$this->strComprobante]);
+			$voucherKey = new \App\Accounting\Voucher\VoucherKey(43, (int) $this->strLiquidacion);
+			$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 			//********Comprobante contable sanciones
 			if($this->intValorSanciones > 0){
@@ -147,35 +159,23 @@
 					}
 				}
 				
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$dataBanco = [
-					$this->strComprobante,
-					$this->strCuentaContableBanco,
-					$this->strTerceroRecaudo,
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of(
+					(string) $this->strCuentaContableBanco,
+					(string) $this->strTerceroRecaudo,
 					'01',
 					'Sanciones Industria y Comercio Banco',
-					'',
-					$this->intValorSanciones,
-					0,
-					'1',
-					$this->strVigencia
-				];
-				$this->insert($sql,$dataBanco);
+					(float) $this->intValorSanciones,
+					0.0
+				));
 
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$data = [
-					$this->strComprobante,
-					$this->strCuentaContable,
-					$this->strTerceroRecaudo,
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of(
+					(string) $this->strCuentaContable,
+					(string) $this->strTerceroRecaudo,
 					'01',
 					'Sanciones Industria y Comercio',
-					'',
-					0,
-					$this->intValorSanciones,
-					'1',
-					$this->strVigencia
-				];
-				$this->insert($sql,$data);
+					0.0,
+					(float) $this->intValorSanciones
+				));
 
 			}
 			//********Comprobante contable intereses
@@ -191,35 +191,23 @@
 					}
 				}
 
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$dataBanco = [
-					$this->strComprobante,
-					$this->strCuentaContableBanco,
-					$this->strTerceroRecaudo,
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of(
+					(string) $this->strCuentaContableBanco,
+					(string) $this->strTerceroRecaudo,
 					'01',
 					'Intereses Industria y Comercio Banco',
-					'',
-					$this->intValorIntereses,
-					0,
-					'1',
-					$this->strVigencia
-				];
-				$this->insert($sql,$dataBanco);
+					(float) $this->intValorIntereses,
+					0.0
+				));
 
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$data = [
-					$this->strComprobante,
-					$this->strCuentaContable,
-					$this->strTerceroRecaudo,
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of(
+					(string) $this->strCuentaContable,
+					(string) $this->strTerceroRecaudo,
 					'01',
 					'Intereses Industria y Comercio',
-					'',
-					0,
-					$this->intValorIntereses,
-					'1',
-					$this->strVigencia
-				];
-				$this->insert($sql,$data);
+					0.0,
+					(float) $this->intValorIntereses
+				));
 
 			}
 
@@ -240,36 +228,31 @@
 				$this->intValor = (float)($det['valor'] ?? 0);
 				$this->strTerceroRecaudo = $det['documento'];
 
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$dataBanco = [
-					$this->strComprobante,
-					$this->strCuentaContableBanco,
-					$this->strTerceroRecaudo,
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of(
+					(string) $this->strCuentaContableBanco,
+					(string) $this->strTerceroRecaudo,
 					'01',
 					'Retenciones Industria y Comercio Banco',
-					'',
-					$this->intValor,
-					0,
-					'1',
-					$this->strVigencia
-				];
-				$this->insert($sql,$dataBanco);
+					(float) $this->intValor,
+					0.0
+				));
 
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$data = [
-					$this->strComprobante,
-					$this->strCuentaContable,
-					$this->strTerceroRecaudo,
+				$draft->add(\App\Accounting\Voucher\VoucherLine::of(
+					(string) $this->strCuentaContable,
+					(string) $this->strTerceroRecaudo,
 					'01',
 					'Retenciones Industria y Comercio',
-					'',
-					0,
-					$this->intValor,
-					'1',
-					$this->strVigencia
-				];
-				$this->insert($sql,$data);
+					0.0,
+					(float) $this->intValor
+				));
 			}
+
+			$con = \App\Database::mysqli();
+			\App\Accounting\Voucher\LegacyVoucherDrafts::save(
+				$voucherKey,
+				$con,
+				\App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+			);
 		}
 
 		public function insertPresupuesto(int $intConsecutivo, string $valorTotal, string $vigencia){
@@ -336,6 +319,10 @@
 			return $request;
 		}
 
+		/**
+		 * Opens the type 43 voucher draft that replaces the stored one; its
+		 * lines are added and written by insertComprobanteDet().
+		 */
 		public function updateComprobanteCab(array $data){
 			$this->intIdEditar = $data['idConsecutivo'];
 			$this->strFecha = $data['fechaSolicitud'];
@@ -343,15 +330,13 @@
 			$this->strObjeto = $data['objeto'];
 			
 
-			$sql="UPDATE comprobante_cab SET fecha=?, concepto=?, total_debito=?, total_credito=? WHERE numerotipo = ? AND tipo_comp = '43'";
-			$request = $this->update($sql,[
+			\App\Accounting\Voucher\LegacyVoucherDrafts::open(
+				new \App\Accounting\Voucher\VoucherKey(43, (int) $this->intIdEditar),
 				$this->strFecha,
 				$this->strObjeto,
-				$this->intValorTotal,
-				$this->intValorTotal,
-				$this->intIdEditar
-			]);
-			return $request;
+				replaces: true
+			);
+			return true;
 		}
 
 		public function selectEdit(int $intConsecutivo){
@@ -448,12 +433,24 @@
             return $request;
         }
 
-		public function updateAnular(int $intConsecutivo){
+		/**
+		 * Annuls the withholding and its type 43 voucher (header and lines,
+		 * through VoucherStore, for $strUsuario).
+		 *
+		 * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+		 */
+		public function updateAnular(int $intConsecutivo, string $strUsuario = ""){
 			$this->intConsecutivo = $intConsecutivo;
 			$request = $this->update("UPDATE tesoindustriaretenciones_cab SET estado = ? WHERE id = ?", ['N', $this->intConsecutivo]);
 			$request = $this->update("UPDATE tesoindustriaretenciones_det SET estado = ? WHERE id_cab = ?", ['N', $this->intConsecutivo]);
-			$request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '43' AND numerotipo = ?", [0, $this->intConsecutivo]);
-			$request = $this->delete("DELETE FROM comprobante_det WHERE tipo_comp = '43' AND numerotipo = ?", [$this->intConsecutivo]);
+			$con = \App\Database::mysqli();
+			$voucherKey = new \App\Accounting\Voucher\VoucherKey(43, (int) $this->intConsecutivo);
+			if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)){
+				(new \App\Accounting\Voucher\VoucherStore($con))->annul(
+					$voucherKey,
+					\App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+				);
+			}
 			$request = $this->delete("DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = ?", [$this->intConsecutivo]);
 			return $request;
 		}

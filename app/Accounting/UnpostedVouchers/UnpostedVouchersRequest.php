@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Accounting\UnpostedVouchers;
 
+use App\Accounting\VoucherReportRequest;
 use DateTimeImmutable;
 use InvalidArgumentException;
 
@@ -23,20 +24,10 @@ final class UnpostedVouchersRequest
      */
     public static function criteria(array $input, bool $excludesReceipt916 = false, ?DateTimeImmutable $today = null): UnpostedVouchersCriteria
     {
-        $today ??= new DateTimeImmutable('today');
-        $text = fn (string $key): string => trim(is_scalar($input[$key] ?? null) ? (string) $input[$key] : '');
+        [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($input, $today);
+        $voucherType = VoucherReportRequest::voucherType($input);
+        $zeroVouchers = trim(is_scalar($input['compcero'] ?? null) ? (string) $input['compcero'] : '') === 'S';
 
-        $dateFrom = $text('fecha') !== '' ? $text('fecha') : $today->format('Y').'-01-01';
-        $dateTo = $text('fecha2') !== '' ? $text('fecha2') : $today->format('Y-m-d');
-        foreach ([$dateFrom, $dateTo] as $date) {
-            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1 || ! checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) {
-                throw new InvalidArgumentException('Las fechas no son válidas.');
-            }
-        }
-        if ($text('tipocomprobante') !== '' && preg_match('/^\d+$/', $text('tipocomprobante')) !== 1) {
-            throw new InvalidArgumentException('El tipo de comprobante no es válido.');
-        }
-
-        return new UnpostedVouchersCriteria($dateFrom, $dateTo, $text('tipocomprobante'), $text('compcero') === 'S', $excludesReceipt916);
+        return new UnpostedVouchersCriteria($dateFrom, $dateTo, $voucherType, $zeroVouchers, $excludesReceipt916);
     }
 }

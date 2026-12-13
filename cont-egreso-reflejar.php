@@ -589,18 +589,18 @@ date_default_timezone_set("America/Bogota");
 			$consec = $_POST['idcomp'];
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+			/* The voucher (type 11) is written through VoucherStore (closed period, balance, closed bank reconciliation), in one transaction with the order's own writes. */
+			$voucherKey = new \App\Accounting\Voucher\VoucherKey(11, (int) $consec);
 			if ($_POST['estado'] == 'N' || $_POST['estado'] == 'R') {
-				$sqlr = "update comprobante_cab  set estado=0 where numerotipo=$_POST[idcomp] and tipo_comp=11";
-				mysqli_query($linkbd, $sqlr);
+				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				if (!$resultado['status']) {
+					echo "<script>alert(" . json_encode('No se reflejó la orden de pago N° ' . $consec . ': ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				}
 			} else {
-				$sqlr = "delete from comprobante_cab  where numerotipo='$_POST[idcomp]' and tipo_comp=11";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "delete from comprobante_det where id_comp='11 $_POST[idcomp]'";
-				mysqli_query($linkbd, $sqlr);
-				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado la Orden de Pago con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
+				$linkbd->begin_transaction();
 				//***cabecera comprobante CXP LIQUIDADA
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ( $consec,11,'$fechaf','$_POST[detallegreso]',0,0,0,0,'1')";
-				mysqli_query($linkbd, $sqlr);
+				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['detallegreso'], replaces: true);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 				$idcomp = $_POST['idcomp'];
 				$sqexis = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[rp]' AND vigencia='$_POST[vigencia]'";
 				$resexis = mysqli_query($linkbd, $sqexis);
@@ -697,9 +697,8 @@ date_default_timezone_set("America/Bogota");
 									$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
 									//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 									if ($row1['cuenta'] != '' && $valordes > 0) {
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','" . $row1['cuenta'] . "','" . $tercero . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $vigencia . "')";
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
 										$valneto += $valordes;
-										mysqli_query($linkbd, $sqlr);
 									}
 									//cuenta puente
 									if ($rowdes['conceptocausa'] != '-1' && $_POST['medioDePago'] == '1') {
@@ -715,10 +714,8 @@ date_default_timezone_set("America/Bogota");
 										$rst = mysqli_query($linkbd, $sqlr);
 										$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
 										if ($row1['cuenta'] != '' && $valordes > 0) {
-											$sqlr3 = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','" . $row1['cuenta'] . "','" . $tercero . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "',''," . $valordes . ",0,'1' ,'" . $vigencia . "')";
-											mysqli_query($linkbd, $sqlr3);
-											$sqlr4 = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('11 $consec','" . $row1['cuenta'] . "','" . $tercero . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $vigencia . "')";
-											mysqli_query($linkbd, $sqlr4);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
 											$sq = "SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='" . $rowdes['id'] . "'";
 											$rs = mysqli_query($linkbd, $sq);
 											while ($rw1 = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null) {
@@ -768,19 +765,16 @@ date_default_timezone_set("America/Bogota");
 											$ncuent = buscacuenta($ctacon);
 											if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
 												if ($arreglocuenta[$_POST['dcuentas'][$x]] > 0) {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','$ctacon','$_POST[tercero]','$_POST[cc]','Causacion " . $_POST['dncuentas'][$x] . "','','" . $arreglocuenta[$_POST['dcuentas'][$x]] . "','0','1', '$_POST[vigencia]')";
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $arreglocuenta[$_POST['dcuentas'][$x]], 0.0));
 													//echo "<br>".$sqlr;
-													mysqli_query($linkbd, $sqlr);
 												}
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','$ctacon','$_POST[tercero]','$_POST[cc]','Causacion " . $_POST['dncuentas'][$x] . "','','0','" . $_POST['dvalores'][$x] . "','1', '$_POST[vigencia]')";
-												mysqli_query($linkbd, $sqlr);
+												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
 											}
 										}
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 											$ncuent = buscacuenta($ctacon);
 											if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','$ctacon','$_POST[tercero]','$_POST[cc]','Causacion " . $_POST['dncuentas'][$x] . "',''," . $_POST['dvalores'][$x] . ",'0','1','$_POST[Vigencia]')";
-												mysqli_query($linkbd, $sqlr);
+												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
 											}
 										}
 									}
@@ -808,15 +802,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($rr > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $rr . ",0,'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($rr > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $rr . ",'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
 												}
 											}
 										}
@@ -827,15 +819,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $residuoCuentaGasto . ",'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $residuoCuentaGasto));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $residuoCuentaGasto . ",0,'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $residuoCuentaGasto, 0.0));
 												}
 											}
 										}
@@ -862,15 +852,14 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($rr > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $rr . ",0,'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr); //echo $sqlr."<br>";
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
+													//echo $sqlr."<br>";
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($rr > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $rr . ",'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
 												}
 											}
 										}
@@ -881,15 +870,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $residuoCuentaGasto . ",'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $residuoCuentaGasto));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $residuoCuentaGasto . ",0,'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $residuoCuentaGasto, 0.0));
 												}
 											}
 										}
@@ -901,15 +888,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
 												}
 											}
 										}
@@ -918,6 +903,27 @@ date_default_timezone_set("America/Bogota");
 							}
 						}
 					} //**************FIN DE CONTABILIDAD
+				}
+				if ($draft->lines() !== []) {
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+				} else {
+					/* Without lines (e.g. an order that does not require accounting causation) there is no voucher (the store writes no empty voucher): the stored one is removed. */
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$resultado = ['status' => true, 'msg' => ''];
+					try {
+						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						}
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$resultado = ['status' => false, 'msg' => $e->getMessage()];
+					}
+				}
+				if ($resultado['status']) {
+					$linkbd->commit();
+					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado la Orden de Pago con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
+				} else {
+					$linkbd->rollback();
+					echo "<script>alert(" . json_encode('No se reflejó la orden de pago N° ' . $consec . ': ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 				}
 			}
 			//**************FIN DE CONTABILIDAD	

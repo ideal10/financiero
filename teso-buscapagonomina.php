@@ -185,28 +185,32 @@ date_default_timezone_set("America/Bogota");
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				$op = $row[2];
 				$vpa = $row[7];
-				//********Comprobante contable en 000000000000
-				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='17' and numerotipo='$row[0]'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='17 $row[0]'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='10' and numerotipo='$row[0]'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "update tesoegresosnomina set estado='N' where id_egreso='$_POST[var1]'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "select * from tesoegresosnomina_det where id_egreso='$_POST[var1]'";
-				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
-					if ($row[3] == 'N') {
-						$sqlru = "update humnomina_det set estado='S' where id_nom=$_POST[var1] and cedulanit=$row[4]";
-						mysqli_query($linkbd, $sqlru);
-					} else if ($row[3] == 'SE' || $row[3] == 'PR' || $row[3] == 'PE' || $row[3] == 'SR') {
-						$sqlru = "update humnomina_saludpension set estado='S' where id_nom=$_POST[var1] and tercero=$row[4]";
-						mysqli_query($linkbd, $sqlru);
-					} else if ($row[3] == 'F') {
-						$sqlru = "update humnomina_parafiscales set estado='S' where id_nom=$_POST[var1] and valor=$row[8]";
-						mysqli_query($linkbd, $sqlru);
+				/* The type 17 voucher is annulled through VoucherStore (header and lines estado 0, amounts kept), in the same transaction as the document. */
+				$linkbd->begin_transaction();
+				$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(17, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				if (!$resultadoAnulacion['status']) {
+					$linkbd->rollback();
+					echo "<script>alert(" . json_encode('No se pudo anular el pago: ' . $resultadoAnulacion['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} else {
+					$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='10' and numerotipo='$row[0]'";
+					mysqli_query($linkbd, $sqlr);
+					$sqlr = "update tesoegresosnomina set estado='N' where id_egreso='$_POST[var1]'";
+					mysqli_query($linkbd, $sqlr);
+					$sqlr = "select * from tesoegresosnomina_det where id_egreso='$_POST[var1]'";
+					$res = mysqli_query($linkbd, $sqlr);
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
+						if ($row[3] == 'N') {
+							$sqlru = "update humnomina_det set estado='S' where id_nom=$_POST[var1] and cedulanit=$row[4]";
+							mysqli_query($linkbd, $sqlru);
+						} else if ($row[3] == 'SE' || $row[3] == 'PR' || $row[3] == 'PE' || $row[3] == 'SR') {
+							$sqlru = "update humnomina_saludpension set estado='S' where id_nom=$_POST[var1] and tercero=$row[4]";
+							mysqli_query($linkbd, $sqlru);
+						} else if ($row[3] == 'F') {
+							$sqlru = "update humnomina_parafiscales set estado='S' where id_nom=$_POST[var1] and valor=$row[8]";
+							mysqli_query($linkbd, $sqlru);
+						}
 					}
+					$linkbd->commit();
 				}
 			}
 			$crit1 = "";

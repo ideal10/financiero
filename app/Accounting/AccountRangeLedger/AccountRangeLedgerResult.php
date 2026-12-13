@@ -36,10 +36,7 @@ final readonly class AccountRangeLedgerResult
     }
 
     /**
-     * Every entry as one ledger. The legacy screen posted its rows to the same
-     * cont-auxiliarcuentaexcel.php as the account ledger's "Exportar Excel
-     * Ant", so AccountLedgerSpreadsheet::buildDetailed() builds its Excel; that
-     * layout reads only the entries.
+     * Every entry as one ledger, without the balances a single account has.
      */
     public function asLedger(): AccountLedgerResult
     {

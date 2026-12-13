@@ -159,10 +159,12 @@ var app = new Vue({
 			formData.append('idliq', this.infonomina[this.idliq][0]);
 			formData.append('vtercero', this.vtercero);
 			formData.append('vntercero', this.vntercero);
+			let msgError = '';
 			await axios.post('vue/gestion_humana/hum-aprobarnomina.php?accion=guardar', formData)
 			.then(
 				(response)=>{
 					this.errorlt = response.data.errorlt;
+					msgError = response.data.msg || '';
 				}
 			);
 			this.loading = false;
@@ -181,7 +183,7 @@ var app = new Vue({
 				Swal.fire({
 					icon: 'error',
 					title: 'Error!',
-					text: 'No se pudo guardar la aprobación de nómina', 
+					text: msgError || 'No se pudo guardar la aprobación de nómina', 
 					confirmButtonText: 'Continuar',
 					confirmButtonColor: '#FF121A',
 					timer: 3500
@@ -413,10 +415,12 @@ var app = new Vue({
 			let formData = new FormData();
 			formData.append('idcomp', numapro);
 			formData.append('idnomi', numnomi);
+			let msgError = '';
 			await axios.post('vue/gestion_humana/hum-aprobarnomina.php?accion=deshacer', formData)
 			.then(
 				(response)=>{
 					this.errorlt = response.data.errorlt;
+					msgError = response.data.msg || '';
 				}
 			);
 			if(this.errorlt == 0){
@@ -433,7 +437,13 @@ var app = new Vue({
 				let fechafin = document.getElementById('fc_1198971546').value;
 				this.carga_aprobadas(fechaini,fechafin);
 			}else{
-				
+				Swal.fire({
+					icon: 'error',
+					title: 'Error!',
+					text: msgError || 'No se pudo deshacer la aprobación de nómina',
+					confirmButtonText: 'Continuar',
+					confirmButtonColor: '#FF121A'
+				});
 			}
 			this.loading = false;
 		},

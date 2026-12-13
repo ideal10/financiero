@@ -49,12 +49,19 @@
 
                 if(!empty($request)){
                     if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                        // The document stays active when its voucher is not annulled.
+                        $this->beginTransaction();
                         $request = $this->updateStatus($id);
-                        if($request == 1){
-                            $this->anularComprobanteCab($id);
+                        $arrAnulado = $request == 1 ? $this->anularComprobanteCab($id, (string) $_SESSION['cedulausu']) : null;
+                        if($arrAnulado !== null && !$arrAnulado['status']){
+                            $this->rollBack();
+                            $arrResponse = ["status"=>false, "msg"=>$arrAnulado['msg']];
+                        }else if($request == 1){
+                            $this->commit();
                             insertAuditoria("teso_auditoria","teso_funciones_id",41,"Anular",$id,"Pago Terceros","teso_funciones");
                             $arrResponse = ["status"=>true,"msg"=>"Se anulo correctamente"];
                         }else{
+                            $this->rollBack();
                             $arrResponse = ["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo"];
                         }
                     }else{

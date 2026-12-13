@@ -223,11 +223,8 @@ date_default_timezone_set("America/Bogota");
 						$vpa = $row[10];
 						$nop = $row[0];
 						$vigop = $row[3];
-						//********Comprobante contable en 000000000000
-						$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='11' and numerotipo=$row[0]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='11 $row[0]'";
-						mysqli_query($linkbd, $sqlr);
+						//********Comprobante contable: annulled through VoucherStore (estado 0, amounts kept) after the order's updates, in one transaction
+						$linkbd->begin_transaction();
 						//***anular ppto
 						$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='8' and numerotipo=$row[0]";
 						mysqli_query($linkbd, $sqlr);
@@ -247,6 +244,13 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "update pptorp set saldo=saldo+$vpa where vigencia='" . $vigop . "' and consvigencia=$rpe and tipo_mov='201' ";
 						mysqli_query($linkbd, $sqlr);
+						$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(11, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
+						if ($resultadoAnulacion['status']) {
+							$linkbd->commit();
+						} else {
+							$linkbd->rollback();
+							echo "<script>alert(" . json_encode('No se pudo anular la liquidacion: ' . $resultadoAnulacion['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+						}
 					}
 
 					//******
@@ -658,11 +662,8 @@ date_default_timezone_set("America/Bogota");
 						$vpa = $row[10];
 						$nop = $row[0];
 						$vigop = $row[3];
-						//********Comprobante contable en 000000000000
-						$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='11' and numerotipo=$row[0]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='11 $row[0]'";
-						mysqli_query($linkbd, $sqlr);
+						//********Comprobante contable: annulled through VoucherStore (estado 0, amounts kept) after the order's updates, in one transaction
+						$linkbd->begin_transaction();
 						//***anular ppto
 						$sqlr = "update pptocomprobante_cab set estado='0' where tipo_comp='8' and numerotipo=$row[0]";
 						mysqli_query($linkbd, $sqlr);
@@ -682,6 +683,13 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "update pptorp set saldo=saldo+$vpa where vigencia='" . $vigop . "' and consvigencia=$rpe and tipo_mov='201' ";
 						mysqli_query($linkbd, $sqlr);
+						$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(11, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
+						if ($resultadoAnulacion['status']) {
+							$linkbd->commit();
+						} else {
+							$linkbd->rollback();
+							echo "<script>alert(" . json_encode('No se pudo anular la liquidacion: ' . $resultadoAnulacion['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+						}
 					}
 
 					//******

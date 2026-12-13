@@ -13,8 +13,6 @@ const urlControlador = base_url + "/Tesoreria/Recaudos/IngresoBienesServicios";
 const urlCrear = base_url + "/tesoreria/recaudos/bienes-servicios/crear";
 const urlBuscar = base_url + "/tesoreria/recaudos/bienes-servicios/buscar";
 const urlVer = base_url + "/tesoreria/recaudos/bienes-servicios/ver/";
-/** The legacy export the search posted its rows to, shared with other searches. */
-const urlExcel = base_url + "/teso-ingresosinternosexcel.php";
 const claveBusqueda = "ingresoBienesServiciosBuscar";
 
 /** Y-m-d of a Date, in local time. */
@@ -71,6 +69,7 @@ const app = {
                 fecha_final: filtros.get("fecha_final") ?? ymd(hoy),
             },
             isBuscado: false,
+            objBuscado: null,
             intResaltado: Number(params.get("recibo") ?? 0),
             arrData: [],
 
@@ -297,6 +296,7 @@ const app = {
                 return;
             }
             this.isBuscado = true;
+            this.objBuscado = { ...this.objBuscar };
             this.arrData = objData.data;
             const params = new URLSearchParams(this.objBuscar);
             sessionStorage.setItem(claveBusqueda, params.toString());
@@ -311,31 +311,24 @@ const app = {
         },
 
         /**
-         * Posts the rows found to the legacy export with the fields the legacy
-         * search filled: the concept and the type went empty, the value as
-         * 0.00, the taxpayer after " - " and the document as the settlement.
+         * The Excel recomputes the search on the server with the filters of
+         * the last Buscar, so it lists every receipt found.
          */
         excel() {
+            if (!this.objBuscado) {
+                this.alerta("Realice una búsqueda primero.", "warning");
+                return;
+            }
             const form = document.createElement("form");
             form.method = "post";
             form.target = "_blank";
-            form.action = urlExcel;
-            this.arrData.forEach((data) => {
-                Object.entries({
-                    "nreciboE[]": data.number,
-                    "conceptoE[]": "",
-                    "fechaE[]": data.date,
-                    "nomContribuyenteE[]": " - " + data.third_party_name,
-                    "valorE[]": "0.00",
-                    "nliquiE[]": data.third_party,
-                    "tipoE[]": "",
-                }).forEach(([clave, valor]) => {
-                    const input = document.createElement("input");
-                    input.type = "hidden";
-                    input.name = clave;
-                    input.value = valor;
-                    form.appendChild(input);
-                });
+            form.action = urlControlador + "/excel";
+            Object.entries(this.objBuscado).forEach(([clave, valor]) => {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = clave;
+                input.value = valor;
+                form.appendChild(input);
             });
             document.body.appendChild(form);
             form.submit();

@@ -217,12 +217,19 @@ $_POST['oculto'] = "2";
 				if ($_POST['var1'] != '') {
 					$bloq = bloqueos($_SESSION['cedulausu'], $_POST['var3']);
 					if ($bloq >= 1) {
-						$sqlr = "UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 35 and numerotipo='" . $_POST['var1'] . "'";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "UPDATE tesoidentificar SET estado='N' WHERE id = '" . $_POST['var1'] . "'";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "UPDATE tesosinidentificar SET estado='S' WHERE id_recaudo = '" . $_POST['var2'] . "'";
-						mysqli_query($linkbd, $sqlr);
+						/* The voucher (type 35) is annulled through VoucherStore, header and lines, in one transaction with the identification. */
+						$linkbd->begin_transaction();
+						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(35, (int) $_POST['var1']), $linkbd, (string) $_SESSION['cedulausu']);
+						if (!$resultado['status']) {
+							$linkbd->rollback();
+							echo "<script>Swal.fire({icon: 'error', title: 'Error', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";
+						} else {
+							$sqlr = "UPDATE tesoidentificar SET estado='N' WHERE id = '" . $_POST['var1'] . "'";
+							mysqli_query($linkbd, $sqlr);
+							$sqlr = "UPDATE tesosinidentificar SET estado='S' WHERE id_recaudo = '" . $_POST['var2'] . "'";
+							mysqli_query($linkbd, $sqlr);
+							$linkbd->commit();
+						}
 					} else {
 						echo "<script>
 									Swal.fire({

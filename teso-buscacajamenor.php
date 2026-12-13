@@ -201,15 +201,20 @@ date_default_timezone_set("America/Bogota");
 						$vpa = $row[10];
 						$nop = $row[0];
 						$vigop = $row[3];
-						//********Comprobante contable en 000000000000
-						$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='36' and numerotipo=$row[0]";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='36 $row[0]'";
-						mysqli_query($linkbd, $sqlr);
-						//***anular ppto 
-
-						$sqlr = "update tesocontabilizacajamenor  set estado='0' where id_cajamenor=$_POST[var1] and estado='1' ";
-						mysqli_query($linkbd, $sqlr);
+						/* The petty cash accounting and its voucher (type 38, annulled through VoucherStore, amounts kept) are annulled together or not at all. */
+						if ($row) {
+							$linkbd->begin_transaction();
+							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(38, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+							if ($resultado['status']) {
+								//***anular ppto 
+								$sqlr = "update tesocontabilizacajamenor  set estado='0' where id_cajamenor=$_POST[var1] and estado='1' ";
+								mysqli_query($linkbd, $sqlr);
+								$linkbd->commit();
+							} else {
+								$linkbd->rollback();
+								echo "<script>alert(" . json_encode('No se anuló: ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+							}
+						}
 					}
 
 					//****** 	

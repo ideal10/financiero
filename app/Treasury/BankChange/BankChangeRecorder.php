@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Treasury\BankChange;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 
 /**
@@ -56,6 +57,6 @@ final class BankChangeRecorder
         }
 
         $entry = BankChangeAudit::entry($audit, $this->repository->book(), $current, $request, $accounts);
-        $this->repository->record($request, $current, $userName, $today, $entry);
+        $this->repository->record($request, $current, $userName, $today, WriteGuard::forUser($this->closedPeriod, $userId), $entry);
     }
 }

@@ -403,6 +403,7 @@ class Recaudos extends Controllers{
                                     $data["forma"],
                                     $isSSF,
                                     $strTipoRecaudo,
+                                    (string) $_SESSION['cedulausu'],
                                 );
 
                                 $this->model->updateRecaudo($data["liquidacion"]['id_recaudo'],$strTipoRecaudo);
@@ -418,7 +419,7 @@ class Recaudos extends Controllers{
                             $request = $this->model->selectDato($data["consecutivo"],$strTipoRecaudo);
                             if($request["estado"] == "S"){
                                 $data["tipo_recaudo"] = $strTipoRecaudo;
-                                $this->model->updateDatos($data);
+                                $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
 
                                 $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
                                 HelperVarios::auditoria($data["consecutivo"], 'editar',"",$info);
@@ -430,6 +431,9 @@ class Recaudos extends Controllers{
                         }
 
                         $this->model->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse = ["status"=>false,"msg"=>"No se guardó el recaudo: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
@@ -457,7 +461,7 @@ class Recaudos extends Controllers{
                         $this->model->beginTransaction();
                         if($request["estado"] != "N"){
                             $request["tipo_recaudo"] = $strTipoRecaudo;
-                            $this->model->updateDatos($request);
+                            $this->model->updateDatos($request, (string) $_SESSION['cedulausu']);
 
                             $banco = $request['forma'] != "caja" ? $request["banco"]["cuenta_banco"].'-'.$request["banco"]["nombre"] : $request["caja"]["cuenta"].'-'.$request["caja"]["nombre"];
                             $infoDetalle = [];
@@ -498,6 +502,9 @@ class Recaudos extends Controllers{
                             $arrResponse = ["status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]];
                         }
                         $this->model->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse = ["status"=>false,"msg"=>"No se reflejó el recaudo: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
@@ -606,7 +613,7 @@ class Recaudos extends Controllers{
                 if(checkBlock($_SESSION['cedulausu'],$data['fecha'])){
                     try {
                         $this->model->beginTransaction();
-                        $request = $this->model->deleteDatos($id,$tipoRecaudo);
+                        $request = $this->model->deleteDatos($id,$tipoRecaudo,(string) $_SESSION['cedulausu']);
                         if($request == 1){
                             $cuenta = HelperPaginacion::cuentasBancarias(1,1,$data['ncuentaban'])['data'][0];
                             $data['banco'] = $cuenta;
@@ -644,6 +651,9 @@ class Recaudos extends Controllers{
                         }
     
                         $this->model->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $arrResponse = ["status"=>false,"msg"=>"No se anuló el recaudo: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];

@@ -1141,46 +1141,63 @@
         ';
 		echo $html;
 	}
+    /**
+     * Opens a voucher: its lines are added with setComprobanteDet() and the
+     * whole voucher is written by guardarComprobante(), through
+     * App\Accounting\Voucher\VoucherStore. With $reflejar it replaces the
+     * stored voucher of the same type and number. $intTotal, $estado and $con
+     * are kept for the callers' signature: the header totals are the sums of
+     * the lines and the voucher is always active.
+     */
     function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false,$con=""){
-        $con = $con != "" ? $con : getConexion();
-        if($reflejar){
-            $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
-            $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
-        }
-        $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-        VALUES(?,?,?,?,?,?,?,?,?)";
-        $arrData = [$intConsecutivo,$intIdComp,$strFecha,$strConcepto,0,$intTotal,$intTotal,0,$estado];
-        $request = $con->insert($sql,$arrData);
-        return $request;
+        \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+            new \App\Accounting\Voucher\VoucherKey((int) $intIdComp, (int) $intConsecutivo),
+            (string) $strFecha,
+            (string) $strConcepto,
+            (bool) $reflejar
+        );
+        return 1;
     }
+    /**
+     * Adds to the open voucher one line per account of the accounting
+     * concept: debit when the account is marked debito = 'S', credit
+     * otherwise. Returns how many lines it added. $strVigencia, $intEstado
+     * and $con are kept for the callers' signature: the lines take the
+     * fiscal year of the voucher's date and are active.
+     */
     function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[],$con=""){
-        $con = $con != "" ? $con : getConexion();
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
-        $request = 0;
-        foreach($arrConcepto as $concepto){
-
-            $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
-            $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
-            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-            $strIdComp = $intIdComp.' '.$intConsecutivo;
-            $arrValuesDet = [
-                $strIdComp,
-                $concepto['cuenta'],
-                $strTercero,
-                $strCentroCosto,
-                $strConcepto,
-                $debito,
-                $credito,
-                $intEstado,
-                $strVigencia,
-                $intIdComp,
-                $intConsecutivo
-            ];
-
-            $request = $con->insert($sql,$arrValuesDet);
-        }
-        return $request;
+        $arrConcepto = is_array($arrConcepto) ? $arrConcepto : [];
+        \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey((int) $intIdComp, (int) $intConsecutivo))
+            ->addByConcept($arrConcepto, (string) $strCentroCosto, (float) $intValor, (string) $strTercero, (string) $strConcepto);
+        return count($arrConcepto);
+    }
+    /**
+     * Writes the voucher opened with setComprobanteCab() for the session's
+     * user: refused, with the message to show, when the user's period is
+     * closed, the lines do not balance or the number is taken.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    function guardarComprobante($intIdComp,$intConsecutivo){
+        return \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser(
+            new \App\Accounting\Voucher\VoucherKey((int) $intIdComp, (int) $intConsecutivo),
+            \App\Database::mysqli(),
+            (string) ($_SESSION['cedulausu'] ?? '')
+        );
+    }
+    /**
+     * Annuls the document's active voucher (header and lines) for the
+     * session's user, through App\Accounting\Voucher\VoucherStore.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    function anularComprobante($intIdComp,$intConsecutivo){
+        return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+            new \App\Accounting\Voucher\VoucherKey((int) $intIdComp, (int) $intConsecutivo),
+            \App\Database::mysqli(),
+            (string) ($_SESSION['cedulausu'] ?? '')
+        );
     }
     function setPtto($tabla,$cuenta,$consecutivo,$valor,$vigencia,$fuente,$producto,$seccion,$medioPago,$vigenciaGasto){
         $con = getConexion();

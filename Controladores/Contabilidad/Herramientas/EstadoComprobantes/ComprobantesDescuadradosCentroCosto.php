@@ -3,7 +3,11 @@
 use App\Accounting\UnbalancedVouchers\UnbalancedVouchersCalculator;
 use App\Accounting\UnbalancedVouchers\UnbalancedVouchersRequest;
 use App\Accounting\UnbalancedVouchersByCostCenter\UnbalancedVouchersByCostCenterCalculator;
+use App\Accounting\VoucherStatus\VoucherStatusReport;
+use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
@@ -44,6 +48,7 @@ class ComprobantesDescuadradosCentroCosto extends Controllers
         $data['botones'] = [
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::URL_PATH],
+            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
             'atras' => ['mostrar' => true, 'url' => URL.'/contabilidad/herramientas/estado-comprobantes/estructura'],
         ];
         $data['titulo_pagina'] = 'Comprobantes descuadrados por centros de costo';
@@ -89,6 +94,34 @@ class ComprobantesDescuadradosCentroCosto extends Controllers
         $report = $this->withFormatted($result->toArray(), self::TOTALS);
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $this->respond(['status' => true, 'data' => $report]);
+    }
+
+    /**
+     * POST the filters of the last Buscar: the Excel of the whole report
+     * (see VoucherStatusSpreadsheet).
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        try {
+            $criteria = UnbalancedVouchersRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        $connection = Database::mysqli();
+        $calculator = new UnbalancedVouchersByCostCenterCalculator($connection);
+        (new VoucherStatusSpreadsheet(
+            Issuer::current($connection),
+            VoucherStatusReport::UnbalancedByCostCenter,
+            VoucherStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, (new UnbalancedVouchersCalculator($connection))->voucherTypes()),
+            $calculator->calculate($criteria)->toArray(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->download();
     }
 
     /**

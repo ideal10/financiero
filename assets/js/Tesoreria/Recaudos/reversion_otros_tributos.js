@@ -150,7 +150,7 @@ const app = ({
                         }, 1500);
                     } else {
                         this.errores = [];
-                        Swal.fire("Error", "Error al guardar reversar otros tributos", "error");
+                        Swal.fire("Error", objData.msg || "Error al guardar reversar otros tributos", "error");
                         console.error(objData.msg);
                         this.isLoading = false;
                     }

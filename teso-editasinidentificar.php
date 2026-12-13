@@ -662,16 +662,11 @@ date_default_timezone_set("America/Bogota");
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-					$sqlr = "delete from comprobante_cab where numerotipo='" . $_POST['idcomp'] . "' and tipo_comp='27'";
-					mysqli_query($linkbd, $sqlr);
-					//***busca el consecutivo del comprobante contable
+					/* The voucher (type 27) is written through VoucherStore, in one transaction with the collection: closed period, balance, closed bank reconciliation. */
 					$consec = $_POST['idcomp'];
-					//***cabecera comprobante
-					$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,27,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,'" . $_POST['totalc'] . "','" . $_POST['totalc'] . "',0,'1')";
-					mysqli_query($linkbd, $sqlr);
-					$idcomp = mysqli_insert_id($linkbd);
-					$sqlr = "delete from comprobante_det where id_comp='27 " . $_POST['idcomp'] . "'";
-					mysqli_query($linkbd, $sqlr);
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(27, (int) $consec);
+					\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -694,53 +689,65 @@ date_default_timezone_set("America/Bogota");
 									if ($rowc[7] == 'S') {
 										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 										$valordeb = 0;
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "','27','$consec')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
 										$valorcred = 0;
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('27 $consec','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "','27','$consec')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 										$vi = $_POST['dvalores'][$x] * ($porce / 100);
 									}
 								}
 							}
 						}
 					}
-					//************ insercion de cabecera recaudos ************
-					$sqlr = "delete from tesosinidentificar_det where id_recaudo='$consec'";
-					mysqli_query($linkbd, $sqlr);
+					$voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+					$linkbd->begin_transaction();
+					try {
+						\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, $voucherGuard);
+						$voucherError = null;
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$linkbd->rollback();
+						$voucherError = $e->getMessage();
+					}
+					if ($voucherError !== null) {
+						echo "<script>despliegamodalm('visible','2'," . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+					} else {
+						//************ insercion de cabecera recaudos ************
+						$sqlr = "delete from tesosinidentificar_det where id_recaudo='$consec'";
+						mysqli_query($linkbd, $sqlr);
 
-					$sqlr = "UPDATE tesosinidentificar SET banco='" . $_POST['ter'] . "',ncuentaban='" . $_POST['cb'] . "' WHERE id_recaudo='$consec'";
-					//$sqlr="insert into tesosinidentificar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado) values($consec,$idcomp,'$fechaf',".$vigusu.",'$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S')";
-					mysqli_query($linkbd, $sqlr);
-					$idrec = mysqli_insert_id($linkbd);
-					//echo "Conc: $sqlr <br>";
-					//************** insercion de consignaciones **************
-					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
-						if ($_POST['tipomovimiento'] == '201') {
-							$estaw = 'S';
-						} else {
-							$estaw = 'R';
+						$sqlr = "UPDATE tesosinidentificar SET banco='" . $_POST['ter'] . "',ncuentaban='" . $_POST['cb'] . "' WHERE id_recaudo='$consec'";
+						//$sqlr="insert into tesosinidentificar (id_recaudo,idcomp,fecha,vigencia,banco,ncuentaban,concepto,tercero,cc,valortotal,estado) values($consec,$idcomp,'$fechaf',".$vigusu.",'$_POST[ter]','$_POST[cb]','".strtoupper($_POST[concepto])."','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S')";
+						mysqli_query($linkbd, $sqlr);
+						$idrec = mysqli_insert_id($linkbd);
+						//echo "Conc: $sqlr <br>";
+						//************** insercion de consignaciones **************
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
+							if ($_POST['tipomovimiento'] == '201') {
+								$estaw = 'S';
+							} else {
+								$estaw = 'R';
+							}
+							$sqlr = "insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($consec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'$estaw','" . $_POST['tipomovimiento'] . "')";
+							if (!mysqli_query($linkbd, $sqlr)) {
+								echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
+								//	 	$e =mysqli_error($respquery);
+								echo "Ocurrió el siguiente problema:<br>";
+								//echo htmlentities($e['message']);
+								echo "<pre>";
+								///echo htmlentities($e['sqltext']);
+								// printf("\n%".($e['offset']+1)."s", "^");
+								echo "</pre></center></td></tr></table>";
+							} else {
+								echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+					?>
+								<script>
+									document.form2.numero.value = '';
+									document.form2.valor.value = 0;
+								</script>
+					<?php
+							}
 						}
-						$sqlr = "insert into tesosinidentificar_det (id_recaudo,ingreso,valor,estado,tipo_mov) values($consec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'$estaw','" . $_POST['tipomovimiento'] . "')";
-						if (!mysqli_query($linkbd, $sqlr)) {
-							echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
-							//	 	$e =mysqli_error($respquery);
-							echo "Ocurrió el siguiente problema:<br>";
-							//echo htmlentities($e['message']);
-							echo "<pre>";
-							///echo htmlentities($e['sqltext']);
-							// printf("\n%".($e['offset']+1)."s", "^");
-							echo "</pre></center></td></tr></table>";
-						} else {
-							echo "<table  class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-				?>
-							<script>
-								document.form2.numero.value = '';
-								document.form2.valor.value = 0;
-							</script>
-				<?php
-						}
+						$linkbd->commit();
 					}
 				}
 				?>

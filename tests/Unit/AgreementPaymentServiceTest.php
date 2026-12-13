@@ -17,6 +17,9 @@ namespace {
 namespace Tests\Unit {
     use AMS\ApiException;
     use AMS\PropertyTax;
+    use App\Accounting\ClosedPeriod;
+    use App\Accounting\Voucher\InvalidVoucherWrite;
+    use App\Accounting\Voucher\WriteGuard;
     use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
     use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
     use PHPUnit\Framework\TestCase;
@@ -94,7 +97,7 @@ namespace Tests\Unit {
         {
             $service = $this->service();
 
-            $id = $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14');
+            $id = $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
 
             $this->assertSame(254, $id);
             $this->assertSame([['record', [53, [['number' => 1, 'amount' => 391921.0]]]]], $this->ams->calls);
@@ -126,7 +129,7 @@ namespace Tests\Unit {
             $request['collected_via'] = 'cash';
             $request['bank_account'] = '';
 
-            $service->record('admin', $request, '2026-11-14');
+            $service->record('admin', $request, '2026-11-14', $this->guard());
 
             $this->assertSame(391921.0, $this->net('34 254', '110505001'));
             $this->assertSame(['caja', '110505001'], $this->con->query('SELECT recaudado, cuentabanco FROM tesoabono WHERE id_abono = 254')->fetch_row());
@@ -138,7 +141,7 @@ namespace Tests\Unit {
             $request = $this->paymentRequest(100000.0);
             $request['settled_years'] = [];
 
-            $service->record('admin', $request, '2026-11-14');
+            $service->record('admin', $request, '2026-11-14', $this->guard());
 
             $this->assertSame([['record', [53, [['number' => 1, 'amount' => 100000.0]]]]], $this->ams->calls);
             $this->assertSame('0', $this->con->query('SELECT recibo FROM tesoabono WHERE id_abono = 254')->fetch_row()[0]);
@@ -153,7 +156,7 @@ namespace Tests\Unit {
             // An earlier payment already paid 300,000 of the first 394,421 installment.
             $request['agreement']['paid_amount'] = 300000.0;
 
-            $service->record('admin', $request, '2026-11-14');
+            $service->record('admin', $request, '2026-11-14', $this->guard());
 
             $this->assertSame([['record', [53, [['number' => 1, 'amount' => 94421.0], ['number' => 2, 'amount' => 55579.0]]]]], $this->ams->calls);
         }
@@ -163,7 +166,7 @@ namespace Tests\Unit {
             $service = $this->service();
 
             try {
-                $service->record('admin', $this->paymentRequest(9000000.0), '2026-11-14');
+                $service->record('admin', $this->paymentRequest(9000000.0), '2026-11-14', $this->guard());
                 $this->fail('The payment should have been refused.');
             } catch (\Exception $e) {
                 $this->assertStringContainsString('exceeds', $e->getMessage());
@@ -185,7 +188,7 @@ namespace Tests\Unit {
             );
 
             try {
-                $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14');
+                $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
                 $this->fail('The payment should have been refused.');
             } catch (\Exception $e) {
                 $this->assertStringContainsString('254', $e->getMessage());
@@ -199,23 +202,26 @@ namespace Tests\Unit {
         public function test_reversing_a_payment_undoes_its_receipt_and_its_ams_payment(): void
         {
             $service = $this->service();
-            $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14');
+            $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
             $receiptId = (int) $this->con->query('SELECT recibo FROM tesoabono WHERE id_abono = 254')->fetch_row()[0];
 
-            $reversalId = $service->reverse(254, 'admin', 'Reversion de prueba', '2026-11-15');
+            $reversalId = $service->reverse(254, 'admin', 'Reversion de prueba', '2026-11-15', $this->guard());
 
             $this->assertSame(255, $reversalId);
             $this->assertSame(['reverse', 254], end($this->ams->calls));
             $this->assertSame('N', $this->con->query("SELECT estado FROM tesoabono WHERE id_abono = 254 AND tipomovimiento = '201'")->fetch_row()[0]);
             $this->assertSame('N', $this->con->query("SELECT estado FROM tesoreciboscaja WHERE id_recibos = {$receiptId}")->fetch_row()[0]);
 
-            // Every account the receipt touched nets to zero; its budget lines are gone.
+            // The receipt's voucher stays and its reversal (2005, same number) offsets it: every account nets to zero.
+            $this->assertSame([['5', '1'], ['2005', '1']], $this->con->query("SELECT tipo_comp, estado FROM comprobante_cab WHERE numerotipo = {$receiptId} ORDER BY tipo_comp")->fetch_all());
             foreach ($this->con->query("SELECT DISTINCT cuenta FROM comprobante_det WHERE id_comp = '5 {$receiptId}'")->fetch_all() as [$account]) {
-                $this->assertSame(0.0, $this->net('5 ' . $receiptId, $account), "Account {$account} should net to zero.");
+                $this->assertSame(0.0, $this->net('5 ' . $receiptId, $account) + $this->net('2005 ' . $receiptId, $account), "Account {$account} should net to zero.");
             }
             $this->assertSame('0', $this->con->query("SELECT COUNT(*) FROM pptorecibocajappto WHERE idrecibo = {$receiptId}")->fetch_row()[0]);
 
-            $this->assertSame('0', $this->con->query('SELECT estado FROM comprobante_cab WHERE tipo_comp = 34 AND numerotipo = 254')->fetch_row()[0]);
+            // The payment's voucher stays active and the 2034 offsets it.
+            $this->assertSame('1', $this->con->query('SELECT estado FROM comprobante_cab WHERE tipo_comp = 34 AND numerotipo = 254')->fetch_row()[0]);
+            $this->assertSame(0.0, $this->net('34 254', self::BANK) + $this->net('2034 255', self::BANK));
             $this->assertSame(-391921.0, $this->net('2034 255', self::BANK));
             $this->assertSame([['S']], $this->con->query("SELECT estado FROM tesoacuerdopredial_det WHERE idacuerdo = 53 AND vigencia = '2026'")->fetch_all());
         }
@@ -223,14 +229,14 @@ namespace Tests\Unit {
         public function test_nothing_changes_locally_when_ams_cannot_reverse_the_payment(): void
         {
             $service = $this->service();
-            $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14');
+            $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
             $before = $this->snapshot();
             $this->ams->reverseFails = new ApiException('AMS is down', 503);
 
             $this->expectException(ApiException::class);
 
             try {
-                $service->reverse(254, 'admin', 'Reversion de prueba', '2026-11-15');
+                $service->reverse(254, 'admin', 'Reversion de prueba', '2026-11-15', $this->guard());
             } finally {
                 $this->assertSame($before, $this->snapshot());
             }
@@ -239,10 +245,10 @@ namespace Tests\Unit {
         public function test_a_payment_ams_does_not_know_does_not_block_the_reversal(): void
         {
             $service = $this->service();
-            $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14');
+            $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
             $this->ams->reverseFails = new ApiException('Not found', 404);
 
-            $this->assertSame(255, $service->reverse(254, 'admin', 'Reversion de prueba', '2026-11-15'));
+            $this->assertSame(255, $service->reverse(254, 'admin', 'Reversion de prueba', '2026-11-15', $this->guard()));
         }
 
         public function test_the_ams_payment_of_each_kind_of_local_payment(): void
@@ -264,6 +270,22 @@ namespace Tests\Unit {
             $this->assertSame(180, $service->amsPaymentOf(['id' => 180, 'closing' => 0, 'receipt' => 0]));
         }
 
+        public function test_a_payment_in_a_period_closed_to_the_user_is_refused_and_reversed_in_ams(): void
+        {
+            $service = $this->service();
+            $this->con->query("UPDATE dominios SET valor_final = '2027-01-01'");
+
+            try {
+                $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
+                $this->fail('The payment should have been refused.');
+            } catch (InvalidVoucherWrite $e) {
+                $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
+            }
+
+            $this->assertSame(['reverse', 254], end($this->ams->calls));
+            $this->assertNothingWritten();
+        }
+
         public function test_reversing_an_unknown_payment_is_refused(): void
         {
             $service = $this->service();
@@ -271,7 +293,7 @@ namespace Tests\Unit {
             $this->expectException(\Exception::class);
             $this->expectExceptionMessage('does not exist');
 
-            $service->reverse(999, 'admin', 'x', '2026-11-15');
+            $service->reverse(999, 'admin', 'x', '2026-11-15', $this->guard());
         }
 
         /**
@@ -337,6 +359,8 @@ namespace Tests\Unit {
                 $this->seedConceptAccount($con, $concept, $account, $isDebit);
             }
 
+            $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(100), valor_inicial VARCHAR(100), valor_final VARCHAR(100))');
+            $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1001', '2020-01-01')");
             $con->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
             $GLOBALS['audit'] = [];
             $this->ams = new FakeAmsAgreements();
@@ -378,6 +402,14 @@ namespace Tests\Unit {
                     ] + CashReceiptAccounting::emptyYear(2026),
                 ],
             ];
+        }
+
+        /**
+         * The cashier 1001, whose period is open from 2020.
+         */
+        private function guard(): WriteGuard
+        {
+            return WriteGuard::forUser(new ClosedPeriod($this->con), '1001');
         }
 
         private function net(string $voucherId, ?string $account = null): float

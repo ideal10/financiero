@@ -48,25 +48,19 @@
 
         /* preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fechaCierre,$fecha);
         $fechaf = "$fecha[3]-$fecha[2]-$fecha[1]"; */
-        $bloq = bloqueos($_SESSION['cedulausu'],$fechaCierre);
-        $vigegreso=$fecha[3];
-        if($bloq >= 1){
+        /* The closing voucher (type 13) is deleted through VoucherStore: closed period, closed bank reconciliation. */
+        try {
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey(13, (int) $consecutivo);
+            (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
 
             $tienePermiso = 'Si';
 
-            $sqlrD_cab = "DELETE FROM comprobante_cab WHERE tipo_comp = 13 AND numerotipo = '$consecutivo'";
-            mysqli_query($linkbd, $sqlrD_cab);
-
-            cargartrazas('conta', 'comprobante_cab', 'borrar', $consecutivo, '13', $consecutivo, '', '', $sqlrD_cab);
-
-            $sqlrD_det = "DELETE FROM comprobante_det WHERE tipo_comp = 13 AND numerotipo = '$consecutivo'";
-            mysqli_query($linkbd, $sqlrD_det);
-            cargartrazas('conta', 'comprobante_det', 'borrar', $consecutivo, '13', $consecutivo, '', '', $sqlrD_det);
-
-
-        }else{
+            cargartrazas('conta', 'comprobante_cab', 'borrar', $voucherKey->number, '13', $voucherKey->number, '', '', 'VoucherStore::delete 13 ' . $voucherKey->number);
+            cargartrazas('conta', 'comprobante_det', 'borrar', $voucherKey->number, '13', $voucherKey->number, '', '', 'VoucherStore::delete 13 ' . $voucherKey->number);
+        } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
 
             $tienePermiso = 'No';
+            $out['msg'] = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
 
         }
 

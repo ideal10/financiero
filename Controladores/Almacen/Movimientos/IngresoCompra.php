@@ -190,6 +190,8 @@
                 ];
 
                 try {
+                    /* The entry and its voucher (through VoucherStore) are written together: a refused voucher rolls the entry back. */
+                    $this->model->beginTransaction();
                     // 1. Insertar cabecera
                     $idCabecera = $this->model->insertCabKardex($formCab);
                     if ($idCabecera <= 0) {
@@ -204,12 +206,18 @@
                     }
 
                     // 4. Insertar contabilidad
-                    if (!$this->model->insertContKardex($idCabecera)) {
+                    if (!$this->model->insertContKardex($idCabecera, (string) $_SESSION['cedulausu'])) {
                         $this->model->eliminaKardex($idCabecera);
                         throw new Exception("Error al registrar el asiento contable");
                     }
 
+                    $this->model->commit();
+                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente."];
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollBack();
+                    $arrResponse = ["status"=>false,"msg"=>$e->getMessage()];
                 } catch (Exception $e) {
+                    $this->model->rollBack();
                     $this->model->eliminaKardex($idCabecera);
                     $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar","error" => $e->getMessage()];    
                 }

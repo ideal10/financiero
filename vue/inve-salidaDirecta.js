@@ -520,7 +520,7 @@ var app = new Vue({
                                         else {
                                             Swal.fire(
                                                 'Error!',
-                                                'No se pudo guardar.',
+                                                response.data.msg || 'No se pudo guardar.',
                                                 'error'
                                             );
                                         }
@@ -597,6 +597,14 @@ var app = new Vue({
                                             icon: 'warning',
                                             title: 'No es posible reversar',
                                             text: 'Fecha seleccionada bloqueada para usuario'
+                                        })
+                                    break;
+
+                                    case "2":
+                                        Swal.fire({
+                                            icon: 'error',
+                                            title: 'No es posible reversar',
+                                            text: response.data.msg
                                         })
                                     break;
                                 

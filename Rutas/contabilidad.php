@@ -40,6 +40,9 @@
     $router->setRoute("contabilidad/reportes/auxiliar-cuentas/","Contabilidad/Reportes/AuxiliarCuentas/reporte");
     $router->setRoute("contabilidad/reportes/balance-prueba-terceros/","Contabilidad/Reportes/BalancePruebaTerceros/reporte");
     $router->setRoute("contabilidad/reportes/informe-conciliacion/","Contabilidad/Reportes/InformeConciliacion/reporte");
+    $router->setRoute("contabilidad/reportes/libros-oficiales/menu/","Contabilidad/Reportes/LibrosOficiales/menu");
+    $router->setRoute("contabilidad/reportes/libro-mayor/","Contabilidad/Reportes/LibroMayor/reporte");
+    $router->setRoute("contabilidad/reportes/libro-diario/","Contabilidad/Reportes/LibroDiario/reporte");
     $router->setRoute("contabilidad/reportes/estados-financieros/menu/","Contabilidad/Reportes/EstadosFinancieros/menu");
     $router->setRoute("contabilidad/reportes/estados-financieros/situacion-financiera/","Contabilidad/Reportes/EstadosFinancieros/situacionFinanciera");
     $router->setRoute("contabilidad/reportes/estados-financieros/resultados/","Contabilidad/Reportes/EstadosFinancieros/resultados");
@@ -56,7 +59,20 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales/","Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-completos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-anulados/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnulados/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares/","Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliares/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes/","Contabilidad/Herramientas/EstadoComprobantes/CuentasNoExistentes/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas/","Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comprobantes-negativos/","Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/variaciones-relativas/","Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte");
 
+    $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 
     /* Reflejar documentos */
     $router->setRoute("contabilidad/herramientas/reflejar/egreso-nomina/buscar/","Contabilidad/Herramientas/Reflejar/EgresoNomina/EgresoNomina/buscar");
@@ -64,6 +80,9 @@
 
     $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/buscar/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/buscar");
     $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/ver/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/ver");
+
+    $router->setRoute("contabilidad/herramientas/reflejar/traslados-bancarios/ver/","Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancarios/ver");
+    $router->setRoute("contabilidad/herramientas/reflejar/recibo-caja/ver/","Contabilidad/Herramientas/Reflejar/ReflejarReciboCaja/ver");
 
     $router->setRoute("contabilidad/herramientas/liquidacion-ingresos-internos/buscar/","Tesoreria/Recaudos/Liquidaciones/buscarReflejar");
     $router->setRoute("contabilidad/herramientas/liquidacion-ingresos-internos/ver/","Tesoreria/Recaudos/Liquidaciones/verReflejar");

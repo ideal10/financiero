@@ -1,4 +1,20 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Reflejar documentos > Recibos de caja
+ * now lives at contabilidad/herramientas/reflejar/recibo-caja/ver
+ * (Controladores/Contabilidad/Herramientas/Reflejar/ReflejarReciboCaja.php,
+ * App\Accounting\Reflection\CashReceipt), which reflects the receipt the same
+ * way. The menus and the estado comprobantes reports still link here, with
+ * ?consecutivo= or ?idrecibo= (cont-buscarecibocaja-reflejar.php), and
+ * cont-recibocaja-reflejar_bloque.php posts its arrows here, so this page only
+ * forwards to the receipt asked for. The code below is kept only as a record.
+ * See docs/es/reflejar-recibo-caja.md.
+ */
+$receiptNumber = (int) ($_GET['consecutivo'] ?? $_GET['idrecibo'] ?? $_POST['ncomp'] ?? 0);
+header('Location: contabilidad/herramientas/reflejar/recibo-caja/ver'.($receiptNumber > 0 ? '/'.$receiptNumber : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -818,10 +834,6 @@ date_default_timezone_set("America/Bogota");
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
-								$sql = "DELETE FROM comprobante_cab WHERE numerotipo = '{$_POST['idcomp']}' AND  tipo_comp='5' ";
-								mysqli_query($linkbd, $sql);
-								$sql = "DELETE FROM comprobante_det WHERE numerotipo = '{$_POST['idcomp']}' AND  tipo_comp='5' ";
-								mysqli_query($linkbd, $sql);
 								if ($_POST['modorec'] == 'caja') {
 									$cuentacb = $_POST['cuentacaja'];
 									$cajas = $_POST['cuentacaja'];
@@ -844,23 +856,16 @@ date_default_timezone_set("America/Bogota");
 								} else {
 									$fechaf = $_POST['fecha'];
 								}
-								//************ insercion de cabecera recaudos ************
-								echo "
-							<input type='hidden' name='concec' value='$concecc'>
-							<script>
-								despliegamodalm('visible','1','Se ha almacenado el Recibo de Caja con Exito');
-								document.form2.vguardar.value='1';
-								document.form2.numero.value='';
-								document.form2.valor.value=0;
-							</script>";
 								//**********************CREANDO COMPROBANTE CONTABLE ********************************
 								if ($_POST['estado'] == 'ACTIVO' || $_POST['estado'] == 'REVERSADO') {
 									$estado = 1;
 								} else {
 									$estado = 0;
 								}
-								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ($concecc,5,'$fechaf','{$_POST['concepto']}',0,{$_POST['totalc']},{$_POST['totalc']},0,'$estado')";
-								mysqli_query($linkbd, $sqlr);
+								/* The voucher (type 5) is written through VoucherStore together with the receipt's id_comp update: closed period, balance, closed bank reconciliation. */
+								$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $concecc);
+								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+								$linkbd->begin_transaction();
 								//******parte para el recaudo del cobro por recibo de caja
 								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
@@ -890,8 +895,7 @@ date_default_timezone_set("America/Bogota");
 														$rowpto = $respto instanceof \mysqli_result ? mysqli_fetch_row($respto) : null;
 														$vi = $_POST['dvalores'][$x] * ($porce / 100);
 														//************ FIN MODIFICACION PPTAL
-														$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}', '$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','','" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1', '{$_POST['vigencia']}')";
-														mysqli_query($linkbd, $sqlr);
+														$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 0), (float) round($valorcred, 0)));
 														//***cuenta caja o banco
 														if ($_POST['modorec'] == 'caja') {
 															$cuentacb = $_POST['cuentacaja'];
@@ -903,8 +907,7 @@ date_default_timezone_set("America/Bogota");
 															$cajas = "";
 															$cbancos = $_POST['banco'];
 														}
-														$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle,c heque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','{$_POST['tercero']}','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','','" . round($valorcred, 0) . "','0','1','{$_POST['vigencia']}')";
-														mysqli_query($linkbd, $sqlr);
+														$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) round($valorcred, 0), 0.0));
 													}
 												}
 											}
@@ -991,12 +994,10 @@ date_default_timezone_set("America/Bogota");
 																$valordeb = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Impuesto Predial Vigente $vig', '', '" . round($valordeb, 0) . "', '" . round($valorcred, 0) . "', '1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto Predial Vigente $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																		//$valordeb=round($valorcred,0)-round($vlrdesc,0);
 																		$valordeb = round($row[4], 0);
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacb','{$_POST['tercero']}','$centroCostosCeros','Ingreso Impuesto Predial Vigente $vig','','" . round($valordeb, 0) . "','0','1','{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto Predial Vigente $vig", (float) round($valordeb, 0), 0.0));
 																		//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
 																		//****creacion documento presupuesto ingresos
 																		//************ FIN MODIFICACION PPTAL
@@ -1033,13 +1034,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '0', '" . round($valorcred, 0) . "', '1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '" . round($valordeb, 0) . "', '0', '1', '{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1049,8 +1048,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Reconocimiento Sobretasa Ambiental $vig', '', '0', '" . round($row[8], 0) . "', '1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Ambiental $vig", 0.0, (float) round($row[8], 0)));
 																		}
 																	}
 																}
@@ -1066,14 +1064,11 @@ date_default_timezone_set("America/Bogota");
 																				$cuentaBanco = $cuentacb;
 																			}
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Reconocimiento Sobretasa Ambiental $vig', '', '" . round($row[8], 0) . "', '0', '1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Ambiental $vig", (float) round($row[8], 0), 0.0));
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '" . round($valordeb, 0) . "', '" . round($valorcred, 0) . "', '1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Sobretasa Ambiental $vig', '', '" . round($valordeb, 0) . "', '0', '1', '{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1102,8 +1097,7 @@ date_default_timezone_set("America/Bogota");
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
 
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Reconocimiento Sobretasa Bomberil $vig', '', '0', '" . round($row[6], 0) . "', '1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Bomberil $vig", 0.0, (float) round($row[6], 0)));
 																	}
 																}
 															}
@@ -1113,14 +1107,11 @@ date_default_timezone_set("America/Bogota");
 																$valordeb = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Reconocimiento Sobretasa Bomberil $vig', '', '" . round($row[6], 0) . "', '0', '1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Bomberil $vig", (float) round($row[6], 0), 0.0));
 
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Sobretasa Bomberil $vig', '', '" . round($valordeb, 0) . "', '" . round($valorcred, 0) . "', '1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																		$valordeb = $valorcred;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb', '{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Sobretasa Bomberil $vig', '', '" . round($valordeb, 0) . "', '0', '1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 																}
 															}
@@ -1148,8 +1139,7 @@ date_default_timezone_set("America/Bogota");
 																$valorcred = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valordeb > 0) {
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Descuento Pronto Pago Predial $vig', '', '" . round($valordeb, 0) . "', '" . round($valorcred, 0) . "','1','{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Descuento Pronto Pago Predial $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																	}
 																}
 															}
@@ -1179,8 +1169,7 @@ date_default_timezone_set("America/Bogota");
 																case 'S':
 
 																	if ($valorcred > 0) {
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Reconocimiento de Intereses Predial $vig','','0','" . round($valorcred, 0) . "','1','{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1189,14 +1178,11 @@ date_default_timezone_set("America/Bogota");
 																	$valordeb = 0;
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Reconocimiento de Intereses Predial $vig','','" . round($valorcred, 0) . "','0','1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", (float) round($valorcred, 0), 0.0));
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Intereses Predial $vig', '', '" . round($valordeb, 0) . "', '" . round($valorcred, 0) . "', '1', '{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacb','{$_POST['tercero']}','$centroCostosCeros','Intereses Predial $vig','','" . round($valordeb, 2) . "', '0','1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 2), 0.0));
 																		}
 																	}
 																	break;
@@ -1234,13 +1220,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','0','" . round($valorcred, 0) . "','1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb','{$_POST['tercero']}', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','" . round($valordeb, 0) . "','0','1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1251,8 +1235,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','','0','" . round($valorcred, 0) . "','1','{$_POST['vigencia']}')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1262,14 +1245,11 @@ date_default_timezone_set("America/Bogota");
 																		if ($rowc[3] == 'N') {
 																			if ($valorcred > 0) {
 
-																				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','','" . round($valorcred, 0) . "','0','1','{$_POST['vigencia'] }')";
-																				mysqli_query($linkbd, $sqlr);
+																				$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
 
-																				$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','{$_POST['vigencia'] }')";
-																				mysqli_query($linkbd, $sqlr);
+																				$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																				$valordeb = $valorcred;
-																				$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb','{$_POST['tercero']}', '$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','" . round($valordeb, 0) . "','0','1','{$_POST['vigencia'] }')";
-																				mysqli_query($linkbd, $sqlr);
+																				$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																			}
 																		}
 																		break;
@@ -1302,23 +1282,19 @@ date_default_timezone_set("America/Bogota");
 																case 'S':
 																	if ($valorcred > 0) {
 
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Reconocimiento de Intereses Sobretasa Bomberil $vig','','0','" . round($valorcred, 0) . "','1','{$_POST['vigencia'] }')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 																	break;
 																default:
 
 																	if ($valorcred > 0) {
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]', '{$_POST['tercero']}', '$centroCostosCeros', 'Reconocimiento de Intereses Sobretasa Bomberil $vig', '', '" . round($valorcred, 0) . "', '0', '1', '{$_POST['vigencia'] }')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
 
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$rowc[4]','{$_POST['tercero']}', '$centroCostosCeros','Intereses Sobretasa Bomberil $vig','','0','" . round($valorcred, 0) . "','1','{$_POST['vigencia'] }')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
 
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$cuentacb', '{$_POST['tercero']}', '$centroCostosCeros', 'Intereses Sobretasa Bomberil $vig', '', '" . round($valordeb, 0) . "', '0', '1', '{$_POST['vigencia'] }')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1359,8 +1335,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}','$centroCostosCeros', 'Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig','', '0','" . round($valorAlumbrado, 0) . "','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig", 0.0, (float) round($valorAlumbrado, 0)));
 																		}
 																	}
 																}
@@ -1371,14 +1346,11 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}','$centroCostosCeros', 'Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig','', '" . round($valorAlumbrado, 0) . "','0','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valorAlumbrado, 0), 0.0));
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}','$centroCostosCeros', 'Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc', '$cuentacb','{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '" . round($valordeb, 0) . "','0','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1414,8 +1386,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}','$centroCostosCeros', 'Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig','', '0','" . round($cobroPapeleria, 0) . "','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig", 0.0, (float) round($cobroPapeleria, 0)));
 																		}
 																	}
 																}
@@ -1426,14 +1397,11 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}','$centroCostosCeros', 'Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig','', '" . round($cobroPapeleria, 0) . "','0','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($cobroPapeleria, 0), 0.0));
 
-																			$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$rowc[4]','{$_POST['tercero']}','$centroCostosCeros', 'Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta,tercero, centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc', '$cuentacb','{$_POST['tercero']}', '$centroCostosCeros', 'Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '" . round($valordeb, 0) . "','0','1','{$_POST['vigencia'] }')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1485,21 +1453,9 @@ date_default_timezone_set("America/Bogota");
 																$valordeb = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Otras Vigencias $vig','','" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto Predial Otras Vigencias $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																		$valordeb = $row[4];
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto Predial Otras Vigencias $vig','','" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
-																		/* $sq="select fechainicial from conceptoscontables_det where codigo='P01' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-																$re=mysqli_query($linkbd,$sq);
-																while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
-																$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = 'P01' and tipo='PR' and fechainicial='$_POST[fechacausa]'";
-																$resc_1=mysqli_query($linkbd,$sqlrc);
-																while($rowc_1=mysqli_fetch_row($resc_1))
-																{
-																	$sqlrdes="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc_1[4]','$_POST[tercero]','$rowc_1[5]','Descuento Pago Predial $vig','', '".round($desc,0)."','0','1','$_POST[vigencia]')";
-																	mysqli_query($linkbd,$sqlrdes);
-																} */
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto Predial Otras Vigencias $vig", (float) round($valordeb, 0), 0.0));
 																	}
 																}
 															} else {
@@ -1536,13 +1492,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1553,8 +1507,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Ambiental $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1563,16 +1516,13 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Ambiental $vig','', '" . round($valorcred, 0) . "','0','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Ambiental $vig','', '" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1604,8 +1554,7 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Bomberil $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1614,16 +1563,13 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Sobretasa Bomberil $vig','', '" . round($valorcred, 0) . "','0','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Bomberil $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Sobretasa Bomberil $vig','','" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1649,8 +1595,7 @@ date_default_timezone_set("America/Bogota");
 																$valorcred = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valordeb > 0) {
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Descuento Pronto Pago $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Descuento Pronto Pago $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																	}
 																}
 															}
@@ -1686,8 +1631,7 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$centroCostosCeros','Reconocimiento de Intereses Predial $vig','','0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1696,16 +1640,13 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Predial $vig','','" . round($valorcred, 0) . "', '0','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", (float) round($valorcred, 0), 0.0));
 
 
-																		$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$centroCostosCeros','Intereses Predial $vig','','0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Predial $vig','','" . round($valordeb, 0) . "', 0,'1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1745,13 +1686,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1763,8 +1702,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 
@@ -1774,14 +1712,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobtretasa Ambiental $vig','', '" . round($valorcred, 0) . "','0','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Sobtretasa Ambiental $vig','','" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1817,8 +1752,7 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$rowc[4]','$_POST[tercero]', '$centroCostosCeros','Reconocimiento de Intereses Sobretasa Bomberil $vig','','0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1827,15 +1761,12 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Intereses Sobretasa Bomberil $vig','', '" . round($valorcred, 0) . "','0','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
 
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Intereses Sobretasa Bomberil $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
-																		$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Intereses Sobretasa Bomberil $vig','','" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1880,8 +1811,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1890,16 +1820,13 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '" . round($valorcred, 0) . "','0','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valorcred, 0), 0.0));
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig','', '" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1938,8 +1865,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '0','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1948,16 +1874,13 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '" . round($valorcred, 0) . "','0','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valorcred, 0), 0.0));
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc[4]','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$_POST[tercero]','$centroCostosCeros','Ingreso Impuesto sobre el Servicio de impresion de documentos $vig','', '" . round($valordeb, 0) . "',0,'1','$_POST[vigencia]')";
-																			mysqli_query($linkbd, $sqlr);
+																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1971,8 +1894,31 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 
-
-								echo "<table class='inicio'><tr><td class='saludo1'><center>Se Reflejo de Manera Correcta el Recibo de Caja <img src='imagenes/confirm.png'></center></td></tr></table>";
+								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estado == 1);
+								if ($resultado['status']) {
+									$linkbd->commit();
+									echo "
+							<input type='hidden' name='concec' value='$concecc'>
+							<script>
+								despliegamodalm('visible','1','Se ha almacenado el Recibo de Caja con Exito');
+								document.form2.vguardar.value='1';
+								document.form2.numero.value='';
+								document.form2.valor.value=0;
+							</script>";
+									echo "<table class='inicio'><tr><td class='saludo1'><center>Se Reflejo de Manera Correcta el Recibo de Caja <img src='imagenes/confirm.png'></center></td></tr></table>";
+								} else {
+									$linkbd->rollback();
+									echo "
+									<script>
+										Swal.fire({
+											icon: 'error',
+											title: 'Error!',
+											text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+											confirmButtonText: 'Continuar',
+											confirmButtonColor: '#FF121A'
+										});
+									</script>";
+								}
 							} //fin de la verificacion
 							else {
 								echo "<script>despliegamodalm('visible','2','Ya Existe un Recibo de Caja para esta Liquidacion Predial');</script>";
@@ -2001,26 +1947,11 @@ date_default_timezone_set("America/Bogota");
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
-								$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$concecc' AND tipo_comp = '5'";
-								mysqli_query($linkbd, $sqlr);
-								$sqlr = "DELETE FROM comprobante_det WHERE id_comp='5 $concecc'";
-								mysqli_query($linkbd, $sqlr);
-								if (!mysqli_query($linkbd, $sqlr)) {
-									echo "
-								<script>
-									Swal.fire({
-										icon: 'error',
-										title: 'Error!',
-										text: 'Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: $sqlr',
-										confirmButtonText: 'Continuar',
-										confirmButtonColor: '#FF121A',
-										timer: 2500
-									});
-								</script>";
-								} else {
+								{
 									//*************COMPROBANTE CONTABLE INDUSTRIA
-									$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ($concecc, 5, '$fechaf', '$_POST[concepto]', 0, '$_POST[totalc]','$_POST[totalc]', 0, '$_POST[estadoc]')";
-									mysqli_query($linkbd, $sqlr);
+									/* The voucher (type 5) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+									$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $concecc);
+									$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 									$idcomp = $_POST['idcomp'];
 									if ($_POST['modorec'] == 'caja') {
 										$cuentacb = $_POST['cuentacaja'];
@@ -2145,8 +2076,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = 0;
 																		$valorcred = $totalsanciones;
 																		$valorcred_abs = abs($valorcred);
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto,detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]', '{$_POST['tercero']}', '$row2[5]', 'Sanciones ICA {$_POST['ageliquida']}', '', '0', '$valorcred_abs', '1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Sanciones ICA {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																		if ($_POST['cuentabanco'] == $row2[4]) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 																		}
@@ -2154,8 +2084,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalsanciones;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','{$_POST['tercero']}','$row2[5]','Sanciones ICA {$_POST['modorec']}','', '$valordeb_abs','0','1','{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Sanciones ICA {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		}
@@ -2180,8 +2109,7 @@ date_default_timezone_set("America/Bogota");
 															$valorcred_abs = abs($valorcred);
 															$cuentaica = $row2[4];
 															$cuentaindustria = $row2[4];
-															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','{$_POST['tercero']}','$row2[5]','Industria y Comercio {$_POST['ageliquida']}','',0, '$valorcred_abs','1', '{$_POST['vigencia']}')";
-															mysqli_query($linkbd, $sqlr);
+															$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Industria y Comercio {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 															if ($_POST['cuentabanco'] == $row2[4]) {
 																$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 															}
@@ -2189,8 +2117,7 @@ date_default_timezone_set("America/Bogota");
 															$valordeb = $totalica;
 															$valordeb_abs = abs($valordeb);
 															$cuentacbr = $cuentacb;
-															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','{$_POST['tercero']}','$row2[5]','Industria y Comercio {$_POST['modorec']}','','$valordeb_abs','0', '1','{$_POST['vigencia']}')";
-															mysqli_query($linkbd, $sqlr);
+															$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacbr", "{$_POST['tercero']}", "$row2[5]", "Industria y Comercio {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 															if ($_POST['cuentabanco'] == $cuentacbr) {
 																$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 															}
@@ -2210,8 +2137,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = 0;
 																		$valorcred = $totalavisos;
 																		$valorcred_abs = abs($valorcred);
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','{$_POST['tercero']}','$row2[5]','Avisos y Tableros {$_POST['ageliquida']}','','0', '$valorcred_abs','1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Avisos y Tableros {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																		if ($_POST['cuentabanco'] == $row2[4]) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 																		}
@@ -2219,8 +2145,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalavisos;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','{$_POST['tercero']}','$row2[5]','Avisos y Tableros {$_POST['modorec']}','', '$valordeb_abs','0','1','{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Avisos y Tableros {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		}
@@ -2242,8 +2167,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($row2[6] == 'S') {
 																		$valorcred = $totalbombe;
 																		$valorcred_abs = abs($valorcred);
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','{$_POST['tercero']}','$row2[5]','Bomberil {$_POST['ageliquida']}', '','0', '$valorcred_abs','1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Bomberil {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																		if ($_POST['cuentabanco'] == $row2[4]) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 																		}
@@ -2251,8 +2175,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalbombe;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) values ('5 $concecc','$cuentacb','{$_POST['tercero']}','$row2[5]','Bomberil {$_POST['modorec']}', '','$valordeb_abs','0', '1','{$_POST['vigencia']}' )";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Bomberil {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		}
@@ -2272,8 +2195,7 @@ date_default_timezone_set("America/Bogota");
 																		$valorcred = $totalantivigact;
 																		$valorcred_abs = abs($valorcred);
 																		$cuentaica = $row2[4];
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','{$_POST['tercero']}','$row2[5]','Anticipo vigencia Actual {$_POST['ageliquida']}','',0, '$valorcred_abs','1', '{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentaica", "{$_POST['tercero']}", "$row2[5]", "Anticipo vigencia Actual {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 
 																		if ($_POST['cuentabanco'] == $cuentaica) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
@@ -2282,8 +2204,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalantivigact;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','{$_POST['tercero']}','$row2[5]','Anticipo vigencia Actual {$_POST['modorec']}','', '$valordeb_abs','0','1','{$_POST['vigencia']}')";
-																		mysqli_query($linkbd, $sqlr);
+																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Anticipo vigencia Actual {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2303,12 +2224,10 @@ date_default_timezone_set("America/Bogota");
 																	$valorcred = $indinteres;
 																	$valorcred_abs = abs($valorcred);
 																	$cuentacbr = $cuentacb;
-																	$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc', '$row2[4]','{$_POST['tercero']}', '$row2[5]','Intereses Industria y Comercio {$_POST['ageliquida']}','','0','$valorcred_abs','1', '{$_POST['vigencia']}')";
-																	mysqli_query($linkbd, $sqlr);
+																	$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Intereses Industria y Comercio {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																	$valordeb = $indinteres;
 																	$valordeb_abs = abs($valordeb);
-																	$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacbr','{$_POST['tercero']}', '$row2[5]','Intereses Industria y Comercio {$_POST['ageliquida']}','','$valordeb_abs','0','1', '{$_POST['vigencia']}')";
-																	mysqli_query($linkbd, $sqlr);
+																	$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacbr", "{$_POST['tercero']}", "$row2[5]", "Intereses Industria y Comercio {$_POST['ageliquida']}", (float) "$valordeb_abs", 0.0));
 																	if ($_POST['cuentabanco'] == $cuentacbr) {
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																	}
@@ -2330,18 +2249,16 @@ date_default_timezone_set("America/Bogota");
 											$cuentaredondeos = $row[0];
 										}
 										if ($diferenciatotal > 0) {
-											$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','{$_POST['cuentabanco']}','{$_POST['tercero']}','$numcc','AJUSTE DE REDONDEO','0',$diferencia_abs,'0','1', '{$_POST['vigencia']}')";
-											mysqli_query($linkbd, $sqlr);
-											$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','{$_POST['tercero']}','$numcc','AJUSTE DE REDONDEO','0','0',$diferencia_abs,'1', '{$_POST['vigencia']}')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of("{$_POST['cuentabanco']}", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', (float) "$diferencia_abs", 0.0, ['cheque' => '0']));
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentaredondeos", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', 0.0, (float) "$diferencia_abs", ['cheque' => '0']));
 										} else {
-											$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','{$_POST['cuentabanco']}','{$_POST['tercero']}','$numcc','AJUSTE DE REDONDEO','0','0',$diferencia_abs,'1', '{$_POST['vigencia']}')";
-											mysqli_query($linkbd, $sqlr);
-											$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','{$_POST['tercero']}','$numcc','AJUSTE DE REDONDEO','0',$diferencia_abs,'0','1', '{$_POST['vigencia']}')";
-											mysqli_query($linkbd, $sqlr);
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of("{$_POST['cuentabanco']}", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', 0.0, (float) "$diferencia_abs", ['cheque' => '0']));
+											$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentaredondeos", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', (float) "$diferencia_abs", 0.0, ['cheque' => '0']));
 										}
 									}
-									echo "
+									$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
+									if ($resultado['status']) {
+										echo "
 								<script>
 									Swal.fire({
 										icon: 'success',
@@ -2351,6 +2268,18 @@ date_default_timezone_set("America/Bogota");
 										timer: 3000
 									});
 								</script>";
+									} else {
+										echo "
+								<script>
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A'
+									});
+								</script>";
+									}
 								}
 							} else {
 								echo "
@@ -2368,10 +2297,6 @@ date_default_timezone_set("America/Bogota");
 						}
 						break;
 					case 3: { //**************OTROS RECAUDOS
-							$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp='5'";
-							mysqli_query($linkbd, $sqlr);
-							$sqlr = "delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='5'";
-							mysqli_query($linkbd, $sqlr);
 							if (!str_contains($_POST['fecha'], "-")) {
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 								$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
@@ -2382,9 +2307,9 @@ date_default_timezone_set("America/Bogota");
 							//***busca el consecutivo del comprobante contable
 							$consec = $_POST['idcomp'];
 							//***cabecera comprobante
-							$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ($consec,5,'$fechaf','" . $_POST['concepto'] . "',0," . $_POST['totalc'] . "," . $_POST['totalc'] . ",0,'" . $_POST['estadoc'] . "')";
-							mysqli_query($linkbd, $sqlr);
-							$idcomp = mysqli_insert_id($linkbd);
+							/* The voucher (type 5) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $consec);
+							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
@@ -2418,8 +2343,7 @@ date_default_timezone_set("America/Bogota");
 												$res = mysqli_query($linkbd, $sql);
 												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												//************ FIN MODIFICACION PPTAL
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('5 $consec','$cuenta','$_POST[tercero]','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','', '$valordeb.','$valorcred','1','$_POST[vigencia]')";
-												mysqli_query($linkbd, $sqlr);
+												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuenta", "$_POST[tercero]", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valordeb.", (float) "$valorcred"));
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
 													$cuentacb = $_POST['cuentacaja'];
@@ -2431,8 +2355,7 @@ date_default_timezone_set("America/Bogota");
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('5 $consec','$cuentacb','{$_POST['tercero']}','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','', '$valorcred',0,'1','{$_POST['vigencia'] }')";
-												mysqli_query($linkbd, $sqlr);
+												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valorcred", 0.0));
 											}
 										}
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo'] and $rowc[7] == 'S') {
@@ -2451,8 +2374,7 @@ date_default_timezone_set("America/Bogota");
 												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												//****creacion documento presupuesto ingresos
 												//************ FIN MODIFICACION PPTAL
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('5 $consec','$cuenta','{$_POST['tercero']}','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','', '$valordeb','$valorcred','1','{$_POST['vigencia'] }')";
-												mysqli_query($linkbd, $sqlr);
+												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuenta", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valordeb", (float) "$valorcred"));
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
 													$cuentacb = $_POST['cuentacaja'];
@@ -2464,14 +2386,27 @@ date_default_timezone_set("America/Bogota");
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('5 $consec','$cuentacb','{$_POST['tercero']}','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','', '$valorcred',0,'1','$_POST[vigencia]')";
-												mysqli_query($linkbd, $sqlr);
+												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valorcred", 0.0));
 											}
 										}
 									}
 								}
 							}
-							echo "<table class='inicio'><tr><td class='saludo1'><center>Se Reflejo de Manera Correcta el Recibo de Caja <img src='imagenes/confirm.png'></center></td></tr></table>";
+							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
+							if ($resultado['status']) {
+								echo "<table class='inicio'><tr><td class='saludo1'><center>Se Reflejo de Manera Correcta el Recibo de Caja <img src='imagenes/confirm.png'></center></td></tr></table>";
+							} else {
+								echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A'
+								});
+							</script>";
+							}
 						}
 						break;
 				} //*****fin del switch

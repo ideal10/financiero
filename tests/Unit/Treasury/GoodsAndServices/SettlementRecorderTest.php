@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherChangeRules;
 use App\Audit\AuditContext;
 use App\Query;
 use App\Treasury\GoodsAndServices\InvalidSettlement;
@@ -19,6 +21,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * The recorder writes what teso-liquidabienesservicios.php wrote, quirks
  * included; each quirk has its own test so a later fix is a deliberate change.
+ * The voucher goes through VoucherStore, which refuses unbalanced lines and
+ * writes no voucher without lines.
  */
 final class SettlementRecorderTest extends TestCase
 {
@@ -43,12 +47,28 @@ final class SettlementRecorderTest extends TestCase
     public function test_the_voucher_takes_every_parametrization_dated_before_the_settlement(): void
     {
         $con = $this->database();
-        $this->conceptAccount($con, 'C', '03', '131', true, '2025-01-01');
+        $this->conceptAccount($con, 'C', '03', '131', false, '2025-01-01');
+        $this->conceptAccount($con, 'C', '03', '132', true, '2025-01-01');
         $this->conceptAccount($con, 'C', '03', '999', true, '2026-03-10');
 
         $this->record($con, $this->settlement([$this->line('1000')]));
 
-        $this->assertSame(['410', '130', '131'], array_column($this->voucherLines($con), 1));
+        $this->assertSame(['410', '130', '131', '132'], array_column($this->voucherLines($con), 1));
+    }
+
+    public function test_a_parametrization_that_does_not_balance_saves_nothing(): void
+    {
+        $con = $this->database();
+        $this->conceptAccount($con, 'C', '03', '131', true, '2025-01-01');
+
+        try {
+            $this->record($con, $this->settlement([$this->line('1000')]));
+            $this->fail('An unbalanced voucher was saved.');
+        } catch (InvalidVoucherWrite $e) {
+            $this->assertSame(VoucherChangeRules::UNBALANCED, $e->getMessage());
+        }
+
+        $this->assertSame([['0'], ['0']], [$this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab')[0], $this->rows($con, 'SELECT COUNT(*) FROM tesobienesservicios WHERE id_recaudo = 8')[0]]);
     }
 
     public function test_the_vat_is_booked_by_the_last_income_looked_up_against_the_causation_debit(): void
@@ -98,14 +118,14 @@ final class SettlementRecorderTest extends TestCase
         $this->assertCount(1, $this->rows($con, 'SELECT * FROM tesobienesservicios_retenciones'));
     }
 
-    public function test_without_causation_the_voucher_has_no_lines(): void
+    public function test_without_causation_no_voucher_is_written(): void
     {
         $con = $this->database();
 
         $this->record($con, $this->settlement([$this->line('1000')], causation: '2'));
 
         $this->assertSame([], $this->voucherLines($con));
-        $this->assertSame([['ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - VENTA', '1000']], $this->rows($con, 'SELECT concepto, total_debito FROM comprobante_cab'));
+        $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab'));
         $this->assertSame([['ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - VENTA', '2']], $this->rows($con, 'SELECT concepto, tipo_causacion FROM tesobienesservicios WHERE id_recaudo = 8'));
     }
 

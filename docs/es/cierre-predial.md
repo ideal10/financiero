@@ -102,16 +102,13 @@ cortado a 30 caracteres, como los dejaba la tabla temporal legacy.
 5. **Se puede contabilizar dos veces.** Nada revisa si la vigencia ya tiene
    traslado, y después de guardar el botón sigue habilitado (en la legacy,
    recargar la página también guardaba de nuevo). Como el tipo 13 sí entra en
-   la consulta, el segundo traslado encuentra los saldos en cero y guarda un
-   comprobante **sin líneas**; no duplica valores, pero deja un comprobante
-   vacío y consume un número.
-6. **Se guarda un comprobante aunque no haya nada que trasladar**, sin líneas.
-7. **No se revisa el periodo cerrado** del usuario (`bloqueos()`).
+   la consulta, el segundo traslado encuentra los saldos en cero y no tiene
+   líneas, así que ya no guarda nada.
+6. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
+7. **Corregido:** el comprobante se escribe con `App\Accounting\Voucher\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 8. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
-9. **El tipo 13 es compartido con el Cierre de Resultados** y la numeración es
-   `MAX + 1` sin bloqueo: dos cierres al mismo tiempo pueden tomar el mismo
-   número.
+9. **El tipo 13 es compartido con el Cierre de Resultados.** **Corregido:** la numeración se toma con bloqueo (`FOR UPDATE`), así que dos cierres simultáneos no repiten número.
 10. **Los grupos en cero se listan y suman en los totales**, pero no dan
     líneas.
 11. **No se excluyen los centros de costo de otras entidades**

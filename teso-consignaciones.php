@@ -404,20 +404,31 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                     $consec = $r[0];
                 }
                 $consec += 1;
-                //***cabecera comprobante
-                $sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ($consec,8,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-                mysqli_query($linkbd, $sqlr);
-                $idcomp = mysqli_insert_id($linkbd);
-                echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+                /* The voucher (type 8) is written through VoucherStore, in one transaction with the consignment: closed period, balance, unique number. */
+                $voucherKey = new \App\Accounting\Voucher\VoucherKey(8, (int) $consec);
+                \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, (string) $_POST['concepto']);
+                $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
                 //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
                 for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
+                    $detalle = "Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x];
                     //**** consignacion  BANCARIA*****
-                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $consec','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
-                    mysqli_query($linkbd, $sqlr);
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dbancos'][$x], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, (float) $_POST['dvalores'][$x], 0.0));
                     //*** Cuenta CAJA **
-                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $consec','" . $_POST['cuentacaja'] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1','" . $vigusu . "')";
-                    mysqli_query($linkbd, $sqlr);
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentacaja'], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, 0.0, (float) $_POST['dvalores'][$x]));
                 }
+                $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+                $linkbd->begin_transaction();
+                try {
+                    $idcomp = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, $voucherGuard)->headerId;
+                    $voucherError = null;
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $linkbd->rollback();
+                    $voucherError = $e->getMessage();
+                }
+                if ($voucherError !== null) {
+                    echo "<script>despliegamodalm('visible','2'," . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+                } else {
+                echo "<input type='hidden' name='ncomp' value='$idcomp'>";
                 //************ insercion de cabecera consignaciones ************
                 $sqlr = "insert into tesoconsignaciones_cab (id_comp,fecha,vigencia,estado,concepto) values($idcomp,'$fechaf'," . $vigusu . ",'S','$_POST[concepto]')";
                 mysqli_query($linkbd, $sqlr);
@@ -430,6 +441,8 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                     } else {
                         echo "<script>despliegamodalm('visible','1','Se ha almacenado la Consignacion con Exito');</script>";
                     }
+                }
+                $linkbd->commit();
                 }
             } else {
                 echo "<script>despliegamodalm('visible','2',' No Tiene los Permisos para Modificar este Documento');</script>";

@@ -218,11 +218,13 @@ ini_set('max_execution_time', 3600);
 					$sqlr = "select * from tesosinreciboscaja where id_recibos=$_POST[var1]";
 					$resp = mysqli_query($linkbd, $sqlr);
 					$row = ($resp ? mysqli_fetch_row($resp) : null);
-					//********Comprobante contable en 000000000000
-					$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='25' and numerotipo=$row[0]";
-					mysqli_query($linkbd, $sqlr);
-					$sqlr = "update comprobante_det set vald0,valcr,ebitoedito=0 where id_comp='25 $row[0]'";
-					mysqli_query($linkbd, $sqlr);
+					/* The voucher (type 25) is annulled through VoucherStore, header and lines keeping their amounts, in one transaction with the receipt. */
+					$linkbd->begin_transaction();
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(25, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+					if (!$resultado['status']) {
+						$linkbd->rollback();
+						echo "<script>Swal.fire({icon: 'error', title: 'Error', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";
+					} else {
 					if ($row[10] == '3') {
 						$sqlr = "update tesosinrecaudos set estado='S' where id_recaudo=$row[4]";
 						mysqli_query($linkbd, $sqlr);
@@ -240,6 +242,8 @@ ini_set('max_execution_time', 3600);
 							}	 */
 					$sqlr = "delete from pptosinrecibocajappto where idrecibo=$row[0]";
 					$resp = mysqli_query($linkbd, $sqlr);
+					$linkbd->commit();
+					}
 				} else {
 					echo "<script>
 								Swal.fire({

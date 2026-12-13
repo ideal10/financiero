@@ -155,7 +155,7 @@ class AcuerdoDoce extends Controllers
 
         if (!empty($errores)) error("Por favor, revise los campos", $errores);
 
-        $result = $this->model->saveAcuerdo($formAcuerdo);
+        $result = $this->model->saveAcuerdo($formAcuerdo, (string) $_SESSION['cedulausu']);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
     }
 
@@ -170,7 +170,7 @@ class AcuerdoDoce extends Controllers
         $consecutivo = (int) $this->request['consecutivo'];
         $numeroFactura = (int) $this->request['numero_factura'];
 
-        $result = $this->model->anulaAcuerdo($consecutivo, $numeroFactura);
+        $result = $this->model->anulaAcuerdo($consecutivo, $numeroFactura, (string) $_SESSION['cedulausu']);
         $arrResponse = [
             "status" => $result['status'],
             "msg" => $result['msg']

@@ -404,21 +404,28 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				if ($fechaAcuerdo >= $fechaBloqueo) {
 					//Valida que no se hayan facturado cuotas del acuerdo
 					if ($cuotasFacturadas == 0) {
+						/* The agreement and its voucher (type 39) are annulled together; VoucherStore annuls header and lines. */
+						$linkbd->begin_transaction();
 						$sqlAnulaAcuerdo = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = $consecutivoAcuerdo";
 						mysqli_query($linkbd, $sqlAnulaAcuerdo);
 
-						$sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 39 AND numerotipo = $consecutivoAcuerdo";
-						mysqli_query($linkbd, $sqlAnulaContabilidad);
+						$voucherAnnul = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(39, (int) $consecutivoAcuerdo), $linkbd, (string) $_SESSION['cedulausu']);
 
-						$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";
-						mysqli_query($linkbd, $sqlEstadoFactura);
+						if ($voucherAnnul['status']) {
+							$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";
+							mysqli_query($linkbd, $sqlEstadoFactura);
+							$linkbd->commit();
 
-						$_POST['estado'] = "Acuerdo Anulado";
-						$color = "background: red;";
+							$_POST['estado'] = "Acuerdo Anulado";
+							$color = "background: red;";
 
 		?><script>
 							Swal.fire("Anulado exitoso!", "", "success");
 						</script><?php
+						} else {
+							$linkbd->rollback();
+							echo "<script>Swal.fire('No se pudo anular el acuerdo de pago', " . json_encode($voucherAnnul['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", 'error');</script>";
+						}
 								} else {
 									?><script>
 							Swal.fire("Acuerdo de pago ya se han facturador cuotas, no se puede anular!", "", "warning");

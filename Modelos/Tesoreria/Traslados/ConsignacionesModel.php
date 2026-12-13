@@ -4,7 +4,13 @@
             parent::__construct();
         }
 
-        public function insertDatos(array $data){
+        /**
+         * Saves the consignment and its type 8 voucher, written through
+         * VoucherStore for $usuario inside the caller's transaction.
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         */
+        public function insertDatos(array $data, string $usuario = ""){
             $vigencia = getVigenciaActual();
             $fecha = $data['fecha'];
             $concepto = $data['concepto'];
@@ -22,9 +28,8 @@
             $sql = "INSERT INTO tesoconsignaciones_cab(fecha,vigencia,estado,concepto) VALUES(?,?,?,?)";
             $idconsignacion = $this->insert($sql,[$fecha,$vigencia,"S",$concepto]);
 
-            $sqlcab =  "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) VALUES(?,?,?,?,?,?,?,?,?)";
-            $id_comp= $this->insert($sqlcab,[$idconsignacion, 8,$fecha,$concepto,0,$total_debito,$total_credito,0,1]);
-            
+            $lineas = [];
+
             //agregar detalle en la tabla: tesoconsignaciones
             foreach ($detalles as $item){
                 $cc = $item['cc'];
@@ -57,18 +62,34 @@
                 $detalle=$concepto;
                                 
                 
-                $sqldet =  "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion,cedula_catastral) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 //Cuenta banco(debito)
-                $this->insert($sqldet,["8 ".$idconsignacion, $cuentabanco, $tercero, $cc,$detalle,'',$valor,0,1,$vigencia,8,$idconsignacion,0,0,'','']); 
+                $lineas[] = \App\Accounting\Voucher\VoucherLine::of((string) $cuentabanco, (string) $tercero, (string) $cc, (string) $detalle, (float) $valor, 0.0, ['warehouse_location' => '']);
                 //Cuenta caja(credito)
-                $this->insert($sqldet,["8 ".$idconsignacion, $cuentacaja, $tercero, $cc,$detalle,'',0,$valor,1,$vigencia,8,$idconsignacion,0,0,'','']); 
+                $lineas[] = \App\Accounting\Voucher\VoucherLine::of((string) $cuentacaja, (string) $tercero, (string) $cc, (string) $detalle, 0.0, (float) $valor, ['warehouse_location' => '']);
             }
+
+            $conexion = \App\Database::mysqli();
+            (new \App\Accounting\Voucher\VoucherStore($conexion))->create(
+                8,
+                (int) $idconsignacion,
+                $fecha,
+                $concepto,
+                $lineas,
+                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conexion), $usuario)
+            );
             return $idconsignacion;
             
 
         }
 
-        public function deleteDatos($id){
+        /**
+         * Annuls the consignment and its type 8 voucher (header and lines)
+         * through VoucherStore for $usuario, inside the caller's transaction.
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the annulment is refused
+         */
+        public function deleteDatos($id, string $usuario = ""){
 
 
             $sqlid_comp= "SELECT id_comp, id_consignacion
@@ -88,15 +109,14 @@
             WHERE id_consignacioncab = $id_consignacioncab";
             $this -> update($sqltesodet, []);
 
-            $sqlcomp = "UPDATE comprobante_cab
-            SET estado = '0'
-            WHERE numerotipo = ? AND tipo_comp =?";
-            $this->update($sqlcomp,[$id_consignacioncab,8]);
-
-            $sqldet = "UPDATE comprobante_det
-            SET estado = '0'
-            WHERE numerotipo = ? AND tipo_comp =?";
-            $this->update($sqldet,[$id_consignacioncab,8]);
+            $anulado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+                new \App\Accounting\Voucher\VoucherKey(8, (int) $id_consignacioncab),
+                \App\Database::mysqli(),
+                $usuario
+            );
+            if(!$anulado['status']){
+                throw new \App\Accounting\Voucher\InvalidVoucherWrite($anulado['msg']);
+            }
         
         }
 
@@ -191,7 +211,14 @@
             return $this->select_all($sql);
         }
 
-        public function updateCabecera(array $arrData){
+        /**
+         * Changes the consignment's date and concept and its active type 8
+         * voucher's (header date and concept, every line's detail) through
+         * VoucherStore for $usuario, inside the caller's transaction.
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher change is refused
+         */
+        public function updateCabecera(array $arrData, string $usuario = ""){
             $id=$arrData['id'];
             $fecha=$arrData['fecha'];
             $concepto=$arrData['concepto'];
@@ -209,15 +236,36 @@
             WHERE id_consignacioncab =?";
             $this->update($sqltesodet,[$fecha,$id_consignacioncab]);
 
-            $sqlcab = "UPDATE comprobante_cab
-            SET fecha = ?, concepto = ? 
-            WHERE numerotipo =? AND tipo_comp=?";
-            $this->update($sqlcab,[$fecha, $concepto,$id_consignacioncab, 8]);
-
-            $sqldet = "UPDATE comprobante_det
-            SET detalle = ?
-            WHERE numerotipo =? AND tipo_comp=?";
-            return $this->update($sqldet,[$concepto,$id_consignacioncab, 8]);
+            $conexion = \App\Database::mysqli();
+            $store = new \App\Accounting\Voucher\VoucherStore($conexion);
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey(8, (int) $id_consignacioncab);
+            if(!$store->reader()->activeHeaderExists($voucherKey)){
+                return 0;
+            }
+            $lineas = array_map(
+                fn (\App\Accounting\Voucher\VoucherLine $linea): \App\Accounting\Voucher\VoucherLine => new \App\Accounting\Voucher\VoucherLine(
+                    $linea->account,
+                    $linea->thirdParty,
+                    $linea->costCenter,
+                    (string) $concepto,
+                    $linea->debit,
+                    $linea->credit,
+                    cheque: $linea->cheque,
+                    assetNumber: $linea->assetNumber,
+                    quantity: $linea->quantity,
+                    warehouseLocation: $linea->warehouseLocation,
+                    cadastralCode: $linea->cadastralCode,
+                ),
+                $store->reader()->lines($voucherKey)
+            );
+            $store->update(
+                $voucherKey,
+                $fecha,
+                $concepto,
+                $lineas,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conexion), $usuario)
+            );
+            return count($lineas);
         }
     }
 ?>

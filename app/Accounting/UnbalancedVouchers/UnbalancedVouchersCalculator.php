@@ -4,24 +4,30 @@ declare(strict_types=1);
 
 namespace App\Accounting\UnbalancedVouchers;
 
+use App\Accounting\VoucherTypeCatalog;
 use App\Query;
 use mysqli;
 
 /**
- * Builds the Comprobantes Descuadrados report from the queries of the legacy
- * screen (`cont-compdescuadrados.php`), run one after the other over the
- * active vouchers (`estado = '1'`) of the period, optionally of one voucher
- * type matched with LIKE:
+ * Builds the Comprobantes Descuadrados report the way the legacy screen
+ * (`cont-compdescuadrados.php`) did, so both list the same rows. It runs the
+ * legacy queries, one after the other, over the active vouchers
+ * (`estado = '1'`) of the period, optionally of one voucher type matched with
+ * LIKE:
  *
  * 1. the vouchers whose debits and credits, each rounded to cents, differ;
- * 2. one warning for each voucher with a line of blank account;
- * 3. one warning for each voucher with no lines.
+ * 2. one row for each voucher with a line of blank account, with the debit
+ *    and credit of one of those lines, unbalanced or not;
+ * 3. the vouchers with no lines, with no amounts.
  *
- * The legacy screen ran the last two against its end date as dd/mm/yyyy,
- * which the database cannot read, so they never listed a voucher; here they
- * use the real end date. The warnings carry no amounts and the totals add
- * only the unbalanced vouchers. The other legacy quirks are kept (see
- * docs/es/comprobantes-descuadrados.md); each has its own test.
+ * The legacy screen overwrote its end date with the one the form posted
+ * (dd/mm/yyyy) after the first query, so the second and third compared the
+ * dates against a value the database cannot read as a date and never found
+ * a voucher. They run the same way here.
+ *
+ * The totals add the rows of the first two lists. Its quirks are kept as
+ * they were (see docs/es/comprobantes-descuadrados.md); each has its own
+ * test.
  */
 final class UnbalancedVouchersCalculator
 {
@@ -46,14 +52,14 @@ final class UnbalancedVouchersCalculator
         '28' => 'cont-recaudotransferencialiquidar-reflejar.php',
     ];
 
-    /** @var array<string, array{name: string, code: string, category: string}> */
-    private array $voucherTypes = [];
+    private readonly VoucherTypeCatalog $catalog;
 
     /** @var array<string, string> */
     private array $voucherTypeNames = [];
 
     public function __construct(private readonly mysqli $entity)
     {
+        $this->catalog = new VoucherTypeCatalog($entity);
     }
 
     public function calculate(UnbalancedVouchersCriteria $criteria): UnbalancedVouchersResult
@@ -111,6 +117,7 @@ final class UnbalancedVouchersCalculator
             $totalCredits += $credit;
         }
 
+        $parameters[1] = implode('/', array_reverse(explode('-', $criteria->dateTo)));
         $rows = Query::select(
             $this->entity,
             "SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_cab.concepto,
@@ -124,6 +131,8 @@ final class UnbalancedVouchersCalculator
             $parameters,
         );
         foreach ($rows as $row) {
+            $debit = (float) $row['valdebito'];
+            $credit = (float) $row['valcredito'];
             $entries[] = new UnbalancedVouchersEntry(
                 issue: UnbalancedVoucherIssue::BlankAccount,
                 voucherTypeName: $this->voucherType((string) $row['tipo_comp'])['name'],
@@ -132,10 +141,12 @@ final class UnbalancedVouchersCalculator
                 voucherNumber: (string) $row['numerotipo'],
                 date: (string) $row['fecha'],
                 concept: (string) $row['concepto'],
-                debit: 0.0,
-                credit: 0.0,
+                debit: $debit,
+                credit: $credit,
                 account: (string) $row['cuenta'],
             );
+            $totalDebits += $debit;
+            $totalCredits += $credit;
         }
 
         $rows = Query::select(
@@ -178,36 +189,18 @@ final class UnbalancedVouchersCalculator
      */
     public function voucherTypes(): array
     {
-        return array_map(
-            fn (array $row): array => ['code' => (string) $row['codigo'], 'name' => (string) $row['nombre']],
-            Query::select($this->entity, "SELECT codigo, nombre FROM tipo_comprobante WHERE estado = 'S' ORDER BY nombre"),
-        );
+        return $this->catalog->activeTypes();
     }
 
     /**
-     * The first voucher type whose code equals the type as a number, as the
-     * legacy `codigo=$tipo` read it: its name, and the code and category the
-     * voucher screen opens the voucher by. The legacy row wrote them as
-     * JavaScript numbers, so a code or category that is not a number opens
-     * nothing, and neither does a type with no row.
+     * The voucher type as the legacy `codigo=$tipo` read it (see
+     * VoucherTypeCatalog::byNumericCode()).
      *
      * @return array{name: string, code: string, category: string}
      */
     private function voucherType(string $type): array
     {
-        if (! isset($this->voucherTypes[$type])) {
-            $row = Query::select($this->entity, 'SELECT nombre, codigo, id_cat FROM tipo_comprobante WHERE codigo = ? + 0', [$type])[0] ?? null;
-            $code = (string) ($row['codigo'] ?? '');
-            $category = (string) ($row['id_cat'] ?? '');
-            $opens = preg_match('/^\d+$/', $code) === 1 && preg_match('/^\d+$/', $category) === 1;
-            $this->voucherTypes[$type] = [
-                'name' => (string) ($row['nombre'] ?? ''),
-                'code' => $opens ? (string) (int) $code : '',
-                'category' => $opens ? (string) (int) $category : '',
-            ];
-        }
-
-        return $this->voucherTypes[$type];
+        return $this->catalog->byNumericCode($type);
     }
 
     /**

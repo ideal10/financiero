@@ -155,9 +155,17 @@
         $ip = getRealIP();
         $hoy = date("Y-m-d H:i:s");
         
-        //Anular en contabilidad
-        $sqlCont = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 30 AND numerotipo = $consecRec";
-        mysqli_query($linkbd, $sqlCont);
+        //Anular en contabilidad: through VoucherStore, in one transaction with the payment's own reversal
+        $linkbd->begin_transaction();
+        $annulment = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(30, (int) $consecRec), $linkbd, (string) $cedula);
+        if (! $annulment['status']) {
+            $linkbd->rollback();
+            $out["insertaBien"] = false;
+            $out["msg"] = $annulment['msg'];
+            header("Content-type: application/json");
+            echo json_encode($out);
+            die();
+        }
 
         //Anular en srv
         $sqlSrv = "UPDATE srv_recaudo_factura SET estado = 'REVERSADO' WHERE codigo_recaudo = $consecRec";
@@ -170,6 +178,7 @@
         //auditoria
         $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Anular', '$cedula', '$usuario', '$ip', '$hoy', $consecRec)";
         mysqli_query($linkbd, $sqlAuditoria);
+        $linkbd->commit();
 
         $out["insertaBien"] = true;
     }
@@ -295,15 +304,18 @@
             
                     $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
 
+                    /* The payment and its voucher (type 30, same number) are saved together: a voucher refused by VoucherStore rolls the payment back. */
+                    $linkbd->begin_transaction();
+                    $voucherLines = [];
+
                     $sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado, descuento_intereses) VALUES ($consecutivo, $clienteId, '$codUsuario', '$nombre', '$documento', $numFactura, '$fecha', '$medioPago', '$cuentaDebito', '$concepto', $valorPago, '$usuario', 'ACTIVO', '$porcentajeDescuento')";
                     mysqli_query($linkbd, $sqlRecaudoFactura);
             
                     $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numFactura";
                     mysqli_query($linkbd, $sqlUpdate);
             
-                    $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ($consecutivo, '$tipoComprobante', '$fecha', 'Pago de la factura numero $factura', 0, 0, '1')";
-                    mysqli_query($linkbd, $sqlComprobanteCabecera);
-            
+                    $voucherConcept = "Pago de la factura numero $factura";
+
                     for ($i=1; $i <= count($cargoFijo); $i++) { 
     
                         $cargoFijo[$i] = round($cargoFijo[$i], 2);
@@ -330,13 +342,9 @@
                                 }
                             }
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del cargo fijo de $row[2]', '', $cargoFijo[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago del cargo fijo de $row[2]", (float) $cargoFijo[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del cargo fijo de $row[2]', '', 0, $cargoFijo[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago del cargo fijo de $row[2]", (float) 0, (float) $cargoFijo[$i]];
                         }
             
                         if ($consumo[$i] > 0) {
@@ -355,13 +363,9 @@
                                 }
                             }
             
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del consumo de $row[2]', '', $consumo[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago del consumo de $row[2]", (float) $consumo[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del consumo de $row[2]', '', 0, $consumo[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago del consumo de $row[2]", (float) 0, (float) $consumo[$i]];
                         }
             
                         if ($contribucion[$i] > 0) {
@@ -380,13 +384,9 @@
                                 }
                             }
             
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago de la contribuccion de $row[2]', '', $contribucion[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago de la contribuccion de $row[2]", (float) $contribucion[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago de la contribuccion de $row[2]', '', 0, $contribucion[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago de la contribuccion de $row[2]", (float) 0, (float) $contribucion[$i]];
                         }
             
                         if ($acuerdoPago[$i] > 0) {
@@ -404,13 +404,9 @@
                                 }
                             }
             
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago de acuerdo de pago de $row[2]', '', $acuerdoPago[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago de acuerdo de pago de $row[2]", (float) $acuerdoPago[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago de acuerdo de pago de $row[2]', '', 0, $acuerdoPago[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago de acuerdo de pago de $row[2]", (float) 0, (float) $acuerdoPago[$i]];
                         }
             
                         if ($interesMoratorio[$i] > 0) {
@@ -440,22 +436,14 @@
                             }
             
                             //Liquidación de intereses
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                            VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Liquido interes moratorio de $row[2]", (float) $interesMoratorio[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCuatro', '$documento', '$row[1]', 'Liquido interes moratorio de $row[2]', '', 0, $interesMoratorio[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCuatro", "$documento", "$row[1]", "Liquido interes moratorio de $row[2]", (float) 0, (float) $interesMoratorio[$i]];
             
                             //Pago de intereses
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago de interes moratorio de $row[2]', '', $interesMoratorio[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago de interes moratorio de $row[2]", (float) $interesMoratorio[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago de interes moratorio de $row[2]', '', 0, $interesMoratorio[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago de interes moratorio de $row[2]", (float) 0, (float) $interesMoratorio[$i]];
                         }
             
                         if ($saldoInicial[$i] > 0) {
@@ -474,13 +462,9 @@
                                 }
                             }
             
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', $saldoInicial[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago del saldo inicial de $row[2]", (float) $saldoInicial[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del saldo inicial de $row[2]', '', 0, $saldoInicial[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago del saldo inicial de $row[2]", (float) 0, (float) $saldoInicial[$i]];
                         }
     
                         if ($desincentivo[$i] > 0) {
@@ -499,13 +483,9 @@
                                 }
                             }
             
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Pago del desincentivo de $row[2]', '', $consumo[$i], 0, '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Pago del desincentivo de $row[2]", (float) $consumo[$i], (float) 0];
                     
-                            $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Pago del desincentivo de $row[2]', '', 0, $consumo[$i], '1', '$vigencia')";
-                            mysqli_query($linkbd,$sqlr);
+                            $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Pago del desincentivo de $row[2]", (float) 0, (float) $consumo[$i]];
                         }
             
                         $valorServicio = 0;
@@ -525,8 +505,12 @@
                     }
             
                     //Diferencia encontrada en valor
-                    $sqlSum = "SELECT SUM(valdebito) FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND LEFT(cuenta,2) = '11'";
-                    $rowSum = ($legacyQueryResult = mysqli_query($linkbd, $sqlSum)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
+                    $rowSum = [0];
+                    foreach ($voucherLines as $voucherLine) {
+                        if (substr((string) $voucherLine[0], 0, 2) === '11') {
+                            $rowSum[0] += $voucherLine[4];
+                        }
+                    }
             
                     $diferencia = $valorUnitario = $subTotal = $unit = 0;
                     $diferencia = $valorPago - $rowSum[0];
@@ -553,28 +537,32 @@
                             }   
     
                             if ($diferencia > 0) {
-                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$documento', '$row[1]', 'Ajuste al valor', '', $diferencia, 0, '1', '$vigencia')";
-                                mysqli_query($linkbd,$sqlr);
+                                $voucherLines[] = ["$cuentaDebito", "$documento", "$row[1]", "Ajuste al valor", (float) $diferencia, (float) 0];
                     
-                                $sqlr="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) 
-                                    VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$documento', '$row[1]', 'Ajuste al valor', '', 0, $diferencia, '1', '$vigencia')";
-                                mysqli_query($linkbd,$sqlr);
+                                $voucherLines[] = ["$cuentaCredito", "$documento", "$row[1]", "Ajuste al valor", (float) 0, (float) $diferencia];
                             }
                             else {
                                 $diferencia = abs($diferencia);
                 
-                                $sqlSearchDeb = "SELECT id_det, valdebito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valdebito DESC LIMIT 1";
-                                $rowSearchDeb = ($legacyQueryResult = mysqli_query($linkbd, $sqlSearchDeb)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
-                
-                                $sqlDeb = "UPDATE comprobante_det SET valdebito = (valdebito - $diferencia) WHERE id_det = $rowSearchDeb[0]";
-                                mysqli_query($linkbd, $sqlDeb);
-                
-                                $sqlSearchCred = "SELECT id_det, valcredito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valcredito DESC LIMIT 1";
-                                $rowSearchCred = ($legacyQueryResult = mysqli_query($linkbd, $sqlSearchCred)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
-                
-                                $sqlCred = "UPDATE comprobante_det SET valcredito = (valcredito - $diferencia) WHERE id_det = $rowSearchCred[0]";
-                                mysqli_query($linkbd, $sqlCred);
+                                /* Takes the difference off the largest debit and the largest credit line of the cost center. */
+                                $debitIndex = $creditIndex = null;
+                                foreach ($voucherLines as $lineIndex => $voucherLine) {
+                                    if ((string) $voucherLine[2] !== (string) $row[1]) {
+                                        continue;
+                                    }
+                                    if ($debitIndex === null || $voucherLine[4] > $voucherLines[$debitIndex][4]) {
+                                        $debitIndex = $lineIndex;
+                                    }
+                                    if ($creditIndex === null || $voucherLine[5] > $voucherLines[$creditIndex][5]) {
+                                        $creditIndex = $lineIndex;
+                                    }
+                                }
+                                if ($debitIndex !== null) {
+                                    $voucherLines[$debitIndex][4] -= $diferencia;
+                                }
+                                if ($creditIndex !== null) {
+                                    $voucherLines[$creditIndex][5] -= $diferencia;
+                                }
                             }
                         }
     
@@ -588,8 +576,27 @@
     
                     $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $consecutivo)";
                     mysqli_query($linkbd, $sqlAuditoria);
-            
-                    $out['insertaBien'] = true;
+
+                    try {
+                        /* A payment without accounting lines gets no voucher, as the store refuses an empty one. */
+                        if ($voucherLines !== []) {
+                        (new \App\Accounting\Voucher\VoucherStore($linkbd))->create(
+                            (int) $tipoComprobante,
+                            (int) $consecutivo,
+                            $fecha,
+                            $voucherConcept,
+                            array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $voucherLines),
+                            \App\Accounting\Voucher\HeaderTotals::Zero,
+                            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $cedula),
+                        );
+                        }
+                        $linkbd->commit();
+                        $out['insertaBien'] = true;
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $linkbd->rollback();
+                        $out['insertaBien'] = false;
+                        $out['msg'] = $e->getMessage();
+                    }
                     
                 }
         

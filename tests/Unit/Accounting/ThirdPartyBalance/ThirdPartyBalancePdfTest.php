@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Accounting\ThirdPartyBalance;
+
+use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceCriteria;
+use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceLine;
+use App\Accounting\ThirdPartyBalance\ThirdPartyBalancePdf;
+use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceResult;
+use App\Pdf\Issuer;
+use PHPUnit\Framework\TestCase;
+
+final class ThirdPartyBalancePdfTest extends TestCase
+{
+    public function test_it_lays_out_the_accounts_on_landscape_pages(): void
+    {
+        $lines = [];
+        foreach (range(1, 6) as $account) {
+            foreach (range(1, 15) as $thirdParty) {
+                $lines[] = new ThirdPartyBalanceLine("11100500{$account}", 'BANCO', (string) (1000 + $thirdParty), 'ANA PEREZ', 100.0, 10.0, 5.0, 105.0);
+            }
+        }
+        $report = new ThirdPartyBalanceResult($lines, 9000.0, 900.0, 450.0, 9450.0);
+        $criteria = new ThirdPartyBalanceCriteria('111005001', '111005006', '2026-03-01', '2026-03-31');
+
+        $pdf = (new ThirdPartyBalancePdf(new Issuer('Municipio', '1'), $criteria, $report, null, 'jdoe', '10.0.0.1', '12/12/2026 10:00'))->build();
+        $pdf->render();
+
+        $this->assertGreaterThan($pdf->getPageHeight(), $pdf->getPageWidth());
+        $this->assertGreaterThan(1, $pdf->getNumPages());
+        $this->assertStringStartsWith('%PDF-', $pdf->Output('', 'S'));
+    }
+
+    public function test_it_renders_an_empty_report(): void
+    {
+        $criteria = new ThirdPartyBalanceCriteria('', '', '2026-03-01', '2026-03-31', '1001', '01', true);
+
+        $pdf = (new ThirdPartyBalancePdf(new Issuer('', ''), $criteria, new ThirdPartyBalanceResult([], 0.0, 0.0, 0.0, 0.0)))->build();
+
+        $this->assertStringStartsWith('%PDF-', $pdf->render()->Output('', 'S'));
+    }
+}

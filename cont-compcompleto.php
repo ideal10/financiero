@@ -1,4 +1,28 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Comprobantes completos now lives at
+ * contabilidad/herramientas/estado-comprobantes/comprobantes-completos
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos.php,
+ * App\Accounting\VoucherTotals), which lists the same rows.
+ * cont-razsalfin.php still posts its dates here as dd/mm/yyyy, with its
+ * voucher type, so this page forwards them as the new screen's query string
+ * (Y-m-d), which makes it search right away. The code below is kept only as
+ * a record. See docs/es/comprobantes-incompletos-completos.md.
+ */
+$forwardedFilters = [];
+foreach (['fecha', 'fecha2'] as $dateField) {
+    if (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', trim((string) ($_POST[$dateField] ?? '')), $dateParts) === 1) {
+        $forwardedFilters[$dateField] = "{$dateParts[3]}-{$dateParts[2]}-{$dateParts[1]}";
+    }
+}
+if ($forwardedFilters !== [] && preg_match('/^\d+$/', (string) ($_POST['tipocomprobante'] ?? '')) === 1) {
+    $forwardedFilters['tipocomprobante'] = (string) $_POST['tipocomprobante'];
+}
+header('Location: contabilidad/herramientas/estado-comprobantes/comprobantes-completos'.($forwardedFilters !== [] ? '?'.http_build_query($forwardedFilters) : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

@@ -113,7 +113,7 @@
                                     <td>{{ nota.note }}</td>
                                     <td>{{ nota.debit }}</td>
                                     <td>{{ nota.credit }}</td>
-                                    <td><div class="garbageX" title="Eliminar" @click="eliminarNotas(nota.id)"></div></td>
+                                    <td class="text-center"><button type="button" class="btn btn-sm btn-danger" title="Eliminar nota" @click="eliminarNotas(nota.id)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg></button></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -137,7 +137,7 @@
                                 <strong>Periodo:</strong> {{ fechaFormato(txtFechaInicial) }} - {{ fechaFormato(txtFechaFinal) }}
                             </label>
                         </div>
-                        <div class="d-flex w-100">
+                        <div v-if="!objCierre" class="d-flex w-100">
                             <div class="form-control w-50">
                                 <label class="form-label">Extracto:</label>
                                 <input type="file" accept="application/pdf" ref="fileInput" @change="pdfExtracto = $event.target.files[0] ?? ''">
@@ -172,7 +172,7 @@
                                     <td>{{ extracto.balance }}</td>
                                     <td>{{ extracto.user_name }}</td>
                                     <td>{{ extracto.created }}</td>
-                                    <td><div class="garbageX" title="Eliminar" @click="eliminarExtracto(extracto.id)"></div></td>
+                                    <td class="text-center"><button v-if="!objCierre" type="button" class="btn btn-sm btn-danger" title="Eliminar extracto" @click="eliminarExtracto(extracto.id)"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg></button></td>
                                 </tr>
                             </tbody>
                         </table>

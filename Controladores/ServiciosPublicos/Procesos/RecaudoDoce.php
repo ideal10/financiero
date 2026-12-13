@@ -214,7 +214,7 @@ class RecaudoDoce extends Controllers
             $consecutivo = $this->request['consecutivo'];
             $numeroFactura = $this->request['numero_factura'];
 
-            $result = $this->model->updateAnularRecaudo($consecutivo, $numeroFactura);
+            $result = $this->model->updateAnularRecaudo($consecutivo, $numeroFactura, (string) $_SESSION['cedulausu']);
             $arrResponse = [
                 "status" => $result['status'],
                 "msg" => $result['msg']

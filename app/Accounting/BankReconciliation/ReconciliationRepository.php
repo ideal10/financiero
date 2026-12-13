@@ -190,6 +190,23 @@ final class ReconciliationRepository
         ], $rows);
     }
 
+    /**
+     * The account and dates of an uploaded statement, null when there is none
+     * with that id.
+     *
+     * @return array{account: string, date_from: string, date_to: string}|null
+     */
+    public function statementPeriod(int $id): ?array
+    {
+        $row = Query::select($this->entity, 'SELECT cuenta, fechaini, fechafin FROM cont_extractos_conciliacion WHERE id = ? LIMIT 1', [$id])[0] ?? null;
+
+        return $row === null ? null : [
+            'account' => (string) $row['cuenta'],
+            'date_from' => (string) $row['fechaini'],
+            'date_to' => (string) $row['fechafin'],
+        ];
+    }
+
     public function deleteStatement(int $id): void
     {
         Query::execute($this->entity, 'DELETE FROM cont_extractos_conciliacion WHERE id = ?', [$id]);

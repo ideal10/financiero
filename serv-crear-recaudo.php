@@ -474,6 +474,8 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado) VALUES ($codRecaudo, $idCliente, '$codUsuario', '$suscriptor', '$documento', $numeroFactura, '$fecha', '$medioPago', '$numeroCuenta', '$conceptoDePago', $valor, '$usuario', 'ACTIVO')";
 
+			/* The collection, its ledger movements and its voucher (type 30, numbered as the collection) are saved together through VoucherStore. */
+			$linkbd->begin_transaction();
 			if (mysqli_query($linkbd, $sqlRecaudoFactura)) {
 				$sqlServicios = "SELECT id FROM srvservicios ORDER BY id ASC";
 				$resServicios = mysqli_query($linkbd, $sqlServicios);
@@ -497,9 +499,8 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				if ($validacionGuardado1 == TRUE) {
-					$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ($codRecaudo, '$codigoComprobante', '$fecha', '$conceptoDePago', $valor, $valor, '1')";
-
-					if (mysqli_query($linkbd, $sqlComprobanteCabecera)) {
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $codRecaudo);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, (string) $conceptoDePago);
 
 						$sqlServicios = "SELECT id FROM srvservicios ORDER BY id ASC";
 						$resServicios = mysqli_query($linkbd, $sqlServicios);
@@ -575,11 +576,9 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', $valorCF, 0, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', 0, $valorCF, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
 								}
 
 								if ($consumo > 0) {
@@ -598,11 +597,9 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', $valorCS, 0, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', 0, $valorCS, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
 								}
 
 								if ($contribucion > 0) {
@@ -619,11 +616,9 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', $contribucion, 0, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', 0, $contribucion, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
 								}
 
 								if ($acuerdoPago > 0) {
@@ -636,11 +631,7 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', $acuerdoPago, 0, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
-
-									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', 0, $acuerdoPago, '1', '$año')";
-									mysqli_query($linkbd, $sqlr);
+									/* No voucher lines: $acuerdoPago now holds the account list, so the legacy inserts of these two lines (amount "Array") always failed and were never written. */
 								}
 							} else {
 
@@ -750,11 +741,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', $valorCF, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', 0, $valorCF, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
 									}
 
 									if ($consumo > 0) {
@@ -773,11 +762,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', $valorCS, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', 0, $valorCS, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
 									}
 
 									if ($contribucion > 0) {
@@ -794,11 +781,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', $contribucion, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', 0, $contribucion, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
 									}
 
 									if ($acuerdoPago > 0) {
@@ -811,11 +796,7 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $documento', '', $acuerdoPago, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
-
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $documento', '', 0, $acuerdoPago, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										/* No voucher lines: $acuerdoPago now holds the account list, so the legacy inserts of these two lines (amount "Array") always failed and were never written. */
 									}
 
 									if ($saldoInicial > 0) {
@@ -831,11 +812,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo saldo inicial de $row[2] de la factura $numeroFactura', '', $saldoInicial, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo saldo inicial de $row[2] de la factura $numeroFactura", (float) $saldoInicial, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo saldo inicial de $row[2] de la factura $numeroFactura', '', 0, $saldoInicial, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo saldo inicial de $row[2] de la factura $numeroFactura", 0.0, (float) $saldoInicial));
 									}
 								} else {
 
@@ -939,11 +918,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', $valorCF, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del cargo fijo de $row[2] de la factura $numeroFactura', '', 0, $valorCF, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
 									}
 
 									if ($consumo > 0) {
@@ -962,11 +939,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', $valorCS, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del consumo de $row[2] de la factura $numeroFactura', '', 0, $valorCS, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
 									}
 
 									if ($contribucion > 0) {
@@ -983,11 +958,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', $contribucion, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo de la contribucion de $row[2] de la factura $numeroFactura', '', 0, $contribucion, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
 									}
 
 									if ($acuerdoPago > 0) {
@@ -1000,11 +973,7 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', $acuerdoPago, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
-
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del acuerdo de pago de $row[2] de la factura $numeroFactura', '', 0, $acuerdoPago, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										/* No voucher lines: $acuerdoPago now holds the account list, so the legacy inserts of these two lines (amount "Array") always failed and were never written. */
 									}
 
 									if ($saldoInicial > 0) {
@@ -1021,18 +990,27 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$numeroCuenta', '$documento', '$row[1]', 'Pago completo del saldo inicial de $row[2] de la factura $numeroFactura', '', $saldoInicial, 0, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del saldo inicial de $row[2] de la factura $numeroFactura", (float) $saldoInicial, 0.0));
 
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $codRecaudo', '$cuentaDebito', '$documento', '$row[1]', 'Pago completo del saldo inicial de $row[2] de la factura $numeroFactura', '', 0, $saldoInicial, '1', '$año')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del saldo inicial de $row[2] de la factura $numeroFactura", 0.0, (float) $saldoInicial));
 									}
 								}
 							}
 						}
 
 						$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numeroFactura";
-						if (mysqli_query($linkbd, $sqlEstadoFactura)); {
+						mysqli_query($linkbd, $sqlEstadoFactura);
+
+						if ($draft->lines() === []) {
+							/* Nothing to account for: no voucher is written, as the store refuses an empty one. */
+							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							$voucherResult = ['status' => true, 'msg' => ''];
+						} else {
+							$voucherResult = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						}
+
+						if ($voucherResult['status']) {
+							$linkbd->commit();
 							echo "
 										<script>
 											Swal.fire({
@@ -1044,9 +1022,12 @@ date_default_timezone_set("America/Bogota");
 												} 
 											})
 										</script>";
+						} else {
+							$linkbd->rollback();
+							echo "<script>Swal.fire({icon: 'error', title: 'No se pudo guardar el recaudo', text: " . json_encode($voucherResult['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "});</script>";
 						}
-					}
 				} else {
+					$linkbd->rollback();
 					echo "
 									<script>
 										Swal.fire({
@@ -1057,6 +1038,7 @@ date_default_timezone_set("America/Bogota");
 								";
 				}
 			} else {
+				$linkbd->rollback();
 				echo "
 							<script>
 								Swal.fire({

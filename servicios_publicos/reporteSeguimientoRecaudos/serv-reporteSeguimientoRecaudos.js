@@ -88,6 +88,7 @@ var app = new Vue({
                 this.isLoading = false;;
             }
             else {
+                this.isLoading = false;
                 Swal.fire("Error",objData.msg,"error");
             }
         },

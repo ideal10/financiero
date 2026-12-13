@@ -808,29 +808,24 @@
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$n_comprovante = $_POST['idcomp'];
 							$v_concepto = $_POST['concepto'];
-							$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo=$n_comprovante AND tipo_comp=15";
-							mysqli_query($linkbd, $sqlr);
-							$sqlr = "DELETE FROM comprobante_det WHERE numerotipo=$n_comprovante AND tipo_comp=15";
-							mysqli_query($linkbd, $sqlr);
 							if ($_POST['estado'] == 'S' || $_POST['estado'] == 'P')
 								$estado = 1;
 							else
 								$estado = 0;
 
-							$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($n_comprovante ,15,'$fechaf','$v_concepto',0,$totalpagar,$totalpagar,0,'$estado')";
-							mysqli_query($linkbd, $sqlr);
+							/* The voucher (type 15) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey(15, (int) $n_comprovante);
+							$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $v_concepto, replaces: true);
 
 							$cuentaDebRete = '';
 							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 								$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('15 $n_comprovante','{$_POST['dcon'][$x]}','{$_POST['tercero']}', '{$_POST['cc']}','{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}','{$_POST['ncheque']}{$_POST['ntransfe']}',$valorEgreso,0,'1','$vigusu')";
-								mysqli_query($linkbd, $sqlr);
+								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcon'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", (float) $valorEgreso, 0.0, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
 
 								//*** Cuenta BANCO **
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $n_comprovante','{$_POST['banco']}','{$_POST['tercero']}','{$_POST['cc']}', '{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}','{$_POST['ncheque']}{$_POST['ntransfe']}',0," . $valorEgreso . ",'1','" . $vigusu . "')";
-								mysqli_query($linkbd, $sqlr);
+								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", 0.0, (float) $valorEgreso, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
 								$cuentaDebRete = $_POST['dcon'][$x];	
 							}
 
@@ -884,16 +879,40 @@
 
 									if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 										if ($valorProcentaje <= 100) {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $n_comprovante','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
-											//echo $sqlr."<br>";
-											mysqli_query($linkbd, $sqlr);
+											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
 
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $n_comprovante','" . $cuentaDebRete . "','$_POST[tercero]','" . $cc . "','Descuento " . $nomDescuento . "','','" . $valordes . "','0','1', '$_POST[vigencia]')";
-											mysqli_query($linkbd, $sqlr);
+											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
 										}
 									}
 								}
 							}
+
+							if ($voucherDraft->lines() === []) {
+								/* Without lines there is no voucher to keep (the store writes no empty voucher): the stored one is removed. */
+								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								$resultado = ['status' => true, 'msg' => ''];
+								try {
+									if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+										(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									}
+								} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+									$resultado = ['status' => false, 'msg' => $e->getMessage()];
+								}
+							} else {
+								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estado == 1);
+							}
+							if (!$resultado['status']) {
+								echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A'
+								});
+							</script>";
+							} else {
 
 							//************** Auditoria ************** 
 
@@ -988,6 +1007,7 @@
 									timer: 3000
 								});
 							</script>";
+							}
 						}else{
 							echo "
 							<script>

@@ -1,5 +1,8 @@
 <?php
 
+use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -12,8 +15,10 @@ use App\Treasury\GoodsAndServices\ReceiptPdf;
 use App\Treasury\GoodsAndServices\ReceiptRecorder;
 use App\Treasury\GoodsAndServices\ReceiptRepository;
 use App\Treasury\GoodsAndServices\ReceiptSearch;
+use App\Treasury\GoodsAndServices\ReceiptSpreadsheet;
 use App\Treasury\GoodsAndServices\ReceiptWithholding;
 use App\Treasury\GoodsAndServices\SettlementCatalog;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Ingresos bienes y servicios: crear, buscar and ver. Replaces
@@ -172,8 +177,12 @@ class IngresoBienesServicios extends Controllers
 
         $connection = Database::mysqli();
         try {
-            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(Receipt::fromInput($_POST), $this->auditContext());
-        } catch (InvalidReceipt $e) {
+            $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(
+                Receipt::fromInput($_POST),
+                WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')),
+                $this->auditContext(),
+            );
+        } catch (InvalidReceipt|InvalidVoucherWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -188,6 +197,31 @@ class IngresoBienesServicios extends Controllers
         $this->requirePermission('r', json: true);
 
         $this->respond(['status' => true, 'data' => $this->repository()->search(ReceiptSearch::fromInput($_POST))]);
+    }
+
+    /**
+     * POST numero, concepto, documento, fecha_inicial, fecha_final: every
+     * receipt the Buscar filters find, as an Excel file.
+     */
+    public function excel(): void
+    {
+        $this->requirePermission('r');
+
+        $connection = Database::mysqli();
+        $search = ReceiptSearch::fromInput($_POST);
+        $spreadsheet = (new ReceiptSpreadsheet(
+            Issuer::current($connection),
+            $search,
+            (new ReceiptRepository($connection))->search($search),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.ReceiptSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /**

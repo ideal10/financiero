@@ -482,10 +482,22 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			//************CREACION DEL COMPROBANTE CONTABLE ************************
+			/* The voucher's date changes through VoucherStore (closed period, closed bank reconciliation), in the same transaction as the document. */
+			$linkbd->begin_transaction();
 			$sqlr = "UPDATE tesoegresos SET fecha='$fechaf' WHERE id_egreso='" . $_POST['egreso'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$sqlr = "UPDATE comprobante_cab SET fecha='$fechaf' WHERE numerotipo='" . $_POST['egreso'] . "' AND tipo_comp=6";
-			$res = mysqli_query($linkbd, $sqlr);
+			try {
+				$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(6, (int) $_POST['egreso']);
+				$voucherHeader = $voucherStore->reader()->activeHeader($voucherKey);
+				if ($voucherHeader !== null) {
+					$voucherStore->updateHeader($voucherKey, $fechaf, $voucherHeader->concept, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+				}
+				$linkbd->commit();
+			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				$linkbd->rollback();
+				echo "<script>alert(" . json_encode('No se pudo cambiar la fecha: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+			}
 		} //************ FIN DE IF OCULTO************
 		?>
 	</form>

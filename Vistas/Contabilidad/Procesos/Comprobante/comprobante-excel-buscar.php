@@ -1,4 +1,10 @@
 <?php
+/**
+ * RETIRED: the Excel of the voucher search screen is now
+ * App\Accounting\Voucher\VoucherSpreadsheet, built from the stored voucher instead of
+ * the lines the browser posted; Comprobante::excelBuscar() no longer renders
+ * this view.
+ */
     use PhpOffice\PhpSpreadsheet\IOFactory;
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Style\Alignment;

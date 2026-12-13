@@ -142,6 +142,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlDetalle = "SELECT numero_facturacion, COALESCE(SUM(debito),0), id_cliente, YEAR(fecha_movimiento) FROM srvdetalles_facturacion WHERE corte = 5 AND tipo_movimiento = '204' AND (id_tipo_cobro = '1' OR id_tipo_cobro = '2') GROUP BY numero_facturacion ORDER BY numero_facturacion ASC";
 					$resDetalle = mysqli_query($linkbd, $sqlDetalle);
+					$erroresReflejo = [];
 					while ($rowDetalle = $resDetalle instanceof \mysqli_result ? mysqli_fetch_assoc($resDetalle) : null) {
 
 						$valor = $rowDetalle['COALESCE(SUM(debito),0)'];
@@ -152,12 +153,31 @@ date_default_timezone_set("America/Bogota");
 							$factura = $rowDetalle['numero_facturacion'];
 							$vigencia = $rowDetalle['YEAR(fecha_movimiento)'];
 
-							$sqlDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $factura', '$cuentaDeb', '$documento', '02', 'Pago por anticipo', $valor, 0, '1', '$vigencia')";
-							mysqli_query($linkbd, $sqlDeb);
-
-							$sqlCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$tipoComp $factura', '$cuentaCred', '$documento', '02', 'Pago por anticipo', 0, $valor, '1', '$vigencia')";
-							mysqli_query($linkbd, $sqlCred);
+							/*
+							 * The advance payment lines are added to the invoice's type 29 voucher through
+							 * VoucherStore: its lines are written again with these two added. An invoice
+							 * without an active voucher is reported instead of getting lines with no header.
+							 */
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComp, (int) $factura);
+							$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+							$cabecera = $voucherStore->reader()->activeHeader($voucherKey);
+							if ($cabecera === null) {
+								$erroresReflejo[] = "$factura: La factura no tiene un comprobante activo";
+							} else {
+								try {
+									$voucherStore->update($voucherKey, $cabecera->date, $cabecera->concept, [
+										...$voucherStore->reader()->lines($voucherKey),
+										\App\Accounting\Voucher\VoucherLine::of($cuentaDeb, (string) $documento, '02', 'Pago por anticipo', (float) $valor, 0.0),
+										\App\Accounting\Voucher\VoucherLine::of($cuentaCred, (string) $documento, '02', 'Pago por anticipo', 0.0, (float) $valor),
+									], \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+								} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+									$erroresReflejo[] = "$factura: " . $e->getMessage();
+								}
+							}
 						}
+					}
+					if ($erroresReflejo !== []) {
+						echo "<script>alert(" . json_encode('No se reflejaron algunas facturas: ' . implode(' | ', $erroresReflejo), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 					}
 				}
 				?>

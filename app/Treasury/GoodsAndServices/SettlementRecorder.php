@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace App\Treasury\GoodsAndServices;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
+use Throwable;
 
 /**
  * Saves a goods and services settlement as the Guardar button of
@@ -21,8 +27,13 @@ use mysqli;
  * takes every parametrization of the accounting concept dated before the
  * settlement, books the VAT of every line by the last income looked up,
  * books each withholding once per line and credits the VAT and the
- * withholdings to the debit account of the causation. Like the legacy
- * screen, it saves without a transaction.
+ * withholdings to the debit account of the causation.
+ *
+ * Unlike the legacy screen, everything is saved in one transaction and the
+ * voucher goes through VoucherStore: its header totals are the sums of its
+ * lines, a settlement whose lines do not balance (e.g. a concept with two
+ * debit parametrizations) is refused, and a settlement without voucher lines
+ * (no causation, no accounting concept) saves no empty voucher.
  */
 final class SettlementRecorder
 {
@@ -39,6 +50,7 @@ final class SettlementRecorder
      * @return int the settlement's number
      *
      * @throws InvalidSettlement when the date is in a period closed to the user
+     * @throws InvalidVoucherWrite when the voucher store refuses the voucher
      */
     public function record(Settlement $settlement, string $user, ?AuditContext $audit = null): int
     {
@@ -46,21 +58,41 @@ final class SettlementRecorder
             throw new InvalidSettlement('No Tiene los Permisos para Modificar este Documento');
         }
 
+        $this->connection->begin_transaction();
+        try {
+            $number = $this->save($settlement, $user, $audit);
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+
+        return $number;
+    }
+
+    private function save(Settlement $settlement, string $user, ?AuditContext $audit): int
+    {
         $number = $this->catalog->nextNumber();
         $concept = $settlement->savedConcept();
         $total = $settlement->netTotal();
 
-        Query::execute(
-            $this->connection,
-            "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, ?, ?, 0, ?, ?, 0, '1')",
-            [$number, self::VOUCHER_TYPE, $settlement->date, $concept, $total, $total],
-        );
-
+        $voucherLines = [];
         if ($settlement->hasCausation()) {
             foreach ($settlement->lines as $line) {
-                $this->bookLine($settlement, $line, $number);
+                array_push($voucherLines, ...$this->bookLine($settlement, $line));
             }
+        }
+        if ($voucherLines !== []) {
+            (new VoucherStore($this->connection))->create(
+                self::VOUCHER_TYPE,
+                $number,
+                $settlement->date,
+                $concept,
+                $voucherLines,
+                HeaderTotals::DebitCredit,
+                WriteGuard::forUser($this->closedPeriod, $user),
+            );
         }
 
         Query::execute(
@@ -92,9 +124,13 @@ final class SettlementRecorder
         return $number;
     }
 
-    private function bookLine(Settlement $settlement, SettlementLine $line, int $number): void
+    /**
+     * @return list<VoucherLine>
+     */
+    private function bookLine(Settlement $settlement, SettlementLine $line): array
     {
         $name = strtoupper($line->incomeName);
+        $lines = [];
 
         // The account the VAT and the withholdings are credited to: the last debit account of the causation.
         $debitAccount = '';
@@ -110,7 +146,7 @@ final class SettlementRecorder
             if ($isDebit) {
                 $debitAccount = (string) $row['cuenta'];
             }
-            $this->voucherLine($settlement, $number, (string) $row['cuenta'], (string) $row['cc'], 'Causacion '.$name, $isDebit ? $line->netValue : 0.0, $isDebit ? 0.0 : $line->netValue);
+            $lines[] = $this->voucherLine($settlement, (string) $row['cuenta'], (string) $row['cc'], 'Causacion '.$name, $isDebit ? $line->netValue : 0.0, $isDebit ? 0.0 : $line->netValue);
         }
 
         if ($settlement->isTaxed) {
@@ -125,8 +161,8 @@ final class SettlementRecorder
                     [$settlement->date, $line->costCenter, $line->vatCode],
                 )[0] ?? [];
                 $detail = 'IVA '.$line->vatCode.' '.$name;
-                $this->voucherLine($settlement, $number, (string) ($vatAccount['cuenta'] ?? ''), (string) ($vatAccount['cc'] ?? ''), $detail, 0.0, $vat);
-                $this->voucherLine($settlement, $number, $debitAccount, (string) ($vatAccount['cc'] ?? ''), $detail, $vat, 0.0);
+                $lines[] = $this->voucherLine($settlement, (string) ($vatAccount['cuenta'] ?? ''), (string) ($vatAccount['cc'] ?? ''), $detail, 0.0, $vat);
+                $lines[] = $this->voucherLine($settlement, $debitAccount, (string) ($vatAccount['cc'] ?? ''), $detail, $vat, 0.0);
             }
         }
 
@@ -144,18 +180,15 @@ final class SettlementRecorder
                 [$settlement->date, $line->costCenter, (string) $incomeConcept],
             )[0] ?? [];
             $detail = 'Retención '.$code.' '.$name;
-            $this->voucherLine($settlement, $number, (string) ($account['cuenta'] ?? ''), (string) ($account['cc'] ?? ''), $detail, $withholding->value, 0.0);
-            $this->voucherLine($settlement, $number, $debitAccount, (string) ($account['cc'] ?? ''), $detail, 0.0, $withholding->value);
+            $lines[] = $this->voucherLine($settlement, (string) ($account['cuenta'] ?? ''), (string) ($account['cc'] ?? ''), $detail, $withholding->value, 0.0);
+            $lines[] = $this->voucherLine($settlement, $debitAccount, (string) ($account['cc'] ?? ''), $detail, 0.0, $withholding->value);
         }
+
+        return $lines;
     }
 
-    private function voucherLine(Settlement $settlement, int $number, string $account, string $costCenter, string $detail, float $debit, float $credit): void
+    private function voucherLine(Settlement $settlement, string $account, string $costCenter, string $detail, float $debit, float $credit): VoucherLine
     {
-        Query::execute(
-            $this->connection,
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?)",
-            [self::VOUCHER_TYPE.' '.$number, $account, $settlement->thirdParty, $costCenter, $detail, $debit, $credit, $settlement->fiscalYear],
-        );
+        return VoucherLine::of($account, $settlement->thirdParty, $costCenter, $detail, $debit, $credit);
     }
 }

@@ -4,6 +4,11 @@ namespace App\Treasury\PropertyTax\Agreements;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\TreasuryParameters;
 use Exception;
@@ -29,6 +34,12 @@ use Throwable;
  * The receipt of the fiscal years a payment settles is built with the shared
  * property tax rules (CashReceiptAccounting), the same ones the electronic and
  * AMS agreement receipts use.
+ *
+ * Every voucher goes through VoucherStore with the caller's guard. A reversal
+ * leaves the original vouchers active and books their opposite: the receipt's
+ * as type 2005 with its number (it used to be a second type 5 header with the
+ * same number) and the payment's as type 2034 with the reversal's number (the
+ * payment's header used to be voided with its lines left active).
  *
  * A payment request is:
  *   amount: float, the money collected
@@ -71,7 +82,7 @@ class AgreementPaymentService
      *
      * @return int the payment's consecutive (the AMS payment consecutive)
      */
-    public function record(string $userId, array $payment, string $date): int
+    public function record(string $userId, array $payment, string $date, WriteGuard $guard): int
     {
         $parameters = TreasuryParameters::load($this->con);
         $agreement = $payment['agreement'];
@@ -133,7 +144,7 @@ class AgreementPaymentService
             if ($entries !== null) {
                 $this->insertSettledYears($consecutive, (string) $agreement['cadastral_code'], $settledYears, (int) $agreement['consecutive']);
                 $receiptId = $this->insertReceipt($consecutive, $concept, $debitAccount, $settledTotal, $collectedVia);
-                $this->recordReceiptVoucher($receiptId, $concept, $settledTotal, (string) $agreement['payer_identification'], $entries);
+                $this->recordReceiptVoucher($receiptId, $concept, (string) $agreement['payer_identification'], $entries, $guard);
             }
 
             $this->recordPaymentVoucher([
@@ -145,7 +156,7 @@ class AgreementPaymentService
                 'debit_account' => $debitAccount,
                 'bridge_account' => $parameters->bridgeAccount,
                 'third_party' => (string) $agreement['payer_identification'],
-            ], $date, false);
+            ], $date, false, $guard);
 
             $this->con->commit();
         } catch (Throwable $e) {
@@ -176,7 +187,7 @@ class AgreementPaymentService
      *
      * @return int the reversal's consecutive
      */
-    public function reverse(int $paymentId, string $userId, string $description, string $date): int
+    public function reverse(int $paymentId, string $userId, string $description, string $date, WriteGuard $guard): int
     {
         $payment = $this->findPayment($paymentId);
 
@@ -239,12 +250,11 @@ class AgreementPaymentService
 
             if ($payment['receipt'] > 0) {
                 $receipt = $this->annulReceipt($payment['receipt']);
-                $this->reverseReceiptVoucher($payment['receipt'], 'Reversión de ' . $receipt['description'], $receipt['amount']);
+                $this->reverseReceiptVoucher($payment['receipt'], 'Reversión de ' . $receipt['description'], $guard);
             }
 
             $this->recordPaymentVoucher([
                 'number' => $reversalId,
-                'reversed_number' => $paymentId,
                 'type' => self::REVERSAL_VOUCHER_TYPE,
                 'concept' => $description,
                 'amount' => $payment['amount'],
@@ -252,7 +262,7 @@ class AgreementPaymentService
                 'debit_account' => $payment['bank_account'],
                 'bridge_account' => $bridgeAccount,
                 'third_party' => $payment['third_party'],
-            ], $date, true);
+            ], $date, true, $guard);
 
             // The AMS payment is reversed last: if AMS refuses, nothing changed here.
             $this->reverseAmsPayment($amsPayment);
@@ -519,18 +529,30 @@ class AgreementPaymentService
     }
 
     /**
-     * Writes the receipt's voucher (comprobante type 5), budget lines and
-     * receipt details, as built by CashReceiptAccounting::buildEntries().
+     * Writes the receipt's voucher (comprobante type 5, numbered as the
+     * receipt, dated today), budget lines and receipt details, as built by
+     * CashReceiptAccounting::buildEntries(). The receipt keeps its voucher's
+     * id.
      *
      * @param array<string, mixed> $entries
      */
-    private function recordReceiptVoucher(int $receiptId, string $concept, float $total, string $thirdParty, array $entries): void
+    private function recordReceiptVoucher(int $receiptId, string $concept, string $thirdParty, array $entries, WriteGuard $guard): void
     {
-        $this->insertVoucherHeader($receiptId, CashReceiptAccounting::VOUCHER_TYPE, $concept, $total);
-
-        foreach ($entries['lines'] as $line) {
-            $this->insertReceiptVoucherLine($receiptId, $line['account'], $thirdParty, $line['description'], $line['debit'], $line['credit']);
-        }
+        $lines = array_map(
+            fn (array $line): VoucherLine => VoucherLine::of(
+                (string) $line['account'],
+                $thirdParty,
+                CashReceiptAccounting::COST_CENTER,
+                (string) $line['description'],
+                (float) $line['debit'],
+                (float) $line['credit']
+            ),
+            $entries['lines']
+        );
+        $voucherId = (new VoucherStore($this->con))
+            ->create(CashReceiptAccounting::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $lines, HeaderTotals::DebitCredit, $guard)
+            ->headerId;
+        mysqli_query($this->con, "UPDATE tesoreciboscaja SET id_comp = $voucherId WHERE id_recibos = $receiptId");
 
         $budget = $this->con->prepare(
             "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio,
@@ -553,124 +575,59 @@ class AgreementPaymentService
     }
 
     /**
-     * Reverses a receipt's voucher by mirroring the lines it actually booked,
-     * so the receipt is undone exactly whatever rules or amounts produced it,
-     * and drops its budget lines.
+     * Reverses a receipt's voucher with its opposite (type 2005, same number,
+     * dated today), so the receipt is undone exactly whatever rules or
+     * amounts produced it, and drops its budget lines.
      */
-    private function reverseReceiptVoucher(int $receiptId, string $concept, float $total): void
+    private function reverseReceiptVoucher(int $receiptId, string $concept, WriteGuard $guard): void
     {
-        $voucherId = CashReceiptAccounting::VOUCHER_TYPE . ' ' . $receiptId;
-        $stmt = $this->con->prepare(
-            "SELECT cuenta, tercero, detalle, valdebito, valcredito FROM comprobante_det
-             WHERE id_comp = ? AND estado = '1' ORDER BY id_det ASC"
+        (new VoucherStore($this->con))->addReversal(
+            new VoucherKey(CashReceiptAccounting::VOUCHER_TYPE, $receiptId),
+            date('Y-m-d'),
+            $concept,
+            HeaderTotals::DebitCredit,
+            $guard
         );
-        $stmt->bind_param('s', $voucherId);
-        $stmt->execute();
-        $lines = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
-
-        $this->insertVoucherHeader($receiptId, CashReceiptAccounting::VOUCHER_TYPE, $concept, $total);
-
-        foreach ($lines as $line) {
-            $this->insertReceiptVoucherLine(
-                $receiptId,
-                (string) $line['cuenta'],
-                (string) $line['tercero'],
-                (string) $line['detalle'],
-                (float) $line['valcredito'],
-                (float) $line['valdebito']
-            );
-        }
 
         mysqli_query($this->con, "DELETE FROM pptorecibocajappto WHERE idrecibo = $receiptId");
     }
 
     /**
-     * A receipt voucher's header: its total is 0 and the debit and credit
-     * totals carry the amount, as the legacy abono screen wrote them.
-     */
-    private function insertVoucherHeader(int $number, int $type, string $concept, float $total): void
-    {
-        $stmt = $this->con->prepare(
-            'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, NOW(), ?, 0, ?, ?, 0, 1)'
-        );
-        $stmt->bind_param('iisdd', $number, $type, $concept, $total, $total);
-        $stmt->execute();
-    }
-
-    private function insertReceiptVoucherLine(
-        int $receiptId,
-        string $account,
-        string $thirdParty,
-        string $description,
-        float $debit,
-        float $credit
-    ): void {
-        $voucherType = CashReceiptAccounting::VOUCHER_TYPE;
-        $voucherId = $voucherType . ' ' . $receiptId;
-        $costCenter = CashReceiptAccounting::COST_CENTER;
-        $year = date('Y');
-        $stmt = $this->con->prepare(
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
-                vigencia, tipo_comp, numerotipo, numacti, cantarticulo, cedula_catastral)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?, ?, ?, 0, 0, '')"
-        );
-        $stmt->bind_param('sssssddsii', $voucherId, $account, $thirdParty, $costCenter, $description, $debit, $credit, $year, $voucherType, $receiptId);
-        $stmt->execute();
-    }
-
-    /**
      * The payment's own voucher (type 34): the money collected enters the
-     * bank or cash account against the bridge account. A reversal (type 2034)
-     * voids the original and books the opposite lines.
+     * bank or cash account against the bridge account. A reversal (type 2034,
+     * the reversal's number) books the opposite lines; the payment's voucher
+     * stays as it was.
      *
-     * @param array<string, mixed> $voucher number, type, concept, amount, fiscal_year, debit_account,
-     *                                      bridge_account, third_party and, for a reversal, reversed_number
+     * @param array<string, mixed> $voucher number, type, concept, amount, debit_account,
+     *                                      bridge_account and third_party
      */
-    private function recordPaymentVoucher(array $voucher, string $date, bool $isReversal): void
+    private function recordPaymentVoucher(array $voucher, string $date, bool $isReversal, WriteGuard $guard): void
     {
-        if ($isReversal) {
-            $paymentType = self::VOUCHER_TYPE;
-            $stmt = $this->con->prepare('UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp = ? AND numerotipo = ?');
-            $stmt->bind_param('ii', $paymentType, $voucher['reversed_number']);
-            $stmt->execute();
-        }
-
         $amount = (float) $voucher['amount'];
-        $stmt = $this->con->prepare(
-            'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)'
-        );
-        $stmt->bind_param('iissddd', $voucher['number'], $voucher['type'], $date, $voucher['concept'], $amount, $amount, $amount);
-        $stmt->execute();
-
-        $voucherId = $voucher['type'] . ' ' . $voucher['number'];
         $costCenter = CashReceiptAccounting::COST_CENTER;
-        $line = $this->con->prepare(
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
-                vigencia, tipo_comp, numerotipo, numacti, cantarticulo, cedula_catastral)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?, ?, ?, 0, 0, '')"
-        );
+        $lines = [];
 
         // A payment debits the collecting account and credits the bridge; a reversal does the opposite.
         foreach ([[$voucher['debit_account'], true], [$voucher['bridge_account'], false]] as [$account, $isDebitLine]) {
             $isDebit = $isDebitLine !== $isReversal;
-            $debit = $isDebit ? $amount : 0.0;
-            $credit = $isDebit ? 0.0 : $amount;
-            $line->bind_param(
-                'sssssddsii',
-                $voucherId,
-                $account,
-                $voucher['third_party'],
+            $lines[] = VoucherLine::of(
+                (string) $account,
+                (string) $voucher['third_party'],
                 $costCenter,
-                $voucher['concept'],
-                $debit,
-                $credit,
-                $voucher['fiscal_year'],
-                $voucher['type'],
-                $voucher['number']
+                (string) $voucher['concept'],
+                $isDebit ? $amount : 0.0,
+                $isDebit ? 0.0 : $amount
             );
-            $line->execute();
         }
+
+        (new VoucherStore($this->con))->create(
+            (int) $voucher['type'],
+            (int) $voucher['number'],
+            $date,
+            (string) $voucher['concept'],
+            $lines,
+            HeaderTotals::Full,
+            $guard
+        );
     }
 }

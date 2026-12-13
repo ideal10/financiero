@@ -615,59 +615,53 @@ date_default_timezone_set("America/Bogota");
 			//$fechaf=$_POST[fecha];
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
-				$sqlr = "delete from tesopagoterceros where id_pago=$_POST[idcomp]";
-				mysqli_query($linkbd_v7, $sqlr);
-				$sqlr = "delete from tesopagoterceros_det where id_pago=$_POST[idcomp]";
-				mysqli_query($linkbd_v7, $sqlr);
-				$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp=12";
-				mysqli_query($linkbd_v7, $sqlr);
-				$sqlr = "delete from comprobante_det where numerotipo=$_POST[idcomp] and tipo_comp=12";
-				mysqli_query($linkbd_v7, $sqlr);
-				//**verificacion de guardado anteriormente *****
-				//ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
-				//$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-				//************CREACION DEL COMPROBANTE CONTABLE ************************
-				$sqlr = "insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste,anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$_POST[valorpagar],'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf','$_POST[ajuste]','$_POST[vigencias]')";
-				mysqli_query($linkbd_v7, $sqlr);
-				//echo "$sqlr <br>";	
-				//***busca el consecutivo del comprobante contable
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
-				mysqli_query($linkbd_v7, $sqlr);
-				//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
-				for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
-					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['mdctas'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['centroCosto'][$x] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['mddesvalores'][$x] . ",0,'1','" . $_POST['vigencia'] . "')";
-					//echo "$sqlr <br>";
+				/* The payment and its voucher (type 12, written through VoucherStore) are saved together or not at all. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(12, (int) $_POST['idcomp']);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+				$chequeTransferencia = $_POST['ncheque'] . $_POST['ntransfe'];
+				$linkbd_v7->begin_transaction();
+				try {
+					$sqlr = "delete from tesopagoterceros where id_pago=$_POST[idcomp]";
 					mysqli_query($linkbd_v7, $sqlr);
-
-					//*** Cuenta BANCO **
-					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['centroCosto'][$x] . "','PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]',0," . $_POST['mddesvalores'][$x] . ",'1','" . $_POST['vigencia'] . "')";
+					$sqlr = "delete from tesopagoterceros_det where id_pago=$_POST[idcomp]";
 					mysqli_query($linkbd_v7, $sqlr);
-					//echo "$sqlr <br>";	
-
-					$sqlr = "insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `cc`) values ($_POST[idcomp],'" . $_POST['mddescuentos'][$x] . "','" . $_POST['mtdescuentos'][$x] . "'," . $_POST['mddesvalores'][$x] . ",'" . $_POST['mdctas'][$x] . "','S','" . $_POST['centroCosto'][$x] . "')";
+					//************CREACION DEL COMPROBANTE CONTABLE ************************
+					$sqlr = "insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste,anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$_POST[valorpagar],'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf','$_POST[ajuste]','$_POST[vigencias]')";
 					mysqli_query($linkbd_v7, $sqlr);
-				}
-				if ($_POST['diferencia'] <> 0) {
-					if ($_POST['diferencia'] > 0) {
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['cuentamiles'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['diferencia'] . ",0,'1','" . $vigusu . "')";
-						//	echo "$sqlr <br>";
-						mysqli_query($linkbd_v7, $sqlr);
-
+					for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['mdctas'][$x], (string) $_POST['tercero'], (string) $_POST['centroCosto'][$x], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], (float) $_POST['mddesvalores'][$x], 0.0, ['cheque' => $chequeTransferencia]));
 						//*** Cuenta BANCO **
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]',0," . abs($_POST['diferencia']) . ",'1','" . $_POST['vigencia'] . "')";
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['centroCosto'][$x], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], 0.0, (float) $_POST['mddesvalores'][$x], ['cheque' => $chequeTransferencia]));
+
+						$sqlr = "insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `cc`) values ($_POST[idcomp],'" . $_POST['mddescuentos'][$x] . "','" . $_POST['mtdescuentos'][$x] . "'," . $_POST['mddesvalores'][$x] . ",'" . $_POST['mdctas'][$x] . "','S','" . $_POST['centroCosto'][$x] . "')";
 						mysqli_query($linkbd_v7, $sqlr);
 					}
-					if ($_POST['diferencia'] < 0) {
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['cuentamiles'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]',0," . abs($_POST['diferencia']) . ",'1','" . $_POST['vigencia'] . "')";
-						//	echo "$sqlr <br>";
-						mysqli_query($linkbd_v7, $sqlr);
-
-						//*** Cuenta BANCO **
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . abs($_POST['diferencia']) . ",0,'1','" . $_POST['vigencia'] . "')";
-						mysqli_query($linkbd_v7, $sqlr);
+					if ($_POST['diferencia'] <> 0) {
+						$ajusteMil = abs((float) $_POST['diferencia']);
+						$detalleAjuste = "AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']];
+						if ($_POST['diferencia'] > 0) {
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentamiles'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, $ajusteMil, 0.0, ['cheque' => $chequeTransferencia]));
+							//*** Cuenta BANCO **
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, 0.0, $ajusteMil, ['cheque' => $chequeTransferencia]));
+						}
+						if ($_POST['diferencia'] < 0) {
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentamiles'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, 0.0, $ajusteMil, ['cheque' => $chequeTransferencia]));
+							//*** Cuenta BANCO **
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, $ajusteMil, 0.0, ['cheque' => $chequeTransferencia]));
+						}
 					}
+					\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']));
+					$linkbd_v7->commit();
+					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					$linkbd_v7->rollback();
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>No se guardó el pago: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</center></td></tr></table>";
+				} catch (\Throwable $e) {
+					$linkbd_v7->rollback();
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					throw $e;
 				}
-				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
 			} //*** if de guardado
 			else {
 				echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>No tiene los privilegios suficientes</center></td></tr></table>";

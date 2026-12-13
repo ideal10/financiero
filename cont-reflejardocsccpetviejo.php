@@ -96,7 +96,7 @@ if (!checkPermisoLegacy("r", "cont-reflejardocsccpet")) {
 										echo "
 													<li onClick=\"location.href='cont-egreso-reflejarccpet.php'\" class='mgbt3'>Liquidaci&oacute;n de cuentas por pagar</li>
 													<li onClick=\"location.href='cont-egresos-multicuenta-reflejarccpet.php'\" class='mgbt3'>Egresos</li>
-													<li onClick=\"location.href='cont-trasladosreflejar.php'\" class='mgbt3'>Traslados Bancarios</li>
+													<li onClick=\"location.href='contabilidad/herramientas/reflejar/traslados-bancarios/ver'\" class='mgbt3'>Traslados Bancarios</li>
 													<li onClick=\"location.href='teso-liquidabienesserviciosreflejar.php'\" class='mgbt3'>Liquidar Bienes y Servicios</li>
 													<li onClick=\"location.href='teso-IngresosBienesServiciosreflejar.php'\" class='mgbt3'>Ingresos Bienes y Servicios</li>
 													<li onClick=\"location.href='cont-reflejarRetencionIca.php'\" class='mgbt3'>Retenciones Industria Y Comercio</li>";

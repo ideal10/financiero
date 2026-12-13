@@ -571,17 +571,12 @@ date_default_timezone_set("America/Bogota");
 						//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 						//***busca el consecutivo del comprobante contable
 						if ($_POST['estadoc'] == 'ANULADO') {
-							$sqlr = "update comprobante_cab set estado=0 where tipo_comp=54 and numerotipo=$_POST[idcomp]";
-							mysqli_query($linkbd, $sqlr);
-							$sqlr = "update comprobante_det set valcredito=0, valcredito=0 where tipo_comp=54 and numerotipo=$_POST[idcomp]";
-							mysqli_query($linkbd, $sqlr);
+							/* The voucher (type 50) is annulled through VoucherStore, header and lines. */
+							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(50, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
+							if (! $resultado['status']) {
+								echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+							}
 						} else {
-							$sqlr = "DELETE FROM comprobante_det WHERE id_comp='50 $_POST[idcomp]'";
-							mysqli_query($linkbd, $sqlr);
-
-							$sqlr = "DELETE FROM comprobante_cab WHERE tipo_comp = 50 AND numerotipo = '$_POST[idcomp]'";
-							mysqli_query($linkbd, $sqlr);
-
 							$sqlTercero = "SELECT nit FROM configbasica LIMIT 1";
 							$rowTercero = ($legacyQueryResult = mysqli_query($linkbd, $sqlTercero)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 							$tercero = $rowTercero[0];
@@ -591,9 +586,9 @@ date_default_timezone_set("America/Bogota");
 							$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 							$vigencia = $fecha[3];
 
-							/* Creacion de cabecera comprobante */
-							$sqlCabecera = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ('$_POST[idcomp]','$tipoComprobante','$fechaf','$_POST[concepto]','0','" . round($_POST['totalalm']) . "','" . round($_POST['totalalm']) . "','0','1')";
-							mysqli_query($linkbd, $sqlCabecera);
+							/* The voucher is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $_POST['idcomp']);
+							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 
 							/* Creación del detalle de comprobante */
 							for ($x = 0; $x < count((array) $_POST['codart']); $x++) {
@@ -604,16 +599,32 @@ date_default_timezone_set("America/Bogota");
 								$codigoArticulo = $_POST['codart'][$x];
 								$cantidad = $_POST['cantidad'][$x];
 								$bodega = $_POST['bodega'][$x];
+								$extra = ['asset_number' => (float) $codigoArticulo, 'quantity' => (float) $cantidad, 'warehouse_location' => (string) $bodega];
 
 								//Debito
-								$sqlDebito = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUE ('$tipoComprobante $_POST[idcomp]', '$cuentaDebito', '$tercero', '$cc', '$_POST[concepto]', $valor, 0, '1', '$vigencia', '$tipoComprobante', '$_POST[idcomp]', '$codigoArticulo', '$cantidad', '$bodega')";
-								mysqli_query($linkbd, $sqlDebito);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $tercero, (string) $cc, (string) $_POST['concepto'], (float) $valor, 0.0, $extra));
 
 								//Credito
-								$sqlCredito = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUE ('$tipoComprobante $_POST[idcomp]', '$cuentaCredito', '$tercero', '$cc', '$_POST[concepto]', 0, $valor, '1', '$vigencia', '$tipoComprobante', '$_POST[idcomp]', '$codigoArticulo', '$cantidad', '$bodega')";
-								mysqli_query($linkbd, $sqlCredito);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $tercero, (string) $cc, (string) $_POST['concepto'], 0.0, (float) $valor, $extra));
 							}
 
+							if ($draft->lines() === []) {
+								/* No lines: no voucher is written, the stored one is deleted. */
+								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								$resultado = ['status' => true, 'msg' => ''];
+								if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+									try {
+										(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										$resultado = ['status' => false, 'msg' => $e->getMessage()];
+									}
+								}
+							} else {
+								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+							}
+							if (! $resultado['status']) {
+								echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+							} else {
 							echo <<<HTML
 							<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 							<script>
@@ -651,6 +662,7 @@ date_default_timezone_set("America/Bogota");
 							];
 
 							HelperVarios::auditoria($consecutivoEntrada, 'reflejar',"Reflejar entradas por compra",$info);
+							}
 						}
 					} else {
 						?>

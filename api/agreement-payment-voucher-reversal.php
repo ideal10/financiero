@@ -6,8 +6,16 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
+use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherReader;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\AmsUser;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
+use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
 use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
 
 header('Content-Type: application/json;charset=utf8');
@@ -18,8 +26,10 @@ ams_require_inbound_token();
  * Undoes what api/agreement-payment-voucher.php booked for a payment that AMS
  * reversed: the bridge-account comprobante (type 34) and every predial receipt
  * (comprobante type 5, receipt row, budget lines) it created are voided. The
- * comprobantes are marked estado 0, the way the retired flow deactivated them,
- * instead of being offset with new entries.
+ * comprobantes are annulled through VoucherStore (estado 0 on the header and
+ * its lines), the way the retired flow deactivated them, instead of being
+ * offset with new entries, and only if the AMS user who reversed the payment
+ * (`user_document`, see AmsUser) has their dates open in financiero.
  *
  * Idempotent: a payment that was never booked, or is already reversed, answers
  * ok without touching anything.
@@ -31,6 +41,12 @@ if (! is_array($input) || ! isset($input['payment_consecutive']) || ! is_numeric
 }
 
 $paymentConsecutive = (int) $input['payment_consecutive'];
+
+try {
+    $userDocument = AmsUser::document($input);
+} catch (InvalidPayloadException $e) {
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
+}
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -61,17 +77,16 @@ try {
 
     $receiptIds = json_decode($voucher['id_recibos'], true) ?: [];
 
+    $guard = WriteGuard::forUser(new ClosedPeriod($con), $userDocument);
+
     $con->begin_transaction();
 
-    $voidVoucher = function (int $voucherType, int $numerotipo) use ($con) {
-        $stmt = $con->prepare('UPDATE comprobante_cab SET estado = 0 WHERE tipo_comp = ? AND numerotipo = ?');
-        $stmt->bind_param('ii', $voucherType, $numerotipo);
-        $stmt->execute();
+    $voidVoucher = function (int $voucherType, int $number) use ($con, $guard): void {
+        $key = new VoucherKey($voucherType, $number);
 
-        $voucherId = "{$voucherType} {$numerotipo}";
-        $stmt = $con->prepare("UPDATE comprobante_det SET estado = '0' WHERE id_comp = ?");
-        $stmt->bind_param('s', $voucherId);
-        $stmt->execute();
+        if ((new VoucherReader($con))->activeHeaderExists($key)) {
+            (new VoucherStore($con))->annul($key, $guard);
+        }
     };
 
     $voidVoucher(AgreementPaymentService::VOUCHER_TYPE, $paymentConsecutive);
@@ -101,6 +116,12 @@ try {
     $con->commit();
 
     JsonResponse::send(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $receiptIds]);
+} catch (InvalidVoucherWrite $e) {
+    if ($con) {
+        $con->rollback();
+    }
+
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {
     if ($con) {
         $con->rollback();

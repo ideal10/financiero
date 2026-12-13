@@ -166,7 +166,12 @@
             return true;
         }
 
-        public function insertContKardex($id) {
+        /**
+         * Writes the entry's voucher through VoucherStore for $strUsuario;
+         * throws (InvalidVoucherWrite with the message to show when the
+         * voucher is refused) so the caller rolls the entry back.
+         */
+        public function insertContKardex($id, string $strUsuario = "") {
             $sqlKardex = "SELECT tipo_mov, consecutivo, fecha, tercero, vigencia_rp, rp FROM alm_kardex WHERE id = $id";
             $rowKardex = $this->select($sqlKardex);
 
@@ -193,14 +198,8 @@
             
             $tipoComprobante = $rowComprobante["tipo_comp"];
 
-            $sqlContCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
-            $dataContCab= [$consecutivo, $tipoComprobante, "$fechaIngreso", "Ingreso por compra de bienes numero $consecutivo del rp $rp de la vigencia $vigencia", "1"];
-            $requestContCab = $this->insert($sqlContCab, $dataContCab);
-
-            // Validar inserción del cabecera del comprobante
-            if ($requestContCab <= 0) {
-                throw new Exception("Error al insertar el comprobante cabecera de contabilidad");
-            }
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
+            $comprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaIngreso, "Ingreso por compra de bienes numero $consecutivo del rp $rp de la vigencia $vigencia");
             
             $sqlItems = "SELECT grupo.concepto_entrada, bodega.cc_id, kardex.cod_articulo, kardex.valor_total_entrada, kardex.cantidad_entrada, kardex.bodega_id
             FROM alm_kardex_det kardex 
@@ -211,7 +210,7 @@
 
             // Validar que hay items para procesar
             if (empty($rowItems)) {
-                $this->eliminaCont($tipoComprobante, $consecutivo);
+                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
                 throw new Exception("No se encontraron artículos para el kardex con ID: $id");
             }
 
@@ -220,13 +219,11 @@
 
             // Validar que se encontró la cuenta de crédito
             if (empty($rowCredito)) {
-                $this->eliminaCont($tipoComprobante, $consecutivo);
+                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
                 throw new Exception("No se encontró la cuenta de crédito para el RP $rp de la vigencia $vigenciaRp");
             }
 
             $cuentaCredito = $rowCredito["cuenta_debito"];
-
-            $sqlContDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, numacti, cantarticulo, bodega_ubicacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             foreach ($rowItems as $item) {
                 //Cuenta contable debito
@@ -234,51 +231,19 @@
                 $rowDebito = $this->select($sqlDebito);
                 // Validar que se encontró la cuenta de débito
                 if (empty($rowDebito)) {
-                    $this->eliminaCont($tipoComprobante, $consecutivo);
+                    \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
                     throw new Exception("No se encontró la cuenta de débito para el concepto $item[concepto_entrada]");
                 }
 
                 $cuentaDebito = $rowDebito["cuenta"];
 
-                $dataContDetDebito = [
-                    "$tipoComprobante $consecutivo",
-                    "$cuentaDebito",
-                    $tercero,
-                    "$item[cc_id]",
-                    "Ingreso del articulo $item[cod_articulo]",
-                    $item["valor_total_entrada"],
-                    0,
-                    "1",
-                    "$vigencia",
-                    $item["cod_articulo"],
-                    $item["cantidad_entrada"],
-                    $item["bodega_id"]
-                ];
-
-                $dataContDetCredito = [
-                    "$tipoComprobante $consecutivo",
-                    "$cuentaCredito",
-                    $tercero,
-                    "$item[cc_id]",
-                    "Ingreso del articulo $item[cod_articulo]",
-                    0,
-                    $item["valor_total_entrada"],
-                    "1",
-                    "$vigencia",
-                    $item["cod_articulo"],
-                    $item["cantidad_entrada"],
-                    $item["bodega_id"]
-                ];
-
-                $requestDebito = $this->insert($sqlContDet, $dataContDetDebito);
-                $requestCredito = $this->insert($sqlContDet, $dataContDetCredito);
-
-                // Validar inserciones de débito y crédito
-                if ($requestDebito <= 0 || $requestCredito <= 0) {
-                    $this->eliminaCont($tipoComprobante, $consecutivo);
-                    throw new Exception("Error al insertar los detalles del comprobante para el artículo $item[cod_articulo]");
-                }
+                $extra = ['asset_number' => (float) $item["cod_articulo"], 'quantity' => (float) $item["cantidad_entrada"], 'warehouse_location' => (string) $item["bodega_id"]];
+                $comprobante->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $tercero, (string) $item["cc_id"], "Ingreso del articulo $item[cod_articulo]", (float) $item["valor_total_entrada"], 0.0, $extra));
+                $comprobante->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $tercero, (string) $item["cc_id"], "Ingreso del articulo $item[cod_articulo]", 0.0, (float) $item["valor_total_entrada"], $extra));
             }                
+
+            $con = \App\Database::mysqli();
+            \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $con, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
 
             return true;
         }
@@ -287,13 +252,6 @@
             $sql_delete = "DELETE FROM alm_kardex_det WHERE kardex_id = $id";
             $this->delete($sql_delete);
             $sql_delete = "DELETE FROM alm_kardex WHERE id = $id";
-            $this->delete($sql_delete);
-        }
-
-        public function eliminaCont($tipoComprobante, $consecutivo) {
-            $sql_delete = "DELETE FROM comprobante_cab WHERE numerotipo = $consecutivo AND tipo_comp = $tipoComprobante";
-            $this->delete($sql_delete);
-            $sql_delete = "DELETE FROM comprobante_det WHERE numerotipo = $consecutivo AND tipo_comp = $tipoComprobante";
             $this->delete($sql_delete);
         }
     }

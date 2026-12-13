@@ -63,15 +63,24 @@
 
                     $sql_acti_cab = "DELETE FROM actidepactivo_cab WHERE id_dep = $consecutivo";
                     $sql_acti_det = "DELETE FROM actidepactivo_det WHERE id_dep = $consecutivo";
-                    $sql_cont_cab = "DELETE FROM comprobante_cab WHERE tipo_comp = 78 AND numerotipo = $consecutivo";
-                    $sql_cont_det = "DELETE FROM comprobante_det WHERE tipo_comp = 78 AND numerotipo = $consecutivo";
 
+                    /* The depreciation is deleted with its voucher (type 78), which is deleted through VoucherStore: a refusal keeps the depreciation. */
+                    $this->beginTransaction();
                     $this->delete($sql_acti_cab);
                     $this->delete($sql_acti_det);
-                    $this->delete($sql_cont_cab);
-                    $this->delete($sql_cont_det);
 
-                    $arrResponse = ["status"=>true];
+                    $con = \App\Database::mysqli();
+                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(78, (int) $consecutivo);
+                    try {
+                        if ((new \App\Accounting\Voucher\VoucherReader($con))->headerDates($voucherKey) !== []) {
+                            (new \App\Accounting\Voucher\VoucherStore($con))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), (string) $_SESSION['cedulausu']));
+                        }
+                        $this->commit();
+                        $arrResponse = ["status"=>true];
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->rollBack();
+                        $arrResponse = ["status"=>false,"msg"=>$e->getMessage()];
+                    }
                 }
                 else {
                     $arrResponse = ["status"=>false,"msg"=>"Fecha bloqueada no puede realizar esta acción"];

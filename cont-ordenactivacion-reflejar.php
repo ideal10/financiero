@@ -333,11 +333,14 @@
         $nit = $row['nit'];
         $consecutivo = $_POST['consecutivo'];
 
-        $queryClean = "DELETE FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo'";
-        mysqli_query($linkbd, $queryClean);
-
-        $updateCab = "UPDATE comprobante_cab SET concepto = 'Orden de activacion numero $_POST[consecutivo]' WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$consecutivo'";
-        mysqli_query($linkbd, $updateCab);
+        /* The voucher (type 70) is written through VoucherStore, keeping its stored date and status. */
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
+        $voucherReader = new \App\Accounting\Voucher\VoucherReader($linkbd);
+        $cabeceraActiva = $voucherReader->activeHeader($voucherKey);
+        $fechasCabecera = $voucherReader->headerDates($voucherKey);
+        $fechaComprobante = $cabeceraActiva?->date ?? ($fechasCabecera[0] ?? date('Y-m-d', strtotime((string) $rowCabActivo['fechareg'])));
+        $comprobanteActivo = $cabeceraActiva !== null || $fechasCabecera === [];
+        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaComprobante, "Orden de activacion numero $_POST[consecutivo]", replaces: true);
 
         $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '{$_POST['consecutivo']}'";
         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
@@ -379,13 +382,38 @@
             }
 
             //Debito
-            $queryCompDebito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','','$rowDetalles[valor]',0,'1','$vigencia','$rowDetalles[placa]')";
-            mysqli_query($linkbd, $queryCompDebito);
+            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $nit, (string) $rowDetalles['cc'], (string) $rowDetalles['nombre'], (float) $rowDetalles['valor'], 0.0, ['asset_number' => (float) $rowDetalles['placa']]));
 
             //Credito
-            $queryCompCredito = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia, numacti) VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito','$nit','$rowDetalles[cc]','$rowDetalles[nombre]','',0,'$rowDetalles[valor]','1','$vigencia','$rowDetalles[placa]')";
-            mysqli_query($linkbd, $queryCompCredito);
+            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $nit, (string) $rowDetalles['cc'], (string) $rowDetalles['nombre'], 0.0, (float) $rowDetalles['valor'], ['asset_number' => (float) $rowDetalles['placa']]));
         }
+
+        if ($draft->lines() === []) {
+            /* No lines: no voucher is written, the stored one is deleted. */
+            \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+            $resultado = ['status' => true, 'msg' => ''];
+            if ($fechasCabecera !== []) {
+                try {
+                    (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $resultado = ['status' => false, 'msg' => $e->getMessage()];
+                }
+            }
+        } else {
+            $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $comprobanteActivo);
+        }
+        if (! $resultado['status']) {
+            echo "
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Error!',
+                text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+                confirmButtonText: 'Continuar',
+                confirmButtonColor: '#FF121A'
+            });
+        </script>";
+        } else {
 
         $ordenActivacion = $_POST['consecutivo'];
         $fechaActivacion = $_POST['fecha'];
@@ -423,6 +451,7 @@
                 } 
             })
         </script>";
+        }
     }
     ?>
     </div>

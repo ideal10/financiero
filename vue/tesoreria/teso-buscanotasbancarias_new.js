@@ -154,7 +154,7 @@ var app = new Vue({
 						Swal.fire({
 							icon: 'error',
 							title: 'Error!',
-							text: 'No se anulo la nota bancaria',
+							text: response.data.msg || 'No se anulo la nota bancaria',
 							confirmButtonText: 'Continuar',
 							confirmButtonColor: '#FF121A',
 							timer: 2500

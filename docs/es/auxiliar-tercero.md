@@ -35,9 +35,17 @@ Como en la página legacy:
 
 **Exportaciones** (con los filtros del último Generar):
 
-- PDF, con `pdfauxiliarcuentacon.php`, el mismo de los otros auxiliares, con
-  los campos que le mandaba la página legacy;
-- Excel, con las columnas del Excel legacy (`cont-auxiliarterceroexcel.php`).
+- PDF (`auxiliar_tercero.pdf`), en el formato nuevo de documentos
+  (`App\Pdf\ListingPdf`), horizontal: el tercero y el periodo en el
+  encabezado, el tercero con su nombre, el centro de costo, el número de
+  movimientos y el saldo final en recuadros, el saldo inicial, una fila por
+  línea (fecha, comprobante, centro de costo, cuenta, detalle, saldo anterior,
+  débito, crédito y saldo final) y los totales;
+- Excel (`auxiliar_tercero.xlsx`), en la paleta de la interfaz
+  (`App\Spreadsheet\ListingSpreadsheet`): entidad con logo, título y filtros
+  arriba, el saldo inicial, cada línea con sus columnas, encabezados fijos con
+  filtro, celdas con su tipo (fecha, texto para comprobantes y cuentas,
+  montos) y los totales al final.
 
 **Doble clic** sobre el número de comprobante: abre el comprobante en otra
 pestaña (`/contabilidad/procesos/comprobantes/buscar/{categoría}/{tipo}/{consecutivo}`).
@@ -53,6 +61,7 @@ genera el auxiliar de una vez.
 |---|---|
 | `cont-auxiliartercero.php` | Redirige a la pantalla nueva. No recibía parámetros por URL. |
 | `cont-auxiliarterceroexcel.php` | Retirado: ya nadie lo llama. |
+| `pdfauxiliarcuentacon.php` | Sigue igual para otras pantallas; esta ya no lo usa. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`) apunta a la
 pantalla nueva. El permiso es el de esa opción (`w` en
@@ -119,11 +128,6 @@ con contabilidad:
 8. **No se excluyen los centros de costo de otras entidades**
    (`centrocosto.entidad = 'N'`), y no hay opciones de Consolidado, Cierre ni
    Sin reversión: los documentos reversados siempre cuentan.
-9. **PDF:** el encabezado dice "Cuenta:" seguido del nombre del tercero (la
-   página legacy mandaba el nombre en el campo de la cuenta y no mandaba
-   cuenta), la columna Tercero trae solo el nombre y no hay cuenta por línea.
-10. **Excel:** la columna `TERCERO` trae el nombre y `NOMBRE TERCERO` va vacía;
-    no lleva fila de totales.
 
 ## Qué cambió
 
@@ -136,8 +140,14 @@ Los números son los mismos. Cambió lo siguiente:
 - **Tercero:** el servidor también exige que venga.
 - **Exportaciones:** se piden después de Generar. La página legacy exportaba el
   formulario aunque estuviera vacío.
-- **Excel:** es un `.xls` real con formato numérico. La página legacy mandaba
-  una tabla HTML con extensión `.xls`.
+- **Excel:** es un `.xlsx` en la paleta de la interfaz. La página legacy
+  mandaba una tabla HTML con extensión `.xls` en la que la columna `TERCERO`
+  traía el nombre y `NOMBRE TERCERO` iba vacía, sin saldo inicial ni totales.
+  Ahora el tercero va en los filtros y lleva el saldo inicial y los totales.
+- **PDF:** lo genera el servidor. Antes era `pdfauxiliarcuentacon.php`, el del
+  auxiliar por cuenta: el encabezado decía "Cuenta:" seguido del nombre del
+  tercero, la columna Tercero traía solo el nombre y no había cuenta por
+  línea.
 
 ## Cómo se comprobó
 
@@ -159,7 +169,7 @@ los 14 dígitos que iban a las exportaciones y totales.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/ThirdPartyMovements/`: `ThirdPartyMovementsCalculator`, `ThirdPartyMovementsCriteria`, `ThirdPartyMovementsEntry`, `ThirdPartyMovementsResult` |
-| Filtros y Excel | `ThirdPartyMovementsRequest`, `ThirdPartyMovementsSpreadsheet` |
+| Filtros y exportaciones | `ThirdPartyMovementsRequest`, `ThirdPartyMovementsSpreadsheet`, `ThirdPartyMovementsPdf` |
 | Vigencia del usuario | `App\Accounting\UserFiscalYear` |
 | Compartido | `App\Accounting\LegacyNames`, `App\Accounting\ThirdPartySearch`, `App\Accounting\CostCenterRepository` |
 | Controlador | `Controladores/Contabilidad/Reportes/AuxiliarTercero.php` |

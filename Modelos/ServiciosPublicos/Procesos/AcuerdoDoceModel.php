@@ -35,7 +35,11 @@ class AcuerdoDoceModel extends Mysql
         return $result['cuentacaja'] != null ? $result['cuentacaja'] : "";
     }
 
-    public function saveAcuerdo(array $formAcuerdo) 
+    /**
+     * Saves the payment agreement and its type 39 voucher (through VoucherStore, for
+     * $strUsuario); a refused voucher rolls the agreement back and its message is returned.
+     */
+    public function saveAcuerdo(array $formAcuerdo, string $strUsuario = "") 
     {
         try {
             $this->fechaAcuerdo = (string) $formAcuerdo['busqueda']['fechaAcuerdo'];
@@ -70,76 +74,35 @@ class AcuerdoDoceModel extends Mysql
                 $this->motivoAcuerdo
             ]);
 
-            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,estado) Values (?, ?, ?, ?, ?)";
-            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
-
-            $this->insert($sqlComprobanteCab, [
-                $requestId,
-                $this->tipoComprobante,
-                $this->fechaAcuerdo,
-                "Acuerdo de pago de la factura $this->numeroFactura",
-                "1"
-            ]);
-
             $listadoCuentasAcuerdo = getConceptoDet('01', 10, 'AP', '02');
             $cuentaAcuerdo = $listadoCuentasAcuerdo[0]['cuenta'];
             $listadoCuentasServicio = getConceptoDet('01', 10, 'SS', '02', "", "", false, "debito");
             $cuentaServicio = $listadoCuentasServicio[0]['cuenta'];
-            $vigencia = date('Y', strtotime($this->fechaAcuerdo));
+            $tercero = (string) $this->documento;
 
-            /* Reclasificar cuenta 13 de facturacion a cuenta 13 de acuerdo de pago */
-            $this->insert($sqlComprobanteDet, [
-                "$this->tipoComprobante $requestId",
-                $cuentaServicio,
-                $this->documento,
-                '02',
-                "Reclasificacion a cuenta de acuerdo",
-                0,
-                $this->valorFactura,
-                '1',
-                $vigencia
-            ]);
-
-            $this->insert($sqlComprobanteDet, [
-                "$this->tipoComprobante $requestId",
-                $cuentaAcuerdo,
-                $this->documento,
-                '02',
-                "Reclasificacion a cuenta de acuerdo",
-                $this->valorFactura,
-                0,
-                '1',
-                $vigencia
-            ]);
-
-            /* Ingreso de abono a la cuenta de banco o caja */
-
-            $this->insert($sqlComprobanteDet, [
-                "$this->tipoComprobante $requestId",
-                $cuentaAcuerdo,
-                $this->documento,
-                '02',
-                "Abono de acuerdo de pago",
-                0,
-                $this->valorAbono,
-                '1',
-                $vigencia
-            ]);
-
-            $this->insert($sqlComprobanteDet, [
-                "$this->tipoComprobante $requestId",
-                $this->cuentaIngreso,
-                $this->documento,
-                '02',
-                "Abono de acuerdo de pago",
-                $this->valorAbono,
-                0,
-                '1',
-                $vigencia
-            ]);
+            $lineas = [
+                /* Reclasificar cuenta 13 de facturacion a cuenta 13 de acuerdo de pago */
+                \App\Accounting\Voucher\VoucherLine::of((string) $cuentaServicio, $tercero, '02', "Reclasificacion a cuenta de acuerdo", 0.0, $this->valorFactura),
+                \App\Accounting\Voucher\VoucherLine::of((string) $cuentaAcuerdo, $tercero, '02', "Reclasificacion a cuenta de acuerdo", $this->valorFactura, 0.0),
+                /* Ingreso de abono a la cuenta de banco o caja */
+                \App\Accounting\Voucher\VoucherLine::of((string) $cuentaAcuerdo, $tercero, '02', "Abono de acuerdo de pago", 0.0, $this->valorAbono),
+                \App\Accounting\Voucher\VoucherLine::of((string) $this->cuentaIngreso, $tercero, '02', "Abono de acuerdo de pago", $this->valorAbono, 0.0),
+            ];
 
             $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $this->numeroFactura";
             $this->update($sqlFactura, ["A"]);
+
+            /* The type 39 voucher goes through VoucherStore last: a refusal (InvalidVoucherWrite) rolls the agreement back. */
+            $con = \App\Database::mysqli();
+            (new \App\Accounting\Voucher\VoucherStore($con))->create(
+                $this->tipoComprobante,
+                (int) $requestId,
+                $this->fechaAcuerdo,
+                "Acuerdo de pago de la factura $this->numeroFactura",
+                $lineas,
+                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
 
             $this->commit();
             return ["status" => true, "msg" => "Acuerdo de pago realizado con exito", "id" => $requestId];
@@ -220,7 +183,11 @@ class AcuerdoDoceModel extends Mysql
         return ["data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas];
     }
 
-    public function anulaAcuerdo(int $consecutivo, int $numeroFactura)
+    /**
+     * Annuls the agreement and its type 39 voucher (header and lines, through VoucherStore,
+     * for $strUsuario); a refused annulment rolls the agreement back.
+     */
+    public function anulaAcuerdo(int $consecutivo, int $numeroFactura, string $strUsuario = "")
     {
         try {
             $this->beginTransaction();
@@ -231,8 +198,11 @@ class AcuerdoDoceModel extends Mysql
             $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $numeroFactura";
             $this->update($sqlFactura, ["S"]);
 
-            $sqlComprobanteCab = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '$this->tipoComprobante'AND numerotipo = '$consecutivo'";
-            $this->update($sqlComprobanteCab, ['0']);
+            $con = \App\Database::mysqli();
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, $consecutivo);
+            if ((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)) {
+                (new \App\Accounting\Voucher\VoucherStore($con))->annul($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
+            }
 
             $this->commit();
             return ["status" => true, "msg" => "Factura anulada con exito"];

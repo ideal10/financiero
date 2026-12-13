@@ -71,14 +71,16 @@
 
             date_default_timezone_set('America/Bogota');
 
+            /* The issue and its voucher (type 62, through VoucherStore) are written in one transaction. */
+            $linkbd->begin_transaction();
             $sqlInventario = "INSERT INTO almginventario (fecha, tipomov, tiporeg, valortotal, usuario, estado, nombre, consec, vigenciadoc) VALUES ('$fecha', '2', '03', $total, '$_SESSION[cedulausu]', 'S', '$descripcion', $consecutivo, '$vigencia') ";
             mysqli_query($linkbd, $sqlInventario);
 
             $sqlSalida= "INSERT INTO alm_salida_activos_cab (consecutivo, tipo_movimiento, fecha, descripcion, valor_total, estado) VALUES ($consecutivo, '203', '$fecha', '$descripcion', $total, 'S')";
             mysqli_query($linkbd, $sqlSalida);
 
-            $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $total, $total, '1') ";
-            mysqli_query($linkbd, $sqlComprobante);
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
+            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, (string) $descripcion);
 
             for ($i=0; $i < count((array) $_POST['listaArticulos']); $i++) { 
                 
@@ -116,13 +118,20 @@
                 $sqlSalidaDet = "INSERT INTO alm_salida_activos_det (consecutivo, bodega, cc, cod_articulo, cantidad, valor_unitario, valor_total, estado) VALUES ($consecutivo, '$bodega', '$cc', '$codArticulo', '$cantidadSalida', $valorUnitario, $valorTotal, 'S')";
                 mysqli_query($linkbd, $sqlSalidaDet);
     
-                $sqlComprobanteDeb = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaDebito', '$nitEntidad', '$cc', 'Salida por traslado a activos fijos', '', $valorTotal, 0, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codArticulo', $cantidadSalida, '$bodega')";
-                mysqli_query($linkbd, $sqlComprobanteDeb);
-    
-                $sqlComprobanteCred = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion) VALUES ('$tipoComprobante $consecutivo', '$cuentaCredito', '$nitEntidad', '$cc', 'Salida por traslado a activos fijos', '', 0, $valorTotal, '1', '$vigencia', '$tipoComprobante', '$consecutivo', '$codArticulo', $cantidadSalida, '$bodega')";
-                mysqli_query($linkbd, $sqlComprobanteCred);
+                $extra = ['asset_number' => (float) $codArticulo, 'quantity' => (float) $cantidadSalida, 'warehouse_location' => (string) $bodega];
+                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $nitEntidad, (string) $cc, 'Salida por traslado a activos fijos', (float) $valorTotal, 0.0, $extra));
+                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $nitEntidad, (string) $cc, 'Salida por traslado a activos fijos', 0.0, (float) $valorTotal, $extra));
     
                 $out['insertaBien'] = true;
+            }
+
+            $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+            if ($resultadoComprobante['status']) {
+                $linkbd->commit();
+            } else {
+                $linkbd->rollback();
+                $out['insertaBien'] = false;
+                $out['msg'] = $resultadoComprobante['msg'];
             }
         }
         else {

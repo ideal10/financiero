@@ -213,7 +213,7 @@ class OtrosRecaudos extends Controllers
     }
     
     public function save() {
-        $result = $this->model->insertOtrosCobros($this->request['cabecera'], $this->request['listado_conceptos_agregados'], $this->request['valor_total']);
+        $result = $this->model->insertOtrosCobros($this->request['cabecera'], $this->request['listado_conceptos_agregados'], $this->request['valor_total'], (string) $_SESSION['cedulausu']);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
     }
 
@@ -225,7 +225,7 @@ class OtrosRecaudos extends Controllers
 
     public function anular()
     {
-        $result = $this->model->setAnulaRecaudo($this->request['id']);
+        $result = $this->model->setAnulaRecaudo($this->request['id'], (string) $_SESSION['cedulausu']);
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
     }
 

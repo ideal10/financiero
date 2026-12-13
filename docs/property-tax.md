@@ -110,10 +110,12 @@ over the installments in order; its consecutive numbers `tesoabono.id_abono`
 and the type 34 voucher (money into the collecting account against
 `tesoparametros.cuentapuente`). The fiscal years the payment settles get a type
 5 receipt that settles against the bridge account. Local writes run in one
-transaction; if they fail, the AMS payment is reversed. A reversal (movement
-401, voucher 2034) mirrors the receipt's lines and reverses the AMS payment
-last, so an AMS refusal leaves nothing changed. `amsPaymentOf()` finds the AMS
-payment behind older abonos.
+transaction; if they fail, the AMS payment is reversed. Every voucher goes
+through `VoucherStore` with the caller's guard. A reversal (movement 401)
+leaves the original vouchers active and books their opposite: the receipt's
+as type 2005 with the receipt's number, the payment's as type 2034 with the
+reversal's number. It reverses the AMS payment last, so an AMS refusal leaves
+nothing changed. `amsPaymentOf()` finds the AMS payment behind older abonos.
 
 No screen uses it while agreements are kept in financiero (see "Agreements and
 payments"); `api/agreement-payment-voucher*.php` still number their vouchers
@@ -160,13 +162,25 @@ the bridge account, cash account and environmental-surcharge setting from
 
 All require the inbound bearer token (`ams_require_inbound_token()`).
 
+Every voucher is written through `App\Accounting\Voucher\VoucherStore`, so it
+must balance, its type and number must be free among active vouchers, and its
+period must be open. The endpoints that write or void a voucher, but for the
+electronic payments, **require `user_document`**: the ID document of the AMS
+user who made the change (`App\Treasury\PropertyTax\Accounting\AmsUser`).
+The voucher is written only if that user's period is open in financiero
+(`dominios` `PERMISO_MODIFICA_DOC`, as for a financiero user); otherwise, or
+without `user_document`, the endpoint answers 422 with the reason. Electronic
+payments (`electronic-payment-voucher.php`, `ica-electronic-payment-voucher.php`)
+are the one exception: nobody in AMS makes them, so they skip the
+closed-period check (`WriteGuard::amsElectronicPayment()`).
+
 | Endpoint | AMS caller | Does | Writes |
 |---|---|---|---|
-| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt; idempotent on `electronic_payment_id` | receipt tables, `ams_electronic_payment_vouchers` |
-| `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
-| `agreement-payment-voucher-reversal.php` | same | Voids the type 34 voucher and its receipts | same |
-| `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void | vouchers, `ams_settlement_vouchers` |
-| `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void | same |
+| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Books an eCollect/Wompi payment as a type 5 receipt, linked to its voucher (`id_comp`); idempotent on `electronic_payment_id`; no `user_document` | receipt tables, `ams_electronic_payment_vouchers` |
+| `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Type 34 into the bridge account plus a type 5 receipt for the settled years; idempotent on `payment_consecutive`; requires `user_document` | vouchers, receipt tables, `ams_agreement_payment_vouchers` |
+| `agreement-payment-voucher-reversal.php` | same | Voids (header and lines) the type 34 voucher and its receipts; requires `user_document` | same |
+| `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 18 voucher / void (header and lines); requires `user_document` | vouchers, `ams_settlement_vouchers` |
+| `exemption-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Type 32/33 voucher / void (header and lines); requires `user_document` | same |
 | `property-tax-liquidations.php` | `SyncPropertyTaxLiquidation` | **Mirror**: writes the invoice into `tesoliquidapredial` / `_det` / `_desc` (deleted at the cutover) | gen-1 mirror |
 | `property-tax-liquidation-state.php` | `SyncPropertyTaxLiquidation` | Sets the mirror's state (S open, P paid, N annulled) and `tesoprediosavaluos.pago` | gen-1 mirror |
 | `treasury-parameters.php` | none (retired) | Statute article texts, treasurer, clearance signer; AMS now keeps them in its document settings | — |
@@ -228,10 +242,13 @@ embeds (`teso-ams-*`, `teso-paz-y-salvo`, `teso-predial-autorizado`,
   `tesoingresos_predial_det` and `conceptoscontables_det`.
 - **Ver / imprimir** (`teso-recibocajaver.php`, `teso-pdfrecaja01.php`): read
   the receipt, the mirror and the gen-1 agreement tables.
-- **Anular** (`teso-anularecibocaja.php`, active), **Buscar**
-  (`teso-buscarecibocaja.php`) and **re-post search**
-  (`cont-buscarecibocaja-reflejar.php`): annul through `ReceiptAnnulment`, AMS
-  first, then the vouchers, budget, mirror and receipt.
+- **Anular** (`tesoreria/recaudos/anular-recibos-caja`,
+  `App\Treasury\CashReceipt\Annulment`, which replaced
+  `teso-anularecibocaja.php`), **Buscar** (`teso-buscarecibocaja.php`) and
+  **re-post search** (`cont-buscarecibocaja-reflejar.php`): annul through
+  `ReceiptAnnulment`, AMS first, then the vouchers, budget, mirror and
+  receipt. Anular refuses the receipts of agreement payments (`tesoabono`),
+  whose settlement number is not an invoice.
 - **Cierre diario** (`teso-cierrecaja.php`, `teso-cierrecajaver.php`): read
   receipts, the mirror's year detail and `tesoabono`; write `tesocierrecaja`.
 - **Cambio de banco** (`teso-modificabancos.php`,
@@ -435,8 +452,8 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | File | Status | Tables | Writes |
 |---|---|---|---|
 | `Modelos/Contabilidad/Herramientas/EstadoComprobantes/ReportePredialReciboCajaModel.php` | no active menu | `tesoliquidapredial` | — |
-| `teso-anularecibocaja.php` | live | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
-| `teso-anularrecibover.php` | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
+| `teso-anularecibocaja.php` (now `App\Treasury\CashReceipt\Annulment`) | live | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |
+| `teso-anularrecibover.php` (now `App\Treasury\CashReceipt\Annulment`) | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | — |
 | `teso-bancopredial.php` | retired | `bancopredial` | `bancopredial` |
 | `teso-buscarecibocaja-rg.php` | retired | `tesoliquidapredial` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoreciboscaja` |
 | `teso-buscarecibocaja.php` | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

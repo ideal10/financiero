@@ -609,16 +609,11 @@ titlepag();
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-					$sqlr = "delete from comprobante_cab where numerotipo='$_POST[idcomp]' and tipo_comp='35'";
-					mysqli_query($linkbd, $sqlr);
-					//***busca el consecutivo del comprobante contable
+					/* The voucher (type 35) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
 					$consec = $_POST['idcomp'];
-					//***cabecera comprobante
-					$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,35,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,$_POST[totalc],$_POST[totalc],0,'1')";
-					mysqli_query($linkbd, $sqlr);
-					$idcomp = mysqli_insert_id($linkbd);
-					$sqlr = "delete from comprobante_det where id_comp='35 $_POST[idcomp]'";
-					mysqli_query($linkbd, $sqlr);
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(35, (int) $consec);
+					\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 
@@ -644,19 +639,21 @@ titlepag();
 										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 										//echo "-Valor:".$_POST[dvalores][$x];
 										$valordeb = 0;
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('35 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . "," . $valordeb . ",'1','" . $_POST['vigencia'] . "','35','$consec')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 										//									echo "<br>".$sqlr;
 										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
 										$valorcred = 0;
-										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('35 $consec','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . "," . $valordeb . ",'1','" . $_POST['vigencia'] . "','35','$consec')";
-										mysqli_query($linkbd, $sqlr);
+										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 										$vi = $_POST['dvalores'][$x] * ($porce / 100);
 									}
 								}
 								//echo "Conc: $sqlr <br>";
 							}
 						}
+					}
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+					if (!$resultado['status']) {
+						echo "<script>alert(" . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 					}
 				}
 				?>

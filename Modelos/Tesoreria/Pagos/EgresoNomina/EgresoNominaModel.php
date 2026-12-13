@@ -585,12 +585,27 @@
             return $request;
         }
 
-        public function updateAnular(int $intConsecutivo){
+        /**
+         * Annuls the disbursement and its type 17 voucher (header and lines,
+         * through VoucherStore, for $strUsuario). Returns the voucher's
+         * refusal message, writing nothing, when it cannot be annulled.
+         */
+        public function updateAnular(int $intConsecutivo, string $strUsuario = ""){
             $this->intConsecutivo = $intConsecutivo;
-            $request = $this->update("UPDATE tesoegresosnomina SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);
+            $conComprobantes = \App\Database::mysqli();
+            $key = new \App\Accounting\Voucher\VoucherKey(17, $this->intConsecutivo);
+            try {
+                if((new \App\Accounting\Voucher\VoucherReader($conComprobantes))->activeHeaderExists($key)){
+                    (new \App\Accounting\Voucher\VoucherStore($conComprobantes))->annul(
+                        $key,
+                        \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), $strUsuario)
+                    );
+                }
+            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                return $e->getMessage();
+            }
+            $this->update("UPDATE tesoegresosnomina SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);
             $request = $this->update("UPDATE tesoegresosnomina_det SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);
-            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '17' AND numerotipo = $this->intConsecutivo",[0]);
-            $request = $this->delete("DELETE FROM comprobante_det WHERE  tipo_comp = '17' AND numerotipo = $this->intConsecutivo");
 
             //Dejo habilitado nuevamente los descuentos y sus cuotas que ya estaban como pagos.
             $sql = "SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo AND tipo = 'DS'";

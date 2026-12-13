@@ -6,7 +6,14 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
+use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Http\JsonResponse;
+use App\Treasury\PropertyTax\Accounting\AmsUser;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
 use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
@@ -29,7 +36,11 @@ ams_require_inbound_token();
  * AMS decides which years are settled and sends their amounts, so nothing here
  * recomputes a liquidation. The call is idempotent on `payment_consecutive`.
  * The receipt is dated when it is booked (CashReceiptAccounting::recordReceipt()
- * uses NOW()), exactly as for electronic payments.
+ * uses today), exactly as for electronic payments.
+ *
+ * Both vouchers go through VoucherStore: they must balance, and the AMS user
+ * who registered the payment (`user_document`, see AmsUser) must have both
+ * dates open in financiero.
  */
 $input = json_decode(file_get_contents('php://input'), true);
 
@@ -57,6 +68,12 @@ if (! in_array($input['payment_method'], ['bank', 'cash'], true)) {
 
 if ($input['payment_method'] === 'bank' && empty($input['debit_account'])) {
     JsonResponse::send(422, ['error' => 'Missing field: debit_account']);
+}
+
+try {
+    $userDocument = AmsUser::document($input);
+} catch (InvalidPayloadException $e) {
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
 
 $paidOn = DateTime::createFromFormat('Y-m-d', (string) $input['paid_on']);
@@ -141,30 +158,24 @@ try {
         CashReceiptAccounting::assertBalanced($entries['lines']);
     }
 
+    $guard = WriteGuard::forUser(new ClosedPeriod($con), $userDocument);
+
     $con->begin_transaction();
 
-    // Stage 1: the collected money enters the bridge account.
-    $voucherType = AgreementPaymentService::VOUCHER_TYPE;
-    $stmt = $con->prepare(
-        'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-         VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)'
+    // Stage 1: the collected money enters the bridge account. The bridge line
+    // used to be written with an undefined credit, so the voucher never balanced.
+    (new VoucherStore($con))->create(
+        AgreementPaymentService::VOUCHER_TYPE,
+        $paymentConsecutive,
+        $paidOnDate,
+        $concept,
+        [
+            VoucherLine::of($debitAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, $amount, 0.0),
+            VoucherLine::of($bridgeAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, 0.0, $amount),
+        ],
+        HeaderTotals::Full,
+        $guard
     );
-    $stmt->bind_param('iissddd', $paymentConsecutive, $voucherType, $paidOnDate, $concept, $amount, $amount, $amount);
-    $stmt->execute();
-
-    $voucherId = "{$voucherType} {$paymentConsecutive}";
-    $costCenter = CashReceiptAccounting::COST_CENTER;
-    $stmt = $con->prepare(
-        "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo)
-         VALUES (?, ?, ?, ?, ?, ?, ?, '1', ?, ?, ?)"
-    );
-    $paymentYear = (int) $paidOn->format('Y');
-    $zero = 0.0;
-
-    foreach ([[$debitAccount, $amount, $zero], [$bridgeAccount, $zero, $amount]] as [$account, $debit, $credit]) {
-        $stmt->bind_param('sssssddiii', $voucherId, $account, $payerIdentification, $costCenter, $concept, $debit, $credito, $paymentYear, $voucherType, $paymentConsecutive);
-        $stmt->execute();
-    }
 
     // Stage 2: one property tax receipt for the fiscal years this payment settled.
     if ($entries !== null) {
@@ -176,7 +187,8 @@ try {
             $payerIdentification,
             $debitAccount,
             $paymentConsecutive,
-            $currentYear
+            $currentYear,
+            $guard
         );
     }
 
@@ -199,6 +211,12 @@ try {
     }
 
     JsonResponse::send(500, ['error' => 'Database error: ' . $e->getMessage()]);
+} catch (InvalidVoucherWrite $e) {
+    if ($con) {
+        $con->rollback();
+    }
+
+    JsonResponse::send(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {
     if ($con) {
         $con->rollback();

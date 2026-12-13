@@ -160,13 +160,17 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesosinrecaudossp where id_recaudo=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
-				//********Comprobante contable en 000000000000
-				$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp=36 and numerotipo=$row[0]";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='36 $row[0]'";
-				mysqli_query($linkbd, $sqlr);
+				/* The voucher (type 36) is annulled through VoucherStore, header and lines keeping their amounts, in one transaction with the settlement. */
+				$linkbd->begin_transaction();
+				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(36, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				if (!$resultado['status']) {
+					$linkbd->rollback();
+					echo "<script>alert(" . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} else {
 				$sqlr = "update tesosinrecaudossp set estado='N' where id_recaudo=$row[0]";
 				mysqli_query($linkbd, $sqlr);
+				$linkbd->commit();
+				}
 			}
 
 			$oculto = $_POST['oculto'];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\BankChange;
 
 use App\Accounting\ClosedPeriod;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankAccountDirectory;
 use App\Treasury\BankChange\BankChangeSearch;
@@ -172,7 +173,7 @@ final class InternalIncomeBankChangeRepositoryTest extends TestCase
         $con->query("UPDATE tesosinreciboscaja SET cuentabanco = '111009' WHERE id_recibos = 800");
 
         try {
-            $repository->record($request, $current, '1098', '2026-12-10 09:30:00');
+            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new ClosedPeriod($con), '1098'));
             $this->fail('A stale change was saved.');
         } catch (InvalidBankChange $e) {
             $this->assertStringContainsString('cambió mientras lo editaba', $e->getMessage());
@@ -287,7 +288,7 @@ final class InternalIncomeBankChangeRepositoryTest extends TestCase
             ('111005', '800200', '7788-99', 'Ahorros', 'S'),
             ('111009', '800200', '0000-00', 'Corriente', 'N')");
 
-        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), tipo_comp INT, numerotipo DOUBLE) ENGINE=InnoDB');
+        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL) ENGINE=InnoDB');
         $con->query("INSERT INTO comprobante_det (cuenta, detalle, tipo_comp, numerotipo) VALUES
             ('111001', 'Arriendos', 25, 800),
             ('111001', 'Plaza de mercado', 25, 800),
@@ -296,6 +297,9 @@ final class InternalIncomeBankChangeRepositoryTest extends TestCase
             ('110505', 'Parqueadero', 25, 803),
             ('111009', 'Maquinaria', 25, 805),
             ('111001', 'Recibo de caja 800', 5, 800)");
+        // The active header of every voucher, which VoucherStore checks before moving its lines.
+        $con->query('CREATE TABLE comprobante_cab (id_comp INT AUTO_INCREMENT PRIMARY KEY, numerotipo DOUBLE, tipo_comp INT, fecha DATE, concepto VARCHAR(300), estado VARCHAR(1)) ENGINE=InnoDB');
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) SELECT DISTINCT numerotipo, tipo_comp, '2026-12-01', '', '1' FROM comprobante_det");
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1098', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '4444', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '5555', '2026-06-30', '2026')");

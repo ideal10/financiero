@@ -251,13 +251,17 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT * FROM tesorecaudos WHERE id_recaudo=" . $_POST['var1'] . "";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
-				//********Comprobante contable en 000000000000
-				$sqlr = " UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp=2 AND numerotipo=$row[0]";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "UPDATE comprobante_det SET valdebito=0,valcredito=0 WHERE id_comp='2 $row[0]'";
-				mysqli_query($linkbd, $sqlr);
+				/* The voucher (type 2) is annulled through VoucherStore, header and lines keeping their amounts, in one transaction with the settlement. */
+				$linkbd->begin_transaction();
+				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(2, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				if (!$resultado['status']) {
+					$linkbd->rollback();
+					echo "<script>Swal.fire({icon: 'error', title: 'Error', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";
+				} else {
 				$sqlr = "UPDATE tesorecaudos SET estado='N' WHERE id_recaudo=$row[0]";
 				mysqli_query($linkbd, $sqlr);
+				$linkbd->commit();
+				}
 
 				//echo "<script>";
 			}

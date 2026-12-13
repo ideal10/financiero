@@ -150,6 +150,8 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallac5" style="height:68.5%; width:99.6%;overflow-x:hidden">
 			<?php
 			if ($_POST['oculto'] == "3") {
+				/* Undoing the approval deletes its voucher (type 4) through VoucherStore, in one transaction with the approval. */
+				$linkbd->begin_transaction();
 				$sqlr = "DELETE FROM humnomina_aprobado WHERE id_nom='$_POST[descod]'";
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "DELETE FROM pptocomprobante_cab WHERE numerotipo='$_POST[descod]' AND tipo_comp='9'";
@@ -160,11 +162,17 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "UPDATE humnom_presupuestal SET estado='S' WHERE id_nom='$_POST[descod]'";
 				mysqli_query($linkbd, $sqlr);
-				$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo='$_POST[descod]' AND tipo_comp='4'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "DELETE FROM comprobante_det WHERE numerotipo='$_POST[descod]' AND tipo_comp='4'";
-				mysqli_query($linkbd, $sqlr);
-				echo "<script>despliegamodalm('visible','3','Se Deshizo la aprobaciÃ³n de la nomina NÂº:$_POST[descod]');</script>";
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $_POST['descod']);
+				try {
+					if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+						(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					}
+					$linkbd->commit();
+					echo "<script>despliegamodalm('visible','3','Se Deshizo la aprobaciÃ³n de la nomina NÂº:$_POST[descod]');</script>";
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					$linkbd->rollback();
+					echo "<script>despliegamodalm('visible', '2', " . json_encode($e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				}
 			}
 			$crit1 = " ";
 			$crit2 = " ";

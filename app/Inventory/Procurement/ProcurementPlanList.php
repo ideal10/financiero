@@ -6,12 +6,12 @@ namespace App\Inventory\Procurement;
 
 /**
  * The annual procurement plan (plan anual de adquisiciones) entries listed
- * on its search screen, as exported to PDF.
+ * on its search screen, as exported to PDF and Excel.
  */
 final readonly class ProcurementPlanList
 {
     /**
-     * @param  list<array{code: string, description: string, startDate: string, duration: string, procurementMethod: string, fundingSource: string, estimatedValue: float, currentYearValue: float, responsible: string}>  $rows
+     * @param  list<array{code: string, description: string, startDate: string, duration: string, procurementMethod: string, fundingSource: string, estimatedValue: float, currentYearValue: float, responsible: string, unspscCodes: string}>  $rows
      */
     public function __construct(public array $rows)
     {
@@ -20,7 +20,7 @@ final readonly class ProcurementPlanList
     /**
      * Reads the rows the screen posts as JSON (codigo, descripcion, fecha,
      * duracion_estimada, dias, nombre_modalidad, nombre_fuente,
-     * valor_estimado, valor_vigencia, contacto_respon).
+     * valor_estimado, valor_vigencia, contacto_respon, codigos_unspsc).
      *
      * @param  array<array-key, mixed>  $data
      */
@@ -42,6 +42,7 @@ final readonly class ProcurementPlanList
                 'estimatedValue' => (float) ($row['valor_estimado'] ?? 0),
                 'currentYearValue' => (float) ($row['valor_vigencia'] ?? 0),
                 'responsible' => trim((string) preg_replace('/\s+/u', ' ', (string) ($row['contacto_respon'] ?? ''))),
+                'unspscCodes' => self::unspscCodes((string) ($row['codigos_unspsc'] ?? '')),
             ];
         }
 
@@ -54,6 +55,15 @@ final readonly class ProcurementPlanList
     public static function duration(int $months, int $days): string
     {
         return $months.' '.($months === 1 ? 'mes' : 'meses').' y '.$days.' '.($days === 1 ? 'día' : 'días');
+    }
+
+    /**
+     * The UNSPSC codes as stored ("43211500-43211507") listed with commas:
+     * "43211500, 43211507".
+     */
+    public static function unspscCodes(string $codes): string
+    {
+        return implode(', ', array_filter(array_map('trim', explode('-', $codes)), fn (string $code): bool => $code !== ''));
     }
 
     public function estimatedTotal(): float

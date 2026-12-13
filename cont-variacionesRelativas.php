@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Variaciones relativas now lives at
+ * contabilidad/herramientas/estado-comprobantes/variaciones-relativas
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas.php,
+ * App\Accounting\RelativeVariations), which lists the same rows, with the
+ * notes and the Excel. No screen links here with parameters, so this page
+ * only forwards. The code below is kept only as a record. See
+ * docs/es/variaciones-relativas.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/variaciones-relativas');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 ini_set('max_execution_time', 3600);

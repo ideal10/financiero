@@ -1,3 +1,14 @@
+<?php
+/**
+ * RETIRED: the Excel of Anular recibo de caja is now built by
+ * AnularReciboCaja::excel() (App\Treasury\CashReceipt\CashReceiptSpreadsheet)
+ * with every receipt of the search, not only the page on screen. Nothing
+ * posts here any more; a stray request opens the search. The code below is
+ * kept only as a record.
+ */
+header('Location: tesoreria/recaudos/anular-recibos-caja/buscar');
+exit;
+?>
 <?php  
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;

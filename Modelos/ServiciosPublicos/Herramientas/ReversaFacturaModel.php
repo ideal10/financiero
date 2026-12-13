@@ -174,22 +174,15 @@
             return true;
         }
 
-        public function reversaContabilidad($numeroFactura, $fecha, $documentoCliente, $items) {
-            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
-            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        /**
+         * Writes the invoice's reversal voucher (type 2029, the invoice's number) through
+         * VoucherStore for $strUsuario. An invoice without amounts gets no voucher.
+         *
+         * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+         */
+        public function reversaContabilidad($numeroFactura, $fecha, $documentoCliente, $items, string $strUsuario = "") {
             $tipoComprobante = 2029;
-            $idComprobante = "$tipoComprobante $numeroFactura";
-            $vigencia = date('Y', strtotime($fecha));
-
-            $dataCab = [
-                $numeroFactura,                                     //numerotipo
-                $tipoComprobante,                                   //tipo_comp
-                "$fecha",                                           //fecha
-                "Reversión de la factura número $numeroFactura",    //concepto
-                "1"                                                 //estado
-            ];
-
-            $this->insert($sqlComprobanteCab, $dataCab);
+            $lineas = [];
 
             foreach ($items as $key => $item) {
                 $servicioId = $item['servicio_id'];
@@ -216,36 +209,26 @@
                             if ($cuenta['debito'] == 'S') $cuentaDebito = $cuenta['cuenta'];
                             if ($cuenta['credito'] == 'S') $cuentaCredito = $cuenta['cuenta'];
                         }
+                        $detalle = "Reversion del concepto {$concepto['desc']} del servicio {$rowServicio['nombre']}";
                         // Debito
-                        $arrDataDebito = [
-                            "$idComprobante",
-                            $cuentaCredito,
-                            "$documentoCliente",
-                            "$rowServicio[cc]",
-                            "Reversion del concepto {$concepto['desc']} del servicio {$rowServicio['nombre']}",
-                            $concepto['valor'],
-                            0,
-                            '1',
-                            "$vigencia"
-                        ];
-
+                        $lineas[] = \App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $documentoCliente, (string) $rowServicio['cc'], $detalle, (float) $concepto['valor'], 0.0);
                         // Credito
-                        $arrDataCredito = [
-                            "$idComprobante",
-                            $cuentaDebito,
-                            "$documentoCliente",
-                            "$rowServicio[cc]",
-                            "Reversion del concepto {$concepto['desc']} del servicio {$rowServicio['nombre']}",
-                            0,
-                            $concepto['valor'],
-                            '1',
-                            "$vigencia"
-                        ];
-
-                        $this->insert($sqlComprobanteDet, $arrDataDebito);
-                        $this->insert($sqlComprobanteDet, $arrDataCredito);
+                        $lineas[] = \App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documentoCliente, (string) $rowServicio['cc'], $detalle, 0.0, (float) $concepto['valor']);
                     }
                 }
+            }
+
+            if ($lineas !== []) {
+                $con = \App\Database::mysqli();
+                (new \App\Accounting\Voucher\VoucherStore($con))->create(
+                    $tipoComprobante,
+                    (int) $numeroFactura,
+                    (string) $fecha,
+                    "Reversión de la factura número $numeroFactura",
+                    $lineas,
+                    \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+                );
             }
 
             return true;
@@ -284,12 +267,6 @@
             $this->delete($sql);
 
             $sql = "DELETE FROM srvdetalles_facturacion WHERE numero_facturacion = $formData[nuevoNumeroFactura]";
-            $this->delete($sql);
-
-            $sql = "DELETE FROM comprobante_cab WHERE tipo_comp = 2029 AND numerotipo = $formData[numeroFactura]";
-            $this->delete($sql);
-
-            $sql = "DELETE FROM comprobante_det WHERE tipo_comp = 2029 AND numerotipo = $formData[numeroFactura]";
             $this->delete($sql);
         }
 

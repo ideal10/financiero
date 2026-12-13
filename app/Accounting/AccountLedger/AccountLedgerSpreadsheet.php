@@ -5,159 +5,185 @@ declare(strict_types=1);
 namespace App\Accounting\AccountLedger;
 
 use App\Pdf\Issuer;
-use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use App\Spreadsheet\ListingSpreadsheet;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
- * The account ledger in the two layouts the legacy screen exported:
+ * The account ledger's Excel in the interface palette (ListingSpreadsheet),
+ * with the data of the two layouts the legacy screen exported:
  *
- * - build() as "Exportar Excel" (cont-auxiliarcuentaexcel_new.php): a title
- *   block, one row per entry and the totals;
- * - buildDetailed() as "Exportar Excel Ant" (cont-auxiliarcuentaexcel.php):
- *   every column, the account and the third party with their names.
+ * - build(), "Exportar Excel": one row per entry with the voucher, cost
+ *   center, third party, detail and the running balance, and the opening
+ *   balance, debits, credits and closing balance in the totals row;
+ * - buildDetailed(), "Exportar Excel Ant": every column, the account and the
+ *   third party with their names, and the debit and credit totals.
  *
+ * The account, the period and the screen's options go in the filters line.
  * The running balances and totals go with the 14 significant digits the
  * legacy screen handed to its exports (AccountLedgerResult::exported()).
+ *
+ *     $spreadsheet = (new AccountLedgerSpreadsheet($issuer, $criteria, $ledger, '12/12/2026 10:30', Branding::logoPath()))->build();
  */
 final readonly class AccountLedgerSpreadsheet
 {
-    public const string FILE_NAME = 'Cont-auxiliar_cuenta.xls';
+    public const string FILE_NAME = 'auxiliar_cuenta.xlsx';
 
-    public const string DETAILED_FILE_NAME = 'auxiliarcuentas.xls';
+    public const string DETAILED_FILE_NAME = 'auxiliar_cuenta_detallado.xlsx';
+
+    private const string TITLE = 'Auxiliar por cuenta';
 
     /**
-     * @param  string  $period  as the screen shows it ("2026-01-01 - 2026-03-31")
+     * @param  string  $generatedAt  when the file was made, as shown under the title
+     * @param  string  $logoPath  the entity logo, left out when the file does not exist
      */
-    public function __construct(private Issuer $issuer, private AccountLedgerResult $ledger, private string $period)
-    {
+    public function __construct(
+        private Issuer $issuer,
+        private AccountLedgerCriteria $criteria,
+        private AccountLedgerResult $ledger,
+        private string $generatedAt,
+        private string $logoPath = '',
+    ) {
     }
 
     public function build(): Spreadsheet
     {
-        $spreadsheet = $this->spreadsheet('AUXILIAR CUENTA');
-        $sheet = $spreadsheet->getActiveSheet();
-        $titles = [$this->issuer->name, $this->issuer->taxId, 'Movimientos contables', $this->period, "{$this->ledger->account} - {$this->ledger->accountName}"];
-        foreach ($titles as $index => $title) {
-            $row = $index + 1;
-            $sheet->mergeCells("A{$row}:J{$row}");
-            $sheet->setCellValue("A{$row}", $title);
-            $sheet->getStyle("A{$row}")->getFont()->setName('Arial')->setSize($row === 1 ? 16 : 12)->setBold(true)->getColor()->setARGB('FFFFFFFF');
-            $sheet->getStyle("A{$row}")->getAlignment()->setVertical(Alignment::VERTICAL_CENTER);
-            if ($row < 5) {
-                $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            }
-        }
-        $sheet->getStyle('A1:F5')->getFill()->setFillType('solid')->getStartColor()->setRGB('61CBF3');
-        $sheet->getStyle('A5:J5')->getFill()->setFillType('solid')->getStartColor()->setRGB('4D93D9');
-        $this->header($sheet, 6, ['FECHA', 'TIPO COMP', 'NO COMP', 'CC', 'TERCERO', 'DETALLE', 'SALDO ANT.', 'DEBITO', 'CREDITO', 'NUEVO SALDO'], '53A1CA');
-
-        $row = 6;
-        foreach ($this->ledger->entries as $entry) {
-            $row++;
-            $this->texts($sheet, $row, [$entry->date, $entry->voucherTypeName, $entry->voucherNumber, $entry->costCenter, "{$entry->thirdParty} - {$entry->thirdPartyName}", $entry->detail]);
-            $this->amounts($sheet, $row, 'G', [AccountLedgerResult::exported($entry->balanceBefore), $entry->debit, $entry->credit, AccountLedgerResult::exported($entry->balanceAfter)]);
-            $sheet->getStyle("A{$row}:J{$row}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-        }
-
-        $row++;
+        $columns = [
+            ['title' => 'Fecha', 'width' => 11, 'type' => ListingSpreadsheet::DATE],
+            ['title' => 'Tipo comprobante', 'width' => 20],
+            ['title' => 'No. comprobante', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'CC', 'width' => 6, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Tercero', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Nombre tercero', 'width' => 28],
+            ['title' => 'Detalle', 'width' => 40],
+            ['title' => 'Saldo anterior', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Débito', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Crédito', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Nuevo saldo', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+        ];
+        $rows = array_map(fn (AccountLedgerEntry $entry): array => ListingSpreadsheet::row([
+            $entry->date,
+            $entry->voucherTypeName,
+            $entry->voucherNumber,
+            $entry->costCenter,
+            $entry->thirdParty,
+            $entry->thirdPartyName,
+            $entry->detail,
+            AccountLedgerResult::exported($entry->balanceBefore),
+            $entry->debit,
+            $entry->credit,
+            AccountLedgerResult::exported($entry->balanceAfter),
+        ]), $this->ledger->entries);
         $totals = $this->ledger->exportedTotals();
-        $sheet->setCellValueExplicit("F{$row}", 'Totales:', DataType::TYPE_STRING);
-        $this->amounts($sheet, $row, 'G', array_values($totals));
-        $sheet->getStyle("F{$row}:J{$row}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
 
-        $sheet->getStyle("A6:J{$row}")->getFont()->setName('Arial')->setSize(9);
-        $sheet->getStyle("G7:J{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
-        $sheet->getStyle("A1:J{$row}")->applyFromArray(['borders' => [
-            'left' => ['borderStyle' => Border::BORDER_THICK],
-            'right' => ['borderStyle' => Border::BORDER_THICK],
-        ]]);
-        $this->autoSize($sheet, 'J');
-
-        return $spreadsheet;
+        return $this->listing($columns, $rows, [
+            'label' => 'TOTALES',
+            'values' => [7 => $totals['opening_balance'], 8 => $totals['total_debits'], 9 => $totals['total_credits'], 10 => $totals['closing_balance']],
+        ], 'Auxiliar');
     }
 
     public function buildDetailed(): Spreadsheet
     {
-        $spreadsheet = $this->spreadsheet('AUXILIAR CUENTAS');
-        $sheet = $spreadsheet->getActiveSheet();
-        foreach (["{$this->issuer->name} - {$this->issuer->taxId}", "MOVIMIENTOS CONTABLES - Periodo: {$this->period}"] as $index => $title) {
-            $row = $index + 1;
-            $sheet->mergeCells("A{$row}:M{$row}");
-            $sheet->setCellValue("A{$row}", $title);
-            $sheet->getStyle("A{$row}")->getFont()->setBold(true);
-            $sheet->getStyle("A{$row}")->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-            $sheet->getStyle("A{$row}")->getFill()->setFillType('solid')->getStartColor()->setRGB($row === 1 ? 'CCCCCC' : 'CCDDEE');
-        }
-        $this->header($sheet, 3, ['FECHA', 'TIPO COMPROBANTE', 'NO COMPROBANTE', 'CC', 'CUENTA', 'NOMBRE CUENTA', 'TERCERO', 'NOMBRE TERCERO', 'DETALLE', 'SALDO ANTERIOR', 'DEBITOS', 'CREDITOS', 'SALDO FINAL'], '0066FF');
+        $rows = array_map(fn (AccountLedgerEntry $entry): array => ListingSpreadsheet::row(self::detailedCells($entry)), $this->ledger->entries);
 
-        $row = 3;
-        foreach ($this->ledger->entries as $entry) {
-            $row++;
-            $this->texts($sheet, $row, [$entry->date, $entry->voucherTypeName, $entry->voucherNumber, $entry->costCenter, $entry->account, $entry->accountName, $entry->thirdParty, $entry->thirdPartyName, $entry->detail]);
-            $this->amounts($sheet, $row, 'J', [AccountLedgerResult::exported($entry->balanceBefore), $entry->debit, $entry->credit, AccountLedgerResult::exported($entry->balanceAfter)]);
-        }
-        $sheet->getStyle("A3:M{$row}")->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
-        $this->autoSize($sheet, 'M');
-
-        return $spreadsheet;
-    }
-
-    private function spreadsheet(string $title): Spreadsheet
-    {
-        $spreadsheet = new Spreadsheet();
-        $spreadsheet->getProperties()->setCreator('IDEAL 10')->setTitle('Auxiliar por cuenta');
-        $spreadsheet->getActiveSheet()->setTitle($title);
-
-        return $spreadsheet;
+        return $this->listing(self::detailedColumns(), $rows, [
+            'label' => 'TOTALES',
+            'values' => [10 => AccountLedgerResult::exported($this->ledger->totalDebits), 11 => AccountLedgerResult::exported($this->ledger->totalCredits)],
+        ], 'Auxiliar detallado');
     }
 
     /**
-     * @param  list<string>  $labels
+     * The columns of the detailed layout, which the Auxiliar de varias
+     * cuentas Excel shares.
+     *
+     * @return list<array{title: string, width: int, type?: string}>
      */
-    private function header(Worksheet $sheet, int $row, array $labels, string $fill): void
+    public static function detailedColumns(): array
     {
-        $sheet->fromArray($labels, null, "A{$row}");
-        $range = 'A'.$row.':'.chr(ord('A') + count($labels) - 1).$row;
-        $sheet->getStyle($range)->getFill()->setFillType('solid')->getStartColor()->setRGB($fill);
-        $sheet->getStyle($range)->applyFromArray([
-            'borders' => [
-                'top' => ['borderStyle' => Border::BORDER_THICK],
-                'bottom' => ['borderStyle' => Border::BORDER_THICK],
-                'left' => ['borderStyle' => Border::BORDER_THIN],
-                'right' => ['borderStyle' => Border::BORDER_THIN],
-            ],
-            'font' => ['bold' => true, 'color' => ['argb' => 'FFFFFFFF']],
-        ]);
+        return [
+            ['title' => 'Fecha', 'width' => 11, 'type' => ListingSpreadsheet::DATE],
+            ['title' => 'Tipo comprobante', 'width' => 20],
+            ['title' => 'No. comprobante', 'width' => 12, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'CC', 'width' => 6, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Cuenta', 'width' => 13, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Nombre cuenta', 'width' => 26],
+            ['title' => 'Tercero', 'width' => 14, 'type' => ListingSpreadsheet::CODE],
+            ['title' => 'Nombre tercero', 'width' => 26],
+            ['title' => 'Detalle', 'width' => 36],
+            ['title' => 'Saldo anterior', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Débitos', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Créditos', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+            ['title' => 'Saldo final', 'width' => 17, 'type' => ListingSpreadsheet::AMOUNT],
+        ];
     }
 
     /**
-     * @param  list<string>  $values
+     * @return list<string|float>
      */
-    private function texts(Worksheet $sheet, int $row, array $values): void
+    public static function detailedCells(AccountLedgerEntry $entry): array
     {
-        foreach ($values as $index => $value) {
-            $sheet->setCellValueExplicit(chr(ord('A') + $index).$row, $value, DataType::TYPE_STRING);
-        }
+        return [
+            $entry->date,
+            $entry->voucherTypeName,
+            $entry->voucherNumber,
+            $entry->costCenter,
+            $entry->account,
+            $entry->accountName,
+            $entry->thirdParty,
+            $entry->thirdPartyName,
+            $entry->detail,
+            AccountLedgerResult::exported($entry->balanceBefore),
+            $entry->debit,
+            $entry->credit,
+            AccountLedgerResult::exported($entry->balanceAfter),
+        ];
     }
 
     /**
-     * @param  list<float>  $amounts
+     * The account, the period, the cost center and the options checked.
      */
-    private function amounts(Worksheet $sheet, int $row, string $firstColumn, array $amounts): void
+    public function filterLabel(): string
     {
-        foreach ($amounts as $index => $amount) {
-            $sheet->setCellValueExplicit(chr(ord($firstColumn) + $index).$row, $amount, DataType::TYPE_NUMERIC);
+        $parts = [trim("Cuenta {$this->ledger->account} - {$this->ledger->accountName}", ' -')];
+        $parts[] = 'Del '.self::displayDate($this->criteria->dateFrom).' al '.self::displayDate($this->criteria->dateTo);
+        if ($this->criteria->costCenter !== '') {
+            $parts[] = 'CC '.$this->criteria->costCenter;
         }
-        $sheet->getStyle($firstColumn.$row.':'.chr(ord($firstColumn) + count($amounts) - 1).$row)->getNumberFormat()->setFormatCode('#,##0.00');
+        $options = array_keys(array_filter([
+            'Resumido' => $this->criteria->summarized,
+            'Sin reversión' => $this->criteria->withoutReversals,
+            'Consolidado' => $this->criteria->consolidated,
+            'Con cierre' => $this->criteria->includeClosing,
+        ]));
+        if ($options !== []) {
+            $parts[] = implode(', ', $options);
+        }
+
+        return implode('   ·   ', $parts);
     }
 
-    private function autoSize(Worksheet $sheet, string $lastColumn): void
+    public static function displayDate(string $date): string
     {
-        foreach (range('A', $lastColumn) as $column) {
-            $sheet->getColumnDimension($column)->setAutoSize(true);
-        }
+        return preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts) === 1 ? "{$parts[3]}/{$parts[2]}/{$parts[1]}" : $date;
+    }
+
+    /**
+     * @param  list<array{title: string, width: int, type?: string}>  $columns
+     * @param  list<array{cells: list<string|int|float|null>, kind: string}>  $rows
+     * @param  array{label: string, values: array<int, float>}  $totals
+     */
+    private function listing(array $columns, array $rows, array $totals, string $sheetName): Spreadsheet
+    {
+        return (new ListingSpreadsheet(
+            $this->issuer,
+            self::TITLE,
+            $this->filterLabel(),
+            $columns,
+            $rows,
+            $this->generatedAt,
+            totals: $totals,
+            logoPath: $this->logoPath,
+            sheetName: $sheetName,
+            subject: 'Contabilidad',
+        ))->build();
     }
 }

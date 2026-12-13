@@ -38,7 +38,6 @@ const app = {
             objGenerado: null,
             arrLineas: [],
             objTotales: null,
-            objTotalesExportados: null,
             intFilasVisibles: filasPorTanda,
             floatAltoFila: 0,
 
@@ -200,47 +199,20 @@ const app = {
             this.objGenerado = { ...filtros, nombre_cuenta: this.objNombres.cuenta, nombre_cuenta2: this.objNombres.cuenta2 };
             this.arrLineas = objData.lines;
             this.objTotales = objData.totals;
-            this.objTotalesExportados = objData.exported_totals;
             this.intFilasVisibles = filasPorTanda;
             this.$refs.contenedor.scrollTop = 0;
             this.$nextTick(() => this.ajustarFilas());
             window.history.replaceState(null, "", urlReporte + "?" + new URLSearchParams(filtros).toString());
         },
 
-        /**
-         * The Excel and the CSV recompute the report on the server; the PDF is
-         * pdfauxiliarcuentacon.php, shared by every auxiliary screen, which
-         * reads the rows from the form.
-         */
+        /** The Excel, the PDF and the CSV, which recompute the report on the server with the filters of the last Generar. */
         exportar(formato) {
             if (!this.objGenerado) {
                 Swal.fire("Atención!", "Genere el auxiliar primero.", "warning");
                 return;
             }
             const { nombre_cuenta, nombre_cuenta2, ...filtros } = this.objGenerado;
-            if (formato !== "pdf") {
-                this.enviar(urlControlador + "/exportar", { ...filtros, formato });
-                return;
-            }
-            const columna = (campo) => this.arrLineas.map((linea) => linea[campo]);
-            this.enviar(base_url + "/pdfauxiliarcuentacon.php", {
-                cuenta: filtros.cuenta,
-                ncuenta: nombre_cuenta,
-                fecha: filtros.fecha,
-                fecha2: filtros.fecha2,
-                "cuentas[]": columna("account"),
-                "ncuentas[]": columna("account_name"),
-                "terceros[]": columna("third_party"),
-                "nterceros[]": columna("third_party_name"),
-                "saldanteriores[]": columna("exported_opening_balance"),
-                "debitos[]": columna("exported_debits"),
-                "creditos[]": columna("exported_credits"),
-                "nuevosaldos[]": columna("exported_closing_balance"),
-                totiniciales: this.objTotalesExportados.opening_balance,
-                sumadebitos: this.objTotalesExportados.debits,
-                sumacreditos: this.objTotalesExportados.credits,
-                totnuevosaldos: this.objTotalesExportados.closing_balance,
-            });
+            this.enviar(urlControlador + "/exportar", { ...filtros, formato });
         },
 
         /** Posts the fields to a new tab; array values go as repeated fields. */

@@ -20,6 +20,8 @@ namespace App\Accounting\BankReconciliation;
  * - reconciliationDate: the "Fecha conciliación" column (d/m/Y), which the
  *   exports sort the vouchers by. It is reconciledThrough when the screen
  *   loads; after a save the screen sets it to its end date or blanks it.
+ * - voucherTypeCode and voucherCategory: the code and category of its
+ *   `tipo_comprobante` row, which the voucher screen opens it by.
  */
 final readonly class ReconciliationEntry
 {
@@ -45,6 +47,8 @@ final readonly class ReconciliationEntry
         public string $reconciledFrom = '',
         public string $reconciledThrough = '',
         public string $reconciliationDate = '',
+        public string $voucherTypeCode = '',
+        public string $voucherCategory = '',
     ) {
     }
 
@@ -71,6 +75,8 @@ final readonly class ReconciliationEntry
             $text('cheque'),
             (float) ($row['debito'] ?? 0),
             (float) ($row['credito'] ?? 0),
+            voucherTypeCode: $text('codigo_comp') !== '' ? $text('codigo_comp') : $text('tipo_comp'),
+            voucherCategory: $text('categoria_comp'),
         );
     }
 
@@ -108,6 +114,8 @@ final readonly class ReconciliationEntry
             $text('reconciled_from'),
             $text('reconciled_through'),
             $text('reconciliation_date'),
+            $text('voucher_type_code'),
+            $text('voucher_category'),
         );
     }
 
@@ -135,6 +143,8 @@ final readonly class ReconciliationEntry
             $reconciledFrom,
             $reconciledThrough,
             self::displayDate($reconciledThrough),
+            $this->voucherTypeCode,
+            $this->voucherCategory,
         );
     }
 
@@ -192,6 +202,8 @@ final readonly class ReconciliationEntry
             'reconciled_from' => $this->reconciledFrom,
             'reconciled_through' => $this->reconciledThrough,
             'reconciliation_date' => $this->reconciliationDate,
+            'voucher_type_code' => $this->voucherTypeCode,
+            'voucher_category' => $this->voucherCategory,
         ];
     }
 }

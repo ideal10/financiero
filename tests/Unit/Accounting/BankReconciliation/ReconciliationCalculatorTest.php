@@ -54,6 +54,7 @@ final class ReconciliationCalculatorTest extends TestCase
         $entry = $this->calculate('2026-10-01', '2026-10-31')->entries[2];
 
         $this->assertSame(['INGRESOS', 'ACME SAS', '2026-10-01', '31/10/2026', true], [$entry->voucherTypeName, $entry->thirdPartyName, $entry->reconciledFrom, $entry->reconciliationDate, $entry->inReconciledTab]);
+        $this->assertSame(['5', '3'], [$entry->voucherTypeCode, $entry->voucherCategory]);
     }
 
     /** The opening balance of November takes the 102 of October (70) and these two in full. */
@@ -168,9 +169,9 @@ final class ReconciliationCalculatorTest extends TestCase
         $this->createVoucherTables($con);
         $con->query('CREATE TABLE conciliacion (id_comp VARCHAR(20) NOT NULL, cuenta VARCHAR(10) NOT NULL, id_det DOUBLE NOT NULL, valordeb DOUBLE NOT NULL, valorcred DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, PRIMARY KEY (id_comp, cuenta, id_det))');
         $con->query('CREATE TABLE conciliacion_cab (cuenta VARCHAR(10) NOT NULL, extractobanc DOUBLE NOT NULL, extractocalc DOUBLE NOT NULL, diferencia DOUBLE NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, periodo1 DATE NOT NULL, periodo2 DATE NOT NULL, id_conc DOUBLE NOT NULL AUTO_INCREMENT, PRIMARY KEY (id_conc))');
-        $con->query('CREATE TABLE tipo_comprobante (id_tipo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(300) NOT NULL, codigo VARCHAR(4) NOT NULL)');
+        $con->query('CREATE TABLE tipo_comprobante (id_tipo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(300) NOT NULL, codigo VARCHAR(4) NOT NULL, id_cat INT NULL)');
         $con->query('CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))');
-        $con->query("INSERT INTO tipo_comprobante (nombre, codigo) VALUES ('INGRESOS', '5'), ('EGRESOS', '6')");
+        $con->query("INSERT INTO tipo_comprobante (nombre, codigo, id_cat) VALUES ('INGRESOS', '5', 3), ('EGRESOS', '6', 4)");
         $con->query("INSERT INTO terceros VALUES ('900', '', '', '', '', 'ACME SAS')");
 
         $this->voucher($con, 5, 1, '2025-12-15', [[self::BANK, 600, 0], ['240101001', 0, 600]]);

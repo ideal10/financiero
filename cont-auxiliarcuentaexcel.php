@@ -1,4 +1,11 @@
-<?php 
+<?php
+/**
+ * RETIRED: the "Exportar Excel Ant" of the retired cont-auxiliarcuenta.php
+ * and the Excel of the retired cont-auxiliarcuentas.php. The ledger screens
+ * now build them with App\Accounting\AccountLedger\AccountLedgerSpreadsheet
+ * and App\Accounting\AccountRangeLedger\AccountRangeLedgerSpreadsheet;
+ * nothing posts here anymore.
+ */
 	header("content-disposition: attachment;filename=auxiliarcuentas.xls");
 	header("Content-Type: application/vnd.ms-excel");
 	header("Expires: 0");

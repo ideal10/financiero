@@ -196,14 +196,18 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = {$_POST['var1']}";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = ($resp ? mysqli_fetch_row($resp) : null);
-			//********Comprobante contable en 000000000000
-			$sqlr = "UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = '3' AND numerotipo = {$_POST['var1']}";
-			mysqli_query($linkbd, $sqlr);
-			$sqlr = "UPDATE comprobante_det SET valdebito = 0, valcredito = 0 WHERE id_comp='3 {$row[0]}'";
-			mysqli_query($linkbd, $sqlr);
-			//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'	
-			$sqlr = "UPDATE tesoindustria SET estado = 'N' WHERE id_industria = {$row[0]}";
-			mysqli_query($linkbd, $sqlr);
+			/* The type 3 voucher is annulled through VoucherStore (header and lines estado 0, amounts kept), in the same transaction as the document. */
+			$linkbd->begin_transaction();
+			$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(3, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+			if ($resultadoAnulacion['status']) {
+				//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'	
+				$sqlr = "UPDATE tesoindustria SET estado = 'N' WHERE id_industria = {$row[0]}";
+				mysqli_query($linkbd, $sqlr);
+				$linkbd->commit();
+			} else {
+				$linkbd->rollback();
+				echo "<script>alert(" . json_encode('No se pudo anular la liquidación: ' . $resultadoAnulacion['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+			}
 		}
 		$crit2 = "";
 		if ($_POST['nombre'] != "") {

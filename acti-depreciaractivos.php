@@ -638,11 +638,12 @@ date_default_timezone_set("America/Bogota");
 				$lastday = mktime(0, 0, 0, $_POST['periodo'], 1, $_POST['vigdep']);
 
 				$ultdiadep = $_POST['vigdep'] . "-" . $_POST['periodo'] . "-01";
+				/* The depreciation and its voucher (type 78, through VoucherStore) are written in one transaction. */
+				$linkbd->begin_transaction();
 				$sq = "insert into actidepactivo_cab (id_dep,mes,vigencia,fecha,estado,tipo_mov) values ($consec,$_POST[periodo],$_POST[vigdep],'$fechaf','S',201)";
 				mysqli_query($linkbd, $sq);
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,78,'$fechaf','DEPRECIACION ACTIVOS MES " . strtoupper(strftime("%B", $lastday)) . "',0,0,0,0,'1')";
-				mysqli_query($linkbd, $sqlr);
-				$idcomp = mysqli_insert_id($linkbd);
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(78, (int) $consec);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, 'DEPRECIACION ACTIVOS MES ' . strtoupper(strftime("%B", $lastday)));
 				$total = 0;
 
 				for ($x = 0; $x < count((array) $_POST['dplaca']); $x++) {
@@ -653,17 +654,23 @@ date_default_timezone_set("America/Bogota");
 					if ($row["cuenta_debito"] != '') {
 						$sql = "update acticrearact_det set fechact='$ultdiadep' where placa = '" . $_POST['dplaca'][$x] . "'";
 						mysqli_query($linkbd, $sql);
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','" . $row['cuenta_debito'] . "','$tercero','" . $_POST['dcc'][$x] . "' , '" . $_POST['dplaca'][$x] . $_POST['dnombre'][$x] . "','','" . $_POST['dvalmen'][$x] . "','0','1','$_POST[vigdep]','78','$consec','" . $_POST['dplaca'][$x] . "')";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('78 $consec','" . $row['cuenta_credito'] . "','$tercero','" . $_POST['dcc'][$x] . "' , '" . $_POST['dplaca'][$x] . "-" . $_POST['dnombre'][$x] . "','','0','" . $_POST['dvalmen'][$x] . "','1','$_POST[vigdep]','78','$consec','" . $_POST['dplaca'][$x] . "')";
-						mysqli_query($linkbd, $sqlr);
+						$extra = ['asset_number' => (float) $_POST['dplaca'][$x]];
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row['cuenta_debito'], (string) $tercero, (string) $_POST['dcc'][$x], $_POST['dplaca'][$x] . $_POST['dnombre'][$x], (float) $_POST['dvalmen'][$x], 0.0, $extra));
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row['cuenta_credito'], (string) $tercero, (string) $_POST['dcc'][$x], $_POST['dplaca'][$x] . "-" . $_POST['dnombre'][$x], 0.0, (float) $_POST['dvalmen'][$x], $extra));
 					}
 					$sq = "insert into actidepactivo_det (id_dep,vigencia,mes,placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep, estado,tipo_mov) values ('$consec','$_POST[vigdep]','$_POST[periodo]','" . $_POST['dplaca'][$x] . "','" . $_POST['dfecact'][$x] . "','" . $_POST['dnombre'][$x] . "','" . $_POST['dclase'][$x] . "','" . $_POST['dgrupo'][$x] . "','" . $_POST['dtipop'][$x] . "','" . $_POST['dvalact'][$x] . "','" . $_POST['dvaldep'][$x] . "','" . $_POST['dvalx'][$x] . "','" . $_POST['dvalmen'][$x] . "','S',201)";
 					if (!mysqli_query($linkbd, $sq)) {
 						$cuentanp[] = $_POST['dplaca'][$x];
 					}
 				}
-				if (count($cuentanp) < 1) {
+				$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				if (! $resultadoComprobante['status']) {
+					$linkbd->rollback();
+					echo "<script>despliegamodalm('visible', '2', " . json_encode($resultadoComprobante['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} else {
+					$linkbd->commit();
+				}
+				if ($resultadoComprobante['status'] && count((array) ($cuentanp ?? [])) < 1) {
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 					echo "<script>funcionmensaje();</script>";
 				}

@@ -121,9 +121,9 @@ legacy.
    cerradas quedan en cero y el segundo cierre guarda un comprobante vacío,
    o, si la cuenta de cierre está dentro del prefijo a cerrar (p. ej. 7502 y
    750295001), uno que la cierra contra sí misma (débito y crédito a la misma
-   cuenta). Un segundo traslado guarda un comprobante sin líneas.
-2. **Se guarda un comprobante aunque no haya nada que cerrar**, sin líneas.
-3. **No se revisa el periodo cerrado** (`bloqueos()`).
+   cuenta). Un segundo traslado, sin líneas, ya no guarda nada.
+2. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
+3. **Corregido:** el comprobante se escribe con `App\Accounting\Voucher\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 4. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
 5. **El centro de costo de cada grupo del cierre es uno cualquiera de sus
@@ -145,8 +145,7 @@ legacy.
     queda con una sola línea que tiene débito **y** crédito a la vez.
 11. **Los grupos en cero se listan y suman en los totales**, pero no dan
     líneas.
-12. **El número del comprobante es `MAX + 1`** sin bloqueo: dos cierres al
-    mismo tiempo pueden tomar el mismo número.
+12. **Corregido:** la numeración se toma con bloqueo (`FOR UPDATE`), así que dos cierres simultáneos no repiten número.
 
 ## Lo que cambió
 

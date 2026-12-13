@@ -722,12 +722,6 @@ date_default_timezone_set("America/Bogota");
 
 				$consec = $_POST['idrecaudo'];
 
-				$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$consec' AND tipo_comp = '41'";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "DELETE FROM comprobante_det WHERE id_comp='41 $consec' ";
-				mysqli_query($linkbd, $sqlr);
-
-
 				if ($_POST['causacion'] == '2') {
 					$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - " . $_POST['concepto'];
 				}
@@ -736,8 +730,9 @@ date_default_timezone_set("America/Bogota");
 				} else{
 					$estadog = 0;
 				}
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 41, '$fechaf', '" . strtoupper($_POST['concepto']) . "', 0, $_POST[totalc], $_POST[totalc], 0, '$estadog')";
-				mysqli_query($linkbd, $sqlr);
+				/* The voucher (type 41) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(41, (int) $consec);
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper($_POST['concepto']), replaces: true);
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
@@ -754,8 +749,7 @@ date_default_timezone_set("America/Bogota");
 								$valorcred = $detalle['valor'];
 								$valordeb = 0;
 							}
-							$sqlv = "INSERT INTO comprobante_det (id_comp,cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '" . $row1[4] . "', '" . $_POST['tercero'] . "', '" . $row1[5] . "', 'Causacion " . strtoupper($detalle['ingreso']) . "', '', " . $valordeb . ", " . $valorcred . ", '1', '" . $_POST['vigencia'] . "')";
-							mysqli_query($linkbd, $sqlv);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1[4], (string) $_POST['tercero'], (string) $row1[5], 'Causacion ' . strtoupper($detalle['ingreso']), (float) $valordeb, (float) $valorcred));
 						}
 						//IVA
 						$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '" . $detalle['codigo_iva'] . "'";
@@ -768,11 +762,9 @@ date_default_timezone_set("America/Bogota");
 							$res2 = mysqli_query($linkbd, $sql2);
 							$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 
-							$sqlv = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '" . $row2[4] . "', '" . $_POST['tercero'] . "', '" . $row2[5] . "', 'IVA " . $detalle['codigo_iva'] . " " . strtoupper($detalle['ingreso']) . "', '', 0, $valtotaliva, '1', '" . $_POST['vigencia'] . "')";
-							mysqli_query($linkbd, $sqlv);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($row2[4] ?? ''), (string) $_POST['tercero'], (string) ($row2[5] ?? ''), 'IVA ' . $detalle['codigo_iva'] . ' ' . strtoupper($detalle['ingreso']), 0.0, (float) $valtotaliva));
 
-							$sqlv = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '" . $_POST['tercero'] . "', '" . $row2[5] . "', 'IVA " . $detalle['codigo_iva'] . " " . strtoupper($detalle['ingreso']) . "', '', $valtotaliva, 0, '1', '" . $_POST['vigencia'] . "')";
-							mysqli_query($linkbd, $sqlv);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $_POST['tercero'], (string) ($row2[5] ?? ''), 'IVA ' . $detalle['codigo_iva'] . ' ' . strtoupper($detalle['ingreso']), (float) $valtotaliva, 0.0));
 						}
 						//Retenciones
 						for ($xy = 0; $xy < count((array) $_POST['ddescuentos']); $xy++) {
@@ -786,13 +778,37 @@ date_default_timezone_set("America/Bogota");
 							$res3 = mysqli_query($linkbd, $sql3);
 							$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '" . $row3[4] . "', '" . $_POST['tercero'] . "', '" . $row3[5] . "', 'Retención $codrete " . strtoupper($detalle['ingreso']) . "', '', " . $_POST['ddesvalores'][$xy] . ", 0, '1', '" . $_POST['vigencia'] . "')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($row3[4] ?? ''), (string) $_POST['tercero'], (string) ($row3[5] ?? ''), "Retención $codrete " . strtoupper($detalle['ingreso']), (float) $_POST['ddesvalores'][$xy], 0.0));
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '$cuentaiva', '" . $_POST['tercero'] . "', '" . $row3[5] . "', 'Retención $codrete " . strtoupper($detalle['ingreso']) . "', '', 0, " . $_POST['ddesvalores'][$xy] . ", '1', '" . $_POST['vigencia'] . "')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $_POST['tercero'], (string) ($row3[5] ?? ''), "Retención $codrete " . strtoupper($detalle['ingreso']), 0.0, (float) $_POST['ddesvalores'][$xy]));
 						}
 					}
+				}
+				if ($draft->lines() === []) {
+					/* Without causation lines there is no voucher to keep (the store writes no empty voucher): the stored one is removed. */
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$resultado = ['status' => true, 'msg' => ''];
+					try {
+						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						}
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$resultado = ['status' => false, 'msg' => $e->getMessage()];
+					}
+				} else {
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estadog == 1);
+				}
+				if (!$resultado['status']) {
+					echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'Error!',
+								text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+								confirmButtonText: 'Continuar',
+								confirmButtonColor: '#FF121A'
+							});
+						</script>";
 				}
 			} else {
 				echo "

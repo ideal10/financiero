@@ -19,15 +19,25 @@
         private $strFecha;
         private $strFechaFinal;
         private $isSsf;
+        /** The voucher store's message when it refused the voucher. */
+        protected string $strMsgComprobante = "";
 
         public function __construct(){
             parent::__construct();
         }
 
-        public function anularComprobanteCab($id, $tipo_comp = 25){
-            $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? AND tipo_comp = ?";
-            $arrData = [$id, $tipo_comp];
-            return $this->update($sql, $arrData);
+        /**
+         * Annuls the internal income voucher, header and lines, for the
+         * user, through the voucher store.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public function anularComprobanteCab($id, string $strCedula, int $tipo_comp = 25){
+            return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+                new \App\Accounting\Voucher\VoucherKey($tipo_comp, (int) $id),
+                \App\Database::mysqli(),
+                $strCedula
+            );
         }
 
         public function selectCentroCostos(){
@@ -106,16 +116,42 @@
             $request = $this->select_all($sql);
             return $request;
         }
-        public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo,$comp =25,$estado = 1){
-            $this->strFecha = $strFecha;
-            $this->strConcepto = $strConcepto;
-            $this->floatTotal = $floatTotal;
-            $this->intConsecutivo = $intConsecutivo;
-            $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-            VALUES (?,?,?,?,?,?,?,?,?)";
-            $arrValues = [$this->intConsecutivo,$comp,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,$estado];
-            $request = $this->insert($sql,$arrValues);
-            return $request;
+        /**
+         * Opens the receipt's voucher (type 25, the receipt's number), whose
+         * lines insertReciboDet() adds and saveComprobante() writes.
+         */
+        public function openComprobante(string $strFecha,string $strConcepto,int $intConsecutivo){
+            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+                new \App\Accounting\Voucher\VoucherKey(25, $intConsecutivo),
+                $strFecha,
+                $strConcepto
+            );
+        }
+        /**
+         * Writes the receipt's voucher through the voucher store for the user
+         * and links the receipt to its header. A receipt without lines gets no
+         * voucher, as the store refuses an empty one.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public function saveComprobante(int $intConsecutivo, string $strCedula){
+            $key = new \App\Accounting\Voucher\VoucherKey(25, $intConsecutivo);
+            if(\App\Accounting\Voucher\LegacyVoucherDrafts::get($key)->lines() === []){
+                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($key);
+                return ["status"=>true,"msg"=>""];
+            }
+            $con = \App\Database::mysqli();
+            try {
+                $stored = \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+                    $key,
+                    $con,
+                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strCedula)
+                );
+            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                return ["status"=>false,"msg"=>$e->getMessage()];
+            }
+            $this->update("UPDATE tesosinreciboscaja SET id_comp=? WHERE id_recibos=?",[$stored->headerId,$intConsecutivo]);
+            return ["status"=>true,"msg"=>""];
         }
         public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
             $medio_pago = 1;
@@ -184,80 +220,25 @@
                     }
                 }
 
+                $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey(25, (int) $this->intConsecutivo));
                 foreach($arrConcepto as $concepto){
                     if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
-                        $debito = 0;
-                        $credito=$data['valor'];
-                        $sql="INSERT INTO comprobante_det (
-                            id_comp,
-                            cuenta,
-                            tercero,
-                            centrocosto,
-                            detalle,
-                            valdebito,
-                            valcredito,
-                            estado,
-                            vigencia,
-                            tipo_comp,
-                            numerotipo
-                        )
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-                        $arrValuesDet = [
-                            '25 '.$this->intConsecutivo,
-                            $concepto['cuenta'],
-                            $this->strTercero,
-                            $centroCosto,
+                        $draft->add(\App\Accounting\Voucher\VoucherLine::of(
+                            (string) $concepto['cuenta'],
+                            (string) $this->strTercero,
+                            (string) $centroCosto,
                             'Ingreso '.strtoupper($data['nombre_ingreso']),
-                            $debito,
-                            $credito,
-                            1,
-                            $arrFecha[0],
-                            25,
-                            $this->intConsecutivo
-                        ];
-                        $respComp = $this->insert($sql,$arrValuesDet);
-                        if($respComp > 0 ){
-                            $flagComp = true;
-                        }else{
-                            $flagComp = false;
-                            break;
-                        }
-                        $debito = $credito;
-                        $credito = 0;
-                        $sql="INSERT INTO comprobante_det (
-                            id_comp,
-                            cuenta,
-                            tercero,
-                            centrocosto,
-                            detalle,
-                            valdebito,
-                            valcredito,
-                            estado,
-                            vigencia,
-                            tipo_comp,
-                            numerotipo
-                        )
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-                        $arrValuesDet = [
-                            '25 '.$this->intConsecutivo,
-                            $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
-                            $this->strTercero,
-                            $centroCosto,
+                            0.0,
+                            (float) $data['valor']
+                        ));
+                        $draft->add(\App\Accounting\Voucher\VoucherLine::of(
+                            (string) ($strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja),
+                            (string) $this->strTercero,
+                            (string) $centroCosto,
                             'Ingreso '.strtoupper($data['nombre_ingreso']),
-                            $debito,
-                            $credito,
-                            1,
-                            $arrFecha[0],
-                            25,
-                            $this->intConsecutivo
-                        ];
-                        $respComp = $this->insert($sql,$arrValuesDet);
-                        if($respComp > 0 ){
-                            $flagComp = true;
-                        }else{
-                            $flagComp = false;
-                            break;
-                        }
+                            (float) $data['valor'],
+                            0.0
+                        ));
                     }
                 }
 
@@ -281,94 +262,93 @@
             }
             return $return;
         }
-        public function insertReversar(int $intConsecutivo, string $strFecha, string $strConcepto,array $data){
-            //dep($data['com']);exit;
+        /**
+         * Reverses the receipt: the receipt and its collection go back, and
+         * the reversal voucher (type 25 plus 2000, the original's number,
+         * the reversal's date and concept, the original's lines swapped) is
+         * written through the voucher store for the user. The caller runs it
+         * in a transaction it commits only when the new receipt row is
+         * returned; "voucher" means the store refused the voucher, with its
+         * message in $strMsgComprobante.
+         */
+        public function insertReversar(int $intConsecutivo, string $strFecha, string $strConcepto,array $data, string $strCedula){
             $return ="";
+            $this->strMsgComprobante = "";
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
-            $this->intIdComp = $this->insertComprobanteCab(
-                $this->strFecha,
-                $this->strConcepto,
-                $data['recibo']['cab']['valor'],
-                $this->intConsecutivo,
-                2025,
-                1
-            );
-            if($this->intIdComp > 0){
-                $request = $this->update("UPDATE tesosinreciboscaja SET estado=? WHERE id_recibos='{$data['recibo']['cab']['id_recibos']}'",['R']);
-                if($request == 0){
-                    $return = "recibo_cab";
-                    return $return;
-                }
-                $request = $this->update("UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo='{$data['recibo']['cab']['id_recaudo']}'",['S']);
-                if($request == 0){
-                    $return = "recaudo";
-                    return $return;
-                }
-                $request = $this->delete("DELETE FROM pptosinrecibocajappto WHERE idrecibo = '{$data['recibo']['cab']['id_recibos']}'");
-                if($request == 0){
-                    $return = "ptto";
-                    return $return;
-                }
-
-                $sqlInsert = "INSERT INTO tesosinreciboscaja(id_recibos,id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo,tipo_mov)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
-                $arrFecha = explode("-",$this->strFecha);
-                $arrValues = [
-                    $data['recibo']['cab']['id_recibos'],
-                    $this->intIdComp,
-                    $this->strFecha,
-                    $arrFecha[0],
-                    $data['recibo']['cab']['id_recaudo'],
-                    $data['recibo']['cab']['recaudado'],
-                    $data['recibo']['cab']['cuentacaja'],
-                    $data['recibo']['cab']['cuentabanco'],
-                    $data['recibo']['cab']['valor'],
-                    "R",
-                    $data['recibo']['cab']['tipo'],
-                    301
-                ];
-                $requestInsert = $this->insert($sqlInsert,$arrValues);
-                if($requestInsert == 0){
-                    $return = "recibo";
-                    return $return;
-                }else{
-                    insertAuditoria("teso_auditoria","teso_funciones_id",6,"Reversar",$requestInsert);
-                    $arrDetComp = $data['comprobante']['det'];
-                    foreach ($arrDetComp as $det) {
-                        $debito = $det['valcredito'];
-                        $credito = $det['valdebito'];
-                        $numeroTipo = $det['numerotipo'];
-                        $tipoComp = "20".$det['tipo_comp'];
-                        $idComp = $tipoComp." ".$numeroTipo;
-                        $detalle = "Reversion ".$det['detalle'];
-                        $sqlInsertDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
-                        VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-                        $arrValues = [
-                            $idComp,
-                            $det['cuenta'],
-                            $det['tercero'],
-                            $det['centrocosto'],
-                            $detalle,
-                            $debito,
-                            $credito,
-                            1,
-                            $arrFecha[0],
-                            $tipoComp,
-                            $numeroTipo
-                        ];
-                        $requestInsertDet = $this->insert($sqlInsertDet,$arrValues);
-                        if($requestInsertDet == 0){
-                            $return = "comp_det";
-                            return $return;
-                        }
-                    }
-                    $return = $requestInsert;
-                }
-            }else{
-                $return = "comp";
+            $intNumeroComp = $this->intConsecutivo;
+            $arrLineas = [];
+            foreach ($data['comprobante']['det'] as $det) {
+                $intNumeroComp = (int) $det['numerotipo'];
+                $arrLineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                    (string) $det['cuenta'],
+                    (string) $det['tercero'],
+                    (string) $det['centrocosto'],
+                    "Reversion ".$det['detalle'],
+                    (float) $det['valcredito'],
+                    (float) $det['valdebito']
+                );
             }
+            $request = $this->update("UPDATE tesosinreciboscaja SET estado=? WHERE id_recibos='{$data['recibo']['cab']['id_recibos']}'",['R']);
+            if($request == 0){
+                $return = "recibo_cab";
+                return $return;
+            }
+            $request = $this->update("UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo='{$data['recibo']['cab']['id_recaudo']}'",['S']);
+            if($request == 0){
+                $return = "recaudo";
+                return $return;
+            }
+            $request = $this->delete("DELETE FROM pptosinrecibocajappto WHERE idrecibo = '{$data['recibo']['cab']['id_recibos']}'");
+            if($request == 0){
+                $return = "ptto";
+                return $return;
+            }
+
+            $sqlInsert = "INSERT INTO tesosinreciboscaja(id_recibos,id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo,tipo_mov)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
+            $arrFecha = explode("-",$this->strFecha);
+            $arrValues = [
+                $data['recibo']['cab']['id_recibos'],
+                0,
+                $this->strFecha,
+                $arrFecha[0],
+                $data['recibo']['cab']['id_recaudo'],
+                $data['recibo']['cab']['recaudado'],
+                $data['recibo']['cab']['cuentacaja'],
+                $data['recibo']['cab']['cuentabanco'],
+                $data['recibo']['cab']['valor'],
+                "R",
+                $data['recibo']['cab']['tipo'],
+                301
+            ];
+            $requestInsert = $this->insert($sqlInsert,$arrValues);
+            if($requestInsert == 0){
+                $return = "recibo";
+                return $return;
+            }
+            // A receipt whose voucher had no lines gets no reversal voucher: the store refuses an empty one.
+            if($arrLineas !== []){
+                $con = \App\Database::mysqli();
+                try {
+                    $stored = (new \App\Accounting\Voucher\VoucherStore($con))->create(
+                        25 + \App\Accounting\Voucher\VoucherKey::REVERSAL_TYPE_OFFSET,
+                        $intNumeroComp,
+                        $this->strFecha,
+                        $this->strConcepto,
+                        $arrLineas,
+                        \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                        \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strCedula)
+                    );
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->strMsgComprobante = $e->getMessage();
+                    return "voucher";
+                }
+                $this->update("UPDATE tesosinreciboscaja SET id_comp=? WHERE id_recibos=? AND tipo_mov=?",[$stored->headerId,$data['recibo']['cab']['id_recibos'],301]);
+            }
+            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Reversar",$requestInsert);
+            $return = $requestInsert;
             return $return;
         }
         public function updateRecaudo(int $intConsecutivo){

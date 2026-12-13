@@ -171,33 +171,6 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto'] == 2) {
-				/* 
-	 		$sqlr="select * from tesosinreciboscajasp where id_recibos=$_POST[var1]";
-			$resp = mysqli_query($linkbd,$sqlr);
-			$row = ($resp ? mysqli_fetch_row($resp) : null);
-	 		//********Comprobante contable en 000000000000
-	  		$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='25' and numerotipo=$row[0]";
-	  		mysqli_query($linkbd,$sqlr);
-	  		$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='25 $row[0]'";
-	  		mysqli_query($linkbd,$sqlr);
-	   		$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='18' and numerotipo=$row[0]";
-	  		mysqli_query($linkbd,$sqlr);
-	 		//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
-	  		if($row[10]=='3'){
- 	  			$sqlr="update tesosinrecaudos set estado='S' where id_recaudo=$row[4]";
-	  			mysqli_query($linkbd,$sqlr);
-	   		}	 
-	 		//******** RECIBO DE CAJA ANULAR 'N'	 
-	  		$sqlr="update tesosinreciboscaja set estado='N' where id_recibos=$row[0]";
-	  		mysqli_query($linkbd,$sqlr);
-	  		$sqlr="select * from pptosinrecibocajappto where idrecibo=$row[0]";
-  	  		$resp=mysqli_query($linkbd,$sqlr);
-	  		while($r=($resp ? mysqli_fetch_row($resp) : null)){
-				$sqlr="update pptocuentaspptoinicial set ingresos=ingresos-$r[3] where cuenta='$r[1]'";
-				mysqli_query($linkbd,$sqlr);
-	   		}	
-	   		$sqlr="delete from pptosinrecibocajappto where idrecibo=$row[0]";
-  	  		$resp=mysqli_query($linkbd,$sqlr);  */
 			}
 			?>
 

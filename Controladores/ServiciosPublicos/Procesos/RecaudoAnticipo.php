@@ -185,23 +185,22 @@ class RecaudoAnticipo extends Controllers{
                 error("Fecha de recaudo se encuentra bloqueada en el sistema");
             }
 
+            /* The payment and its voucher (through VoucherStore) are saved together: a refused voucher rolls the payment back. */
+            $this->model->beginTransaction();
             $requestId = $this->model->insertRecaudoAnticipo($data);
             
             if ($requestId <= 0) {
+                $this->model->rollBack();
                 error("Error al guardar recaudo de anticipo");
             }
 
-            $comprobanteCabId = $this->model->insertComprobanteCab($requestId, $data['fecha_recaudo'], $data['codigo_usuario']);
-
-            if ($comprobanteCabId <= 0) {
-                error("Error al guardar la cabecera del comprobante contable");
+            try {
+                $this->model->insertComprobante((int) $requestId, $data, (string) $_SESSION['cedulausu']);
+            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                $this->model->rollBack();
+                error("No se guardó el recaudo: " . $e->getMessage());
             }
-
-            $statusComprobanteDet = $this->model->insertComprobanteDet($requestId, $data);
-
-            if ($statusComprobanteDet == false) {
-                error("Error al guardar el detalle del comprobante contable");
-            }
+            $this->model->commit();
 
             $arrResponse = ["status" => true, "msg" => "Recaudo por anticipo guardado con éxito", "id" => $requestId];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -255,17 +254,22 @@ class RecaudoAnticipo extends Controllers{
         if(!empty($_SESSION)) {
             $id = $_POST['id'];
 
+            /* The payment and its voucher (through VoucherStore) are annulled together. */
+            $this->model->beginTransaction();
             $requestAnticipo = $this->model->setEstadoAnticipo($id);
     
             if ($requestAnticipo <= 0) {
+                $this->model->rollBack();
                 error("Error al anular el anticipo");
             }
 
-            $requestComprobante = $this->model->setEstadoComprobante($id);
-
-            if ($requestComprobante <= 0) {
-                error("Error al anular el anticipo");
+            try {
+                $this->model->setEstadoComprobante($id, (string) $_SESSION['cedulausu']);
+            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                $this->model->rollBack();
+                error("No se anuló el anticipo: " . $e->getMessage());
             }
+            $this->model->commit();
 
             $arrResponse = ["status" => true, "msg" => "Recaudo por anticipo anulado con exito"];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

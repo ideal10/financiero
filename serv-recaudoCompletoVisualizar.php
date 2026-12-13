@@ -198,21 +198,28 @@ date_default_timezone_set("America/Bogota");
 				$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
 				if ($fechaRecaudo >= $fechaBloqueo) {
+					/* The receipt and its voucher (type 30) are annulled together; VoucherStore annuls header and lines. */
+					$linkbd->begin_transaction();
 					$sqlAnulaRecaudo = "UPDATE srvrecibo_caja SET estado = 'N' WHERE consecutivo = $consecutivoRecaudo";
 					mysqli_query($linkbd, $sqlAnulaRecaudo);
 
-					$sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 30 AND numerotipo = $consecutivoRecaudo";
-					mysqli_query($linkbd, $sqlAnulaContabilidad);
+					$voucherAnnul = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(30, (int) $consecutivoRecaudo), $linkbd, (string) $_SESSION['cedulausu']);
 
-					$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";
-					mysqli_query($linkbd, $sqlEstadoFactura);
+					if ($voucherAnnul['status']) {
+						$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";
+						mysqli_query($linkbd, $sqlEstadoFactura);
+						$linkbd->commit();
 
-					$_POST['estadoPago'] = 'PAGO ANULADO';
-					$color = 'width: 100%; text-align:center; background: #f51414ff;';
+						$_POST['estadoPago'] = 'PAGO ANULADO';
+						$color = 'width: 100%; text-align:center; background: #f51414ff;';
 
 		?><script>
 						Swal.fire("Anulado exitoso!", "", "success");
 					</script><?php
+					} else {
+						$linkbd->rollback();
+						echo "<script>Swal.fire('No se pudo anular el recaudo', " . json_encode($voucherAnnul['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", 'error');</script>";
+					}
 							} else {
 								?><script>
 						Swal.fire("Fecha bloqueada, no puede anular el recaudo!", "", "warning");

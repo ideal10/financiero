@@ -100,7 +100,13 @@ class OtrosRecaudosModel extends Mysql{
         ];
     }
 
-    public function insertOtrosCobros($cabecera, $detalle, $valorTotal){
+    /**
+     * Saves the collection and its type 2 voucher, written through
+     * VoucherStore for $usuario; a refused voucher rolls the collection back.
+     *
+     * @return array{status: bool, msg: string, id?: int}
+     */
+    public function insertOtrosCobros($cabecera, $detalle, $valorTotal, string $usuario = ""){
         $vigencia = date('Y', strtotime($cabecera['fecha']));
 
         try {
@@ -115,20 +121,9 @@ class OtrosRecaudosModel extends Mysql{
                 "S"
             ]);
 
-            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) VALUES (?,?,?,?,?,?,?,?)";
-            $this->insert($sqlComprobanteCab, [
-                $id,
-                $this->tipoComprobante,
-                $cabecera['fecha'],
-                replaceChar(strClean($cabecera['concepto'])),
-                $valorTotal,
-                $valorTotal,
-                $valorTotal,
-                1
-            ]);
+            $lineas = [];
 
             $sqlTesoDet = "INSERT INTO tesorecaudos_det (id_recaudo,ingreso,valor,estado) VALUES (?,?,?,?)";
-            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
             foreach ($detalle as $item) {
                 $this->insert($sqlTesoDet, [
                     $id,
@@ -152,31 +147,37 @@ class OtrosRecaudosModel extends Mysql{
                     $porcentaje = $ingreso['porcentaje'] / 100;
                     $valorPorcentuado = round(($item['valor'] * $porcentaje), 2);
 
-                    $this->insert($sqlComprobanteDet, [
-                        "$this->tipoComprobante $id",
-                        $cuentaDebito,
-                        $cabecera['documento_tercero'],
-                        $centroCosto,
+                    $lineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                        (string) $cuentaDebito,
+                        (string) $cabecera['documento_tercero'],
+                        (string) $centroCosto,
                         replaceChar("Otros recaudos al concepto con codigo $item[codigo] y descripcion $item[descripcion]"),
-                        $valorPorcentuado,
-                        0,
-                        1,
-                        $vigencia
-                    ]);
+                        (float) $valorPorcentuado,
+                        0.0
+                    );
 
-                    $this->insert($sqlComprobanteDet, [
-                        "$this->tipoComprobante $id",
-                        $cuentaCredito,
-                        $cabecera['documento_tercero'],
-                        $centroCosto,
+                    $lineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                        (string) $cuentaCredito,
+                        (string) $cabecera['documento_tercero'],
+                        (string) $centroCosto,
                         replaceChar("Otros recaudos al concepto con codigo $item[codigo] y descripcion $item[descripcion]"),
-                        0,
-                        $valorPorcentuado,
-                        1,
-                        $vigencia
-                    ]);
+                        0.0,
+                        (float) $valorPorcentuado
+                    );
                 }
             }
+
+            // The voucher is written through the store before the collection commits.
+            $conexion = \App\Database::mysqli();
+            (new \App\Accounting\Voucher\VoucherStore($conexion))->create(
+                $this->tipoComprobante,
+                (int) $id,
+                $cabecera['fecha'],
+                replaceChar(strClean($cabecera['concepto'])),
+                $lineas,
+                \App\Accounting\Voucher\HeaderTotals::Full,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conexion), $usuario)
+            );
 
             $idFuncion = getIdFuncionAuditoria('teso_funciones', 'Otros Recaudos');
             insertAuditoria("teso_auditoria","teso_funciones_id",$idFuncion,"Crear",$id);
@@ -184,6 +185,9 @@ class OtrosRecaudosModel extends Mysql{
             $this->commit();
             return ["status" => true, "msg" => "Otro cobro guardado con exito", "id" => $id];
 
+        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            $this->rollBack();
+            return ["status" => false, "msg" => "No se guardó el recaudo: " . $e->getMessage()];
         } catch (Exception $e) {
             $this->rollBack();
             return ["status" => false, "msg" => $e->getMessage()];
@@ -303,15 +307,29 @@ class OtrosRecaudosModel extends Mysql{
         ];
     }
 
-    public function setAnulaRecaudo($id) {
+    /**
+     * Annuls the collection and its type 2 voucher (header and lines)
+     * through VoucherStore for $usuario; a refused annulment leaves the
+     * collection active.
+     *
+     * @return array{status: bool, msg: string, id?: int}
+     */
+    public function setAnulaRecaudo($id, string $usuario = "") {
         try {
             $this->beginTransaction();
             
             $sqlRecaudo = "UPDATE tesorecaudos SET estado = ? WHERE id_recaudo = $id";
             $this->update($sqlRecaudo, ['N']);
 
-            $sqlContabilidad = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = $this->tipoComprobante AND numerotipo = $id";
-            $this->update($sqlContabilidad, ['0']);
+            $anulado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+                new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $id),
+                \App\Database::mysqli(),
+                $usuario
+            );
+            if (!$anulado['status']) {
+                $this->rollBack();
+                return ["status" => false, "msg" => "No se anuló el recaudo: " . $anulado['msg']];
+            }
 
             $idFuncion = getIdFuncionAuditoria('teso_funciones', 'Otros Recaudos');
             insertAuditoria("teso_auditoria","teso_funciones_id",$idFuncion,"Anular",$id);

@@ -193,7 +193,7 @@ final class ReconciliationCalculator
             "SELECT cab.id_comp, CONCAT(det.tipo_comp, ' ', det.numerotipo) AS id_comp_det, cab.numerotipo, cab.tipo_comp,
                     cab.fecha, cab.concepto, det.id_det, det.cuenta, det.tercero, det.centrocosto, det.cheque,
                     COALESCE(SUM(det.valdebito), 0) AS debito, COALESCE(SUM(det.valcredito), 0) AS credito,
-                    tipo.nombre AS nombre_comp,
+                    tipo.nombre AS nombre_comp, tipo.codigo AS codigo_comp, tipo.id_cat AS categoria_comp,
                     CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                          THEN CONCAT(t.nombre1, ' ', t.nombre2, ' ', t.apellido1, ' ', t.apellido2)
                          ELSE t.razonsocial END AS nombre_tercero

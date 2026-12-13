@@ -27,7 +27,8 @@
                 PAA.valortotalest AS valor_estimado,
                 PAA.valorestvigactual AS valor_vigencia,
                 PAA.id,
-                PAA.contacto_respon
+                PAA.contacto_respon,
+                PAA.codigosunspsc AS codigos_unspsc
                 FROM contraplancompras AS PAA
                 INNER JOIN plan_modalidad_seleccion AS M
                 ON PAA.modalidad = M.codigo

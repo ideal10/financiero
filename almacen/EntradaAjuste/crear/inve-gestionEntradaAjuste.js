@@ -157,7 +157,7 @@ var app = new Vue({
                 this.selectConcepto=0;
 				this.getData();
 				Swal.fire("Guardado",objData.msg,"success");
-			}else if(!objData.status_comp){
+			}else if(objData.status && !objData.status_comp){
 				this.arrProductos = [];
 				this.strDescripcion = "";
 				this.intTotalValor=0;

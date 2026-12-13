@@ -111,14 +111,16 @@
         /* Create data */
         public function insert_cab($form) {
             $consecutivo = searchConsec("teso_legalizacion", "consecutivo");
+            // The legalization is kept only when its voucher is written (save_voucher()).
+            $this->beginTransaction();
             $sql = "INSERT INTO teso_legalizacion (consecutivo, fecha, cod_obligacion, valor_obligacion, valor_legalizacion, detalle, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
             $data = [$consecutivo, $form["fecha"], $form["codObligacion"], $form["valorObligacion"], $form["valorLegalizacion"], $form["detalle"], "S"];
             $id = $this->insert($sql, $data);
             if ($id > 0) {
                 $this->insert_cont_cab($consecutivo, $form["fecha"], $form["detalle"]);
-                $this->create_auditoria("Crear", $consecutivo);
                 return ["id" => $id, "consecutivo" => $consecutivo];
             } else {
+                $this->rollBack();
                 return false;
             }
         }
@@ -134,6 +136,25 @@
             }
         }
 
+        /**
+         * Writes the legalization's voucher through the store for the user
+         * and commits the legalization with it, or rolls the legalization
+         * back when the voucher is refused.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public function save_voucher(int $consecutivo, string $userDocument): array {
+            $key = new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, $consecutivo);
+            $result = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($key, \App\Database::mysqli(), $userDocument);
+            if ($result["status"]) {
+                $this->commit();
+                $this->create_auditoria("Crear", $consecutivo);
+            } else {
+                $this->rollBack();
+            }
+            return $result;
+        }
+
         public function insertAnexos(int $consecutivo, string $nombreDocumento, string $ruta)
         {   
             $sqlLegalizacionAnexos = "INSERT INTO teso_legalizacion_anexos (consec_legalizacion, descripcion, anexo) VALUES (?,?,?)";
@@ -145,9 +166,11 @@
         }
 
         private function insert_cont_cab($consecutivo, $fecha, $detalle) {
-            $sql = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";   
-            $data = [$consecutivo, $this->tipoComprobante, $fecha, $detalle, "1"];
-            $this->insert($sql, $data);
+            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+                new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $consecutivo),
+                (string) $fecha,
+                (string) $detalle
+            );
         }
 
         private function insert_cont_det($tercero, $cuenta, $concepto, $valor, $consecutivo, $rp, $vigencia, $docBeneficiario, $obligacion) {
@@ -163,15 +186,12 @@
             $row_centro_costo = $this->select($sql_centro_costo);
             $cc = $row_centro_costo["id_cc"];
 
-            $sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
+            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $consecutivo));
+            $detail = "Legalizacion comision por concepto $concepto";
             //Debito
-            $dataDeb = ["$this->tipoComprobante $consecutivo", $cuenta, $tercero, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia"];
+            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta, (string) $tercero, (string) $cc, $detail, (float) $valor, 0.0));
             // Credito
-            $dataCred = ["$this->tipoComprobante $consecutivo", $cuentaCred, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia"];
-
-            $this->insert($sql, $dataDeb);
-            $this->insert($sql, $dataCred);
+            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCred, (string) $docBeneficiario, (string) $cc, $detail, 0.0, (float) $valor));
         }
 
         private function create_auditoria(string $accion, int $consecutivo) {
@@ -181,18 +201,34 @@
             insertAuditoria("teso_auditoria","teso_funciones_id",$funcion["id"],$accion,$consecutivo);
         }
         /* Update data */
-        public function update_status($consecutivo, $status) {
+        /**
+         * Changes the legalization's status; annulling it ("N") annuls its
+         * voucher (header and lines) through the store, and the
+         * legalization stays as it was when the store refuses.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        public function update_status($consecutivo, $status, string $userDocument): array {
+            $this->beginTransaction();
             $sql = "UPDATE teso_legalizacion SET estado = ? WHERE consecutivo = $consecutivo";
             $request = $this->update($sql, ["$status"]);
 
             if ($status == "N") {
-                $sql_cont = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = $consecutivo AND tipo_comp = $this->tipoComprobante";
-                $this->update($sql_cont, ["0"]);
+                $result = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
+                    new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $consecutivo),
+                    \App\Database::mysqli(),
+                    $userDocument
+                );
+                if (!$result["status"]) {
+                    $this->rollBack();
+                    return $result;
+                }
             }
+            $this->commit();
 
             $this->create_auditoria("Anular", $consecutivo);
 
-            return $request;
+            return ["status" => (bool) $request, "msg" => ""];
         }
 
         /* Delate data */

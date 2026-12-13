@@ -663,10 +663,10 @@ titlepag();
 					$conceptoCont = $_POST['concepto'];
 				}
 
-				$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,26,'$fechaf','" . strtoupper($conceptoCont) . "',0,$_POST[totalc],$_POST[totalc],0,'1')";
-				mysqli_query($linkbd, $sqlr);
-				$idcomp = mysqli_insert_id($linkbd);
-				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
+				/* The voucher (type 26, the settlement's number) is written through VoucherStore, in one transaction with the settlement: closed period, balance, unique number. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(26, (int) $consec);
+				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $conceptoCont));
+				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
@@ -695,14 +695,32 @@ titlepag();
 									$valordeb = 0;
 								}
 
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('26 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Causacion " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Causacion " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 								//echo "Conc: $sqlr <br>";
 							}
 						}
 					}
 				}
 
+				$linkbd->begin_transaction();
+				/* A settlement that does not require accounting causation has no lines and gets no voucher (id_comp 0). */
+				if ($draft->lines() === []) {
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$idcomp = 0;
+					$voucherError = null;
+				} else {
+					try {
+						$idcomp = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']))->headerId;
+						$voucherError = null;
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$linkbd->rollback();
+						$voucherError = $e->getMessage();
+					}
+				}
+				if ($voucherError !== null) {
+					echo "<script>despliegamodalm('visible','2'," . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} else {
+				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				//************ insercion de cabecera recaudos ************
 
 				$sqlr = "insert into tesosinrecaudos (id_comp,fecha,vigencia,tercero,valortotal,concepto,estado,cc) values($idcomp,'$fechaf'," . $vigusu . ",'$_POST[tercero]','$_POST[totalc]','" . strtoupper($_POST['concepto']) . "','S','" . $_POST['cc'] . "')";
@@ -732,7 +750,9 @@ titlepag();
 					}
 				}
 
+				$linkbd->commit();
 				echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+				}
 			} else {
 				echo "<div class='inicio'><img src='imagenes\alert.png'> No Tiene los Permisos para Modificar este Documento</div>";
 			}

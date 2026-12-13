@@ -914,8 +914,10 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 			if ($numerorecaudos == 0) {
 				$consec = 0;
 				$consec = $_POST['idcomp'];
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '{$_POST['concepto']}', '0', '{$_POST['totalc']}', '{$_POST['totalc']}', '0', '1')";
-				mysqli_query($linkbd, $sqlr);
+				/* The transfer's voucher (type 10, number $consec) is written through VoucherStore, in the transfer's transaction. */
+				$linkbd->begin_transaction();
+				$lineasComprobante = [];
+				$guardComprobante = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
 
 				$idcomp = selconsecutivo('tesotraslados_cab', 'id_comp');
 				$idtraslados = selconsecutivo('tesotraslados_cab', 'id_consignacion');
@@ -930,57 +932,74 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						//**** consignacion  BANCARIA*****
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos'][$x]);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 {$consec}', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', 0, " . round($_POST['dvalores'][$x], 2) . ", '1', '{$_POST['vigencia']}')";
-						mysqli_query($linkbd, $sqlr);
+						$lineasComprobante[] = \App\Accounting\Voucher\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", 0.0, round((float) $_POST['dvalores'][$x], 2));
 						//*** Cuenta CAJA **
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos2'][$x]);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentaAux', '{$_POST['dcts2'][$x]}', '{$_POST['dccs2'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}', '', " . round($_POST['dvalores'][$x], 2) . ", 0, '1', '{$_POST['vigencia']}')";
-						mysqli_query($linkbd, $sqlr);
+						$lineasComprobante[] = \App\Accounting\Voucher\VoucherLine::of($cuentaAux, (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}", round((float) $_POST['dvalores'][$x], 2), 0.0);
 						if ($_POST['dccs'][$x] != $_POST['dccs2'][$x]) {
 							//**** consignacion  BANCARIA*****
 							
 							$cuentapatrimonio1 = trim(buscarcuentapatrimonio($_POST['dccs'][$x]));
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', " . round($_POST['dvalores'][$x], 2) . ", 0, '1', '{$_POST['vigencia']}')";
-							mysqli_query($linkbd, $sqlr);
+							$lineasComprobante[] = \App\Accounting\Voucher\VoucherLine::of($cuentapatrimonio1, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $_POST['dvalores'][$x], 2), 0.0);
 							//*** Cuenta CAJA **
 							$cuentapatrimonio2 = trim(buscarcuentapatrimonio($_POST['dccs2'][$x]));
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '{$_POST['dcts2'][$x]}', '{$_POST['dccs2'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}', '', 0, " . round($_POST['dvalores'][$x], 2) . ", '1', '{$_POST['vigencia']}')";
-							mysqli_query($linkbd, $sqlr);
+							$lineasComprobante[] = \App\Accounting\Voucher\VoucherLine::of($cuentapatrimonio2, (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}", 0.0, round((float) $_POST['dvalores'][$x], 2));
 						}
 					}
-					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
-						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf','{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', {$_POST['dvalores'][$x]}, 'S','INT','','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
-						if (!mysqli_query($linkbd, $sqlr)) {
-							echo "
-											<script>
-												Swal.fire({
-													icon: 'error',
-													title: 'Error!',
-													text: 'No se pudo ejecutar la petición',
-													confirmButtonText: 'Continuar',
-													confirmButtonColor: '#FF121A',
-													timer: 2500
-												});
-											</script>";
-						} else {
-							echo "
-											<script>
-												document.form2.numero.value = '';
-												document.form2.valor.value = 0;
-												document.form2.oculto.value = 1;
-												Swal.fire({
-													icon: 'success',
-													title: 'Se ha almacenado los Traslados con Exito',
-													showConfirmButton: true,
-													confirmButtonText: 'Continuar',
-													confirmButtonColor: '#01CC42',
-													timer: 3500
-												}).then((response) => {
-													location.href='teso-trasladosvisualizar.php?idr=" . $_POST['idcomp'] . "&dc=" . $_POST['idcomp'] . "&scrtop=0';
-												});
-											</script>";
+					$errorComprobante = '';
+					try {
+						(new \App\Accounting\Voucher\VoucherStore($linkbd))->create(10, (int) $consec, $fechaf, (string) $_POST['concepto'], $lineasComprobante, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guardComprobante);
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$errorComprobante = $e->getMessage();
+					}
+					if ($errorComprobante !== '') {
+						$linkbd->rollback();
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: " . json_encode('No se pudo almacenar el traslado: ' . $errorComprobante, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A'
+								});
+							</script>";
+					} else {
+						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
+							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf','{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', {$_POST['dvalores'][$x]}, 'S','INT','','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
+							if (!mysqli_query($linkbd, $sqlr)) {
+								echo "
+												<script>
+													Swal.fire({
+														icon: 'error',
+														title: 'Error!',
+														text: 'No se pudo ejecutar la petición',
+														confirmButtonText: 'Continuar',
+														confirmButtonColor: '#FF121A',
+														timer: 2500
+													});
+												</script>";
+							} else {
+								echo "
+												<script>
+													document.form2.numero.value = '';
+													document.form2.valor.value = 0;
+													document.form2.oculto.value = 1;
+													Swal.fire({
+														icon: 'success',
+														title: 'Se ha almacenado los Traslados con Exito',
+														showConfirmButton: true,
+														confirmButtonText: 'Continuar',
+														confirmButtonColor: '#01CC42',
+														timer: 3500
+													}).then((response) => {
+														location.href='teso-trasladosvisualizar.php?idr=" . $_POST['idcomp'] . "&dc=" . $_POST['idcomp'] . "&scrtop=0';
+													});
+												</script>";
+							}
 						}
+						$linkbd->commit();
 					}
 				} else {
 					$linkmulti = conectar_Multi($_POST['baseext'], $_POST['usuariobase']);
@@ -989,8 +1008,9 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					$idcompsal = selconsecutivomulti('tesotraslados_cab', 'id_comp', $_POST['baseext'], $_POST['usuariobase']);
 					$idtrasladossal = $consecsal;
 
-					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '{$_POST['concepto']}', '0', '{$_POST['totalc']}', '{$_POST['totalc']}', '0', '1')";
-					mysqli_query($linkmulti, $sqlr);
+					/* The destination entity's voucher (type 10, number $consecsal) is written on its own connection, in its own transaction, committed with the local one. */
+					$linkmulti->begin_transaction();
+					$lineasSalida = [];
 
 					$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$consecsal', '$idcompsal', '$fechaf', '{$_POST['vigencia']}', 'S', '{$_POST['concepto']}','{$_POST['dorigen']}', '201', '{$_POST['tipotrasext']}', '$idtraslados', '$vusurio')";
 					mysqli_query($linkmulti, $sqlr);
@@ -1003,46 +1023,66 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						$credito = $_POST['dvalores'][$x];
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos'][$x]);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentaAux ', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', ''," . round($debito, 2) . ", " . round($credito, 2) . ", '1', '{$_POST['vigencia']}')";
-						mysqli_query($linkbd, $sqlr);
+						$lineasComprobante[] = \App\Accounting\Voucher\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $debito, 2), round((float) $credito, 2));
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['cuentatraslado']);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', ''," . round($credito, 2) . ", " . round($debito, 2) . ", '1', '{$_POST['vigencia']}')";
-						mysqli_query($linkbd, $sqlr);
+						$lineasComprobante[] = \App\Accounting\Voucher\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $credito, 2), round((float) $debito, 2));
 						$debito = $_POST['dvalores'][$x];
 						$credito = 0;
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos2'][$x]);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', ''," . round($debito, 2) . ", " . round($credito, 2) . ", '1', '{$_POST['vigencia']}')";
-						mysqli_query($linkmulti, $sqlr);
+						$lineasSalida[] = \App\Accounting\Voucher\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $debito, 2), round((float) $credito, 2));
 						$sqlct = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 						$resct = mysqli_query($linkmulti, $sqlct);
 						$rowct = ($resct ? mysqli_fetch_row($resct) : null);
 						$cuentaAux = '';
 						$cuentaAux = trim($rowct[0]);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', " . round($credito, 2) . ", " . round($debito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
-						mysqli_query($linkmulti, $sqlr);
+						$lineasSalida[] = \App\Accounting\Voucher\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $credito, 2), round((float) $debito, 2));
 					}
-					//***************CREACION DE LA TABLA EN CTRASLADOS *********************
-					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
-						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
-						mysqli_query($linkmulti, $sqlr);
+					$errorComprobante = '';
+					try {
+						(new \App\Accounting\Voucher\VoucherStore($linkbd))->create(10, (int) $consec, $fechaf, (string) $_POST['concepto'], $lineasComprobante, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guardComprobante);
+						(new \App\Accounting\Voucher\VoucherStore($linkmulti))->create(10, (int) $consecsal, $fechaf, (string) $_POST['concepto'], $lineasSalida, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guardComprobante);
+					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+						$errorComprobante = $e->getMessage();
 					}
-					echo "
-									<script>
-										Swal.fire({
-											icon: 'success',
-											title: 'Se ha almacenado los Traslados con Exito',
-											showConfirmButton: true,
-											confirmButtonText: 'Continuar',
-											confirmButtonColor: '#01CC42',
-											timer: 3500
-										}).then((response) => {
-											location.href='teso-trasladosvisualizar.php?idr=" . $_POST['idcomp'] . "&dc=" . $_POST['idcomp'] . "&scrtop=0';
-										});
-									</script>";
+					if ($errorComprobante !== '') {
+						$linkmulti->rollback();
+						$linkbd->rollback();
+						echo "
+							<script>
+								Swal.fire({
+									icon: 'error',
+									title: 'Error!',
+									text: " . json_encode('No se pudo almacenar el traslado: ' . $errorComprobante, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+									confirmButtonText: 'Continuar',
+									confirmButtonColor: '#FF121A'
+								});
+							</script>";
+					} else {
+						//***************CREACION DE LA TABLA EN CTRASLADOS *********************
+						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
+							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
+							mysqli_query($linkbd, $sqlr);
+							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
+							mysqli_query($linkmulti, $sqlr);
+						}
+						$linkmulti->commit();
+						$linkbd->commit();
+						echo "
+										<script>
+											Swal.fire({
+												icon: 'success',
+												title: 'Se ha almacenado los Traslados con Exito',
+												showConfirmButton: true,
+												confirmButtonText: 'Continuar',
+												confirmButtonColor: '#01CC42',
+												timer: 3500
+											}).then((response) => {
+												location.href='teso-trasladosvisualizar.php?idr=" . $_POST['idcomp'] . "&dc=" . $_POST['idcomp'] . "&scrtop=0';
+											});
+										</script>";
+					}
 				}
 			} else {
 				echo "
@@ -1069,38 +1109,8 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 			$vigendAux = $_POST['vigAux'];
 			$vorigenAux = $_POST['origenAux'];
 
-			$sqlrCab = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, diferencia, estado) VALUES('$vid', '2010', '$fechaf', '$vconcepto', '$vvalor', '$vvalor', 0, 1)";
-			mysqli_query($linkbd, $sqlrCab);
-
-			cargartrazas('conta', 'comprobante_cab', 'insert', $vid, '2010', $vid, '', $vconcepto, $sqlrCab);
-
-			$sqlrDetSel = "SELECT * FROM comprobante_det WHERE numerotipo = '$vid' AND tipo_comp = '10'";
-			$resDetSel = mysqli_query($linkbd, $sqlrDetSel);
-
-			cargartrazas('conta', 'comprobante_det', 'select', $vid, '10', $vid, '', '', $sqlrDetSel);
-			while ($rowDetSel = ($resDetSel ? mysqli_fetch_row($resDetSel) : null)) {
-
-				$debito = 0;
-				$credito = 0;
-
-				if ($rowDetSel[7] > 0) {
-					$debito = 0;
-					$credito = $rowDetSel[7];
-				} else {
-					$debito = $rowDetSel[8];
-					$credito = 0;
-				}
-
-				$id_comp = "2010 " . $rowDetSel[12];
-				
-				$cuentaAux = '';
-				$cuentaAux = trim($rowDetSel[2]);
-				$sqlrDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES('$id_comp', '$cuentaAux', '$rowDetSel[3]', '$rowDetSel[4]', '$rowDetSel[5]', '$rowDetSel[6]', $debito, $credito, '$rowDetSel[9]', '$rowDetSel[10]', '2010', '$rowDetSel[12]')";
-
-				mysqli_query($linkbd, $sqlrDet);
-
-				cargartrazas('conta', 'comprobante_det', 'insert', "$id_comp", '2010', $rowDetSel[12], '', '', $sqlrDet);
-			}
+			/* The reversal (type 2010) is the type 10 voucher's lines swapped, written through VoucherStore after the transfer's updates, in one transaction. */
+			$linkbd->begin_transaction();
 
 			$sqlr = "UPDATE tesotraslados SET estado = 'R' WHERE id_trasladocab = '$vid' AND tipo_mov = '201' ";
 			mysqli_query($linkbd, $sqlr);
@@ -1110,6 +1120,23 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 
 			$sqlr = "INSERT INTO tesotraslados_cab(id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$vid', '$vidAux', '$fechaf', '$vigendAux', 'R','$vconcepto','$vorigenAux', '401', 0, '', '$vusurio')";
 			mysqli_query($linkbd, $sqlr);
+			try {
+				(new \App\Accounting\Voucher\VoucherStore($linkbd))->addReversal(new \App\Accounting\Voucher\VoucherKey(10, (int) $vid), $fechaf, (string) $vconcepto, \App\Accounting\Voucher\HeaderTotals::DebitCredit, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+				$linkbd->commit();
+				cargartrazas('conta', 'comprobante_cab', 'insert', $vid, '2010', $vid, '', $vconcepto, 'VoucherStore::addReversal 10 ' . $vid);
+			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				$linkbd->rollback();
+				echo "
+					<script>
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: " . json_encode('No se pudo reversar el traslado: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A'
+						});
+					</script>";
+			}
 		}
 		?>
 	</form>

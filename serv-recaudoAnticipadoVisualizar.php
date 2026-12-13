@@ -228,7 +228,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<form name="form2" method="post" action="">
 		<?php
 		/* Anular recaudo */
-		if (isset($_POST['oculto']) == '101') {
+		if (($_POST['oculto'] ?? '') == '101') {
 			$consecutivoAnticipo = $_POST['codban'];
 
 			$sqlDataAnticipo = "SELECT fecha, anticipo_facturado, estado FROM srvrecaudo_anticipo WHERE id = $consecutivoAnticipo";
@@ -249,14 +249,21 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 					//Valida que el valor no haya sido facturado
 					if ($anticipoFacturado == 0) {
+						/* The payment and its type 40 voucher (header and lines, through VoucherStore) are annulled together. */
+						mysqli_begin_transaction($linkbd);
 						$sqlAnulaAnticipo = "UPDATE srvrecaudo_anticipo SET estado = 'N' WHERE id = $consecutivoAnticipo";
 						mysqli_query($linkbd, $sqlAnulaAnticipo);
-						$sqlAnulaContabilidad = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = 40 AND numerotipo = $consecutivoAnticipo";
-						mysqli_query($linkbd, $sqlAnulaContabilidad);
+						$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(40, (int) $consecutivoAnticipo), $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
+						if ($resultadoAnulacion['status']) {
+							mysqli_commit($linkbd);
 
 		?><script>
 							Swal.fire("Anulado exitoso!", "", "success");
 						</script><?php
+						} else {
+							mysqli_rollback($linkbd);
+							echo "<script>Swal.fire(\"No se anuló el anticipo\", " . json_encode($resultadoAnulacion['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", \"error\");</script>";
+						}
 								} else {
 									?><script>
 							Swal.fire("Anticipo ya ha tenido facturaciones, no se puede anular!", "", "warning");
@@ -436,34 +443,48 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$codigo_reversado_tipo_comprobante = '2040';
 			$fecha = date("Y/m/d");
 			$año = date("Y");
-			$consecutivoReversar = siguienteConsecutivoContabilidad($codigo_reversado_tipo_comprobante);
-
-			//cabecera
-			$sqlCabecera = "SELECT total_debito FROM comprobante_cab WHERE numerotipo = '$_POST[codban]' AND tipo_comp = '$codigo_tipo_comprobante'";
-			$resCabecera = mysqli_query($linkbd, $sqlCabecera);
-			$rowCabecera = $resCabecera instanceof \mysqli_result ? mysqli_fetch_row($resCabecera) : null;
-
-			$sql = "INSERT INTO comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivoReversar', '$codigo_reversado_tipo_comprobante', '$fecha', 'Reversion de pago anticipado del consecutivo $_POST[codban]', '$rowCabecera[0]', '$rowCabecera[0]', '1')";
-			mysqli_query($linkbd, $sql);
-
-			//detalles
-			$sqlComprobantes = "SELECT * FROM comprobante_det WHERE id_comp = '$codigo_tipo_comprobante $_POST[codban]'";
-			$resComprobantes = mysqli_query($linkbd, $sqlComprobantes);
-			while ($rowComprobantes = $resComprobantes instanceof \mysqli_result ? mysqli_fetch_assoc($resComprobantes) : null) {
-				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('$codigo_reversado_tipo_comprobante $consecutivoReversar', '$rowComprobantes[cuenta]', '$rowComprobantes[tercero]', '$rowComprobantes[centrocosto]', 'REVERSION PAGO POR ADELANTO CLIENTE $_POST[tercero]', '$rowComprobantes[valcredito]', '$rowComprobantes[valdebito]', '1', '$año', '$codigo_reversado_tipo_comprobante', '$consecutivoReversar')";
-				mysqli_query($linkbd, $sql);
+			/*
+			 * The reversal (type 2040, next number of its type) is written through VoucherStore with the
+			 * payment voucher's lines swapped, in one transaction with the reversal link and the payment's
+			 * status; a refused voucher rolls them back.
+			 */
+			mysqli_begin_transaction($linkbd);
+			try {
+				$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+				$detalleReversion = "REVERSION PAGO POR ADELANTO CLIENTE $_POST[tercero]";
+				$lineasReversion = array_map(
+					fn (\App\Accounting\Voucher\VoucherLine $linea): \App\Accounting\Voucher\VoucherLine => new \App\Accounting\Voucher\VoucherLine($linea->account, $linea->thirdParty, $linea->costCenter, $detalleReversion, $linea->credit, $linea->debit),
+					$voucherStore->reader()->lines(new \App\Accounting\Voucher\VoucherKey((int) $codigo_tipo_comprobante, (int) $_POST['codban']))
+				);
+				$consecutivoReversar = null;
+				if ($lineasReversion !== []) {
+				$reversion = $voucherStore->create((int) $codigo_reversado_tipo_comprobante, null, date('Y-m-d'), "Reversion de pago anticipado del consecutivo $_POST[codban]", $lineasReversion, \App\Accounting\Voucher\HeaderTotals::DebitCredit, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+				$consecutivoReversar = $reversion->key->number;
+				}
+				$errorReversion = '';
+			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				$errorReversion = $e->getMessage();
 			}
 
-			//tabla comprobantes reversar
+			if ($errorReversion === '') {
+			//tabla comprobantes reversar (no reversal voucher when the payment had no lines)
+			if ($consecutivoReversar !== null) {
 			$sqlComprobanteReversar = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('$codigo_tipo_comprobante', '$_POST[codban]', '$codigo_reversado_tipo_comprobante', '$consecutivoReversar')";
 			mysqli_query($linkbd, $sqlComprobanteReversar);
+			}
 
 			$sqlRecaudoAnticipo = "UPDATE srvrecaudo_anticipo SET estado = 'N' WHERE id = $_POST[codban]";
 
 			if (mysqli_query($linkbd, $sqlRecaudoAnticipo)) {
+				mysqli_commit($linkbd);
 				echo "<script>despliegamodalm('visible','1','Se ha realizado la reversion con exito');</script>";
 			} else {
+				mysqli_rollback($linkbd);
 				echo "<script>despliegamodalm('visible','2','No se pudo realizar la reversion');</script>";
+			}
+			} else {
+				mysqli_rollback($linkbd);
+				echo "<script>despliegamodalm('visible','2',encodeURIComponent(" . json_encode('No se pudo realizar la reversion: ' . $errorReversion, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "));</script>";
 			}
 		}
 		?>

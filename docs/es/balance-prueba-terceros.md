@@ -32,11 +32,20 @@ medida que se baja; los totales y las exportaciones usan siempre todas.
 **Exportaciones** (recalculan el balance con los filtros del último
 **Generar**):
 
-- PDF: el mismo de `pdfbalance.php` (`TrialBalancePdf`), al que la página legacy
-  le mandaba sus filas, con los terceros incluidos;
-- Excel: con el formato de `cont-balancepruebaexcel.php` (la entidad y su NIT,
-  "BALANCE DE PRUEBA Periodo: …", los encabezados y una fila por cuenta o
-  tercero, sin totales);
+- PDF (`TrialBalanceByThirdPartyPdf`, sobre el listado compartido
+  `ListingPdf`): horizontal, con el periodo y el nivel en el encabezado, el
+  rango de cuentas y los centros de costo en recuadros, las cuentas en el
+  orden de la pantalla, cada cuenta del nivel que tiene terceros como franja
+  sobre ellos (documento, nombre, débitos y créditos), y los totales del
+  reporte. Antes era el PDF del balance de prueba (`pdfbalance.php`), que
+  listaba los terceros como si fueran cuentas;
+- Excel (`TrialBalanceByThirdPartySpreadsheet`, .xlsx, sobre el listado
+  compartido `ListingSpreadsheet`): la entidad con su logo, el título y los
+  filtros arriba; las cuentas mayores en negrilla, cada cuenta del nivel con
+  terceros como franja y sus terceros debajo (sin saldo anterior ni final,
+  que no tienen); los totales del reporte y el número de cuentas al final.
+  Los códigos y documentos van como texto. El Excel legacy
+  (`cont-balancepruebaexcel.php`) no traía totales;
 - CSV: con el formato del que la página legacy escribía en cada consulta
   (`balanceprueba-nivelN.csv`), con su error 3 incluido.
 
@@ -51,7 +60,7 @@ y, abierta así, genera el balance de una vez.
 | Página | Ahora |
 |---|---|
 | `cont-balanceportercero.php` | Redirige a la pantalla nueva. Ninguna pantalla la abría con parámetros. |
-| `pdfbalance.php`, `cont-balancepruebaexcel.php` | Siguen igual: otras pantallas los usan. |
+| `pdfbalance.php`, `cont-balancepruebaexcel.php` | Siguen igual: otras pantallas los usan. Esta ya no los usa. |
 
 La opción del menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`)
 apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
@@ -132,8 +141,8 @@ siguiente:
   solo aceptan dígitos.
 - **Exportaciones:** se recalculan en el servidor. La página legacy mandaba al
   PDF y al Excel las filas de la pantalla en campos ocultos, y el Excel era una
-  tabla HTML con extensión `.xls`; ahora es un `.xls` real con formato
-  numérico. El CSV lo escribía en cada consulta con el mismo nombre que el del
+  tabla HTML con extensión `.xls`; ahora es un `.xlsx` real con formato
+  numérico, y el PDF es el propio del reporte. El CSV lo escribía en cada consulta con el mismo nombre que el del
   balance de prueba (`balanceprueba-nivelN.csv`), así que el botón descargaba
   el último que se hubiera generado en cualquiera de las dos pantallas.
 - **Doble clic:** solo en las cuentas auxiliares, como en el balance de prueba.
@@ -167,8 +176,8 @@ cuentas y totales.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `app/Accounting/TrialBalanceByThirdParty/`: `TrialBalanceByThirdPartyCalculator`, `TrialBalanceByThirdPartyResult`, `TrialBalanceByThirdPartyEntry` |
-| Filtros y Excel | `TrialBalanceByThirdPartyRequest`, `TrialBalanceByThirdPartySpreadsheet` |
-| Compartido | `App\Accounting\TrialBalance\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalanceReport`, `TrialBalancePdf`), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
+| Filtros, Excel y PDF | `TrialBalanceByThirdPartyRequest`, `TrialBalanceByThirdPartySpreadsheet`, `TrialBalanceByThirdPartyPdf` |
+| Compartido | `App\Accounting\TrialBalance\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
 | Controlador | `Controladores/Contabilidad/Reportes/BalancePruebaTerceros.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
 | Vista | `Vistas/Contabilidad/Reportes/BalancePruebaTerceros/reporte.php` |

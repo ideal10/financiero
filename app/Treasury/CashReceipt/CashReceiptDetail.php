@@ -14,6 +14,7 @@ final readonly class CashReceiptDetail
      * @param  string  $status  S, N, R…; empty when the screen found no row to read it from
      * @param  list<CashReceiptLine>  $lines
      * @param  list<array{account: string, name: string, source: string, source_name: string, section: string, section_name: string, value: float}>  $budget
+     * @param  string  $cashBoxName  the cash box (`teso_cajas`) whose account a cash receipt debited, '' when none has it
      */
     public function __construct(
         public string $number,
@@ -39,6 +40,7 @@ final readonly class CashReceiptDetail
         public string $createdBy,
         public array $lines,
         public array $budget,
+        public string $cashBoxName = '',
     ) {
     }
 
@@ -84,6 +86,7 @@ final readonly class CashReceiptDetail
             'bank_account_number' => $this->bankAccountNumber,
             'bank_account_label' => $this->bankAccountLabel,
             'bank_name' => $this->bankName,
+            'cash_box_name' => $this->cashBoxName,
             'concept' => $this->concept,
             'third_party' => $this->thirdParty,
             'third_party_name' => $this->thirdPartyName,

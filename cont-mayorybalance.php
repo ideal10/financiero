@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Libros oficiales > Libro mayor y balances now lives
+ * at contabilidad/reportes/libro-mayor
+ * (Controladores/Contabilidad/Reportes/LibroMayor.php,
+ * App\Accounting\GeneralLedger), which gives the same accounts and amounts.
+ * Only the Libros oficiales menu linked here, without parameters, so this
+ * page only forwards. The code below is kept only as a record. See
+ * docs/es/libros-oficiales.md.
+ */
+header('Location: contabilidad/reportes/libro-mayor');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

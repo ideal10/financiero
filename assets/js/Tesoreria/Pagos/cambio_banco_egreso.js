@@ -5,7 +5,7 @@
  * (or CambioBancoEgresoNomina.php), which reads it through
  * App\Treasury\BankChange.
  */
-import { formatNumber } from "../../utils/generales.js";
+import { exportarPost, formatNumber } from "../../utils/generales.js";
 
 /** The screens this file serves, by the path segment of their routes. */
 const pantallas = {
@@ -67,6 +67,11 @@ const app = {
         },
     },
     methods: {
+        /** The Excel of the tab on screen, with every row of the search, in another tab. */
+        excel() {
+            exportarPost(urlControlador + "/excel", { tipo: this.strTipo, buscar: this.strBuscar, tercero: this.strTercero });
+        },
+
         changeTab(tipo) {
             if (this.strTipo === tipo) {
                 return;

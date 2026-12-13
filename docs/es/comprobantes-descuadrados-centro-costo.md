@@ -44,6 +44,12 @@ documento según su tipo, con `?consecutivo={número}`.
 La URL queda con los filtros (`?fecha=&fecha2=&tipocomprobante=`) y, abierta
 así, busca de una vez.
 
+**Exportar Excel:** descarga un `.xlsx` en la paleta de la interfaz con la
+entidad, el título, los filtros y **todas** las filas de la búsqueda (no solo
+las que la tabla ya pintó), con las columnas de la tabla y los totales. Se
+recalcula en el servidor con los filtros del último **Buscar**; sin buscar,
+avisa.
+
 ## Las páginas legacy
 
 | Página | Ahora |
@@ -85,8 +91,8 @@ revisarlos con contabilidad:
    $_POST['fecha2']`, en `dd/mm/aaaa`). La segunda y la tercera consulta
    comparan `fecha BETWEEN 'aaaa-mm-dd' AND 'dd/mm/aaaa'`; MariaDB no puede
    leer `dd/mm/aaaa` como fecha y la comparación nunca se cumple. Es el mismo
-   error que se corrigió en Comprobantes descuadrados. Los errores 2 a 4 solo
-   se verían si se corrige este.
+   error de Comprobantes descuadrados, que también se conserva. Los errores 2
+   a 4 solo se verían si se corrige este.
 2. **Las filas de cuenta vacía y sin líneas salían corridas una columna.**
    No tenían celda de centro de costo, así que el débito caía bajo "CC" y el
    crédito bajo "Débito". La pantalla nueva las pondría en su columna.
@@ -183,6 +189,7 @@ esquema aparte.
 |---|---|
 | Cálculo | `app/Accounting/UnbalancedVouchersByCostCenter/`: `UnbalancedVouchersByCostCenterCalculator`, `UnbalancedVouchersByCostCenterEntry`, `UnbalancedCostCenterIssue`, `UnbalancedVouchersByCostCenterResult` |
 | Filtros | `App\Accounting\UnbalancedVouchers\UnbalancedVouchersRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
+| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto.php` |
 | Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte.php` |

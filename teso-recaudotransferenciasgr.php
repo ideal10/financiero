@@ -764,14 +764,16 @@ date_default_timezone_set("America/Bogota");
 							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 							//***busca el consecutivo del comprobante contable
 							//************ insercion de cabecera recaudos ************
+							$linkbd->begin_transaction();
 							$sqlr = "insert into tesorecaudotransferenciasgr (id_recaudo,fecha,vigencia,banco,ncuentaban,concepto,detalleretencion,tercero,cc,valortotal,estado,tipo_mov,destino) values('" . $_POST['idcomp'] . "','$fechaf','" . $_POST['vigencia'] . "','" . $_POST['ter'] . "','" . $_POST['cb'] . "','" . strtoupper($_POST['concepto']) . "','" . strtoupper($_POST['detalleretencion']) . "','$_POST[tercero]','$_POST[cc]','$_POST[totalc]','S','$_POST[tipomovimiento]','$_POST[tiporet]')";
 							mysqli_query($linkbd, $sqlr);
 							$idrec = $_POST['idcomp'];
 							$consec = 0;
 							$consec = $idrec;
-							//***cabecera comprobante
-							$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,46,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,'" . $_POST['totalc'] . "','" . $_POST['totalc'] . "',0,'1')";
-							mysqli_query($linkbd, $sqlr);
+							/* The voucher (type 46, the collection's number) is written through VoucherStore, in one transaction with the collection: closed period, balance, unique number. */
+							$voucherKey = new \App\Accounting\Voucher\VoucherKey(46, (int) $consec);
+							\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 							// DETALLE DEL COMPROBANTE CONTABLE
 
 							//Banco $_POST['banco']
@@ -804,18 +806,23 @@ date_default_timezone_set("America/Bogota");
 								$nomDescuento = $_POST['dndescuentos'][$x];
 								$valordes = $_POST['ddesvalores'][$x];
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$banco','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','','$valordes',0,'1' ,'$_POST[vigencia]')";
-								mysqli_query($linkbd, $sqlr);
-
-								$sqlr = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$cuenta01','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','',0,'$valordes','1','$_POST[vigencia]')";
-								mysqli_query($linkbd, $sqlr);
-
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$cuenta03','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','','$valordes',0,'1' ,'$_POST[vigencia]')";
-								mysqli_query($linkbd, $sqlr);
-
-								$sqlr = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 $consec','$fuenteRecurso','$_POST[tercero]','$_POST[cc]','Descuento . $nomDescuento','',0,'$valordes','1','$_POST[vigencia]')";
-								mysqli_query($linkbd, $sqlr);
+								$detalleDescuento = "Descuento . $nomDescuento";
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $banco, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, (float) $valordes, 0.0));
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta01, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, 0.0, (float) $valordes));
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta03, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, (float) $valordes, 0.0));
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $fuenteRecurso, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, 0.0, (float) $valordes));
 							}
+							/* A collection without discounts has no accounting lines and gets no voucher. */
+							if ($draft->lines() === []) {
+								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								$resultado = ['status' => true, 'msg' => ''];
+							} else {
+								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							}
+							if (!$resultado['status']) {
+								$linkbd->rollback();
+								echo "<script>Swal.fire({icon: 'error', title: 'Error!', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";
+							} else {
 
 							$noGuarda = 0;
 							//************** insercion de consignaciones **************
@@ -845,6 +852,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 							}
+							$linkbd->commit();
 							if ($noGuarda == 0) {
 								echo "<table  class='inicio'>
 											<tr>
@@ -859,6 +867,7 @@ date_default_timezone_set("America/Bogota");
 											document.form2.valor.value=0;
 										</script>";
 							}
+							}
 						} else {
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Ya Existe un Recibo con este numero <img src='imagenes/alert.png'></center></td></tr></table>";
 						}
@@ -866,16 +875,31 @@ date_default_timezone_set("America/Bogota");
 						//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 						//***busca el consecutivo del comprobante contable
 						//************ insercion de cabecera recaudos ************
+						$linkbd->begin_transaction();
 						$sqlr = "UPDATE tesorecaudotransferenciasgr SET estado = 'R' WHERE id_recaudo='$_POST[ncomp]'";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "insert into tesorecaudotransferenciasgr (id_recaudo,fecha,vigencia,banco,ncuentaban,concepto,detalleretencion,tercero,cc,valortotal,estado,tipo_mov) values('" . $_POST['ncomp'] . "','$fechaf','" . $vigencia . "','','','" . strtoupper($_POST['descripcion']) . "','','" . $_POST['terceroAReversar'] . "','','" . $_POST['totalc'] . "','R','" . $_POST['tipomovimiento'] . "')";
 						mysqli_query($linkbd, $sqlr);
+						/* The reversal is written through VoucherStore as its own voucher, type 46 + 2000 with the collection's number (it was lines only, without a header, under the original's id_comp). */
+						$voucherKey = (new \App\Accounting\Voucher\VoucherKey(46, (int) $_POST['ncomp']))->reversal();
+						\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['descripcion']));
+						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 						$sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp='46' AND numerotipo='" . $_POST['ncomp'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
-							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('46 " . $_POST['ncomp'] . "','" . $row[2] . "','" . $row[3] . "' ,'" . $row[4] . "' , 'Reversion " . $row[5] . "',''," . $row[8] . "," . $row[7] . ",'2' ,'" . ".$row[10]." . "')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[2], (string) $row[3], (string) $row[4], 'Reversion ' . $row[5], (float) $row[8], (float) $row[7]));
 						}
+						if ($draft->lines() === []) {
+							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							$resultado = ['status' => true, 'msg' => ''];
+						} else {
+							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						}
+						if (!$resultado['status']) {
+							$linkbd->rollback();
+							echo "<script>Swal.fire({icon: 'error', title: 'Error!', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";
+						} else {
+						$linkbd->commit();
 						echo "<table  class='inicio'>
 									<tr>
 										<td class='saludo1'>
@@ -885,6 +909,7 @@ date_default_timezone_set("America/Bogota");
 								</table>
 								<script>respuestamensaje();</script>
 								";
+						}
 					}
 				} else {
 					echo "

@@ -133,69 +133,78 @@
 			}break;
 			case 'guardar':{
 				$idnota = $_POST['idnota'];
+				/* The note and its voucher (type 9, written through VoucherStore) are saved together or not at all. */
+				$voucherKey = new \App\Accounting\Voucher\VoucherKey(9, (int) $idnota);
+				$linkbd->begin_transaction();
+				try {
 
-                $sql = "DELETE FROM pptonotasbanppto WHERE idrecibo = '$idnota'";
-				mysqli_query($linkbd, $sql);
-
-				$sql = "DELETE FROM tesonotasbancarias_cab WHERE id_comp = '$idnota'";
-				mysqli_query($linkbd, $sql);
-
-				$sql = "DELETE FROM tesonotasbancarias_det WHERE id_notabancab = '$idnota'";
-				mysqli_query($linkbd, $sql);
-
-				$sql = "DELETE FROM comprobante_cab WHERE numerotipo = '$idnota' AND tipo_comp = '9'";
-				mysqli_query($linkbd, $sql);
-
-				$sql = "DELETE FROM comprobante_det WHERE numerotipo = '$idnota' AND tipo_comp = '9'";
-				mysqli_query($linkbd, $sql);
-
-				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
-				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-				$vigencia = $fecha[3];
-				$concepto = $_POST['concepto'];
-				$tipomov = $_POST['tipomov'];
-				$user = $_SESSION['nickusu'];
-				$listanotas = $_POST['inflistanotas'];
-
-				$sql = "INSERT INTO tesonotasbancarias_cab (id_comp, fecha, vigencia, estado, concepto, tipo_mov, user) VALUES ('$idnota', '$fechaf', '$vigencia', 'S', '$concepto', '$tipomov','$user')";
-				mysqli_query($linkbd, $sql);
-
-				$sql = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($idnota, 9, '$fechaf', '$concepto', 0, 0, 0, 0, '1')";
-				mysqli_query($linkbd, $sql);
-
-				for($x=0;$x < count(is_countable($listanotas) ? $listanotas : (array) $listanotas);$x++){
-					$notaindividual = explode(",", $listanotas[$x]);
-                    //Añadir nota bancaria a ptto
-                    $notaBanco = str_replace(' ', '', $notaindividual[7]);
-                    $arrNota = explode("-",$notaBanco);
-                    $codigoNota = $arrNota[1];
-                    $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota' ORDER BY vigencia DESC";
-                    $arrDataNota = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
-
-                    if($arrDataNota['cuentapres'] !="" && $arrDataNota['fuente'] ){
-                        $sql = "INSERT INTO pptonotasbanppto (cuenta,idrecibo,valor,vigencia,fuente,condigo,seccion_presupuestal,medio_pago,vigencia_gasto,cuenta_clasificadora) VALUES('$arrDataNota[cuentapres]','$idnota','$notaindividual[8]','$vigencia','$arrDataNota[fuente]','$codigoNota',
-                        '16','CSF','1','$arrDataNota[cuenta_clasificadora]')";
-                        mysqli_query($linkbd, $sql);
-                    }
-
-					$gasto_ban = substr($notaindividual[7], 4);
-					$tipo_gasto = substr($notaindividual[7], 0, 1);
-
-					$sql = "INSERT INTO  tesonotasbancarias_det (id_notabancab, docban, cc, ncuentaban, tercero, gastoban, valor, estado, 	tipo_mov) VALUES ('$idnota', '$notaindividual[2]', '$notaindividual[0]', '$notaindividual[3]', '$notaindividual[6]', '$gasto_ban', '$notaindividual[8]', 'S', '$tipomov')";
+                    $sql = "DELETE FROM pptonotasbanppto WHERE idrecibo = '$idnota'";
 					mysqli_query($linkbd, $sql);
 
-					if($tipo_gasto == 'G'){
-						$credito1 = $debito2 = 0;
-						$credito2 = $debito1 = $notaindividual[8];
-					}else{
-						$credito1 = $debito2 = $notaindividual[8];
-						$credito2 = $debito1 = 0;
+					$sql = "DELETE FROM tesonotasbancarias_cab WHERE id_comp = '$idnota'";
+					mysqli_query($linkbd, $sql);
+
+					$sql = "DELETE FROM tesonotasbancarias_det WHERE id_notabancab = '$idnota'";
+					mysqli_query($linkbd, $sql);
+
+					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+					$vigencia = $fecha[3];
+					$concepto = $_POST['concepto'];
+					$tipomov = $_POST['tipomov'];
+					$user = $_SESSION['nickusu'];
+					$listanotas = $_POST['inflistanotas'];
+
+					$sql = "INSERT INTO tesonotasbancarias_cab (id_comp, fecha, vigencia, estado, concepto, tipo_mov, user) VALUES ('$idnota', '$fechaf', '$vigencia', 'S', '$concepto', '$tipomov','$user')";
+					mysqli_query($linkbd, $sql);
+
+					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $concepto, replaces: true);
+
+					for($x=0;$x < count(is_countable($listanotas) ? $listanotas : (array) $listanotas);$x++){
+						$notaindividual = explode(",", $listanotas[$x]);
+                        //Añadir nota bancaria a ptto
+                        $notaBanco = str_replace(' ', '', $notaindividual[7]);
+                        $arrNota = explode("-",$notaBanco);
+                        $codigoNota = $arrNota[1];
+                        $sql = "SELECT cuentapres,fuente,cuenta_clasificadora FROM tesogastosbancarios_det WHERE codigo = '$codigoNota' ORDER BY vigencia DESC";
+                        $arrDataNota = ($legacyQueryResult = mysqli_query($linkbd, $sql)) instanceof \mysqli_result ? $legacyQueryResult->fetch_assoc() : null;
+
+                        if($arrDataNota['cuentapres'] !="" && $arrDataNota['fuente'] ){
+                            $sql = "INSERT INTO pptonotasbanppto (cuenta,idrecibo,valor,vigencia,fuente,condigo,seccion_presupuestal,medio_pago,vigencia_gasto,cuenta_clasificadora) VALUES('$arrDataNota[cuentapres]','$idnota','$notaindividual[8]','$vigencia','$arrDataNota[fuente]','$codigoNota',
+                            '16','CSF','1','$arrDataNota[cuenta_clasificadora]')";
+                            mysqli_query($linkbd, $sql);
+                        }
+
+						$gasto_ban = substr($notaindividual[7], 4);
+						$tipo_gasto = substr($notaindividual[7], 0, 1);
+
+						$sql = "INSERT INTO  tesonotasbancarias_det (id_notabancab, docban, cc, ncuentaban, tercero, gastoban, valor, estado, 	tipo_mov) VALUES ('$idnota', '$notaindividual[2]', '$notaindividual[0]', '$notaindividual[3]', '$notaindividual[6]', '$gasto_ban', '$notaindividual[8]', 'S', '$tipomov')";
+						mysqli_query($linkbd, $sql);
+
+						if($tipo_gasto == 'G'){
+							$credito1 = $debito2 = 0;
+							$credito2 = $debito1 = $notaindividual[8];
+						}else{
+							$credito1 = $debito2 = $notaindividual[8];
+							$credito2 = $debito1 = 0;
+						}
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $notaindividual[5], (string) $notaindividual[6], (string) $notaindividual[0], "Nota bancaria $notaindividual[7]", (float) $credito1, (float) $debito1));
+
+						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $notaindividual[9], (string) $notaindividual[6], (string) $notaindividual[0], "Nota bancaria $notaindividual[7]", (float) $credito2, (float) $debito2));
 					}
-					$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('9 $idnota', '$notaindividual[5]', '$notaindividual[6]', '$notaindividual[0]', 'Nota bancaria $notaindividual[7]', '', '$credito1', '$debito1', '1', '$vigencia')";
-					mysqli_query($linkbd, $sql);
-
-					$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('9 $idnota', '$notaindividual[9]', '$notaindividual[6]', '$notaindividual[0]', 'Nota bancaria $notaindividual[7]', '', '$credito2', '$debito2', '1', '$vigencia')";
-					mysqli_query($linkbd, $sql);
+					\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					$linkbd->commit();
+					$out['status'] = true;
+					$out['msg'] = '';
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					$linkbd->rollback();
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					$out['status'] = false;
+					$out['msg'] = 'No se guardó la nota bancaria: ' . $e->getMessage();
+				} catch (\Throwable $e) {
+					$linkbd->rollback();
+					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					throw $e;
 				}
 			}break;
 			case 'vNotas':{
@@ -233,15 +242,24 @@
 			case 'anulaN':{
 				$fecha_actual = date('Y-m-d');
 				$user = $_SESSION['nickusu'];
+				/* The note and its voucher (type 9, header and lines annulled through VoucherStore) are annulled together or not at all. */
+				$linkbd->begin_transaction();
 				$sql = "UPDATE tesonotasbancarias_cab SET estado = 'N' WHERE id_comp = '".$_POST['id_nota']."'";
 				if(!mysqli_query($linkbd, $sql)){
+					$linkbd->rollback();
 					$valida = 0;
 				}else{
-					$sql2 = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '9' AND numerotipo = '".$_POST['id_nota']."'";
-					mysqli_query($linkbd, $sql2);
-					$sql2 = "INSERT INTO tesonotasbancarias_anu (id_comp, fecha, detalle, usuario, estado) VALUES ('".$_POST['id_nota']."', '$fecha_actual', '".$_POST['observacion']."', '$user', 'S')";
-					mysqli_query($linkbd, $sql2);
-					$valida = 1;
+					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(9, (int) $_POST['id_nota']), $linkbd, (string) $_SESSION['cedulausu']);
+					if(!$resultado['status']){
+						$linkbd->rollback();
+						$valida = 0;
+						$out['msg'] = 'No se anuló la nota bancaria: ' . $resultado['msg'];
+					}else{
+						$sql2 = "INSERT INTO tesonotasbancarias_anu (id_comp, fecha, detalle, usuario, estado) VALUES ('".$_POST['id_nota']."', '$fecha_actual', '".$_POST['observacion']."', '$user', 'S')";
+						mysqli_query($linkbd, $sql2);
+						$linkbd->commit();
+						$valida = 1;
+					}
 				}
 				$out['datosproceso'] = $valida;
 			}break;

@@ -1,6 +1,8 @@
 <?php
 
 use App\Accounting\AccountLedger\AccountLedgerCalculator;
+use App\Accounting\AccountLedger\AccountLedgerCriteria;
+use App\Accounting\AccountLedger\AccountLedgerPdf;
 use App\Accounting\AccountLedger\AccountLedgerRequest;
 use App\Accounting\AccountLedger\AccountLedgerResult;
 use App\Accounting\AccountLedger\AccountLedgerSpreadsheet;
@@ -8,6 +10,7 @@ use App\Accounting\AccountSearch;
 use App\Accounting\CostCenterRepository;
 use App\Database;
 use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -95,36 +98,73 @@ class AuxiliarCuenta extends Controllers
         $this->respond([
             'status' => true,
             ...$this->withFormatted($report, ['opening_balance', 'total_debits', 'total_credits', 'closing_balance']),
-            'exported_totals' => $ledger->exportedTotals(),
         ]);
     }
 
     /**
-     * POST the filters and formato (excel or excel_detallado). The PDF is
-     * pdfauxiliarcuentacon.php, which every auxiliary screen posts to.
+     * POST the filters and formato (excel or excel_detallado): the Excel of
+     * the ledger, recalculated with the filters of the last Generar.
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
+        [$criteria, $ledger] = $this->exportedLedger();
+        $connection = Database::mysqli();
+        $spreadsheet = new AccountLedgerSpreadsheet(
+            Issuer::current($connection),
+            $criteria,
+            $ledger,
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        );
+        $detailed = (string) ($_POST['formato'] ?? '') === 'excel_detallado';
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.($detailed ? AccountLedgerSpreadsheet::DETAILED_FILE_NAME : AccountLedgerSpreadsheet::FILE_NAME).'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($detailed ? $spreadsheet->buildDetailed() : $spreadsheet->build(), 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * POST the filters: the PDF of the ledger (AccountLedgerPdf), which
+     * replaces the legacy pdfauxiliarcuentacon.php for this screen.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission();
+
+        [$criteria, $ledger] = $this->exportedLedger();
+        $pdf = (new AccountLedgerPdf(
+            Issuer::current(Database::mysqli()),
+            $criteria,
+            $ledger,
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+        ))->build();
+        $pdf->render()->Output(AccountLedgerPdf::FILE_NAME, 'I');
+        die();
+    }
+
+    /**
+     * The criteria and the ledger of the posted filters, or a 422 with the
+     * message when they are wrong.
+     *
+     * @return array{AccountLedgerCriteria, AccountLedgerResult}
+     */
+    private function exportedLedger(): array
+    {
         try {
-            $ledger = $this->calculate($_POST);
+            $criteria = AccountLedgerRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
 
-        $connection = Database::mysqli();
-        $period = trim((string) ($_POST['fecha'] ?? '')).' - '.trim((string) ($_POST['fecha2'] ?? ''));
-        $format = (string) ($_POST['formato'] ?? '');
-        $spreadsheet = new AccountLedgerSpreadsheet(Issuer::current($connection), $ledger, $period);
-        $detailed = $format === 'excel_detallado';
-        header('Content-Type: application/vnd.ms-excel');
-        header('Content-Disposition: attachment;filename="'.($detailed ? AccountLedgerSpreadsheet::DETAILED_FILE_NAME : AccountLedgerSpreadsheet::FILE_NAME).'"');
-        header('Cache-Control: max-age=0');
-        IOFactory::createWriter($detailed ? $spreadsheet->buildDetailed() : $spreadsheet->build(), 'Xls')->save('php://output');
-        die();
+        return [$criteria, (new AccountLedgerCalculator(Database::mysqli()))->calculate($criteria)];
     }
 
     /**

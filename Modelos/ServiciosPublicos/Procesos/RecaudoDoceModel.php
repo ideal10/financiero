@@ -182,7 +182,11 @@ class RecaudoDoceModel extends Mysql
         return $result;
     }
 
-    public function updateAnularRecaudo($consecutivo, $numeroFactura) {
+    /**
+     * Annuls the receipt and its type 30 voucher (header and lines, through VoucherStore,
+     * for $strUsuario); a refused annulment rolls the receipt back.
+     */
+    public function updateAnularRecaudo($consecutivo, $numeroFactura, string $strUsuario = "") {
         try {
             $this->beginTransaction();
             
@@ -192,8 +196,11 @@ class RecaudoDoceModel extends Mysql
             $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $numeroFactura";
             $this->update($sqlFactura, ["S"]);
 
-            $sqlComprobante = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = $consecutivo AND tipo_comp = 30";
-            $this->update($sqlComprobante, ["0"]);
+            $con = \App\Database::mysqli();
+            $voucherKey = new \App\Accounting\Voucher\VoucherKey(30, (int) $consecutivo);
+            if ((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)) {
+                (new \App\Accounting\Voucher\VoucherStore($con))->annul($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
+            }
 
             $this->commit();
             return ["status" => true, "msg" => "Factura anulada con exito"];

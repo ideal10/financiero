@@ -591,6 +591,8 @@ date_default_timezone_set("America/Bogota");
 					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 					if ($bloq >= 1) {
 						//************VALIDAR SI YA FUE GUARDADO ************************
+						$voucherError = null;
+						$linkbd_v7->begin_transaction();
 						switch ($_POST['tiporec']) {
 
 							case 3: //**************OTROS RECAUDOS
@@ -617,14 +619,14 @@ date_default_timezone_set("America/Bogota");
 								$concecc += 1;
 								// $consec=$concecc;
 								//***cabecera comprobante
-								$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($concecc,42,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
-								mysqli_query($linkbd_v7, $sqlr);
-								$idcomp = mysqli_insert_id($linkbd_v7);
+								/* The voucher (type 42, the receipt's number) is written through VoucherStore, in one transaction with the receipt: closed period, balance, unique number. */
+								$voucherKey = new \App\Accounting\Voucher\VoucherKey(42, (int) $concecc);
+								\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 								$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($concecc,23,'$fechaf','INGRESOS SERV PUBLICOS $_POST[concepto]',$vigusu,0,0,0,'1')";
 								mysqli_query($linkbd_v7, $sqlr);
 								//echo "$sqlr <br>";	  
-								echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 									//***** BUSQUEDA INGRESO ********
@@ -678,8 +680,7 @@ date_default_timezone_set("America/Bogota");
 													//echo "ppt:$sqlr";
 													//************ FIN MODIFICACION PPTAL
 
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('42 $concecc','" . $cuentacont . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd_v7, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacont, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 													//echo $sqlr."<br>";						
 													//***cuenta caja o banco
 													if ($_POST['modorec'] == 'caja') {
@@ -702,8 +703,7 @@ date_default_timezone_set("America/Bogota");
 													//$valordeb=$_POST[dvalores][$x]*($porce/100);
 													//$valorcred=0;
 													//echo "bc:$_POST[modorec] - $cuentacb";
-													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('42 $concecc','" . $cuentacb . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . ",0,'1','" . $_POST['vigencia'] . "')";
-													mysqli_query($linkbd_v7, $sqlr);
+													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 
 													//echo "Conc: $sqlr <br>";					
 												}
@@ -711,6 +711,22 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 								}
+								/* A receipt without accounting lines gets no voucher (id_comp 0). */
+								if ($draft->lines() === []) {
+									\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+									$idcomp = 0;
+								} else {
+									try {
+										$idcomp = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']))->headerId;
+									} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+										$linkbd_v7->rollback();
+										$voucherError = $e->getMessage();
+									}
+								}
+								if ($voucherError !== null) {
+									echo "<script>despliegamodalm('visible','2'," . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+								} else {
+								echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 								//************ insercion de cabecera recaudos ************
 
 								$sqlr = "insert into tesosinreciboscajasp (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo) values($idcomp,'$fechaf'," . $vigusu . ",$_POST[idrecaudo],'$_POST[modorec]','$cajas','$cbancos','$_POST[totalc]','S','$_POST[tiporec]')";
@@ -762,6 +778,7 @@ date_default_timezone_set("America/Bogota");
 									</script>
 				<?php
 								}
+								}
 								/* } //fin de la verificacion
 								else
 								{
@@ -771,11 +788,14 @@ date_default_timezone_set("America/Bogota");
 								//********************* INDUSTRIA Y COMERCIO
 						} //*****fin del switch
 						$_POST['ncomp'] = $concecc;
+						if ($voucherError === null) {
 						//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
 						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							$sqlr = "insert into tesosinreciboscajasp_det (id_recibos,ingreso,valor,estado) values($concecc,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 							mysqli_query($linkbd_v7, $sqlr);
 							//echo $sqlr."<br>";
+						}
+						$linkbd_v7->commit();
 						}
 						//***** FIN DETALLE RECIBO DE CAJA ***************		
 					} else {

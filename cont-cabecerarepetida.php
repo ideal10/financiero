@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
+ * Cabeceras repetidas now lives at
+ * contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidas.php,
+ * App\Accounting\VoucherIntegrityChecks), which lists the same rows. No
+ * screen links here with parameters, so this page only forwards. The code
+ * below is kept only as a record. See docs/es/chequeos-comprobantes.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

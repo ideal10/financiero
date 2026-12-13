@@ -636,8 +636,13 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
 
     if ($_POST["movAnular"]) {
         if ($_POST['estadoc'] != "ANULADO") {
-            $sql_update_status = "UPDATE comprobante_cab SET estado = '0' WHERE tipo_comp = '$_POST[tipocomprobante]' AND numerotipo = '$_POST[ncomp]'";
-            mysqli_query($linkbd, $sql_update_status);
+            /* Annulled through VoucherStore: header and lines, closed period, closed bank reconciliation. */
+            try {
+                (new \App\Accounting\Voucher\VoucherStore($linkbd))->annul(new \App\Accounting\Voucher\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']), \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+            } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
+                $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+                echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+            }
         } else {
             echo "<script>despliegamodalm('visible','2','Comprobante ya ha sido anulado');</script>";
         }
@@ -1018,24 +1023,22 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                 $rt = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
                 if ($rt[0] == 'N') //**** validacion tipo comprobante
                 {
+                    /* Updated through VoucherStore: balance, closed period (stored and new date), closed bank reconciliation. */
                     $fechaf = $_POST['fecha'];
-                    $sqlr = "update comprobante_cab set numerotipo = '" . $_POST['ncomp'] . "', tipo_comp = '" . $_POST['tipocomprobante'] . "', fecha = '$fechaf', concepto = '" . $_POST['concepto'] . "',total = 0, total_debito = '" . $_POST['cuentadeb2'] . "', total_credito = '" . $_POST['cuentadeb2'] . "', diferencia = '" . $_POST['diferencia'] . "', estado = '" . $_POST['estado'] . "' WHERE tipo_comp = '" . $_POST['tipocomprobante'] . "' AND numerotipo = '" . $_POST['ncomp'] . "'";
-                    if (!mysqli_query($linkbd, $sqlr)) {
-                        echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>Ocurri? el siguiente problema:<br><pre></pre></center></td></tr></table>";
-                    } else {
-                        echo "<script>despliegamodalm('visible','3','Se ha modificado el encabezado con Exito');</script>";
-                        $sqlr = "delete from comprobante_det where id_comp='" . $_POST['tipocomprobante'] . " " . $_POST['ncomp'] . "'";
-                        mysqli_query($linkbd, $sqlr);
-                        for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-                            $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('" . $_POST['tipocomprobante'] . " " . $_POST['ncomp'] . "', '" . $_POST['dcuentas'][$x] . "', '" . $_POST['dterceros'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['ddetalles'][$x] . "',''," . $_POST['ddebitos'][$x] . ", " . $_POST['dcreditos'][$x] . ", '1', '$vigusu')";
-                            if (!mysqli_query($linkbd, $sqlr)) {
-                                echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
-                                $e = mysqli_error($respquery);
-                                echo "Ocurrio el siguiente problema:<br><pre></pre></center></td></tr></table>";
-                            } else {
-                                echo "<script>despliegamodalm('visible','3','Se ha modificado el comprobante con Exito ');</script>";
-                            }
+                    try {
+                        if ($_POST['estado'] == '0') {
+                            throw new \App\Accounting\Voucher\InvalidVoucherWrite(\App\Accounting\Voucher\VoucherChangeRules::ANNULLED_OR_REVERSED);
                         }
+                        $voucherLines = [];
+                        for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
+                            $voucherLines[] = \App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
+                        }
+                        (new \App\Accounting\Voucher\VoucherStore($linkbd))->update(new \App\Accounting\Voucher\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']), (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                        echo "<script>despliegamodalm('visible','3','Se ha modificado el encabezado con Exito');</script>";
+                        echo "<script>despliegamodalm('visible','3','Se ha modificado el comprobante con Exito ');</script>";
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
+                        $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+                        echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }
                 } //**** fin validacion tipo comprobante
             } else {
@@ -1052,33 +1055,34 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                 $rt = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null;
                 if ($rt[0] == 'N') //**** validacion tipo comprobante
                 {
-                    $sqlr = "select * from comprobante_cab where tipo_comp = '" . $_POST['tipocomprobante'] . "'  ORDER BY numerotipo DESC";
-                    $res = mysqli_query($linkbd, $sqlr);
-                    $r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
-                    $nuevocomp = $r[1] + 1;
+                    /* Duplicated through VoucherStore under the next number of the type, taken under a lock; an annulled voucher is duplicated annulled, header and lines. */
                     $fechaf = $_POST['fecha'];
-                    $sqlr = "insert into comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ('$nuevocomp', '" . $_POST['tipocomprobante'] . "', '$fechaf', '" . $_POST['concepto'] . "', 0, '" . $_POST['cuentadeb2'] . "', '" . $_POST['cuentacred2'] . "', '" . $_POST['diferencia'] . "', '" . $_POST['estado'] . "')";
-                    if (!mysqli_query($linkbd, $sqlr)) {
-                        echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>Ocurri? el siguiente problema:<br><pre></pre></center></td></tr></table>";
-                    } else {
-                        echo "<script>despliegamodalm('visible','3','Se ha Duplicado el Comprobante con Exito');</script>";
+                    $linkbd->begin_transaction();
+                    try {
+                        $voucherLines = [];
                         for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-                            $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('" . $_POST['tipocomprobante'] . " $nuevocomp', '" . $_POST['dcuentas'][$x] . "', '" . $_POST['dterceros'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['ddetalles'][$x] . "', '', " . $_POST['ddebitos'][$x] . ", " . $_POST['dcreditos'][$x] . ", '1', '" . $vigusu . "')";
-                            if (!mysqli_query($linkbd, $sqlr)) {
-                                echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>";
-                                $e = mysqli_error($respquery);
-                                echo "Ocurrio el siguiente problema:<br>pre></pre></center></td></tr></table>";
-                            } else {
-                                $_POST['oculto'] = '1';
-                                $_POST['duplicar'] = '';
-                                echo "
+                            $voucherLines[] = \App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
+                        }
+                        $voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+                        $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+                        $duplicado = $voucherStore->create((int) $_POST['tipocomprobante'], null, (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $voucherGuard);
+                        if ($_POST['estado'] == '0') {
+                            $voucherStore->annul($duplicado->key, $voucherGuard);
+                        }
+                        $linkbd->commit();
+                        echo "<script>despliegamodalm('visible','3','Se ha Duplicado el Comprobante con Exito');</script>";
+                        $_POST['oculto'] = '1';
+                        $_POST['duplicar'] = '';
+                        echo "
 											<script>
 												document.form2.oculto.value=1;
 												setTimeout (\"alert ('Duplicando');\", 8000);
 												document.form2.submit();
 											</script>";
-                            }
-                        }
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
+                        $linkbd->rollback();
+                        $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+                        echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }
                 } //**** fin validacion tipo comprobante
             } else {

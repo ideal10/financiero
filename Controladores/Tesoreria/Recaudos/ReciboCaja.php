@@ -15,6 +15,8 @@ use App\Treasury\CashReceipt\CashReceiptRepository;
 use App\Treasury\CashReceipt\CashReceiptSearch;
 use App\Treasury\CashReceipt\CashReceiptSpreadsheet;
 use App\Treasury\CashReceipt\InvalidCashReceipt;
+use App\Treasury\CashReceipt\PendingSettlements;
+use App\Treasury\Settings\CashBox;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -113,15 +115,18 @@ class ReciboCaja extends Controllers
     }
 
     /**
-     * The new receipt's number and what the screen proposed on opening.
+     * The new receipt's number, the active cash boxes (the primary one
+     * first, which the screen proposes) and whether the user may save.
      */
     public function getDatosIniciales(): void
     {
         $this->requirePermission('r', json: true);
 
+        $catalog = $this->catalog();
         $this->respond([
             'status' => true,
-            'consecutivo' => $this->catalog()->nextNumber(),
+            'consecutivo' => $catalog->nextNumber(),
+            'cajas' => array_map(fn (CashBox $cashBox): array => $cashBox->toArray(), $catalog->cashBoxes()),
             'puede_guardar' => checkPermiso('w', self::OPTION),
         ]);
     }
@@ -151,6 +156,22 @@ class ReciboCaja extends Controllers
             'status' => true,
             'data' => [...$settlement->toArray(), 'in_words' => $total != 0 ? $this->inWords($total) : ''],
         ]);
+    }
+
+    /**
+     * POST tipo, buscar, pagina: the settlements of that type a receipt can
+     * still collect (see App\Treasury\CashReceipt\PendingSettlements).
+     */
+    public function getLiquidaciones(): void
+    {
+        $this->requirePermission('r', json: true);
+
+        $type = ReceiptType::tryFrom($this->input('tipo'));
+        if ($type === null) {
+            $this->respond(['status' => false, 'msg' => 'Seleccione el tipo de recaudo.']);
+        }
+        $result = (new PendingSettlements(Database::mysqli()))->search($type, $this->input('buscar'), max(1, (int) $this->input('pagina')));
+        $this->respond(['status' => true, 'data' => $result['rows'], ...$result['pagination']->toArray()]);
     }
 
     /**

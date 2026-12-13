@@ -286,7 +286,7 @@ const app = ({
                         }, 1500);
                     } else {
                         this.errores = [];
-                        Swal.fire("Error", "Error al guardar otros recaudos", "error");
+                        Swal.fire("Error", objData.msg || "Error al guardar otros recaudos", "error");
                         console.error(objData.msg);
                         this.errores = objData.errores;
                         this.isLoading = false;
@@ -359,7 +359,7 @@ const app = ({
                             this.redireccionVer(id);
                         }, 1500);
                     } else {
-                        Swal.fire("Error", "Error al anular liquidacion otros tributos", "error");
+                        Swal.fire("Error", objData.msg || "Error al anular liquidacion otros tributos", "error");
                         console.error(objData.msg);
                     }
                 } catch (error) {

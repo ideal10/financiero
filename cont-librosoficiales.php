@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Reportes > Libros oficiales now lives at
+ * contabilidad/reportes/libros-oficiales/menu
+ * (Controladores/Contabilidad/Reportes/LibrosOficiales.php). This page stays
+ * as a redirect because it is the route of the menu option that carries the
+ * permissions of both books. The code below is kept only as a record. See
+ * docs/es/libros-oficiales.md.
+ */
+header('Location: contabilidad/reportes/libros-oficiales/menu');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

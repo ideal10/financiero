@@ -64,7 +64,8 @@ var app = new Vue({
                             });
                     }
                     else {
-                        Swal.fire("Error", "Proceso no completado", "error");
+                        this.loading = false;
+                        Swal.fire("Error", response.data.msg || "Proceso no completado", "error");
                     }
                 }).catch((error) => {
 

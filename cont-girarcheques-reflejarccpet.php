@@ -921,17 +921,13 @@ date_default_timezone_set("America/Bogota");
                 $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
                 //***********crear el contabilidad
                 $ideg = $_POST['egreso'];
-                $sqlr = "delete from comprobante_cab where numerotipo=$ideg and tipo_comp=6";
-                mysqli_query($linkbd_V7, $sqlr);
-                $sqlr = "delete from comprobante_det where id_comp='6 $ideg' ";
-                mysqli_query($linkbd_V7, $sqlr);
                 if ($_POST['estado'] == 'N')
                     $estado = 0;
                 else
                     $estado = 1;
-                $sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($ideg,6,'$fechaf','$_POST[concepto]',0,$_POST[valororden],$_POST[valororden],0,'$estado')";
-                mysqli_query($linkbd_V7, $sqlr);
-                $idcomp = mysqli_insert_id($linkbd_V7);
+                /* The voucher (type 6) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
+                $voucherKey = new \App\Accounting\Voucher\VoucherKey(6, (int) $ideg);
+                $voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
                 $totaldes = 0;
                 $numrub = 0;
                 $totpago = 0;
@@ -1001,8 +997,7 @@ date_default_timezone_set("America/Bogota");
                                     $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                     if ($row1['cuenta'] != '' && $valordes > 0) {
                                         //echo "Hola 5  ";
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $_POST['dndescuentos'][$x] . "',''," . round($valordes, 2) . ",0,'1' ,'" . $vigegreso . "')";
-                                        mysqli_query($linkbd_V7, $sqlr);
+                                        $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $_POST['dndescuentos'][$x], (float) round($valordes, 2), 0.0));
                                     }
 
                                     //concepto contable //********************************************* */
@@ -1018,11 +1013,8 @@ date_default_timezone_set("America/Bogota");
                                     $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                     if ($row1['cuenta'] != '' && $valordes > 0) {
                                         //echo "Hola 5  ";
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $_POST['dndescuentos'][$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
-                                        mysqli_query($linkbd_V7, $sqlr);
+                                        $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $_POST['dndescuentos'][$x], 0.0, (float) round($valordes, 2)));
 
-                                        //$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('6 $ideg','".$_POST['cuentaCredito'][$_POST['dcuentas'][$x].''.$_POST['drecursos'][$x].''.$_POST['productoServicio'][$x].''.$_POST['indicador_producto'][$x]]."','$_POST[tercero]','$_POST[cc]','Descuento ".$gdndescuentos[$x]."','','".$valordes."','0','1', '".$vigegreso."')";
-                                        //mysqli_query($linkbd_V7, $sqlr);
                                     }
 
                                     //concepto contable //********************************************* */
@@ -1038,8 +1030,7 @@ date_default_timezone_set("America/Bogota");
                                     $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                     if ($row1['cuenta'] != '' && $valordes > 0) {
                                         //echo "Hola 5  ";
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $_POST['dndescuentos'][$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
-                                        mysqli_query($linkbd_V7, $sqlr);
+                                        $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $_POST['dndescuentos'][$x], 0.0, (float) round($valordes, 2)));
                                     }
 
                                     continue;
@@ -1061,8 +1052,7 @@ date_default_timezone_set("America/Bogota");
                                 $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row1['cuenta'] != '' && $valordes > 0) {
-                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $_POST['dndescuentos'][$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
-                                    mysqli_query($linkbd_V7, $sqlr);
+                                    $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $_POST['dndescuentos'][$x], 0.0, (float) round($valordes, 2)));
                                 }
 
                                 $realizaCausacion = 0;
@@ -1087,11 +1077,9 @@ date_default_timezone_set("America/Bogota");
                                     $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                     if ($row1['cuenta'] != '' && $valordes > 0) {
                                         //echo "Hola 5  ";
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $_POST['dndescuentos'][$x] . "',''," . round($valordes, 2) . ",0,'1' ,'" . $vigegreso . "')";
-                                        mysqli_query($linkbd_V7, $sqlr);
+                                        $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $_POST['dndescuentos'][$x], (float) round($valordes, 2), 0.0));
                                         if ($valorProcentaje <= 100) {
-                                            $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $_POST['dndescuentos'][$x] . "','',0," . round($valordes, 2) . ",'1' ,'" . $vigegreso . "')";
-                                            mysqli_query($linkbd_V7, $sqlr);
+                                            $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $_POST['dndescuentos'][$x], 0.0, (float) round($valordes, 2)));
                                         }
                                     }
                                 }
@@ -1114,8 +1102,7 @@ date_default_timezone_set("America/Bogota");
                         $valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
                     }
                     if ($valneto > 0) {
-                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('6 $ideg','" . $_POST['cuentaDebito'][$x] . "','$_POST[tercero]','$cc','Pago " . $_POST['dncuentas'][$x] . "','','" . round($valneto, 2) . "',0,'1' ,'$vigegreso')";
-                        mysqli_query($linkbd_V7, $sqlr);;
+                        $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], (string) $_POST['tercero'], (string) $cc, "Pago " . $_POST['dncuentas'][$x], (float) round($valneto, 2), 0.0));
                         $valorades += round($valneto, 2);
                     }
                     $totdes = round($valneto, 2) - (round((round($valopb, 2) * round($valneto, 2) / round($_POST['valororden'], 2)), 2));
@@ -1125,8 +1112,7 @@ date_default_timezone_set("America/Bogota");
                             $resi = mysqli_query($linkbd_V7, $sqlri);
                             $rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null;
                             if ($totdes > 0) {
-                                $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','" . $rowi[2] . "','" . $_POST['tercero'] . "' ,'$cc' , 'Pago Banco " . $_POST['dncuentas'][$x] . "','$_POST[cheque]  $_POST[ntransfe]',0," . round($totdes, 2) . ",'1' ,'" . $_POST['vigenciaop'] . "')";
-                                mysqli_query($linkbd_V7, $sqlr);
+                                $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowi[2], (string) $_POST['tercero'], (string) $cc, "Pago Banco " . $_POST['dncuentas'][$x], 0.0, (float) round($totdes, 2), ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
                             }
                         } else {
                             $sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['codingreso'] . "' and vigencia='$vigegreso'";
@@ -1145,9 +1131,8 @@ date_default_timezone_set("America/Bogota");
                                         if ($rowc[3] == 'N') {
                                             if ($rowc[6] == 'S') {
                                                 if ($totdes > 0) {
-                                                    $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','" . $rowc[4] . "','" . $_POST['tercero'] . "' ,'$cc' , 'Pago Banco " . $_POST['dncuentas'][$x] . "','$_POST[cheque]  $_POST[ntransfe]',0," . round($totdes, 2) . ",'1' ,'" . $_POST['vigenciaop'] . "')";
+                                                    $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $cc, "Pago Banco " . $_POST['dncuentas'][$x], 0.0, (float) round($totdes, 2), ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
                                                     //echo "5 $sqlr </br>";
-                                                    mysqli_query($linkbd_V7, $sqlr);
                                                 }
                                             }
                                         }
@@ -1157,16 +1142,39 @@ date_default_timezone_set("America/Bogota");
                         }
                     } else {
                         if ($totdes > 0) {
-                            $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'$cc' , 'Pago Banco " . $_POST['dncuentas'][$x] . "','$_POST[cheque]  $_POST[ntransfe]',0," . round($totdes, 2) . ",'1' ,'" . $_POST['vigenciaop'] . "')";
+                            $voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $cc, "Pago Banco " . $_POST['dncuentas'][$x], 0.0, (float) round($totdes, 2), ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
                             //echo "5 $sqlr </br>";
-                            mysqli_query($linkbd_V7, $sqlr);
                         }
                     }
                 }
-                $sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
-                mysqli_query($linkbd_V7, $sqlr);
+                /* The voucher and the payment's link to it are saved together or not at all. */
+                $voucherError = null;
+                $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_V7), (string) $_SESSION['cedulausu']);
+                $linkbd_V7->begin_transaction();
+                try {
+                    if ($voucherDraft->lines() === []) {
+                        /* Without lines there is no voucher to keep (the store writes no empty voucher): the stored one is removed. */
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                        if ((new \App\Accounting\Voucher\VoucherReader($linkbd_V7))->headerDates($voucherKey) !== []) {
+                            (new \App\Accounting\Voucher\VoucherStore($linkbd_V7))->delete($voucherKey, $voucherGuard);
+                        }
+                    } else {
+                        $storedVoucher = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_V7, $voucherGuard);
+                        if ($estado == 0) {
+                            (new \App\Accounting\Voucher\VoucherStore($linkbd_V7))->annul($voucherKey, $voucherGuard);
+                        }
+                        $idcomp = $storedVoucher->headerId;
+                        $sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
+                        mysqli_query($linkbd_V7, $sqlr);
+                    }
+                    $linkbd_V7->commit();
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $linkbd_V7->rollback();
+                    $voucherError = $e->getMessage();
+                }
                 $ideg = $_POST['egreso'];
-                echo "
+                if ($voucherError === null) {
+                    echo "
 					<script>
 						Swal.fire({
 							icon: 'success',
@@ -1176,6 +1184,18 @@ date_default_timezone_set("America/Bogota");
 							timer: 3000
 						});
 					</script>";
+                } else {
+                    echo "
+					<script>
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: " . json_encode($voucherError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A'
+						});
+					</script>";
+                }
             } else {
                 echo "
 					<script>

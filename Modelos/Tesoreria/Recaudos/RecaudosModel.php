@@ -5,6 +5,7 @@ class RecaudosModel extends Mysql {
     private $floatTotal;
     private $strFecha;
     private $intComp;
+    private bool $blnVoucherPending = false;
 
     private $arrTipoComprobante = [
         "ingresos"=>[
@@ -43,27 +44,22 @@ class RecaudosModel extends Mysql {
         parent::__construct();
     }
     
+    /**
+     * Keeps the date and concept of the receipt's voucher (type 25 or 14);
+     * insertReciboDet() opens it under the receipt's own number, adds its
+     * lines and writes it.
+     */
     public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo,$tipoComprobante){
         $this->strFecha = $strFecha;
         $this->strConcepto = $strConcepto;
         $this->floatTotal = $floatTotal;
         $this->intConsecutivo = $intConsecutivo;
         $this->intComp = $this->arrTipoComprobante[$tipoComprobante]["comprobante"];
-        $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
-        VALUES (?,?,?,?,?,?,?,?,?)";
-        $arrValues = [
-            $this->intConsecutivo,
-            $this->intComp,
-            $this->strFecha,
-            $this->strConcepto,
-            0,
-            $this->floatTotal,
-            $this->floatTotal,
-            0,
-            1
-        ];
-        $request = $this->insert($sql,$arrValues);
-        return $request;
+        $this->blnVoucherPending = true;
+
+        // The voucher is written with its lines by insertReciboDet(), which
+        // then stores its header id in the receipt.
+        return 0;
     }
 
     public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $strMedioPago, $tipoComprobante,$liquidacion){
@@ -138,7 +134,14 @@ class RecaudosModel extends Mysql {
         return $request;
     }
 
-    public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo,$isSsf,$tipoComprobante){
+    /**
+     * Saves the receipt lines and writes its voucher, opened by
+     * insertComprobanteCab() or updateDatos(), through VoucherStore for
+     * $strUsuario.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo,$isSsf,$tipoComprobante,string $strUsuario = ""){
         $arrComprobante = $this->arrTipoComprobante[$tipoComprobante];
         $this->intComp = $arrComprobante["comprobante"];
         $arrFecha = explode("-",$strFecha);
@@ -146,10 +149,13 @@ class RecaudosModel extends Mysql {
         $cuenta = $strTipo == "banco" ? $arrBanco['cuenta'] : HelperTesoreria::getCuentaCaja()["cuenta"];
         $return ="";
 
-        $this->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp =?",[
-            $intConsecutivo,
-            $this->intComp
-        ]);
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $this->intComp, $intConsecutivo);
+        if($this->blnVoucherPending){
+            /* A new receipt: its voucher takes the receipt's number, as its lines always did. */
+            \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $this->strFecha, $this->strConcepto);
+            $this->blnVoucherPending = false;
+        }
+        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
         $this->delete("DELETE FROM {$arrComprobante['presupuesto']} WHERE idrecibo = ?",[$intConsecutivo]);
         $this->delete("DELETE FROM {$arrComprobante['detalle']} WHERE {$arrComprobante['columna_consecutivo']} = ?",[$intConsecutivo]);
@@ -182,68 +188,25 @@ class RecaudosModel extends Mysql {
                 if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
                     $debito = 0;
                     $credito=$data['valor'];
-                    $sql="INSERT INTO comprobante_det (
-                        id_comp,
-                        cuenta,
-                        tercero,
-                        centrocosto,
-                        detalle,
-                        valdebito,
-                        valcredito,
-                        estado,
-                        vigencia,
-                        tipo_comp,
-                        numerotipo
-                    )
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-                    $arrValuesDet = [
-                        $this->intComp.' '.$intConsecutivo,
-                        $concepto['cuenta'],
-                        $strTercero,
-                        $centroCosto,
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of(
+                        (string) $concepto['cuenta'],
+                        (string) $strTercero,
+                        (string) $centroCosto,
                         'Ingreso '.strtoupper($data['nombre_ingreso']),
-                        $debito,
-                        $credito,
-                        1,
-                        $arrFecha[0],
-                        $this->intComp,
-                        $intConsecutivo
-                    ];
-                    
-                    $this->insert($sql,$arrValuesDet);
+                        (float) $debito,
+                        (float) $credito
+                    ));
 
                     $debito = $credito;
                     $credito = 0;
-                    $sql="INSERT INTO comprobante_det (
-                        id_comp,
-                        cuenta,
-                        tercero,
-                        centrocosto,
-                        detalle,
-                        valdebito,
-                        valcredito,
-                        estado,
-                        vigencia,
-                        tipo_comp,
-                        numerotipo
-                    )
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-
-                    $arrValuesDet = [
-                        $this->intComp.' '.$intConsecutivo,
-                        $cuenta,
-                        $strTercero,
-                        $centroCosto,
+                    $draft->add(\App\Accounting\Voucher\VoucherLine::of(
+                        (string) $cuenta,
+                        (string) $strTercero,
+                        (string) $centroCosto,
                         'Ingreso '.strtoupper($data['nombre_ingreso']),
-                        $debito,
-                        $credito,
-                        1,
-                        $arrFecha[0],
-                        $this->intComp,
-                        $intConsecutivo
-                    ];
-
-                    $this->insert($sql,$arrValuesDet);
+                        (float) $debito,
+                        (float) $credito
+                    ));
                 }
             }
 
@@ -259,6 +222,19 @@ class RecaudosModel extends Mysql {
             $return = $respDet;
         }
 
+        $con = \App\Database::mysqli();
+        $stored = \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+            $voucherKey,
+            $con,
+            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+        );
+        if($tipoComprobante == "ingresos"){
+            $this->update(
+                "UPDATE {$arrComprobante['cabecera']} SET {$arrComprobante['columna_comp']} = ? WHERE {$arrComprobante['columna_consecutivo']} = ?",
+                [$stored->headerId, $intConsecutivo]
+            );
+        }
+
         return $return;
     }
 
@@ -269,7 +245,13 @@ class RecaudosModel extends Mysql {
         return $request;
     }
 
-    public function updateDatos($data){
+    /**
+     * Updates the receipt and writes its voucher again, replacing the stored
+     * one (see insertReciboDet()).
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function updateDatos($data, string $strUsuario = ""){
         $arrFecha = explode("-",$data["fecha"]);
         $tipoRecaudo = $data["tipo_recaudo"];
         $strCuentaBanco = $data["forma"] == "banco" ? $data["banco"]['cuenta'] : "";
@@ -317,6 +299,13 @@ class RecaudosModel extends Mysql {
 
         $this->update($sql,$arrValues);
 
+        \App\Accounting\Voucher\LegacyVoucherDrafts::open(
+            new \App\Accounting\Voucher\VoucherKey((int) $this->arrTipoComprobante[$tipoRecaudo]["comprobante"], (int) $data["consecutivo"]),
+            $data["fecha"],
+            (string) $data["liquidacion"]["concepto"],
+            replaces: true
+        );
+
         $this->insertReciboDet(
             $data["consecutivo"],
             $data["liquidacion"]["tercero"],
@@ -325,7 +314,8 @@ class RecaudosModel extends Mysql {
             $data["banco"],
             $data["forma"],
             $data["liquidacion"]['medio_pago'],
-            $tipoRecaudo
+            $tipoRecaudo,
+            $strUsuario
         );
     }
 
@@ -574,7 +564,13 @@ class RecaudosModel extends Mysql {
         return $request;
     }
 
-    public function deleteDatos(int $id,$tipoRecaudo){
+    /**
+     * Annuls the receipt and its voucher (header and lines, through
+     * VoucherStore, for $strUsuario) and frees its settlement.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite when the voucher is refused
+     */
+    public function deleteDatos(int $id,$tipoRecaudo,string $strUsuario = ""){
         $arrComprobante = $this->arrTipoComprobante[$tipoRecaudo];
         $this->intComp = $arrComprobante["comprobante"];
 
@@ -586,8 +582,14 @@ class RecaudosModel extends Mysql {
         $sql = "UPDATE {$arrComprobante['cabecera']} SET estado = ? WHERE {$arrComprobante['columna_consecutivo']} = ?";
         $return = $this->update($sql,["N",$id]);
 
-        $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
-        $return = $this->update($sql,[0,$id,$this->intComp]);
+        $con = \App\Database::mysqli();
+        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $this->intComp, $id);
+        if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($voucherKey)){
+            (new \App\Accounting\Voucher\VoucherStore($con))->annul(
+                $voucherKey,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
+        }
 
         $sql="UPDATE {$arrComprobante['liquidacion']} SET estado=? WHERE id_recaudo=?";
         $request = $this->update($sql,["S",$request["id_recaudo"]]);

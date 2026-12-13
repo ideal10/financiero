@@ -99,7 +99,14 @@ class ReversionLiquidacionIcaModel extends Mysql
         return $rowIndustriaDet;
     }
 
-    public function insertReversionIndustria(array $cabecera)
+    /**
+     * Reverses the ICA settlement and writes its reversal voucher (type 2003)
+     * through VoucherStore for $usuario; a refused voucher rolls the
+     * reversal back.
+     *
+     * @return array{status: bool, msg: string}
+     */
+    public function insertReversionIndustria(array $cabecera, string $usuario)
     {
         //upadte tabla original
         //nuevo registro en comprobante_cab y comprobante_det
@@ -123,24 +130,10 @@ class ReversionLiquidacionIcaModel extends Mysql
                     $this->estado
                 ]);
 
-                $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) VALUES (?,?,?,?,?,?,?,?)";
-                $this->insert($sqlComprobanteCab, [
-                    $this->liquidacionId,
-                    $this->tipoComprobanteRev,
-                    $this->fechaReversion,
-                    replaceChar(strClean($this->conceptoReversion)),
-                    0,
-                    0,
-                    0,
-                    1
-                ]);
-
                 $sqlComprobanteDetActual = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia FROM comprobante_det WHERE tipo_comp = $this->tipoComprobante AND numerotipo = $this->liquidacionId";
                 $rowComprobanteDetActual = $this->select_all($sqlComprobanteDetActual);
-                $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
 
-                $valores = [];
-                $params  = [];
+                $lineas = [];
 
                 foreach ($rowComprobanteDetActual as $comprobante) {
                     $debito  = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
@@ -153,24 +146,28 @@ class ReversionLiquidacionIcaModel extends Mysql
                             $cuenta = $this->cuentaDeficit;
                         }
                     }
-                    
-                    $valores[] = "(?,?,?,?,?,?,?,?,?)";
-                    $params[]  = "$this->tipoComprobanteRev $this->liquidacionId";
-                    $params[]  = $cuenta;
-                    $params[]  = $comprobante['tercero'];
-                    $params[]  = $comprobante['centrocosto'];
-                    $params[]  = "reversion {$comprobante['detalle']}";
-                    $params[]  = $debito;
-                    $params[]  = $credito;
-                    $params[]  = 1;
-                    $params[]  = $comprobante['vigencia'];
+
+                    $lineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                        (string) $cuenta,
+                        (string) $comprobante['tercero'],
+                        (string) $comprobante['centrocosto'],
+                        "reversion {$comprobante['detalle']}",
+                        (float) $debito,
+                        (float) $credito
+                    );
                 }
-                
-                $sqlComprobanteDet = "INSERT INTO comprobante_det 
-                    (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) 
-                    VALUES " . implode(",", $valores);
-                
-                $this->insert($sqlComprobanteDet, $params);
+
+                // The reversal voucher (type 2003) is written through the store before the document commits.
+                $conexion = \App\Database::mysqli();
+                (new \App\Accounting\Voucher\VoucherStore($conexion))->create(
+                    $this->tipoComprobanteRev,
+                    $this->liquidacionId,
+                    $this->fechaReversion,
+                    replaceChar(strClean($this->conceptoReversion)),
+                    $lineas,
+                    \App\Accounting\Voucher\HeaderTotals::DebitCredit,
+                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conexion), $usuario)
+                );
 
                 HelperVarios::auditoria($this->liquidacionId, "reversar");
 
@@ -181,6 +178,9 @@ class ReversionLiquidacionIcaModel extends Mysql
             } 
 
 
+        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            $this->rollBack();
+            return ["status" => false, "msg" => "No se reversó la liquidación: " . $e->getMessage()];
         } catch (Exception) {
             $this->rollBack();
             //return array("status" => false, "msg" => $e->getMessage());

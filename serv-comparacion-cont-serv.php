@@ -333,26 +333,35 @@
 			<input type="hidden" name="codigoComprobante" id="codigoComprobante" value="0">
 
 			<?php
+			/*
+			 * The repair adds the adjustment lines to the voucher through VoucherStore:
+			 * the active voucher is rewritten with its lines plus the adjustment, or
+			 * created with the adjustment when the payment has none. Answers ['status', 'msg'].
+			 */
+			$repararComprobante = function (\App\Accounting\Voucher\VoucherKey $voucherKey, string $fecha, string $concepto, array $lineas) use ($linkbd): array {
+				$store = new \App\Accounting\Voucher\VoucherStore($linkbd);
+				$guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+				try {
+					$cabecera = $store->reader()->activeHeader($voucherKey);
+					if ($cabecera !== null) {
+						$store->update($voucherKey, $cabecera->date, $cabecera->concept, [...$store->reader()->lines($voucherKey), ...$lineas], $guard);
+					} elseif ($store->reader()->headerDates($voucherKey) === []) {
+						$store->create($voucherKey->type, $voucherKey->number, $fecha, $concepto, $lineas, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guard);
+					} else {
+						return ['status' => false, 'msg' => \App\Accounting\Voucher\VoucherStore::ALREADY_ANNULLED];
+					}
+
+					return ['status' => true, 'msg' => ''];
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					return ['status' => false, 'msg' => $e->getMessage()];
+				}
+			};
 			if ($_POST['oculto'] == '3') {
 
 				if ($_POST['codigoComprobante'] != "0") {
 
-					$validacion01 = 1;
-
 					$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo), numero_cuenta FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
 					$rowsp = ($legacyQueryResult = mysqli_query($linkbd, $sqlsp)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-
-					$vigencia = $rowsp['YEAR(fecha_recaudo)'];
-
-					$sqlcont = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$codigoComprobante'";
-					$rowcont = ($legacyQueryResult = mysqli_query($linkbd, $sqlcont)) instanceof \mysqli_result ? mysqli_fetch_assoc($legacyQueryResult) : null;
-					$validacion01 = ($legacyQueryResult = mysqli_query($linkbd, $sqlcont)) instanceof \mysqli_result ? mysqli_num_rows($legacyQueryResult) : null;
-
-					if ($validacion01 == 0) {
-
-						$sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES ('$_POST[codigoComprobante]', $codigoComprobante, '$rowsp[fecha_recaudo]', '$rowsp[concepto]', '1')";
-						mysqli_query($linkbd, $sqlComprobanteCab);
-					}
 
 					$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
 					$resServicio = mysqli_query($linkbd, $sqlServicio);
@@ -368,23 +377,35 @@
 
 					$cuentaBancaria = $rowsp["numero_cuenta"];
 
+					$terceroAjuste = (string) ($rowsp['documento'] ?? '');
+					$ccAjuste = (string) ($rowServicio[1] ?? '');
+					$detalleAjuste = (string) ($rowsp['concepto'] ?? '');
 					if ($_POST['diferencia'] > 0) {
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
+						$valorAjuste = (float) $_POST['diferencia'];
+						$lineasAjuste = [
+							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+						];
 					} else {
 
 						$_POST['diferencia'] = $_POST['diferencia'] * -1;
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaDebito', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', '$_POST[diferencia]', 0, '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
-
-						$sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $_POST[codigoComprobante]', '$cuentaBancaria', '$rowsp[documento]', '$rowServicio[1]', '$rowsp[concepto]', 0, '$_POST[diferencia]', '1', '$vigencia')";
-						mysqli_query($linkbd, $sqlComprobanteDet);
+						$valorAjuste = (float) $_POST['diferencia'];
+						$lineasAjuste = [
+							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+						];
 					}
+					$resultado = $repararComprobante(new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $_POST['codigoComprobante']), (string) ($rowsp['fecha_recaudo'] ?? ''), $detalleAjuste, $lineasAjuste);
+					if (!$resultado['status']) {
+						echo "
+								<script>
+									Swal.fire({
+										icon: 'error',
+										title: 'Error en reflejar',
+										text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "
+									})
+								</script>";
+					} else {
 
 					$infoDetalleFiltrado = array_values(array_filter($infoDetalle, function($fila) {
 						$partes = explode("|", $fila);
@@ -405,6 +426,7 @@
 					HelperVarios::auditoria($_POST['codigoComprobante'], 'reflejar',"Reflejar recaudo servicios públicos",$info);
 
 					echo "<script>document.form2.submit();</script>";
+					}
 				} else {
 
 					echo "
@@ -424,6 +446,7 @@
 
 				$sqlRecaudoFactura = "SELECT codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, numero_cuenta, valor_pago, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 				$resRecaudoFactura = mysqli_query($linkbd, $sqlRecaudoFactura);
+				$erroresReflejo = [];
 				while ($rowRecaudoFactura = $resRecaudoFactura instanceof \mysqli_result ? mysqli_fetch_assoc($resRecaudoFactura) : null) {
 
 					$vigencia = "";
@@ -447,14 +470,9 @@
 
 						$valorUndServicio = $valorUndServicio / 2;
 
-						$sqlBorraCab = "DELETE FROM comprobante_cab WHERE tipo_comp = '30' AND numerotipo = '$rowRecaudoFactura[codigo_recaudo]'";
-						mysqli_query($linkbd, $sqlBorraCab);
-
-						$sqlBorraDet = "DELETE FROM comprobante_det WHERE tipo_comp = '30' AND numerotipo = '$rowRecaudoFactura[codigo_recaudo]'";
-						mysqli_query($linkbd, $sqlBorraDet);
-
-						$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$rowRecaudoFactura[codigo_recaudo]', '30', '$rowRecaudoFactura[fecha_recaudo]', 'Pago completo de la factura $rowRecaudoFactura[numero_factura]', 0, 0, '1') ";
-						mysqli_query($linkbd, $sqlComprobanteCabecera);
+						/* The type 30 voucher is written again through VoucherStore (it replaces the stored one). */
+						$voucherKey = new \App\Accounting\Voucher\VoucherKey(30, (int) $rowRecaudoFactura['codigo_recaudo']);
+						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $rowRecaudoFactura['fecha_recaudo'], "Pago completo de la factura $rowRecaudoFactura[numero_factura]", replaces: true);
 
 						while ($rowServicios = $resServicios instanceof \mysqli_result ? mysqli_fetch_row($resServicios) : null) {
 
@@ -470,11 +488,9 @@
 								}
 							}
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$rowRecaudoFactura[numero_cuenta]', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]', '', $valorUndServicio, 0, '1', '$vigencia')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", (float) $valorUndServicio, 0.0));
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorUndServicio, '1', '$vigencia')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago cargo fijo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorUndServicio));
 
 
 							$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[2] ";
@@ -489,11 +505,9 @@
 								}
 							}
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$rowRecaudoFactura[numero_cuenta]', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]', '', $valorUndServicio, 0, '1', '$vigencia')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", (float) $valorUndServicio, 0.0));
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorUndServicio, '1', '$vigencia')";
-							mysqli_query($linkbd, $sqlr);
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago consumo de $row[2] de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorUndServicio));
 						}
 
 						if ($valortotal != $rowRecaudoFactura['valor_pago']) {
@@ -514,11 +528,9 @@
 									}
 								}
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$rowRecaudoFactura[numero_cuenta]', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', $valorAjuste, 0, '1', '$vigencia')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", (float) $valorAjuste, 0.0));
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorAjuste, '1', '$vigencia')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorAjuste));
 							} else {
 
 								$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1 ";
@@ -535,11 +547,9 @@
 
 								$valorAjuste = $valorAjuste * -1;
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$cuentaDebito', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', $valorAjuste, 0, '1', '$vigencia')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", (float) $valorAjuste, 0.0));
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('30 $rowRecaudoFactura[codigo_recaudo]', '$rowRecaudoFactura[numero_cuenta]', '$rowRecaudoFactura[documento]', '$row[1]', 'Pago ajuste de la factura $rowRecaudoFactura[numero_factura]', '', 0, $valorAjuste, '1', '$vigencia')";
-								mysqli_query($linkbd, $sqlr);
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowRecaudoFactura['numero_cuenta'], (string) $rowRecaudoFactura['documento'], (string) $row[1], "Pago ajuste de la factura $rowRecaudoFactura[numero_factura]", 0.0, (float) $valorAjuste));
 							}
 						}
 
@@ -561,11 +571,25 @@
 						$diferenciaRecaudo = number_format(round($diferencia), 2, ',', '.');
 
 						$infoDetalle[] = "$codigoRecaudo|$fechaRecaudo|$codUsuario|$valorPago|$valorBanco|$diferenciaRecaudo"; */
+						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''), true);
+						if (!$resultado['status']) {
+							$erroresReflejo[] = $rowRecaudoFactura['codigo_recaudo'] . ': ' . $resultado['msg'];
+						}
 					}
-
+				}
+				if ($erroresReflejo === []) {
 					echo "
 						<script>
 							document.form2.submit();
+						</script>";
+				} else {
+					echo "
+						<script>
+							Swal.fire({
+								icon: 'error',
+								title: 'No se reflejaron algunos comprobantes',
+								text: " . json_encode(implode(' | ', $erroresReflejo), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . "
+							}).then(() => document.form2.submit());
 						</script>";
 				}
 				$info = [

@@ -2,6 +2,10 @@
 
 namespace App\Treasury\PropertyTax\Accounting;
 
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use InvalidArgumentException;
 use mysqli;
 use RuntimeException;
@@ -676,7 +680,9 @@ final class CashReceiptAccounting
      * `$sourceConsecutive` is what the receipt collected (`id_recaudo`): the
      * AMS invoice or payment consecutive. Every NOT NULL column is given a
      * value, so the inserts do not depend on the server running without strict
-     * SQL mode.
+     * SQL mode. The type 5 voucher, numbered as the receipt and dated today,
+     * is written through VoucherStore, and the receipt keeps its id
+     * (`id_comp`).
      *
      * @param array{
      *     lines: array<int, array{account: string, description: string, debit: float, credit: float}>,
@@ -692,7 +698,8 @@ final class CashReceiptAccounting
         string $payerIdentification,
         string $bankAccount,
         int $sourceConsecutive,
-        int $currentYear
+        int $currentYear,
+        WriteGuard $guard
     ): int {
         $movementType = self::MOVEMENT_TYPE;
         $description = mb_substr($concept, 0, 100);
@@ -705,39 +712,23 @@ final class CashReceiptAccounting
         $stmt->execute();
         $receiptId = (int) $con->insert_id;
 
-        $voucherType = self::VOUCHER_TYPE;
-        $stmt = $con->prepare(
-            'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, NOW(), ?, ?, ?, ?, 0, 1)'
-        );
-        $stmt->bind_param('iisddd', $receiptId, $voucherType, $concept, $total, $total, $total);
-        $stmt->execute();
-
-        $voucherId = "{$voucherType} {$receiptId}";
-        $costCenter = self::COST_CENTER;
-        $year = (string) $currentYear;
-        $stmt = $con->prepare(
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado,
-                vigencia, tipo_comp, numerotipo, numacti, cantarticulo, bodega_ubicacion, cedula_catastral)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?, ?, ?, 0, 0, ' ', ' ')"
-        );
-
-        foreach ($entries['lines'] as $line) {
-            $stmt->bind_param(
-                'sssssddsii',
-                $voucherId,
+        $voucherLines = array_map(
+            fn (array $line): VoucherLine => VoucherLine::of(
                 $line['account'],
                 $payerIdentification,
-                $costCenter,
+                self::COST_CENTER,
                 $line['description'],
-                $line['debit'],
-                $line['credit'],
-                $year,
-                $voucherType,
-                $receiptId
-            );
-            $stmt->execute();
-        }
+                (float) $line['debit'],
+                (float) $line['credit']
+            ),
+            $entries['lines']
+        );
+        $voucherId = (new VoucherStore($con))
+            ->create(self::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $voucherLines, HeaderTotals::Full, $guard)
+            ->headerId;
+        $stmt = $con->prepare('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?');
+        $stmt->bind_param('ii', $voucherId, $receiptId);
+        $stmt->execute();
 
         $stmt = $con->prepare(
             "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio,

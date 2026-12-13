@@ -29,18 +29,21 @@ agrega como primera línea.
 Tiene tres pantallas:
 
 - **Crear** (`/tesoreria/recaudos/recibos-caja/crear`): fecha, vigencia,
-  tipo de recaudo, número de liquidación, forma de recaudo (caja o banco, con
+  tipo de recaudo, número de liquidación (doble clic o el botón `...` lista
+  las liquidaciones pendientes del tipo elegido), forma de recaudo (caja,
+  con el selector de cajas activas que propone la principal, o banco, con
   el selector de cuentas bancarias), concepto con su nota para revelaciones,
   cuota, contribuyente, valor y el detalle de ingresos con el total en
   letras. Al guardar abre el recibo en Ver.
 - **Buscar** (`/tesoreria/recaudos/recibos-caja/buscar`): por número de
   recibo, rango de fechas y tipo de recaudo, paginado. Propone las fechas
-  del primer día del mes a hoy y busca al dar Buscar (al volver de Ver
+  del primer día del mes a hoy y busca al abrir (al volver de Ver
   repite la búsqueda anterior); doble clic abre el
   recibo. Tiene Excel (todos los resultados) y CSV (la página en pantalla).
 - **Ver** (`/tesoreria/recaudos/recibos-caja/ver/{número}`): el recibo, sus
   pestañas *Recibo caja* (ingresos y valor en letras) y *Afectación
-  presupuestal* (`pptorecibocajappto`), la nota para revelaciones (se puede
+  presupuestal* (`pptorecibocajappto`), la caja de un recibo en efectivo
+  (la que tiene su cuenta), la nota para revelaciones (se puede
   editar) y el PDF, que sigue siendo `teso-pdfrecaja01.php`. Doble clic en la
   liquidación o en un ingreso abre su pantalla legacy. Las flechas van al
   recibo anterior o siguiente que exista (no aparecen cuando no hay más
@@ -53,18 +56,22 @@ Comunes a los tres tipos:
 1. Revisa el periodo cerrado (`dominios` `PERMISO_MODIFICA_DOC`) y que el
    número de la pantalla siga libre.
 2. Si el concepto está vacío toma el de la liquidación. La cuenta débito es
-   la de caja (`tesoparametros.cuentacaja`) o la del banco elegido.
+   la de la caja elegida (`teso_cajas`, que debe seguir activa) o la del
+   banco elegido. Esa cuenta queda en `tesoreciboscaja.cuentacaja`. Las cajas
+   se configuran en **Parametrización › Parámetros Tesorería**
+   ([parametros-tesoreria.md](parametros-tesoreria.md)).
 
 **Predial:**
 
 1. Rechaza la liquidación si ya tiene un recibo activo.
-2. Registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`). Si AMS
-   lo rechaza no guarda nada.
-3. Escribe el recibo: su número es el que le da la base. Pone la
+2. Escribe el recibo: su número es el que le da la base. Pone la
    liquidación en `P` y marca pagados los años (`tesoprediosavaluos`).
-4. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
+3. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
    concepto (predial, sobretasa ambiental y bomberil, intereses, descuentos,
    alumbrado, papelería), en `App\Treasury\CashReceipt\PropertyTaxPosting`.
+   El recibo guarda en `id_comp` el id de su comprobante.
+4. Al final registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`).
+   Si AMS lo rechaza, o si algo local falló antes, no queda nada guardado.
 
 **Industria y Comercio:**
 
@@ -84,6 +91,13 @@ Comunes a los tres tipos:
 3. Pone el recaudo en `P`.
 
 Al final escribe el detalle (`tesoreciboscaja_det`) y la nota.
+
+Todo se guarda en una transacción. El comprobante tipo 5 se escribe con
+`App\Accounting\Voucher\VoucherStore` cuando ya están todas sus líneas: los
+débitos y créditos del encabezado son la suma de sus líneas, y se rechaza
+(sin guardar nada) un comprobante sin líneas (falta parametrización), uno
+cuyas líneas no cuadran, o un número que ya tiene un comprobante tipo 5
+activo.
 
 Los permisos son los de la opción del menú (`teso-recibocaja`): `r` para
 abrir, buscar, ver, el Excel y la nota, `w` para guardar.
@@ -114,10 +128,10 @@ JSON, salvo `excel`.
 
 | Método | Recibe | Responde |
 |---|---|---|
-| `getDatosIniciales` | — | `consecutivo`, `puede_guardar` |
+| `getDatosIniciales` | — | `consecutivo`, `cajas` (las activas, la principal primero), `puede_guardar` |
 | `getLiquidacion` | `tipo`, `liquidacion`, `vigencia` | la liquidación: concepto, contribuyente, valor, cuotas, líneas, total y letras |
 | `getCuentasBancarias` | `buscar` | las cuentas del selector |
-| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta`, `concepto`, `nota` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
+| `guardar` | `tipo`, `liquidacion`, `fecha`, `vigencia`, `numero`, `modo`, `cuenta` (banco), `cash_box` (id de la caja), `concepto`, `nota` | `consecutivo`; si falla, el mensaje y el siguiente número libre |
 | `getBuscar` | `numero`, `fecha_inicial`, `fecha_final`, `tipo`, `pagina`, `por_pagina` | `data` y la paginación |
 | `excel` | los mismos filtros | el `.xlsx` con todos los resultados |
 | `getDatos` | `recibo` | `recibo`, `letras`, `vecinos` |
@@ -128,14 +142,14 @@ JSON, salvo `excel`.
 Antes era la página de resultados en pantalla con estilos básicos. Ahora:
 
 - trae **todos** los recibos de la búsqueda, no solo la página visible;
-- usa la paleta de la interfaz, con el escudo, el nombre y NIT de la
-  entidad, los filtros y la hora;
+- usa el Excel de listados común (`App\Spreadsheet\ListingSpreadsheet`),
+  con el escudo, el nombre y NIT de la entidad, los filtros y la hora;
 - fechas y valores son fechas y números de Excel (antes el formato de número
   caía en otra columna);
 - tiene tipo, documento, contribuyente, dirección, concepto, valor,
   liquidación y estado (Activo, Pago, Anulado, Reversado);
-- los anulados y reversados van en gris y fuera del total, que es una
-  fórmula;
+- los anulados y reversados van en gris y fuera del total, con una nota de
+  cuántos quedan fuera;
 - el encabezado queda fijo y con filtros, y se imprime horizontal, a una
   página de ancho.
 
@@ -182,21 +196,22 @@ que tesorería y contabilidad decidan cuáles corregir.
 
 ### Al guardar (todos)
 
-1. **No hay transacción:** si algo falla a mitad, queda un recibo a medias.
-   En Predial el pago ya quedó en AMS.
+1. **Corregido:** todo se guarda en una transacción y en Predial el pago se
+   registra en AMS al final, así que ya no quedan recibos a medias ni pagos
+   en AMS sin recibo.
 2. **La cuenta contable es la de la última parametrización anterior a la
    fecha del recibo**, sin contar la del mismo día, y un concepto sin
    parametrización usa la fecha del concepto anterior.
-3. **La cuenta de caja puede quedar vacía:** se lee de la última fila de
-   `tesoparametros` sin revisar que tenga valor.
+3. ~~La cuenta de caja puede quedar vacía~~: corregido con las cajas (ver
+   "Qué cambió").
 4. **La nota se guarda con valor vacío** y la hora sin ceros (`9:5`).
 
 ### Predial
 
 5. **El detalle repite la línea del año actual:** se agrega otra vez al
    final, con el ingreso del último año.
-6. **El comprobante queda ligado por el último id insertado:** los años
-   anteriores se ligan con `id_comp` 0 o con el id de otra fila.
+6. **Corregido:** el recibo de predial queda ligado a su comprobante
+   (`id_comp`), no al último id insertado.
 7. **Los ingresos (vigencia actual o anterior) se eligen por la vigencia de
    la pantalla**, no por la fecha del recibo.
 8. Varias descripciones del comprobante tienen errores de texto
@@ -205,7 +220,8 @@ que tesorería y contabilidad decidan cuáles corregir.
 ### Industria y Comercio
 
 9. **Se puede guardar otra vez para la misma declaración:** la validación de
-   duplicado siempre pasa.
+   duplicado siempre pasa. **Corregido en parte:** un número de pantalla que
+   ya tiene comprobante tipo 5 activo se rechaza.
 10. **El comprobante y el detalle usan el número de la pantalla**, no el que
     la base le da al recibo, que puede ser otro.
 11. **El `id_comp` del comprobante se escribe en todos los recibos de la
@@ -275,9 +291,16 @@ No cambia lo que se guarda, lo que se busca ni lo que se muestra. Cambia:
   descarga directamente.
 - **La cuenta bancaria en Ver es de solo lectura.** Antes era un selector
   que recargaba la página sin guardar nada.
-- **Buscar propone el mes actual hasta hoy.** Antes abría con las fechas
-  vacías.
+- **Crear lista las liquidaciones pendientes del tipo de recaudo** (estado
+  `S`, el mismo criterio con el que acepta una), con búsqueda y paginación.
+  Antes había que conocer el número.
+- **Buscar abre con los recibos del mes actual hasta hoy.** Antes abría
+  con las fechas vacías y había que dar Buscar.
 - **Las flechas de Ver saltan los números sin recibo.** Antes iban al
   número ±1 y, en un hueco de la numeración, mostraban la pantalla vacía.
 - **Un recibo que no existe** muestra "El recibo N no existe."
 - **Agenda no aparece**, como en las demás pantallas nuevas.
+- **Varias cajas:** el recibo en efectivo elige una caja activa de
+  `teso_cajas` y debita su cuenta. Antes usaba siempre
+  `tesoparametros.cuentacaja`, que podía estar vacía. Ver muestra la caja y
+  la auditoría la registra en "Recaudado en".

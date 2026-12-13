@@ -34,10 +34,10 @@
 
                 if (checkBlock("$_SESSION[cedulausu]", "$fecha")) {
 
+                    /* The voucher (type 77) is annulled through VoucherStore, header and lines, in the same transaction as the retirement. */
+                    $this->beginTransaction();
                     $sql_acti_cab = "UPDATE acti_retiro SET estado = ? WHERE consecutivo = $consecutivo";
                     $this->update($sql_acti_cab, ['N']);
-                    $sql_comprobante = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = 77 AND numerotipo = $consecutivo";
-                    $this->update($sql_comprobante, [0]);
 
                     $sql_acti_det = "SELECT placa FROM acti_retiro_det WHERE consecutivo = $consecutivo";
                     $activos = $this->select_all($sql_acti_det);
@@ -47,7 +47,14 @@
                         $this->update($update_estado, ['S']);
                     }
 
-                    $arrResponse = ["status"=>true];
+                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(77, (int) $consecutivo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    if ($resultadoComprobante['status']) {
+                        $this->commit();
+                        $arrResponse = ["status"=>true];
+                    } else {
+                        $this->rollBack();
+                        $arrResponse = ["status"=>false,"msg"=>$resultadoComprobante['msg']];
+                    }
                 }
                 else {
                     $arrResponse = ["status"=>false,"msg"=>"Fecha bloqueada no puede realizar esta acción"];

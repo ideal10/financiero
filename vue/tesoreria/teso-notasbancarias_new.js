@@ -256,9 +256,19 @@ var app = new Vue({
 			formData.append("tipomov",tipomov);
 			Object.keys(this.selectListaNotas).forEach(e => {formData.append(`inflistanotas[${e}]`, this.selectListaNotas[e])});
 			axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=guardar', formData)
-			.then(
-                () => this.dirigirNuevaVentana()
-            );
+			.then((response) => {
+				if (response.data.status) {
+					this.dirigirNuevaVentana();
+				} else {
+					Swal.fire({
+					icon: 'error',
+					title: 'Error!',
+					text: response.data.msg || 'No se pudo guardar la nota bancaria',
+					confirmButtonText: 'Continuar',
+					confirmButtonColor: '#FF121A'
+				});
+				}
+			});
 		},
 		dirigirNuevaVentana: function(){
 			Swal.fire({

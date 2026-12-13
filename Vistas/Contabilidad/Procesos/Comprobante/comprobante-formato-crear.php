@@ -1,4 +1,8 @@
 <?php
+    /**
+     * RETIRED: the Crear screen's template is built by
+     * App\Accounting\Voucher\VoucherTemplate, which also reads it back.
+     */
     use PhpOffice\PhpSpreadsheet\IOFactory;
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Style\Alignment;

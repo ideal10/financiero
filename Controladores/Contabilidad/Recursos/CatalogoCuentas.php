@@ -1,6 +1,38 @@
 <?php
+
+use App\Accounting\ChartOfAccounts\ChartOfAccountsEditor;
+use App\Accounting\ChartOfAccounts\ChartOfAccountsFilters;
+use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;
+use App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet;
+use App\Accounting\ChartOfAccounts\InvalidAccount;
+use App\Audit\AuditContext;
+use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Contabilidad > Recursos > Catálogo de cuentas NICSP: Buscar (with its Excel
+ * and its Anular / Eliminar actions), Crear and Ver. The logic lives in
+ * App\Accounting\ChartOfAccounts; this controller only reads the request and
+ * answers. Creating needs the write permission of the option, updating the
+ * update one and Anular / Eliminar the delete one.
+ */
 class CatalogoCuentas extends Controllers
 {
+    /** The menu option the screens hang from, which carries their permissions. */
+    private const string OPTION = 'contabilidad/recursos/catalogo-cuentas/buscar';
+
+    private const string SEARCH_URL = '/contabilidad/recursos/catalogo-cuentas/buscar';
+
+    private const string CREATE_URL = '/contabilidad/recursos/catalogo-cuentas/crear';
+
+    private const string VIEW_URL = '/contabilidad/recursos/catalogo-cuentas/ver/';
+
+    private const string TITLE = 'Catalogo de cuentas NICSP';
+
+    private const string SCRIPT = '/Contabilidad/Recursos/catalogo_cuentas.js';
+
     public function __construct()
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -16,66 +48,62 @@ class CatalogoCuentas extends Controllers
     /* --------------------------
                     VISTAS
         --------------------------- */
-    public function crear()
+    public function crear(): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "guardar" => ["mostrar" => true, "funcion" => "save()"],
-                "buscar" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
-                "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/crear"],
-                "atras" => ["mostrar" => false, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
-            ];
-            $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
-            $data['nombre_tipo_pagina'] = "Crear";
-            $data['tipo_pagina'] = 1;
-            $data['vue'] = true;
-            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
-            $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-crear", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $this->requirePermission('w');
+
+        $data['botones'] = [
+            "guardar" => ["mostrar" => true, "funcion" => "save()"],
+            "buscar" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
+            "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
+            "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::CREATE_URL],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = "Crear";
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-crear", $data, true);
     }
-    public function ver($params)
+
+    /**
+     * @param  string  $params  the account code
+     */
+    public function ver($params): void
     {
-        if (!empty($_SESSION)) {
-            $data['botones'] = [
-                "nuevo" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/crear"],
-                "guardar" => ["mostrar" => true, "funcion" => "update()"],
-                "buscar" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
-                "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => false, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
-                "pdf" => ["mostrar" => false, "funcion" => "exportData('pdf')"],
-                "atras" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
-            ];
-            $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
-            $data['nombre_tipo_pagina'] = "Ver";
-            $data['tipo_pagina'] = 2;
-            $data['vue'] = true;
-            $data['consecutivo'] = $params;
-            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
-            $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-ver", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $code = trim(explode(',', (string) $params)[0]);
+        $data['botones'] = [
+            "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION), "url" => URL . self::CREATE_URL],
+            "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "funcion" => "update()"],
+            "buscar" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
+            "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
+            "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::VIEW_URL . rawurlencode($code)],
+            "atras" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
+        ];
+        $data['titulo_pagina'] = self::TITLE;
+        $data['nombre_tipo_pagina'] = "Ver";
+        $data['tipo_pagina'] = 2;
+        $data['vue'] = true;
+        /* The template writes it into a hidden input as it is. */
+        $data['consecutivo'] = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
+        $data['js'] = self::SCRIPT;
+        $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-ver", $data, true);
     }
+
     public function buscar()
     {
         if (!empty($_SESSION)) {
             $data['botones'] = [
-                "nuevo" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/crear"],
+                "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION), "url" => URL . self::CREATE_URL],
                 "ventana" => ["mostrar" => true, "url" => URL . "/cont-principal"],
-                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/contabilidad/recursos/catalogo-cuentas/buscar"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::SEARCH_URL],
                 "excel" => ["mostrar" => true, "funcion" => "exportExcel()"],
-                "pdf" => ["mostrar" => false, "funcion" => "exportData('buscar')"],
             ];
-            $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
+            $data['titulo_pagina'] = self::TITLE;
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['vue'] = true;
-            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
+            $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas_buscar.js";
             $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar", $data, true);
         } else {
             header("location: " . URL);
@@ -83,188 +111,206 @@ class CatalogoCuentas extends Controllers
         }
     }
 
-    public function excelBuscar()
+    /**
+     * POST the Buscar filters (see ChartOfAccountsFilters::fromInput()):
+     * every account they find, as an Excel file.
+     */
+    public function excelBuscar(): void
     {
-        if (!empty($_SESSION)) {
-            $data['titulo_pagina'] = "CATALOGO DE CUENTAS CONTABLES";
-            $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] = "catalogo_cuentas_contables";
-            $data['data'] = $_POST['data'];
-            $this->view->getView($this, "Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-excel-buscar", $data, true);
-        } else {
-            header("location: " . URL);
-            die();
-        }
+        $connection = Database::mysqli();
+        $filters = ChartOfAccountsFilters::fromInput($_POST);
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new ChartOfAccountsSpreadsheet(
+            Issuer::current($connection),
+            $filters,
+            (new ChartOfAccountsRepository($connection))->search($filters),
+            date('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.ChartOfAccountsSpreadsheet::FILE_NAME.'"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
     }
 
     /* --------------------------
                     METODOS
         --------------------------- */
-    public function validaCuenta()
+    /**
+     * POST cuenta: the nature and type a new account with that code gets, or
+     * why it cannot be created.
+     */
+    public function validaCuenta(): void
     {
-        if (!empty($_SESSION)) {
-            $cuenta = $_POST['cuenta'];
-            $nivelesCuenta = $this->model->getNivelesCuentas();
-            if ($this->model->existeCuenta($cuenta) == 0) {
-                $totalDigitos = strlen($cuenta);
-                $nivel = is_array($nivelesCuenta) ? array_filter($nivelesCuenta, fn($nivel) => $nivel['posiciones'] == $totalDigitos) : [];
+        $this->requirePermission('w', json: true);
 
-                if (!empty($nivel)) {
-                    $nivel = array_values($nivel); // Reinicia los índices
-                    $digitos = (int) $nivel[0]['digitos'];
-                    $nivel = (int) $nivel[0]['Id_nivel'];
-                    $primerDigito = (int) substr($cuenta, 0, 1);
-                    if (in_array($primerDigito, [2, 3, 4])) {
-                        $naturaleza = "CREDITO";
-                    } else {
-                        $naturaleza = "DEBITO";
-                    }
-
-                    $tipo = $nivel == 5 ? 'Auxiliar' : 'Mayor';
-
-                    if ($digitos > 1) {
-                        //revisar cuenta mayor
-                        $cuentaMayor = substr($cuenta, 0, $totalDigitos - $digitos);
-                        if ($this->model->existeCuenta($cuentaMayor) > 0) {
-                            $arrResponse = ["status" => true, "naturaleza" => $naturaleza, "tipo" => $tipo];
-                        } else {
-                            $arrResponse = ["status" => false, "msg" => "No tiene una cuenta mayor creada"];
-                        }
-                    } else {
-                        $arrResponse = ["status" => true, "naturaleza" => $naturaleza, "tipo" => $tipo];
-                    }
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "La cantidad de digitos no concuerda para una cuenta contable"];
-                }
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Esta cuenta contable ya ha sido creada"];
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        try {
+            $this->respond(['status' => true, ...$this->editor()->check($this->input('cuenta'))]);
+        } catch (InvalidAccount $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
+    }
+
+    /**
+     * POST cuenta, descripcion and naturaleza: creates the account, checking
+     * its code again. Its type comes from the code.
+     */
+    public function save(): void
+    {
+        $this->requirePermission('w', json: true);
+
+        try {
+            $account = $this->editor()->create($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'), $this->auditContext());
+        } catch (InvalidAccount $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('Catálogo de cuentas: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error en el guardado de la cuenta contable']);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'Guardado de cuenta contable se realizo con exito', 'cuenta' => $account['code']]);
+    }
+
+    /**
+     * The options of the Naturaleza and Estado filters.
+     */
+    public function getInitialSearch(): void
+    {
+        $repository = new ChartOfAccountsRepository(Database::mysqli());
+        $this->respond(['naturalezas' => $repository->natures(), 'estados' => $repository->statuses()]);
+    }
+
+    /**
+     * POST the Buscar filters (see ChartOfAccountsFilters::fromInput()):
+     * every account they find.
+     */
+    public function getDataSearch(): void
+    {
+        $this->respond(['data' => (new ChartOfAccountsRepository(Database::mysqli()))->search(ChartOfAccountsFilters::fromInput($_POST))]);
+    }
+
+    /**
+     * POST cuenta and tipo: 0 deactivates the account (Anular), 1 deletes it
+     * (Eliminar) unless a voucher or an accounting concept uses it. Both need
+     * the delete permission of the option, as their buttons do.
+     */
+    public function cambioEstado(): void
+    {
+        $this->requirePermission('d', json: true);
+
+        $code = $this->input('cuenta');
+        $action = $this->input('tipo');
+        if ($action !== '0' && $action !== '1') {
+            $this->respond(['status' => false, 'msg' => 'Acción no válida']);
+        }
+
+        try {
+            if ($action === '0') {
+                $this->editor()->deactivate($code, $this->auditContext());
+                $this->respond(['status' => true]);
+            }
+            $deleted = $this->editor()->delete($code, $this->auditContext());
+        } catch (InvalidAccount $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('Catálogo de cuentas: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => $action === '0' ? 'Error al poder desactivar cuenta contable' : 'Error al eliminar la cuenta contable']);
+        }
+
+        $this->respond($deleted
+            ? ['status' => true]
+            : ['status' => false, 'msg' => 'La cuenta ha sido usada en comprobantes o en parametrizaciones']);
+    }
+
+    /**
+     * POST cuenta: the account as Ver shows it.
+     */
+    public function getInitialView(): void
+    {
+        $account = (new ChartOfAccountsRepository(Database::mysqli()))->find($this->input('cuenta'));
+        if ($account === null) {
+            $this->respond(['status' => false, 'msg' => 'Información de cuenta contable no encontrada']);
+        }
+
+        $this->respond([
+            'status' => true,
+            'data' => ['nombre' => $account['name'], 'naturaleza' => $account['nature'], 'tipo' => $account['type']],
+        ]);
+    }
+
+    /**
+     * POST cuenta, descripcion and naturaleza: changes the name and the
+     * nature of the account.
+     */
+    public function update(): void
+    {
+        $this->requirePermission('u', json: true);
+
+        try {
+            $this->editor()->update($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'), $this->auditContext());
+        } catch (InvalidAccount $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('Catálogo de cuentas: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error en actualización de la cuenta contable']);
+        }
+
+        $this->respond(['status' => true, 'msg' => 'Actualización de cuenta contable se realizo con exito']);
+    }
+
+    /**
+     * Who is acting, from where and when, for the audit log; null when the
+     * menu option is not in the session.
+     */
+    private function auditContext(): ?AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+        if (($option['modulo'] ?? '') === '') {
+            return null;
+        }
+
+        return new AuditContext(
+            (int) $option['modulo'],
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
+    }
+
+    private function editor(): ChartOfAccountsEditor
+    {
+        return new ChartOfAccountsEditor(new ChartOfAccountsRepository(Database::mysqli()));
+    }
+
+    private function input(string $key): string
+    {
+        return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
+    }
+
+    private function requirePermission(string $permission, bool $json = false): void
+    {
+        if (checkPermiso($permission, self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: ' . URL . self::SEARCH_URL);
         die();
     }
 
-    public function save()
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
     {
-        if (!empty($_SESSION)) {
-            $arrDatos = [
-                'cuenta' => strClean($_POST['cuenta']),
-                'descripcion' => replaceChar(strClean($_POST['descripcion'])),
-                'naturaleza' => $_POST['naturaleza'],
-                'tipo' => $_POST['tipo']
-            ];
-
-            $request = $this->model->insertCuentaContable($arrDatos);
-            if ($request) {
-                $arrResponse = ["status" => true, "msg" => "Guardado de cuenta contable se realizo con exito"];
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Error en el guardado de la cuenta contable"];
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getInitialSearch()
-    {
-        if (!empty($_SESSION)) {
-            $arrResponse = ["naturalezas" => $this->model->getNaturalezas(), "estados" => $this->model->getEstados()];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getDataSearch()
-    {
-        if (!empty($_SESSION)) {
-            $cuenta = $_POST['search_cuenta'];
-            $descripcion = $_POST['search_descripcion'];
-            $naturaleza = $_POST['select_naturaleza'];
-            $estado = $_POST['select_estado'];
-            $tipoCatalogo = $_POST['select_tipo_catalogo'];
-            $limitePagina = $_POST['limite_pagina'];
-            $paginaActual = $_POST['pagina_actual'];
-
-            $request = $this->model->getAllCuentas($cuenta, $descripcion, $naturaleza, $estado, $tipoCatalogo, $limitePagina, $paginaActual);
-            $total_paginas = $request['total'];
-            $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
-            if ($startPage + CANT_BTNS - 1 > $total_paginas) {
-                $startPage = max(1, $total_paginas - CANT_BTNS + 1);
-            }
-            $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
-            $arrResponse = [
-                "data" => $request["data"],
-                "start_page" => $startPage,
-                "limit_page" => $limitPages,
-                "total_pages" => $total_paginas
-            ];
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function cambioEstado()
-    {
-        if (!empty($_SESSION)) {
-            $cuenta = $_POST['cuenta'];
-            $tipo = $_POST['tipo'];
-
-            if ($tipo == 0) {
-                $request = $this->model->cambiarEstado($cuenta);
-                if ($request) {
-                    $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "Error al poder desactivar cuenta contable"];
-                }
-            } else if ($tipo == 1) {
-                $request = $this->model->eliminarCuenta($cuenta);
-                if ($request) {
-                    $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false, "msg" => "La cuenta ha sido usada en comprobantes o en parametrizaciones"];
-                }
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getInitialView()
-    {
-        if (!empty($_SESSION)) {
-            $cuenta = strClean($_POST['cuenta']);
-            $request = $this->model->getViewCuentaContable($cuenta);
-            if (!empty($request)) {
-                $arrResponse = ["status" => true, "data" => $request];
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Información de cuenta contable no encontrada"];
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function update()
-    {
-        if (!empty($_SESSION)) {
-            $arrDatos = [
-                'cuenta' => strClean($_POST['cuenta']),
-                'descripcion' => replaceChar(strClean($_POST['descripcion'])),
-                'naturaleza' => $_POST['naturaleza']
-            ];
-            $request = $this->model->updateCuentaContable($arrDatos);
-            if ($request) {
-                $arrResponse = ["status" => true, "msg" => "Actualización de cuenta contable se realizo con exito"];
-            } else {
-                $arrResponse = ["status" => false, "msg" => "Error en actualización de la cuenta contable"];
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
         die();
     }
 }

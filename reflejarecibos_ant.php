@@ -184,6 +184,7 @@ date_default_timezone_set("America/Bogota");
 				$res = mysqli_query($linkbd, $sql);
 				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$facfin = $row[0];
+				$voucherKeys = [];
 				for ($xx = $facini; $xx <= $facfin; $xx++) {
 					$sql1 = "SELECT fecha, codusuario, vigencia FROM servliquidaciones WHERE id_liquidacion = '$xx' AND (estado <> 'N' AND estado <> 'R' ) ORDER BY id_liquidacion";
 					$res1 = mysqli_query($linkbd, $sql1);
@@ -195,8 +196,13 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$fechag = $row1[0];
 					}
-					$sql2 = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$xx', '40', '$fechag', 'LIQUIDACION SERVICIOS PUBLICOS USUARIO $row1[1] $nomter', 0, 0, 0, 0, '1')";
-					mysqli_query($linkbd, $sql2);
+					if ($row1 === null) {
+						continue; // no active liquidation: no voucher
+					}
+					// Voucher 40 of the liquidation, rewritten through App\Accounting\Voucher\VoucherStore below.
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(40, (int) $xx);
+					$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechag, "LIQUIDACION SERVICIOS PUBLICOS USUARIO $row1[1] $nomter", replaces: true);
+					$voucherKeys[] = $voucherKey;
 					$sql3 = "SELECT servicio, cargofijo, tercero, tarifa, subsidio FROM servliquidaciones_det WHERE id_liquidacion = '$xx' ORDER BY servicio";
 					$res3 = mysqli_query($linkbd, $sql3);
 					while ($row3 = $res3 instanceof \mysqli_result ? mysqli_fetch_row($res3) : null) {
@@ -217,8 +223,7 @@ date_default_timezone_set("America/Bogota");
 									$debito = 0;
 									$credito = $valortarcf;
 								}
-								$sql4 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('40 $xx', '" . $cuentascon[$x][0] . "', '$row3[2]', '$centrocosto', 'TARIFA SERVICIO: $row3[0]', '', '$debito', '$credito', '1' ,'$row1[2]', '40', '$xx')";
-								mysqli_query($linkbd, $sql4);
+								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentascon[$x][0], (string) $row3[2], (string) $centrocosto, "TARIFA SERVICIO: $row3[0]", (float) $debito, (float) $credito));
 							}
 						}
 						//subsidios
@@ -236,11 +241,27 @@ date_default_timezone_set("America/Bogota");
 									$debito = 0;
 									$credito = $row3[4];
 								}
-								$sql5 = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia, tipo_comp, numerotipo) VALUES ('40 $xx', '" . $cuentascon[$x][0] . "', '$row3[2]', '$centrocosto', 'SUBSIDIO SERVICIO: $row3[0]', '','$debito', '$credito', '1' ,'$row1[2]','40','$xx')";
-								mysqli_query($linkbd, $sql5);
+								$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentascon[$x][0], (string) $row3[2], (string) $centrocosto, "SUBSIDIO SERVICIO: $row3[0]", (float) $debito, (float) $credito));
 							}
 						}
 					}
+				}
+				// A liquidation without lines gets no voucher; the others are written together or not at all.
+				foreach ($voucherKeys as $voucherKey) {
+					if (\App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey)->lines() === []) {
+						\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					}
+				}
+				$linkbd->begin_transaction();
+				try {
+					\App\Accounting\Voucher\LegacyVoucherDrafts::saveAll($linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+					$linkbd->commit();
+				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					$linkbd->rollback();
+					echo "<script>despliegamodalm('visible','2'," . json_encode('No se reflejaron las liquidaciones: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+				} catch (\Throwable $e) {
+					$linkbd->rollback();
+					throw $e;
 				}
 			}
 			?>

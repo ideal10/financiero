@@ -13,7 +13,12 @@ class PagoTercerosModel extends Mysql
         $this->comprobante = 12;
     }
 
-    public function insertDatos($data)
+    /**
+     * Saves the payment and writes its type 12 voucher through
+     * VoucherStore for $strUsuario; throws InvalidVoucherWrite, with the
+     * message to show, when the voucher is refused.
+     */
+    public function insertDatos($data, string $strUsuario = "")
     {
         $this->data = $data;
         $this->cuenta = $this->data["forma"] != "caja" ? 
@@ -68,11 +73,16 @@ class PagoTercerosModel extends Mysql
 
         $this->validarAjustes();
         $this->insertDatosDet();
+        $this->guardarComprobante($strUsuario);
 
         return $this->id;
     }
 
-    public function updateDatos($data){
+    /**
+     * Updates the payment and writes its type 12 voucher again (see
+     * insertDatos()).
+     */
+    public function updateDatos($data, string $strUsuario = ""){
         $this->data = $data;
         $this->id = $data["consecutivo"];
         $this->cuenta = $this->data["forma"] != "caja" ? 
@@ -124,8 +134,22 @@ class PagoTercerosModel extends Mysql
         
         $this->validarAjustes();
         $this->insertDatosDet();
+        $this->guardarComprobante($strUsuario);
 
         return $this->id;
+    }
+
+    /**
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     */
+    private function guardarComprobante(string $strUsuario): void
+    {
+        $con = \App\Database::mysqli();
+        \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+            new \App\Accounting\Voucher\VoucherKey((int) $this->comprobante, (int) $this->id),
+            $con,
+            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+        );
     }
 
     private function validarAjustes(){
@@ -411,10 +435,23 @@ class PagoTercerosModel extends Mysql
         return $request;
     }
 
-    public function delDatos($id)
+    /**
+     * Annuls the payment and its type 12 voucher (header and lines, through
+     * VoucherStore, for $strUsuario).
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     */
+    public function delDatos($id, string $strUsuario = "")
     {
+        $con = \App\Database::mysqli();
+        $key = new \App\Accounting\Voucher\VoucherKey((int) $this->comprobante, (int) $id);
+        if((new \App\Accounting\Voucher\VoucherReader($con))->activeHeaderExists($key)){
+            (new \App\Accounting\Voucher\VoucherStore($con))->annul(
+                $key,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
+        }
         $this->update("UPDATE tesopagoterceros SET estado =? WHERE id_pago = ? ", ["N", $id]);
-        $this->update("UPDATE comprobante_cab SET estado =? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->comprobante]);
     }
 
     public function selectRetenciones()

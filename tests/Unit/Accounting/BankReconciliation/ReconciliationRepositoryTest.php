@@ -106,6 +106,14 @@ final class ReconciliationRepositoryTest extends TestCase
         );
     }
 
+    public function test_the_account_and_dates_of_a_statement(): void
+    {
+        $repository = new ReconciliationRepository($this->database());
+
+        $this->assertSame(['account' => self::BANK, 'date_from' => '2026-09-01', 'date_to' => '2026-10-31'], $repository->statementPeriod(2));
+        $this->assertNull($repository->statementPeriod(99));
+    }
+
     public function test_it_deletes_a_statement(): void
     {
         $con = $this->database();

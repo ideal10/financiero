@@ -186,11 +186,26 @@ date_default_timezone_set("America/Bogota");
             $sqlr = "SELECT * FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['var1'] . "'";
             $resp = mysqli_query($linkbd, $sqlr);
             $row = ($resp ? mysqli_fetch_row($resp) : null);
-            //********Comprobante contable en 000000000000
-            $sqlr = "update comprobante_cab set total_debito=0, total_credito=0,estado='0' where tipo_comp=10 and numerotipo=$row[0]";
-            mysqli_query($linkbd, $sqlr);
-            $sqlr = "update tesotraslados_cab set estado='N' where id_consignacion=$row[0]";
-            mysqli_query($linkbd, $sqlr);
+            //********Comprobante contable: annulled through VoucherStore (header and lines estado 0, amounts kept) with the transfer, in one transaction
+            $linkbd->begin_transaction();
+            $resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(10, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
+            if ($resultadoAnulacion['status']) {
+                $sqlr = "update tesotraslados_cab set estado='N' where id_consignacion=$row[0]";
+                mysqli_query($linkbd, $sqlr);
+                $linkbd->commit();
+            } else {
+                $linkbd->rollback();
+                echo "
+                    <script>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error!',
+                            text: " . json_encode('No se pudo anular el traslado: ' . $resultadoAnulacion['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+                            confirmButtonText: 'Continuar',
+                            confirmButtonColor: '#FF121A'
+                        });
+                    </script>";
+            }
         }
         ?>
         <?php

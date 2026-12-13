@@ -37,10 +37,11 @@
     "require-dev": {
         "rector/rector": "^2.8",
         "phpunit/phpunit": "^13.4",
-        "laravel/pint": "^1.32"
+        "laravel/pint": "^1.32",
+        "brianium/paratest": "^7.27"
     },
     "scripts": {
-        "test": "phpunit",
+        "test": "paratest",
         "lint": "pint app api ams tests",
         "lint:check": "pint --test app api ams tests"
     }

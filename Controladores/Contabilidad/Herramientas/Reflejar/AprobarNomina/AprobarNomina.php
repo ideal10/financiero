@@ -81,8 +81,11 @@
                         if($requestComp > 0){
                             $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
                             $detalle = $this->con->ordenar($detalle,$strMes);
-                            $this->con->insertComprobanteDet($request['id'],$detalle,$strFecha);
-                            $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
+                            $this->con->insertComprobanteDet($request['id'],$detalle);
+                            $arrGuardado = guardarComprobante(4,$request['id']);
+                            $arrResponse = $arrGuardado['status']
+                                ? ["status"=>true,"msg"=>"Se ha reflejado correctamente."]
+                                : ["status"=>false,"msg"=>"No se reflejó la nómina ".$request['id'].": ".$arrGuardado['msg']];
                         }else{
                             $arrResponse = ["status"=>false,"msg"=>"No se reflejó la nómina, intente de nuevo."];
                         }
@@ -108,6 +111,11 @@
                                 $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
                                 $detalle = $this->con->ordenar($detalle,$strMes);
                                 $this->con->insertComprobanteDet($request['id'],$detalle);
+                                $arrGuardado = guardarComprobante(4,$request['id']);
+                                if(!$arrGuardado['status']){
+                                    $arrResponse = ["status"=>false,"msg"=>"No se reflejó la nómina ".$request['id'].": ".$arrGuardado['msg']];
+                                    break;
+                                }
                                 $arrResponse = ["status"=>true,"msg"=>"Se ha reflejado correctamente."];
                             }else{
                                 $arrResponse = ["status"=>false,"msg"=>"No se reflejó la nómina ".$cab['id'].", intente de nuevo."];

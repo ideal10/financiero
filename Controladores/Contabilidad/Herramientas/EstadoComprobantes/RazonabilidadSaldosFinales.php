@@ -5,6 +5,8 @@ use App\Accounting\BalanceReasonableness\BalanceReasonablenessRequest;
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessSpreadsheet;
 use App\Accounting\CostCenterRepository;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -92,7 +94,8 @@ class RazonabilidadSaldosFinales extends Controllers
     }
 
     /**
-     * POST the filters: the legacy Validar saldos CHIP Excel of the report.
+     * POST the filters of the last Generar: the Excel of the whole report
+     * (see BalanceReasonablenessSpreadsheet).
      */
     public function exportar(): void
     {
@@ -106,13 +109,39 @@ class RazonabilidadSaldosFinales extends Controllers
             die();
         }
 
-        $result = (new BalanceReasonablenessCalculator(Database::mysqli()))->calculate($criteria);
-        $spreadsheet = (new BalanceReasonablenessSpreadsheet($result))->build();
-        header('Content-Type: application/vnd.ms-excel');
+        $connection = Database::mysqli();
+        $result = (new BalanceReasonablenessCalculator($connection))->calculate($criteria);
+        $spreadsheet = (new BalanceReasonablenessSpreadsheet(
+            Issuer::current($connection),
+            $result,
+            $criteria,
+            $this->costCenterName($connection, $criteria->costCenter),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->build();
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="'.BalanceReasonablenessSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter($spreadsheet, 'Xls')->save('php://output');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
+    }
+
+    /**
+     * The filtered cost center as the filter shows it ("01 - Central"),
+     * blank for every cost center.
+     */
+    private function costCenterName(mysqli $connection, string $costCenter): string
+    {
+        if ($costCenter === '') {
+            return '';
+        }
+        foreach ((new CostCenterRepository($connection))->active() as $center) {
+            if ($center['code'] === $costCenter) {
+                return $center['code'].' - '.$center['name'];
+            }
+        }
+
+        return $costCenter;
     }
 
     private function requirePermission(bool $json = false): void

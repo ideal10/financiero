@@ -212,10 +212,17 @@ $_POST['oculto'] = "2";
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
 					$bloq = bloqueos($_SESSION['cedulausu'], $_POST['var2']);
 					if ($bloq >= 1) {
-						$sqlr = "UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = 27 and numerotipo='" . $_POST['var1'] . "'";
-						mysqli_query($linkbd, $sqlr);
-						$sqlr = "update tesosinidentificar set estado='N' where id_recaudo = '" . $_POST['var1'] . "'";
-						mysqli_query($linkbd, $sqlr);
+						/* The voucher (type 27) is annulled through VoucherStore, header and lines, in one transaction with the collection. */
+						$linkbd->begin_transaction();
+						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(27, (int) $_POST['var1']), $linkbd, (string) $_SESSION['cedulausu']);
+						if (!$resultado['status']) {
+							$linkbd->rollback();
+							echo "<script>Swal.fire({icon: 'error', title: 'Error', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";
+						} else {
+							$sqlr = "update tesosinidentificar set estado='N' where id_recaudo = '" . $_POST['var1'] . "'";
+							mysqli_query($linkbd, $sqlr);
+							$linkbd->commit();
+						}
 					} else {
 						echo "<script>
 								Swal.fire({

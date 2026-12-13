@@ -118,6 +118,18 @@ final class CashReceiptRepositoryTest extends TestCase
         $this->assertSame([], $receipt->lines);
     }
 
+    public function test_a_cash_receipt_shows_the_cash_box_of_its_account(): void
+    {
+        $con = $this->database();
+        $this->insert($con, 'teso_cajas', ['id' => 1, 'nombre' => 'Caja sede norte', 'cuenta' => '110510', 'principal' => 1, 'estado' => 'N']);
+        $con->query("UPDATE tesoreciboscaja SET cuentacaja = '110510' WHERE id_recibos IN (10, 12)");
+        $repository = new CashReceiptRepository($con);
+
+        $this->assertSame('Caja sede norte', $repository->find('10', '2026', ReceiptFee::none())->cashBoxName);
+        $this->assertSame('', $repository->find('12', '2026', ReceiptFee::none())->cashBoxName, 'A bank receipt has no cash box.');
+        $this->assertSame('', $repository->find('13', '2026', ReceiptFee::none())->cashBoxName, 'No box has an empty account.');
+    }
+
     public function test_an_unknown_receipt_is_null(): void
     {
         $this->assertNull((new CashReceiptRepository($this->database()))->find('99', '2026', ReceiptFee::none()));

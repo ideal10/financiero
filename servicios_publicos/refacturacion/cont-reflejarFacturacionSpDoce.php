@@ -65,12 +65,6 @@
         $menor = $rowCorteDetalle[0];
         $mayor = $rowCorteDetalle[1];
 
-        $queryClearCab = "DELETE FROM comprobante_cab WHERE tipo_comp = '$codigoComprobante' AND numerotipo >= '$menor' AND numerotipo <= '$mayor'";
-        mysqli_query($linkbd, $queryClearCab);
-
-        $queryClearDet = "DELETE FROM comprobante_det WHERE tipo_comp = '$codigoComprobante' AND numerotipo >= '$menor' AND numerotipo <= '$mayor'";
-        mysqli_query($linkbd, $queryClearDet);
-
         $sqlDetalleCorte = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resDetalleCorte = mysqli_query($linkbd, $sqlDetalleCorte);
         while ($rowDetalleCorte = $resDetalleCorte instanceof \mysqli_result ? mysqli_fetch_row($resDetalleCorte) : null) {
@@ -78,13 +72,8 @@
             array_push($facturas, $rowDetalleCorte);
         }
 
-        foreach ($facturas as $key => $factura) {
-            
-            $numeroFactura = $factura[0];
-
-            $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$numeroFactura', '$codigoComprobante', '$fechaCorte', 'Facturacion numero $numeroFactura', 0, 0, '1') ";
-            mysqli_query($linkbd, $sqlComprobanteCabecera);
-        }
+        /** @var array<string, list<array{0: string, 1: string, 2: string, 3: string, 4: float, 5: float}>> $voucherLinesByInvoice the lines of each invoice's voucher, in the legacy order */
+        $voucherLinesByInvoice = [];
 
         $sqlDetalleFacturacion = "
             SELECT 
@@ -155,8 +144,7 @@
                                 
                                 $cuentaDebito = $cuentas[$i][0];
     
-                                $valuesCargoFijo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                                mysqli_query($linkbd, $valuesCargoFijo);
+                                $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                             }
     
                             //credito
@@ -164,16 +152,13 @@
                                 
                                 $cuentaCredito = $cuentas[$i][0];
             
-                                $valuesCargoFijo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                                mysqli_query($linkbd, $valuesCargoFijo);
+                                $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                             }
                         }
                     } else if ($tipoMovimiento == 204) {
-                        $valuesCargoFijo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '240790001', '$cedulaId', '02', 'anticipo de la factura $numeroFactura', $debito, 0, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesCargoFijo);
+                        $voucherLinesByInvoice[$numeroFactura][] = ["240790001", "$cedulaId", "02", "anticipo de la factura $numeroFactura", (float) $debito, (float) 0];
 
-                        $valuesCargoFijo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '131802001', '$cedulaId', '02', 'anticipo de la factura $numeroFactura', 0, $debito, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesCargoFijo);
+                        $voucherLinesByInvoice[$numeroFactura][] = ["131802001", "$cedulaId", "02", "anticipo de la factura $numeroFactura", (float) 0, (float) $debito];
                     }
                 break;
                 
@@ -195,8 +180,7 @@
                                 
                                 $cuentaDebito = $cuentas[$i][0];
     
-                                $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                                mysqli_query($linkbd, $valuesConsumo);
+                                $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                             }
     
                             //credito
@@ -204,16 +188,13 @@
                                 
                                 $cuentaCredito = $cuentas[$i][0];
             
-                                $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                                mysqli_query($linkbd, $valuesConsumo);
+                                $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                             }
                         }
                     } else if ($tipoMovimiento == 204) {
-                        $valuesCargoFijo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '240790001', '$cedulaId', '02', 'anticipo de la factura $numeroFactura', $debito, 0, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesCargoFijo);
+                        $voucherLinesByInvoice[$numeroFactura][] = ["240790001", "$cedulaId", "02", "anticipo de la factura $numeroFactura", (float) $debito, (float) 0];
 
-                        $valuesCargoFijo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '131802001', '$cedulaId', '02', 'anticipo de la factura $numeroFactura', 0, $debito, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesCargoFijo);
+                        $voucherLinesByInvoice[$numeroFactura][] = ["131802001", "$cedulaId", "02", "anticipo de la factura $numeroFactura", (float) 0, (float) $debito];
                     }
                 break;
 
@@ -234,8 +215,7 @@
                             
                             $cuentaDebito = $cuentas[$i][0];
 
-                            $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            mysqli_query($linkbd, $valuesConsumo);
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
 
                         //credito
@@ -243,8 +223,7 @@
                             
                             $cuentaCredito = $cuentas[$i][0];
         
-                            $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            mysqli_query($linkbd, $valuesConsumo);
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
                 break;
@@ -266,8 +245,7 @@
                             
                             $cuentaDebito = $cuentas[$i][0];
 
-                            $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                            mysqli_query($linkbd, $valuesConsumo);
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                         }
 
                         //credito
@@ -275,8 +253,7 @@
                             
                             $cuentaCredito = $cuentas[$i][0];
         
-                            $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                            mysqli_query($linkbd, $valuesConsumo);
+                            $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                         }
                     }
             break;
@@ -298,8 +275,7 @@
                         
                         $cuentaDebito = $cuentas[$i][0];
 
-                        $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesConsumo);
+                        $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaDebito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) $valor, (float) 0];
                     }
 
                     //credito
@@ -307,51 +283,53 @@
                         
                         $cuentaCredito = $cuentas[$i][0];
     
-                        $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesConsumo);
+                        $voucherLinesByInvoice[$numeroFactura][] = ["$cuentaCredito", "$cedulaId", "$cc", "$descripcion del servicio $servicio de la factura $numeroFactura", (float) 0, (float) $valor];
                     }
                 }
             break;
-
-            /* case 10:
-                $sqlServicio = "SELECT interes_moratorio, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
-
-                $codigo = $rowServicio['interes_moratorio'];
-                $servicio = $rowServicio['nombre'];
-                $descripcion = "Interes moratorio";
-                $valor = $credito; 
-                $cuentas = concepto_cuentasn2($codigo,'SM',10,$cc,$fechaCorte);
-
-                for ($i=0; $i < count($cuentas); $i++) { 
-
-                    //debito
-                    if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
-                        
-                        $cuentaDebito = $cuentas[$i][0];
-
-                        $valuesConsumo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesConsumo);
-                    }
-
-                    //credito
-                    if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
-                        
-                        $cuentaCredito = $cuentas[$i][0];
-    
-                        $valuesCons umo = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
-                        mysqli_query($linkbd, $valuesConsumo);
-                    }
-                }
-            break; */
 
                 default:
                     # code...
                     break;
             }
         }
-        
-        $out['guardado'] = true;
+
+        /* Each invoice's voucher (type 29, the invoice number) is written again through VoucherStore, all in one
+           transaction: a refused voucher (closed period, unbalanced, closed bank reconciliation) leaves every stored
+           voucher as it was. An invoice without accounting lines keeps no voucher. */
+        $voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+        $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+        $invoiceNumbers = array_values(array_unique(array_merge(
+            array_map(static fn (array $factura): string => (string) $factura[0], $facturas),
+            array_map('strval', array_keys($voucherLinesByInvoice)),
+        )));
+        $currentInvoice = '';
+        $linkbd->begin_transaction();
+        try {
+            foreach ($invoiceNumbers as $currentInvoice) {
+                $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $currentInvoice);
+                if (empty($voucherLinesByInvoice[$currentInvoice])) {
+                    if ($voucherStore->reader()->headerDates($voucherKey) !== []) {
+                        $voucherStore->delete($voucherKey, $voucherGuard);
+                    }
+                    continue;
+                }
+                $voucherStore->rewrite(
+                    $voucherKey,
+                    (string) $fechaCorte,
+                    "Facturacion numero $currentInvoice",
+                    array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $voucherLinesByInvoice[$currentInvoice]),
+                    \App\Accounting\Voucher\HeaderTotals::Zero,
+                    $voucherGuard,
+                );
+            }
+            $linkbd->commit();
+            $out['guardado'] = true;
+        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            $linkbd->rollback();
+            $out['guardado'] = false;
+            $out['msg'] = "Factura $currentInvoice: " . $e->getMessage();
+        }
         mysqli_close($linkbd);
         $resDetalleCorte instanceof \mysqli_result ? mysqli_free_result($resDetalleCorte) : null;
         $resDetalleFacturacion instanceof \mysqli_result ? mysqli_free_result($resDetalleFacturacion) : null;

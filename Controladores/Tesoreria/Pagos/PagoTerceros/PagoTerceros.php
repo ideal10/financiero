@@ -185,14 +185,14 @@
 
                             
                             if($id == 0  && checkPermiso("w","tesoreria/pagos/terceros/buscar")){
-                                $request = $this->model->insertDatos($data);
+                                $request = $this->model->insertDatos($data, (string) $_SESSION['cedulausu']);
                                 $accion = "crear";
                                 $arrResponse  = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);
                             }else if($id > 0 && checkPermiso("u","tesoreria/pagos/terceros/buscar")){
                                 $request = $this->model->selectDato($id);
                                 if($request["estado"] == "S"){
 
-                                    $this->model->updateDatos($data);
+                                    $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
                                     $request = $id;
                                     $accion = "editar";
                                     $arrResponse  = array("status"=>true,"msg"=>"Datos actualizados.");
@@ -243,6 +243,9 @@
     
                             $this->model->commit();
                             
+                        }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                            $this->model->rollback();
+                            $arrResponse = array("status"=>false,"msg"=>"No se guardó el pago: ".$e->getMessage());
                         }catch(\Throwable $th){
                             $this->model->rollback();
                             $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
@@ -274,7 +277,7 @@
                                 $data = $request;
                                 $data["total_pago"] = $data["valor"];
                                 
-                                $this->model->updateDatos($data);
+                                $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
                                 $infoDetalle = [];
                                 $arrDestinos = [""=>"Otros","N"=>"Nacional","D"=>"Departamental","M"=>"Municipal"];
 
@@ -317,6 +320,9 @@
                                 $arrResponse = array("status"=>true,"msg"=>"Datos reflejados.");
                                 
                                 $this->model->commit();
+                            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                                $this->model->rollback();
+                                $arrResponse = array("status"=>false,"msg"=>"No se reflejó el pago: ".$e->getMessage());
                             } catch (Exception $e) {
                                 $this->model->rollback();
                                 error_log("Error al reflejar pago recaudo terceros: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
@@ -521,7 +527,7 @@
                         try{
                             $this->model->beginTransaction();
 
-                            $this->model->delDatos($intConsecutivo);
+                            $this->model->delDatos($intConsecutivo, (string) $_SESSION['cedulausu']);
                             $arrResponse  = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
 
                             $infoDetalle = [];
@@ -559,6 +565,9 @@
                             HelperVarios::auditoria($request["consecutivo"], 'anular',"",$info);
 
                             $this->model->commit();
+                        }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                            $this->model->rollback();
+                            $arrResponse = array("status"=>false,"msg"=>"No se anuló el pago: ".$e->getMessage());
                         }catch(Exception $e){
                             $this->model->rollback();
                             $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());

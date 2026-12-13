@@ -71,6 +71,8 @@
                     "estado" => "S"
                 ];
                 if($intConsecutivo == 0){
+                    // The collection is kept only when its voucher is written.
+                    $this->beginTransaction();
                     $request = $this->insertRecaudo($data);
                     if ($request > 0) {
                         $strConcepto = "Recaudo de impuesto vehicular placa ".$arrLiquidacion['placa'];
@@ -78,15 +80,20 @@
                         if($requestComp > 0){
                             $strVigencia = explode("-",$strFecha)[0];
                             $requestDet = $this->insertComprobanteDet($request,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
-                            if($requestDet > 0){
+                            $arrGuardado = $requestDet > 0 ? guardarComprobante(88,$request) : ["status"=>false,"msg"=>""];
+                            if($arrGuardado['status']){
+                                $this->commit();
                                 $arrResponse = ["status" => true,"msg" => "Recaudo impuesto guardado con código $request","id" => $request];
                             }else{
-                                $arrResponse = ["status"=>false,"msg"=>"Error al guardar vigencias."];
+                                $this->rollback();
+                                $arrResponse = ["status"=>false,"msg"=>$requestDet > 0 ? "No se guardó el recaudo: ".$arrGuardado['msg'] : "Error al guardar vigencias."];
                             }
                         }else{
+                            $this->rollback();
                             $arrResponse = ["status"=>false,"msg"=>"Error en la cabecera del comprobante"];
                         }
                     }else {
+                        $this->rollback();
                         $arrResponse = [
                             "status" => false,
                             "msg" => "Error en guardado de recaudo impuesto"
@@ -98,7 +105,10 @@
                     if($requestComp > 0){
                         $strVigencia = explode("-",$strFecha)[0];
                         $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
-                        if($requestDet > 0){
+                        $arrGuardado = $requestDet > 0 ? guardarComprobante(88,$intConsecutivo) : ["status"=>false,"msg"=>""];
+                        if($requestDet > 0 && !$arrGuardado['status']){
+                            $arrResponse = ["status"=>false,"msg"=>"No se reflejó el recaudo: ".$arrGuardado['msg']];
+                        }else if($requestDet > 0){
                             insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
                             $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente.","id"=>$intConsecutivo];
                         }else{
@@ -140,7 +150,11 @@
                         if($requestComp > 0){
                             $strVigencia = explode("-",$strFecha)[0];
                             $requestDet = $this->insertComprobanteDet($intConsecutivo,$arrLiquidacion,$strVigencia,$strCuentaContable,$intValorTotal);
-                            if($requestDet > 0){
+                            $arrGuardado = $requestDet > 0 ? guardarComprobante(88,$intConsecutivo) : ["status"=>false,"msg"=>""];
+                            if($requestDet > 0 && !$arrGuardado['status']){
+                                $arrResponse = ["status"=>false,"msg"=>"No se reflejó el recaudo No. ".$intConsecutivo.": ".$arrGuardado['msg']];
+                                break;
+                            }else if($requestDet > 0){
                                 insertAuditoria("trans_auditoria","trans_funciones_id",41,"Reflejar",$intConsecutivo,"Recaudo impuesto","trans_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"Datos reflejados correctamente."];
                             }else{
@@ -184,7 +198,10 @@
             if(!empty($_SESSION)){
                 $id = $_POST["id"];
                 $request = $this->selectEdit($id);
-                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                $arrAnulado = checkBlock($_SESSION['cedulausu'],$request['fecha']) ? anularComprobante(88,intval($id)) : null;
+                if($arrAnulado !== null && !$arrAnulado['status']){
+                    $arrResponse = ["status"=>false,"msg"=>$arrAnulado['msg']];
+                }else if($arrAnulado !== null){
                     $request = $this->anularRecaudo($id);
                     if ($request > 0) {
                         $arrResponse = [

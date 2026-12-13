@@ -774,9 +774,10 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                         //***busca el consecutivo del comprobante contable
                         $consec = 0;
                         $consec = $_POST['idcomp'];
-                        //***cabecera comprobante
-                        $sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,35,'$fechaf','" . strtoupper($_POST['concepto']) . "',0,$_POST[totalc],$_POST[totalc],0,'1')";
-                        mysqli_query($linkbd, $sqlr);
+                        /* The voucher (type 35) is written through VoucherStore, in one transaction with the identification: closed period, balance, unique number. */
+                        $voucherKey = new \App\Accounting\Voucher\VoucherKey(35, (int) $consec);
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+                        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
                         //$idcomp=$_POST[idcomp];
                         $idcomp = $consec;
                         //***ppto		
@@ -803,13 +804,11 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                                         if ($rowc[6] == 'N') {
                                             $valorcred = $_POST['dvalores'][$x] * ($porce / 100);
                                             $valordeb = 0;
-                                            $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('35 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . "," . $valordeb . ",'1','" . $_POST['vigencia'] . "','35','$consec')";
-                                            mysqli_query($linkbd, $sqlr);
+                                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 
                                             $valordeb = $_POST['dvalores'][$x] * ($porce / 100);
                                             $valorcred = 0;
-                                            $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('35 $consec','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valorcred . "," . $valordeb . ",'1','" . $_POST['vigencia'] . "','35','$consec')";
-                                            mysqli_query($linkbd, $sqlr);
+                                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 
                                             $vi = $_POST['dvalores'][$x] * ($porce / 100);
                                         }
@@ -817,6 +816,12 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                                 }
                             }
                         }
+                        $linkbd->begin_transaction();
+                        $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+                        if (!$resultado['status']) {
+                            $linkbd->rollback();
+                            echo "<script>despliegamodalm('visible','2'," . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+                        } else {
                         //************ insercion de cabecera recaudos ************
                         $sqlrIdentificar = "UPDATE tesosinidentificar SET estado='I' WHERE id_recaudo='$_POST[idrecaudo]'";
                         mysqli_query($linkbd, $sqlrIdentificar);
@@ -858,14 +863,18 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                             }
                         }
 
+                        $linkbd->commit();
                         echo "<script>despliegamodalm('visible','1','Se ha almacenado el Ingreso por identificar con Exito');</script>";
+                        }
                     } else {
                         preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
                         $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
                         $vigenciaReversion = $fecha[3];
                         $consec = $_POST['numIngreso'];
-                        $sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,35,'$fechaf','" . strtoupper($_POST['descripcion']) . "',0,$_POST[totalc],$_POST[totalc],0,'2')";
-                        mysqli_query($linkbd, $sqlr);
+                        /* The reversal is written through VoucherStore as its own voucher, type 35 + 2000 with the identification's number (it was a type 35 header with estado '2'). */
+                        $voucherKey = (new \App\Accounting\Voucher\VoucherKey(35, (int) $consec))->reversal();
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['descripcion']));
+                        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
                         for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             //***** BUSQUEDA INGRESO ********
@@ -887,19 +896,23 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                                     if ($rowc[6] == 'N') {
                                         $valorcred = $_POST['dvalores'][$x] * ($porce / 100);
                                         $valordeb = 0;
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('35 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'2','" . $_POST['vigencia'] . "','35','$consec')";
-                                        mysqli_query($linkbd, $sqlr);
+                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
                                         //echo "<br>".$sqlr;
                                         $valordeb = $_POST['dvalores'][$x] * ($porce / 100);
                                         $valorcred = 0;
-                                        $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values ('35 $consec','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'2','" . $_POST['vigencia'] . "','35','$consec')";
-                                        mysqli_query($linkbd, $sqlr);
+                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
                                         $vi = $_POST['dvalores'][$x] * ($porce / 100);
                                     }
                                     //echo "Conc: $sqlr <br>";
                                 }
                             }
                         }
+                        $linkbd->begin_transaction();
+                        $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+                        if (!$resultado['status']) {
+                            $linkbd->rollback();
+                            echo "<script>despliegamodalm('visible','2'," . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
+                        } else {
                         $sqlr = "UPDATE tesoidentificar SET estado='R' WHERE id='$consec'";
                         mysqli_query($linkbd, $sqlr);
                         $sqlrIdentificar = "UPDATE tesosinidentificar SET estado='S' WHERE id_recaudo='$_POST[idIngreso]'";
@@ -937,7 +950,9 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                 <?php
                             }
                         }
+                        $linkbd->commit();
                         echo "<script>despliegamodalm('visible','1','Se ha reversado el Ingreso por identificar con Exito');</script>";
+                        }
                     }
                 }
                 ?>

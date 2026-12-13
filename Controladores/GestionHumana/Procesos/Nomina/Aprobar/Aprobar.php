@@ -141,14 +141,14 @@
                             if(!empty($errores)){
                                 $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                             }else{
-                                $request = $this->model->insertData($data);
+                                $request = $this->model->insertData($data, (string) $_SESSION['cedulausu']);
                                 if($request !== "existe" && $request > 0){
                                     insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
                                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 }else if($request =="existe"){
                                     $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra."];
                                 }else{
-                                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request];
+                                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar: ".$request,"error"=>$request];
                                 }
                             }
                         }else{
@@ -227,14 +227,14 @@
                 if(checkBlock($_SESSION['cedulausu'],$strFechaFinal )){
                     $id = intval($_POST['id']);
                     $nomina = intval($_POST['nomina']);
-                    $request = $this->model->updateStatus($id,$nomina);
+                    $request = $this->model->updateStatus($id,$nomina,(string) $_SESSION['cedulausu']);
                     if($request == 1){
                         insertAuditoria("hum_auditoria","hum_funciones_id",9,"Anular",$id,"Aprobar nomina","hum_funciones");
                         $arrResponse = ["status"=>true];
                     }else if($request == "existe"){
                         $arrResponse = ["status"=>false,"msg"=>"La liquidación ".$nomina." ya tiene egreso, no puede anular."];
                     }else{
-                        $arrResponse = ["status"=>false,"msg"=>"Error"];
+                        $arrResponse = ["status"=>false,"msg"=>is_string($request) && $request !== "" ? $request : "Error"];
                     }
                 }else{
                     $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];

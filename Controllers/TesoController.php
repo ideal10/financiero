@@ -178,6 +178,16 @@ class  TesoController{
 
 	 * @param Array $datos
 
+	 *
+
+	 * RETIRED: only the retired teso-parametrosteso.php and
+
+	 * teso-parametrosteso10.php called it. Parametrización > Parámetros Tesorería now saves
+
+	 * through App\Treasury\Settings\TreasurySettingsRepository, which keeps
+
+	 * tesoparametros.cuentacaja in step with the primary cash box (teso_cajas).
+
 	 */
 
 	public function guardarParametrosTeso($datos=''){

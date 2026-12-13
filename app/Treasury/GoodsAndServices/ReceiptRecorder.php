@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Treasury\GoodsAndServices;
 
+use App\Accounting\Voucher\HeaderTotals;
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherLine;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Query;
 use mysqli;
+use Throwable;
 
 /**
  * Saves a goods and services receipt as the Guardar button of
@@ -17,8 +23,8 @@ use mysqli;
  * (type 42).
  *
  * It writes the same rows as the legacy screen, including what the legacy
- * screen got wrong, so a fix is a deliberate change: there is no closed
- * period check and no transaction; the voucher header has zero totals; every
+ * screen got wrong, so a fix is a deliberate change: the voucher header has
+ * zero totals; every
  * causation line takes off all the added withholdings and all the
  * settlement's non-VAT withholdings; the causation credit goes to the oldest
  * parametrization's debit account, which the VAT and the added withholdings
@@ -29,6 +35,11 @@ use mysqli;
  *
  * With an audit context, it also logs the receipt in `auditoria`
  * (ReceiptAudit); the legacy screen did not.
+ *
+ * Unlike the legacy screen, the user's period must be open, everything is
+ * saved in one transaction, and the voucher goes through VoucherStore: lines
+ * that do not balance are refused, and a receipt without voucher lines
+ * saves no empty voucher.
  */
 final class ReceiptRecorder
 {
@@ -44,8 +55,27 @@ final class ReceiptRecorder
 
     /**
      * @return int the receipt's number
+     *
+     * @throws InvalidVoucherWrite when the period is closed to the user or the voucher store refuses the voucher
      */
-    public function record(Receipt $receipt, ?AuditContext $audit = null): int
+    public function record(Receipt $receipt, WriteGuard $guard, ?AuditContext $audit = null): int
+    {
+        $guard->assertOpen([$receipt->date]);
+
+        $this->connection->begin_transaction();
+        try {
+            $number = $this->save($receipt, $guard, $audit);
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+
+        return $number;
+    }
+
+    private function save(Receipt $receipt, WriteGuard $guard, ?AuditContext $audit): int
     {
         $number = $this->catalog->nextNumber();
         $year = $receipt->fiscalYear();
@@ -66,12 +96,7 @@ final class ReceiptRecorder
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'S', ?)",
             [$number, $receipt->date, $year, $receipt->settlement, $cashAccount, $bankAccount, $receipt->concept, $receipt->thirdParty, $receipt->value, $withheld, $vat['total'], $receipt->netValue($vat['total']), self::MOVEMENT],
         );
-        Query::execute(
-            $this->connection,
-            "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
-             VALUES (?, ?, ?, ?, 0, 0, 0, 0, '1')",
-            [$number, self::VOUCHER_TYPE, $receipt->date, strtoupper($receipt->concept)],
-        );
+        $voucherLines = [];
 
         // The causation's debit account of the last line: the VAT and the added withholdings are credited to it.
         $causationAccount = '';
@@ -80,11 +105,11 @@ final class ReceiptRecorder
 
             $value = $line->value - abs($receipt->addedWithheld()) - $receipt->generalWithheld;
             $detail = 'Causación '.strtoupper($line->incomeName);
-            $this->voucherLine($receipt, $number, $debitAccount, $line->costCenter, $detail, $value, 0.0);
+            $voucherLines[] = $this->voucherLine($receipt, $debitAccount, $line->costCenter, $detail, $value, 0.0);
 
             $concept = (string) (Query::select($this->connection, 'SELECT concepto FROM tesoingresos_ventas_det WHERE codigo = ? LIMIT 1', [$line->incomeCode])[0]['concepto'] ?? '');
             $causationAccount = $this->oldestDebitAccount('C', $receipt->date, $line->costCenter, $concept);
-            $this->voucherLine($receipt, $number, $causationAccount, $line->costCenter, $detail, 0.0, $value);
+            $voucherLines[] = $this->voucherLine($receipt, $causationAccount, $line->costCenter, $detail, 0.0, $value);
         }
 
         $firstLine = $receipt->lines[0] ?? null;
@@ -98,8 +123,8 @@ final class ReceiptRecorder
             $savedVat[] = ['code' => $row['code'], 'name' => $row['name'], 'percentage' => $row['percentage'], 'value' => $lineVat];
 
             $value = $lineVat - $receipt->vatWithheld;
-            $this->voucherLine($receipt, $number, $debitAccount, $costCenter, 'Iva '.strtoupper($row['name']), $value, 0.0);
-            $this->voucherLine($receipt, $number, $causationAccount, $costCenter, 'IG '.strtoupper($line->incomeName ?? ''), 0.0, $value);
+            $voucherLines[] = $this->voucherLine($receipt, $debitAccount, $costCenter, 'Iva '.strtoupper($row['name']), $value, 0.0);
+            $voucherLines[] = $this->voucherLine($receipt, $causationAccount, $costCenter, 'IG '.strtoupper($line->incomeName ?? ''), 0.0, $value);
         }
 
         foreach ($receipt->withholdings as $index => $withholding) {
@@ -116,8 +141,12 @@ final class ReceiptRecorder
                 [$withholding->code],
             )[0]['conceptoingreso'] ?? '');
             $withholdingAccount = $this->oldestDebitAccount('RI', $receipt->date, $costCenter, $incomeConcept);
-            $this->voucherLine($receipt, $number, $causationAccount, $costCenter, 'Retención '.strtoupper($withholding->name), 0.0, $withholding->value);
-            $this->voucherLine($receipt, $number, $withholdingAccount, $costCenter, 'Retención '.strtoupper($receipt->lines[$index]->incomeName ?? ''), $withholding->value, 0.0);
+            $voucherLines[] = $this->voucherLine($receipt, $causationAccount, $costCenter, 'Retención '.strtoupper($withholding->name), 0.0, $withholding->value);
+            $voucherLines[] = $this->voucherLine($receipt, $withholdingAccount, $costCenter, 'Retención '.strtoupper($receipt->lines[$index]->incomeName ?? ''), $withholding->value, 0.0);
+        }
+
+        if ($voucherLines !== []) {
+            (new VoucherStore($this->connection))->create(self::VOUCHER_TYPE, $number, $receipt->date, strtoupper($receipt->concept), $voucherLines, HeaderTotals::Zero, $guard);
         }
 
         if ($audit !== null) {
@@ -153,13 +182,8 @@ final class ReceiptRecorder
         );
     }
 
-    private function voucherLine(Receipt $receipt, int $number, string $account, string $costCenter, string $detail, float $debit, float $credit): void
+    private function voucherLine(Receipt $receipt, string $account, string $costCenter, string $detail, float $debit, float $credit): VoucherLine
     {
-        Query::execute(
-            $this->connection,
-            "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia)
-             VALUES (?, ?, ?, ?, ?, '', ?, ?, '1', ?)",
-            [self::VOUCHER_TYPE.' '.$number, $account, $receipt->thirdParty, $costCenter, $detail, $debit, $credit, $receipt->fiscalYear()],
-        );
+        return VoucherLine::of($account, $receipt->thirdParty, $costCenter, $detail, $debit, $credit);
     }
 }

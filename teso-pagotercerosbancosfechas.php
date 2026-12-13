@@ -1016,49 +1016,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				//echo "oculto".$_POST[oculto];
 				if ($_POST['oculto'] == '2') {
-					/* //**verificacion de guardado anteriormente *****
-					$sqlr="select count(*) from tesopagoterceros where id_pago=$_POST[idcomp] ";
-					$res=mysqli_query($linkbd,$sqlr);
-					//echo $sqlr;
-					$r=($res ? mysqli_fetch_row($res) : null);
-					$numerorecaudos=$r[0];
-					if($numerorecaudos==0)
-					{
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-						//************CREACION DEL COMPROBANTE CONTABLE ************************
-						$sqlr="insert into tesopagoterceros (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`,fecha) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$totalpagar,'$_POST[mes]' , '$_POST[concepto]','$_POST[cc]','S','$fechaf')";
-						mysqli_query($linkbd,$sqlr);
-						//***busca el consecutivo del comprobante contable
-						$sqlr="insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,12,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'1')";
-						mysqli_query($linkbd,$sqlr);
-						//echo "<br>C:".count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []);
-						for ($x=0;$x<count(is_array($_POST['mddescuentos'] ?? null) ? $_POST['mddescuentos'] : []);$x++)
-						{
-							$ncheck='check'.$x;
-							if(isset($_POST[$ncheck]))
-							{
-								echo "<script>document.form2.".$ncheck.".cheched=true;	</script>";
-								echo "Seleccionado ".$ncheck."<br>";
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','".$_POST['mdctas'][$x]."','".$_POST['tercero']."','".$_POST['cc']."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',".$_POST['mddesvalores'][$x].",0,'1','".$vigusu."')";
-								echo "$sqlr <br>";
-								mysqli_query($linkbd,$sqlr);
-
-								//*** Cuenta BANCO **
-								$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('12 $_POST[idcomp]','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','PAGO RECAUDO A TERCERO MES ".$meses[$_POST['mes']]."','$_POST[ncheque]$_POST[ntransfe]',0,".$_POST['mddesvalores'][$x].",'1','".$vigusu."')";
-								mysqli_query($linkbd,$sqlr);
-								echo "$sqlr <br>";
-
-								$sqlr="insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) values ($_POST[idcomp],'".$_POST['mddescuentos'][$x]."','".$_POST['mtdescuentos'][$x]."',".$_POST['mddesvalores'][$x].",'".$_POST['mdctas'][$x]."','S')";
-								mysqli_query($linkbd,$sqlr);
-							}
-						}
-						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
-					}//*** if de guardado
-					else
-					{
-						echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";
-					} */
+					/* Saving the payment from this report was disabled; the commented-out save (and its raw voucher writes) was removed. */
 				}
 				?>
 			</form>

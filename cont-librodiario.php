@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Libros oficiales > Libro diario now lives at
+ * contabilidad/reportes/libro-diario
+ * (Controladores/Contabilidad/Reportes/LibroDiario.php,
+ * App\Accounting\GeneralJournal), which gives the same lines. Only the
+ * Libros oficiales menu linked here, without parameters, so this page only
+ * forwards. The code below is kept only as a record. See
+ * docs/es/libros-oficiales.md.
+ */
+header('Location: contabilidad/reportes/libro-diario');
+exit;
+?>
+<?php
 ini_set('max_execution_time', 0);
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

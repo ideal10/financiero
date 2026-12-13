@@ -11,7 +11,59 @@
     $out = ['error' => false];
 
     class recaudos extends Mysql {
-        
+
+        /** @var list<array{0: string, 1: string, 2: string, 3: string, 4: float, 5: float}> the lines of the voucher being reflected, in the legacy order */
+        private array $voucherLines = [];
+
+        /**
+         * Writes the reflected voucher again through VoucherStore (closed period, balance, closed bank
+         * reconciliation); a voucher without lines is deleted, as the store does not keep an empty one.
+         *
+         * @return array{status: bool, msg: string}
+         */
+        private function writeVoucher(int $type, int $number, string $date, string $concept): array {
+            $connection = \App\Database::mysqli();
+            $store = new \App\Accounting\Voucher\VoucherStore($connection);
+            $key = new \App\Accounting\Voucher\VoucherKey($type, $number);
+            $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? ''));
+            try {
+                if ($this->voucherLines === []) {
+                    if ($store->reader()->headerDates($key) !== []) {
+                        $store->delete($key, $guard);
+                    }
+                } else {
+                    $store->rewrite(
+                        $key,
+                        $date,
+                        $concept,
+                        array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $this->voucherLines),
+                        \App\Accounting\Voucher\HeaderTotals::Zero,
+                        $guard,
+                    );
+                }
+
+                return ['status' => true, 'msg' => ''];
+            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                return ['status' => false, 'msg' => $e->getMessage()];
+            } finally {
+                $this->voucherLines = [];
+            }
+        }
+
+        /**
+         * The debits of the voucher being reflected on accounts starting with $prefix.
+         */
+        private function voucherDebits(string $prefix): float {
+            $debits = 0.0;
+            foreach ($this->voucherLines as $line) {
+                if (str_starts_with((string) $line[0], $prefix)) {
+                    $debits += $line[4];
+                }
+            }
+
+            return $debits;
+        }
+
         public function searchValueInteresServ($numFactura, $serviceId) {
             $valorIntereses = 0;
 
@@ -34,14 +86,9 @@
                 $concepto = $this->select($sql_concepto);
         
                 $cuentaCredito = $concepto["cuenta"];
-                
-                $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-                $value_debito = ["$tipoComprobante $consecutivo", "$cuentaDebito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", $valor, 0, "1", "$vigencia"];
-                $value_credito = ["$tipoComprobante $consecutivo", "$cuentaCredito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", 0, $valor, "1", "$vigencia"];
-
-                $this->insert($sql, $value_debito);
-                $this->insert($sql, $value_credito);
+                $this->voucherLines[] = ["$cuentaDebito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", (float) $valor, 0.0];
+                $this->voucherLines[] = ["$cuentaCredito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", 0.0, (float) $valor];
             }
             else {
                 if ($porcentajeDescuento > 0) {
@@ -67,21 +114,10 @@
                     }
                 }
 
-                $sql = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-                $value_liquida_debito = ["$tipoComprobante $consecutivo", "$cuentaCuatro", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", "", $valor, 0, "1", "$vigencia"];
-                
-                $value_liquida_credito = ["$tipoComprobante $consecutivo", "$cuentaCredito", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", "", 0, $valor, "1", "$vigencia"];
-
-                $value_debito = ["$tipoComprobante $consecutivo", "$cuentaDebito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", "", $valor, 0, "1", "$vigencia"];
-                
-                $value_credito = ["$tipoComprobante $consecutivo", "$cuentaCuatro", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", "", 0, $valor, "1", "$vigencia"];
-
-                $this->insert($sql, $value_liquida_debito);
-                $this->insert($sql, $value_liquida_credito);
-                $this->insert($sql, $value_debito);
-                $this->insert($sql, $value_credito);
+                $this->voucherLines[] = ["$cuentaCuatro", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", (float) $valor, 0.0];
+                $this->voucherLines[] = ["$cuentaCredito", "$documento", "$servicio[cc]", "Liquido de $descripcion de $servicio[nombre]", 0.0, (float) $valor];
+                $this->voucherLines[] = ["$cuentaDebito", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", (float) $valor, 0.0];
+                $this->voucherLines[] = ["$cuentaCuatro", "$documento", "$servicio[cc]", "Pago de $descripcion de $servicio[nombre]", 0.0, (float) $valor];
             }
         }
 
@@ -374,22 +410,9 @@
                 $request = $this->select($sql_bloqueo);
 
                 if ($request >= 1) {
-                    $delete_cont = "DELETE FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
-                    $this->delete($delete_cont);
-
-                    $delete_cab = "DELETE FROM comprobante_cab WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
-                    $this->delete($delete_cab);
-
-                    $sqlCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";
-                    $valuesCabecera = [
-                        $consecutivo, 
-                        $tipoComprobante, 
-                        "$fecha",
-                        "Pago completo de la factura $numeroFactura",
-                        "1"
-                    ];
-
-                    $this->insert($sqlCabecera, $valuesCabecera);
+                    /* The voucher (type 30, the payment's number) is built here and written again through VoucherStore below. */
+                    $this->voucherLines = [];
+                    $voucherConcept = "Pago completo de la factura $numeroFactura";
 
                     $facturas = $cargoFijo = $consumo = $subCargoFijo = $subConsumo = $contribucion = $acuerdoPago = $saldoInicial = $interesMoratorio = $desincentivo = [];
 
@@ -506,14 +529,19 @@
                         }
                     }
 
-                    $sqlSum = "SELECT SUM(valdebito) AS valueDebito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND LEFT(cuenta,2) = '11'";
-                    $suma = $this->select($sqlSum);
+                    $suma = ["valueDebito" => $this->voucherDebits('11')];
 
                     $diferencia = $recaudo["valor_pago"] - $suma["valueDebito"];
                     $diferencia = round($diferencia, 2);
 
                     if ($diferencia > 0) {
                         $this->insertaCont(1, "CL", $fecha, $consecutivo, $diferencia, $cuentaDebito, $documento, $vigencia, "consumo_u", $porcentajeDesc, 'ajuste al peso', $tipoComprobante);
+                    }
+
+                    $voucherWrite = $this->writeVoucher($tipoComprobante, $consecutivo, (string) $fecha, $voucherConcept);
+                    if (! $voucherWrite['status']) {
+                        echo json_encode(["status" => false, "msg" => $voucherWrite['msg']], JSON_UNESCAPED_UNICODE);
+                        die();
                     }
 
                     $sqlContabilidad = "SELECT SUM(valdebito) AS valueDebito, SUM(valcredito) AS valueCredito FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo AND LEFT(cuenta,2) = '11'";
@@ -551,16 +579,9 @@
                 $request = $this->select($sql_bloqueo);
 
                 if ($request >= 1) {
-                    $delete_cont = "DELETE FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
-                    $this->delete($delete_cont);
-
-                    $delete_cont_cab = "DELETE FROM comprobante_cab WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo";
-                    $this->delete($delete_cont_cab);
-
-                    $sql_cab_cont = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
-                    $value_cab_cont = [$consecutivo, "$tipoComprobante", "$fecha", "Acuerdo de pago de la factura numero $acuerdo[numero_factura]", 0, 0, "1"];
-
-                    $this->insert($sql_cab_cont, $value_cab_cont);
+                    /* The voucher (type 39, the agreement's number) is built here and written again through VoucherStore below. */
+                    $this->voucherLines = [];
+                    $voucherConcept = "Acuerdo de pago de la factura numero $acuerdo[numero_factura]";
 
                     $facturas = $cargoFijo = $consumo = $subCargoFijo = $subConsumo = $contribucion = $acuerdoPago = $saldoInicial = $interesMoratorio = $desincentivo = [];
 
@@ -714,7 +735,13 @@
 
                         $valorAbonoSubAnt = $valorAbonoSubAnt + $abonoValorServicio;
                     }
-                                        
+
+                    $voucherWrite = $this->writeVoucher($tipoComprobante, $consecutivo, (string) $fecha, $voucherConcept);
+                    if (! $voucherWrite['status']) {
+                        echo json_encode(["status" => false, "msg" => $voucherWrite['msg']], JSON_UNESCAPED_UNICODE);
+                        die();
+                    }
+
                     $sqlContabilidad = "SELECT SUM(valdebito) AS valueDebito, SUM(valcredito) AS valueCredito FROM comprobante_det WHERE tipo_comp = $tipoComprobante AND numerotipo = $consecutivo AND LEFT(cuenta,2) = '11'";
                     $contabilidad = $this->select($sqlContabilidad);
 

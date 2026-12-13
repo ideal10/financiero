@@ -252,7 +252,7 @@ final class PaymentOrderRepositoryTest extends TestCase
             'CREATE TABLE plan_indicativo_cab (id INT, pdt_id INT)',
             'CREATE TABLE plan_indicativo_det_metas (plan_id INT, indicador VARCHAR(20), codigo VARCHAR(20), nombre VARCHAR(200))',
             'CREATE TABLE tesoordenpago_cuenta (id_orden INT, cuenta_deb VARCHAR(20), cuenta_cred VARCHAR(20))',
-            'CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(20), detalle VARCHAR(200), valdebito DOUBLE, valcredito DOUBLE, tipo_comp INT, numerotipo DOUBLE)',
+            'CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(20), detalle VARCHAR(200), valdebito DOUBLE, valcredito DOUBLE, tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL)',
             'CREATE TABLE cuentasnicsp (cuenta VARCHAR(20), nombre VARCHAR(200))',
             'CREATE TABLE terceros (cedulanit VARCHAR(20), nombre1 VARCHAR(50), nombre2 VARCHAR(50), apellido1 VARCHAR(50), apellido2 VARCHAR(50), razonsocial VARCHAR(100))',
             'CREATE TABLE usuarios (usu_usu VARCHAR(50), nom_usu VARCHAR(100))',

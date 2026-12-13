@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
+use App\Accounting\Voucher\InvalidVoucherWrite;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherStore;
+use App\Accounting\Voucher\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;
@@ -154,7 +158,7 @@ final class InternalIncomeBankChangeRepository
      *
      * @throws InvalidBankChange when the receipt or its voucher changed meanwhile
      */
-    public function record(ReceiptBankChangeRequest $request, InternalIncomeReceiptDetails $current, string $user, string $changedAt, ?AuditEntry $audit = null): void
+    public function record(ReceiptBankChangeRequest $request, InternalIncomeReceiptDetails $current, string $user, string $changedAt, WriteGuard $guard, ?AuditEntry $audit = null): void
     {
         $this->connection->begin_transaction();
         try {
@@ -174,11 +178,11 @@ final class InternalIncomeBankChangeRepository
                 'UPDATE tesosinreciboscaja SET cuentabanco = ? WHERE id_recibos = ? AND tipo_mov = ?',
                 [$request->account->account, $current->number, self::MOVEMENT],
             );
-            Query::execute(
-                $this->connection,
-                'UPDATE comprobante_det SET cuenta = ? WHERE tipo_comp = ? AND numerotipo = ? AND cuenta = ?',
-                [$request->account->account, self::VOUCHER_TYPE, $current->number, $current->account],
-            );
+            try {
+                (new VoucherStore($this->connection))->reassignLines(new VoucherKey((int) self::VOUCHER_TYPE, (int) $current->number), $current->account, $request->account->account, $guard);
+            } catch (InvalidVoucherWrite $e) {
+                throw new InvalidBankChange($e->getMessage());
+            }
             Query::execute(
                 $this->connection,
                 'INSERT INTO tesosinreciboscaja_banco (id_recibos, fecha_mod, usuario, cuentabanco_ant, cuentabanco_nu, concepto)

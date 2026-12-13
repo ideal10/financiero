@@ -11,7 +11,8 @@ use App\Treasury\BankChange\ReceiptType;
  * property tax, 2 industry and commerce, 3 other collections), liquidacion,
  * fecha (Y-m-d), vigencia (the year on the screen), numero (the number the
  * screen shows), modo (caja or banco), cuenta (the bank account number),
- * concepto and nota.
+ * cash_box (the id of the cash box, `teso_cajas`), concepto and nota.
+ * cuenta is only read for banco and cash_box only for caja.
  *
  * As on the legacy screen, the settlement's lines, value, taxpayer and
  * installments are read again when it is saved; only the concept the user
@@ -33,13 +34,14 @@ final readonly class CashReceipt
         public string $bankAccountNumber,
         public string $concept,
         public string $note,
+        public ?int $cashBox = null,
     ) {
     }
 
     /**
      * @param  array<string, mixed>  $input
      *
-     * @throws InvalidCashReceipt when the date, the type, the collection mode or the bank account are missing, as the screen checked
+     * @throws InvalidCashReceipt when the date, the type, the collection mode, the bank account or the cash box are missing
      */
     public static function fromInput(array $input): self
     {
@@ -51,7 +53,8 @@ final readonly class CashReceipt
         $mode = $text('modo');
         // The number is looked up as the picker gave it, spaces included.
         $bankAccountNumber = $mode === self::BANK ? $raw('cuenta') : '';
-        if ($type === null || ! self::isDate($date) || ! in_array($mode, [self::CASH, self::BANK], true) || ($mode === self::BANK && trim($bankAccountNumber) === '')) {
+        $cashBox = $mode === self::CASH && preg_match('/^[1-9]\d*$/', $text('cash_box')) === 1 ? (int) $text('cash_box') : null;
+        if ($type === null || ! self::isDate($date) || ! in_array($mode, [self::CASH, self::BANK], true) || ($mode === self::BANK && trim($bankAccountNumber) === '') || ($mode === self::CASH && $cashBox === null)) {
             throw new InvalidCashReceipt('Faltan datos para completar el registro');
         }
 
@@ -71,6 +74,7 @@ final readonly class CashReceipt
             // The concept and the note are saved as typed, spaces included.
             $raw('concepto'),
             $raw('nota'),
+            $cashBox,
         );
     }
 

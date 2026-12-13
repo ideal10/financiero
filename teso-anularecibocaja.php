@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Tesorería > Anular recibo de caja now lives at
+ * tesoreria/recaudos/anular-recibos-caja/buscar
+ * (Controladores/Tesoreria/Recaudos/AnularReciboCaja.php,
+ * App\Treasury\CashReceipt\Annulment), which lists and annuls the same
+ * receipts. This page only forwards the menu option, old links and bookmarks
+ * there, keeping ?idcta= as the receipt to highlight; the code below is kept
+ * only as a record.
+ */
+$highlighted = (int) ($_GET['idcta'] ?? 0);
+header('Location: tesoreria/recaudos/anular-recibos-caja/buscar'.($highlighted > 0 ? "?recibo={$highlighted}" : ''));
+exit;
+?>
+<?php
 
 require __DIR__ . '/vendor/autoload.php';
 

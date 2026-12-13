@@ -4,7 +4,7 @@
  * Controladores/Tesoreria/Recaudos/CambioBancoIngresoInterno.php, which reads it
  * through App\Treasury\BankChange.
  */
-import { formatNumber } from "../../utils/generales.js";
+import { exportarPost, formatNumber } from "../../utils/generales.js";
 
 const urlControlador = base_url + "/Tesoreria/Recaudos/CambioBancoIngresoInterno";
 const urlBuscar = base_url + "/tesoreria/cambio-banco/ingresos-internos/buscar";
@@ -52,6 +52,11 @@ const app = {
         }
     },
     methods: {
+        /** The Excel of the tab on screen, with every row of the search, in another tab. */
+        excel() {
+            exportarPost(urlControlador + "/excel", { tipo: this.strTipo, buscar: this.strBuscar, tercero: this.strTercero });
+        },
+
         changeTab(tipo) {
             if (this.strTipo === tipo) {
                 return;

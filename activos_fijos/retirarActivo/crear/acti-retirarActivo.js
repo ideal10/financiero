@@ -118,7 +118,7 @@ var app = new Vue({
                             },2500);
                         }
                         else {
-                            let msgError = response.data.msgError;
+                            let msgError = objData.msgError;
                             Swal.fire("Error",msgError,"warning");
                         }
                     }

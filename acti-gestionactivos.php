@@ -1299,6 +1299,8 @@ date_default_timezone_set("America/Bogota");
 					$nit = $row[0];
 					$rs = $row[1];
 				}
+				/* The asset document and its voucher (type 70, through VoucherStore) are written in one transaction. */
+				$linkbd->begin_transaction();
 				if ($_POST['tipomov'] == '1') {
 					$tipomovimiento = '101';
 					$testado = 'S';
@@ -1315,6 +1317,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "insert into acticrearact(codigo, fechareg, origen, documento, valor, estado,tipo_mov) values ('$_POST[orden]', '$fechaf', '$_POST[origen]','$_POST[docgen]','$_POST[valdoc]', '$testado','$tipomovimiento')";
 				if (!mysqli_query($linkbd, $sqlr)) {
+					$linkbd->rollback();
 					echo "
 							<script>
 								Swal.fire({
@@ -1344,48 +1347,17 @@ date_default_timezone_set("America/Bogota");
 						/** */
 					}
 					$consec = $_POST['orden'];
+					/* Creation writes the voucher; reversal annuls it, header and lines (no annulled copies of the lines are added any more). */
+					$voucherKey = new \App\Accounting\Voucher\VoucherKey(70, (int) $consec);
+					$draft = null;
 					if ($_POST['tipomov'] == '1') {
-						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,70,'$fechaf','CREACION ACTIVO FIJO $_POST[placa]',0,$_POST[valor],$_POST[valor],0,'1')";
+						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, "CREACION ACTIVO FIJO $_POST[placa]");
 					}
-					if ($_POST['tipomov'] == '3') {
-						$sqlr = "update comprobante_cab set estado='0' where numerotipo=$consec and tipo_comp=70";
-					}
-					if (!mysqli_query($linkbd, $sqlr)) {
-						echo "
-								<script>
-									Swal.fire({
-										icon: 'error',
-										title: 'Error!',
-										text: 'Error:" . mysqli_error($linkbd) . $sqlr . "',
-										confirmButtonText: 'Continuar',
-										confirmButtonColor: '#FF121A',
-										timer: 3000
-									});
-								</script>";
-					} else {
+					{
 						//**** detalle del comp contable
 						$torigen = substr($_POST['origen'], 0, 1);
 						$origen = substr($_POST['origen'], 2);
 						for ($x = 0; $x < count((array) $_POST['dclase']); $x++) {
-							/* if($_POST['origen']=='07')
-									{
-										$fechaBase = cambiarFormatoFecha($_POST['fecha']);
-										$cuentaCredito = buscaCuentaContable('01','CT',"$_POST[cc]",5,$fechaBase);
-
-										if($cuentaCredito["cuenta"]!='')
-										{
-											*** concepto contable
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$cuentaCredito["cuenta"]."','".$nit."','".$_POST['cc']."','Cta Destino compra ".$origen."','',0,".$_POST['valor'].",'$estadc','".$vigusu."')";
-											mysqli_query($linkbd,$sqlr); 
-										}						
-										$sqlr="Select * from acti_activos_det where disposicion_activos='".$_POST['ddispo'][$x]."' AND centro_costos='$_POST[cc]' and tipo like '".substr($_POST['dplaca'][$x],0,6)."'";
-										$resp = mysqli_query($linkbd,$sqlr);
-										while ($row = mysqli_fetch_row($resp)) 
-										{
-											$sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','".$row[3]."','".$nit."','".$_POST['cc']."','Cta Clasificacion Activo ".$_POST['clasificacion']."','',".$_POST['valor'].",0,'$estadc','".$vigusu."')";
-											mysqli_query($linkbd,$sqlr);  				
-										}
-									} */
 
 							if ($_POST['origen'] <= 4) {
 								$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docgen]'";
@@ -1393,15 +1365,13 @@ date_default_timezone_set("America/Bogota");
 								$rowCuentaDestino = $respCuentaDestino instanceof \mysqli_result ? mysqli_fetch_row($respCuentaDestino) : null;
 								if ($rowCuentaDestino[0] != '') {
 									/**** concepto contable */
-									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','" . $rowCuentaDestino[0] . "','" . $nit . "','" . $_POST['cc'] . "','Cta Destino compra " . $origen . "','',0," . $_POST['valor'] . ",'$estadc','" . $vigusu . "')";
-									mysqli_query($linkbd, $sqlr);
+									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaDestino[0], (string) $nit, (string) $_POST['cc'], 'Cta Destino compra ' . $origen, 0.0, (float) $_POST['valor']));
 								}
 								$sqlr = "Select * from acti_activos_det where disposicion_activos='" . $_POST['ddispo'][$x] . "' AND centro_costos='$_POST[cc]' and tipo like '" . substr($_POST['dplaca'][$x], 0, 6) . "'";
 								$resp = mysqli_query($linkbd, $sqlr);
 								//echo $sqlr;
 								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','" . $row[3] . "','" . $nit . "','" . $_POST['cc'] . "','Cta Clasificacion Activo " . $_POST['clasificacion'] . "',''," . $_POST['valor'] . ",0,'$estadc','" . $vigusu . "')";
-									mysqli_query($linkbd, $sqlr);
+									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[3], (string) $nit, (string) $_POST['cc'], 'Cta Clasificacion Activo ' . $_POST['clasificacion'], (float) $_POST['valor'], 0.0));
 								}
 							} else {
 								$codOrigenInt = $_POST['origen'] - 4;
@@ -1411,18 +1381,36 @@ date_default_timezone_set("America/Bogota");
 								$rowCuentaDestino = $respCuentaDestino instanceof \mysqli_result ? mysqli_fetch_row($respCuentaDestino) : null;
 								if ($rowCuentaDestino[0] != '') {
 									/**** concepto contable */
-									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','" . $rowCuentaDestino[0] . "','" . $nit . "','" . $_POST['cc'] . "','Cta Destino compra " . $origen . "','',0," . $_POST['valor'] . ",'$estadc','" . $vigusu . "')";
-									mysqli_query($linkbd, $sqlr);
+									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaDestino[0], (string) $nit, (string) $_POST['cc'], 'Cta Destino compra ' . $origen, 0.0, (float) $_POST['valor']));
 								}
 								$sqlr = "Select * from acti_activos_det where disposicion_activos='" . $_POST['ddispo'][$x] . "' AND centro_costos='$_POST[cc]' and tipo like '" . substr($_POST['dplaca'][$x], 0, 6) . "'";
 								$resp = mysqli_query($linkbd, $sqlr);
 								//echo $sqlr;
 								while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('70 $consec','" . $row[3] . "','" . $nit . "','" . $_POST['cc'] . "','Cta Clasificacion Activo " . $_POST['clasificacion'] . "',''," . $_POST['valor'] . ",0,'$estadc','" . $vigusu . "')";
-									mysqli_query($linkbd, $sqlr);
+									$draft?->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[3], (string) $nit, (string) $_POST['cc'], 'Cta Clasificacion Activo ' . $_POST['clasificacion'], (float) $_POST['valor'], 0.0));
 								}
 							}
 						}
+						if ($draft !== null) {
+							$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						} else {
+							$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						}
+						if (! $resultadoComprobante['status']) {
+							$linkbd->rollback();
+							echo "
+								<script>
+									Swal.fire({
+										icon: 'error',
+										title: 'Error!',
+										text: " . json_encode($resultadoComprobante['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ",
+										confirmButtonText: 'Continuar',
+										confirmButtonColor: '#FF121A',
+										timer: 3000
+									});
+								</script>";
+						} else {
+						$linkbd->commit();
 						echo "
 								<script>
 									Swal.fire({
@@ -1435,6 +1423,7 @@ date_default_timezone_set("America/Bogota");
 										document.location.href = 'acti-editargestionactivos.php?clase=" . $_POST['orden'] . "';
 									});
 								</script>";
+						}
 					}
 				}
 			} else {

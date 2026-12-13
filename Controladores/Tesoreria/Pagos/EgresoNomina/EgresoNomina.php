@@ -308,21 +308,35 @@
                             $intVigencia = $arrNomina['vigencia'];
                             $intTipoEgreso = intval($data['tipo_egreso']);
                             $intValorTotal = intval($data['total']);
+                            $conComprobantes = \App\Database::mysqli();
                             try {
                                 $this->model->beginTransaction();
+                                $conComprobantes->begin_transaction();
                                 if($intTipoEgreso != 2 ){
                                     $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
                                 }else{
                                     $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
                                 }
                                 if($request > 0){
+                                    \App\Accounting\Voucher\LegacyVoucherDrafts::saveAll(
+                                        $conComprobantes,
+                                        \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), (string) $_SESSION['cedulausu'])
+                                    );
                                     $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 }else{
                                     $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                                 }
                                 $this->model->commit();
+                                $conComprobantes->commit();
+                            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                                $this->model->rollback();
+                                $conComprobantes->rollback();
+                                \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
+                                $arrResponse = ["status"=>false,"msg"=>"No se guardó el egreso: ".$e->getMessage()];
                             } catch (Exception $e) {
                                 $this->model->rollback();
+                                $conComprobantes->rollback();
+                                \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
                                 error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
                                 $arrResponse = [
                                     "status"=>false,
@@ -797,8 +811,10 @@
                     $request = $this->model->selectId($intConsecutivo);
                     if(!empty($request)){
                         if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
-                            $request = $this->model->updateAnular($intConsecutivo);
-                            if($request>0){
+                            $request = $this->model->updateAnular($intConsecutivo,(string) $_SESSION['cedulausu']);
+                            if(is_string($request)){
+                                $arrResponse = ["status"=>false,"msg"=>"El egreso no se ha podido anular: ".$request];
+                            }else if($request>0){
                                 insertAuditoria("teso_auditoria","teso_funciones_id",1,"Anular",$intConsecutivo,"Egreso nomina","teso_funciones");
                                 $arrResponse = ["status"=>true,"msg"=>"El egreso se anuló correctamente."];
                             }else{

@@ -218,10 +218,6 @@ HTML;
 		 				$op=$row[2];
 	 					$vpa=$row[7];
 	 					//********Comprobante contable en 000000000000
-	  					$sqlr="update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='6' and numerotipo='$row[0]'";
-	  					mysqli_query($linkbd, $sqlr);
-	  					$sqlr="update comprobante_det set valdebito=0,valcredito=0 where id_comp='6 $row[0]'";
-	  					mysqli_query($linkbd, $sqlr);
 	  					$sqlr="update pptocomprobante_cab set estado='0' where tipo_comp='11' and numerotipo='$row[0]'";
 	 					mysqli_query($linkbd, $sqlr);
 	 					//********RETENCIONES

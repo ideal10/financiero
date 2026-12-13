@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación > Comparar valor banco - egreso neto
+ * now lives at contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso.php,
+ * App\Accounting\DisbursementComparison), which lists the same rows. Only this
+ * page and the legacy comparison menu (which forwards to the new one) link
+ * here, so this page only forwards. The code below is kept only as a record.
+ * See docs/es/comparar-banco-egreso.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

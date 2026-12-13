@@ -8,8 +8,8 @@ use App\Accounting\ClosedPeriod;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
-use App\Treasury\BankChange\DisbursementBook;
 use App\Treasury\BankChange\BankChangeSearch;
+use App\Treasury\BankChange\DisbursementBook;
 use App\Treasury\BankChange\InvalidBankChange;
 use mysqli;
 use PHPUnit\Framework\TestCase;
@@ -401,7 +401,7 @@ final class BankChangeRepositoryTest extends TestCase
             ('111005', '800200', '7788-99', 'Ahorros', 'S'),
             ('111009', '800200', '0000-00', 'Corriente', 'N')");
 
-        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), cheque VARCHAR(40), tipo_comp INT, numerotipo DOUBLE) ENGINE=InnoDB');
+        $con->query('CREATE TABLE comprobante_det (id_det INT AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(30), detalle VARCHAR(300), cheque VARCHAR(40), tipo_comp INT, numerotipo DOUBLE, conciliacion_cierre INT NULL) ENGINE=InnoDB');
         $con->query("INSERT INTO comprobante_det (cuenta, detalle, cheque, tipo_comp, numerotipo) VALUES
             ('111001', 'Pago Banco egreso 1520', '554', 6, 1520),
             ('240101', 'Cuenta por pagar', '', 6, 1520),
@@ -409,6 +409,9 @@ final class BankChangeRepositoryTest extends TestCase
             ('111005', 'Pago Banco ', 'TR-9', 17, 1520),
             ('111005', 'Banco SALUD EMPLEADO', 'TR-9', 17, 1520),
             ('250501', 'Nomina por pagar', '', 17, 1520)");
+        // The active header of every voucher, which VoucherStore checks before moving its lines.
+        $con->query('CREATE TABLE comprobante_cab (id_comp INT AUTO_INCREMENT PRIMARY KEY, numerotipo DOUBLE, tipo_comp INT, fecha DATE, concepto VARCHAR(300), estado VARCHAR(1)) ENGINE=InnoDB');
+        $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) SELECT DISTINCT numerotipo, tipo_comp, '2026-12-01', '', '1' FROM comprobante_det");
 
         $con->query('CREATE TABLE dominios (nombre_dominio VARCHAR(50), valor_inicial VARCHAR(50), valor_final VARCHAR(50), tipo VARCHAR(10))');
         $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1098', '2025-01-01', '2026'), ('PERMISO_MODIFICA_DOC', '5555', '2026-06-30', '2026')");
