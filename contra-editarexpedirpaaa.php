@@ -798,7 +798,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultante[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
 										$ro = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
-										$dura = $duracion[0] + ($duracion[1] * 30);
+										$dura = (float)$duracion[0] + ((float)$duracion[1] * 30);
 										echo "<tr class='$co' >";
 										echo "<td><input type='checkbox' name='acepta[$i]' id='acepta[$i]' onChange='comprueba($arreglouns[$i],this)' CHECKED/></td>";
 										echo "<td><input type='hidden' name='dcodigos[]' value='$resultante[$i]'/> $resultante[$i] </td>";

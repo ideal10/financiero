@@ -400,7 +400,7 @@
 	->setCellValueExplicit ("A$i", "--", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "SALUD ", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", (float) "4", DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", (float) round (array_sum($listasaludempleadog),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", (float) round ((is_array($listasaludempleadog) ? array_sum($listasaludempleadog) : 0),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTE EMPLEADOS", DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -408,7 +408,7 @@
 	->setCellValueExplicit ("A$i", "--", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "SALUD ", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", (float) "8.5", DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", (float) round (array_sum($listasaludempresag),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", (float) round ((is_array($listasaludempresag) ? array_sum($listasaludempresag) : 0),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTES EMPRESA", DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -416,7 +416,7 @@
 	->setCellValueExplicit ("A$i", "--", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "PENSION ", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", (float) "4", DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", (float) round (array_sum($listapensionempleadog),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", (float) round ((is_array($listapensionempleadog) ? array_sum($listapensionempleadog) : 0),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTE EMPLEADOS", DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -424,7 +424,7 @@
 	->setCellValueExplicit ("A$i", "--", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "PENSION ", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", (float) "12", DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", (float) round (array_sum($listapensionempresag),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", (float) round ((is_array($listapensionempresag) ? array_sum($listapensionempresag) : 0),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTES EMPRESA", DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;
@@ -432,7 +432,7 @@
 	->setCellValueExplicit ("A$i", "--", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("B$i", "fONDO SOLIRARIDAD ", DataType :: TYPE_STRING)
 	->setCellValueExplicit ("C$i", (float) "--", DataType :: TYPE_NUMERIC)
-	->setCellValueExplicit ("D$i", (float) round (array_sum($listafondosolidaridadg),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
+	->setCellValueExplicit ("D$i", (float) round ((is_array($listafondosolidaridadg) ? array_sum($listafondosolidaridadg) : 0),0,\RoundingMode::HalfAwayFromZero), DataType :: TYPE_NUMERIC)
 	->setCellValueExplicit ("E$i", "APORTES EMPLEADOS", DataType ::  TYPE_STRING);
 	$objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->applyFromArray($borders);
 	$i++;

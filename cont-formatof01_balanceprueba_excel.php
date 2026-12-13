@@ -21,7 +21,7 @@
 	$mes1=substr($_POST['periodo'],1,2);
 	$mes2=substr($_POST['periodo'],3,2);
 	$_POST['fecha']='01'.'/'.$mes1.'/'.$_POST['vigencias'];
-	$_POST['fecha2']=intval(date("t",$mes2)).'/'.$mes2.'/'.$_POST['vigencias'];
+	$_POST['fecha2']=intval(strlen((string)$_POST['periodo']) < 3 || preg_match('/^\s*[+-]?\d/', $mes2) ? date("t",(int)$mes2) : false).'/'.$mes2.'/'.$_POST['vigencias'];
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'],$fecha);

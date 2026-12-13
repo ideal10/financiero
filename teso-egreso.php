@@ -447,7 +447,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['agrega'] = [];
 		$_POST['selectipo'] = "rp";
 		$sqlr = "select *from cuentapagar where estado='S' ";
-		$res = mysqli_query($linkbd, $sqlr);
+		$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentapagar'] = $row[1];
 		}
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['fecha'] = $fec;
 		$_POST['vigencia'] = $vigusu;
 		$sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp='11' ";
-		$res = mysqli_query($linkbd, $sqlr);
+		$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		$consec = 0;
 		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
@@ -465,7 +465,7 @@ date_default_timezone_set("America/Bogota");
 		$consec += 1;
 		$_POST['idcomp'] = $consec;
 		$sqlr = "select max(id_orden) from tesoordenpago";
-		$res = mysqli_query($sqlr, $linkbd);
+		$res = null;
 		$consec = 0;
 		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
@@ -510,7 +510,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
-		$resp = mysqli_query($linkbd, $sqlr);
+		$resp = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='" . $fechaBloqueo[0] . "' />";
 		?>
@@ -1439,7 +1439,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				$_POST['nombreConceptosHermanos'] = [];
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlrH = "SELECT CH.codigo, C.nombre FROM conceptoscontableshermanos CH, conceptoscontables C WHERE CH.asociado_a='" . $_POST['conceptosContables'][$_POST['dcuentas'][$x]] . "' AND C.modulo = CH.modulo AND C.tipo = CH.tipo AND C.codigo = CH.codigo";
-					$res = mysqli_query($linkbd_v7, $sqlrH);
+					$res = isset($linkbd_v7) ? mysqli_query($linkbd_v7, $sqlrH) : null;
 					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['conceptosHermanos'][] = $row[0];
 						$_POST['nombreConceptosHermanos'][] = $row[1];
@@ -1853,7 +1853,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 														//*** afectacion pptal DESCUENTOS
 														if ($rw1[0] != '') {
 															$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
-															$rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
+															$rowSeccionPresupuestal = (($__q = (isset($linkbd) ? mysqli_query($linkbd, $sqlSeccionPresupuestal) : null)) ? mysqli_fetch_row($__q) : null);
 
 															$sql = "insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo,seccion_presupuestal,medio_pago,vigencia_gasto) values ('" . $rw1[0] . "',$consec,$valordes,'$vigusu','orden','$rowSeccionPresupuestal[0]','CSF','1')";
 															mysql_query($sql, $linkbd);

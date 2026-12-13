@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 
-					$resp = mysqli_query($linkbd, $sqlr);
+					$resp = ($sqlr ?? '') != '' ? mysqli_query($linkbd, $sqlr) : false;
 					$con = 1;
 					$numcontrol = $_POST['nummul'] + 1;
 					if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {

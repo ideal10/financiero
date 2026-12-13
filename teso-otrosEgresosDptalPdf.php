@@ -154,7 +154,7 @@
                 } elseif ($cantidadFirmas == 2) {
                     $anchoFirma = min($anchoMaximo / 2, 80); // Ancho máximo de 95 para cada firma si hay dos firmas
                 } else {
-                    $anchoFirma = $anchoMaximo / $cantidadFirmas; // Distribuir el ancho equitativamente si hay más de dos firmas
+                    $anchoFirma = fdiv($anchoMaximo, $cantidadFirmas); // Distribuir el ancho equitativamente si hay más de dos firmas
                 }
 
                 $this->SetFont('helvetica','B',6);

@@ -288,7 +288,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 						<option value="">...</option>
 						<?php
 						$sqlr = "SELECT * from acti_tipo_cab where estado='S'";
-						$resp = mysqli_query($link, $sqlr);
+						$resp = isset($link) ? mysqli_query($link, $sqlr) : null;
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
@@ -325,7 +325,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 						<option value="">...</option>
 						<?php
 						$sqlr = "Select * from actiubicacion where estado='S'";
-						$resp = mysqli_query($link, $sqlr);
+						$resp = isset($link) ? mysqli_query($link, $sqlr) : null;
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];

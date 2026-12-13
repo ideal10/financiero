@@ -308,7 +308,7 @@ $scrtop = 20 * (int) $totreg;
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-							if (in_array($row[0], $vtiponum)) {
+							if (is_array($vtiponum ?? null) && in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {
 								$vartip = "N";

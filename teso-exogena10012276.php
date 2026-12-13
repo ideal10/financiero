@@ -365,7 +365,7 @@ ini_set('max_execution_time', 3600);
 				//sacar el consecutivo
 				//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 				$query = "SELECT conta_pago FROM tesoparametros";
-				$resultado = mysqli_query($linkbd_7, $query);
+				$resultado = isset($linkbd_7) ? mysqli_query($linkbd_7, $query) : null;
 				$arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
 				$opcion = $arreglo[0];
 
@@ -445,7 +445,7 @@ ini_set('max_execution_time', 3600);
 				while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 					$valorExogena = '';
 					$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[0]' AND CT.idnum = C.idnum ";
-					$respCod = mysqli_query($linkbd_7, $sqlrCod);
+					$respCod = isset($linkbd_7) ? mysqli_query($linkbd_7, $sqlrCod) : null;
 					$rowCod = ($respCod ? mysqli_fetch_row($respCod) : null);
 
 					$valorExogena = $rowCod[0];
