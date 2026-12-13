@@ -44,3 +44,7 @@ composer *args:
 # Rebuild the app image (after Dockerfile changes)
 build:
     {{compose}} build app
+
+# Interactive dev setup / menu (docker/dev/bin/setup)
+setup *args:
+    docker/dev/bin/setup {{args}}
