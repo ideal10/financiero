@@ -6,11 +6,11 @@
             <ol class="list-group">
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso'">Comparar valor banco - egreso neto</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina'">Comparar valor banco - egreso nómina neto</li>
-                <li onclick="window.location.href='<?= URL ?>/adm-reciboscaja-cont.php'">Comparar recibo de ingreso (recibo de caja) - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja'">Comparar recibo de ingreso (recibo de caja) - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosInternos-contabilidad.php'">Comparar ingresos internos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosClasificar-contabilidad.php'">Comparar recaudo por clasificar - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosTransferencias-contabilidad.php'">Comparar recaudo por transferencias - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-recibocajasp-cont.php'">Comparar recaudo servicios públicos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos'">Comparar recaudo servicios públicos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios'">Comparar traslados bancarios - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros'">Comparar pagos recaudos terceros - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos'">Comparar pagos otros egresos - contabilidad</li>
