@@ -25,6 +25,12 @@ for arg in "$@"; do
 done
 
 compose() { docker compose "$@"; }
+
+# master runs PHP 7.4 + Apache, main runs FrankenPHP + PHP 8.5.
+stack_label() {
+    if grep -qi frankenphp docker/dev/Dockerfile 2>/dev/null; then echo "FrankenPHP + PHP 8.5 · MariaDB"
+    else echo "PHP 7.4 + Apache · MariaDB"; fi
+}
 in_app() { compose exec -T -u www-data -e HOME=/var/www app "$@"; }
 
 preflight() {
@@ -65,6 +71,16 @@ configure_env() {
     env_set .env DB_DATABASE "$DBN"
     env_set .env DB_USERNAME "$DBU"
     env_set .env DB_PASSWORD "$DBP"
+
+    # Only branches whose compose.yaml knows about multi-tenancy (main).
+    if grep -q TENANCY_ENABLED compose.yaml; then
+        if ui_confirm "Enable multi-tenancy? (DB_* then points at the central registry)" n; then
+            env_set .env TENANCY_ENABLED true
+            ui_warn "run central-migrate / register-tenant inside the container, and use a central DB name"
+        else
+            env_set .env TENANCY_ENABLED false
+        fi
+    fi
     ui_ok ".env updated (app http://localhost:$APP_PORT_, db 127.0.0.1:$DB_PORT_)"
 }
 
@@ -128,12 +144,17 @@ action_status() {
     local port; port=$(env_get .env APP_PORT); port=${port:-80}
     local code; code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:$port/" || true)
     if [ "$code" = 200 ] || [ "$code" = 302 ]; then ui_ok "app answers on http://localhost:$port/ ($code)"
-    else ui_warn "app on http://localhost:$port/ returned '${code:-none}'"; fi
+    else
+        ui_warn "app on http://localhost:$port/ returned '${code:-none}'"
+        if [ "$code" = 500 ] && grep -qs "doesn't exist" logs/php_errors.log; then
+            ui_info "the database has no schema yet: import a dump (docker/dev/bin/setup import-db)"
+        fi
+    fi
 }
 
 action_wizard() {
     UI_STEP_TOTAL=6
-    ui_banner "Financiero dev setup" "PHP 7.4 + Apache · MariaDB"
+    ui_banner "Financiero dev setup" "$(stack_label)"
     ui_step "Checking prerequisites"; preflight
     ui_step "Configuring .env"; configure_env
     ui_step "Building the dev image"; ui_run "docker compose build app" compose build app
