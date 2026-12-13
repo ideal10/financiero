@@ -1,4 +1,20 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Reflejar documentos > Recibos de caja
+ * now lives at contabilidad/herramientas/reflejar/recibo-caja/ver
+ * (Controladores/Contabilidad/Herramientas/Reflejar/ReflejarReciboCaja.php,
+ * App\Accounting\Reflection\CashReceipt), which reflects the receipt the same
+ * way. The menus and the estado comprobantes reports still link here, with
+ * ?consecutivo= or ?idrecibo= (cont-buscarecibocaja-reflejar.php), and
+ * cont-recibocaja-reflejar_bloque.php posts its arrows here, so this page only
+ * forwards to the receipt asked for. The code below is kept only as a record.
+ * See docs/es/reflejar-recibo-caja.md.
+ */
+$receiptNumber = (int) ($_GET['consecutivo'] ?? $_GET['idrecibo'] ?? $_POST['ncomp'] ?? 0);
+header('Location: contabilidad/herramientas/reflejar/recibo-caja/ver'.($receiptNumber > 0 ? '/'.$receiptNumber : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
