@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Contabilidad > Herramientas > Reflejar documentos > Traslados
+ * bancarios now lives at contabilidad/herramientas/reflejar/traslados-bancarios/ver
+ * (Controladores/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancarios.php,
+ * App\Accounting\Reflection\BankTransfer), which reflects the transfer the
+ * same way. Old links and bookmarks may still open it (?idr=), so this page
+ * only forwards to the transfer asked for. The code below is kept only as a
+ * record.
+ * See docs/es/reflejar-traslados-bancarios.md.
+ */
+$transferNumber = (int) ($_GET['idr'] ?? $_GET['consecutivo'] ?? 0);
+header('Location: contabilidad/herramientas/reflejar/traslados-bancarios/ver'.($transferNumber > 0 ? '/'.$transferNumber : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

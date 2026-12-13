@@ -80,6 +80,8 @@
     $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/buscar/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/buscar");
     $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/ver/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/ver");
 
+    $router->setRoute("contabilidad/herramientas/reflejar/traslados-bancarios/ver/","Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancarios/ver");
+
     $router->setRoute("contabilidad/herramientas/liquidacion-ingresos-internos/buscar/","Tesoreria/Recaudos/Liquidaciones/buscarReflejar");
     $router->setRoute("contabilidad/herramientas/liquidacion-ingresos-internos/ver/","Tesoreria/Recaudos/Liquidaciones/verReflejar");
     
