@@ -21,9 +21,9 @@
             <h2 class="titulos m-0">Revisión otros documentos</h2>
             <ol class="list-group">
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte'">Liquidaciones sin recaudo</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionNomina.php'">Comparar liquidación de nómina - contabilidad hasta 2025</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionNomina2026.php'">Comparar liquidación de nómina - contabilidad 2026</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-egresoNomina2026.php'">Comparar egreso de nómina - contabilidad 2026</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025'">Comparar liquidación de nómina - contabilidad hasta 2025</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-2026'">Comparar liquidación de nómina - contabilidad 2026</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026'">Comparar egreso de nómina - contabilidad 2026</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-nomina_egreso_Old.php'">Comparar nómina - egresos hasta 2025</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-nomina_egreso.php'">Comparar nómina - egresos 2026</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_ingresos.php'">Comparar ingresos liquidación - recaudo transferencia o ingresos internos</li>
