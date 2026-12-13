@@ -93,6 +93,8 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-egresos-obligacion/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/egresosObligacion");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/nominaEgresosHasta2025");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/nominaEgresos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados/","Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/radicados");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/trazabilidad-entradas-almacen/","Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/entradas");
 
     $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 
