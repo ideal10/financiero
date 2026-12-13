@@ -21,7 +21,7 @@ class ReversionLiquidacionIcaModel extends Mysql
     {
         $limit = $filtroBusqueda = "";
 
-        $inicio = ($paginaActual - 1) * $limitePagina;
+        $inicio = ((int) $paginaActual - 1) * (int) $limitePagina;
 
         if (!empty($limitePagina)) {
             $limit = "LIMIT $inicio, $limitePagina";
@@ -67,7 +67,7 @@ class ReversionLiquidacionIcaModel extends Mysql
             $limit
         ";
         $totalRegistros = $this->select($sqlTotal)["total"];
-        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = intval($totalRegistros > 0 && (int) $limitePagina != 0 ? ceil($totalRegistros / (int) $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
         $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
