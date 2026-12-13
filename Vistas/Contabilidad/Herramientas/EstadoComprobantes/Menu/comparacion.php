@@ -24,12 +24,12 @@
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025'">Comparar liquidación de nómina - contabilidad hasta 2025</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-2026'">Comparar liquidación de nómina - contabilidad 2026</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026'">Comparar egreso de nómina - contabilidad 2026</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-nomina_egreso_Old.php'">Comparar nómina - egresos hasta 2025</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-nomina_egreso.php'">Comparar nómina - egresos 2026</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_ingresos.php'">Comparar ingresos liquidación - recaudo transferencia o ingresos internos</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_ingresosb.php'">Comparar liquidación ingresos - recibos de caja</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_egreso.php'">Comparar obligación - egresos</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-egreso_liquidacion.php'">Comparar egresos - obligación</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025'">Comparar nómina - egresos hasta 2025</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos'">Comparar nómina - egresos 2026</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos'">Comparar ingresos liquidación - recaudo transferencia o ingresos internos</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-recibos'">Comparar liquidación ingresos - recibos de caja</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-obligacion-egresos'">Comparar obligación - egresos</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-egresos-obligacion'">Comparar egresos - obligación</li>
                 <?php if ($data['pagos_por_cxp']) { ?>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-retenciones'">Comparar valor CxP contabilidad - CxP tesorería (retenciones)</li>
                 <?php } else { ?>

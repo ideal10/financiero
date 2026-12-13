@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar obligación - egresos now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-obligacion-egresos
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen.php,
+ * App\Accounting\SourceDocumentComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menus
+ * (which forward to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-documento-origen.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-obligacion-egresos');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
