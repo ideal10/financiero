@@ -7,8 +7,9 @@ namespace App\Accounting\DisbursementComparison;
 use InvalidArgumentException;
 
 /**
- * The period the Comparar valor banco - egreso neto report covers: the
- * treasury disbursements dated between both days, inclusive.
+ * The period the Comparar valor banco - egreso neto and egreso nómina neto
+ * reports cover: the treasury or payroll disbursements dated between both
+ * days, inclusive.
  */
 final readonly class DisbursementComparisonCriteria
 {
