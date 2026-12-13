@@ -36,8 +36,8 @@
                 <li onclick="window.location.href='<?= URL ?>/cont-comparaegresocxp.php'">Comparar valor egreso contabilidad - egreso tesorería (retenciones)</li>
                 <?php } ?>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-otros-recaudos'">Comparar otros recaudos - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionIngresosInternos.php'">Comparar liquidación ingresos internos - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionRecaudoTransferencia.php'">Comparar liquidación recaudo transferencia - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-internos'">Comparar liquidación ingresos internos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-recaudo-transferencia'">Comparar liquidación recaudo transferencia - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte'">Liquidaciones predial pagas sin recibo de caja</li>
             </ol>
         </div>

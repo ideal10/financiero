@@ -81,6 +81,8 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/retencionesIca");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja/","Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/recibosCaja");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos/","Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/serviciosPublicos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-internos/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/liquidacionIngresosInternos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-recaudo-transferencia/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/liquidacionRecaudoTransferencia");
 
     $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 

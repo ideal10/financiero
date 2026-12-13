@@ -13,15 +13,19 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar
  * ingresos internos, recaudo por clasificar, recaudo por transferencias, otros
- * recaudos and retenciones ICA - contabilidad. Replaces
+ * recaudos, retenciones ICA, liquidación ingresos internos and liquidación
+ * recaudo transferencia - contabilidad. Replaces
  * cont-comparacion-ingresosInternos-contabilidad.php,
  * cont-comparacion-ingresosClasificar-contabilidad.php,
  * cont-comparacion-ingresosTransferencias-contabilidad.php,
- * cont-comparacion-otrosRecaudos-contabilidad.php and
- * cont-comparacion-retencionica-contabilidad.php, which now forward here; the
- * five screens are one, told apart by the source (IncomeVoucherSource) their
- * route renders and their requests post as `fuente`. The rows come from
- * App\Accounting\IncomeVoucherComparison, which reproduces the legacy pages.
+ * cont-comparacion-otrosRecaudos-contabilidad.php,
+ * cont-comparacion-retencionica-contabilidad.php,
+ * cont-comparacion-liquidacionIngresosInternos.php and
+ * cont-comparacion-liquidacionRecaudoTransferencia.php, which now forward
+ * here; the seven screens are one, told apart by the source
+ * (IncomeVoucherSource) their route renders and their requests post as
+ * `fuente`. The rows come from App\Accounting\IncomeVoucherComparison, which
+ * reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
 class CompararIngresosContabilidad extends Controllers
@@ -66,6 +70,16 @@ class CompararIngresosContabilidad extends Controllers
     public function retencionesIca(): void
     {
         $this->reporte(IncomeVoucherSource::IcaWithholding);
+    }
+
+    public function liquidacionIngresosInternos(): void
+    {
+        $this->reporte(IncomeVoucherSource::InternalIncomeLiquidation);
+    }
+
+    public function liquidacionRecaudoTransferencia(): void
+    {
+        $this->reporte(IncomeVoucherSource::TransferCollectionLiquidation);
     }
 
     /**

@@ -11,23 +11,25 @@ use RuntimeException;
 
 /**
  * Builds the Comparar ingresos internos, recaudo por clasificar, recaudo por
- * transferencias, otros recaudos and retenciones ICA - contabilidad reports
- * with the queries of the legacy screens
- * (`cont-comparacion-ingresosInternos-contabilidad.php` and its four
- * siblings): each income document of the period next to the bank value of its
- * accounting voucher, found by voucher type (see IncomeVoucherSource) and
- * document number. One query per document reads the detail total, another the
- * voucher concept and another the voucher sums.
+ * transferencias, otros recaudos, retenciones ICA, liquidación ingresos
+ * internos and liquidación recaudo transferencia - contabilidad reports with
+ * the queries of the legacy screens
+ * (`cont-comparacion-ingresosInternos-contabilidad.php` and its siblings):
+ * each income document of the period next to the bank value of its accounting
+ * voucher, found by voucher type (see IncomeVoucherSource) and document
+ * number. One query per document reads the detail total, another the voucher
+ * concept and another the voucher sums.
  *
  * Whatever the source: the documents are the active ones (`estado = 'S'`; the
- * other collections, every one but `N`) dated between both days, from the
- * first id to the last; the income is the sum of the active detail lines, zero
- * when it has none; the bank value is the debit minus the credit of the
- * voucher's lines of accounts starting with 11 (the other collections: the
- * lines with a debit); and the difference is the income minus the bank value.
- * The concept is the voucher's, except in the collections to classify and by
- * transfer, which carry their own. The status and the rounding of what the
- * screen prints depend on the source (see IncomeVoucherComparisonStatus and
+ * other collections and the two liquidations, every one but `N`) dated between
+ * both days, from the first id to the last; the income is the sum of the
+ * active detail lines, zero when it has none; the bank value is the debit
+ * minus the credit of the voucher's lines of accounts starting with 11 (the
+ * other collections and the two liquidations: the lines with a debit); and the
+ * difference is the income minus the bank value. The concept is the voucher's,
+ * except in the collections to classify and by transfer, which carry their
+ * own. The status and the rounding of what the screen prints depend on the
+ * source (see IncomeVoucherComparisonStatus and
  * IncomeVoucherSource::shownDecimals()).
  *
  * The legacy quirks are kept (see docs/es/comparar-ingresos-contabilidad.md);
@@ -84,6 +86,8 @@ final class IncomeVoucherComparisonCalculator
             IncomeVoucherSource::TransferCollection => Query::select($this->entity, "SELECT id_recaudo AS id, fecha, concepto, mediopago FROM tesorecaudotransferencia WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
             IncomeVoucherSource::OtherCollection => Query::select($this->entity, "SELECT id_recaudo AS id, fecha FROM tesorecaudos WHERE estado != 'N' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
             IncomeVoucherSource::IcaWithholding => Query::select($this->entity, "SELECT id, fecha FROM tesoindustriaretenciones_cab WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id ASC", $period),
+            IncomeVoucherSource::InternalIncomeLiquidation => Query::select($this->entity, "SELECT id_recaudo AS id, fecha FROM tesosinrecaudos WHERE estado != 'N' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
+            IncomeVoucherSource::TransferCollectionLiquidation => Query::select($this->entity, "SELECT id_recaudo AS id, fecha FROM tesorecaudotransferencialiquidar WHERE estado != 'N' AND fecha BETWEEN ? AND ? ORDER BY id_recaudo ASC", $period),
         };
     }
 
@@ -115,6 +119,17 @@ final class IncomeVoucherComparisonCalculator
             voucherType: $source->voucherType(),
             voucherCategory: $voucherCategory,
         );
+    }
+
+    /**
+     * Whether the voucher's bank value counts the lines with a debit instead
+     * of the lines of accounts starting with 11.
+     */
+    private function countsOnlyDebitLines(IncomeVoucherSource $source): bool
+    {
+        return $source === IncomeVoucherSource::OtherCollection
+            || $source === IncomeVoucherSource::InternalIncomeLiquidation
+            || $source === IncomeVoucherSource::TransferCollectionLiquidation;
     }
 
     private function hasOwnConcept(IncomeVoucherSource $source): bool
@@ -155,6 +170,8 @@ final class IncomeVoucherComparisonCalculator
             IncomeVoucherSource::TransferCollection => 'tesorecaudotransferencia_det WHERE id_recaudo',
             IncomeVoucherSource::OtherCollection => 'tesorecaudos_det WHERE id_recaudo',
             IncomeVoucherSource::IcaWithholding => 'tesoindustriaretenciones_det WHERE id_cab',
+            IncomeVoucherSource::InternalIncomeLiquidation => 'tesosinrecaudos_det WHERE id_recaudo',
+            IncomeVoucherSource::TransferCollectionLiquidation => 'tesorecaudotransferencialiquidar_det WHERE id_recaudo',
         };
 
         $detail = Query::select($this->entity, "SELECT SUM(valor) AS total FROM {$table} = ? AND estado = 'S'", [$documentId])[0] ?? [];
@@ -170,7 +187,7 @@ final class IncomeVoucherComparisonCalculator
      */
     private function voucherSums(IncomeVoucherSource $source, string $documentId): array
     {
-        $condition = $source === IncomeVoucherSource::OtherCollection ? 'valdebito > 0' : self::BANK_ACCOUNTS_CONDITION;
+        $condition = $this->countsOnlyDebitLines($source) ? 'valdebito > 0' : self::BANK_ACCOUNTS_CONDITION;
 
         $sums = Query::select(
             $this->entity,

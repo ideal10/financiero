@@ -31,6 +31,8 @@ final readonly class IncomeVoucherComparisonSpreadsheet
             IncomeVoucherSource::TransferCollection => 'comparar_recaudo_transferencias.xlsx',
             IncomeVoucherSource::OtherCollection => 'comparar_otros_recaudos.xlsx',
             IncomeVoucherSource::IcaWithholding => 'comparar_retenciones_ica.xlsx',
+            IncomeVoucherSource::InternalIncomeLiquidation => 'comparar_liquidacion_ingresos_internos.xlsx',
+            IncomeVoucherSource::TransferCollectionLiquidation => 'comparar_liquidacion_recaudo_transferencia.xlsx',
         };
     }
 

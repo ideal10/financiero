@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;
 
 /**
- * The calculator reproduces the five legacy income comparison pages
+ * The calculator reproduces the seven legacy income comparison pages
  * (cont-comparacion-ingresosInternos-contabilidad.php and its siblings),
  * quirks included; each quirk has its own test so a later fix is a deliberate
  * change.
@@ -253,6 +253,90 @@ final class IncomeVoucherComparisonCalculatorTest extends TestCase
         ], $this->statuses($this->calculate($con, IncomeVoucherSource::OtherCollection)));
     }
 
+    public function test_the_liquidation_of_internal_income_is_read_like_the_other_collections(): void
+    {
+        $con = $this->database();
+        $this->internalIncomeLiquidation($con, 80, '2026-03-05', [300, 200], annulledLines: [900]);
+        $this->internalIncomeLiquidation($con, 81, '2026-03-06', [100], status: 'R');
+        $this->internalIncomeLiquidation($con, 82, '2026-03-07', [100], status: 'N');
+        $this->internalIncomeLiquidation($con, 83, '2026-04-07', [100]);
+        $this->internalIncomeLiquidation($con, 84, '2026-03-08', []);
+        $this->internalIncomeLiquidation($con, 85, '2026-03-09', [100]);
+        $this->voucher($con, 80, 26, [['1305', 800, 100], ['2401', 0, 300], ['4105', 0, 999]], concept: 'Liquidación de marzo');
+        $this->voucher($con, 80, 25, [['1305', 999, 0]]);
+        $this->voucher($con, 85, 26, [['1305', 100, 0]], concept: 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE');
+
+        $entries = $this->calculate($con, IncomeVoucherSource::InternalIncomeLiquidation);
+
+        $this->assertSame(['80', '81', '84', '85'], $this->ids($entries));
+        $this->assertSame(
+            ['id' => '80', 'concept' => 'Liquidación de marzo', 'income' => 500.0, 'bank' => 700.0, 'difference' => -200.0, 'type' => '26', 'category' => '1', 'payment' => null],
+            ['id' => $entries[0]->documentId, 'concept' => $entries[0]->concept, 'income' => $entries[0]->incomeAmount, 'bank' => $entries[0]->voucherAmount, 'difference' => $entries[0]->difference, 'type' => $entries[0]->voucherType, 'category' => $entries[0]->voucherCategory, 'payment' => $entries[0]->paymentMethod],
+        );
+        $this->assertSame([
+            IncomeVoucherComparisonStatus::Difference,
+            IncomeVoucherComparisonStatus::Difference,
+            IncomeVoucherComparisonStatus::Matching,
+            IncomeVoucherComparisonStatus::Matching,
+        ], $this->statuses($entries));
+    }
+
+    public function test_the_liquidation_of_internal_income_marks_no_posting_when_the_voucher_concept_says_so(): void
+    {
+        $con = $this->database();
+        $this->internalIncomeLiquidation($con, 86, '2026-03-05', [500]);
+        $this->voucher($con, 86, 26, [], concept: 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE POR TRASLADO');
+        $this->internalIncomeLiquidation($con, 87, '2026-03-05', [500]);
+        $this->voucher($con, 87, 26, [], concept: 'Otro concepto');
+        $this->internalIncomeLiquidation($con, 88, '2026-03-05', [0.004]);
+
+        $this->assertSame([
+            IncomeVoucherComparisonStatus::NoPostingRequired,
+            IncomeVoucherComparisonStatus::Difference,
+            IncomeVoucherComparisonStatus::Matching,
+        ], $this->statuses($this->calculate($con, IncomeVoucherSource::InternalIncomeLiquidation)));
+    }
+
+    public function test_the_liquidation_of_collections_by_transfer_has_no_payment_method_and_the_voucher_concept(): void
+    {
+        $con = $this->database();
+        $this->transferCollectionLiquidation($con, 90, '2026-03-05', [1000.5], concept: 'Su propio concepto');
+        $this->transferCollectionLiquidation($con, 91, '2026-03-06', [100], status: 'R');
+        $this->transferCollectionLiquidation($con, 92, '2026-03-06', [100], status: 'N');
+        $this->transferCollectionLiquidation($con, 93, '2026-03-07', [250]);
+        $this->voucher($con, 90, 28, [['1110', 1000, 0], ['4105', 0, 1000]], concept: 'Concepto del comprobante');
+        $this->voucher($con, 90, 14, [['1110', 5000, 0]]);
+        $this->voucher($con, 93, 28, [['1305', 250, 0]], concept: 'ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE');
+
+        $entries = $this->calculate($con, IncomeVoucherSource::TransferCollectionLiquidation);
+
+        $this->assertSame(['90', '91', '93'], $this->ids($entries));
+        $this->assertSame(
+            [null, 'Concepto del comprobante', 1000.5, 1000.0, 0.5, '28', IncomeVoucherComparisonStatus::Difference],
+            [$entries[0]->paymentMethod, $entries[0]->concept, $entries[0]->incomeAmount, $entries[0]->voucherAmount, $entries[0]->difference, $entries[0]->voucherType, $entries[0]->status],
+        );
+        $this->assertSame(['', 100.0, 0.0, IncomeVoucherComparisonStatus::Difference], [$entries[1]->concept, $entries[1]->incomeAmount, $entries[1]->voucherAmount, $entries[1]->status]);
+        $this->assertSame(IncomeVoucherComparisonStatus::Matching, $entries[2]->status);
+    }
+
+    public function test_the_liquidations_keep_the_cents_the_collections_by_transfer_lose(): void
+    {
+        $con = $this->database();
+        $this->transferCollectionLiquidation($con, 94, '2026-03-05', [100.126]);
+
+        $entry = $this->calculate($con, IncomeVoucherSource::TransferCollectionLiquidation)[0];
+
+        $this->assertSame([100.13, 100.13], [$entry->incomeAmount, $entry->difference]);
+    }
+
+    public function test_quirk_a_liquidation_source_whose_tables_are_missing_fails_like_any_missing_table(): void
+    {
+        $con = $this->database();
+        $con->query('DROP TABLE tesorecaudotransferencialiquidar');
+
+        $this->assertSame([], $this->calculate($con, IncomeVoucherSource::TransferCollectionLiquidation));
+    }
+
     public function test_the_voucher_category_is_blank_when_the_type_is_not_catalogued(): void
     {
         $con = $this->database();
@@ -337,6 +421,25 @@ final class IncomeVoucherComparisonCalculatorTest extends TestCase
 
     /**
      * @param  list<float|int>  $lineValues
+     * @param  list<float|int>  $annulledLines
+     */
+    private function internalIncomeLiquidation(mysqli $con, int $id, string $date, array $lineValues, string $status = 'S', array $annulledLines = []): void
+    {
+        $con->query("INSERT INTO tesosinrecaudos (id_recaudo, fecha, estado) VALUES ({$id}, '{$date}', '{$status}')");
+        $this->lines($con, 'tesosinrecaudos_det', 'id_recaudo', $id, $lineValues, $annulledLines);
+    }
+
+    /**
+     * @param  list<float|int>  $lineValues
+     */
+    private function transferCollectionLiquidation(mysqli $con, int $id, string $date, array $lineValues, string $status = 'S', string $concept = ''): void
+    {
+        $con->query("INSERT INTO tesorecaudotransferencialiquidar (id_recaudo, fecha, estado, concepto) VALUES ({$id}, '{$date}', '{$status}', '{$concept}')");
+        $this->lines($con, 'tesorecaudotransferencialiquidar_det', 'id_recaudo', $id, $lineValues);
+    }
+
+    /**
+     * @param  list<float|int>  $lineValues
      */
     private function icaWithholding(mysqli $con, int $id, string $date, array $lineValues, string $status = 'S'): void
     {
@@ -385,13 +488,17 @@ final class IncomeVoucherComparisonCalculatorTest extends TestCase
         $con = $this->throwawayDatabase();
         $this->createVoucherTables($con);
         $con->query('CREATE TABLE tipo_comprobante (id_tipo INT NOT NULL AUTO_INCREMENT PRIMARY KEY, nombre VARCHAR(300) NOT NULL, estado VARCHAR(1) NOT NULL, codigo VARCHAR(4) NOT NULL, fijo VARCHAR(1) NOT NULL, id_cat VARCHAR(5) NOT NULL, tipo_movimiento INT NOT NULL)');
-        foreach (['25', '27', '14', '2', '43'] as $code) {
+        foreach (['25', '27', '14', '2', '43', '26', '28'] as $code) {
             $con->query("INSERT INTO tipo_comprobante (nombre, estado, codigo, fijo, id_cat, tipo_movimiento) VALUES ('TIPO {$code}', 'S', '{$code}', 'S', '1', 0)");
         }
         $con->query('CREATE TABLE tesosinreciboscaja (id_recibos FLOAT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query('CREATE TABLE tesosinidentificar (id_recaudo FLOAT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, concepto VARCHAR(200) NOT NULL)');
         $con->query('CREATE TABLE tesorecaudotransferencia (id_recaudo FLOAT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, concepto VARCHAR(200) NOT NULL, mediopago VARCHAR(10) NOT NULL)');
         $con->query('CREATE TABLE tesorecaudos (id_recaudo FLOAT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL)');
+        $con->query('CREATE TABLE tesosinrecaudos (id_recaudo FLOAT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL)');
+        $con->query('CREATE TABLE tesorecaudotransferencialiquidar (id_recaudo FLOAT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado VARCHAR(1) NOT NULL, concepto VARCHAR(200) NOT NULL)');
+        $con->query('CREATE TABLE tesosinrecaudos_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)');
+        $con->query('CREATE TABLE tesorecaudotransferencialiquidar_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query("CREATE TABLE tesoindustriaretenciones_cab (id INT NOT NULL PRIMARY KEY, fecha DATE NOT NULL, estado ENUM('S','N','R') NOT NULL)");
         $con->query('CREATE TABLE tesosinreciboscaja_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recibos FLOAT NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)');
         $con->query('CREATE TABLE tesosinidentificar_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)');

@@ -1,6 +1,6 @@
-# Comparar ingresos - contabilidad (ingresos internos, recaudo por clasificar, por transferencias, otros recaudos y retenciones ICA)
+# Comparar ingresos - contabilidad (ingresos internos, recaudo por clasificar, por transferencias, otros recaudos, retenciones ICA y las dos liquidaciones)
 
-Esta guía describe cinco pantallas que comparten el mismo cálculo y la misma
+Esta guía describe siete pantallas que comparten el mismo cálculo y la misma
 vista, bajo `/contabilidad/herramientas/estado-comprobantes/`:
 
 | Pantalla | Ruta | Reemplaza a |
@@ -10,8 +10,10 @@ vista, bajo `/contabilidad/herramientas/estado-comprobantes/`:
 | **Comparar recaudo por transferencias - contabilidad** | `comparar-recaudo-transferencias` | `cont-comparacion-ingresosTransferencias-contabilidad.php` |
 | **Comparar otros recaudos - contabilidad** | `comparar-otros-recaudos` | `cont-comparacion-otrosRecaudos-contabilidad.php` |
 | **Comparar retenciones ICA - contabilidad** | `comparar-retenciones-ica` | `cont-comparacion-retencionica-contabilidad.php` |
+| **Comparar liquidación ingresos internos - contabilidad** | `comparar-liquidacion-ingresos-internos` | `cont-comparacion-liquidacionIngresosInternos.php` |
+| **Comparar liquidación recaudo transferencia - contabilidad** | `comparar-liquidacion-recaudo-transferencia` | `cont-comparacion-liquidacionRecaudoTransferencia.php` |
 
-Las cinco páginas legacy eran copias unas de otras con otra tabla y otro tipo
+Las siete páginas legacy eran copias unas de otras con otra tabla y otro tipo
 de comprobante. Son hermanas de **Comparar tesorería - contabilidad** (ver
 `comparar-tesoreria-contabilidad.md`) y de **Comparar recibos de caja -
 contabilidad** (ver `comparar-recibos-caja-contabilidad.md`), y siguen el mismo
@@ -30,7 +32,8 @@ id, y para cada uno compara su **valor** (la suma de sus líneas de detalle
 activas, `estado = 'S'`; cero si no tiene) con el **valor banco** de su
 comprobante contable, que se busca por tipo y por número del documento: el
 débito menos el crédito de las líneas de cuentas que empiezan por `11` (en
-otros recaudos, las líneas con débito mayor a cero). La diferencia es el valor
+otros recaudos y en las dos liquidaciones, las líneas con débito mayor a cero).
+La diferencia es el valor
 del ingreso menos el valor banco.
 
 | Fuente | Tabla (filtro) | Detalle | Comprobante |
@@ -40,12 +43,15 @@ del ingreso menos el valor banco.
 | Recaudo por transferencias | `tesorecaudotransferencia` (`estado = 'S'`) | `tesorecaudotransferencia_det` (`id_recaudo`) | tipo 14 |
 | Otros recaudos | `tesorecaudos` (`estado != 'N'`) | `tesorecaudos_det` (`id_recaudo`) | tipo 2 |
 | Retenciones ICA | `tesoindustriaretenciones_cab` (`estado = 'S'`, columna `id`) | `tesoindustriaretenciones_det` (`id_cab`) | tipo 43 |
+| Liquidación ingresos internos | `tesosinrecaudos` (`estado != 'N'`) | `tesosinrecaudos_det` (`id_recaudo`) | tipo 26 |
+| Liquidación recaudo transferencia | `tesorecaudotransferencialiquidar` (`estado != 'N'`) | `tesorecaudotransferencialiquidar_det` (`id_recaudo`) | tipo 28 |
 
 Columnas: **Id recaudo**, **Fecha**, **Medio de pago** (solo en recaudo por
 transferencias), **Concepto**, **Valor ingreso**, **Valor contabilidad** y
 **Diferencia**, con el formato de las demás pantallas nuevas (`$1.234,00`). El
 concepto es el del comprobante (sin comprobante, vacío), salvo en recaudo por
-clasificar y por transferencias, que traen el suyo. La tabla pinta las filas de
+clasificar y por transferencias, que traen el suyo (las liquidaciones leen el
+del comprobante). La tabla pinta las filas de
 100 en 100 a medida que se baja. No hay totales en pantalla, como en las
 páginas legacy.
 
@@ -58,7 +64,7 @@ título de la tabla):
 | Ingresos internos y retenciones ICA | Diferencias | `round(diferencia, 2) != 0` |
 | Recaudo por clasificar | Diferencias | la diferencia, sin redondear, es `<= -100` o `>= 100` |
 | Recaudo por transferencias | Diferencias, SSF | Medio de pago **CSF** (`mediopago == 1`): Diferencias si la diferencia, sin redondear, es `<= -100` o `>= 100`. Si no, **SSF**, siempre, sea cual sea la diferencia |
-| Otros recaudos | Diferencias, Sin causación contable | `round(diferencia, 2) != 0`: si el concepto del comprobante **empieza por** `ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE`, Sin causación contable; si no, Diferencias |
+| Otros recaudos y las dos liquidaciones | Diferencias, Sin causación contable | `round(diferencia, 2) != 0`: si el concepto del comprobante **empieza por** `ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE`, Sin causación contable; si no, Diferencias |
 
 El resto de las filas no lleva color.
 
@@ -85,8 +91,8 @@ una vez.
 
 | Página | Ahora |
 |---|---|
-| `cont-comparacion-ingresosInternos-contabilidad.php`, `cont-comparacion-ingresosClasificar-contabilidad.php`, `cont-comparacion-ingresosTransferencias-contabilidad.php`, `cont-comparacion-otrosRecaudos-contabilidad.php`, `cont-comparacion-retencionica-contabilidad.php` | Redirigen a su pantalla nueva y quedan marcadas `RETIRED`. Solo se recibían a sí mismas, el menú Comparación y el menú legacy `cont-estadoComprobantesComparacion.php` (que sigue apuntándoles y reenvía). |
-| Menú Comparación (`/contabilidad/herramientas/estado-comprobantes/comparacion`) | Sus cinco opciones apuntan a las pantallas nuevas, y el botón Atrás vuelve a él. |
+| `cont-comparacion-ingresosInternos-contabilidad.php`, `cont-comparacion-ingresosClasificar-contabilidad.php`, `cont-comparacion-ingresosTransferencias-contabilidad.php`, `cont-comparacion-otrosRecaudos-contabilidad.php`, `cont-comparacion-retencionica-contabilidad.php`, `cont-comparacion-liquidacionIngresosInternos.php`, `cont-comparacion-liquidacionRecaudoTransferencia.php` | Redirigen a su pantalla nueva y quedan marcadas `RETIRED`. Solo se recibían a sí mismas, el menú Comparación y el menú legacy `cont-estadoComprobantesComparacion.php` (que sigue apuntándoles y reenvía). |
+| Menú Comparación (`/contabilidad/herramientas/estado-comprobantes/comparacion`) | Sus siete opciones apuntan a las pantallas nuevas, y el botón Atrás vuelve a él. |
 
 El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 `cont-estadocomprobantes`), de la que cuelgan las pantallas. Las páginas legacy
@@ -103,8 +109,8 @@ y una para sus sumas. Los ids de tesorería son `FLOAT` y los del comprobante
 
 Lo que la pantalla imprime se redondea como lo hacían las páginas legacy:
 
-- **Ingresos internos, otros recaudos y retenciones ICA:** el valor ingreso y
-  la diferencia a centavos (`round(x, 2)`).
+- **Ingresos internos, otros recaudos, retenciones ICA y las dos
+  liquidaciones:** el valor ingreso y la diferencia a centavos (`round(x, 2)`).
 - **Recaudo por clasificar y por transferencias:** el valor ingreso y la
   diferencia a **pesos enteros** (`round(x)`).
 - **Valor contabilidad:** nunca se redondea.
@@ -124,10 +130,12 @@ El estado de la fila se decide con la diferencia **antes** de redondearla.
    transferencias, todo lo que no es CSF (`mediopago` distinto de 1, incluido
    vacío) sale SSF. El medio de pago `1` se compara de forma laxa (`1`, `01` y
    `1.0` son CSF).
-4. **Otros recaudos** incluye todo estado distinto de `N` (por ejemplo `R`) y
-   lee solo las líneas del comprobante con **débito mayor a cero** (no las de
-   cuenta 11), restando el crédito de **esas mismas** líneas.
-5. **«Sin causación contable»** solo se marca cuando hay diferencia y el
+4. **Otros recaudos y las dos liquidaciones** incluyen todo estado distinto
+   de `N` (por ejemplo `R`) y leen solo las líneas del comprobante con **débito
+   mayor a cero** (no las de cuenta 11), restando el crédito de **esas mismas**
+   líneas.
+5. **«Sin causación contable»** (otros recaudos y liquidaciones) solo se
+   marca cuando hay diferencia y el
    concepto del comprobante empieza (en mayúsculas, sin tilde) por el texto
    indicado; sin comprobante, el concepto es vacío y la fila sale Diferencias.
 6. **Encabezados repetidos.** Si hay dos comprobantes con el mismo tipo y
@@ -136,7 +144,7 @@ El estado de la fila se decide con la diferencia **antes** de redondearla.
 7. **Valor ingreso vacío es cero.** Un documento sin líneas de detalle
    activas muestra cero (la suma es nula).
 8. **Recaudo por clasificar y por transferencias abrían el comprobante con un
-   clic;** las otras tres, con doble clic. Ahora las cinco usan doble clic.
+   clic;** las otras tres, con doble clic. Ahora las siete usan doble clic.
 9. **Un esquema sin la columna.** Hay entidades con la tabla antigua (por
    ejemplo, `tesorecaudotransferencia` sin `mediopago`): la consulta legacy
    fallaba sin avisar y la página salía vacía; la clase nueva también devuelve
@@ -152,11 +160,12 @@ El estado de la fila se decide con la diferencia **antes** de redondearla.
 Las filas, sus textos, sus montos, sus colores (como estado) y el comprobante
 que abren son los mismos. Cambió lo siguiente:
 
-- **Pantalla:** una sola vista para las cinco, con la leyenda de la fuente, el
+- **Pantalla:** una sola vista para las siete, con la leyenda de la fuente, el
   número de documentos en el título de la tabla y los filtros plegables. Al
   abrirse, las páginas de ingresos internos, recaudo por clasificar, recaudo
   por transferencias y retenciones ICA listaban de una vez el periodo por
-  omisión (la de otros recaudos esperaba al botón); la pantalla nueva espera
+  omisión (las de otros recaudos y las dos liquidaciones esperaban al botón);
+  la pantalla nueva espera
   siempre a **Comparar** (o a la URL con fechas).
 - **Consultas:** son preparadas, con las fechas como parámetros.
 - **Fechas:** se piden como fecha real (`aaaa-mm-dd`) y se validan, además de
@@ -187,17 +196,27 @@ Los tests (`tests/Unit/Accounting/IncomeVoucherComparison/`) cubren cada
 fuente, cada regla de estado y cada error sobre una base desechable, y el
 Excel.
 
-Además, se copió el código de las cinco páginas legacy tal cual (consultas,
-redondeos, estilos y enlace del doble clic) y se comparó fila por fila con la
-clase nueva sobre financiero, san_juan, cubarral (alcaldía y servicios),
-aguas_castillo y santa_rosalia, con siete rangos de fechas (todo el historial,
-2026, marzo de 2025, 2024, del 31 de diciembre de 2018 a 2026, el 31 de
-diciembre de 2018 y un rango invertido): 210 casos y 54.620 filas, todas
-iguales en id, fecha, medio de pago, concepto, valor ingreso, valor
+Además, se copió el código de las cinco primeras páginas legacy tal cual
+(consultas, redondeos, estilos y enlace del doble clic) y se comparó fila por
+fila con la clase nueva sobre financiero, san_juan, cubarral (alcaldía y
+servicios), aguas_castillo y santa_rosalia, con siete rangos de fechas (todo
+el historial, 2026, marzo de 2025, 2024, del 31 de diciembre de 2018 a 2026,
+el 31 de diciembre de 2018 y un rango invertido): 210 casos y 54.620 filas,
+todas iguales en id, fecha, medio de pago, concepto, valor ingreso, valor
 contabilidad, diferencia (en los textos impresos), estado y comprobante que
 abre. El script legacy emite avisos de PHP (`round(null)`, "offset on null")
 cuando un documento no tiene detalle o comprobante; esos casos salieron y dan
 cero y concepto vacío, como en la clase nueva.
+
+Las dos liquidaciones se comprobaron igual, con el código de sus páginas
+copiado tal cual, sobre las mismas seis bases y los mismos siete rangos: 84
+casos y 19.343 filas (2 + 501 + 15.681 + 400 + 1.496 + 1.263 por base, en el
+orden de arriba), todas iguales en id, fecha, concepto, valor ingreso, valor
+contabilidad, diferencia, estado y comprobante que abre. Las filas se reparten
+en 363 con diferencia, 2.014 sin causación contable y 16.966 sin color
+(cada fila aparece en los rangos que la contienen, así que se cuenta más de
+una vez). Cada fuente tiene documentos en casi todas las bases (ingresos
+internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 
 ## Dónde vive el código
 
@@ -207,7 +226,7 @@ cero y concepto vacío, como en la clase nueva.
 | Excel | `app/Accounting/IncomeVoucherComparison/IncomeVoucherComparisonSpreadsheet.php` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
 | Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
-| Rutas | `Rutas/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos` y `comparar-retenciones-ica` |
+| Rutas | `Rutas/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos`, `comparar-retenciones-ica`, `comparar-liquidacion-ingresos-internos` y `comparar-liquidacion-recaudo-transferencia` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_ingresos_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |

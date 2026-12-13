@@ -48,10 +48,25 @@ final class IncomeVoucherComparisonSpreadsheetTest extends TestCase
         $this->assertSame([100.0, 100.0, 0.0], [$sheet->getCell('E8')->getValue(), $sheet->getCell('F8')->getValue(), $sheet->getCell('G8')->getValue()]);
     }
 
+    public function test_the_excel_of_a_liquidation_has_its_title_the_status_and_the_totals(): void
+    {
+        $entries = [
+            $this->entry('0007', 1000.0, 1000.0, IncomeVoucherComparisonStatus::Matching),
+            $this->entry('0008', 400.0, 0.0, IncomeVoucherComparisonStatus::NoPostingRequired),
+        ];
+
+        $sheet = (new IncomeVoucherComparisonSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), IncomeVoucherSource::TransferCollectionLiquidation, '2026-01-01', '2026-03-31', $entries, '12/12/2026 09:00'))->build()->getActiveSheet();
+
+        $this->assertSame('COMPARAR LIQUIDACIÓN RECAUDO TRANSFERENCIA - CONTABILIDAD', $sheet->getCell('B3')->getValue());
+        $this->assertSame(['Id recaudo', 'Fecha', 'Concepto', 'Valor ingreso', 'Valor contabilidad', 'Diferencia', 'Estado'], $sheet->rangeToArray('A6:G6', null, false, false)[0]);
+        $this->assertSame([400.0, 0.0, 400.0, 'Sin causación contable'], [$sheet->getCell('D8')->getValue(), $sheet->getCell('E8')->getValue(), $sheet->getCell('F8')->getValue(), $sheet->getCell('G8')->getValue()]);
+        $this->assertSame([1400.0, 1000.0, 400.0], [$sheet->getCell('D9')->getValue(), $sheet->getCell('E9')->getValue(), $sheet->getCell('F9')->getValue()]);
+    }
+
     public function test_every_source_has_its_own_file_name(): void
     {
         $this->assertSame(
-            ['comparar_ingresos_internos.xlsx', 'comparar_recaudo_por_clasificar.xlsx', 'comparar_recaudo_transferencias.xlsx', 'comparar_otros_recaudos.xlsx', 'comparar_retenciones_ica.xlsx'],
+            ['comparar_ingresos_internos.xlsx', 'comparar_recaudo_por_clasificar.xlsx', 'comparar_recaudo_transferencias.xlsx', 'comparar_otros_recaudos.xlsx', 'comparar_retenciones_ica.xlsx', 'comparar_liquidacion_ingresos_internos.xlsx', 'comparar_liquidacion_recaudo_transferencia.xlsx'],
             array_map(IncomeVoucherComparisonSpreadsheet::fileName(...), IncomeVoucherSource::cases()),
         );
     }

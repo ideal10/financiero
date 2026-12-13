@@ -1,8 +1,9 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar
  * ingresos internos, recaudo por clasificar, recaudo por transferencias, otros
- * recaudos and retenciones ICA - contabilidad: one script for the five
- * screens, told apart by the source (`fuente`) the view leaves in
+ * recaudos, retenciones ICA, liquidación ingresos internos and liquidación
+ * recaudo transferencia - contabilidad: one script for the seven screens,
+ * told apart by the source (`fuente`) the view leaves in
  * #fuente-comparacion. The report comes from
  * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad.php,
  * which computes it through App\Accounting\IncomeVoucherComparison like the

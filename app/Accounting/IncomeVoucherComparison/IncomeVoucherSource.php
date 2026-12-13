@@ -28,6 +28,12 @@ enum IncomeVoucherSource: string
     /** Comparar retenciones ICA - contabilidad (tesoindustriaretenciones_cab). */
     case IcaWithholding = 'retenciones-ica';
 
+    /** Comparar liquidación ingresos internos - contabilidad (tesosinrecaudos). */
+    case InternalIncomeLiquidation = 'liquidacion-ingresos-internos';
+
+    /** Comparar liquidación recaudo transferencia - contabilidad (tesorecaudotransferencialiquidar). */
+    case TransferCollectionLiquidation = 'liquidacion-recaudo-transferencia';
+
     /**
      * The voucher type (`comprobante_cab.tipo_comp`) the documents post.
      */
@@ -39,6 +45,8 @@ enum IncomeVoucherSource: string
             self::TransferCollection => '14',
             self::OtherCollection => '2',
             self::IcaWithholding => '43',
+            self::InternalIncomeLiquidation => '26',
+            self::TransferCollectionLiquidation => '28',
         };
     }
 
@@ -53,6 +61,8 @@ enum IncomeVoucherSource: string
             self::TransferCollection => 'Comparar recaudo por transferencias - contabilidad',
             self::OtherCollection => 'Comparar otros recaudos - contabilidad',
             self::IcaWithholding => 'Comparar retenciones ICA - contabilidad',
+            self::InternalIncomeLiquidation => 'Comparar liquidación ingresos internos - contabilidad',
+            self::TransferCollectionLiquidation => 'Comparar liquidación recaudo transferencia - contabilidad',
         };
     }
 
@@ -68,6 +78,8 @@ enum IncomeVoucherSource: string
             self::TransferCollection => 'comparar-recaudo-transferencias',
             self::OtherCollection => 'comparar-otros-recaudos',
             self::IcaWithholding => 'comparar-retenciones-ica',
+            self::InternalIncomeLiquidation => 'comparar-liquidacion-ingresos-internos',
+            self::TransferCollectionLiquidation => 'comparar-liquidacion-recaudo-transferencia',
         };
     }
 
@@ -88,7 +100,7 @@ enum IncomeVoucherSource: string
     {
         return match ($this) {
             self::UnclassifiedCollection, self::TransferCollection => 0,
-            self::InternalIncome, self::OtherCollection, self::IcaWithholding => 2,
+            self::InternalIncome, self::OtherCollection, self::IcaWithholding, self::InternalIncomeLiquidation, self::TransferCollectionLiquidation => 2,
         };
     }
 
@@ -103,7 +115,7 @@ enum IncomeVoucherSource: string
         return match ($this) {
             self::InternalIncome, self::UnclassifiedCollection, self::IcaWithholding => [IncomeVoucherComparisonStatus::Difference],
             self::TransferCollection => [IncomeVoucherComparisonStatus::Difference, IncomeVoucherComparisonStatus::WithoutFunds],
-            self::OtherCollection => [IncomeVoucherComparisonStatus::Difference, IncomeVoucherComparisonStatus::NoPostingRequired],
+            self::OtherCollection, self::InternalIncomeLiquidation, self::TransferCollectionLiquidation => [IncomeVoucherComparisonStatus::Difference, IncomeVoucherComparisonStatus::NoPostingRequired],
         };
     }
 
@@ -118,6 +130,8 @@ enum IncomeVoucherSource: string
             self::TransferCollection => 'No hay recaudos por transferencia en el periodo.',
             self::OtherCollection => 'No hay otros recaudos en el periodo.',
             self::IcaWithholding => 'No hay retenciones de ICA en el periodo.',
+            self::InternalIncomeLiquidation => 'No hay liquidaciones de ingresos internos en el periodo.',
+            self::TransferCollectionLiquidation => 'No hay liquidaciones de recaudo por transferencia en el periodo.',
         };
     }
 }

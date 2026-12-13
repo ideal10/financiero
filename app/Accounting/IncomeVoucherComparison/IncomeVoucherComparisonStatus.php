@@ -32,7 +32,7 @@ enum IncomeVoucherComparisonStatus: string
      * - internal income and ICA withholdings: a difference of cents or more;
      * - collections to classify: a difference of 100 or more, either way, not rounded;
      * - collections by transfer: SSF always; with funds (CSF), a difference of 100 or more;
-     * - other collections: a difference of cents or more, which is "sin
+     * - other collections and the liquidations of internal income and of collections by transfer: a difference of cents or more, which is "sin
      *   causación contable" when the voucher concept says so.
      *
      * @param  string|null  $paymentMethod  CSF or SSF, for the collections by transfer
@@ -46,7 +46,7 @@ enum IncomeVoucherComparisonStatus: string
             IncomeVoucherSource::TransferCollection => $paymentMethod === 'CSF'
                 ? ($difference <= -100 || $difference >= 100 ? self::Difference : self::Matching)
                 : self::WithoutFunds,
-            IncomeVoucherSource::OtherCollection => round($difference, 2) != 0
+            IncomeVoucherSource::OtherCollection, IncomeVoucherSource::InternalIncomeLiquidation, IncomeVoucherSource::TransferCollectionLiquidation => round($difference, 2) != 0
                 ? (str_starts_with($concept, self::NO_POSTING_CONCEPT) ? self::NoPostingRequired : self::Difference)
                 : self::Matching,
         };
