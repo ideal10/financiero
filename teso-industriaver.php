@@ -616,7 +616,7 @@ $filtro3 = $_GET['filtro3'];
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:50%;">.: TOTAL INGRESOS ORDINARIOS Y EXTRAORDINARIOS EN ESTE MUNICIPIO:</td>
-							<?php $_POST['id10'] = $_POST['id08'] - $_POST['id09'] ?>
+							<?php $_POST['id10'] = (float)$_POST['id08'] - (float)$_POST['id09'] ?>
 							<td style="width:12%;"><input type="text" name="id10" id="id10" style="width:100%;" value="<?php echo $_POST['id10'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>
 						</tr>
 						<tr>
@@ -639,7 +639,7 @@ $filtro3 = $_GET['filtro3'];
 							<td class="saludo1" style="width:50%;">.: MENOS INGRESOS POR OTRAS ACTIVIDADES EXENTAS EN ESTE MUNICIPIO (POR ACUERDO):</td>
 							<td style="width:12%;"><input type="text" name="id15" id="id15" style="width:100%;" value="<?php echo $_POST['id15'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
 						</tr>
-						<?php $_POST['id16'] = (($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])) ?>
+						<?php $_POST['id16'] = (((float)$_POST['id08'] - (float)$_POST['id09']) - ((float)$_POST['id11'] + (float)$_POST['id12'] + (float)$_POST['id13'] + (float)$_POST['id14'] + (float)$_POST['id15'])) ?>
 						<tr>
 							<td class="saludo1" style="width:50%;">.: TOTAL INGRESOS GRAVABLES:</td>
 							<td style="width:12%;"><input type="text" name="id16" id="id16" style="width:100%;" value="<?php echo $_POST['id16'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>

@@ -220,7 +220,7 @@ $pdf->SetY(136);
 $pdf->SetX(160);
 $pdf->SetFont('dejavusans', '', 7);
 $pdf->Cell(15, 4, $_POST['fecha'], 0, 0, 'C');
-$pdf->Cell(25, 4, number_format(((float) ($_POST['saldopagar'] + $vcobrorecibo)), 2, ',', '.'), 0, 0, 'R');
+$pdf->Cell(25, 4, number_format(((float) ((float)$_POST['saldopagar'] + (float)$vcobrorecibo)), 2, ',', '.'), 0, 0, 'R');
 
 $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='02'";
 $res = mysqli_query($linkbd, $sqlr);
@@ -233,7 +233,7 @@ $cod03 = str_pad($_POST['idcomp'], 7, "0", STR_PAD_LEFT); //Numero Liquidacion
 //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
 $cod04 = "";
 $cod05 = str_pad("11100501", 9, "0", STR_PAD_LEFT); //codigo cuenta bancaria
-$cod06 = str_pad(($_POST['saldopagar'] + $vcobrorecibo), 10, "0", STR_PAD_LEFT); //total a pagar
+$cod06 = str_pad(((float)$_POST['saldopagar'] + (float)$vcobrorecibo), 10, "0", STR_PAD_LEFT); //total a pagar
 $cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]"; //fecha limite
 //$cod04 = $fecdi[0];
 $cod04 = '02';
@@ -291,7 +291,7 @@ $pdf->SetY(185);
 $pdf->SetX(81);
 $pdf->Cell(40, 4, 'HASTA', 0, 0, 'C');
 $pdf->Cell(40, 4, $_POST['fecha'], 0, 0, 'C');
-$pdf->Cell(40, 4, number_format(((float) ($_POST['saldopagar'] + $vcobrorecibo)), 2, ',', '.'), 0, 0, 'C');
+$pdf->Cell(40, 4, number_format(((float) ((float)$_POST['saldopagar'] + (float)$vcobrorecibo)), 2, ',', '.'), 0, 0, 'C');
 $pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
 // EAN 13
 $pdf->ln(4);
@@ -337,7 +337,7 @@ $pdf->SetY(242);
 $pdf->SetX(81);
 $pdf->Cell(40, 4, 'HASTA', 0, 0, 'C');
 $pdf->Cell(40, 4, $_POST['fecha'], 0, 0, 'C');
-$pdf->Cell(40, 4, number_format(((float) ($_POST['saldopagar'] + $vcobrorecibo)), 2, ',', '.'), 0, 0, 'C');
+$pdf->Cell(40, 4, number_format(((float) ((float)$_POST['saldopagar'] + (float)$vcobrorecibo)), 2, ',', '.'), 0, 0, 'C');
 //*****************************************************************************************************************************
 // EAN 13
 $pdf->SetLineStyle(['width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => [0, 0, 0]]);
