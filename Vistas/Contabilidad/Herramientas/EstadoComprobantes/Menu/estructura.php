@@ -1,7 +1,7 @@
 <?php headerAdmin($data); ?>
 <div class="bg">
-    <div class="overflow-auto" style="height:70vh">
-        <ol class="list-group w-50">
+    <div class="menu-columns">
+        <ol class="list-group">
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados'">Comprobantes descuadrados</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo'">Comprobantes descuadrados por centros de costo</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion'">Comprobantes sin contabilización</li>
