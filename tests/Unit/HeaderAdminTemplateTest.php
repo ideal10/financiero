@@ -57,6 +57,17 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertMatchesRegularExpression('~\.menu-sidebar\s*\{\s*view-transition-name:\s*menu-sidebar;\s*\}~', $css);
     }
 
+    public function test_pages_without_the_sidebar_skip_the_view_transition(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertStringContainsString(
+            "<?php if(!\$isMenu){ ?><script> window.addEventListener('pagereveal', function (event) { if (event.viewTransition) { event.viewTransition.skipTransition(); } }); </script><?php } ?>",
+            $source,
+        );
+        $this->assertLessThan(strpos($source, '</head>'), strpos($source, "addEventListener('pagereveal'"));
+    }
+
     public function test_a_click_outside_closes_dropdowns_but_not_the_sidebar_groups(): void
     {
         $script = (string) file_get_contents(dirname(__DIR__, 2).'/css/programas.js');
