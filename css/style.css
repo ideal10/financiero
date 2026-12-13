@@ -1062,6 +1062,42 @@ li.is-selected > .menu-search-star svg,
 }
 
 /*
+ * Menu pages with their options in columns (.menu-columns, as in the
+ * estado-comprobantes menus): the box fills the window below the
+ * toolbar and its lists scroll inside it, instead of a fixed 70vh that left
+ * empty space on tall windows and cut the lists short on low ones. The
+ * columns sit side by side while each gets 24rem and stack one under the
+ * other on narrower windows.
+ */
+.content-display:has(> .page-content > .bg > .menu-columns){
+    display: flex;
+    flex-direction: column;
+}
+.content-display > .page-content:has(> .bg > .menu-columns),
+.page-content > .bg:has(> .menu-columns){
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+}
+.menu-columns{
+    flex: 1 1 0;
+    min-height: min(18rem, 30vh);
+    overflow: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+}
+.menu-columns > *{
+    flex: 1 1 24rem;
+    min-width: 0;
+}
+/* A single list keeps half the width, or 24rem when that is wider. */
+.menu-columns > :only-child{
+    flex: 0 1 50%;
+    min-width: min(24rem, 100%);
+}
+
+/*
  * Vue pages (headerAdmin's .page-content box) whose last block is a table,
  * or a table and its pagination: the box fills the window below the toolbar
  * and the table takes the space left, overriding the fixed height (55vh,

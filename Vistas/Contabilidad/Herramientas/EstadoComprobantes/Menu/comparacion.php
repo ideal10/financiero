@@ -1,7 +1,7 @@
 <?php headerAdmin($data); ?>
 <div class="bg">
-    <div class="overflow-auto d-flex" style="height:70vh">
-        <div class="w-50">
+    <div class="menu-columns">
+        <div>
             <h2 class="titulos m-0">Revisión bancos</h2>
             <ol class="list-group">
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso'">Comparar valor banco - egreso neto</li>
@@ -17,7 +17,7 @@
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica'">Comparar retenciones ICA - contabilidad</li>
             </ol>
         </div>
-        <div class="w-50">
+        <div>
             <h2 class="titulos m-0">Revisión otros documentos</h2>
             <ol class="list-group">
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte'">Liquidaciones sin recaudo</li>
