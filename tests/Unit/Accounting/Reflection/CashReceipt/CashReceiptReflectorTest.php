@@ -83,14 +83,17 @@ final class CashReceiptReflectorTest extends TestCase
         $this->insert($con, 'tesoliquidapredial_det', ['idpredial' => 40, 'vigliquidada' => '2025', 'predial' => 900, 'descuentos' => 100, 'totaliquidavig' => 900, 'estado' => 'S']);
         $this->insert($con, 'tesoingresos_predial_det', ['codigo' => '02', 'concepto' => '22', 'vigencia' => '2026']);
         $this->conceptAccount($con, '22', '410501', 'PR', debit: true);
+        $this->insert($con, 'tesoingresos_predial_det', ['codigo' => '02', 'concepto' => '31', 'vigencia' => '2026']);
+        $this->conceptAccount($con, '31', '580101', 'PR', debit: false);
         $this->insert($con, 'tesoreciboscaja', ['id_recibos' => 3, 'id_recaudo' => 40, 'tipo' => '1', 'id_comp' => 0]);
 
         $response = $this->reflect($con, ReflectedReceiptTest::receipt(collectionType: '1', lines: [new ReflectedReceiptLine('02', 'Predial', 900.0)]));
 
-        $this->assertTrue($response['status']);
+        $this->assertTrue($response['status'], $response['msg']);
         $this->assertSame([
             ['410501', 'Ingreso Impuesto Predial Otras Vigencias 2025', '0', '1000'],
             ['110505', 'Ingreso Impuesto Predial Otras Vigencias 2025', '900', '0'],
+            ['580101', 'Descuento Pronto Pago 2025', '100', '0'],
         ], $this->rows($con, 'SELECT cuenta, detalle, valdebito, valcredito FROM comprobante_det ORDER BY id_det'));
         $this->assertSame([['8']], $this->rows($con, 'SELECT id_comp FROM tesoreciboscaja WHERE id_recibos = 3'));
     }
