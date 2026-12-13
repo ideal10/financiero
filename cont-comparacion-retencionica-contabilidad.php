@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar retenciones ICA - contabilidad now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad.php,
+ * App\Accounting\IncomeVoucherComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menus
+ * (which forward to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-ingresos-contabilidad.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica');
+exit;
+?>
+<?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 

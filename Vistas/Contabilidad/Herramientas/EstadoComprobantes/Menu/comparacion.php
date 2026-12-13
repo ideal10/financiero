@@ -7,14 +7,14 @@
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso'">Comparar valor banco - egreso neto</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina'">Comparar valor banco - egreso nómina neto</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja'">Comparar recibo de ingreso (recibo de caja) - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosInternos-contabilidad.php'">Comparar ingresos internos - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosClasificar-contabilidad.php'">Comparar recaudo por clasificar - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-ingresosTransferencias-contabilidad.php'">Comparar recaudo por transferencias - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-ingresos-internos'">Comparar ingresos internos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-por-clasificar'">Comparar recaudo por clasificar - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-transferencias'">Comparar recaudo por transferencias - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos'">Comparar recaudo servicios públicos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios'">Comparar traslados bancarios - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros'">Comparar pagos recaudos terceros - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos'">Comparar pagos otros egresos - contabilidad</li>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-retencionica-contabilidad.php'">Comparar retenciones ICA - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica'">Comparar retenciones ICA - contabilidad</li>
             </ol>
         </div>
         <div class="w-50">
@@ -35,7 +35,7 @@
                 <?php } else { ?>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparaegresocxp.php'">Comparar valor egreso contabilidad - egreso tesorería (retenciones)</li>
                 <?php } ?>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacion-otrosRecaudos-contabilidad.php'">Comparar otros recaudos - contabilidad</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-otros-recaudos'">Comparar otros recaudos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionIngresosInternos.php'">Comparar liquidación ingresos internos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacionRecaudoTransferencia.php'">Comparar liquidación recaudo transferencia - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte'">Liquidaciones predial pagas sin recibo de caja</li>
