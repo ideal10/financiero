@@ -1,4 +1,21 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar valor CxP contabilidad - CxP tesorería (retenciones) and Comparar
+ * valor egreso contabilidad - egreso tesorería (retenciones) now live at
+ * contabilidad/herramientas/estado-comprobantes/comparar-retenciones, one
+ * screen that takes the CxP or the egreso mode from the treasury parameters
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad.php,
+ * App\Accounting\WithholdingComparison), which lists the same rows and
+ * exports them to Excel. Only this page, its sibling and the legacy comparison
+ * menu (which forwards to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-retenciones-contabilidad.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-retenciones');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 

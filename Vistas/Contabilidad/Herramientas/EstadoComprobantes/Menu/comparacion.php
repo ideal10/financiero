@@ -31,9 +31,9 @@
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-liquidacion_egreso.php'">Comparar obligación - egresos</li>
                 <li onclick="window.location.href='<?= URL ?>/cont-comparacion-egreso_liquidacion.php'">Comparar egresos - obligación</li>
                 <?php if ($data['pagos_por_cxp']) { ?>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparacxp.php'">Comparar valor CxP contabilidad - CxP tesorería (retenciones)</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-retenciones'">Comparar valor CxP contabilidad - CxP tesorería (retenciones)</li>
                 <?php } else { ?>
-                <li onclick="window.location.href='<?= URL ?>/cont-comparaegresocxp.php'">Comparar valor egreso contabilidad - egreso tesorería (retenciones)</li>
+                <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-retenciones'">Comparar valor egreso contabilidad - egreso tesorería (retenciones)</li>
                 <?php } ?>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-otros-recaudos'">Comparar otros recaudos - contabilidad</li>
                 <li onclick="window.location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-internos'">Comparar liquidación ingresos internos - contabilidad</li>

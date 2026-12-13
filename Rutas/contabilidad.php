@@ -86,6 +86,7 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025/","Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/liquidacionNomina");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-2026/","Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/liquidacionNomina2026");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026/","Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/egresoNomina2026");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-retenciones/","Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte");
 
     $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 
