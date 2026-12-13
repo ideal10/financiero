@@ -8,20 +8,18 @@
                 <button type="button" class="btn btn-primary" @click="goTo(Number(intRecibo) + 1)" :style="{ visibility: hasNext ? 'visible' : 'hidden' }">&gt;</button>
             </div>
         </div>
-        <template v-if="objRecibo">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="formatDate(objRecibo.date)" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <span class="badge" :class="objRecibo.status_label == 'ACTIVO' ? 'badge-success' : 'badge-danger'">{{ objRecibo.status_label }}</span>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Vigencia:</label>
-                <input type="text" class="text-center" :value="objRecibo.fiscal_year" readonly>
-            </div>
-        </template>
+        <div class="form-control">
+            <label class="form-label">Fecha:</label>
+            <input type="text" class="text-center" :value="objRecibo ? formatDate(objRecibo.date) : ''" readonly>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Vigencia:</label>
+            <input type="text" class="text-center" :value="objRecibo?.fiscal_year" readonly>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Estado:</label>
+            <span v-if="objRecibo" class="badge" :class="objRecibo.status_label == 'ACTIVO' ? 'badge-success' : 'badge-danger'">{{ objRecibo.status_label }}</span>
+        </div>
     </div>
     <template v-if="objRecibo">
         <div class="d-flex">
@@ -30,43 +28,33 @@
                 <input type="text" :value="objRecibo.collection_type_label" readonly>
             </div>
             <div v-if="objRecibo.collection_type == '1'" class="form-control">
-                <label class="form-label">Tipo:</label>
+                <label class="form-label">Tipo predial:</label>
                 <input type="text" :value="objRecibo.property_tax_kind_label" readonly>
             </div>
             <div class="form-control">
-                <label class="form-label">{{ objRecibo.collection_type == '1' ? objRecibo.settlement_label : 'Liquidación' }}:</label>
-                <input type="text" :value="objRecibo.settlement" readonly>
+                <label class="form-label">{{ objRecibo.collection_type == '1' ? objRecibo.settlement_label : 'No Liquidación' }}:</label>
+                <input type="text" class="text-center" :value="objRecibo.settlement" readonly>
             </div>
+            <div class="form-control">
+                <label class="form-label">Recaudado en:</label>
+                <input type="text" :value="objRecibo.uses_bridge ? 'Cuenta puente' : (objRecibo.mode == 'banco' ? 'Banco' : 'Caja')" readonly>
+            </div>
+        </div>
+        <div v-if="objRecibo.uses_bridge || objRecibo.mode == 'banco'" class="d-flex">
             <div v-if="objRecibo.uses_bridge" class="form-control">
                 <label class="form-label">Cuenta puente:</label>
                 <input type="text" :value="objRecibo.bridge_account" readonly>
             </div>
-            <div v-else class="form-control">
-                <label class="form-label">Recaudado en:</label>
-                <input type="text" :value="objRecibo.mode == 'banco' ? 'Banco' : 'Caja'" readonly>
-            </div>
-        </div>
-        <div v-if="objRecibo.mode == 'banco' && !objRecibo.uses_bridge" class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Cuenta:</label>
-                <input type="text" :value="objRecibo.is_bank_listed ? objRecibo.bank_number + ' - Cuenta ' + objRecibo.bank_type : 'Seleccione....'" readonly>
-            </div>
-            <div class="form-control">
-                <label class="form-label">Banco:</label>
-                <input type="text" :value="objRecibo.bank_name" readonly>
-            </div>
-        </div>
-        <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Concepto:</label>
-                <input type="text" :value="objRecibo.concept" readonly>
-            </div>
-        </div>
-        <div v-if="objRecibo.note" class="d-flex">
-            <div class="form-control">
-                <label class="form-label">Nota para revelaciones:</label>
-                <textarea class="resize-vertical" rows="2" :value="objRecibo.note" readonly></textarea>
-            </div>
+            <template v-else>
+                <div class="form-control">
+                    <label class="form-label">Cuenta bancaria:</label>
+                    <input type="text" :value="objRecibo.is_bank_listed ? objRecibo.bank_number + ' - Cuenta ' + objRecibo.bank_type : 'Seleccione....'" readonly>
+                </div>
+                <div class="form-control">
+                    <label class="form-label">Banco:</label>
+                    <input type="text" :value="objRecibo.bank_name" readonly>
+                </div>
+            </template>
         </div>
         <div class="d-flex">
             <div class="form-control w-25">
@@ -80,6 +68,18 @@
             <div class="form-control w-25">
                 <label class="form-label">Valor:</label>
                 <input type="text" class="text-right" :value="objRecibo.collected_value" readonly>
+            </div>
+        </div>
+        <div class="d-flex">
+            <div class="form-control">
+                <label class="form-label">Concepto:</label>
+                <input type="text" :value="objRecibo.concept" readonly>
+            </div>
+        </div>
+        <div v-if="objRecibo.note" class="d-flex">
+            <div class="form-control">
+                <label class="form-label">Nota para revelaciones:</label>
+                <textarea class="resize-vertical" rows="2" :value="objRecibo.note" readonly></textarea>
             </div>
         </div>
 

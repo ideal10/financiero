@@ -8,26 +8,28 @@
                 <button type="button" class="btn btn-primary" @click="goTo(Number(intTraslado) + 1)" :style="{ visibility: hasNext ? 'visible' : 'hidden' }">&gt;</button>
             </div>
         </div>
-        <template v-if="objTraslado">
-            <div class="form-control w-15">
-                <label class="form-label">Fecha:</label>
-                <input type="text" class="text-center" :value="formatDate(objTraslado.date)" readonly>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Estado:</label>
-                <span class="badge" :class="objTraslado.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objTraslado.status_label }}</span>
-            </div>
-            <div class="form-control w-15">
-                <label class="form-label">Movimiento:</label>
-                <span v-if="objTraslado.direction" class="badge" :class="objTraslado.direction == 'SALIDA' ? 'badge-warning' : 'badge-primary'">{{ objTraslado.direction }}</span>
-            </div>
-        </template>
+        <div class="form-control">
+            <label class="form-label">Fecha:</label>
+            <input type="text" class="text-center" :value="objTraslado ? formatDate(objTraslado.date) : ''" readonly>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Estado:</label>
+            <span v-if="objTraslado" class="badge" :class="objTraslado.status == 'S' ? 'badge-success' : 'badge-danger'">{{ objTraslado.status_label }}</span>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Movimiento:</label>
+            <span v-if="objTraslado?.direction" class="badge" :class="objTraslado.direction == 'SALIDA' ? 'badge-warning' : 'badge-primary'">{{ objTraslado.direction }}</span>
+        </div>
     </div>
     <template v-if="objTraslado">
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Concepto traslado:</label>
                 <input type="text" :value="objTraslado.concept" readonly>
+            </div>
+            <div class="form-control w-25">
+                <label class="form-label">Total:</label>
+                <input type="text" class="text-right" :value="formatMoney(objTraslado.total, 2)" readonly>
             </div>
         </div>
 
