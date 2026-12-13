@@ -58,6 +58,16 @@ la cabecera del recibo y su detalle de ingresos.
 Las cuentas de cada concepto se leen con `App\Treasury\CashReceipt\CashReceiptLedger`.
 El comprobante se escribe solo por `VoucherStore` (ver [comprobantes](comprobantes.md)).
 
+## PDF
+
+El botón **PDF** abre el recibo en el formato de documentos del sistema
+(`ReflectedReceiptPdf`, sobre `App\Pdf\DocumentPdf`): contribuyente, estado y
+total, recaudo, liquidación, dónde se recaudó y la cuenta, concepto, nota, total
+en letras y el detalle de ingresos. Un recibo anulado lleva la marca de agua.
+La página legacy no tenía PDF ni Excel: su función `pdf()` no tenía botón y
+apuntaba a `teso-pdfrecaja.php`, que no existe. El PDF de Tesorería
+(`teso-pdfrecaja01.php`) no cambió.
+
 ## Permisos y enlaces
 
 Mismas opciones que los traslados: `contabilidad/herramientas/reflejar/menu` o

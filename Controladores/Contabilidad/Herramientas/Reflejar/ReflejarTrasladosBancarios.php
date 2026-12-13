@@ -1,5 +1,6 @@
 <?php
 
+use App\Accounting\Reflection\BankTransfer\BankTransferPdf;
 use App\Accounting\Reflection\BankTransfer\BankTransferPosting;
 use App\Accounting\Reflection\BankTransfer\BankTransferRepository;
 use App\Accounting\Reflection\VoucherReflector;
@@ -7,6 +8,8 @@ use App\Accounting\Voucher\InvalidVoucherWrite;
 use App\Accounting\Voucher\VoucherDraft;
 use App\Accounting\Voucher\VoucherKey;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 
 /**
  * Contabilidad > Herramientas > Reflejar documentos > Traslados bancarios:
@@ -48,6 +51,7 @@ class ReflejarTrasladosBancarios extends Controllers
         $number = (int) explode(',', (string) $params)[0];
         $data['botones'] = [
             'reflejar' => ['mostrar' => true, 'funcion' => 'reflejar()'],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.($number > 0 ? $number : '')],
             'atras' => ['mostrar' => true, 'url' => URL.'/cont-reflejardocsccpet.php'],
@@ -111,6 +115,40 @@ class ReflejarTrasladosBancarios extends Controllers
         }
 
         $this->respond(['status' => true, 'msg' => 'Se ha reflejado los Traslados con Exito']);
+    }
+
+    /**
+     * POST traslado: the transfer's PDF, with the annulled or reversed
+     * watermark when it is not active.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission();
+
+        $connection = Database::mysqli();
+        $transfer = (new BankTransferRepository($connection))->find((int) ($_POST['traslado'] ?? 0));
+        if ($transfer === null) {
+            http_response_code(404);
+            die();
+        }
+
+        $watermark = match ($transfer->status) {
+            'N' => ['assets/img/anulado.png'],
+            'R' => ['assets/img/reversado.png'],
+            default => [],
+        };
+        date_default_timezone_set('America/Bogota');
+        $pdf = new BankTransferPdf(
+            Issuer::current($connection),
+            $transfer,
+            convertir($transfer->total()).' Pesos',
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $watermark,
+        );
+        $pdf->render()->Output('traslado_bancario_'.$transfer->number.'.pdf', 'I');
+        die();
     }
 
     private function requirePermission(bool $json = false): void

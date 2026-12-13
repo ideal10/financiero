@@ -97,6 +97,24 @@ const app = {
                 Swal.fire({ icon: "error", title: "Error!", text: objData.msg, confirmButtonText: "Continuar", confirmButtonColor: "#FF121A" });
             }
         },
+        /** Opens the PDF in a new tab (POST, as the other modern screens do). */
+        pdf() {
+            if (!this.objTraslado) {
+                return;
+            }
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = urlControlador + "/pdf";
+            const input = document.createElement("input");
+            input.type = "hidden";
+            input.name = "traslado";
+            input.value = this.objTraslado.number;
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
         /** Y-m-d → d/m/Y. */
         formatDate(fecha) {
             const partes = String(fecha ?? "").split("-");

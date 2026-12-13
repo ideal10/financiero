@@ -1,10 +1,13 @@
 <?php
 
 use App\Accounting\Reflection\CashReceipt\CashReceiptReflector;
+use App\Accounting\Reflection\CashReceipt\ReflectedReceiptPdf;
 use App\Accounting\Reflection\CashReceipt\ReflectedReceiptRepository;
 use App\Accounting\UserFiscalYear;
 use App\Audit\AuditContext;
 use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
 
 /**
  * Contabilidad > Herramientas > Reflejar documentos > Recibos de caja:
@@ -49,6 +52,7 @@ class ReflejarReciboCaja extends Controllers
         $number = (int) explode(',', (string) $params)[0];
         $data['botones'] = [
             'reflejar' => ['mostrar' => true, 'funcion' => 'reflejar()'],
+            'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
             'buscar' => ['mostrar' => true, 'url' => URL.'/cont-buscarecibocaja-reflejar.php'],
             'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.($number > 0 ? $number : '')],
@@ -114,6 +118,35 @@ class ReflejarReciboCaja extends Controllers
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
         );
         $this->respond((new CashReceiptReflector($connection))->reflect($receipt, (string) ($_SESSION['cedulausu'] ?? ''), $userFiscalYear, $audit));
+    }
+
+    /**
+     * POST recibo: the receipt's PDF, with the annulled watermark when its
+     * voucher is not active.
+     */
+    public function pdf(): void
+    {
+        $this->requirePermission();
+
+        $connection = Database::mysqli();
+        $receipt = (new ReflectedReceiptRepository($connection))->find((int) ($_POST['recibo'] ?? 0), $this->userFiscalYear());
+        if ($receipt === null) {
+            http_response_code(404);
+            die();
+        }
+
+        date_default_timezone_set('America/Bogota');
+        $pdf = new ReflectedReceiptPdf(
+            Issuer::current($connection),
+            $receipt,
+            convertir($receipt->total()).' PESOS M/CTE',
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+            $receipt->isVoucherActive ? [] : ['assets/img/anulado.png'],
+        );
+        $pdf->render()->Output('recibo_caja_'.$receipt->number.'.pdf', 'I');
+        die();
     }
 
     private function userFiscalYear(): string

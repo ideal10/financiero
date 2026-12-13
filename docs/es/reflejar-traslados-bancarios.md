@@ -41,6 +41,16 @@ el botón **Reflejar** pide confirmación y escribe el comprobante.
 El comprobante se escribe solo por `VoucherStore`, que exige periodo abierto,
 balance y líneas completas (ver [comprobantes](comprobantes.md)).
 
+## PDF
+
+El botón **PDF** abre el traslado en el formato de documentos del sistema
+(`BankTransferPdf`, sobre `App\Pdf\DocumentPdf`, horizontal): origen,
+movimiento, estado y total, concepto, total en letras y el detalle con origen,
+destino, centros de costo, cuentas y valor. Un traslado anulado o reversado
+lleva su marca de agua. La página legacy no tenía PDF ni Excel propios (el de
+Tesorería, `teso-pdftraslados.php`, se arma con el POST de su pantalla y no
+cambió).
+
 ## Permisos y enlaces
 
 La pantalla cuelga de la opción `contabilidad/herramientas/reflejar/menu` o de
