@@ -1134,7 +1134,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 							<?php
 							if ($_POST['tpcalculo'] == '1') {
-								$_POST['id38'] = round((float)$_POST['id35'] - (float)$_POST['id36'] + (float)$_POST['id37'], -3, \RoundingMode::HalfAwayFromZero);
+								$_POST['id38'] = \App\LegacyRound::halfUp((float)$_POST['id35'] - (float)$_POST['id36'] + (float)$_POST['id37'], -3);
 							}
 						?>
 						<tr>
