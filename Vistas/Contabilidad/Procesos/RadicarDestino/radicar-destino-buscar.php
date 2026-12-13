@@ -1,39 +1,39 @@
 <?php headerAdmin($data); ?>
 
-<div>
+<div v-show="!isFiltrosOcultos">
     <div class="d-flex">
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">Código</label>
+            <label class="form-label m-0 text-nowrap" for="">Código</label>
             <input type="search" v-model="objBuscar.codigo" @keyup.enter="getSearch(1)" placeholder="Buscar código">
         </div>
 
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">RP</label>
+            <label class="form-label m-0 text-nowrap" for="">RP</label>
             <input type="search" v-model="objBuscar.rp" @keyup.enter="getSearch(1)" placeholder="Buscar RP">
         </div>
 
         <div class="form-control">
-            <label class="form-label m-0" for="">Objeto</label>
+            <label class="form-label m-0 text-nowrap" for="">Objeto</label>
             <input type="search" v-model="objBuscar.objeto" @keyup.enter="getSearch(1)" placeholder="Buscar objeto">
         </div>
 
         <div class="form-control w-50">
-            <label class="form-label m-0" for="">Tercero</label>
+            <label class="form-label m-0 text-nowrap" for="">Tercero</label>
             <input type="search" v-model="objBuscar.tercero" @keyup.enter="getSearch(1)" placeholder="Documento o nombre">
         </div>
 
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">Fecha inicial</label>
+            <label class="form-label m-0 text-nowrap" for="">Fecha inicial</label>
             <input type="date" v-model="objBuscar.fecha_inicial" @change="getSearch(1)">
         </div>
 
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">Fecha final</label>
+            <label class="form-label m-0 text-nowrap" for="">Fecha final</label>
             <input type="date" v-model="objBuscar.fecha_final" @change="getSearch(1)">
         </div>
 
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">Estado:</label>
+            <label class="form-label m-0 text-nowrap" for="">Estado:</label>
             <select v-model="objBuscar.estado" @change="getSearch(1)">
                 <option value="">Seleccione</option>
                 <option value="S">Activo</option>
@@ -42,7 +42,7 @@
         </div>
 
         <div class="form-control w-15">
-            <label class="form-label m-0" for="">Por página:</label>
+            <label class="form-label m-0 text-nowrap" for="">Por página:</label>
             <select class="text-center" v-model="objBuscar.limite_pagina" @change="getSearch(1)">
                 <option value="25">25</option>
                 <option value="50">50</option>
@@ -55,10 +55,15 @@
         </div>
 
         <div class="form-control justify-between text-center w-15">
-            <label class="form-label m-0" for=""></label>
+            <label class="form-label m-0 text-nowrap" for=""></label>
             <button type="button" class="btn btn-primary" @click="getSearch(1)">Buscar</button>
         </div>
     </div>
+</div>
+<div class="filters-edge" :class="{ 'filters-edge-folded': isFiltrosOcultos }">
+    <button type="button" class="filters-handle" @click="isFiltrosOcultos = !isFiltrosOcultos" :title="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-label="isFiltrosOcultos ? 'Mostrar los filtros' : 'Ocultar los filtros'" :aria-expanded="String(!isFiltrosOcultos)">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"/></svg>
+    </button>
 </div>
 
 <div class="table-responsive" style="height:55vh">
