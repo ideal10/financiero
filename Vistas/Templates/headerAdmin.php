@@ -12,7 +12,8 @@ $titulo ="IDEAL 10 SAS";
 $arrModulo = [];
 
 $idModulo = $_SESSION['permisos']['modulo'];
-$arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
+$navegacion = is_array($_SESSION['navegacion']) ? $_SESSION['navegacion'] : [];
+$arrModulo = array_values(array_filter($navegacion,function($e) use($idModulo){
     return $e['id'] == $idModulo;
 }))[0];
 
