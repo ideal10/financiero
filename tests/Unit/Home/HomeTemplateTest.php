@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Home;
 
+use App\Home\Publications\Importance;
+use App\Home\Publications\Publication;
+use App\Home\Publications\PublicationSource;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 
@@ -65,8 +68,7 @@ final class HomeTemplateTest extends TestCase
             'eventos' => [(object) ['date' => '2026-12-15', 'startTime' => '14:30:00', 'typeCode' => 'R', 'priorityCode' => 'A', 'description' => 'Comité <fiscal>']],
             'tiposEvento' => ['R' => (object) ['label' => 'Reunión']],
             'prioridadesEvento' => ['A' => (object) ['color' => 'red']],
-            'publications' => [['id' => 9, 'date' => '2026-12-01', 'title' => 'Cierre fiscal', 'imageFile' => 'cierre.webp']],
-            'publicationImageUrl' => static fn (string $file): string => "/uploads/{$file}",
+            'publications' => [new Publication(PublicationSource::Entity, 9, 'Cierre <fiscal>', '2026-12-01', null, Importance::Normal, '/uploads/cierre.webp', '<p>x</p>', null)],
         ]);
 
         $this->assertSame(5, substr_count($html, 'href="plan-actareasresponder.php?'));
@@ -75,8 +77,11 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringContainsString('<a class="home-panel-more" href="http://app/plan-actareasbusca.php" target="_blank">Ver todo (6)</a>', $html);
         $this->assertStringContainsString('Reunión - Comité &lt;fiscal&gt;', $html);
         $this->assertStringContainsString('href="http://app/plan-agenda.php?fecha=2026-12-15"', $html);
-        $this->assertStringContainsString('@click.prevent="loadContentIntoModal(9)"', $html);
+        $this->assertStringContainsString('<a href="http://app/principal/publicaciones/entidad/9">', $html);
         $this->assertStringContainsString('<img src="/uploads/cierre.webp" alt="" loading="lazy">', $html);
+        $this->assertStringContainsString('Cierre &lt;fiscal&gt;', $html);
+        $this->assertStringNotContainsString('Crear +</a>', $html);
+        $this->assertStringNotContainsString('<dialog', $html);
         $this->assertSame(1, substr_count($html, 'home-panel-more'));
     }
 
@@ -115,6 +120,37 @@ final class HomeTemplateTest extends TestCase
     /**
      * @param  array<string, mixed>  $data
      */
+    public function test_general_and_standing_out_publications_are_marked_and_creating_needs_permission(): void
+    {
+        $html = $this->render([
+            'publications' => [
+                new Publication(PublicationSource::General, 4, 'Cierre de vigencia', '2026-12-15', null, Importance::Important, null, '<p>g</p>', null),
+            ],
+            'canCreatePublication' => true,
+        ]);
+
+        $this->assertStringContainsString('<li class="is-important"><a href="http://app/principal/publicaciones/general/4">', $html);
+        $this->assertStringContainsString('<span class="publication-source">General</span>', $html);
+        $this->assertStringContainsString('<span class="publication-importance is-important">Importante</span>', $html);
+        $this->assertStringContainsString('<a class="btn btn-primary" href="http://app/mipg/procesos/publicaciones/crear">Crear +</a>', $html);
+    }
+
+    public function test_urgent_publications_are_announced_in_a_dialog(): void
+    {
+        $html = $this->render([
+            'announcements' => [
+                new Publication(PublicationSource::General, 4, 'Cierre <hoy>', '2026-12-15', null, Importance::Urgent, 'https://ideal-10.com/c.jpg', '<p><strong>Atención</strong></p>', 'https://ideal-10.com/cierre'),
+            ],
+        ]);
+
+        $this->assertStringContainsString('<dialog class="announcement" id="publication-announcement"', $html);
+        $this->assertStringContainsString('Anuncio importante', $html);
+        $this->assertStringContainsString('<h3>Cierre &lt;hoy&gt;</h3>', $html);
+        $this->assertStringContainsString('<p><strong>Atención</strong></p>', $html);
+        $this->assertStringContainsString('href="http://app/principal/publicaciones/general/4"', $html);
+        $this->assertStringContainsString('href="https://ideal-10.com/cierre" target="_blank" rel="noopener noreferrer"', $html);
+    }
+
     private function render(array $data): string
     {
         if (! defined('URL')) {

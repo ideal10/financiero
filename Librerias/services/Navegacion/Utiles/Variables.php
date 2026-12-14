@@ -2768,11 +2768,11 @@
 					],
 					[
 						"llave"=>"opciones.legacy.259",
-						"nombre"=>"Publicaciones Spid",
+						"nombre"=>"Publicaciones",
 						"comando"=>"EPF",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"plan-informacionbuscar",
+						"ruta"=>"mipg/procesos/publicaciones/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.260",

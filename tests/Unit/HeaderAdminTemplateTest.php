@@ -28,7 +28,7 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertStringContainsString("<div<?= \$cloak ?>><?php getTemplate('navButtons',\$data); ?></div>", $source);
     }
 
-    public function test_the_home_modules_paint_with_the_header_and_only_the_news_modal_waits_for_vue(): void
+    public function test_the_home_page_paints_with_the_header_without_vue(): void
     {
         $root = dirname(__DIR__, 2);
         $controller = (string) file_get_contents($root.'/Controladores/General/Inicio.php');
@@ -36,7 +36,9 @@ final class HeaderAdminTemplateTest extends TestCase
 
         preg_match('~public function inicio\(\).*?getView\(\$this,"inicio",\$data\);~s', $controller, $home);
         $this->assertStringContainsString("\$data['cloak'] = false;", $home[0] ?? '');
-        $this->assertStringContainsString('<div v-show="isModalNoticia" class="modal" v-cloak>', $view);
+        $this->assertStringNotContainsString('v-cloak', $view);
+        $this->assertStringNotContainsString('@click', $view);
+        $this->assertStringNotContainsString('new Vue', (string) file_get_contents($root.'/assets/js/inicio.js'));
     }
 
     public function test_the_vue_page_sidebar_options_carry_their_url_to_find_the_current_one(): void

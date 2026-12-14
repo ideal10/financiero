@@ -41,8 +41,12 @@
                 $connection = \App\Database::mysqli();
                 $feed = new \App\Home\HomeFeedRepository($connection);
                 $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
-                $data['publications'] = $feed->publications();
-                $data['publicationImageUrl'] = static fn (string $file): string => \App\Storage::uploads()->url("informacion/imagenes/".$file);
+                /* The general publications (ideal-10.com) and the entity's own;
+                   the urgent ones are announced once per session, right after
+                   logging in. */
+                $data['publications'] = \App\Home\Publications\HomePublications::forCurrentTenant()->active($_SESSION, date('Y-m-d'), time());
+                $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION);
+                $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
                 $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($connection);
                 $data['eventos'] = (new \App\Planning\Agenda\EventRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
                 $data['tiposEvento'] = $agendaCatalog->eventTypes();
@@ -169,6 +173,7 @@
             );
         }
 
+        /** RETIRED: the legacy publications (infor_interes) are no longer shown; the home page reads App\Home\Publications. */
         public function getPublicacion(){
             if($_POST){
                 $id = intval($_POST['id']);

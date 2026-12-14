@@ -20,13 +20,14 @@
             return $request;
         }
 
-        /** RETIRED: the home page reads its publications from App\Home\HomeFeedRepository::publications(). */
+        /** RETIRED: the legacy publications (infor_interes) are no longer shown; see App\Home\Publications. */
         public function selectPublicaciones(){
             $sql = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
             $request = $this->select_all($sql);
             return $request;
         }
 
+        /** RETIRED: the legacy publications (infor_interes) are no longer shown; see App\Home\Publications. */
         public function selectPublicacion($id){
             $this->intId = $id;
             $sql = "SELECT * FROM infor_interes WHERE indices = {$this->intId}";
