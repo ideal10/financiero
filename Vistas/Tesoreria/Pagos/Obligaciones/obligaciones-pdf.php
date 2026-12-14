@@ -2,16 +2,6 @@
     $arrData = $data['data'] ?? [];
     if(!empty($arrData)){
         $colores = getColores();
-        $codigoDominio = $_SESSION['codigo_dominio'] ?? "";
-        $logoPath = $codigoDominio
-            ? BASE_URL . "/assets/img/logos/escudo{$codigoDominio}.jpg"
-            : BASE_URL . "/imagenes/escudo.jpg";
-        if(!file_exists($logoPath)){
-            $logoPath = BASE_URL . "/imagenes/escudo.jpg";
-        }
-        $firmasDir = $codigoDominio
-            ? BASE_URL . "/assets/img/firmas/{$codigoDominio}/"
-            : BASE_URL . "/imagenes/";
 
         class ObligacionPdfDocument extends TCPDF {
             protected $last_page_flag = false;
@@ -20,7 +10,6 @@
             public $strEstado = "";
             public $strUsuarioCreador = "";
             public $strLogoPath = "";
-            public $strFirmasDir = "";
             public $arrFirmas = [];
             public $arrColores = [];
             public $saltoPagina = 220;
@@ -156,7 +145,7 @@
                     $longX = $posX + 15;
                     foreach($this->arrFirmas as $f){
                         if(str_contains(strtolower($f["cargo"] ?? ""), 'alcalde')){
-                            $rutaFirma = $this->strFirmasDir . 'firma_alcalde.png';
+                            $rutaFirma = App\Storage\Branding::signaturePath('firma_alcalde.png');
                             if(file_exists($rutaFirma)){
                                 $this->Image($rutaFirma, $longX, $yFirma - 2, 50, 18, 'PNG');
                             }
@@ -198,8 +187,7 @@
         $pdf->strFecha = $arrData["fecha"];
         $pdf->strEstado = $arrData["estado"] ?? "";
         $pdf->strUsuarioCreador = $arrData["usuario_creador"] ?? "";
-        $pdf->strLogoPath = $logoPath;
-        $pdf->strFirmasDir = $firmasDir;
+        $pdf->strLogoPath = App\Storage\Branding::logoPath();
         $pdf->arrFirmas = $arrData["firmas"] ?? [];
         $pdf->arrColores = $colores;
 
