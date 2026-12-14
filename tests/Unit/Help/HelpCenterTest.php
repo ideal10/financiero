@@ -57,7 +57,7 @@ final class HelpCenterTest extends TestCase
 
         $modules = $help->modules([5, 13]);
 
-        $this->assertSame([['name' => 'Almacén', 'articles' => [['title' => 'Bodegas', 'slug' => 'bodegas']]]], $modules);
+        $this->assertSame([['id' => 3, 'name' => 'Almacén', 'articles' => [['title' => 'Bodegas', 'slug' => 'bodegas']]]], $modules);
         $request = $this->sent[0]['request'];
         $this->assertSame('https://ideal-10.com/api/help/modules', (string) $request->getUri()->withQuery(''));
         $this->assertSame('Bearer secreto', $request->getHeaderLine('Authorization'));
@@ -88,6 +88,7 @@ final class HelpCenterTest extends TestCase
         $this->assertSame([
             'title' => 'Actos administrativos',
             'slug' => 'modificaciones-al-presupuesto-(actos-administrativos)',
+            'moduleId' => 2,
             'module' => 'Presupuesto CCPET',
             'html' => '<p>Paso 1</p>',
         ], $article);

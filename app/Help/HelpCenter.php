@@ -49,12 +49,13 @@ final class HelpCenter
      * The modules with their published articles, in the site's order.
      *
      * @param  list<int>  $moduleIds  financiero modules the user can open
-     * @return list<array{name: string, articles: list<array{title: string, slug: string}>}>
+     * @return list<array{id: int, name: string, articles: list<array{title: string, slug: string}>}>
      */
     public function modules(array $moduleIds): array
     {
         return array_map(
             fn (array $module): array => [
+                'id' => (int) $module['id'],
                 'name' => (string) $module['name'],
                 'articles' => array_map(
                     fn (array $article): array => ['title' => (string) $article['title'], 'slug' => (string) $article['slug']],
@@ -70,7 +71,7 @@ final class HelpCenter
      * with that slug for them.
      *
      * @param  list<int>  $moduleIds
-     * @return array{title: string, slug: string, module: string, html: string}|null
+     * @return array{title: string, slug: string, moduleId: int, module: string, html: string}|null
      */
     public function article(string $slug, array $moduleIds): ?array
     {
@@ -83,6 +84,7 @@ final class HelpCenter
         return [
             'title' => (string) $article['title'],
             'slug' => (string) $article['slug'],
+            'moduleId' => (int) ($article['module']['id'] ?? 0),
             'module' => (string) ($article['module']['name'] ?? ''),
             'html' => (string) $article['html'],
         ];
