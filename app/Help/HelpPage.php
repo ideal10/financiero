@@ -56,7 +56,7 @@ final readonly class HelpPage
      * @param  int|null  $helpModuleId  the help module asked for, null for none
      * @return Page
      *
-     * @throws HelpCenterUnavailable when the help API can't be read
+     * @throws \App\Ideal10\Ideal10ApiUnavailable when ideal-10.com's API can't be read
      */
     public function build(array $moduleIds, string $slug, ?string $term, ?int $helpModuleId = null): array
     {

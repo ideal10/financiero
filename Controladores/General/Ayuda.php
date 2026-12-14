@@ -1,12 +1,12 @@
 <?php
     use App\Help\HelpCenter;
-    use App\Help\HelpCenterUnavailable;
     use App\Help\HelpPage;
+    use App\Ideal10\Ideal10ApiUnavailable;
 
     /**
      * Ayuda (/principal/ayuda, /principal/ayuda/{slug}, ?modulo=, ?buscar=): the help
      * articles written and published in ideal-10.com's panel (Financiero ›
-     * Ayuda), read through App\Help\HelpCenter. Each user only gets the help
+     * Ayuda), read from that site's API through App\Help\HelpCenter. Each user only gets the help
      * of the modules they can open, plus the general help. App\Help\HelpPage
      * decides what the page shows; the view renders it without Vue.
      */
@@ -29,7 +29,7 @@
 
             try {
                 $page = (new HelpPage(HelpCenter::fromEnv(), URL))->build($this->moduleIds(), $slug, $term, $helpModuleId);
-            } catch (HelpCenterUnavailable $e) {
+            } catch (Ideal10ApiUnavailable $e) {
                 error_log($e->getMessage());
                 $page = null;
             }

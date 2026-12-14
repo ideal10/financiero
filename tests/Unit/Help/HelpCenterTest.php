@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Help;
 
 use App\Help\HelpCenter;
-use App\Help\HelpCenterUnavailable;
+use App\Ideal10\Ideal10Api;
+use App\Ideal10\Ideal10ApiUnavailable;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
@@ -19,8 +20,8 @@ use Psr\Http\Message\RequestInterface;
 require_once __DIR__ . '/../../../vendor/autoload.php';
 
 /**
- * The help articles come from ideal-10.com's help API, limited to the
- * user's modules and authenticated with the shared token.
+ * The help articles come from ideal-10.com's API, limited to the user's
+ * modules and authenticated with the installation's token.
  */
 final class HelpCenterTest extends TestCase
 {
@@ -33,7 +34,7 @@ final class HelpCenterTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->sent));
 
-        return new HelpCenter(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com/', 'secreto');
+        return new HelpCenter(new Ideal10Api(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com/', 'secreto'));
     }
 
     private static function json(array $body, int $status = 200): Response
@@ -59,7 +60,7 @@ final class HelpCenterTest extends TestCase
 
         $this->assertSame([['id' => 3, 'name' => 'Almacén', 'articles' => [['title' => 'Bodegas', 'slug' => 'bodegas']]]], $modules);
         $request = $this->sent[0]['request'];
-        $this->assertSame('https://ideal-10.com/api/help/modules', (string) $request->getUri()->withQuery(''));
+        $this->assertSame('https://ideal-10.com/api/financiero/help/modules', (string) $request->getUri()->withQuery(''));
         $this->assertSame('Bearer secreto', $request->getHeaderLine('Authorization'));
         $this->assertSame('application/json', $request->getHeaderLine('Accept'));
         $this->assertSame(['financiero_modules' => '5,13'], $this->query(0));
@@ -92,7 +93,7 @@ final class HelpCenterTest extends TestCase
             'module' => 'Presupuesto CCPET',
             'html' => '<p>Paso 1</p>',
         ], $article);
-        $this->assertSame('/api/help/articles/modificaciones-al-presupuesto-%28actos-administrativos%29', $this->sent[0]['request']->getUri()->getPath());
+        $this->assertSame('/api/financiero/help/articles/modificaciones-al-presupuesto-%28actos-administrativos%29', $this->sent[0]['request']->getUri()->getPath());
     }
 
     public function test_an_article_the_user_cannot_see_is_null(): void
@@ -122,15 +123,15 @@ final class HelpCenterTest extends TestCase
     {
         $help = $this->helpCenter([
             self::json(['message' => 'Unauthenticated.'], 401),
-            new ConnectException('Connection refused', new Request('GET', 'https://ideal-10.com/api/help/modules')),
+            new ConnectException('Connection refused', new Request('GET', 'https://ideal-10.com/api/financiero/help/modules')),
             new Response(200, [], 'not json'),
         ]);
 
         foreach (range(1, 3) as $attempt) {
             try {
                 $help->modules([1]);
-                $this->fail('Expected HelpCenterUnavailable on attempt ' . $attempt);
-            } catch (HelpCenterUnavailable $e) {
+                $this->fail('Expected Ideal10ApiUnavailable on attempt ' . $attempt);
+            } catch (Ideal10ApiUnavailable $e) {
                 $this->assertStringContainsString('modules', $e->getMessage());
             }
         }
@@ -140,29 +141,7 @@ final class HelpCenterTest extends TestCase
     {
         $help = $this->helpCenter([self::json(['message' => 'Server Error'], 500)]);
 
-        $this->expectException(HelpCenterUnavailable::class);
+        $this->expectException(Ideal10ApiUnavailable::class);
         $help->article('x', [1]);
-    }
-
-    public function test_it_needs_the_url_and_token_configured(): void
-    {
-        $saved = [getenv('HELP_API_URL'), getenv('HELP_API_TOKEN'), $_ENV['HELP_API_URL'] ?? null, $_ENV['HELP_API_TOKEN'] ?? null];
-        putenv('HELP_API_URL');
-        putenv('HELP_API_TOKEN');
-        unset($_ENV['HELP_API_URL'], $_ENV['HELP_API_TOKEN'], $_SERVER['HELP_API_URL'], $_SERVER['HELP_API_TOKEN']);
-
-        try {
-            $_ENV['HELP_API_URL'] = 'https://ideal-10.com';
-            $this->expectException(HelpCenterUnavailable::class);
-            HelpCenter::fromEnv();
-        } finally {
-            unset($_ENV['HELP_API_URL']);
-            if ($saved[2] !== null) {
-                $_ENV['HELP_API_URL'] = $saved[2];
-            }
-            if ($saved[3] !== null) {
-                $_ENV['HELP_API_TOKEN'] = $saved[3];
-            }
-        }
     }
 }

@@ -4,45 +4,28 @@ declare(strict_types=1);
 
 namespace App\Help;
 
-use App\Env;
-use GuzzleHttp\Client as GuzzleClient;
-use GuzzleHttp\Exception\GuzzleException;
-use GuzzleHttp\Exception\ResponseException;
+use App\Ideal10\Ideal10Api;
+use App\Ideal10\Ideal10ApiUnavailable;
 
 /**
  * Reads the help articles financiero's users see in Ayuda
- * (/principal/ayuda) from ideal-10.com's help API, where they are written
- * and published (Financiero › Ayuda in that site's panel).
+ * (/principal/ayuda) from ideal-10.com's API, where they are written and
+ * published (Financiero › Ayuda in that site's panel).
  *
  * Every call passes the financiero modules the user can open, so the API
  * only answers with the help of those modules plus the general help.
+ * Every read throws Ideal10ApiUnavailable when the API can't be read.
  */
 final class HelpCenter
 {
-    public function __construct(
-        private readonly GuzzleClient $http,
-        private readonly string $baseUrl,
-        private readonly string $token,
-    ) {
+    public function __construct(private readonly Ideal10Api $api)
+    {
     }
 
-    /**
-     * From HELP_API_URL (the site, e.g. https://ideal-10.com) and
-     * HELP_API_TOKEN (a token generated in its panel, Ayuda ›
-     * Parametrización).
-     *
-     * @throws HelpCenterUnavailable when either is not configured
-     */
+    /** @throws Ideal10ApiUnavailable when the API is not configured */
     public static function fromEnv(): self
     {
-        $baseUrl = Env::get('HELP_API_URL');
-        $token = Env::get('HELP_API_TOKEN');
-
-        if ($baseUrl === null || $token === null) {
-            throw new HelpCenterUnavailable('HELP_API_URL and HELP_API_TOKEN are not configured.');
-        }
-
-        return new self(new GuzzleClient(['connect_timeout' => 3, 'timeout' => 10]), $baseUrl, $token);
+        return new self(Ideal10Api::fromEnv());
     }
 
     /**
@@ -118,34 +101,12 @@ final class HelpCenter
     /**
      * @param  list<int>  $moduleIds
      * @param  array<string, string>  $query
-     * @return array<string, mixed> the decoded body; [] for a 404 when $allowNotFound
-     *
-     * @throws HelpCenterUnavailable
+     * @return array<string, mixed>
      */
     private function get(string $path, array $moduleIds, array $query = [], bool $allowNotFound = false): array
     {
-        $url = rtrim($this->baseUrl, '/') . '/api/help/' . $path;
         $query['financiero_modules'] = implode(',', array_map('intval', $moduleIds));
 
-        try {
-            $response = $this->http->request('GET', $url, [
-                'query' => $query,
-                'headers' => ['Authorization' => 'Bearer ' . $this->token, 'Accept' => 'application/json'],
-            ]);
-        } catch (GuzzleException $e) {
-            if ($allowNotFound && $e instanceof ResponseException && $e->getResponse()->getStatusCode() === 404) {
-                return [];
-            }
-
-            throw new HelpCenterUnavailable('Help API request failed: GET ' . $path . ': ' . $e->getMessage(), 0, $e);
-        }
-
-        $decoded = json_decode((string) $response->getBody(), true);
-
-        if (! is_array($decoded)) {
-            throw new HelpCenterUnavailable('Help API returned invalid JSON: GET ' . $path);
-        }
-
-        return $decoded;
+        return $this->api->get('help/' . $path, $query, $allowNotFound);
     }
 }

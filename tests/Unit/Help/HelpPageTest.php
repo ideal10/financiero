@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Help;
 
 use App\Help\HelpCenter;
-use App\Help\HelpCenterUnavailable;
+use App\Ideal10\Ideal10Api;
+use App\Ideal10\Ideal10ApiUnavailable;
 use App\Help\HelpPage;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
@@ -36,7 +37,7 @@ final class HelpPageTest extends TestCase
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->sent));
 
-        return new HelpPage(new HelpCenter(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com', 'secreto'), self::APP_URL . '/');
+        return new HelpPage(new HelpCenter(new Ideal10Api(new GuzzleClient(['handler' => $stack]), 'https://ideal-10.com', 'secreto')), self::APP_URL . '/');
     }
 
     private static function json(array $body, int $status = 200): Response
@@ -91,7 +92,7 @@ final class HelpPageTest extends TestCase
             self::modules(),
         ])->build([5, 11], 'bodegas', null, 7);
 
-        $this->assertSame('/api/help/articles/bodegas', $this->path(0));
+        $this->assertSame('/api/financiero/help/articles/bodegas', $this->path(0));
         $this->assertSame([
             'title' => 'Bodegas',
             'module' => 'Almacén',
@@ -142,7 +143,7 @@ final class HelpPageTest extends TestCase
             self::modules(),
         ])->build([11], 'bodegas', '  traslado ', 7);
 
-        $this->assertSame('/api/help/search', $this->path(0));
+        $this->assertSame('/api/financiero/help/search', $this->path(0));
         $this->assertNull($page['article']);
         $this->assertNull($page['module']);
         $this->assertSame(['term' => 'traslado', 'results' => [[
@@ -161,13 +162,13 @@ final class HelpPageTest extends TestCase
 
         $this->assertSame(['term' => 'a', 'results' => []], $page['search']);
         $this->assertSame(HelpPage::TERM_TOO_SHORT, $page['notice']);
-        $this->assertSame('/api/help/modules', $this->path(0));
+        $this->assertSame('/api/financiero/help/modules', $this->path(0));
         $this->assertCount(1, $this->sent);
     }
 
     public function test_an_unreachable_site_makes_the_page_unavailable(): void
     {
-        $this->expectException(HelpCenterUnavailable::class);
+        $this->expectException(Ideal10ApiUnavailable::class);
 
         $this->page([new ConnectException('timeout', new Request('GET', '/'))])->build([5], '', null);
     }
