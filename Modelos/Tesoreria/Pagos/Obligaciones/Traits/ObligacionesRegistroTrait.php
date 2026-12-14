@@ -1,7 +1,12 @@
 <?php
 trait ObligacionesRegistroTrait
 {
-    public function insertDatos(array $data){
+    /**
+     * Saves the obligation and writes its type 11 voucher through
+     * VoucherStore for $strUsuario; throws InvalidVoucherWrite, with the
+     * message to show, when the voucher is refused.
+     */
+    public function insertDatos(array $data, string $strUsuario = ""){
         $this->data = $data;
         $fecha = $data["fecha"];
         $objeto = $data["objeto_orden"];
@@ -40,7 +45,7 @@ trait ObligacionesRegistroTrait
             $this->update("UPDATE ccpetrp SET estado = 'S' WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = '201'", [$data["rp"], $vigencia]);
         }
 
-        $this->comprobante = HelperContabilidad::setComprobanteCab([
+        HelperContabilidad::setComprobanteCab([
             "consecutivo" => $this->idOrden,
             "fecha" => $fecha,
             "concepto" => $objeto,
@@ -48,6 +53,7 @@ trait ObligacionesRegistroTrait
             "comprobante" => $this->tipoComprobante,
             "con" => $this
         ]);
+        $this->comprobante = 0;
 
         $sql = "INSERT INTO tesoordenpago(
             id_comp, fecha, vigencia, id_rp, cc, tercero, conceptorden,
@@ -85,11 +91,17 @@ trait ObligacionesRegistroTrait
         $this->insertDatosDet();
         $this->insertDescuentos();
         $this->insertPagosAnteriores();
+        $this->guardarComprobante($strUsuario);
 
         return $this->idOrden;
     }
 
-    public function updateDatos(int $id, array $data){
+    /**
+     * Updates the active obligation and writes its type 11 voucher again
+     * through VoucherStore for $strUsuario; throws InvalidVoucherWrite when
+     * the voucher is refused.
+     */
+    public function updateDatos(int $id, array $data, string $strUsuario = ""){
         $ordenActual = $this->selectOrden($id);
         if(empty($ordenActual) || ($ordenActual["estado"] ?? "") !== "S"){
             throw new \RuntimeException("La obligación no existe o no está en estado activo.");
@@ -158,31 +170,22 @@ trait ObligacionesRegistroTrait
         $this->delete("DELETE FROM tesoordenpago_retenciones WHERE id_orden = ?", [$id]);
         $this->delete("DELETE FROM tesoordenpago_retenciones_manual_automatico WHERE id_orden = ?", [$id]);
         $this->delete("DELETE FROM tesoordenpago_bases WHERE id_orden = ?", [$id]);
-        $this->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp = ?", [$id, $this->tipoComprobante]);
 
-        // 4. Actualizar cabecera contable
+        // 4. Abrir el comprobante: se reescribe si ya existe, se crea si no
         $compCab = $this->select(
             "SELECT id_comp FROM comprobante_cab WHERE numerotipo = ? AND tipo_comp = ? LIMIT 1",
             [$id, $this->tipoComprobante]
         );
-        if(!empty($compCab)){
-            $this->update(
-                "UPDATE comprobante_cab
-                 SET fecha = ?, concepto = ?, total_debito = ?, total_credito = ?, estado = 1
-                 WHERE numerotipo = ? AND tipo_comp = ?",
-                [$fecha, $objeto, $total, $total, $id, $this->tipoComprobante]
-            );
-            $this->comprobante = $compCab["id_comp"];
-        }else{
-            $this->comprobante = HelperContabilidad::setComprobanteCab([
-                "consecutivo" => $this->idOrden,
-                "fecha" => $fecha,
-                "concepto" => $objeto,
-                "total" => $total,
-                "comprobante" => $this->tipoComprobante,
-                "con" => $this
-            ]);
-        }
+        HelperContabilidad::setComprobanteCab([
+            "consecutivo" => $this->idOrden,
+            "fecha" => $fecha,
+            "concepto" => $objeto,
+            "total" => $total,
+            "comprobante" => $this->tipoComprobante,
+            "con" => $this,
+            "reflejar" => !empty($compCab)
+        ]);
+        $this->comprobante = $compCab["id_comp"] ?? 0;
 
         // 5. Actualizar cabecera de la orden de pago y comisión
         $this->update(
@@ -249,8 +252,30 @@ trait ObligacionesRegistroTrait
         $this->insertDatosDet();
         $this->insertDescuentos();
         $this->insertPagosAnteriores();
+        $this->guardarComprobante($strUsuario);
 
         return $this->idOrden;
+    }
+
+    /**
+     * Writes the voucher opened for the obligation and keeps its header row
+     * id in tesoordenpago.id_comp, as the legacy order screen does.
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     */
+    private function guardarComprobante(string $strUsuario): void
+    {
+        $con = \App\Database::mysqli();
+        $stored = \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+            new \App\Accounting\Voucher\VoucherKey((int) $this->tipoComprobante, (int) $this->idOrden),
+            $con,
+            \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+        );
+        $this->comprobante = $stored->headerId;
+        $this->update(
+            "UPDATE tesoordenpago SET id_comp = ? WHERE id_orden = ? AND tipo_mov = '201'",
+            [$this->comprobante, $this->idOrden]
+        );
     }
 
     private function selectCuentaDebitoOrden($idOrden, string $rubro = ""): string{

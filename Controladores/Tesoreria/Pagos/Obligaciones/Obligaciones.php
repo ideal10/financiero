@@ -435,18 +435,21 @@
                 try{
                     $this->model->beginTransaction();
                     if($esEdicion){
-                        $id = $this->model->updateDatos($idOrden, $data);
+                        $id = $this->model->updateDatos($idOrden, $data, (string) $_SESSION['cedulausu']);
                         $infoAuditoria = $this->buildAuditoriaInfo(intval($id), $data);
                         HelperVarios::auditoria($id, "editar", "", $infoAuditoria);
                         $this->model->commit();
                         $arrResponse = ["status"=>true,"msg"=>"Datos actualizados.","id"=>$id];
                     }else{
-                        $id = $this->model->insertDatos($data);
+                        $id = $this->model->insertDatos($data, (string) $_SESSION['cedulausu']);
                         $infoAuditoria = $this->buildAuditoriaInfo(intval($id), $data);
                         HelperVarios::auditoria($id, "crear", "", $infoAuditoria);
                         $this->model->commit();
                         $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$id];
                     }
+                }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                    $this->model->rollback();
+                    $arrResponse = ["status"=>false,"msg"=>"No se guardó la obligación: ".$e->getMessage()];
                 }catch(\Throwable $th){
                     $this->model->rollback();
                     error_log("Error al guardar obligación: ".$th->getMessage()."\nTrace: ".$th->getTraceAsString());
@@ -481,7 +484,7 @@
                 try{
                     $datosAuditoria = $this->model->selectObligacionCompleta($id);
                     $this->model->beginTransaction();
-                    $request = $this->model->anularOrden($id);
+                    $request = $this->model->anularOrden($id, (string) $_SESSION['cedulausu']);
                     if(!$request){
                         $this->model->rollback();
                         $this->response(["status"=>false,"msg"=>"No se ha podido anular, intente de nuevo."]);
@@ -490,6 +493,9 @@
                     HelperVarios::auditoria($id, "anular", "", $infoAuditoria);
                     $this->model->commit();
                     $this->response(["status"=>true,"msg"=>"Se anuló correctamente."]);
+                }catch(\App\Accounting\Voucher\InvalidVoucherWrite $e){
+                    $this->model->rollback();
+                    $this->response(["status"=>false,"msg"=>"No se anuló la obligación: ".$e->getMessage()]);
                 }catch(\Throwable $th){
                     $this->model->rollback();
                     error_log("Error al anular obligación: ".$th->getMessage()."\nTrace: ".$th->getTraceAsString());
