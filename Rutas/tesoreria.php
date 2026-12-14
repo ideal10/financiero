@@ -33,7 +33,6 @@
 
     //Egresos
     $router->setRoute("tesoreria/pagos/egresos/crear/","Tesoreria/Pagos/Egresos/Egresos/crear");
-    $router->setRoute("tesoreria/pagos/egresos/egresos-buscar/","Tesoreria/Pagos/Egresos/Egresos/buscar");
     $router->setRoute("tesoreria/pagos/egresos/buscar/","Tesoreria/Pagos/Egresos/Egresos/buscar");
     $router->setRoute("tesoreria/pagos/egresos/ver/","Tesoreria/Pagos/Egresos/Egresos/ver");
     $router->setRoute("tesoreria/pagos/egresos/pdf/","Tesoreria/Pagos/Egresos/Egresos/pdf");

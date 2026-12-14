@@ -1,7 +1,7 @@
 <?php
     class Egresos extends Controllers
     {
-        private const RUTA_PERMISO = "tesoreria/pagos/obligaciones/buscar";
+        private const RUTA_PERMISO = "tesoreria/pagos/egresos/buscar";
         private const URL_BASE = "/tesoreria/pagos/egresos";
 
         public function __construct()
@@ -20,7 +20,7 @@
             if (checkPermiso("w", self::RUTA_PERMISO)) {
                 $data['botones'] = [
                     "guardar" => ["mostrar" => true, "funcion" => "save()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/egresos-buscar"],
+                    "buscar" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/crear"],
                 ];
                 $data['titulo_pagina'] = "Comprobante de Egreso";
@@ -40,7 +40,7 @@
             if (checkPermiso("r", self::RUTA_PERMISO)) {
                 $data['botones'] = [
                     "nuevo" => ["mostrar" => checkPermiso("w", self::RUTA_PERMISO), "url" => URL . self::URL_BASE . "/crear"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/egresos-buscar"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/buscar"],
                     "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
                 ];
                 $data['titulo_pagina'] = "Comprobantes de Egreso";
@@ -78,7 +78,7 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar" => checkPermiso("w", self::RUTA_PERMISO), "url" => URL . self::URL_BASE . "/crear"],
                     "guardar" => ["mostrar" => $puedeEditar, "funcion" => "save()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/egresos-buscar"],
+                    "buscar" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . self::URL_BASE . "/ver/$intId"],
                     "pdf" => ["mostrar" => !empty($egreso), "funcion" => "pdf($intId)"],
                     "anular" => ["mostrar" => $esActivo && checkPermiso("d", self::RUTA_PERMISO), "funcion" => "del($intId)"],
