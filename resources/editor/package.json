@@ -1,0 +1,19 @@
+{
+  "name": "financiero-markdown-editor",
+  "private": true,
+  "description": "Builds assets/js/build/markdown-editor.js, the Markdown editor of the publications screen. Only needed to change the editor: npm ci && npm run build here, then commit the built file.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "devDependencies": {
+    "@tiptap/extension-image": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "@tiptap/vue-3": "^3.35.2",
+    "@vitejs/plugin-vue": "^6.1.0",
+    "vite": "^7.0.7",
+    "vue": "3.5.42"
+  }
+}
