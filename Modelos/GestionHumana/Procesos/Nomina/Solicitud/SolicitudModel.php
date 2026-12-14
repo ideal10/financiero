@@ -31,7 +31,7 @@
                 $request = $this->insert($sql,[$this->intVigenciaV,$this->intConsecutivo,$this->strDescripcion,$this->intTotal,$this->intLiquidacion,$this->strFecha]);
                 $return = $request;
                 $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion AND estado = 'S'";
-                $this->update($sqlNom,[$this->selectConsecutivo()-1]);
+                $this->update($sqlNom,[$this->intConsecutivo]);
             }else{
                 $return = "existe";
             }
