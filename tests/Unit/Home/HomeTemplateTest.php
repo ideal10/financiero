@@ -77,11 +77,11 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringContainsString('<a class="home-panel-more" href="http://app/plan-actareasbusca.php" target="_blank">Ver todo (6)</a>', $html);
         $this->assertStringContainsString('Reunión - Comité &lt;fiscal&gt;', $html);
         $this->assertStringContainsString('href="http://app/plan-agenda.php?fecha=2026-12-15"', $html);
-        $this->assertStringContainsString('<a href="http://app/principal/publicaciones/entidad/9">', $html);
+        $this->assertStringContainsString('<a href="http://app/principal/publicaciones/entidad/9" data-publication-dialog="publication-entidad-9">', $html);
         $this->assertStringContainsString('<img src="/uploads/cierre.webp" alt="" loading="lazy">', $html);
         $this->assertStringContainsString('Cierre &lt;fiscal&gt;', $html);
         $this->assertStringNotContainsString('Crear +</a>', $html);
-        $this->assertStringNotContainsString('<dialog', $html);
+        $this->assertStringNotContainsString('id="publication-announcement"', $html);
         $this->assertSame(1, substr_count($html, 'home-panel-more'));
     }
 
@@ -129,7 +129,8 @@ final class HomeTemplateTest extends TestCase
             'canCreatePublication' => true,
         ]);
 
-        $this->assertStringContainsString('<li class="is-important"><a href="http://app/principal/publicaciones/general/4">', $html);
+        $this->assertStringContainsString('<li class="is-important"><a href="http://app/principal/publicaciones/general/4" data-publication-dialog="publication-general-4">', $html);
+        $this->assertStringContainsString('<dialog class="publication-dialog is-important" id="publication-general-4"', $html);
         $this->assertStringContainsString('<span class="publication-source">General</span>', $html);
         $this->assertStringContainsString('<span class="publication-importance is-important">Importante</span>', $html);
         $this->assertStringContainsString('<a class="btn btn-primary" href="http://app/mipg/procesos/publicaciones/crear">Crear +</a>', $html);
@@ -143,11 +144,10 @@ final class HomeTemplateTest extends TestCase
             ],
         ]);
 
-        $this->assertStringContainsString('<dialog class="announcement" id="publication-announcement"', $html);
-        $this->assertStringContainsString('Anuncio importante', $html);
-        $this->assertStringContainsString('<h3>Cierre &lt;hoy&gt;</h3>', $html);
+        $this->assertStringContainsString('<dialog class="publication-dialog is-urgent" id="publication-announcement"', $html);
+        $this->assertStringContainsString('<span>Anuncio importante</span>', $html);
+        $this->assertStringContainsString('Cierre &lt;hoy&gt;</h2>', $html);
         $this->assertStringContainsString('<p><strong>Atención</strong></p>', $html);
-        $this->assertStringContainsString('href="http://app/principal/publicaciones/general/4"', $html);
         $this->assertStringContainsString('href="https://ideal-10.com/cierre" target="_blank" rel="noopener noreferrer"', $html);
     }
 

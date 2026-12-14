@@ -54,6 +54,10 @@
             $data['menu'] = false;
             /* Nothing on the page is rendered by Vue: it paints with the header. */
             $data['cloak'] = false;
+            /* The list opens each publication in a modal. */
+            if ($data['publication'] === null) {
+                $data['js'] = "publicaciones.js";
+            }
             $this->view->getView($this,"publicaciones",$data);
         }
     }

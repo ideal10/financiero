@@ -29,8 +29,10 @@ final class PublicationViewsTest extends TestCase
         $this->assertStringContainsString('href="http://app/principal/publicaciones/general/4"', $html);
         $this->assertStringContainsString('Cierre &lt;vigencia&gt;', $html);
         $this->assertStringContainsString('<span class="publication-importance is-urgent">Urgente</span>', $html);
-        $this->assertSame(1, substr_count($html, 'publication-source'));
-        $this->assertStringContainsString('href="http://app/principal/publicaciones/entidad/7"', $html);
+        $this->assertSame(1, substr_count($html, '<span class="publication-source">General</span>'));
+        $this->assertStringContainsString('href="http://app/principal/publicaciones/entidad/7" data-publication-dialog="publication-entidad-7"', $html);
+        $this->assertStringContainsString('<dialog class="publication-dialog is-urgent" id="publication-general-4"', $html);
+        $this->assertStringContainsString('<dialog class="publication-dialog is-normal" id="publication-entidad-7"', $html);
     }
 
     public function test_the_reader_page_shows_the_content_and_the_link(): void

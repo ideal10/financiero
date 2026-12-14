@@ -64,7 +64,7 @@
                     <span class="home-panel-text"><?=$e(($eventTypes[$event->typeCode]->label ?? 'Evento').' - '.$event->description)?></span>
                 </a></li>
                 <?php } } else { foreach (array_slice($publications, 0, $panelLimit) as $publication) { ?>
-                <li<?= $publication->importance->standsOut() ? ' class="is-'.$e($publication->importance->value).'"' : '' ?>><a href="<?=$e($publication->url(URL))?>">
+                <li<?= $publication->importance->standsOut() ? ' class="is-'.$e($publication->importance->value).'"' : '' ?>><a href="<?=$e($publication->url(URL))?>"<?= \App\Home\Publications\PublicationDialog::linkAttributes($publication) ?>>
                     <span class="home-panel-date"><?=$e($shortDate($publication->date))?></span>
                     <?php if ($publication->imageUrl !== null) { ?><img src="<?=$e($publication->imageUrl)?>" alt="" loading="lazy"><?php } ?>
                     <span class="home-panel-text"><?=$e($publication->title)?></span>
@@ -84,25 +84,7 @@
     </svg>
 </div>
 
-<?php if ($announcements !== []) { ?>
-<?php /* The urgent publications, announced once per session when the user logs in (opened by inicio.js). */ ?>
-<dialog class="announcement" id="publication-announcement" aria-labelledby="announcement-title">
-    <h2 id="announcement-title" class="announcement-heading"><?= count($announcements) === 1 ? 'Anuncio importante' : 'Anuncios importantes' ?></h2>
-    <div class="announcement-body">
-        <?php foreach ($announcements as $announcement) { ?>
-        <article class="announcement-item">
-            <p class="publication-meta">
-                <span><?=$e($shortDate($announcement->date))?></span>
-                <?php if ($announcement->source === $general) { ?><span class="publication-source">General · Ideal 10</span><?php } ?>
-            </p>
-            <h3><?=$e($announcement->title)?></h3>
-            <?php if ($announcement->imageUrl !== null) { ?><img src="<?=$e($announcement->imageUrl)?>" alt=""><?php } ?>
-            <div class="help-article"><?= $announcement->html /* Rendered from Markdown with raw HTML stripped. */ ?></div>
-            <p><a href="<?=$e($announcement->url(URL))?>">Ver la publicación</a><?php if ($announcement->link !== null) { ?> · <a href="<?=$e($announcement->link)?>" target="_blank" rel="noopener noreferrer">Abrir enlace</a><?php } ?></p>
-        </article>
-        <?php } ?>
-    </div>
-    <form method="dialog" class="announcement-actions"><button type="submit" class="btn btn-primary" autofocus>Entendido</button></form>
-</dialog>
-<?php } ?>
+<?php /* Each publication listed opens in its modal; the urgent ones are announced once per session after logging in (inicio.js). */ ?>
+<?php foreach (array_slice($publications, 0, $panelLimit) as $publication) { echo \App\Home\Publications\PublicationDialog::dialog($publication); } ?>
+<?= \App\Home\Publications\PublicationDialog::announcement($announcements) ?>
 <?php footerAdmin($data); ?>

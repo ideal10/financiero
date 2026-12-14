@@ -1,8 +1,9 @@
 /*
- * The home page (principal/inicio) is rendered by PHP. The only script left
- * opens the urgent publications' announcement, when there is one.
+ * The home page (principal/inicio) is rendered by PHP. The script opens the
+ * publications in modals and, after logging in, the urgent ones'
+ * announcement.
  */
-const announcement = document.getElementById('publication-announcement');
-if (announcement !== null && typeof announcement.showModal === 'function') {
-    announcement.showModal();
-}
+import { enablePublicationDialogs, openAnnouncement } from './Components/publicationDialogs.js';
+
+enablePublicationDialogs();
+openAnnouncement();

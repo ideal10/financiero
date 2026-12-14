@@ -7,6 +7,7 @@
  * @var array{publication: App\Home\Publications\Publication|null, publications: list<App\Home\Publications\Publication>, notice: string|null, listUrl: string, appUrl: string} $data
  */
 use App\Home\Publications\PublicationSource;
+use App\Home\Publications\PublicationDialog;
 
 $e = App\Html::escape(...);
 $day = static fn (string $date): string => (string) date_create($date)?->format('d/m/Y');
@@ -49,7 +50,7 @@ headerAdmin($data);
     <ul class="publication-cards">
         <?php foreach ($data['publications'] as $item) { ?>
         <li class="publication-card is-<?= $e($item->importance->value) ?>">
-            <a href="<?= $e($item->url($data['appUrl'])) ?>">
+            <a href="<?= $e($item->url($data['appUrl'])) ?>"<?= PublicationDialog::linkAttributes($item) ?>>
                 <?php if ($item->imageUrl !== null) { ?><img src="<?= $e($item->imageUrl) ?>" alt="" loading="lazy"><?php } ?>
                 <span class="publication-meta">
                     <span><?= $e($day($item->date)) ?></span>
@@ -61,6 +62,7 @@ headerAdmin($data);
         </li>
         <?php } ?>
     </ul>
+    <?php foreach ($data['publications'] as $item) { echo PublicationDialog::dialog($item); } ?>
     <?php } ?>
     <?php } ?>
 </div>
