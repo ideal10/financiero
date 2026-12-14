@@ -2755,7 +2755,7 @@
 						"nombre"=>"Agenda Spid",
 						"comando"=>"EPD",
 						"orden"=>5,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-agenda",
 					],
 					[
