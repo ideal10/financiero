@@ -1,5 +1,10 @@
 <?php
-    
+    /**
+     * RETIRED: uploaded the images of the old help editor (Ayuda), whose
+     * articles are now written in ideal-10.com's panel (Financiero › Ayuda)
+     * and read through App\Help\HelpCenter. Nothing calls it anymore; the
+     * images it already uploaded are kept.
+     */
     class TinymceImagenes extends Controllers{
         public function __construct(){
             if (session_status() === PHP_SESSION_NONE) {

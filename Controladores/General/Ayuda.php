@@ -1,4 +1,14 @@
 <?php
+    use App\Help\ArticleLinks;
+    use App\Help\HelpCenter;
+    use App\Help\HelpCenterUnavailable;
+
+    /**
+     * Ayuda (/principal/ayuda/{slug}): the help articles written and
+     * published in ideal-10.com's panel (Financiero › Ayuda), read through
+     * App\Help\HelpCenter. Each user only gets the help of the modules they
+     * can open, plus the general help.
+     */
     class Ayuda extends Controllers{
         public function __construct(){
             if (session_status() === PHP_SESSION_NONE) {
@@ -12,150 +22,68 @@
         }
 
         public function index($params){
-            if(isset($_SESSION['login'])){
-                
-                $duplicar="";
-                if($params != ""){
-                    $params = strClean($params);
-                    $duplicar ="/".$params;
-                    $params = $this->model->selectDato($params)['id'];
-                }
+            $slug = $params != "" ? strClean($params) : "";
 
-                $data['botones'] = [
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/ayuda$duplicar"],
-                    "buscar" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"getSearch(1,'ayuda');isModalAyudaBuscar=true"],
-                    "nuevo" => ["mostrar"=>$_SESSION['id'] == 1,"evento"=>"@click","funcion"=>"openModal()"],
-                ];
+            $data['botones'] = [
+                "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/ayuda".($slug != "" ? "/".$slug : "")],
+                "buscar" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"isModalAyudaBuscar=true"],
+            ];
 
-                $data['titulo'] = "AYUDA";
-                $data['id'] = $params;
-                $data['js'] = "ayuda.js";
-                $data['vue'] = true;
-                $data['menu']= false;
-                $this->view->getView($this,"ayuda",$data);
-            }else{
-                header("location: ".URL."/principal/inicio");
-                die();
-            }
+            $data['titulo'] = "AYUDA";
+            $data['slug'] = $slug;
+            $data['js'] = "ayuda.js";
+            $data['vue'] = true;
+            $data['menu']= false;
+            $this->view->getView($this,"ayuda",$data);
         }
 
         public function getDatosIniciales(){
-            $modulos = $this->model->selectDatos();
-            echo json_encode($modulos,JSON_UNESCAPED_UNICODE);
+            $this->respond(function (HelpCenter $help) {
+                $modules = $help->modules($this->moduleIds());
+                foreach ($modules as &$module) {
+                    foreach ($module['articles'] as &$article) {
+                        $article['enlace'] = URL."/principal/ayuda/".rawurlencode($article['slug']);
+                    }
+                }
+
+                return ["status"=>true,"modulos"=>$modules];
+            });
         }
 
         public function getBuscar(){
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $strBuscar = replaceChar(strClean($_POST['buscar']));
-
-            $request = $this->model->selectBuscar([
-                "pagina_actual"=>$intPaginaNow,
-                "por_pagina"=>$intPaginas,
-                "buscar"=>$strBuscar
+            $this->respond(fn (HelpCenter $help) => [
+                "status"=>true,
+                "data"=>$help->search((string) ($_POST['buscar'] ?? ''), $this->moduleIds()),
             ]);
-
-            echo json_encode($request,JSON_UNESCAPED_UNICODE);
         }
 
-        public function getDatos($id){
-            if($_SESSION['id'] == 1){
-                $id = intval($id);
-                $request = $this->model->selectDato($id);
-                if(!empty($request)){
-                    $arrResponse = ["status"=>true,"data"=>$request,"modulos"=>$this->model->selectDatos()];
-                }else{
-                    $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
+        public function getDatos($slug){
+            $this->respond(function (HelpCenter $help) use ($slug) {
+                $article = $help->article((string) $slug, $this->moduleIds());
+                if ($article === null) {
+                    return ["status"=>false,"msg"=>"El artículo no existe o no está disponible para sus módulos."];
                 }
-            }else{
-                $arrResponse = ["status"=>false,"msg"=>"No tiene permisos."];
-            }
+                $article['html'] = ArticleLinks::absolute($article['html'], URL);
 
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            die();
+                return ["status"=>true,"data"=>$article];
+            });
         }
 
-        public function eliminar($id){
-            if($_SESSION['id'] == 1){
-                $id = intval($id);
-                $request = $this->model->selectDato($id);
-                if(!empty($request)){
-                    try {
-                        $this->model->beginTransaction();
-                        $this->model->deleteDato($id);
-                        $this->model->commit();
-                        
-                        $arrResponse = ["status"=>true,"msg"=>"Datos eliminados","modulos"=>$this->model->selectDatos()];
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        $arrResponse = [
-                            "status"=>false,
-                            "msg"=>"Ha ocurrido un error, intentelo de nuevo.",
-                            "error"=>$e->getTrace()
-                        ];
-                    }
-                    
-                }else{
-                    $arrResponse = ["status"=>false,"msg"=>"Datos no encontrados"];
-                }
-            }else{
-                $arrResponse = ["status"=>false,"msg"=>"No tiene permisos."];
-            }
-
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            die();
+        /** @return list<int> the financiero modules this user can open */
+        private function moduleIds(): array {
+            return array_map('intval', array_column($_SESSION['navegacion'] ?? [], 'id'));
         }
 
-        public function guardar(){
-            if($_SESSION['id'] == 1){
-                $data = json_decode(file_get_contents("php://input"),true);
-                $arrValidaciones = [
-                    "titulo"=>"required;Título",
-                    "descripcion"=>"required;Descripción",
-                ];
-
-                $errores = validator()->validate($arrValidaciones,$data)->getErrors();
-                if(!empty($errores)){
-                    $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
-                }else{
-                    try {
-                        $this->model->beginTransaction();
-
-                        $id = intval($data['id']);
-                        if($id == 0){
-                            $request =$this->model->insertDatos($data);
-                        }else{
-                            $request =$this->model->updateDatos($id,$data);
-                        }
-
-                        if($request !== "existe" && $request > 0){
-                            $arrResponse = [
-                                "status"=>true,
-                                "msg"=>"Datos guardados",
-                                "modulos"=>$this->model->selectDatos()
-                            ];
-                        }else{
-                            $arrResponse = [
-                                "status"=>false,
-                                "msg"=>"El título ya existe, pruebe con otro",
-                            ];
-                        }
-                        
-                        $this->model->commit();
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        $arrResponse = [
-                            "status"=>false,
-                            "msg"=>"Ha ocurrido un error, intentelo de nuevo.",
-                            "error"=>$e->getTrace()
-                        ];
-                    }
-                }
-
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        /** Answers with $read's result, or a message when the help center can't be read. */
+        private function respond(callable $read): void {
+            try {
+                $response = $read(HelpCenter::fromEnv());
+            } catch (HelpCenterUnavailable $e) {
+                error_log($e->getMessage());
+                $response = ["status"=>false,"msg"=>"La ayuda no está disponible en este momento. Intente de nuevo más tarde."];
             }
-            die();
+            $this->response($response);
         }
     }
 ?>
