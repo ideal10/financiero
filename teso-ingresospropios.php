@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 - TESORERIA</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script src="css/calendario.js"></script>
 	<script src="css/programas.js"></script>

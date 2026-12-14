@@ -22,7 +22,7 @@ if (!checkPermisoLegacy("r", "serv-menuPQR.php")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 - SERVICIOS PUBLICOS</title>
+	<title>IDEAL 10 - Servicios publicos</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />

@@ -16,7 +16,7 @@ titlepag();
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 - ALMACEN</title>
+	<title>IDEAL 10 - Almacen</title>
 	<script>
 		function guardar() {
 			document.form2.oculto.value = 2;

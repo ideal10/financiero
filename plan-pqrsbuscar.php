@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
-	<title>IDEAL 10 - PLANEACION ESTRATEGICA</title>
+	<title>IDEAL 10 - Planeacion estrategica</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />

@@ -522,7 +522,7 @@ function barra_imagenes(modulo=""){
 	if(imgmodulo!=""){
 		title = `IDEAL 10 - ${imgmodulo}`;
 	}
-    document.title = title.toUpperCase();
+    document.title = title;
     let html =`
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">

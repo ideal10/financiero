@@ -16,7 +16,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=9">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 - HERRAMIENTAS MIPG</title>
+	<title>IDEAL 10 - Herramientas MIPG</title>
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />

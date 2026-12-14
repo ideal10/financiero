@@ -22,7 +22,7 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 - TESORERIA</title>
+    <title>IDEAL 10 - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
 
     <script>

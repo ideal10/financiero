@@ -21,7 +21,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>IDEAL 10 - SERVICIOS PUBLICOS</title>
+    <title>IDEAL 10 - Servicios publicos</title>
     <script>
         //**************FUNCIONES*********
         function despliegamodal2(_valor, _pag) {

@@ -33,7 +33,6 @@ if (!isset($data['titulo'])) {
 } else {
     $titulo .= " - " . $data['titulo'];
 }
-$tituloDocumento = mb_strtoupper($titulo, 'UTF-8');
 
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
@@ -53,7 +52,7 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
         <meta name="description" content="">
         <meta name="author" content="">
         <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
-		<title><?= $tituloDocumento ?></title>
+		<title><?= $titulo ?></title>
         <link rel="stylesheet" href="<?=URL?>/node_modules/sweetalert2/dist/sweetalert2.min.css">
         <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
 		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">

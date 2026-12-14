@@ -15,7 +15,7 @@ $linkbd_V7->set_charset("utf8");
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 - TESORERIA</title>
+	<title>IDEAL 10 - Tesoreria</title>
 
 	<script>
 		//************* ver reporte ************

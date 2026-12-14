@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 - ACTIVOS FIJOS</title>
+    <title>IDEAL 10 - Activos fijos</title>
     <link href="favicon.ico" rel="shortcut icon" />
 
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />

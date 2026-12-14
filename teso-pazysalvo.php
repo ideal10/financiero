@@ -16,7 +16,7 @@ titlepag();
 <head>
     <meta http-equiv="Content-Type" content="text/html" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>IDEAL 10 - TESORERIA</title>
+    <title>IDEAL 10 - Tesoreria</title>
 
     <script>
         //************* ver reporte ************

@@ -26,7 +26,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 - ALMACEN</title>
+	<title>IDEAL 10 - Almacen</title>
 	<script>
 		//**************FUNCIONES*********
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {

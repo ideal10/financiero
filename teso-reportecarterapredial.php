@@ -21,7 +21,7 @@ ini_set('max_execution_time', 0);
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 - TESORERIA</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>

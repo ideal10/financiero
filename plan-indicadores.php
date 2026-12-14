@@ -13,7 +13,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
-	<title>IDEAL 10 - PLANEACION ESTRATEGICA</title>
+	<title>IDEAL 10 - Planeacion estrategica</title>
 	<script>
 		//************* ver reporte ************
 		//***************************************

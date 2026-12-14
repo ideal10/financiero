@@ -12,7 +12,7 @@
 -----
 <html>
 <head>
-	<title>IDEAL 10 - TESORERIA</title>
+	<title>IDEAL 10 - Tesoreria</title>
 </head>
 <body>
 	<div class="d-flex" style="height:100vh">

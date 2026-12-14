@@ -22,7 +22,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 - PARAMETRIZACIÓN</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script src="css/programas.js"></script>
 	<script src="css/calendario.js"></script>
