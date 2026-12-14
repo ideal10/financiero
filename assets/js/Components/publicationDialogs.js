@@ -12,6 +12,11 @@ export function enablePublicationDialogs() {
                 return;
             }
             event.preventDefault();
+            // Closing gives the focus back to the link; when it was clicked,
+            // let it go, so a scrolling list it sits in moves on.
+            if (event.detail > 0) {
+                dialog.addEventListener('close', () => link.blur(), { once: true });
+            }
             dialog.showModal();
         });
     });

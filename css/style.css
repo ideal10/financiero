@@ -1002,7 +1002,8 @@ li.is-selected > .menu-search-star svg,
 }
 /* The panel's window on its list. inicio.js makes a list that doesn't fit
    scroll up by itself, looping without a jump (the list followed by a copy
-   of itself); it stops while the mouse or the keyboard is on it, and
+   of itself); it stops while the mouse or the keyboard (focus-visible, not
+   a click's leftover focus) is on it, and
    doesn't move for users who ask for reduced motion. */
 .home-panel-viewport{
     max-height: 6.6rem;
@@ -1021,7 +1022,7 @@ li.is-selected > .menu-search-star svg,
     border-top: 1px solid #f1f5f9;
 }
 .home-panel-viewport:hover .home-panel-track,
-.home-panel-viewport:focus-within .home-panel-track{
+.home-panel-viewport:has(:focus-visible) .home-panel-track{
     animation-play-state: paused;
 }
 @keyframes home-panel-ticker{
