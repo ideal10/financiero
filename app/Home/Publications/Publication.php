@@ -48,6 +48,12 @@ final readonly class Publication
         );
     }
 
+    /** Identifies it among both sources, e.g. general:12 or entidad:3. */
+    public function key(): string
+    {
+        return $this->source->value.':'.$this->id;
+    }
+
     /** Its reader page, under financiero's base address. */
     public function url(string $appUrl): string
     {

@@ -146,6 +146,7 @@ final class HomeTemplateTest extends TestCase
         ]);
 
         $this->assertStringContainsString('<dialog class="publication-dialog is-urgent" id="publication-announcement"', $html);
+        $this->assertStringContainsString('data-acknowledge-url="http://app/General/Inicio/entendido"', $html);
         $this->assertStringContainsString('<span>Anuncio importante</span>', $html);
         $this->assertStringContainsString('Cierre &lt;hoy&gt;</h2>', $html);
         $this->assertStringContainsString('<p><strong>Atención</strong></p>', $html);

@@ -61,9 +61,22 @@ final class PublicationDialogTest extends TestCase
 
         $this->assertStringContainsString('<dialog class="publication-dialog is-urgent" id="publication-announcement" aria-labelledby="publication-announcement-title-0" data-announcement>', $html);
         $this->assertStringContainsString('<span>Anuncio importante</span>', $html);
-        $this->assertSame(1, substr_count($html, 'data-slide>'));
+        $this->assertSame(1, substr_count($html, 'data-slide data-publication-key='));
         $this->assertStringNotContainsString('data-slide-next', $html);
-        $this->assertStringContainsString('autofocus>Entendido</button>', $html);
+        $this->assertStringContainsString('<button type="submit" class="btn btn-primary" value="acknowledged" autofocus>Entendido</button>', $html);
+        $this->assertStringNotContainsString('data-acknowledge-url', $html);
+    }
+
+    public function test_the_announcement_names_its_publications_and_where_to_acknowledge_them(): void
+    {
+        $html = PublicationDialog::announcement([
+            $this->publication(1, Importance::Urgent),
+            $this->publication(9, Importance::Urgent, source: PublicationSource::Entity),
+        ], 'http://app/General/Inicio/entendido?a=1&b=2');
+
+        $this->assertStringContainsString(' data-announcement data-acknowledge-url="http://app/General/Inicio/entendido?a=1&amp;b=2">', $html);
+        $this->assertStringContainsString('data-slide data-publication-key="general:1">', $html);
+        $this->assertStringContainsString('data-slide hidden data-publication-key="entidad:9">', $html);
     }
 
     public function test_several_announcements_show_one_at_a_time(): void
@@ -75,8 +88,8 @@ final class PublicationDialogTest extends TestCase
         ]);
 
         $this->assertStringContainsString('<span>3 anuncios importantes</span>', $html);
-        $this->assertSame(1, substr_count($html, 'data-slide>'));
-        $this->assertSame(2, substr_count($html, 'data-slide hidden>'));
+        $this->assertSame(1, substr_count($html, 'data-slide data-publication-key='));
+        $this->assertSame(2, substr_count($html, 'data-slide hidden data-publication-key='));
         $this->assertStringContainsString('id="publication-announcement-title-2"', $html);
         $this->assertStringContainsString('<button type="button" class="btn btn-secondary" data-slide-previous disabled>Anterior</button>', $html);
         $this->assertStringContainsString('<span class="publication-dialog-pager" data-slide-position>1 de 3</span>', $html);

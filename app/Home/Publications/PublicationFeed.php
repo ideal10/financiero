@@ -52,30 +52,28 @@ final readonly class PublicationFeed
     }
 
     /**
-     * The urgent ones not announced yet in this session, which the home
-     * page shows in a dialog when the user logs in. They are noted as
-     * announced, so each shows once per session.
+     * The urgent ones the user has not acknowledged ("Entendido") and that
+     * were not announced yet in this session, which the home page shows in a
+     * dialog when the user logs in. They are noted as announced, so one not
+     * acknowledged shows again only in the next session.
      *
      * @param  list<Publication>  $publications
      * @param  array<string, mixed>  $session  `$_SESSION`
+     * @param  list<string>  $acknowledged  keys (Publication::key()) the user acknowledged
      * @return list<Publication>
      */
-    public static function toAnnounce(array $publications, array &$session): array
+    public static function toAnnounce(array $publications, array &$session, array $acknowledged = []): array
     {
         $announced = is_array($session['announcedPublications'] ?? null) ? $session['announcedPublications'] : [];
         $pending = array_values(array_filter(
             $publications,
             static fn (Publication $publication): bool => $publication->importance === Importance::Urgent
-                && ! in_array(self::key($publication), $announced, true)
+                && ! in_array($publication->key(), $announced, true)
+                && ! in_array($publication->key(), $acknowledged, true)
         ));
-        $session['announcedPublications'] = [...$announced, ...array_map(self::key(...), $pending)];
+        $session['announcedPublications'] = [...$announced, ...array_map(static fn (Publication $publication): string => $publication->key(), $pending)];
 
         return $pending;
-    }
-
-    private static function key(Publication $publication): string
-    {
-        return $publication->source->value . ':' . $publication->id;
     }
 
     private function toPublication(EntityPublication $publication): Publication

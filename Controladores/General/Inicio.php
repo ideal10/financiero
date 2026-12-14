@@ -42,10 +42,10 @@
                 $feed = new \App\Home\HomeFeedRepository($connection);
                 $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
                 /* The general publications (ideal-10.com) and the entity's own;
-                   the urgent ones are announced once per session, right after
-                   logging in. */
+                   the urgent ones are announced right after logging in, once
+                   per session, until the user acknowledges them. */
                 $data['publications'] = \App\Home\Publications\HomePublications::forCurrentTenant()->active($_SESSION, date('Y-m-d'), time());
-                $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION);
+                $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION, $this->acknowledgedPublications($connection));
                 $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
                 $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($connection);
                 $data['eventos'] = (new \App\Planning\Agenda\EventRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
@@ -160,6 +160,39 @@
             \App\Home\PinnedOptionCache::replace($_SESSION, $pinned);
             echo json_encode(["status"=>true,"favorites"=>\App\Home\FavoriteOptions::shown($pinned, $visible)], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
             die();
+        }
+
+        /**
+         * Notes the urgent publications the user acknowledged ("Entendido")
+         * in the home page's announcement, so it does not show them again.
+         * Posted keys: keys[] = Publication::key().
+         */
+        public function entendido(){
+            header('Content-Type: application/json; charset=utf-8');
+            $keys = array_values(array_filter((array) ($_POST['keys'] ?? []), 'is_string'));
+            if (empty($_SESSION['login']) || $_SERVER['REQUEST_METHOD'] !== 'POST' || $keys === []) {
+                echo json_encode(["status"=>false], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+            (new \App\Home\Publications\AcknowledgedPublicationRepository(\App\Database::mysqli()))->acknowledge((int) $_SESSION['id'], array_slice($keys, 0, 50));
+            echo json_encode(["status"=>true], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+
+        /**
+         * The keys of the urgent publications the user acknowledged; none
+         * when the table is not migrated yet.
+         *
+         * @return list<string>
+         */
+        private function acknowledgedPublications(\mysqli $connection): array
+        {
+            try {
+                return (new \App\Home\Publications\AcknowledgedPublicationRepository($connection))->keysFor((int) ($_SESSION['id'] ?? 0));
+            } catch (\RuntimeException $e) {
+                error_log('Acknowledged publications unavailable: '.$e->getMessage());
+                return [];
+            }
         }
 
         /**

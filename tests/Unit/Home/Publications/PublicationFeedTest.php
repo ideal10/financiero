@@ -74,4 +74,18 @@ final class PublicationFeedTest extends TestCase
         $newer = self::general(5, '2026-12-14', Importance::Urgent);
         $this->assertSame([$newer], PublicationFeed::toAnnounce([$newer, $urgent], $session));
     }
+
+    public function test_urgent_ones_the_user_acknowledged_are_not_announced_again(): void
+    {
+        $session = [];
+        $acknowledged = self::general(1, '2026-12-10', Importance::Urgent);
+        $pending = self::general(2, '2026-12-11', Importance::Urgent);
+
+        $this->assertSame([$pending], PublicationFeed::toAnnounce([$pending, $acknowledged], $session, ['general:1', 'entidad:2']));
+    }
+
+    public function test_a_publication_key_names_its_source_and_id(): void
+    {
+        $this->assertSame('general:7', self::general(7, '2026-12-10')->key());
+    }
 }

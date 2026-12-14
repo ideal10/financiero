@@ -2,7 +2,9 @@
  * The publications' modals (App\Home\Publications\PublicationDialog). A link
  * with data-publication-dialog="<id>" opens that modal instead of the reader
  * page it points to; clicking outside a publication's modal closes it. The
- * urgent ones' announcement opens by itself and shows one at a time.
+ * urgent ones' announcement opens by itself and shows one at a time;
+ * "Entendido" notes the ones seen as acknowledged, so they are not announced
+ * again.
  */
 export function enablePublicationDialogs() {
     document.querySelectorAll('[data-publication-dialog]').forEach((link) => {
@@ -40,10 +42,12 @@ export function openAnnouncement() {
     const previous = dialog.querySelector('[data-slide-previous]');
     const next = dialog.querySelector('[data-slide-next]');
     const position = dialog.querySelector('[data-slide-position]');
+    const seen = new Set();
     let current = 0;
 
     const show = (index) => {
         current = index;
+        seen.add(index);
         slides.forEach((slide, i) => { slide.hidden = i !== index; });
         dialog.setAttribute('aria-labelledby', 'publication-announcement-title-' + index);
         if (position !== null) {
@@ -56,6 +60,20 @@ export function openAnnouncement() {
 
     previous?.addEventListener('click', () => show(current - 1));
     next?.addEventListener('click', () => show(current + 1));
+    dialog.addEventListener('close', () => {
+        if (dialog.returnValue === 'acknowledged') {
+            acknowledge(dialog.dataset.acknowledgeUrl, [...seen].map((index) => slides[index].dataset.publicationKey));
+        }
+    }, { once: true });
     show(0);
     dialog.showModal();
+}
+
+function acknowledge(url, keys) {
+    if (!url || keys.length === 0) {
+        return;
+    }
+    const body = new FormData();
+    keys.forEach((key) => body.append('keys[]', key));
+    fetch(url, { method: 'POST', body, keepalive: true }).catch(() => {});
 }

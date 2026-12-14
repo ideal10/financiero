@@ -87,7 +87,7 @@
     </svg>
 </div>
 
-<?php /* Each publication listed opens in its modal; the urgent ones are announced once per session after logging in (inicio.js). */ ?>
+<?php /* Each publication listed opens in its modal; the urgent ones are announced after logging in until the user acknowledges them (inicio.js). */ ?>
 <?php foreach (array_slice($publications, 0, $panelLimit) as $publication) { echo \App\Home\Publications\PublicationDialog::dialog($publication); } ?>
-<?= \App\Home\Publications\PublicationDialog::announcement($announcements) ?>
+<?= \App\Home\Publications\PublicationDialog::announcement($announcements, URL.'/General/Inicio/entendido') ?>
 <?php footerAdmin($data); ?>

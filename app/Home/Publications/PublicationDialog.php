@@ -46,10 +46,13 @@ final class PublicationDialog
     /**
      * The urgent publications' announcement: one at a time, with
      * Anterior / Siguiente when there are several and "Entendido" to close.
+     * "Entendido" posts the keys of the ones seen to $acknowledgeUrl, so
+     * they are not announced to the user again; closing it otherwise
+     * (×, Esc) leaves them for the next session.
      *
      * @param  list<Publication>  $publications
      */
-    public static function announcement(array $publications): string
+    public static function announcement(array $publications, string $acknowledgeUrl = ''): string
     {
         if ($publications === []) {
             return '';
@@ -58,7 +61,7 @@ final class PublicationDialog
         $total = count($publications);
         $slides = '';
         foreach ($publications as $index => $publication) {
-            $slides .= '<section class="publication-dialog-scroll" data-slide'.($index === 0 ? '' : ' hidden').'>'
+            $slides .= '<section class="publication-dialog-scroll" data-slide'.($index === 0 ? '' : ' hidden').' data-publication-key="'.Html::escape($publication->key()).'">'
                 .self::article($publication, 'publication-announcement-title-'.$index)
                 .self::linkButton($publication, inline: true)
                 .'</section>';
@@ -68,11 +71,12 @@ final class PublicationDialog
             .'<span class="publication-dialog-pager" data-slide-position>1 de '.$total.'</span>'
             .'<button type="button" class="btn btn-secondary" data-slide-next>Siguiente</button>';
 
-        return '<dialog class="publication-dialog is-urgent" id="publication-announcement" aria-labelledby="publication-announcement-title-0" data-announcement>'
+        return '<dialog class="publication-dialog is-urgent" id="publication-announcement" aria-labelledby="publication-announcement-title-0" data-announcement'
+            .($acknowledgeUrl === '' ? '' : ' data-acknowledge-url="'.Html::escape($acknowledgeUrl).'"').'>'
             .self::band($total === 1 ? 'Anuncio importante' : $total.' anuncios importantes')
             .$slides
             .'<footer class="publication-dialog-footer">'.$pager
-            .'<form method="dialog"><button type="submit" class="btn btn-primary" autofocus>Entendido</button></form>'
+            .'<form method="dialog"><button type="submit" class="btn btn-primary" value="acknowledged" autofocus>Entendido</button></form>'
             .'</footer>'
             .'</dialog>';
     }
