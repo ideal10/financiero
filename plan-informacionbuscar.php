@@ -1,4 +1,14 @@
 <?php
+/**
+ * RETIRED: "Publicaciones Spid" (infor_interes) is replaced by Herramientas
+ * MIPG > Procesos > Publicaciones (mipg/procesos/publicaciones/buscar,
+ * App\Home\Publications): the entity's own publications, shown on the home
+ * page with the general ones from ideal-10.com. The menu option now points
+ * there; this page only forwards old links and bookmarks. The code below is
+ * kept only as a record; infor_interes is left untouched.
+ */
+header('Location: mipg/procesos/publicaciones/buscar');
+exit;
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

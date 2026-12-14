@@ -24,6 +24,8 @@
 	WHERE tb1.estado='AN' AND tb1.usuariocon = '$_SESSION[cedulausu]' AND YEAR(tb1.fechasig) = '$vigencia'
 	AND tb2.usuarior = '$_SESSION[cedulausu]'
 	ORDER BY tb1.codigo ASC;";
+	/* RETIRED: the legacy publications (infor_interes) are no longer kept up; the home page
+	   (principal/inicio) shows App\Home\Publications instead. */
 	$sqlPublicacion = "SELECT *,DATE_FORMAT(fecha_inicio,'%d/%m/%Y') as fecha FROM infor_interes ORDER BY DATE(fecha_inicio) DESC";
 	$arrPublicacion = ($legacyQueryResult = mysqli_query($linkbd,$sqlPublicacion)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];
 	$arrTareas = ($legacyQueryResult = mysqli_query($linkbd,$sqlTareas)) instanceof \mysqli_result ? mysqli_fetch_all($legacyQueryResult,MYSQLI_ASSOC) : [];

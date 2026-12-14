@@ -1,4 +1,12 @@
 <?php
+/**
+ * RETIRED: creating a legacy publication (infor_interes). New ones are
+ * written at mipg/procesos/publicaciones/crear (App\Home\Publications);
+ * this page only forwards old links there. The code below is kept only as a
+ * record.
+ */
+header('Location: mipg/procesos/publicaciones/crear');
+exit;
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

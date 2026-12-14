@@ -1,4 +1,12 @@
 <?php
+/**
+ * RETIRED: editing a legacy publication (infor_interes), which are no longer
+ * shown. Publications are managed at mipg/procesos/publicaciones/buscar
+ * (App\Home\Publications); this page only forwards old links there. The
+ * code below is kept only as a record.
+ */
+header('Location: mipg/procesos/publicaciones/buscar');
+exit;
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

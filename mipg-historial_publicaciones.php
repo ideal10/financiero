@@ -1,4 +1,13 @@
 <?php
+/**
+ * RETIRED: the history of the legacy publications (infor_interes), which are
+ * no longer shown. Every active publication, general (ideal-10.com) and the
+ * entity's own, is listed at principal/publicaciones (App\Home\Publications);
+ * this page only forwards old links there. The code below is kept only as a
+ * record.
+ */
+header('Location: principal/publicaciones');
+exit;
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
