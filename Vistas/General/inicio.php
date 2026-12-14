@@ -2,7 +2,8 @@
     headerAdmin($data); 
     $e = \App\Html::escape(...);
     $modules = $data['modules'] ?? [];
-    $panelLimit = 5;
+    /* Items each panel lists; they scroll by themselves when they don't fit (inicio.js). */
+    $panelLimit = 10;
     $tasks = $data['tasks'] ?? [];
     $events = $data['eventos'] ?? [];
     $eventTypes = $data['tiposEvento'] ?? [];
@@ -54,6 +55,7 @@
             <?php if ($panel['total'] === 0) { ?>
             <p class="home-panel-empty"><?=$e($panel['empty'])?></p>
             <?php } else { ?>
+            <div class="home-panel-viewport" data-ticker>
             <ul class="home-panel-list">
                 <?php if ($index === 0) { foreach (array_slice($tasks, 0, $panelLimit) as $task) { ?>
                 <li><a href="<?=$e($task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
@@ -73,6 +75,7 @@
                 </a></li>
                 <?php } } ?>
             </ul>
+            </div>
             <?php } ?>
         </section>
         <?php } ?>

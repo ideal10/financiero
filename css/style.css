@@ -1000,9 +1000,48 @@ li.is-selected > .menu-search-star svg,
     line-height: 1.5rem;
     text-align: center;
 }
-.home-panel-list{
+/* The panel's window on its list. inicio.js makes a list that doesn't fit
+   scroll up by itself, looping without a jump (the list followed by a copy
+   of itself); it stops while the mouse or the keyboard is on it, and
+   doesn't move for users who ask for reduced motion. */
+.home-panel-viewport{
     max-height: 6.6rem;
     overflow-y: auto;
+}
+.home-panel-viewport.is-ticking{
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 0.6rem, #000 calc(100% - 0.6rem), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 0.6rem, #000 calc(100% - 0.6rem), transparent 100%);
+}
+.home-panel-track{
+    animation: home-panel-ticker var(--ticker-duration, 20s) linear infinite;
+    will-change: transform;
+}
+.home-panel-track > .home-panel-list + .home-panel-list{
+    border-top: 1px solid #f1f5f9;
+}
+.home-panel-viewport:hover .home-panel-track,
+.home-panel-viewport:focus-within .home-panel-track{
+    animation-play-state: paused;
+}
+@keyframes home-panel-ticker{
+    from{ transform: translateY(0); }
+    to{ transform: translateY(-50%); }
+}
+@media (prefers-reduced-motion: reduce){
+    .home-panel-viewport.is-ticking{
+        overflow-y: auto;
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .home-panel-track{
+        animation: none;
+    }
+    .home-panel-track > [aria-hidden="true"]{
+        display: none;
+    }
+}
+.home-panel-list{
     margin: 0;
     padding: 0;
     list-style: none;
