@@ -464,13 +464,11 @@ trait ObligacionesRegistroTrait
         $cuentasCredito = [];
         foreach ($rubros as $d) {
             $cuenta = $d["cuenta_destino"]["credito_seleccionada"];
-            if(!isset($cuentasCredito[$cuenta])){
-                $cuentasCredito[$cuenta] = [
-                    "cuenta" => $cuenta,
-                    "saldo" => 0,
-                    "descripcion" => "Causacion " . $d["cuenta"]["nombre"]
-                ];
-            }
+            $cuentasCredito[$cuenta] ??= [
+                "cuenta" => $cuenta,
+                "saldo" => 0,
+                "descripcion" => "Causacion " . $d["cuenta"]["nombre"]
+            ];
             $cuentasCredito[$cuenta]["saldo"] += floatval($d["saldo"]);
         }
         $cuentasCredito = array_values($cuentasCredito);

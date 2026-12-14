@@ -155,7 +155,7 @@
 
                     $longX = $posX + 15;
                     foreach($this->arrFirmas as $f){
-                        if(strpos(strtolower($f["cargo"] ?? ""), 'alcalde') !== false){
+                        if(str_contains(strtolower($f["cargo"] ?? ""), 'alcalde')){
                             $rutaFirma = $this->strFirmasDir . 'firma_alcalde.png';
                             if(file_exists($rutaFirma)){
                                 $this->Image($rutaFirma, $longX, $yFirma - 2, 50, 18, 'PNG');

@@ -163,9 +163,7 @@
             $request = $con->select_all($sql,[$vigencia, $idDestino]);
 
             if(!empty($request)){
-                $idsDetalle = array_values(array_unique(array_filter(array_column($request, "id"), function($id){
-                    return $id !== "" && $id !== null;
-                })));
+                $idsDetalle = array_values(array_unique(array_filter(array_column($request, "id"), fn($id) => $id !== "" && $id !== null)));
 
                 if(!empty($idsDetalle)){
                     $placeholders = implode(",", array_fill(0, count($idsDetalle), "?"));

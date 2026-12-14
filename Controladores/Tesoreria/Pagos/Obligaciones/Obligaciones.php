@@ -643,15 +643,11 @@
                         ['label' => 'Obligación', 'key' => 'id_orden', 'align' => 'center'],
                         ['label' => 'Vigencia',   'key' => 'vigencia', 'align' => 'center'],
                         ['label' => 'Numero RP',  'key' => 'id_rp',    'align' => 'center'],
-                        ['label' => 'Tercero',    'key' => function ($item) {
-                            return trim(($item['tercero'] ?? '') . ' - ' . ($item['nombre'] ?? ''));
-                        }],
+                        ['label' => 'Tercero',    'key' => fn($item) => trim(($item['tercero'] ?? '') . ' - ' . ($item['nombre'] ?? ''))],
                         ['label' => 'Detalle',    'key' => 'conceptorden', 'width' => 70],
                         ['label' => 'Valor',      'key' => 'valorpagar', 'format' => 'currency', 'align' => 'right'],
                         ['label' => 'Fecha',      'key' => 'fecha', 'align' => 'center'],
-                        ['label' => 'Estado',     'key' => function ($item) use ($estadosMap) {
-                            return $estadosMap[$item['estado'] ?? ''] ?? 'Desconocido';
-                        }, 'align' => 'center'],
+                        ['label' => 'Estado',     'key' => fn($item) => $estadosMap[$item['estado'] ?? ''] ?? 'Desconocido', 'align' => 'center'],
                     ],
                     'datos' => $datos,
                 ]);

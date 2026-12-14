@@ -257,9 +257,7 @@ trait ObligacionesConsultasTrait
                 ($c["seccion_presupuestal"] ?? "").
                 ($c["bpim"] ?? "");
             $mapaCuentas[$llave] = $c;
-            if(!isset($mapaCuentasPorRubro[$c["rubro"]])){
-                $mapaCuentasPorRubro[$c["rubro"]] = $c;
-            }
+            $mapaCuentasPorRubro[$c["rubro"]] ??= $c;
         }
 
         $detalleRows = $this->select_all(
