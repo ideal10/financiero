@@ -39,22 +39,25 @@ const app = {
                 body.append('image', this.image);
             }
 
+            // The loader covers everything, Swal included: it goes away as
+            // soon as the answer arrives, before any message is shown.
+            let result;
             this.isLoading = true;
             try {
-                const response = await fetch(this.urls.save, { method: 'POST', body });
-                const result = await response.json();
-                this.errors = result.errors ?? {};
-                if (!result.status) {
-                    Swal.fire('Error', result.msg, 'error');
-                    return;
-                }
-                await Swal.fire('Guardado', result.msg, 'success');
-                window.location.href = this.urls.view + result.id;
+                result = await (await fetch(this.urls.save, { method: 'POST', body })).json();
             } catch {
-                Swal.fire('Error', 'No se pudo guardar. Intente de nuevo.', 'error');
+                result = { status: false, msg: 'No se pudo guardar. Intente de nuevo.' };
             } finally {
                 this.isLoading = false;
             }
+
+            this.errors = result.errors ?? {};
+            if (!result.status) {
+                Swal.fire('Error', result.msg, 'error');
+                return;
+            }
+            await Swal.fire('Guardado', result.msg, 'success');
+            window.location.href = this.urls.view + result.id;
         },
         async remove() {
             const answer = await Swal.fire({
@@ -71,7 +74,15 @@ const app = {
 
             const body = new FormData();
             body.append('id', this.id);
-            const result = await (await fetch(this.urls.delete, { method: 'POST', body })).json();
+            let result;
+            this.isLoading = true;
+            try {
+                result = await (await fetch(this.urls.delete, { method: 'POST', body })).json();
+            } catch {
+                result = { status: false, msg: 'No se pudo eliminar. Intente de nuevo.' };
+            } finally {
+                this.isLoading = false;
+            }
             if (!result.status) {
                 Swal.fire('Error', result.msg, 'error');
                 return;
