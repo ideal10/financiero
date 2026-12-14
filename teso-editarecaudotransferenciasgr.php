@@ -11,7 +11,7 @@ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - TESORERIA</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		//************* ver reporte ************

@@ -25,7 +25,7 @@ $filtro = $_GET['filtro'];
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - CONTABILIDAD</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		//************* ver reporte ************

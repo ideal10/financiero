@@ -21,7 +21,7 @@ ini_set('max_execution_time', 100000);
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - TESORERIA</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {

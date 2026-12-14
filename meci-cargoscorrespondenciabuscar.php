@@ -13,7 +13,7 @@ date_default_timezone_set("America/Bogota");
 
 <head>
 	<?php require "head.php"; ?>
-	<title>IDEAL 10 SAS - Herramientas MIPG</title>
+	<title>IDEAL 10 - HERRAMIENTAS MIPG</title>
 	<script>
 		function verUltimaPos(idcta, filas, filtro) {
 			var scrtop = $('#divdet').scrollTop();

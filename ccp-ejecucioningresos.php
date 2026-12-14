@@ -21,7 +21,7 @@ $maxVersion = ultimaVersionIngresosCCPET();
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Presupuesto</title>
+    <title>IDEAL 10 - PRESUPUESTO</title>
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />

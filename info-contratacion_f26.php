@@ -16,7 +16,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 <head>
     <?php require 'head.php'; ?>
-    <title>IDEAL 10 SAS - Informes</title>
+    <title>IDEAL 10 - INFORMES</title>
     <script>
         function csv() {
             document.form2.action = "info-reportecontratacion_f26_csv.php";

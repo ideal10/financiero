@@ -17,7 +17,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - CONTABILIDAD</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		function guardar() {

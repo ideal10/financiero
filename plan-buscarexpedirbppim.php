@@ -12,7 +12,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Planeacion estrategica</title>
+	<title>IDEAL 10 - PLANEACION ESTRATEGICA</title>
 	<script>
 		function entra(id) {
 			window.location.href = 'plan-editarexpedirbppim.php?id=' + id;

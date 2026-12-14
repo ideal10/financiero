@@ -14,7 +14,7 @@ date_default_timezone_set("America/Bogota");
 
 <head>
 	<?php require "head.php"; ?>
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - ALMACEN</title>
 	<script>
 		function despliegamodal2(_valor, _pag, cod01, cod02) {
 			document.getElementById("bgventanamodal2").style.visibility = _valor;

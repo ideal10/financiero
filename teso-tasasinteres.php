@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - TESORERIA</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script>

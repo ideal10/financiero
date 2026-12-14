@@ -189,7 +189,7 @@ CODE_SAMPLE,
         if (preg_match_all('~<title\b[^>]*>[^<\x1A]*</title>~i', $html) !== 1 || preg_match_all('~<title\b~i', $html) !== 1) {
             return $html;
         }
-        $title = 'IDEAL 10 SAS'.(isset(self::MODULE_TITLES[$module]) ? ' - '.self::MODULE_TITLES[$module] : '');
+        $title = mb_strtoupper('IDEAL 10'.(isset(self::MODULE_TITLES[$module]) ? ' - '.self::MODULE_TITLES[$module] : ''), 'UTF-8');
 
         return preg_replace('~(<title\b[^>]*>)[^<]*(</title>)~i', '${1}'.$title.'${2}', $html, 1);
     }
