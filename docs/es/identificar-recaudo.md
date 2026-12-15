@@ -79,7 +79,7 @@ líneas de ambos no se tocan. No deja auditoría, como el legacy.
 
 ### Permisos
 
-Los de la opción del menú (`teso-identificar`): `r` para buscar, ver, PDF y
+Los de la opción del menú (`tesoreria/recaudos/identificar/buscar`; en las sesiones abiertas antes de que el menú apuntara aquí, los de `teso-identificar`): `r` para buscar, ver, PDF y
 Excel; `w` para crear y anular. No usa `d`.
 
 ## Dónde vive el código
@@ -149,7 +149,7 @@ de la lógica:
 Las páginas legacy quedan como redirecciones (marcadas `RETIRED`, con su código
 como registro):
 
-- `teso-identificar.php` lleva a Crear; el menú sigue apuntando ahí.
+- `teso-identificar.php` lleva a Crear. La opción del menú (`Librerias/services/Navegacion/Utiles/Variables.php`) apunta directo a `tesoreria/recaudos/identificar/buscar`, y cada base la toma al iniciar sesión.
 - `teso-buscaidentificar.php` lleva a Buscar; `?idcta=N` pasa a `?recibo=N`.
 - `teso-editaidentificar.php?idrecaudo=N` lleva a Ver del ingreso N.
 - `teso-pdfidentificar.php`, `teso-ingresosidentificarexcel.php`,

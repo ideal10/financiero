@@ -1060,7 +1060,7 @@
 						"comando"=>"TBI",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"teso-identificar",
+						"ruta"=>"tesoreria/recaudos/identificar/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.111",
@@ -1117,7 +1117,7 @@
 						"comando"=>"TBH",
 						"orden"=>11,
 						"estado"=>1,
-						"ruta"=>"teso-sinidentificar",
+						"ruta"=>"tesoreria/recaudos/por-clasificar/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.109",

@@ -29,7 +29,13 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class IdentificarRecaudo extends Controllers
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'teso-identificar';
+    private const string OPTION = 'tesoreria/recaudos/identificar/buscar';
+
+    /**
+     * The option's former path, which sessions started before the menu
+     * pointed here still carry their permissions under.
+     */
+    private const string LEGACY_OPTION = 'teso-identificar';
 
     private const string CREATE_URL = '/tesoreria/recaudos/identificar/crear';
 
@@ -60,7 +66,7 @@ class IdentificarRecaudo extends Controllers
         $data['botones'] = [
             'nuevo' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
             'guardar' => ['mostrar' => true, 'funcion' => 'save()'],
-            'buscar' => ['mostrar' => checkPermiso('r', self::OPTION), 'url' => URL.self::SEARCH_URL],
+            'buscar' => ['mostrar' => checkPermiso('r', $this->option()), 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::CREATE_URL],
         ];
         $data['titulo_pagina'] = self::TITLE;
@@ -76,7 +82,7 @@ class IdentificarRecaudo extends Controllers
         $this->requirePermission('r');
 
         $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'excel' => ['mostrar' => true, 'funcion' => 'excel()'],
         ];
@@ -97,7 +103,7 @@ class IdentificarRecaudo extends Controllers
 
         $number = (int) explode(',', (string) $params)[0];
         $data['botones'] = [
-            'nuevo' => ['mostrar' => checkPermiso('w', self::OPTION), 'url' => URL.self::CREATE_URL],
+            'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
             'duplicar_ventana' => ['mostrar' => true, 'url' => URL.self::VIEW_URL.$number],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],
@@ -318,9 +324,17 @@ class IdentificarRecaudo extends Controllers
         return new IdentificationRepository(Database::mysqli());
     }
 
+    /**
+     * The path the session's permissions for this screen are kept under.
+     */
+    private function option(): string
+    {
+        return isset($_SESSION['opciones_permisos'][self::OPTION]) ? self::OPTION : self::LEGACY_OPTION;
+    }
+
     private function requirePermission(string $permission, bool $json = false): void
     {
-        if (checkPermiso($permission, self::OPTION)) {
+        if (checkPermiso($permission, $this->option())) {
             return;
         }
 
