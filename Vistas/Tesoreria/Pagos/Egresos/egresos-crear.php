@@ -2,6 +2,7 @@
     headerAdmin($data);
     getModal("Tesoreria/modalOrdenesPago", $data);
     getModal("Tesoreria/modalCuentasBancariasEgreso", $data);
+    getModal("Tesoreria/modalCuentasCaja", $data);
     getModal("Tesoreria/modalMediosPago", $data);
 ?>
 <div>
@@ -44,7 +45,7 @@
             </div>
 
             <div class="form-control w-25" v-if="objForm.forma_pago == 'cheque'">
-                <label class="form-label">N° Cheque <span class="text-danger fw-bolder">*</span>:</label>
+                <label class="form-label">N° Cheque:</label>
                 <input type="text" v-model="objForm.numero_cheque">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
                     <li class="text-danger" v-for="(data,index) in errores.numero_cheque" :key="index">{{data}}</li>
@@ -52,7 +53,7 @@
             </div>
 
             <div class="form-control w-25" v-if="objForm.forma_pago == 'transferencia'">
-                <label class="form-label">N° Transferencia <span class="text-danger fw-bolder">*</span>:</label>
+                <label class="form-label">N° Transferencia:</label>
                 <input type="text" v-model="objForm.numero_transferencia">
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
                     <li class="text-danger" v-for="(data,index) in errores.numero_transferencia" :key="index">{{data}}</li>
@@ -104,7 +105,14 @@
     <div class="form-control" v-if="!esSsf && objForm.forma_pago == 'caja'">
         <label class="form-label">Cuenta caja <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
-            <input type="text" class="w-25" :value="objForm.banco.cuenta" disabled>
+            <input
+                type="text"
+                class="bg-warning cursor-pointer w-25"
+                placeholder="Doble clic para buscar caja"
+                :value="objForm.banco.cuenta"
+                @dblclick="abrirModalCajas()"
+                readonly
+            >
             <input type="text" :value="objForm.banco.nombre" disabled>
         </div>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">

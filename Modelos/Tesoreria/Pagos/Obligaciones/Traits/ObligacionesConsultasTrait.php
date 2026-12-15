@@ -64,6 +64,14 @@ trait ObligacionesConsultasTrait
             $intPaginaNow = 1;
         }
 
+        $subPagadoNeto = "(SELECT COALESCE(SUM(ed.valor_neto), 0)
+            FROM tesoegresos_det ed
+            INNER JOIN tesoegresos eg ON eg.id_egreso = ed.id_egreso AND eg.tipo_mov = '201'
+            WHERE ed.id_orden = ts.id_orden
+              AND ed.estado = 'S'
+              AND ed.tipo_mov = '201'
+              AND eg.estado = 'S')";
+
         $sql = "SELECT
             ts.id_orden,
             ts.vigencia,
@@ -75,6 +83,10 @@ trait ObligacionesConsultasTrait
             ts.valorrp,
             ts.saldo,
             ts.valorpagar,
+            CASE
+                WHEN ts.estado IN ('N', 'R', 'P') THEN 0
+                ELSE GREATEST(0, ROUND(ts.valorpagar - $subPagadoNeto, 2))
+            END AS saldo_pendiente,
             ts.cuentapagar,
             ts.estado,
             ts.base,
@@ -337,6 +349,7 @@ trait ObligacionesConsultasTrait
             }
             $totalSaldoActual += $saldoActual;
 
+            $rubro["id_orden_det"] = intval($r["id_det"] ?? 0);
             $rubro["cuenta_destino"] = [
                 "cuentas" => $cuentasOpciones,
                 "debito_seleccionada" => $cuentaDeb,

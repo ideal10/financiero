@@ -38,7 +38,6 @@
                                 <th>Cuenta bancaria</th>
                                 <th>Tipo</th>
                                 <th>Saldo</th>
-                                <th v-if="objForm.forma_pago == 'cheque'">Chequera</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -49,14 +48,9 @@
                                 <td class="text-center">{{data.cuenta_banco}}</td>
                                 <td class="text-center">{{data.tipo}}</td>
                                 <td class="text-right">{{$formatNumber($parseDecimal(data.saldo))}}</td>
-                                <td class="text-center" v-if="objForm.forma_pago == 'cheque'">
-                                    <span class="badge" :class="data.tiene_chequera ? 'badge-success' : 'badge-danger'">
-                                        {{data.tiene_chequera ? 'Activa' : 'Sin chequera'}}
-                                    </span>
-                                </td>
                             </tr>
                             <tr v-if="arrData.length === 0 && !isLoading">
-                                <td :colspan="objForm.forma_pago == 'cheque' ? 7 : 6" class="text-center fw-bold">No se encontraron cuentas bancarias.</td>
+                                <td colspan="6" class="text-center fw-bold">No se encontraron cuentas bancarias.</td>
                             </tr>
                         </tbody>
                     </table>

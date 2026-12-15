@@ -167,6 +167,51 @@ trait EgresosConsultasTrait
         return intval($row["total"] ?? 0) > 0;
     }
 
+    public function selectEgresosPorOrden(int $idOrden, int $excluirIdEgreso = 0): array
+    {
+        if ($idOrden <= 0) {
+            return [];
+        }
+
+        return $this->select_all(
+            "SELECT
+                id_egreso,
+                DATE_FORMAT(fecha, '%d/%m/%Y') AS fecha,
+                valortotal,
+                retenciones,
+                valorpago,
+                pago,
+                cheque,
+                estado
+             FROM tesoegresos
+             WHERE id_orden = ?
+               AND tipo_mov = '201'
+               AND estado = 'S'
+               AND (? = 0 OR id_egreso <> ?)
+             ORDER BY id_egreso ASC",
+            [$idOrden, $excluirIdEgreso, $excluirIdEgreso]
+        );
+    }
+
+    public function selectRetencionesPropiasEgreso(int $idEgreso): array
+    {
+        return $this->select_all(
+            "SELECT
+                er.id_retencion AS id,
+                COALESCE(ret.codigo, '') AS codigo,
+                TRIM(CONCAT_WS(' - ', NULLIF(ret.codigo, ''), NULLIF(ret.nombre, ''))) AS nombre,
+                COALESCE(ret.iva, '0') AS iva,
+                er.porcentaje,
+                er.base,
+                er.valor
+             FROM tesoegresos_retenciones er
+             LEFT JOIN tesoretenciones ret ON ret.id = er.id_retencion
+             WHERE er.id_egreso = ?
+             ORDER BY er.id ASC",
+            [$idEgreso]
+        );
+    }
+
     public function selectFechasAdyacentes(int $id = 0): array
     {
         if ($id > 0) {
@@ -204,8 +249,8 @@ trait EgresosConsultasTrait
     }
 
     /**
-     * Recupera el egreso completo junto con toda la información visual de su obligación
-     * reutilizando ObligacionesModel::selectObligacionCompleta().
+     * Recupera el egreso completo con sus detalles propios (tesoegresos_det y
+     * tesoegresos_retenciones) más el saldo disponible derivado de la obligación.
      */
     public function selectEgresoCompleto(int $id): array
     {
@@ -216,8 +261,18 @@ trait EgresosConsultasTrait
 
         $idOrden = intval($egreso["id_orden"] ?? 0);
         $obligacion = $idOrden > 0 ? $this->obligacionesModel->selectObligacionCompleta($idOrden) : [];
+        $permiteParcial = $this->permitePagoParcial();
 
-        $totales = $this->calcularTotalesObligacion($obligacion, $egreso);
+        $saldos = $this->construirDetalleConSaldos($obligacion, $id);
+        $obligacion["detalle"] = $saldos["detalle"];
+
+        $retencionesPropias = $this->selectRetencionesPropiasEgreso($id);
+        if (!empty($retencionesPropias)) {
+            $obligacion["descuentos_egreso"] = $retencionesPropias;
+        } else {
+            $obligacion["descuentos_egreso"] = $obligacion["descuentos"] ?? [];
+        }
+
         $terceroDoc = $obligacion["tercero"]["cedulanit"] ?? ($egreso["tercero"] ?? "");
         $vigenciaOp = (string) ($obligacion["vigencia"] ?? ($egreso["vigencia"] ?? ""));
         $rp = (string) ($obligacion["rp"] ?? "");
@@ -228,6 +283,17 @@ trait EgresosConsultasTrait
         $bancoInfo = $this->resolverInfoBancoEgreso($egreso);
         $medioPagoSsf = $this->resolverInfoMedioPagoSsf((string) ($egreso["tipo_propa"] ?? ""));
         $formaPago = strtolower(trim((string) ($egreso["pago"] ?? "")));
+        $egresosPrevios = $this->selectEgresosPorOrden($idOrden, $id);
+
+        $valorOrdenEgreso = $saldos["valor_egreso_bruto"] > 0
+            ? $saldos["valor_egreso_bruto"]
+            : round(floatval($egreso["valortotal"] ?? 0), 2);
+        $valorRetEgreso = $saldos["valor_egreso_bruto"] > 0
+            ? $saldos["valor_egreso_retenciones"]
+            : round(floatval($egreso["retenciones"] ?? 0), 2);
+        $valorPagarEgreso = $saldos["valor_egreso_bruto"] > 0
+            ? $saldos["valor_egreso_neto"]
+            : round(floatval($egreso["valorpago"] ?? 0), 2);
 
         return [
             "consecutivo" => intval($egreso["id_egreso"]),
@@ -238,6 +304,7 @@ trait EgresosConsultasTrait
             "estado" => (string) ($egreso["estado"] ?? ""),
             "concepto" => (string) ($egreso["concepto"] ?? ""),
             "user" => (string) ($egreso["user"] ?? ""),
+            "permite_parcial" => $permiteParcial,
             "forma_pago" => $formaPago,
             "numero_cheque" => $formaPago === "cheque" ? (string) ($egreso["cheque"] ?? "") : "",
             "numero_transferencia" => $formaPago === "transferencia" ? (string) ($egreso["cheque"] ?? "") : "",
@@ -246,23 +313,43 @@ trait EgresosConsultasTrait
             "cuenta_tercero" => $cuentaTercero,
             "numero_cuenta_tercero" => "",
             "cuentas_tercero" => is_array($cuentasTercero) ? $cuentasTercero : [],
-            "valor_orden" => $totales["valor_orden"],
-            "valor_retenciones" => $totales["valor_retenciones"],
-            "valor_pagar" => $totales["valor_pagar"],
-            "saldo_cxp" => $idOrden > 0 ? $this->calcularSaldoCxp($idOrden, $vigenciaOp) : 0.0,
+            "valor_obligacion_bruto" => $saldos["valor_obligacion_bruto"],
+            "valor_obligacion_retenciones" => $saldos["valor_obligacion_retenciones"],
+            "valor_obligacion_neto" => $saldos["valor_obligacion_neto"],
+            "pagado_previo_bruto" => $saldos["pagado_previo_bruto"],
+            "pagado_previo_retenciones" => $saldos["pagado_previo_retenciones"],
+            "pagado_previo_neto" => $saldos["pagado_previo_neto"],
+            "saldo_bruto_disponible" => $saldos["saldo_bruto_disponible"],
+            "saldo_retenciones_disponible" => $saldos["saldo_retenciones_disponible"],
+            "saldo_neto_disponible" => $saldos["saldo_neto_disponible"],
+            "valor_orden" => $valorOrdenEgreso,
+            "valor_retenciones" => $valorRetEgreso,
+            "valor_pagar" => $valorPagarEgreso,
+            "saldo_cxp" => $saldos["saldo_bruto_disponible"],
+            "egresos_previos" => $egresosPrevios,
             "obligacion" => $obligacion,
         ];
     }
 
     /**
-     * Anula integralmente un egreso activo liberando la obligación, chequera/cheque,
-     * afectación presupuestal, retenciones presupuestales y comprobante contable.
+     * Anula integralmente un egreso activo: anula sus detalles propios (tesoegresos_det y
+     * tesoegresos_retenciones), libera saldo en la obligación (restaurando estado 'S'),
+     * libera cheque/chequera, limpia presupuesto y anula el comprobante contable.
      */
     public function anularEgreso(int $id): bool
     {
         $egreso = $this->selectEgreso($id);
         if (empty($egreso) || ($egreso["estado"] ?? "") !== "S") {
             return false;
+        }
+
+        $idOrden = intval($egreso["id_orden"] ?? 0);
+        if ($idOrden > 0) {
+            // Bloquear fila de la obligación para serializar concurrencia
+            $this->select(
+                "SELECT id_orden FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = '201' FOR UPDATE",
+                [$idOrden]
+            );
         }
 
         $updated = $this->update(
@@ -273,16 +360,25 @@ trait EgresosConsultasTrait
             return false;
         }
 
-        $idOrden = intval($egreso["id_orden"] ?? 0);
+        // Anular detalles propios del egreso (libera saldo derivado automáticamente)
+        $this->update(
+            "UPDATE tesoegresos_det SET estado = ? WHERE id_egreso = ? AND tipo_mov = '201'",
+            ["N", $id]
+        );
+        $this->update(
+            "UPDATE tesoegresos_retenciones SET estado = ? WHERE id_egreso = ?",
+            ["N", $id]
+        );
+
         if ($idOrden > 0) {
+            // Al liberar monto de este egreso, la obligación vuelve a tener saldo pendiente -> estado 'S'
             $this->update(
-                "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND tipo_mov = '201'",
+                "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND tipo_mov = '201' AND estado <> 'N'",
                 ["S", $idOrden]
             );
 
-            // Solo revertimos pasa_ppto si las retenciones pasan a presupuesto en el egreso (conta_pago == 2)
             $contaPago = (string) (getTesoParametros()["conta_pago"] ?? "");
-            if ($contaPago === "2") {
+            if ($contaPago === "2" && !$this->tieneEgresoActivoParaOrden($idOrden, $id)) {
                 $this->update(
                     "UPDATE tesoordenpago_retenciones SET pasa_ppto = ? WHERE id_orden = ?",
                     ["N", $idOrden]
@@ -290,10 +386,8 @@ trait EgresosConsultasTrait
             }
         }
 
-        // Liberar cheque, chequera y relación tesoegresos_cheque
         $this->liberarChequeYChequera($egreso, true);
 
-        // Limpiar afectación presupuestal de pago y retenciones
         $this->delete(
             "DELETE FROM pptorecibopagoppto WHERE idrecibo = ? AND vigencia = ?",
             [$id, (string) ($egreso["vigencia"] ?? "")]
@@ -303,7 +397,6 @@ trait EgresosConsultasTrait
             [$id]
         );
 
-        // Anular comprobante contable (cabecera y detalle)
         $this->update(
             "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?",
             [0, $id, $this->tipoComprobante]
@@ -323,15 +416,18 @@ trait EgresosConsultasTrait
         $cuentaBanco = trim((string) ($egreso["cuentabanco"] ?? ""));
 
         if ($formaPago === "caja") {
-            $caja = HelperTesoreria::getCuentaCaja();
-            $cuentaCaja = $cuentaContable !== "" ? $cuentaContable : ($caja["cuenta"] ?? "");
-            $nombreCaja = $caja["nombre"] ?? "";
-            if ($cuentaContable !== "" && $cuentaContable !== ($caja["cuenta"] ?? "")) {
+            $cuentaCaja = $cuentaContable;
+            $nombreCaja = "";
+            if ($cuentaCaja !== "") {
                 $ctaRow = $this->select(
                     "SELECT nombre FROM cuentasnicsp WHERE cuenta = ? LIMIT 1",
-                    [$cuentaContable]
+                    [$cuentaCaja]
                 );
-                $nombreCaja = $ctaRow["nombre"] ?? $nombreCaja;
+                $nombreCaja = (string) ($ctaRow["nombre"] ?? "");
+            } else {
+                $caja = HelperTesoreria::getCuentaCaja();
+                $cuentaCaja = (string) ($caja["cuenta"] ?? "");
+                $nombreCaja = (string) ($caja["nombre"] ?? "");
             }
             return [
                 "cuenta" => $cuentaCaja,

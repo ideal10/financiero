@@ -1,8 +1,8 @@
 <div v-show="isModalOrdenes" class="modal">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Buscar obligaciones disponibles</h5>
+                <h5 class="modal-title">Buscar obligaciones con saldo pendiente</h5>
                 <button type="button" @click="isModalOrdenes=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
@@ -41,7 +41,10 @@
                                 <th>RP</th>
                                 <th>Tercero</th>
                                 <th>Detalle</th>
-                                <th>Valor a pagar</th>
+                                <th>Valor obligación</th>
+                                <th>Pagado</th>
+                                <th>Saldo bruto</th>
+                                <th>Saldo neto</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -51,10 +54,13 @@
                                 <td class="text-center">{{data.id_rp}}</td>
                                 <td>{{data.tercero}} - {{data.nombre}}</td>
                                 <td>{{data.conceptorden}}</td>
-                                <td class="text-right">{{$formatNumber($parseDecimal(data.valor_neto))}}</td>
+                                <td class="text-right">{{$formatNumber($parseDecimal(data.valor_bruto))}}</td>
+                                <td class="text-right">{{$formatNumber($parseDecimal(data.pagado_bruto))}}</td>
+                                <td class="text-right fw-bold">{{$formatNumber($parseDecimal(data.saldo_bruto))}}</td>
+                                <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_neto))}}</td>
                             </tr>
                             <tr v-if="arrData.length === 0 && !isLoading">
-                                <td colspan="6" class="text-center fw-bold">No se encontraron obligaciones disponibles.</td>
+                                <td colspan="9" class="text-center fw-bold">No se encontraron obligaciones disponibles.</td>
                             </tr>
                         </tbody>
                     </table>

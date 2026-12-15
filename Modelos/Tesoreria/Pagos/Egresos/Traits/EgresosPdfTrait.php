@@ -58,7 +58,7 @@ trait EgresosPdfTrait
             "letras" => $letras,
             "user" => $egreso["user"],
             "usuario_creador" => $usuarioCreador["nom_usu"] ?? ($egreso["user"] ?? ""),
-            "retenciones" => $obligacion["descuentos"] ?? [],
+            "retenciones" => $obligacion["descuentos_egreso"] ?? ($obligacion["descuentos"] ?? []),
             "rp" => $obligacion["rp"] ?? "",
             "cdp" => $obligacion["cdp"] ?? "",
             "contrato" => $obligacion["contrato"] ?? "",
@@ -267,10 +267,15 @@ trait EgresosPdfTrait
                 $nombreRubro = "Proyecto: {$bpinNom} - Meta: {$metaNom} - {$fuenteCod} {$fuenteNom}";
             }
 
+            $valorRubro = round(floatval($r["valor_aplicar"] ?? ($r["saldo"] ?? 0)), 2);
+            if ($valorRubro <= 0) {
+                continue;
+            }
+
             $rubros[] = [
                 "codigo" => $codigoArmado,
                 "nombre" => $nombreRubro,
-                "valor" => floatval($r["saldo"] ?? 0),
+                "valor" => $valorRubro,
             ];
         }
 

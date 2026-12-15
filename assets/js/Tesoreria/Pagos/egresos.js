@@ -1,5 +1,5 @@
 import Button from "../../Components/button.js";
-import { formatNumber, parseDecimal, exportarPost } from "../../utils/generales.js?v=1.0.1";
+import { formatNumber, cleanFormatNumber, parseDecimal, exportarPost } from "../../utils/generales.js?v=1.0.1";
 
 const ENDPOINT = base_url + "/Tesoreria/Pagos/Egresos/Egresos";
 const RUTA_WEB = base_url + "/tesoreria/pagos/egresos";
@@ -11,6 +11,7 @@ const crearEstadoInicial = () => ({
     vigencia: String(new Date().getFullYear()),
     estado: "",
     concepto: "",
+    permite_parcial: true,
     forma_pago: "",
     numero_cheque: "",
     numero_transferencia: "",
@@ -31,10 +32,20 @@ const crearEstadoInicial = () => ({
     cuenta_tercero: "",
     numero_cuenta_tercero: "",
     cuentas_tercero: [],
+    valor_obligacion_bruto: 0,
+    valor_obligacion_retenciones: 0,
+    valor_obligacion_neto: 0,
+    pagado_previo_bruto: 0,
+    pagado_previo_retenciones: 0,
+    pagado_previo_neto: 0,
+    saldo_bruto_disponible: 0,
+    saldo_retenciones_disponible: 0,
+    saldo_neto_disponible: 0,
     valor_orden: 0,
     valor_retenciones: 0,
     valor_pagar: 0,
     saldo_cxp: 0,
+    egresos_previos: [],
     obligacion: {},
 });
 
@@ -51,6 +62,7 @@ const app = {
             // Modales
             isModalOrdenes: false,
             isModalCuentasBancarias: false,
+            isModalCajas: false,
             isModalMediosPago: false,
 
             // Paginación
@@ -81,6 +93,7 @@ const app = {
             arrConsecutivos: [],
             alertas: [],
             errores: {},
+            permiteParcial: true,
             puedeEditar: true,
             puedeAnular: false,
 
@@ -109,6 +122,7 @@ const app = {
                     this.objForm.vigencia = objData.vigencia;
                     this.objForm.fecha = objData.fecha;
                     this.cuentaCajaDefault = objData.cuenta_caja || { cuenta: "", nombre: "" };
+                    this.permiteParcial = Boolean(objData.permite_parcial);
                     this.puedeAnular = Boolean(objData.puede_anular);
                 }
             } finally {
@@ -131,6 +145,7 @@ const app = {
                     };
                     this.ordenCargada = String(objData.data.id_orden || "");
                     this.cuentaCajaDefault = objData.cuenta_caja || { cuenta: "", nombre: "" };
+                    this.permiteParcial = Boolean(objData.data.permite_parcial);
                     this.alertas = objData.alertas || [];
                     this.arrConsecutivos = objData.consecutivos || [];
                     this.puedeEditar = Boolean(objData.puede_editar);
@@ -166,23 +181,16 @@ const app = {
                 this.errores = {};
                 this.alertas = objData.alertas || [];
                 this.ordenCargada = String(objData.data.id_orden);
+                this.permiteParcial = Boolean(objData.data.permite_parcial);
 
                 const fechaActual = this.objForm.fecha;
                 const vigenciaActual = this.objForm.vigencia;
 
                 this.objForm = {
                     ...crearEstadoInicial(),
+                    ...objData.data,
                     fecha: fechaActual,
                     vigencia: vigenciaActual,
-                    id_orden: objData.data.id_orden,
-                    concepto: objData.data.concepto || "",
-                    valor_orden: objData.data.valor_orden || 0,
-                    valor_retenciones: objData.data.valor_retenciones || 0,
-                    valor_pagar: objData.data.valor_pagar || 0,
-                    saldo_cxp: objData.data.saldo_cxp || 0,
-                    cuenta_tercero: objData.data.cuenta_tercero || "",
-                    cuentas_tercero: objData.data.cuentas_tercero || [],
-                    obligacion: objData.data.obligacion || {},
                 };
 
                 if (this.alertas.length > 0) {
@@ -213,10 +221,117 @@ const app = {
             this.getSearch(1, "bancos");
         },
 
+        abrirModalCajas: function () {
+            this.strModalBuscar = "";
+            this.isModalCajas = true;
+            this.getSearch(1, "cajas");
+        },
+
         abrirModalMediosPago: function () {
             this.strModalBuscar = "";
             this.isModalMediosPago = true;
             this.getSearch(1, "medios_pago");
+        },
+
+        formatInputNumber: function (data, conFormato, sinFormato) {
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+        },
+
+        onInputValorRubro: function (rubro) {
+            if (!rubro) return;
+            this.formatInputNumber(rubro, "valor_aplicar_formato", "valor_aplicar");
+            this.recalcularRubroEgreso(rubro);
+            this.validarRubroEgreso(rubro);
+        },
+
+        recalcularRubroEgreso: function (rubro) {
+            const valorBruto = Math.round((parseFloat(parseDecimal(rubro.valor_aplicar)) || 0) * 100) / 100;
+            const saldoBruto = Math.round((parseFloat(parseDecimal(rubro.saldo_disponible)) || 0) * 100) / 100;
+            const saldoRet = Math.round((parseFloat(parseDecimal(rubro.saldo_retencion_disponible)) || 0) * 100) / 100;
+
+            let valorRet = 0;
+            if (valorBruto <= 0) {
+                valorRet = 0;
+            } else if (Math.abs(valorBruto - saldoBruto) < 0.005) {
+                valorRet = saldoRet;
+            } else {
+                valorRet = saldoBruto > 0
+                    ? Math.round(((valorBruto / saldoBruto) * saldoRet) * 100) / 100
+                    : 0;
+                valorRet = Math.min(valorRet, saldoRet, valorBruto);
+            }
+
+            rubro.valor_retencion_egreso = valorRet;
+            rubro.valor_neto_egreso = Math.round((valorBruto - valorRet) * 100) / 100;
+        },
+
+        validarRubroEgreso: function (rubro) {
+            if (!rubro) return true;
+            const errores = [];
+            const valor = parseFloat(parseDecimal(rubro.valor_aplicar));
+            const saldoDisp = parseFloat(parseDecimal(rubro.saldo_disponible));
+
+            if (isNaN(valor) || valor < 0) {
+                errores.push("El valor no puede ser menor a cero.");
+            } else if (!isNaN(saldoDisp) && valor > saldoDisp + 0.001) {
+                errores.push(`El valor no puede superar el saldo disponible (${formatNumber(parseDecimal(saldoDisp))}).`);
+            }
+
+            rubro.errores_egreso = errores;
+            this.actualizarErroresDetalle();
+            return errores.length === 0;
+        },
+
+        actualizarErroresDetalle: function () {
+            const detalle = this.detalleObligacion;
+            const tieneErrorRubro = detalle.some(
+                (r) => r && Array.isArray(r.errores_egreso) && r.errores_egreso.length > 0
+            );
+            const totalInvalido = detalle.length > 0 && this.totalEgresoBruto <= 0;
+
+            const mensajes = [];
+            if (tieneErrorRubro) {
+                mensajes.push("Algunos valores de los rubros superan el saldo disponible o no son válidos.");
+            }
+            if (totalInvalido) {
+                mensajes.push("El valor total a pagar del egreso debe ser mayor a cero.");
+            }
+
+            if (mensajes.length > 0 || (this.errores && this.errores.detalle)) {
+                this.errores = {
+                    ...this.errores,
+                    detalle: mensajes,
+                };
+            }
+        },
+
+        validarRubrosEgreso: function () {
+            const detalle = this.detalleObligacion;
+            let esValido = true;
+            for (let i = 0; i < detalle.length; i++) {
+                if (!this.validarRubroEgreso(detalle[i])) {
+                    esValido = false;
+                }
+            }
+            if (detalle.length > 0 && this.totalEgresoBruto <= 0) {
+                esValido = false;
+            }
+            this.actualizarErroresDetalle();
+            return esValido;
+        },
+
+        saldarTotal: function () {
+            const detalle = this.detalleObligacion;
+            for (let i = 0; i < detalle.length; i++) {
+                const r = detalle[i];
+                const saldo = parseFloat(parseDecimal(r.saldo_disponible)) || 0;
+                r.valor_aplicar = saldo;
+                r.valor_aplicar_formato = formatNumber(parseDecimal(saldo));
+                this.recalcularRubroEgreso(r);
+                r.errores_egreso = [];
+            }
+            this.actualizarErroresDetalle();
         },
 
         onChangeFormaPago: function () {
@@ -230,25 +345,14 @@ const app = {
                 numero_transferencia: [],
             };
 
-            if (this.objForm.forma_pago === "caja") {
-                this.objForm.banco = {
-                    cuenta: this.cuentaCajaDefault.cuenta || "",
-                    cuenta_banco: "",
-                    nombre: this.cuentaCajaDefault.nombre || "",
-                    nombre_cuenta: this.cuentaCajaDefault.nombre || "",
-                    tipo: "Caja",
-                    tercero: "",
-                };
-            } else {
-                this.objForm.banco = {
-                    cuenta: "",
-                    cuenta_banco: "",
-                    nombre: "",
-                    nombre_cuenta: "",
-                    tipo: "",
-                    tercero: "",
-                };
-            }
+            this.objForm.banco = {
+                cuenta: "",
+                cuenta_banco: "",
+                nombre: "",
+                nombre_cuenta: "",
+                tipo: this.objForm.forma_pago === "caja" ? "Caja" : "",
+                tercero: "",
+            };
         },
 
         onChangeCuentaTercero: function () {
@@ -291,6 +395,17 @@ const app = {
                         this.isLoading = false;
                     }
                 }
+            } else if (type === "cajas") {
+                this.objForm.banco = {
+                    cuenta: data.cuenta || "",
+                    cuenta_banco: "",
+                    nombre: data.nombre || "",
+                    nombre_cuenta: data.nombre || "",
+                    tipo: "Caja",
+                    tercero: "",
+                };
+                this.errores = { ...this.errores, cuenta_banco: [] };
+                this.isModalCajas = false;
             } else if (type === "medios_pago") {
                 this.objForm.medio_pago_ssf = {
                     id: String(data.medio_pago || ""),
@@ -328,10 +443,16 @@ const app = {
             } else if (tipoBusqueda === "bancos") {
                 formData.append("buscar", this.strModalBuscar);
                 formData.append("forma_pago", this.objForm.forma_pago || "");
-                const fuentes = (this.detalleObligacion || [])
+                const rubrosActivos = this.detalleObligacion.filter(
+                    (r) => (parseFloat(parseDecimal(r.valor_aplicar)) || 0) > 0
+                );
+                const fuenteSrc = rubrosActivos.length > 0 ? rubrosActivos : this.detalleObligacion;
+                const fuentes = fuenteSrc
                     .map((r) => (r.fuente ? r.fuente.codigo : ""))
                     .filter((f) => f !== "");
                 formData.append("fuentes", JSON.stringify(fuentes));
+            } else if (tipoBusqueda === "cajas") {
+                formData.append("buscar", this.strModalBuscar);
             } else if (tipoBusqueda === "medios_pago") {
                 formData.append("buscar", this.strModalBuscar);
             }
@@ -390,36 +511,30 @@ const app = {
                 } else {
                     if (!this.objForm.forma_pago) {
                         errores.forma_pago = ["Debe seleccionar una forma de pago."];
-                    } else if (this.objForm.forma_pago === "cheque") {
+                    } else if (this.objForm.forma_pago === "cheque" || this.objForm.forma_pago === "transferencia") {
                         if (!this.objForm.banco || !this.objForm.banco.cuenta_banco) {
                             errores.cuenta_banco = ["Debe seleccionar una cuenta bancaria."];
-                        }
-                        if (!String(this.objForm.numero_cheque || "").trim()) {
-                            errores.numero_cheque = ["Debe ingresar el número de cheque."];
-                        }
-                    } else if (this.objForm.forma_pago === "transferencia") {
-                        if (!this.objForm.banco || !this.objForm.banco.cuenta_banco) {
-                            errores.cuenta_banco = ["Debe seleccionar una cuenta bancaria."];
-                        }
-                        if (!String(this.objForm.numero_transferencia || "").trim()) {
-                            errores.numero_transferencia = ["Debe ingresar el número de transferencia."];
                         }
                     } else if (this.objForm.forma_pago === "caja") {
                         if (!this.objForm.banco || !this.objForm.banco.cuenta) {
-                            errores.cuenta_banco = ["No hay cuenta contable de caja configurada."];
+                            errores.cuenta_banco = ["Debe seleccionar una cuenta de caja."];
                         }
                     }
                 }
             }
 
             this.errores = errores;
-            return Object.keys(errores).length === 0;
+            const rubrosValidos = this.validarRubrosEgreso();
+            return Object.keys(errores).length === 0 && rubrosValidos;
         },
 
         save: async function () {
             const vue = this;
             if (!vue.validarFormularioCliente()) {
-                Swal.fire("Error", "Por favor, revise los campos obligatorios.", "error");
+                if (vue.errores && vue.errores.detalle && vue.errores.detalle.length > 0) {
+                    vue.showTab(1);
+                }
+                Swal.fire("Error", "Por favor, revise los campos obligatorios y los valores a pagar.", "error");
                 return;
             }
 
@@ -436,6 +551,11 @@ const app = {
             }).then(async function (result) {
                 if (!result.isConfirmed) return;
 
+                const detallePayload = vue.detalleObligacion.map((r) => ({
+                    id_orden_det: r.id_orden_det,
+                    valor_aplicar: parseFloat(parseDecimal(r.valor_aplicar)) || 0,
+                }));
+
                 const payload = {
                     consecutivo: vue.objForm.consecutivo || 0,
                     id_orden: vue.objForm.id_orden,
@@ -447,6 +567,7 @@ const app = {
                     banco: vue.objForm.banco,
                     medio_pago_ssf: vue.objForm.medio_pago_ssf,
                     numero_cuenta_tercero: vue.objForm.numero_cuenta_tercero,
+                    detalle: detallePayload,
                 };
 
                 vue.isLoading = true;
@@ -470,6 +591,9 @@ const app = {
                         }
                     } else {
                         vue.errores = objData.errores ? objData.errores : {};
+                        if (objData.errores && objData.errores.detalle_rubros) {
+                            vue.objForm.obligacion.detalle = objData.errores.detalle_rubros;
+                        }
                         Swal.fire("Error", objData.msg || "No fue posible guardar el egreso.", "error");
                     }
                 } catch (e) {
@@ -483,7 +607,7 @@ const app = {
             const vueObj = this;
             Swal.fire({
                 title: "¿Estás segur@ de anular?",
-                text: "Al anular se liberará la obligación, el cheque y los registros contables/presupuestales.",
+                text: "Al anular se restaurará el saldo en la obligación y se liberarán el cheque y los registros contables/presupuestales.",
                 icon: "warning",
                 showCancelButton: true,
                 confirmButtonColor: "#3085d6",
@@ -599,34 +723,59 @@ const app = {
             return (this.objForm.obligacion && this.objForm.obligacion.detalle) || [];
         },
 
-        pagosAnterioresObligacion: function () {
-            return (this.objForm.obligacion && this.objForm.obligacion.pagos_anteriores) || [];
-        },
-
         descuentosObligacion: function () {
             return (this.objForm.obligacion && this.objForm.obligacion.descuentos) || [];
         },
 
-        totalSaldoActual: function () {
+        totalObligado: function () {
             return this.detalleObligacion.reduce((acc, e) => {
-                const saldo = e.saldo_actual !== undefined ? e.saldo_actual : e.saldo;
-                return acc + (parseFloat(parseDecimal(saldo)) || 0);
+                const v = e.valor_obligado !== undefined ? e.valor_obligado : e.saldo;
+                return acc + (parseFloat(parseDecimal(v)) || 0);
             }, 0);
         },
 
-        totalOrden: function () {
+        totalPagadoPrevio: function () {
             return this.detalleObligacion.reduce((acc, e) => {
-                return acc + (parseFloat(parseDecimal(e.saldo)) || 0);
+                return acc + (parseFloat(parseDecimal(e.pagado_previo_bruto)) || 0);
             }, 0);
         },
 
-        totalPagosAnteriores: function () {
-            return this.pagosAnterioresObligacion.reduce((acc, e) => {
-                return e.pagos ? acc + (parseFloat(parseDecimal(e.valor)) || 0) : acc;
+        totalSaldoDisponible: function () {
+            return this.detalleObligacion.reduce((acc, e) => {
+                const v = e.saldo_disponible !== undefined ? e.saldo_disponible : e.saldo;
+                return acc + (parseFloat(parseDecimal(v)) || 0);
             }, 0);
         },
 
-        totalRetenciones: function () {
+        totalEgresoBruto: function () {
+            return Math.round(
+                this.detalleObligacion.reduce((acc, e) => {
+                    return acc + (parseFloat(parseDecimal(e.valor_aplicar)) || 0);
+                }, 0) * 100
+            ) / 100;
+        },
+
+        totalEgresoRetenciones: function () {
+            return Math.round(
+                this.detalleObligacion.reduce((acc, e) => {
+                    return acc + (parseFloat(parseDecimal(e.valor_retencion_egreso)) || 0);
+                }, 0) * 100
+            ) / 100;
+        },
+
+        totalEgresoNeto: function () {
+            return Math.round(
+                this.detalleObligacion.reduce((acc, e) => {
+                    return acc + (parseFloat(parseDecimal(e.valor_neto_egreso)) || 0);
+                }, 0) * 100
+            ) / 100;
+        },
+
+        saldoRestanteObligacion: function () {
+            return Math.max(0, Math.round((this.totalSaldoDisponible - this.totalEgresoBruto) * 100) / 100);
+        },
+
+        totalRetencionesObligacion: function () {
             return this.descuentosObligacion.reduce((acc, e) => {
                 return acc + (parseFloat(parseDecimal(e.valor)) || 0);
             }, 0);
@@ -636,5 +785,6 @@ const app = {
 
 const VueApp = Vue.createApp(app);
 VueApp.config.globalProperties.$formatNumber = formatNumber;
+VueApp.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
 VueApp.config.globalProperties.$parseDecimal = parseDecimal;
 window.app = VueApp.mount("#myapp");

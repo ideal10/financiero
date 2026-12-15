@@ -1,5 +1,9 @@
 <div v-if="tieneObligacion">
-    <h2 class="titulos m-0">Información de la Obligación #{{ objForm.obligacion.consecutivo }}</h2>
+    <h2 class="titulos m-0">
+        Información de la Obligación #{{ objForm.obligacion.consecutivo }}
+        <span v-if="objForm.pagado_previo_bruto > 0" class="badge badge-primary">Con abonos previos</span>
+        <span v-if="!permiteParcial" class="badge badge-danger">Pago total obligatorio (retenciones en egreso)</span>
+    </h2>
     <div class="d-flex">
         <div class="form-control w-25">
             <label class="form-label">RP:</label>
@@ -60,41 +64,83 @@
     </div>
     <div class="d-flex">
         <div class="form-control">
-            <label class="form-label">Valor RP:</label>
-            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.obligacion.valor_rp))" disabled>
+            <label class="form-label">Valor obligación (Bruto):</label>
+            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.valor_obligacion_bruto))" disabled>
         </div>
         <div class="form-control">
-            <label class="form-label">Saldo RP:</label>
-            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.obligacion.saldo_rp))" disabled>
+            <label class="form-label">Pagos previos:</label>
+            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.pagado_previo_bruto))" disabled>
         </div>
         <div class="form-control">
-            <label class="form-label">Base:</label>
-            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.obligacion.base))" disabled>
+            <label class="form-label">Saldo disponible por pagar:</label>
+            <input type="text" class="text-right fw-bold" :value="$formatNumber($parseDecimal(totalSaldoDisponible))" disabled>
         </div>
         <div class="form-control">
-            <label class="form-label">IVA:</label>
-            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.obligacion.iva))" disabled>
-        </div>
-        <div class="form-control">
-            <label class="form-label">Valor orden:</label>
-            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.valor_orden))" disabled>
+            <label class="form-label">Valor a pagar (Bruto):</label>
+            <input type="text" class="text-right fw-bold" :value="$formatNumber($parseDecimal(totalEgresoBruto))" disabled>
         </div>
         <div class="form-control">
             <label class="form-label">Retenciones:</label>
-            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.valor_retenciones))" disabled>
+            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(totalEgresoRetenciones))" disabled>
         </div>
         <div class="form-control">
-            <label class="form-label">Valor a pagar:</label>
-            <input type="text" class="text-right fw-bold" :value="$formatNumber($parseDecimal(objForm.valor_pagar))" disabled>
+            <label class="form-label">Neto a pagar:</label>
+            <input type="text" class="text-right fw-bold" :value="$formatNumber($parseDecimal(totalEgresoNeto))" disabled>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Saldo por pagar:</label>
+            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(saldoRestanteObligacion))" disabled>
+        </div>
+    </div>
+
+    <div v-if="objForm.egresos_previos && objForm.egresos_previos.length > 0" class="mb-2">
+        <h2 class="titulos m-0">Egresos previos activos sobre esta obligación ({{ objForm.egresos_previos.length }})</h2>
+        <div class="table-responsive" style="max-height:18vh">
+            <table class="table table-hover fw-normal">
+                <thead>
+                    <tr class="text-center">
+                        <th>N° Egreso</th>
+                        <th>Fecha</th>
+                        <th>Forma de pago</th>
+                        <th>Cheque / Transf.</th>
+                        <th>Valor bruto</th>
+                        <th>Retenciones</th>
+                        <th>Neto pagado</th>
+                        <th>Ver</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(eg, idx) in objForm.egresos_previos" :key="eg.id_egreso ?? idx">
+                        <td class="text-center">{{ eg.id_egreso }}</td>
+                        <td class="text-center">{{ eg.fecha }}</td>
+                        <td class="text-center">{{ eg.pago ? eg.pago : 'SSF' }}</td>
+                        <td class="text-center">{{ eg.cheque }}</td>
+                        <td class="text-right">{{ $formatNumber($parseDecimal(eg.valortotal)) }}</td>
+                        <td class="text-right">{{ $formatNumber($parseDecimal(eg.retenciones)) }}</td>
+                        <td class="text-right fw-bold">{{ $formatNumber($parseDecimal(eg.valorpago)) }}</td>
+                        <td class="text-center">
+                            <app-button btn="editar" size="sm" @click="view(eg.id_egreso)"></app-button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
-<div ref="rTabs" class="nav-tabs p-1">
-    <div class="nav-item active" @click="showTab(1)">Orden de pago</div>
-    <div class="nav-item" @click="showTab(2)">Pagos anteriores</div>
-    <div class="nav-item" @click="showTab(3)">Retenciones</div>
-    <div class="nav-item" @click="showTab(4)">Contabilidad</div>
+<ul class="m-0 p-0 fs-22 list-style-none fw-bold">
+    <li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li>
+</ul>
+
+<div class="d-flex justify-between align-items-center">
+    <div ref="rTabs" class="nav-tabs p-1">
+        <div class="nav-item active" @click="showTab(1)">Orden de pago</div>
+        <div class="nav-item" @click="showTab(2)">Retenciones</div>
+        <div class="nav-item" @click="showTab(3)">Contabilidad</div>
+    </div>
+    <div v-if="tieneObligacion && puedeEditar && permiteParcial" class="p-1">
+        <button type="button" class="btn btn-primary" @click="saldarTotal()">Saldar total</button>
+    </div>
 </div>
 
 <div ref="rTabsContent" class="nav-tabs-content">
@@ -112,12 +158,16 @@
                         <th>Indicador</th>
                         <th>BPIM</th>
                         <th>Meta</th>
-                        <th>Saldo actual</th>
-                        <th>Valor</th>
+                        <th>Obligación</th>
+                        <th>Pagos previos</th>
+                        <th>Saldo disponible</th>
+                        <th>Valor a pagar (Bruto)</th>
+                        <th>Retención prop.</th>
+                        <th>Neto a pagar</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(data,index) in detalleObligacion" :key="index" v-if="detalleObligacion.length > 0">
+                    <tr v-for="(data,index) in detalleObligacion" :key="data.id_orden_det ?? index" v-if="detalleObligacion.length > 0">
                         <td>{{data.vigencia_gasto.codigo+"-"+data.vigencia_gasto.nombre}}</td>
                         <td>{{data.dependencia.codigo+"-"+data.dependencia.nombre}}</td>
                         <td>{{data.medio_pago}}</td>
@@ -127,51 +177,37 @@
                         <td>{{data.indicador.codigo+"-"+data.indicador.nombre}}</td>
                         <td>{{data.bpim.codigo+"-"+data.bpim.nombre}}</td>
                         <td>{{data.meta.codigo+"-"+data.meta.nombre}}</td>
-                        <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_actual !== undefined ? data.saldo_actual : data.saldo))}}</td>
-                        <td class="text-right">{{$formatNumber($parseDecimal(data.saldo))}}</td>
+                        <td class="text-right">{{$formatNumber($parseDecimal(data.valor_obligado !== undefined ? data.valor_obligado : data.saldo))}}</td>
+                        <td class="text-right">{{$formatNumber($parseDecimal(data.pagado_previo_bruto || 0))}}</td>
+                        <td class="text-right fw-bold">{{$formatNumber($parseDecimal(data.saldo_disponible !== undefined ? data.saldo_disponible : data.saldo))}}</td>
+                        <td class="text-right w-25">
+                            <div class="form-control">
+                                <input
+                                    type="text"
+                                    class="text-right"
+                                    v-model="data.valor_aplicar_formato"
+                                    :disabled="!puedeEditar || !permiteParcial || (data.saldo_disponible <= 0 && data.valor_aplicar <= 0)"
+                                    @input="onInputValorRubro(data)"
+                                    @change="onInputValorRubro(data)"
+                                    :aria-invalid="data.errores_egreso && data.errores_egreso.length > 0 ? 'true' : 'false'"
+                                >
+                                <ul class="m-0 p-0 fs-22 list-style-none fw-bold" role="alert" v-if="data.errores_egreso && data.errores_egreso.length > 0">
+                                    <li class="text-danger" v-for="(err,e) in data.errores_egreso" :key="e">{{err}}</li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td class="text-right">{{$formatNumber($parseDecimal(data.valor_retencion_egreso || 0))}}</td>
+                        <td class="text-right fw-bold">{{$formatNumber($parseDecimal(data.valor_neto_egreso || 0))}}</td>
                     </tr>
-                    <tr v-else><td colspan="11" class="text-center fw-bold">No hay datos</td></tr>
+                    <tr v-else><td colspan="15" class="text-center fw-bold">No hay datos</td></tr>
                     <tr class="text-right fw-bold" v-if="detalleObligacion.length > 0">
                         <td colspan="9">Total</td>
-                        <td>{{$formatNumber($parseDecimal(totalSaldoActual))}}</td>
-                        <td>{{$formatNumber($parseDecimal(totalOrden))}}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="nav-content">
-        <div class="table-responsive" style="height:45vh">
-            <table class="table table-hover fw-normal">
-                <thead>
-                    <tr class="text-center">
-                        <th>No. orden</th>
-                        <th>Fecha</th>
-                        <th>RP</th>
-                        <th>Tercero</th>
-                        <th>Valor</th>
-                        <th>Amortizado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="(data,index) in pagosAnterioresObligacion" :key="index" v-if="pagosAnterioresObligacion.length > 0">
-                        <td class="text-center">{{data.id}}</td>
-                        <td class="text-center">{{data.fecha}}</td>
-                        <td class="text-center">{{data.rp}}</td>
-                        <td>{{data.tercero+" - "+data.tercero_nombre}}</td>
-                        <td class="text-right">{{$formatNumber($parseDecimal(data.valor))}}</td>
-                        <td class="text-center">
-                            <span class="badge" :class="data.pagos ? 'badge-success' : 'badge-danger'">
-                                {{ data.pagos ? 'Sí' : 'No' }}
-                            </span>
-                        </td>
-                    </tr>
-                    <tr v-else><td colspan="6" class="text-center fw-bold">No hay datos</td></tr>
-                    <tr class="text-right fw-bold" v-if="pagosAnterioresObligacion.length > 0">
-                        <td colspan="4">Total base</td>
-                        <td>{{$formatNumber($parseDecimal(totalPagosAnteriores))}}</td>
-                        <td></td>
+                        <td>{{$formatNumber($parseDecimal(totalObligado))}}</td>
+                        <td>{{$formatNumber($parseDecimal(totalPagadoPrevio))}}</td>
+                        <td>{{$formatNumber($parseDecimal(totalSaldoDisponible))}}</td>
+                        <td>{{$formatNumber($parseDecimal(totalEgresoBruto))}}</td>
+                        <td>{{$formatNumber($parseDecimal(totalEgresoRetenciones))}}</td>
+                        <td>{{$formatNumber($parseDecimal(totalEgresoNeto))}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -186,8 +222,8 @@
                         <th>Descuento</th>
                         <th>Automático</th>
                         <th>%</th>
-                        <th>Base</th>
-                        <th>Valor</th>
+                        <th>Base obligación</th>
+                        <th>Valor obligación</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -204,8 +240,12 @@
                     </tr>
                     <tr v-else><td colspan="5" class="text-center fw-bold">No hay datos</td></tr>
                     <tr class="text-right fw-bold" v-if="descuentosObligacion.length > 0">
-                        <td colspan="4">Total</td>
-                        <td>{{$formatNumber($parseDecimal(totalRetenciones))}}</td>
+                        <td colspan="4">Total retenciones obligación</td>
+                        <td>{{$formatNumber($parseDecimal(totalRetencionesObligacion))}}</td>
+                    </tr>
+                    <tr class="text-right fw-bold" v-if="descuentosObligacion.length > 0">
+                        <td colspan="4">Retenciones aplicadas a este egreso</td>
+                        <td>{{$formatNumber($parseDecimal(totalEgresoRetenciones))}}</td>
                     </tr>
                 </tbody>
             </table>
@@ -226,13 +266,14 @@
                         <th>Indicador</th>
                         <th>BPIM</th>
                         <th>Meta</th>
-                        <th>Valor</th>
+                        <th>Bruto este egreso</th>
+                        <th>Neto a girar</th>
                         <th>Cuenta débito (Oblig.)</th>
                         <th>Cuenta crédito / CxP (Déb. Egreso)</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(data,index) in detalleObligacion" :key="index" v-if="detalleObligacion.length > 0">
+                    <tr v-for="(data,index) in detalleObligacion" :key="data.id_orden_det ?? index" v-if="detalleObligacion.length > 0">
                         <td>{{data.vigencia_gasto.codigo+"-"+data.vigencia_gasto.nombre}}</td>
                         <td>{{data.dependencia.codigo+"-"+data.dependencia.nombre}}</td>
                         <td>{{data.medio_pago}}</td>
@@ -242,11 +283,12 @@
                         <td>{{data.indicador.codigo+"-"+data.indicador.nombre}}</td>
                         <td>{{data.bpim.codigo+"-"+data.bpim.nombre}}</td>
                         <td>{{data.meta.codigo+"-"+data.meta.nombre}}</td>
-                        <td class="text-right">{{$formatNumber($parseDecimal(data.saldo))}}</td>
+                        <td class="text-right">{{$formatNumber($parseDecimal(data.valor_aplicar || 0))}}</td>
+                        <td class="text-right fw-bold">{{$formatNumber($parseDecimal(data.valor_neto_egreso || 0))}}</td>
                         <td class="text-center">{{data.cuenta_destino ? data.cuenta_destino.debito_seleccionada : ''}}</td>
                         <td class="text-center fw-bold">{{data.cuenta_destino ? data.cuenta_destino.credito_seleccionada : ''}}</td>
                     </tr>
-                    <tr v-else><td colspan="12" class="text-center fw-bold">No hay datos</td></tr>
+                    <tr v-else><td colspan="13" class="text-center fw-bold">No hay datos</td></tr>
                 </tbody>
             </table>
         </div>

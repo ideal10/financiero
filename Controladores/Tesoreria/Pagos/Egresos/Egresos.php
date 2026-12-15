@@ -105,6 +105,7 @@
                     "vigencia" => date("Y"),
                     "fecha" => date("Y-m-d"),
                     "cuenta_caja" => $cuentaCaja,
+                    "permite_parcial" => $this->model->permitePagoParcial(),
                     "puede_anular" => checkPermiso("d", self::RUTA_PERMISO),
                 ]);
             }
@@ -187,6 +188,12 @@
                             replaceChar($strBuscar),
                             $formaPago,
                             $fuentes
+                        );
+                    } elseif ($strTipo === "cajas") {
+                        $request = $this->model->selectCuentasCaja(
+                            $intPaginas,
+                            $intPaginaNow,
+                            replaceChar($strBuscar)
                         );
                     } elseif ($strTipo === "medios_pago") {
                         $request = HelperPaginacion::mediosDePago($intPaginas, $intPaginaNow, replaceChar($strBuscar));
@@ -343,10 +350,11 @@
                         $arrValidaciones["cuenta_banco"] = "required;cuenta bancaria";
                         $arrCampos["cuenta_banco"] = trim((string) ($data["banco"]["cuenta_banco"] ?? ""));
                     } elseif ($formaPago === "caja") {
-                        $caja = HelperTesoreria::getCuentaCaja();
-                        $cuentaCaja = trim((string) ($data["banco"]["cuenta"] ?? ($caja["cuenta"] ?? "")));
+                        $cuentaCaja = trim((string) ($data["banco"]["cuenta"] ?? ""));
                         if ($cuentaCaja === "") {
-                            $errores["cuenta_banco"][] = "No hay cuenta de caja parametrizada en tesoparametros.";
+                            $errores["cuenta_banco"][] = "Debe seleccionar una cuenta de caja.";
+                        } elseif (!$this->model->esCuentaCajaValida($cuentaCaja)) {
+                            $errores["cuenta_banco"][] = "La cuenta de caja seleccionada no es válida o no está activa.";
                         }
                     }
 
@@ -355,16 +363,19 @@
                     }
                 }
 
-                // Verificar que todos los rubros activos tengan cuenta crédito (CxP) parametrizada
-                $sinCuentaCxP = false;
-                foreach ($obligacion["detalle"] ?? [] as $rubro) {
-                    if (floatval($rubro["saldo"] ?? 0) > 0 && trim((string) ($rubro["cuenta_destino"]["credito_seleccionada"] ?? "")) === "") {
-                        $sinCuentaCxP = true;
-                        break;
+                // Validar montos parciales/totales por rubro y cuentas contables CxP
+                $distribucion = $this->model->validarYCalcularDistribucion(
+                    $obligacion,
+                    is_array($data["detalle"] ?? null) ? $data["detalle"] : [],
+                    $esEdicion ? $idEgreso : 0
+                );
+                if (!$distribucion["valido"]) {
+                    foreach ($distribucion["errores"] as $campoErr => $mensajesErr) {
+                        foreach ((array) $mensajesErr as $msgItem) {
+                            $errores[$campoErr][] = $msgItem;
+                        }
                     }
-                }
-                if ($sinCuentaCxP) {
-                    $errores["id_orden"][] = "Algunos rubros de la obligación no tienen cuenta contable crédito (CxP) parametrizada.";
+                    $errores["detalle_rubros"] = $distribucion["detalle_ui"];
                 }
             }
 
@@ -392,7 +403,9 @@
             if (!empty($errores)) {
                 $msgError = !empty($errores["fecha"])
                     ? $errores["fecha"][0]
-                    : (!empty($errores["id_orden"]) ? $errores["id_orden"][0] : "Por favor, revise los campos obligatorios.");
+                    : (!empty($errores["id_orden"])
+                        ? $errores["id_orden"][0]
+                        : (!empty($errores["detalle"]) ? $errores["detalle"][0] : "Por favor, revise los campos obligatorios."));
                 $this->response(["status" => false, "msg" => $msgError, "errores" => $errores]);
             }
 
@@ -501,25 +514,28 @@
                 "Tercero|" . trim("$terceroDoc - $terceroNom", " -"),
                 "Cuenta Tercero|" . $limpiar($datos["cuenta_tercero"] ?? ""),
                 "Concepto|" . $limpiar($datos["concepto"] ?? ""),
-                "Valor orden|" . formatNum(floatval($datos["valor_orden"] ?? 0), 2),
-                "Retenciones|" . formatNum(floatval($datos["valor_retenciones"] ?? 0), 2),
-                "Valor a pagar|" . formatNum(floatval($datos["valor_pagar"] ?? 0), 2),
+                "Valor obligación (Bruto)|" . formatNum(floatval($datos["valor_obligacion_bruto"] ?? 0), 2),
+                "Valor egreso (Bruto)|" . formatNum(floatval($datos["valor_orden"] ?? 0), 2),
+                "Retenciones egreso|" . formatNum(floatval($datos["valor_retenciones"] ?? 0), 2),
+                "Valor neto a pagar|" . formatNum(floatval($datos["valor_pagar"] ?? 0), 2),
+                "Saldo restante obligación|" . formatNum(max(0, floatval($datos["saldo_bruto_disponible"] ?? 0) - floatval($datos["valor_orden"] ?? 0)), 2),
             ];
 
             $contenido = [];
             foreach ($obligacion["detalle"] ?? [] as $r) {
-                $val = floatval($r["saldo"] ?? 0);
-                if ($val <= 0) {
+                $valBruto = floatval($r["valor_aplicar"] ?? 0);
+                if ($valBruto <= 0) {
                     continue;
                 }
+                $valNeto = floatval($r["valor_neto_egreso"] ?? $valBruto);
                 $codRubro = $limpiar($r["codigo"] ?? ($r["cuenta"]["codigo"] ?? ""));
                 $desc = $limpiar(($r["cuenta"]["codigo"] ?? "") . " - " . ($r["cuenta"]["nombre"] ?? ""));
                 $fuente = $limpiar($r["fuente"]["codigo"] ?? "");
                 $ctaDeb = $limpiar($r["cuenta_destino"]["credito_seleccionada"] ?? "");
-                $contenido[] = "Rubro|$codRubro|$desc|Fuente: $fuente / CxP Déb: $ctaDeb|" . formatNum($val, 2);
+                $contenido[] = "Rubro|$codRubro|$desc|Fuente: $fuente / CxP Déb: $ctaDeb / Neto: " . formatNum($valNeto, 2) . "|" . formatNum($valBruto, 2);
             }
 
-            foreach ($obligacion["descuentos"] ?? [] as $d) {
+            foreach ($obligacion["descuentos_egreso"] ?? ($obligacion["descuentos"] ?? []) as $d) {
                 $codRet = $limpiar($d["codigo"] ?? ($d["id"] ?? ""));
                 $nomRet = $limpiar($d["nombre"] ?? "");
                 $extra = floatval($d["porcentaje"] ?? 0) . "% sobre base " . formatNum(floatval($d["base"] ?? 0), 2);

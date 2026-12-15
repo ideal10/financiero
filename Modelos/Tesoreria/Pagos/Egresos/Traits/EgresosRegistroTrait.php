@@ -8,20 +8,38 @@ trait EgresosRegistroTrait
         $usuario = $_SESSION["nickusu"] ?? "";
         $idOrden = intval($data["id_orden"]);
 
-        if ($this->tieneEgresoActivoParaOrden($idOrden)) {
+        // Bloqueo pesimista sobre la obligación para evitar condiciones de carrera entre pagos concurrentes
+        $ordenBloqueada = $this->select(
+            "SELECT id_orden, estado FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = '201' FOR UPDATE",
+            [$idOrden]
+        );
+        if (empty($ordenBloqueada) || ($ordenBloqueada["estado"] ?? "") !== "S") {
+            throw new \RuntimeException("La obligación #{$idOrden} no está disponible para generar egresos.");
+        }
+
+        if (!$this->permitePagoParcial() && $this->tieneEgresoActivoParaOrden($idOrden)) {
             throw new \RuntimeException("Ya existe un egreso activo para la obligación #{$idOrden}.");
         }
 
-        $totales = $this->calcularTotalesObligacion($obligacion);
-        $this->idEgreso = intval(searchConsec("tesoegresos", "id_egreso"));
+        // Revalidar distribución y saldos bajo el bloqueo FOR UPDATE
+        $distribucion = $this->validarYCalcularDistribucion($obligacion, $data["detalle"] ?? [], 0);
+        if (!$distribucion["valido"]) {
+            throw new \InvalidArgumentException("Los montos del egreso exceden el saldo disponible de la obligación.");
+        }
 
+        $this->idEgreso = intval(searchConsec("tesoegresos", "id_egreso"));
         $pagoData = $this->extraerDatosPago($data, $obligacion);
+        $opcionContaPago = (string) (getTesoParametros()["conta_pago"] ?? "1");
+
+        $totalComprobante = $opcionContaPago === "1"
+            ? $distribucion["total_neto"]
+            : $distribucion["total_bruto"];
 
         $this->comprobante = HelperContabilidad::setComprobanteCab([
             "consecutivo" => $this->idEgreso,
             "fecha" => $fecha,
             "concepto" => $data["concepto"],
-            "total" => $totales["valor_orden"],
+            "total" => $totalComprobante,
             "comprobante" => $this->tipoComprobante,
             "con" => $this,
         ]);
@@ -38,9 +56,9 @@ trait EgresosRegistroTrait
                 $idOrden,
                 $fecha,
                 $vigencia,
-                $totales["valor_orden"],
-                $totales["valor_retenciones"],
-                $totales["valor_pagar"],
+                $distribucion["total_bruto"],
+                $distribucion["total_retencion"],
+                $distribucion["total_neto"],
                 $data["concepto"],
                 $pagoData["banco"],
                 $pagoData["numero_pago"],
@@ -54,21 +72,29 @@ trait EgresosRegistroTrait
             ]
         );
 
-        // Marcar obligación como pagada y pasar retenciones a presupuesto
+        // Guardar detalles propios del egreso (presupuesto/rubros y retenciones)
+        $this->registrarDetallesEgreso($this->idEgreso, $idOrden, $vigencia, $distribucion);
+
+        // Actualizar estado de la obligación: 'P' solo si quedó saldada al 100%, 'S' si queda saldo
+        $nuevoEstadoOrden = $distribucion["salda_obligacion"] ? "P" : "S";
         $this->update(
-            "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND estado = 'S' AND tipo_mov = '201'",
-            ["P", $idOrden]
+            "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND tipo_mov = '201' AND estado <> 'N'",
+            [$nuevoEstadoOrden, $idOrden]
         );
-        $this->update(
-            "UPDATE tesoordenpago_retenciones SET pasa_ppto = ? WHERE id_orden = ?",
-            ["S", $idOrden]
-        );
+        if ($opcionContaPago === "2") {
+            $this->update(
+                "UPDATE tesoordenpago_retenciones SET pasa_ppto = ? WHERE id_orden = ?",
+                ["S", $idOrden]
+            );
+        }
 
         // Registrar chequera/cheques, afectación presupuestal y contabilidad
         $this->registrarChequeYChequera($this->idEgreso, $pagoData);
-        $this->registrarAfectacionPresupuestal($this->idEgreso, $obligacion, $vigencia);
-        $this->registrarRetencionesPresupuestales($this->idEgreso, $idOrden, $vigencia);
-        $this->registrarContabilidad($this->idEgreso, $fecha, $vigencia, $pagoData, $obligacion, $totales);
+        $this->registrarAfectacionPresupuestal($this->idEgreso, $distribucion["lineas"], $vigencia);
+        if ($opcionContaPago === "2") {
+            $this->registrarRetencionesPresupuestales($this->idEgreso, $distribucion["retenciones"], $vigencia);
+        }
+        $this->registrarContabilidad($this->idEgreso, $fecha, $vigencia, $pagoData, $obligacion, $distribucion, $opcionContaPago);
 
         if (!empty($data["numero_cuenta_tercero"])) {
             $this->actualizarCuentaBancoRp($obligacion, (string) $data["numero_cuenta_tercero"]);
@@ -89,15 +115,28 @@ trait EgresosRegistroTrait
             throw new \InvalidArgumentException("No es posible cambiar la obligación al editar un egreso.");
         }
 
+        // Bloqueo pesimista sobre la obligación antes de revalidar saldos
+        $this->select(
+            "SELECT id_orden FROM tesoordenpago WHERE id_orden = ? AND tipo_mov = '201' FOR UPDATE",
+            [$idOrden]
+        );
+
+        $distribucion = $this->validarYCalcularDistribucion($obligacion, $data["detalle"] ?? [], $id);
+        if (!$distribucion["valido"]) {
+            throw new \InvalidArgumentException("Los montos del egreso exceden el saldo disponible de la obligación.");
+        }
+
         $fecha = $data["fecha"];
         $vigencia = explode("-", $fecha)[0];
-        $totales = $this->calcularTotalesObligacion($obligacion, $egresoActual);
         $pagoData = $this->extraerDatosPago($data, $obligacion);
+        $opcionContaPago = (string) (getTesoParametros()["conta_pago"] ?? "1");
         $this->idEgreso = $id;
 
-        // 1. Liberar chequera/cheque anterior y limpiar afectaciones previas
+        // 1. Liberar chequera/cheque anterior y limpiar detalles y afectaciones previas de este egreso
         $this->liberarChequeYChequera($egresoActual, false);
         $this->delete("DELETE FROM tesoegresos_cheque WHERE id_egreso = ?", [$id]);
+        $this->delete("DELETE FROM tesoegresos_det WHERE id_egreso = ? AND tipo_mov = '201'", [$id]);
+        $this->delete("DELETE FROM tesoegresos_retenciones WHERE id_egreso = ?", [$id]);
         $this->delete(
             "DELETE FROM pptorecibopagoppto WHERE idrecibo = ? AND vigencia = ?",
             [$id, (string) ($egresoActual["vigencia"] ?? "")]
@@ -111,6 +150,10 @@ trait EgresosRegistroTrait
             [$id, $this->tipoComprobante]
         );
 
+        $totalComprobante = $opcionContaPago === "1"
+            ? $distribucion["total_neto"]
+            : $distribucion["total_bruto"];
+
         // 2. Actualizar o crear cabecera contable
         $compCab = $this->select(
             "SELECT id_comp FROM comprobante_cab WHERE numerotipo = ? AND tipo_comp = ? LIMIT 1",
@@ -121,7 +164,7 @@ trait EgresosRegistroTrait
                 "UPDATE comprobante_cab
                  SET fecha = ?, concepto = ?, total_debito = ?, total_credito = ?, estado = 1
                  WHERE numerotipo = ? AND tipo_comp = ?",
-                [$fecha, $data["concepto"], $totales["valor_orden"], $totales["valor_orden"], $id, $this->tipoComprobante]
+                [$fecha, $data["concepto"], $totalComprobante, $totalComprobante, $id, $this->tipoComprobante]
             );
             $this->comprobante = $compCab["id_comp"];
         } else {
@@ -129,7 +172,7 @@ trait EgresosRegistroTrait
                 "consecutivo" => $id,
                 "fecha" => $fecha,
                 "concepto" => $data["concepto"],
-                "total" => $totales["valor_orden"],
+                "total" => $totalComprobante,
                 "comprobante" => $this->tipoComprobante,
                 "con" => $this,
             ]);
@@ -155,9 +198,9 @@ trait EgresosRegistroTrait
                 $this->comprobante,
                 $fecha,
                 $vigencia,
-                $totales["valor_orden"],
-                $totales["valor_retenciones"],
-                $totales["valor_pagar"],
+                $distribucion["total_bruto"],
+                $distribucion["total_retencion"],
+                $distribucion["total_neto"],
                 $data["concepto"],
                 $pagoData["banco"],
                 $pagoData["numero_pago"],
@@ -168,17 +211,103 @@ trait EgresosRegistroTrait
             ]
         );
 
-        // 4. Reinsertar chequera/cheques, afectación presupuestal y contabilidad
+        // 4. Reinsertar detalles propios y actualizar estado de la obligación ('P' si salda, 'S' si queda saldo)
+        $this->registrarDetallesEgreso($id, $idOrden, $vigencia, $distribucion);
+        $nuevoEstadoOrden = $distribucion["salda_obligacion"] ? "P" : "S";
+        $this->update(
+            "UPDATE tesoordenpago SET estado = ? WHERE id_orden = ? AND tipo_mov = '201' AND estado <> 'N'",
+            [$nuevoEstadoOrden, $idOrden]
+        );
+
+        // 5. Reinsertar chequera/cheques, afectación presupuestal y contabilidad
         $this->registrarChequeYChequera($id, $pagoData);
-        $this->registrarAfectacionPresupuestal($id, $obligacion, $vigencia);
-        $this->registrarRetencionesPresupuestales($id, $idOrden, $vigencia);
-        $this->registrarContabilidad($id, $fecha, $vigencia, $pagoData, $obligacion, $totales);
+        $this->registrarAfectacionPresupuestal($id, $distribucion["lineas"], $vigencia);
+        if ($opcionContaPago === "2") {
+            $this->registrarRetencionesPresupuestales($id, $distribucion["retenciones"], $vigencia);
+        }
+        $this->registrarContabilidad($id, $fecha, $vigencia, $pagoData, $obligacion, $distribucion, $opcionContaPago);
 
         if (!empty($data["numero_cuenta_tercero"])) {
             $this->actualizarCuentaBancoRp($obligacion, (string) $data["numero_cuenta_tercero"]);
         }
 
         return $id;
+    }
+
+    private function registrarDetallesEgreso(int $idEgreso, int $idOrden, string $vigencia, array $distribucion): void
+    {
+        // Obtener metadatos completos de tesoordenpago_det para snapshot presupuestal fiel
+        $detOrdenRows = $this->select_all(
+            "SELECT * FROM tesoordenpago_det WHERE id_orden = ? AND tipo_mov = '201'",
+            [$idOrden]
+        );
+        $mapaDetOrden = [];
+        foreach ($detOrdenRows as $dr) {
+            $mapaDetOrden[intval($dr["id_det"])] = $dr;
+        }
+
+        foreach ($distribucion["lineas"] as $linea) {
+            $idOrdenDet = intval($linea["id_orden_det"]);
+            $r = $linea["rubro"];
+            $orig = $mapaDetOrden[$idOrdenDet] ?? [];
+            $depCodigo = (string) ($orig["seccion_presupuestal"] ?? ($r["dependencia"]["codigo"] ?? ""));
+            $cc = !empty($orig["cc"]) ? (string) $orig["cc"] : (string) (getCentroCosto($depCodigo)["id_cc"] ?? "01");
+
+            $this->insert(
+                "INSERT INTO tesoegresos_det (
+                    id_egreso, id_orden, id_orden_det, cuentap, cc, vigencia,
+                    fuente, productoservicio, indicador_producto, medio_pago,
+                    codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal,
+                    tipo_gasto, divipola, chip, area, detalle_sectorial, meta,
+                    cuenta_deb, valor_bruto, valor_retencion, valor_neto, estado, tipo_mov
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                [
+                    $idEgreso,
+                    $idOrden,
+                    $idOrdenDet > 0 ? $idOrdenDet : null,
+                    (string) ($orig["cuentap"] ?? ($r["cuenta"]["codigo"] ?? "")),
+                    $cc,
+                    $vigencia,
+                    (string) ($orig["fuente"] ?? ($r["fuente"]["codigo"] ?? "")),
+                    (string) ($orig["productoservicio"] ?? ($r["producto_servicio"]["codigo"] ?? "")),
+                    (string) ($orig["indicador_producto"] ?? ($r["indicador"]["codigo"] ?? "")),
+                    (string) ($orig["medio_pago"] ?? ($r["medio_pago"] ?? "CSF")),
+                    (string) ($orig["codigo_vigenciag"] ?? ($r["vigencia_gasto"]["codigo"] ?? "")),
+                    (string) ($orig["codigo_politicap"] ?? ""),
+                    (string) ($orig["bpim"] ?? ($r["bpim"]["codigo"] ?? "")),
+                    $depCodigo,
+                    (string) ($orig["tipo_gasto"] ?? ""),
+                    (string) ($orig["divipola"] ?? ($r["divipola"]["codigo"] ?? "")),
+                    (string) ($orig["chip"] ?? "1"),
+                    $orig["area"] ?? "1",
+                    (string) ($orig["detalle_sectorial"] ?? ($r["detalle_sectorial"]["codigo"] ?? "")),
+                    (string) ($orig["meta"] ?? ($r["meta"]["codigo"] ?? "")),
+                    (string) ($linea["cuenta_deb"] ?? ""),
+                    $linea["valor_bruto"],
+                    $linea["valor_retencion"],
+                    $linea["valor_neto"],
+                    "S",
+                    "201",
+                ]
+            );
+        }
+
+        foreach ($distribucion["retenciones"] as $ret) {
+            $this->insert(
+                "INSERT INTO tesoegresos_retenciones (
+                    id_egreso, id_orden, id_retencion, porcentaje, base, valor, estado
+                ) VALUES (?,?,?,?,?,?,?)",
+                [
+                    $idEgreso,
+                    $idOrden,
+                    (string) $ret["id"],
+                    floatval($ret["porcentaje"]),
+                    round(floatval($ret["base"]), 2),
+                    round(floatval($ret["valor"]), 2),
+                    "S",
+                ]
+            );
+        }
     }
 
     private function extraerDatosPago(array $data, array $obligacion): array
@@ -204,10 +333,9 @@ trait EgresosRegistroTrait
 
         $formaPago = strtolower(trim((string) ($data["forma_pago"] ?? "")));
         if ($formaPago === "caja") {
-            $caja = HelperTesoreria::getCuentaCaja();
-            $cuentaCaja = trim((string) ($data["banco"]["cuenta"] ?? ($caja["cuenta"] ?? "")));
+            $cuentaCaja = trim((string) ($data["banco"]["cuenta"] ?? ""));
             if ($cuentaCaja === "") {
-                throw new \InvalidArgumentException("No existe una cuenta contable de caja parametrizada en tesoparametros.");
+                throw new \InvalidArgumentException("Debe seleccionar una cuenta contable de caja válida.");
             }
             return [
                 "es_ssf" => false,
@@ -239,7 +367,7 @@ trait EgresosRegistroTrait
 
     private function registrarChequeYChequera(int $idEgreso, array $pagoData): void
     {
-        if ($pagoData["forma_pago"] === "cheque" && $pagoData["cuenta_banco"] !== "") {
+        if ($pagoData["forma_pago"] === "cheque" && $pagoData["cuenta_banco"] !== "" && $pagoData["numero_pago"] !== "") {
             $this->update(
                 "UPDATE tesochequeras SET consecutivo = consecutivo + 1 WHERE cuentabancaria = ? AND estado = 'S'",
                 [$pagoData["cuenta_banco"]]
@@ -284,37 +412,37 @@ trait EgresosRegistroTrait
         }
     }
 
-    private function registrarAfectacionPresupuestal(int $idEgreso, array $obligacion, string $vigencia): void
+    /**
+     * Registra en pptorecibopagoppto el VALOR BRUTO aplicado por rubro en este egreso.
+     */
+    private function registrarAfectacionPresupuestal(int $idEgreso, array $lineas, string $vigencia): void
     {
-        foreach ($obligacion["detalle"] ?? [] as $d) {
-            $valor = round(floatval($d["saldo"] ?? 0), 2);
-            if ($valor <= 0) {
+        foreach ($lineas as $linea) {
+            $valorBruto = round(floatval($linea["valor_bruto"] ?? 0), 2);
+            if ($valorBruto <= 0) {
                 continue;
             }
             $this->insert(
                 "INSERT INTO pptorecibopagoppto (cuenta, idrecibo, valor, vigencia) VALUES (?,?,?,?)",
-                [$d["cuenta"]["codigo"] ?? "", $idEgreso, $valor, $vigencia]
+                [$linea["rubro"]["cuenta"]["codigo"] ?? "", $idEgreso, $valorBruto, $vigencia]
             );
         }
     }
 
     /**
-     * Registra afectación presupuestal de retenciones propias (terceros != 1).
-     * Corrige el producto cartesiano legacy uniendo por codigo Y cod_presu.
+     * Registra afectación presupuestal de retenciones propias (terceros != 1) cuando conta_pago = 2.
      */
-    private function registrarRetencionesPresupuestales(int $idEgreso, int $idOrden, string $vigencia): void
+    private function registrarRetencionesPresupuestales(int $idEgreso, array $retencionesEgreso, string $vigencia): void
     {
-        $retenciones = $this->select_all(
-            "SELECT r.id_retencion, r.valor, ret.codigo
-             FROM tesoordenpago_retenciones r
-             INNER JOIN tesoretenciones ret ON ret.id = r.id_retencion
-             WHERE r.id_orden = ?
-               AND r.estado = 'S'
-               AND (ret.terceros IS NULL OR ret.terceros <> 1)",
-            [$idOrden]
-        );
+        foreach ($retencionesEgreso as $ret) {
+            $retCab = $this->select(
+                "SELECT codigo, terceros FROM tesoretenciones WHERE id = ? LIMIT 1",
+                [$ret["id"]]
+            );
+            if (empty($retCab) || intval($retCab["terceros"] ?? 0) === 1) {
+                continue;
+            }
 
-        foreach ($retenciones as $ret) {
             $detPresu = $this->select_all(
                 "SELECT DISTINCT
                     tr.porcentaje,
@@ -328,7 +456,7 @@ trait EgresosRegistroTrait
                  WHERE tr.codigo = ?
                    AND tp.cuentapres IS NOT NULL
                    AND tp.cuentapres <> ''",
-                [$ret["codigo"]]
+                [$retCab["codigo"]]
             );
 
             foreach ($detPresu as $dp) {
@@ -364,25 +492,64 @@ trait EgresosRegistroTrait
         string $vigencia,
         array $pagoData,
         array $obligacion,
-        array $totales
+        array $distribucion,
+        string $opcionContaPago
     ): void {
-        $opcionContaPago = (string) (getTesoParametros()["conta_pago"] ?? "1");
-        $redondeoMiles = strtoupper((string) (configBasica()["redondeo_miles"] ?? "")) === "S";
         $medioPagoOrden = (string) ($obligacion["medio_pago"] ?? "1");
         $tercero = (string) ($obligacion["tercero"]["cedulanit"] ?? "");
-        $valorOrden = floatval($totales["valor_orden"]);
-        $rubros = array_values(array_filter(
-            $obligacion["detalle"] ?? [],
-            fn($d) => floatval($d["saldo"] ?? 0) > 0
-        ));
-        $descuentos = $obligacion["descuentos"] ?? [];
+        $lineas = $distribucion["lineas"];
+        $descuentos = $distribucion["retenciones"];
+        $totalBrutoEgreso = floatval($distribucion["total_bruto"]);
 
-        $retencionPorRubro = array_fill(0, count($rubros), 0.0);
+        // Caso conta_pago = '1' (retenciones ya contabilizadas en la Obligación):
+        // Pago parcial o total sobre el neto del rubro (Débito CxP = Crédito Banco/Caja/SSF)
+        if ($opcionContaPago === "1") {
+            foreach ($lineas as $linea) {
+                $rubro = $linea["rubro"];
+                $cc = getCentroCosto($rubro["dependencia"]["codigo"] ?? "")["id_cc"];
+                $cuentaDebitoCxP = trim((string) ($linea["cuenta_deb"] ?? ""));
+                $nombreRubro = (string) ($rubro["cuenta"]["nombre"] ?? "");
+                $valorNeto = round(floatval($linea["valor_neto"] ?? 0), 2);
 
-        // Si conta_pago == '2', las retenciones se contabilizan en el egreso
-        if ($opcionContaPago === "2" && !empty($descuentos) && $valorOrden > 0) {
-            foreach ($rubros as $idx => $rubro) {
-                $valorRubro = floatval($rubro["saldo"]);
+                if ($valorNeto <= 0) {
+                    continue;
+                }
+
+                if ($cuentaDebitoCxP !== "") {
+                    $this->insertLineaEgreso(
+                        [["debito" => "S", "cuenta" => $cuentaDebitoCxP]],
+                        $cc,
+                        $tercero,
+                        $valorNeto,
+                        "Pago " . $nombreRubro,
+                        $vigencia,
+                        $idEgreso
+                    );
+                }
+
+                if ($pagoData["cuenta_credito_pago"] !== "") {
+                    $this->insertLineaEgreso(
+                        [["credito" => "S", "cuenta" => $pagoData["cuenta_credito_pago"]]],
+                        $cc,
+                        $tercero,
+                        $valorNeto,
+                        "Pago Banco " . $nombreRubro,
+                        $vigencia,
+                        $idEgreso,
+                        $pagoData["numero_pago"]
+                    );
+                }
+            }
+            return;
+        }
+
+        // Caso conta_pago = '2' (retenciones contabilizadas en el Egreso — pago total obligatorio)
+        $retencionPorLinea = array_fill(0, count($lineas), 0.0);
+
+        if (!empty($descuentos) && $totalBrutoEgreso > 0) {
+            foreach ($lineas as $idx => $linea) {
+                $rubro = $linea["rubro"];
+                $valorRubro = floatval($linea["valor_bruto"]);
                 $cc = getCentroCosto($rubro["dependencia"]["codigo"] ?? "")["id_cc"];
 
                 foreach ($descuentos as $desc) {
@@ -394,13 +561,13 @@ trait EgresosRegistroTrait
                         $pctDet = floatval($ret["porcentaje"] ?? 0);
                         $valorPorcentajeAcum += $pctDet;
 
-                        $valordes = round(($valorRubro / $valorOrden) * ($pctDet / 100) * floatval($desc["valor"]), 2);
+                        $valordes = round(($valorRubro / $totalBrutoEgreso) * ($pctDet / 100) * floatval($desc["valor"]), 2);
                         if ($valordes <= 0) {
                             continue;
                         }
 
                         if ($valorPorcentajeAcum <= 100) {
-                            $retencionPorRubro[$idx] += $valordes;
+                            $retencionPorLinea[$idx] += $valordes;
                         }
 
                         $descripcionRet = "Descuento " . ($desc["nombre"] ?? "");
@@ -409,7 +576,6 @@ trait EgresosRegistroTrait
                         $tipoIngreso = substr((string) ($ret["tipoconce"] ?? ""), -2);
 
                         if ($medioPagoOrden !== "1") {
-                            // SSF: Débito conceptocausa, Crédito conceptoingreso, Crédito conceptosgr
                             $ctaCausa = $this->selectCuentaConcepto((string) ($ret["conceptocausa"] ?? ""), $modulo, $tipoCausa, $cc, $fecha);
                             if ($ctaCausa !== "") {
                                 $this->insertLineaEgreso([["debito" => "S", "cuenta" => $ctaCausa]], $cc, $tercero, $valordes, $descripcionRet, $vigencia, $idEgreso);
@@ -427,7 +593,6 @@ trait EgresosRegistroTrait
                             continue;
                         }
 
-                        // CSF
                         if ((string) ($ret["conceptoingreso"] ?? "-1") !== "-1") {
                             $ctaIngreso = $this->selectCuentaConcepto((string) $ret["conceptoingreso"], $modulo, $tipoIngreso, $cc, $fecha);
                             if ($ctaIngreso !== "") {
@@ -450,33 +615,26 @@ trait EgresosRegistroTrait
             }
         }
 
-        // Asientos principales por rubro: Débito CxP (cuenta_cred de la obligación) y Crédito Banco/Caja/MedioPago
-        foreach ($rubros as $idx => $rubro) {
+        foreach ($lineas as $idx => $linea) {
+            $rubro = $linea["rubro"];
             $cc = getCentroCosto($rubro["dependencia"]["codigo"] ?? "")["id_cc"];
-            $cuentaDebitoCxP = trim((string) ($rubro["cuenta_destino"]["credito_seleccionada"] ?? ""));
+            $cuentaDebitoCxP = trim((string) ($linea["cuenta_deb"] ?? ""));
             $nombreRubro = (string) ($rubro["cuenta"]["nombre"] ?? "");
-            $valneto = floatval($rubro["saldo"]);
+            $valorBruto = round(floatval($linea["valor_bruto"]), 2);
 
-            if ($opcionContaPago === "1" && !empty($descuentos) && $valorOrden > 0) {
-                $valneto = round($valneto - $this->calcularRetencionesProporcionales($descuentos, $valneto, $valorOrden, $redondeoMiles), 2);
-            }
-
-            if ($valneto > 0 && $cuentaDebitoCxP !== "") {
+            if ($valorBruto > 0 && $cuentaDebitoCxP !== "") {
                 $this->insertLineaEgreso(
                     [["debito" => "S", "cuenta" => $cuentaDebitoCxP]],
                     $cc,
                     $tercero,
-                    $valneto,
+                    $valorBruto,
                     "Pago " . $nombreRubro,
                     $vigencia,
                     $idEgreso
                 );
             }
 
-            $valorBanco = $opcionContaPago === "2"
-                ? round($valneto - $retencionPorRubro[$idx], 2)
-                : $valneto;
-
+            $valorBanco = round($valorBruto - $retencionPorLinea[$idx], 2);
             if ($valorBanco > 0 && $pagoData["cuenta_credito_pago"] !== "") {
                 $this->insertLineaEgreso(
                     [["credito" => "S", "cuenta" => $pagoData["cuenta_credito_pago"]]],
@@ -490,39 +648,6 @@ trait EgresosRegistroTrait
                 );
             }
         }
-    }
-
-    private function calcularRetencionesProporcionales(
-        array $descuentos,
-        float $valorRubro,
-        float $valorOrden,
-        bool $redondeoMiles
-    ): float {
-        $total = 0.0;
-        foreach ($descuentos as $desc) {
-            $detallesRet = HelperTesoreria::getRetencionDet($desc["id"]);
-            usort($detallesRet, fn($a, $b) => floatval($b["porcentaje"]) <=> floatval($a["porcentaje"]));
-
-            $valorPorcentajeAcum = 0.0;
-            foreach ($detallesRet as $ret) {
-                $pctDet = floatval($ret["porcentaje"] ?? 0);
-                $valorPorcentajeAcum += $pctDet;
-                if ($valorPorcentajeAcum > 100) {
-                    continue;
-                }
-
-                if ((string) ($desc["iva"] ?? "0") === "1") {
-                    $valordes = round(($valorRubro / $valorOrden) * floatval($desc["valor"]), 2);
-                } else {
-                    $valordes = round(($valorRubro / $valorOrden) * (($pctDet / 100) * floatval($desc["valor"])), 0);
-                }
-                if ($redondeoMiles) {
-                    $valordes = round($valordes, -3);
-                }
-                $total += $valordes;
-            }
-        }
-        return round($total, 2);
     }
 
     /**
