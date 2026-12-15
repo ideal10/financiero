@@ -39,6 +39,7 @@ return RectorConfig::configure()
         __DIR__.'/almacen',
         __DIR__.'/app',
         __DIR__.'/ams',
+        __DIR__.'/modules',
         __DIR__.'/api',
         __DIR__.'/contabilidad_vue',
         __DIR__.'/contratacion',
