@@ -399,10 +399,22 @@ function fc_show()
 		this.div.innerHTML = this.generateHTML();
 		document.body.appendChild(this.div);
 	}
+	// Under the field, aligned to its left edge; shifted left (or above the field) when
+	// that would leave the window, as for date fields at the right end of a filter bar.
 	var rect = this.element.getBoundingClientRect();
-	this.div.style.left = (rect.left + window.pageXOffset) + 'px';
-	this.div.style.top = (rect.bottom + window.pageYOffset + 1) + 'px';
-	this.div.style.display =  'block';
+	this.div.style.visibility = 'hidden';
+	this.div.style.display = 'block';
+	var width = this.div.offsetWidth;
+	var height = this.div.offsetHeight;
+	var viewportWidth = document.documentElement.clientWidth;
+	var viewportHeight = document.documentElement.clientHeight;
+	var left = rect.left;
+	if (left + width > viewportWidth) { left = Math.max(0, Math.min(rect.right, viewportWidth) - width); }
+	var top = rect.bottom + 1;
+	if (top + height > viewportHeight && rect.top - height - 1 >= 0) { top = rect.top - height - 1; }
+	this.div.style.left = (left + window.pageXOffset) + 'px';
+	this.div.style.top = (top + window.pageYOffset) + 'px';
+	this.div.style.visibility = '';
 	this.shown = true;
 	fc_openCal = this;
 }
