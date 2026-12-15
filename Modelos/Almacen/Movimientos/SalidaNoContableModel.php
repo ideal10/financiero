@@ -35,7 +35,7 @@ class SalidaNoContableModel extends Mysql
         FROM terceros WHERE cedulanit LIKE '$txtSearch%'
         OR CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE '%$txtSearch%'";
         $totalRegistros = $this->select($sqlTotal)["total"];
-        $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPages = intval($totalRegistros > 0 && (float) $limitePagina != 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         return ["data" => $row, "total" => $totalPages];
@@ -175,7 +175,7 @@ class SalidaNoContableModel extends Mysql
         FROM alm_registro_no_contable AS alm
         WHERE alm.tipo_mov = 2 $fecha $search";
         $total_registros = $this->select($sql_total)["total_row"];
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros / $limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros / $limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         return ["data" => $row_cab, "total" => $totalPages];

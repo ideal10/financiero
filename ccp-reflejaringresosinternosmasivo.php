@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			//Variables ocultas para información de tablas
 			unset($_POST['idrecibo']);
 			unset($_POST['idrecaudo']);
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			//Se actualizan a vacio las variables
 
 			$recibos = "";

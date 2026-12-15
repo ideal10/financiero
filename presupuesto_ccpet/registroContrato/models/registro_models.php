@@ -330,7 +330,7 @@ class cdpModel extends Mysql
 
         $requestFull = $this->select_all($sqlTotal);
         $totalRecords = count(is_countable($requestFull) ? $requestFull : (array) $requestFull);
-        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords / $intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords / $intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         $data = $this->select_all($sql);
 
@@ -659,7 +659,7 @@ class cdpModel extends Mysql
 
         $sql_total = "SELECT COUNT(*) AS total_row FROM almarticulos WHERE estado = 'S' $searchArticulo $searchUnspsc";
         $total_registros = $this->select($sql_total)["total_row"];
-        $totalPaginas = intval($total_registros > 0 ? ceil($total_registros / $limitePagina) : 0);
+        $totalPaginas = intval($total_registros > 0 && (float) $limitePagina != 0 ? ceil($total_registros / $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
         $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
         if ($startPage + CANT_BTNS - 1 > $totalPaginas) {

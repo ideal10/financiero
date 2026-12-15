@@ -1060,7 +1060,7 @@
 						"comando"=>"TBI",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"teso-identificar",
+						"ruta"=>"tesoreria/recaudos/identificar/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.111",
@@ -1117,7 +1117,7 @@
 						"comando"=>"TBH",
 						"orden"=>11,
 						"estado"=>1,
-						"ruta"=>"teso-sinidentificar",
+						"ruta"=>"tesoreria/recaudos/por-clasificar/crear",
 					],
 					[
 						"llave"=>"opciones.legacy.109",
@@ -2738,7 +2738,7 @@
 						"nombre"=>"Gestion Plan de Desarrollo",
 						"comando"=>"EPB",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-plandesarrollobusca",
 					],
 					[
@@ -2754,7 +2754,7 @@
 						"nombre"=>"Agenda Spid",
 						"comando"=>"EPD",
 						"orden"=>5,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-agenda",
 					],
 					[
@@ -2762,16 +2762,16 @@
 						"nombre"=>"Tareas Spid",
 						"comando"=>"EPE",
 						"orden"=>6,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-tareasbuscar",
 					],
 					[
 						"llave"=>"opciones.legacy.259",
-						"nombre"=>"Publicaciones Spid",
+						"nombre"=>"Publicaciones",
 						"comando"=>"EPF",
 						"orden"=>7,
 						"estado"=>1,
-						"ruta"=>"plan-informacionbuscar",
+						"ruta"=>"mipg/procesos/publicaciones/buscar",
 					],
 					[
 						"llave"=>"opciones.legacy.260",
@@ -4078,7 +4078,7 @@
 						"nombre"=>"Programar clasificadores presupuestales",
 						"comando"=>"PHE",
 						"orden"=>5,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"ccp-programarclasificadorpresupuestal",
 					],
 					[
@@ -4802,7 +4802,7 @@
 						"nombre"=>"Prioridades Agenda",
 						"comando"=>"EAB",
 						"orden"=>13,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"plan-prioridadesbuscar",
 					],
 					[
@@ -5062,7 +5062,7 @@
 						"nombre"=>"Codigos CGR",
 						"comando"=>"PAL",
 						"orden"=>9,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"presu-codigoscgr",
 					],
 					[
@@ -5070,7 +5070,7 @@
 						"nombre"=>"Codigos FUT",
 						"comando"=>"PAK",
 						"orden"=>10,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"presu-codigosfut",
 					],
 					[

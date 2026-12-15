@@ -12,7 +12,7 @@
 	<head>
 		<meta http-equiv="Content-Type" content="text/html" />
 		<meta http-equiv="X-UA-Compatible" content="IE=9" />
-		<title>IDEAL 10 SAS - Presupuesto</title>
+		<title>IDEAL 10 - Presupuesto</title>
 
 		<script>
 			//************* ver reporte ************
@@ -467,7 +467,7 @@
 						<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "
 					</td>
 				</tr>";
-								$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+								$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 								$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 								$aux = $iter;
 								$iter = $iter2;
@@ -531,10 +531,10 @@
 											if ($rowi[6] != "") {
 												//**** busqueda cuenta presupuestal*****
 												$porce = $rowi[5];
-												$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+												$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 												$valordeb = 0;
 
-												$vi = $_POST['dvalores'][$x] * ($porce / 100);
+												$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 												//mysql_query($sqlr,$linkbd);	
 												//****creacion documento presupuesto ingresos		

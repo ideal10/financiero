@@ -257,7 +257,7 @@
 	$pdf->ln(6);
 	$tamArray = count((array) $_POST['dcuentas']);
 	for($x=0;$x<$tamArray;$x++){
-		if($_POST['dvalores'][$x]>0){
+		if(\App\LegacyNumber::of($_POST['dvalores'][$x])>0){
 			$vv=$pdf->gety();//echo $vv."<br>";
 			if($vv>=170){
 				$pdf->AddPage();

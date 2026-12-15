@@ -16,7 +16,7 @@ titlepag();
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - Almacen</title>
 	<script>
 		function guardar() {
 			document.form2.oculto.value = 2;
@@ -266,7 +266,7 @@ titlepag();
 		echo "</table>";
 		?>
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$sql = "DELETE FROM almparametros";
 			mysqli_query($linkbd, $sql);
 			$fecha = date("d/m/Y");

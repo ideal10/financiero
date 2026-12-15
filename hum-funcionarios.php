@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -400,10 +400,10 @@ date_default_timezone_set("America/Bogota");
 							<td>
 								<select name="tperiodo" id="tperiodo" style="width:100%;">
 									<option value="-1">Seleccione ....</option>
-									<option value="30" <?php if ($_POST['tperiodo'] == 30) {
+									<option value="30" <?php if (\App\LegacyNumber::of($_POST['tperiodo']) == 30) {
 															echo "SELECTED";
 														} ?>>MENSUAL</option>
-									<option value="15" <?php if ($_POST['tperiodo'] == 15) {
+									<option value="15" <?php if (\App\LegacyNumber::of($_POST['tperiodo']) == 15) {
 															echo "SELECTED";
 														} ?>>QUINCENAL</option>
 								</select>

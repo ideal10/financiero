@@ -154,7 +154,7 @@
                 } elseif ($cantidadFirmas == 2) {
                     $anchoFirma = min($anchoMaximo / 2, 80); // Ancho máximo de 95 para cada firma si hay dos firmas
                 } else {
-                    $anchoFirma = $anchoMaximo / $cantidadFirmas; // Distribuir el ancho equitativamente si hay más de dos firmas
+                    $anchoFirma = fdiv($anchoMaximo, $cantidadFirmas); // Distribuir el ancho equitativamente si hay más de dos firmas
                 }
 
                 $this->SetFont('helvetica','B',6);
@@ -286,7 +286,7 @@
 	$detalle = $_POST["concepto"];
 	$valorPago = $_POST["valorpagar"];
 	$retenciones = (float) $_POST["retencion"];
-	$valorAPagar = $valorPago - $retenciones;
+	$valorAPagar = \App\LegacyNumber::of($valorPago) - $retenciones;
 	$arrNombreDescuentos = $_POST["dndescuentos"];
 	$arrValorDescuentos = $_POST["dfvalores"];
 

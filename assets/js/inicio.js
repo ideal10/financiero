@@ -1,26 +1,12 @@
-var app = new Vue({ 
-	el: '#myapp',
-	data() {
-		return {
-			isModalNoticia: false,
-			isLoading: true,
-            objNoticia:{},
-		};
-	},
-	mounted(){
-		window.addEventListener("load", () => {
-		this.isLoading = false;
-		});
-	},
-	methods: {
-		async loadContentIntoModal(id) {
-            const formData = new FormData();
-            formData.append("id",id);
-            const response = await fetch(base_url+"/General/Inicio/getPublicacion",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.objNoticia = objData;
-            this.$refs.noticiaDescripcion.innerHTML = objData.contenido;
-			this.isModalNoticia = true;
-		},
-	}
-});
+/*
+ * The home page (principal/inicio) is rendered by PHP. The script makes the
+ * panels' lists scroll by themselves, opens the publications in modals and,
+ * after logging in, the urgent ones' announcement.
+ */
+import { startTickers } from './Components/panelTicker.js';
+import { enablePublicationDialogs, openAnnouncement } from './Components/publicationDialogs.js';
+
+// Before the modals, so the links in the lists' copies open them too.
+startTickers();
+enablePublicationDialogs();
+openAnnouncement();

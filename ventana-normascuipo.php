@@ -106,7 +106,7 @@ date_default_timezone_set("America/Bogota");
 			$sql = "SELECT cuenta, detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 			$res = mysqli_query($linkbd, $sql);
 			$_POST['nuevodoc'] = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
-			if ($_POST['nuevodoc'] > 0) {
+			if (\App\LegacyNumber::of($_POST['nuevodoc']) > 0) {
 				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['dsectorial'] = $row[1];
 				$sqld = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, fuentes, porcentaje FROM ccpecuentastiponormas WHERE cuenta = '" . $_POST['ncuenta'] . "'";
@@ -366,8 +366,8 @@ date_default_timezone_set("America/Bogota");
 		echo "
 					</tbody>
 				</table>";
-		if ($_POST['oculto'] == 2) {
-			if ($_POST['nuevodoc'] == 0) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
+			if (\App\LegacyNumber::of($_POST['nuevodoc']) == 0) {
 
 				$sqlr = "INSERT INTO ccpecuentastiponormas_cab(cuenta, detalle_sectorial, estado) VALUES ('" . $_POST['ncuenta'] . "', '" . $_POST['dsectorial'] . "', 'S')";
 				mysqli_query($linkbd, $sqlr);

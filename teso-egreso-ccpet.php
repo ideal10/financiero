@@ -33,7 +33,7 @@ if (validarComision($_POST['tercero'])) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
@@ -717,7 +717,7 @@ if (validarComision($_POST['tercero'])) {
 		}
 		$consec += 1;
 		$_POST['idcomp'] = $consec;
-		if ($_POST['cxpo'] != 1)
+		if (\App\LegacyNumber::of($_POST['cxpo']) != 1)
 			$_POST['tipomovimiento'] = '201';
 		$_POST['iva'] = '';
 	}
@@ -1183,7 +1183,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 										onBlur="calcularpago()" style="width:100%;"><input type="hidden" id="regimen"
 										name="regimen" value="<?php echo $_POST['regimen'] ?>">
 									<?php
-									if ($_POST['iva'] > 0) {
+									if (\App\LegacyNumber::of($_POST['iva']) > 0) {
 									?>
 
 								<td class="saludo1">Iva Descontable:</td>
@@ -1259,13 +1259,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									if (isset($_POST['sumarauto']) && !empty($_POST['sumarauto'])) {
 										$totsaldo = generaSaldoRPxcuentaccpet($r[2], $r[3], $_POST['vigencia'], $r[5], $r[4], $r[11], $r[16], $r[14], $r[17], $r[18], $r[22], $r[23]);
 										$saldo = $_POST['sumarauto'];
-										if ($saldo > 0) {
+										if (\App\LegacyNumber::of($saldo) > 0) {
 											if ($totsaldo >= $_POST['sumarauto']) {
 												$_POST['dvalores'][] = $_POST['sumarauto'];
 												$saldo = 0;
 											} else {
 												$_POST['dvalores'][] = $totsaldo;
-												$saldo = $saldo - $totsaldo;
+												$saldo = \App\LegacyNumber::of($saldo) - $totsaldo;
 											}
 										} else {
 											$_POST['dvalores'][] = 0;
@@ -1318,13 +1318,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								</tr>
 								<?php
 
-								if ($_POST['todos'] == 1) {
+								if (\App\LegacyNumber::of($_POST['todos']) == 1) {
 									$checkt = 'checked';
 								} else {
 									$checkt = '';
 								}
 
-								if ($_POST['inicia'] == 1) {
+								if (\App\LegacyNumber::of($_POST['inicia']) == 1) {
 									$checkint = 'checked';
 								} else {
 									$checkint = '';
@@ -1456,8 +1456,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								</tr>";
 								?>
 								<script>
-									document.form2.valor.value = <?php echo round($_POST['totalc'], 2); ?>;
-									document.form2.valoregreso.value = <?php echo round($_POST['totalc'], 2); ?>;
+									document.form2.valor.value = <?php echo round(\App\LegacyNumber::of($_POST['totalc']), 2); ?>;
+									document.form2.valoregreso.value = <?php echo round(\App\LegacyNumber::of($_POST['totalc']), 2); ?>;
 									document.form2.valorcheque.value = document.form2.valor.value - document.form2.valorretencion.value;
 								</script>
 							</table>
@@ -1746,7 +1746,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 												echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 												$_POST['porcentaje'] = $row[5];
 												$_POST['nretencion'] = $row[1] . " - " . $row[2];
-												if ($_POST['porcentaje'] > 0) {
+												if (\App\LegacyNumber::of($_POST['porcentaje']) > 0) {
 													if ($_POST['manual'] != "0") {
 														if ($row[7] != '1') {
 															$_POST['vporcentaje'] = round((doubleVal($_POST['base']) * doubleVal($_POST['porcentaje'])) / 100);
@@ -1759,7 +1759,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 													}
 												} else {
 													$ro = '';
-													if ($_POST['vporcentaje'] == 0) {
+													if (\App\LegacyNumber::of($_POST['vporcentaje']) == 0) {
 														$ro = '';
 													} else {
 														$ro = 'readonly';
@@ -1768,7 +1768,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											} else {
 												echo "<option value='$row[0]'>$row[1] - $row[2]</option>";
 											}
-											$_POST['vporcentaje'] = $_POST['redondeo_miles'] ? round($_POST['vporcentaje'], -3) : round($_POST['vporcentaje'], 0);
+											$_POST['vporcentaje'] = $_POST['redondeo_miles'] ? round(\App\LegacyNumber::of($_POST['vporcentaje']), -3) : round(\App\LegacyNumber::of($_POST['vporcentaje']), 0);
 										}
 										?>
 									</select>
@@ -1814,7 +1814,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							</tr>
 							<?php
 							$valorRetencion = 0;
-							if ($_POST['calculaRetencion'] == 0) {
+							if (\App\LegacyNumber::of($_POST['calculaRetencion']) == 0) {
 								$_POST['ddescuentos'] = [];
 								$_POST['dndescuentos'] = [];
 								$_POST['dporcentajes'] = [];
@@ -1905,9 +1905,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
                                         $valorRetencion = $_POST['ddesvalores'][$x];
                                         $base = $_POST['dbases'][$x];
                                     }else{ */
-									$valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * $porcentaje) / 100, 0);
-									$baseOriginal = $porcentaje == 0 ? $_POST['base'] : round(($valorRetencion * 100) / $porcentaje, 0); // Calculamos la base inicial
-									$base = ($_POST['dbases'][$x] > 0) ? $_POST['dbases'][$x] : $baseOriginal; // Si ya fue editada, mantener el valor
+									$valorRetencion = $_POST['ddesvalores'][$x] ?? round(($base * \App\LegacyNumber::of($porcentaje)) / 100, 0);
+									$baseOriginal = \App\LegacyNumber::of($porcentaje) == 0 ? $_POST['base'] : round(\App\LegacyNumber::divide($valorRetencion * 100, $porcentaje), 0); // Calculamos la base inicial
+									$base = (\App\LegacyNumber::of($_POST['dbases'][$x]) > 0) ? $_POST['dbases'][$x] : $baseOriginal; // Si ya fue editada, mantener el valor
 									//$base = $_POST['dbases'][$x] || $_POST['dmanual'][$x] == '1' ?? $baseOriginal; // Si ya fue editada, mantener el valor
 									/* } */
 
@@ -2287,12 +2287,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						<td colspan="10" class="titulos">Detalle Orden de Pago - Reversi&oacute;n.</td>
 					</tr>
 					<?php
-					if ($_POST['todos'] == 1) {
+					if (\App\LegacyNumber::of($_POST['todos']) == 1) {
 						$checkt = 'checked';
 					} else {
 						$checkt = '';
 					}
-					if ($_POST['inicios'] == 1) {
+					if (\App\LegacyNumber::of($_POST['inicios']) == 1) {
 						$checkint = 'checked';
 					} else {
 						$checkint = '';
@@ -2346,7 +2346,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								<td style='width:15%; text-align:right;'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ".", ",") . "</td>
 
 							</tr>";
-							$_POST['totalc'] += doubleVal($_POST['dvalores'][$x]);
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + (doubleVal($_POST['dvalores'][$x]));
 							$aux = $iter;
 							$iter = $iter2;
 							$iter2 = $aux;

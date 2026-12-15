@@ -35,9 +35,11 @@ AMS (Office) modules are hosted one page per module, at `/ams-{module}`, never
 one `Embed::create()` page per AMS route. ICA Tax and any future AMS module
 follow the same pattern: see [docs/ams-modules.md](docs/ams-modules.md).
 
-Pages that fatal on PHP 8 (`conectar_bd()`, `mysql_*`) are skipped in
-refactors and are never deleted. Dead or duplicated code is flagged with a
-`RETIRED` file docblock giving the reason, not deleted.
+Pages whose only database access was the removed `conectar_bd()` were
+deleted in December 2026. A page that still calls `conectar_bd()` or
+`mysql_*` in one branch but otherwise works through `conectar_v7()` is kept
+as it is: that branch used `mysql_connect()` and already failed on PHP 7. Other dead or duplicated code is flagged with
+a `RETIRED` file docblock giving the reason, not deleted.
 
 ## Code style
 

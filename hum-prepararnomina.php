@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge">
-	<title>IDEAL 10 SAS - Gestion humana</title>
+	<title>IDEAL 10 - Gestion humana</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -294,10 +294,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['datodel01'] != "") {
 			switch ($_POST['datodel01']) {
 				case 1:
-					if ($_POST['datodel03'] == 1) {
+					if (\App\LegacyNumber::of($_POST['datodel03']) == 1) {
 						$_POST['funcionarios01'] = "";
 					} else {
-						if ($_POST['datodel04'] == 0) {
+						if (\App\LegacyNumber::of($_POST['datodel04']) == 0) {
 							$idbusca = ":" . $_POST['datodel02'] . ':<->';
 							$_POST['funcionarios01'] = str_replace($idbusca, "", $_POST['funcionarios01']);
 						} else {
@@ -307,10 +307,10 @@ date_default_timezone_set("America/Bogota");
 					}
 					break;
 				case 2:
-					if ($_POST['datodel03'] == 1) {
+					if (\App\LegacyNumber::of($_POST['datodel03']) == 1) {
 						$_POST['funcionarios02'] = "";
 					} else {
-						if ($_POST['datodel04'] == 0) {
+						if (\App\LegacyNumber::of($_POST['datodel04']) == 0) {
 							$idbusca = ":" . $_POST['datodel02'] . ':<->';
 							$_POST['funcionarios02'] = str_replace($idbusca, "", $_POST['funcionarios02']);
 						} else {
@@ -322,7 +322,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$_POST['datodel01'] = $_POST['datodel02'] = $_POST['datodel03'] = $_POST['datodel04'] = "";
 		}
-		if ($_POST['valnp'] != 0) {
+		if (\App\LegacyNumber::of($_POST['valnp']) != 0) {
 			$sqlr = "SELECT num_liq FROM hum_prenomina WHERE codigo='" . $_POST['idcomp'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
@@ -489,7 +489,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['diast'][$x] = $diasla;
 							}
 							if ($_POST['devengado'][$x] == '') {
-								$_POST['devengado'][$x] = round(($valorescala / 30) * $_POST['diast'][$x], 0);
+								$_POST['devengado'][$x] = round(($valorescala / 30) * \App\LegacyNumber::of($_POST['diast'][$x]), 0);
 							}
 							if ($_POST['psal01'][$x] == "") {
 								$_POST['psal01'][$x] = 'S';
@@ -656,7 +656,7 @@ date_default_timezone_set("America/Bogota");
 										$resprest = mysqli_query($linkbd, $sqlrest);
 										$rowrest = $resprest instanceof \mysqli_result ? mysqli_fetch_row($resprest) : null;
 										if ($rowrest[0] == 0 || $rowrest[0] == '') {
-											$_POST["valasig" . $vtiponum[$xtipos]][$x] = round(($_POST['alim'] / 30) * $_POST["hordias" . $vtiponum[$xtipos]][$x], 0);
+											$_POST["valasig" . $vtiponum[$xtipos]][$x] = round((\App\LegacyNumber::divide($_POST['alim'], 30)) * \App\LegacyNumber::of($_POST["hordias" . $vtiponum[$xtipos]][$x]), 0);
 										} else {
 											$_POST["valasig" . $vtiponum[$xtipos]][$x] = 0;
 										}
@@ -670,7 +670,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								if ($_POST["valasig" . $vtiponum[$xtipos]][$x] == "") {
 									if (itemfuncionarios($rowf[0], '6') <= $_POST['btrans']) {
-										$_POST["valasig" . $vtiponum[$xtipos]][$x] = round(($_POST['transp'] / 30) * $_POST["hordias" . $vtiponum[$xtipos]][$x], 0);
+										$_POST["valasig" . $vtiponum[$xtipos]][$x] = round((\App\LegacyNumber::divide($_POST['transp'], 30)) * \App\LegacyNumber::of($_POST["hordias" . $vtiponum[$xtipos]][$x]), 0);
 									} else {
 										$auxtra = 0;
 									}

@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 			for ($x = 0; $x < count($cuentasDebito); $x++) {
 				$nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + (float)$_POST['numpos'];
 				echo "
                         <tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]')\" style='text-transform:uppercase'>
                             <td>$con2</td>

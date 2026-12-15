@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 						</thead>
 						<tbody>";
 		while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-			$con2 = $i + $_POST['numpos'];
+			$con2 = $i + \App\LegacyNumber::of($_POST['numpos']);
 			echo "
 							<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\" style='text-transform:uppercase'>
 								<td style='width:4%'>$con2</td>

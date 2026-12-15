@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar nómina - egresos 2026 now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen.php,
+ * App\Accounting\SourceDocumentComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menus
+ * (which forward to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-documento-origen.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -23,7 +38,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -363,7 +378,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 						$docReversados = [];
 						//Validar comprobantes de reversion
-						if ($_POST['sinReversion'] == 1) {
+						if (\App\LegacyNumber::of($_POST['sinReversion']) == 1) {
 							//buscar los comprobantes revesados con sus pares
 
 							$sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
@@ -399,7 +414,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$tercero_nomina = [];
 						$tercero_nombre = [];
 
-						if ($nresumido == 1) {
+						if (\App\LegacyNumber::of($nresumido) == 1) {
 							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito), det.bodega_ubicacion, det.cedula_catastral
 									FROM comprobante_cab cab, comprobante_det det
 									WHERE det.cuenta='$vncuenta' 
@@ -488,7 +503,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 								}
 
 
-								if ($nresumido == 1) {
+								if (\App\LegacyNumber::of($nresumido) == 1) {
 									$sqlvl = "SELECT DISTINCT det.id_egreso
 									FROM tesoegresosnomina_det det 
 									INNER JOIN tesoegresosnomina cab 

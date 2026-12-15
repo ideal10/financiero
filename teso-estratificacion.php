@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dvalores'] = [];
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
 			//echo $sqlr;
-			$res = mysqli_query($linkbd, $sqlr);
+			$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['catastral'] = $row[0];
 				$_POST['propietario'] = $row[6];
@@ -266,7 +266,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sql = "SELECT codigo,nombre FROM teso_clasificapredios WHERE vigencia='$_POST[vigencia]' GROUP BY codigo,nombre";
 
-						$result = mysqli_query($linkbd, $sql);
+						$result = isset($linkbd) ? mysqli_query($linkbd, $sql) : null;
 						$check = "";
 						if (isset($_POST['codigo'])) {
 							if (!empty($_POST['codigo'])) {
@@ -294,7 +294,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['tipop'] != '') {
 					$sql = "SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo='$_POST[tipop]' AND avaluo_fijo<>'' ";
 					//echo $sql;
-					$result = mysqli_query($linkbd, $sql);
+					$result = isset($linkbd) ? mysqli_query($linkbd, $sql) : null;
 					$num = ($result ? mysqli_num_rows($result) : 0);
 					if ($num > 0) {
 						$row = ($result ? mysqli_fetch_row($result) : null);
@@ -304,7 +304,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<select name='rangos' style='width: 100%'>";
 							echo "<option value='' > Seleccione...</option>";
 							$sqlr = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND estado='S' AND vigencia='$_POST[vigencia]'";
-							$res = mysqli_query($linkbd, $sqlr);
+							$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<option value='$row[0]' >$row[1]</option>";
 							}
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<option value='' > Seleccione...</option>";
 							echo "<option value='A' >POR AVALUO</option>";
 							$sqlr = "SELECT id_rango,nom_rango FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND estado='S' AND avaluo_fijo='F' AND vigencia='$_POST[vigencia]'";
-							$res = mysqli_query($linkbd, $sqlr);
+							$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<option value='$row[0]' >$row[1]</option>";
 							}
@@ -330,7 +330,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<td class='saludo1' width='10%'>Zona: </td>";
 					echo "<td>";
 					$sqlz = "SELECT id,nombre from zonas WHERE estado='S' ";
-					$resz = mysqli_query($linkbd, $sqlz);
+					$resz = isset($linkbd) ? mysqli_query($linkbd, $sqlz) : null;
 					echo "<select name='zona' id='zona'> ";
 					echo "<option value='' >Seleccione...</option>";
 					while ($rowz = ($resz ? mysqli_fetch_row($resz) : null)) {
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sql = "SELECT COUNT(IF(avaluo_fijo = 'A',1,NULL)) CONT1,COUNT(IF(avaluo_fijo = 'F',1,NULL)) CONT2 FROM teso_clasificapredios WHERE codigo=$_POST[tipop] AND avaluo_fijo<>''";
-			$result = mysqli_query($linkbd, $sql);
+			$result = isset($linkbd) ? mysqli_query($linkbd, $sql) : null;
 			$row = ($result ? mysqli_fetch_array($result) : null);
 			//************** modificacion del presupuesto **************
 			$estrato = "";
@@ -388,7 +388,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$sqlr = "update tesopredios set tipopredio='" . obtenerTipoPredio($_POST['catastral']) . "',clasifica='" . $_POST['tipop'] . "', estratos='" . $estrato . "', documento='$_POST[documento]' where cedulacatastral=" . $_POST['catastral'];
-			if (!mysqli_query($linkbd, $sqlr)) {
+			if (!(isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null)) {
 				echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes\alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 				//	 $e =mysql_error($respquery);
 				echo "Ocurri� el siguiente problema:<br>";
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$vigencia = date('Y');
 				$sqlr = "update tesoprediosavaluos set tipopredio='" . $_POST['tipop'] . "',estratos='" . $estrato . "' WHERE codigocatastral=$_POST[catastral] ";
-				mysqli_query($linkbd, $sqlr);
+				isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado el Estrato del Predio con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 		?>
 				<script>

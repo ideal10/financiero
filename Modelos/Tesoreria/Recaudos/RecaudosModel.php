@@ -391,7 +391,7 @@ class RecaudosModel extends Mysql {
             }
         }
 
-        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         $startPage = max(1, $intPaginaActual - floor(CANT_BTNS / 2));
 
@@ -475,7 +475,7 @@ class RecaudosModel extends Mysql {
             }
         }
 
-        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         $startPage = max(1, $intPaginaActual - floor(CANT_BTNS / 2));
 

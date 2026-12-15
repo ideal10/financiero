@@ -34,4 +34,39 @@ final class HomeModulesTest extends TestCase
         $this->assertSame([], $modules->cards(''));
         $this->assertSame([], $modules->cards(['not a module']));
     }
+
+    public function test_the_card_of_one_module_is_the_one_the_home_page_lists(): void
+    {
+        $module = ['id' => '4', 'nombre' => 'Contabilidad', 'descripcion' => 'Comprobantes y estados', 'img' => 'modulo_cont.webp', 'ruta' => 'contabilidad', 'full_ruta' => 'http://app/principal/modulo/contabilidad', 'r' => true];
+        $modules = new HomeModules(static fn (string $file): string => "/img/{$file}");
+
+        $this->assertSame(
+            ['name' => 'Contabilidad', 'description' => 'Comprobantes y estados', 'imageUrl' => '/img/modulo_cont.webp', 'href' => 'http://app/principal/modulo/contabilidad', 'canOpen' => true],
+            $modules->card($module),
+        );
+        $this->assertSame($modules->cards([$module]), [$modules->card($module)]);
+    }
+
+    public function test_it_finds_the_module_of_a_cover_page_by_its_path(): void
+    {
+        $navigation = [
+            ['id' => '1', 'nombre' => 'Almacén', 'ruta' => 'almacen'],
+            'not a module',
+            ['id' => '2', 'nombre' => 'Gestión Humana', 'ruta' => 'gestion-humana'],
+        ];
+
+        $this->assertSame($navigation[2], HomeModules::find($navigation, 'gestion-humana'));
+        $this->assertSame($navigation[0], HomeModules::find($navigation, 'almacen'));
+    }
+
+    public function test_an_unknown_path_or_a_missing_navigation_finds_no_module(): void
+    {
+        $navigation = [['id' => '1', 'nombre' => 'Almacén', 'ruta' => 'almacen']];
+
+        $this->assertNull(HomeModules::find($navigation, 'tesoreria'));
+        $this->assertNull(HomeModules::find($navigation, 'Almacen'));
+        $this->assertNull(HomeModules::find($navigation, ''));
+        $this->assertNull(HomeModules::find(null, 'almacen'));
+        $this->assertNull(HomeModules::find([['id' => '9', 'nombre' => 'Sin ruta']], ''));
+    }
 }

@@ -25,7 +25,7 @@ $linkbd->set_charset("utf8");
 $res = mysqli_query($linkbd, "SELECT razonsocial,nit FROM configbasica");
 $row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 
-$titulo = "IDEAL 10 SAS" . (!empty($arrModulo['nombre']) ? " - " . $arrModulo['nombre'] : "");
+$titulo = "IDEAL 10" . (!empty($arrModulo['nombre']) ? " - " . $arrModulo['nombre'] : "");
 $foto = $_SESSION['info']['foto'] ?? '';
 ?>
 <?= App\Storage::urlScript() ?>

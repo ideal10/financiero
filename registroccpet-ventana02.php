@@ -126,7 +126,7 @@ date_default_timezone_set("America/Bogota");
 				$saldoRP = generaSaldoRPccpet($row[1], $row[0]);
 				if ($saldoRP != 0) {
 					$detalle = $row[3];
-					$con2 = $con + $_POST['numpos'];
+					$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 					echo "
 							<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$saldoRP','$row[2]','$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td>$con2</td>

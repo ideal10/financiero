@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar egreso de nómina - contabilidad 2026 now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad.php,
+ * App\Accounting\PayrollVoucherComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menus
+ * (which forward to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-nomina-contabilidad.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -23,7 +38,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />

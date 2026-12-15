@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Herramientas MIPG</title>
+	<title>IDEAL 10 - Herramientas MIPG</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -116,7 +116,7 @@ date_default_timezone_set("America/Bogota");
 						$trcont = buscaresponsable($row2[1]);
 						$trtercero = buscatercero($row[7]);
 						$trradicador = buscaresponsable($row[4]);
-						if ($_POST['estrad'] == 3) {
+						if (\App\LegacyNumber::of($_POST['estrad']) == 3) {
 							$estadodoc = '<img src="imagenes/sema_amarilloOFF.jpg" style="height:20px;"> ANULADA';
 							$imgestado = "trabajos03.png";
 						} elseif ($row2[4] != '') {

@@ -27,7 +27,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Parametrización</title>
+    <title>IDEAL 10 - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -206,13 +206,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
             $concc++;
         }
         $concc--;
-        if (($indicc - 1) >= 0) {
-            $mincc = $indicc - 1;
+        if (((int)$indicc - 1) >= 0) {
+            $mincc = (int)$indicc - 1;
         } else {
             $mincc = $indicc;
         }
-        if (($indicc + 1) <= $concc) {
-            $maxcc = $indicc + 1;
+        if (((int)$indicc + 1) <= $concc) {
+            $maxcc = (int)$indicc + 1;
         } else {
             $maxcc = $indicc;
         }
@@ -259,7 +259,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     <a onClick="adelante(<?php echo "'$scrtop', '$numpag', '$limreg', '$filtro', '" . $numcc[$maxcc] . "'" ?>)"
                         style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
                     <input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo">
-                    <input type="hidden" value="<?php echo $_POST[$linkbd] ?>" name="codrec" id="codrec">
+                    <input type="hidden" value="<?php echo is_object($linkbd) ? null : $_POST[$linkbd] ?>" name="codrec" id="codrec">
                 </td>
                 <td class="saludo1" style="width:15%;">.: Nombre Centro Costo:</td>
                 <td colspan="4"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre'] ?>"

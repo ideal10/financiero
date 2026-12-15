@@ -1,4 +1,14 @@
 <?php
+/**
+ * RETIRED: "Publicaciones Spid" (infor_interes) is replaced by Herramientas
+ * MIPG > Procesos > Publicaciones (mipg/procesos/publicaciones/buscar,
+ * App\Home\Publications): the entity's own publications, shown on the home
+ * page with the general ones from ideal-10.com. The menu option now points
+ * there; this page only forwards old links and bookmarks. The code below is
+ * kept only as a record; infor_interes is left untouched.
+ */
+header('Location: mipg/procesos/publicaciones/buscar');
+exit;
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
@@ -16,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=9">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Herramientas MIPG</title>
+	<title>IDEAL 10 - Herramientas MIPG</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -188,10 +198,10 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM infor_interes  $cond  ORDER BY indices ASC";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			$sqlr = "SELECT * FROM infor_interes  $cond  ORDER BY indices ASC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -199,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST['numpos'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -284,7 +294,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>

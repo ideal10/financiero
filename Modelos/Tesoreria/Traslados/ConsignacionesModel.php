@@ -160,7 +160,7 @@
             $request = $this->select_all($sql);
 
             $totalRecords = $this->select($sqlTotal)['total'];
-            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
 
             //calcular las paginas
             $totalPages = $totalPages == 0 ? 1 : $totalPages;

@@ -74,7 +74,7 @@ $linkbd_V7->set_charset("utf8");
 
 			$resp = mysqli_query($linkbd_V7, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
@@ -83,7 +83,7 @@ $linkbd_V7->set_charset("utf8");
 			// echo $sqlr;
 			$resp = mysqli_query($linkbd_V7, $sqlr);
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -91,7 +91,7 @@ $linkbd_V7->set_charset("utf8");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+			if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -148,7 +148,7 @@ $linkbd_V7->set_charset("utf8");
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$detalle = $row[2];
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				echo "
                         <tr class='$iter' onClick=\"javascript:ponprefijo($row[1],$row[4],$row[5])\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
                             <td>$con2</td>

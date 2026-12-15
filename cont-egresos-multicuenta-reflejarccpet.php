@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigenciadoc'] = $row[3];
 			$_POST['fechacxp'] = $row[2];
 			$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
-			$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
+			$_POST['valorpagar'] = \App\LegacyNumber::of($_POST['valororden']) - \App\LegacyNumber::of($_POST['retenciones']);
 			$_POST['bop'] = "";
 			$_POST['medioDePago'] = $row[19];
 			if ($_POST['medioDePago'] == '') {
@@ -705,7 +705,7 @@ date_default_timezone_set("America/Bogota");
 							echo " >$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
 								</tr>";
 
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 							$aux = $iter;
 							$iter = $iter2;
@@ -815,12 +815,12 @@ date_default_timezone_set("America/Bogota");
 							<td colspan="14" class="titulos">Parametrizar Progranacion Contable</td>
 						</tr>
 						<?php
-						if ($_POST['todos'] == 1) {
+						if (\App\LegacyNumber::of($_POST['todos']) == 1) {
 							$checkt = 'checked';
 						} else {
 							$checkt = '';
 						}
-						if ($_POST['inicios'] == 1) {
+						if (\App\LegacyNumber::of($_POST['inicios']) == 1) {
 							$checkint = 'checked';
 						} else {
 							$checkint = '';
@@ -983,9 +983,9 @@ date_default_timezone_set("America/Bogota");
 					if ($valorProcentaje <= 100) {
 						if ($rowdes[1] == 1) {
 							//$valordes = round(($valor / $_POST['valororden']) * ($_POST['iva'] * ($rowdes[2] / 100)), 2);
-							$valordes = round(($valor / $_POST['valororden']) * $rowRete[1], 2);
+							$valordes = round((\App\LegacyNumber::divide($valor, $_POST['valororden'])) * $rowRete[1], 2);
 						} else {
-							$valordes = round(($valor / $_POST['valororden']) * (($rowdes[0] / 100) * $rowRete[1]), 2);
+							$valordes = round((\App\LegacyNumber::divide($valor, $_POST['valororden'])) * (($rowdes[0] / 100) * $rowRete[1]), 2);
 						}
 						$valordes = $_POST['redondeo_miles'] ? round($valordes, -3) : $valordes;
 						$total += $valordes;
@@ -1024,9 +1024,9 @@ date_default_timezone_set("America/Bogota");
 				$numrub = 0;
 				$totpago = 0;
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-					if ($_POST['dvalores'][$x] > 0) {
+					if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0) {
 						$numrub += 1;
-						$totpago += $_POST['dvalores'][$x];
+						$totpago += \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					}
 				}
 				$sqt = "SELECT * FROM tesoordenpago WHERE id_orden = '" . $_POST['orden'] . "' AND tipo_mov='201'";
@@ -1055,11 +1055,11 @@ date_default_timezone_set("America/Bogota");
 								if ($rowdes['iva'] > 0 && $rowdes['terceros'] == 1) {
 									$val1 = $_POST['dvalores'][$j];
 									$val3 = $_POST['ddesvalores'][$x];
-									$valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 2);
+									$valordes = round((\App\LegacyNumber::divide($val1, $_POST['valororden'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 2);
 								} else {
 									$val1 = $_POST['dvalores'][$j];
 									$val3 = $_POST['ddesvalores'][$x];
-									$valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 2);
+									$valordes = round((\App\LegacyNumber::divide($val1, $_POST['valororden'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 2);
 								}
 								if ($valorProcentaje <= 100) {
 									$valopb += $valordes;
@@ -1199,11 +1199,11 @@ date_default_timezone_set("America/Bogota");
 									$con_des ++;
 								}
 							}*/
-							if ($valneto > 0) {
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], (string) $_POST['tercero'], "$cc", "Pago " . $_POST['dncuentas'][$x], (float) (round($valneto, 2)), 0.0));
-								$valorades += round($valneto, 2);
+							if (\App\LegacyNumber::of($valneto) > 0) {
+								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], (string) $_POST['tercero'], "$cc", "Pago " . $_POST['dncuentas'][$x], (float) (round(\App\LegacyNumber::of($valneto), 2)), 0.0));
+								$valorades += round(\App\LegacyNumber::of($valneto), 2);
 							}
-							$totdes = round($valneto, 2) - (round((round($valopb, 2) * round($valneto, 2) / round($_POST['valororden'], 2)), 2));
+							$totdes = round(\App\LegacyNumber::of($valneto), 2) - (round((round($valopb, 2) * round(\App\LegacyNumber::of($valneto), 2) / round(\App\LegacyNumber::of($_POST['valororden']), 2)), 2));
 							if ($_POST['codingreso'] != '') {
 								if ($_POST['entidadAdministradora'] == 'S') {
 									$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";
@@ -1254,13 +1254,13 @@ date_default_timezone_set("America/Bogota");
 						$cc = $rowCc[0];
 						$valneto = $_POST['dvalores'][$x];
 						if ($opcion == "1") {
-							$valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
+							$valneto = \App\LegacyNumber::of($valneto) - (generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]));
 						}
-						if ($valneto > 0) {
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], "$_POST[tercero]", "$cc", "Pago " . $_POST['dncuentas'][$x], (float) (round($valneto, 2)), 0.0));
-							$valorades += round($valneto, 2);
+						if (\App\LegacyNumber::of($valneto) > 0) {
+							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], "$_POST[tercero]", "$cc", "Pago " . $_POST['dncuentas'][$x], (float) (round(\App\LegacyNumber::of($valneto), 2)), 0.0));
+							$valorades += round(\App\LegacyNumber::of($valneto), 2);
 						}
-						$totdes = round($valneto, 2) - (round((round($valopb, 2) * round($valneto, 2) / round($_POST['valororden'], 2)), 2));
+						$totdes = round(\App\LegacyNumber::of($valneto), 2) - (round((round($valopb, 2) * round(\App\LegacyNumber::of($valneto), 2) / round(\App\LegacyNumber::of($_POST['valororden']), 2)), 2));
 						if ($_POST['codingreso'] != '') {
 							if ($_POST['entidadAdministradora'] == 'S') {
 								$sqlri = "SELECT * FROM tesomediodepago WHERE estado='S' AND id = '$_POST[codingreso]'";

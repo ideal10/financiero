@@ -106,7 +106,7 @@
 
             $sql_total = "SELECT COUNT(*) AS total FROM srv_cierre_diario ORDER BY id DESC";
             $total_registros = $this->select($sql_total)["total"];
-            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limitePagina) : 0);
+            $totalPages = intval($total_registros > 0 && (float) $limitePagina != 0 ? ceil($total_registros/$limitePagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             return ["data"=>$row,"total"=>$totalPages, "total_row" => $total_registros];

@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -447,7 +447,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['agrega'] = [];
 		$_POST['selectipo'] = "rp";
 		$sqlr = "select *from cuentapagar where estado='S' ";
-		$res = mysqli_query($linkbd, $sqlr);
+		$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentapagar'] = $row[1];
 		}
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['fecha'] = $fec;
 		$_POST['vigencia'] = $vigusu;
 		$sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp='11' ";
-		$res = mysqli_query($linkbd, $sqlr);
+		$res = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		$consec = 0;
 		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
@@ -465,14 +465,14 @@ date_default_timezone_set("America/Bogota");
 		$consec += 1;
 		$_POST['idcomp'] = $consec;
 		$sqlr = "select max(id_orden) from tesoordenpago";
-		$res = mysqli_query($sqlr, $linkbd);
+		$res = null;
 		$consec = 0;
 		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
 		}
 		$consec += 1;
 		$_POST['idcomp'] = $consec;
-		if ($_POST['cxpo'] != 1) $_POST['tipomovimiento'] = '201';
+		if (\App\LegacyNumber::of($_POST['cxpo']) != 1) $_POST['tipomovimiento'] = '201';
 	}
 	switch ($_POST['tabgroup1']) {
 		case 1:
@@ -510,7 +510,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
-		$resp = mysqli_query($linkbd, $sqlr);
+		$resp = isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='" . $fechaBloqueo[0] . "' />";
 		?>
@@ -614,17 +614,17 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					$_POST['valor'] = generaSaldoRP($_POST['rp'], $_POST['vigencia']);
 				}
 
-				if ($_POST['regimen'] == 1) {
-					$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.19), 1);
+				if (\App\LegacyNumber::of($_POST['regimen']) == 1) {
+					$_POST['iva'] = round(\App\LegacyNumber::of($_POST['valor']) - \App\LegacyNumber::divide($_POST['valor'], 1.19), 1);
 				} else {
 					$_POST['iva'] = 0;
 				}
 
-				$_POST['base'] = $_POST['valor'] - $_POST['iva'];
+				$_POST['base'] = \App\LegacyNumber::of($_POST['valor']) - \App\LegacyNumber::of($_POST['iva']);
 				$_POST['detallegreso'] = $row[8];
 				$_POST['valoregreso'] = $_POST['valor'];
 				$_POST['valorretencion'] = $_POST['totaldes'];
-				$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+				$_POST['valorcheque'] = \App\LegacyNumber::of($_POST['valoregreso']) - \App\LegacyNumber::of($_POST['valorretencion']);
 				$_POST['valorcheque'] = number_format((float) ($_POST['valorcheque'] ?? 0), 2);
 			} else {
 				$_POST['cdp'] = "";
@@ -639,12 +639,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 			$_POST['regimen'] = buscaregimen($_POST['tercero']);
 			if ($nresul != '') {
 				$_POST['ntercero'] = $nresul;
-				if ($_POST['regimen'] == 1) {
-					$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.19), 1);
+				if (\App\LegacyNumber::of($_POST['regimen']) == 1) {
+					$_POST['iva'] = round(\App\LegacyNumber::of($_POST['valor']) - \App\LegacyNumber::divide($_POST['valor'], 1.19), 1);
 				} else {
 					$_POST['iva'] = 0;
 				}
-				$_POST['base'] = $_POST['valor'] - $_POST['iva'];
+				$_POST['base'] = \App\LegacyNumber::of($_POST['valor']) - \App\LegacyNumber::of($_POST['iva']);
 			} else {
 				$_POST['ntercero'] = "";
 			}
@@ -839,13 +839,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 									if (isset($_POST['sumarauto']) && !empty($_POST['sumarauto'])) {
 										$totsaldo = generaSaldoRPxcuenta($r[2], $r[3], $_POST['vigencia']);
 										$saldo = $_POST['sumarauto'];
-										if ($saldo > 0) {
+										if (\App\LegacyNumber::of($saldo) > 0) {
 											if ($totsaldo >= $_POST['sumarauto']) {
 												$_POST['dvalores'][] = $_POST['sumarauto'];
 												$saldo = 0;
 											} else {
 												$_POST['dvalores'][] = $totsaldo;
-												$saldo = $saldo - $totsaldo;
+												$saldo = \App\LegacyNumber::of($saldo) - $totsaldo;
 											}
 										} else {
 											$_POST['dvalores'][] = 0;
@@ -872,12 +872,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 									<td colspan="8" class="titulos">Detalle Orden de Pago</td>
 								</tr>
 								<?php
-								if ($_POST['todos'] == 1) {
+								if (\App\LegacyNumber::of($_POST['todos']) == 1) {
 									$checkt = 'checked';
 								} else {
 									$checkt = '';
 								}
-								if ($_POST['inicia'] == 1) {
+								if (\App\LegacyNumber::of($_POST['inicia']) == 1) {
 									$checkint = 'checked';
 								} else {
 									$checkint = '';
@@ -905,11 +905,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 									$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
 									if ($ch == '1') {
 										$chk = "checked";
-										$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+										$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 									}
 									if ($ck == '1') {
 										$chs = "checked";
-										$_POST['token'] = $_POST['token'] + $_POST['dvalores'][$x];
+										$_POST['token'] = \App\LegacyNumber::of($_POST['token']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 									}
 									$sql1 = "SELECT regalias FROM pptocuentas WHERE cuenta='" . $_POST['dcuentas'][$x] . "' AND (vigencia='$vigusu'or vigenciaf='$vigusu')";
 									$rst1 = mysql_query($sql1, $linkbd);
@@ -956,8 +956,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								</tr>";
 								?>
 								<script>
-									document.form2.valor.value = <?php echo round($_POST['totalc'], 2); ?>;
-									document.form2.valoregreso.value = <?php echo round($_POST['totalc'], 2); ?>;
+									document.form2.valor.value = <?php echo round(\App\LegacyNumber::of($_POST['totalc']), 2); ?>;
+									document.form2.valoregreso.value = <?php echo round(\App\LegacyNumber::of($_POST['totalc']), 2); ?>;
 									document.form2.valorcheque.value = document.form2.valor.value - document.form2.valorretencion.value;
 								</script>
 							</table>
@@ -982,12 +982,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							$_POST['regimen'] = buscaregimen($_POST['tercero']);
 							if ($nresul != '') {
 								$_POST['ntercero'] = $nresul;
-								if ($_POST['regimen'] == 1) {
-									$_POST['iva'] = round($_POST['valor'] - $_POST['valor'] / (1.19), 1);
+								if (\App\LegacyNumber::of($_POST['regimen']) == 1) {
+									$_POST['iva'] = round(\App\LegacyNumber::of($_POST['valor']) - \App\LegacyNumber::divide($_POST['valor'], 1.19), 1);
 								} else {
 									$_POST['iva'] = 0;
 								}
-								$_POST['base'] = $_POST['valor'] - $_POST['iva'];
+								$_POST['base'] = \App\LegacyNumber::of($_POST['valor']) - \App\LegacyNumber::of($_POST['iva']);
 								echo "
 								<script>
 									document.getElementById('detallegreso').focus();
@@ -1163,10 +1163,10 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 									$ch = esta_en_array($_POST['pagos'], $_POST['pcxp'][$x]);
 									if ($ch == '1') {
 										$chkpag = "checked";
-										$sumabase += $_POST['pvalores'][$x] - $valoranterior;
+										$sumabase += \App\LegacyNumber::of($_POST['pvalores'][$x]) - $valoranterior;
 									}
 
-									$nvalor = $_POST['pvalores'][$x] - $valoranterior;
+									$nvalor = \App\LegacyNumber::of($_POST['pvalores'][$x]) - $valoranterior;
 									echo "
 									<tr class='$co'>
 										<td><input type='hidden' name='pcxp[]' value=" . $_POST['pcxp'][$x] . " >" . $_POST['pcxp'][$x] . "</td>
@@ -1219,18 +1219,18 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 												$_POST['porcentaje'] = $row[5];
 												$_POST['nretencion'] = $row[1] . " - " . $row[2];
-												if ($_POST['porcentaje'] > 0) {
+												if (\App\LegacyNumber::of($_POST['porcentaje']) > 0) {
 													if ($_POST['manual'] != "0") {
 														if ($row[7] != '1') {
-															$_POST['vporcentaje'] = round(($_POST['base'] * $_POST['porcentaje']) / 100);
+															$_POST['vporcentaje'] = round((\App\LegacyNumber::of($_POST['base']) * \App\LegacyNumber::of($_POST['porcentaje'])) / 100);
 														} else {
-															$_POST['vporcentaje'] = round(($_POST['iva'] * $_POST['porcentaje']) / 100);
+															$_POST['vporcentaje'] = round((\App\LegacyNumber::of($_POST['iva']) * \App\LegacyNumber::of($_POST['porcentaje'])) / 100);
 														}
 														$ro = 'readonly';
 													}
 												} else {
 													$ro = '';
-													if ($_POST['vporcentaje'] == 0) {
+													if (\App\LegacyNumber::of($_POST['vporcentaje']) == 0) {
 														$ro = '';
 													} else {
 														$ro = 'readonly';
@@ -1273,7 +1273,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							<?php
 							$_POST['valoregreso'] = $_POST['valor'];
 							$_POST['valorretencion'] = $_POST['totaldes'];
-							$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+							$_POST['valorcheque'] = \App\LegacyNumber::of($_POST['valoregreso']) - \App\LegacyNumber::of($_POST['valorretencion']);
 							if ($_POST['eliminad'] != '') {
 								$posi = $_POST['eliminad'];
 								unset($_POST['ddescuentos'][$posi]);
@@ -1325,7 +1325,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 		 							<td class='saludo2'>" . ($_POST['ddesvalores'][$x]) . "</td>
 									<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td>
 								</tr>";
-								$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
+								$totaldes = $totaldes + (\App\LegacyNumber::of($_POST['ddesvalores'][$x]));
 							}
 							$_POST['valorretencion'] = $totaldes;
 							echo "
@@ -1333,7 +1333,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
         						document.form2.totaldes.value='$totaldes';		
       							document.form2.valorretencion.value='$totaldes';
         					</script>";
-							$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+							$_POST['valorcheque'] = \App\LegacyNumber::of($_POST['valoregreso']) - \App\LegacyNumber::of($_POST['valorretencion']);
 							?>
 						</table>
 					</div>
@@ -1439,7 +1439,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				$_POST['nombreConceptosHermanos'] = [];
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlrH = "SELECT CH.codigo, C.nombre FROM conceptoscontableshermanos CH, conceptoscontables C WHERE CH.asociado_a='" . $_POST['conceptosContables'][$_POST['dcuentas'][$x]] . "' AND C.modulo = CH.modulo AND C.tipo = CH.tipo AND C.codigo = CH.codigo";
-					$res = mysqli_query($linkbd_v7, $sqlrH);
+					$res = isset($linkbd_v7) ? mysqli_query($linkbd_v7, $sqlrH) : null;
 					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['conceptosHermanos'][] = $row[0];
 						$_POST['nombreConceptosHermanos'][] = $row[1];
@@ -1614,12 +1614,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						<td colspan="8" class="titulos">Detalle Orden de Pago</td>
 					</tr>
 					<?php
-					if ($_POST['todos'] == 1) {
+					if (\App\LegacyNumber::of($_POST['todos']) == 1) {
 						$checkt = 'checked';
 					} else {
 						$checkt = '';
 					}
-					if ($_POST['inicios'] == 1) {
+					if (\App\LegacyNumber::of($_POST['inicios']) == 1) {
 						$checkint = 'checked';
 					} else {
 						$checkint = '';
@@ -1641,7 +1641,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
 						if ($ch == '1') {
 							$chk = " checked";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 						}
 
 						echo "
@@ -1757,7 +1757,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						for ($j = 0; $j < count((array) $_POST['dcuentas']); $j++) {
 							if ($opcion == "1") {
 								$valneto = 0;
-								if ($_POST['valor'] > 0) {
+								if (\App\LegacyNumber::of($_POST['valor']) > 0) {
 									for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 										$dd = $_POST['ddescuentos'][$x];
 
@@ -1800,14 +1800,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												}
 											}
 											$valordes = 0;
-											if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
+											if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['terceros'] == 1) {
 												$val1 = $_POST['dvalores'][$j];
 												$val3 = $_POST['ddesvalores'][$x];
-												$valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+												$valordes = round((\App\LegacyNumber::divide($val1, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 0);
 											} else {
 												$val1 = $_POST['dvalores'][$j];
 												$val3 = $_POST['ddesvalores'][$x];
-												$valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+												$valordes = round((\App\LegacyNumber::divide($val1, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 0);
 											}
 											$arreglocuenta[$_POST['dcuentas'][$j]] += $valordes;
 											$nomDescuento = $_POST['dndescuentos'][$x];
@@ -1853,7 +1853,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 														//*** afectacion pptal DESCUENTOS
 														if ($rw1[0] != '') {
 															$sqlSeccionPresupuestal = "SELECT id_seccion_presupuestal FROM pptoseccion_presupuestal LIMIT 1";
-															$rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
+															$rowSeccionPresupuestal = (($__q = (isset($linkbd) ? mysqli_query($linkbd, $sqlSeccionPresupuestal) : null)) ? mysqli_fetch_row($__q) : null);
 
 															$sql = "insert into pptoretencionpago(cuenta,idrecibo,valor,vigencia,tipo,seccion_presupuestal,medio_pago,vigencia_gasto) values ('" . $rw1[0] . "',$consec,$valordes,'$vigusu','orden','$rowSeccionPresupuestal[0]','CSF','1')";
 															mysql_query($sql, $linkbd);
@@ -1886,7 +1886,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 									if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 										//***BUSCAR CUENTA PPTAL ***************
 										if ($_POST['dregalias'][$x] == 'S') {
-											$numvigencia = "(vigencia='$_POST[vigencia]' OR vigencia='" . ($_POST['vigencia'] - 1) . "')";
+											$numvigencia = "(vigencia='$_POST[vigencia]' OR vigencia='" . (\App\LegacyNumber::of($_POST['vigencia']) - 1) . "')";
 										} else {
 											$numvigencia = "vigencia='$_POST[vigencia]'";
 										}
@@ -1907,7 +1907,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												$ctacon = $cuentas[$cta][0];
 												if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 													$ncuent = buscacuenta($ctacon);
-													if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+													if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 														if ($arreglocuenta[$_POST['dcuentas'][$x]] > 0) {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('11 $consec','$ctacon','$_POST[tercero]','$_POST[cc]','Causacion " . $_POST['dncuentas'][$x] . "','','" . $arreglocuenta[$_POST['dcuentas'][$x]] . "','0','1', '$_POST[vigencia]')";
 															mysql_query($sqlr, $linkbd);
@@ -1919,7 +1919,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 												if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 													$ncuent = buscacuenta($ctacon);
 
-													if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+													if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 														$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
 														mysql_query($sqlr, $linkbd);
 													}
@@ -1937,14 +1937,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 													$ctacon = $cuentas[$cta][0];
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 														$ncuent = buscacuenta($ctacon);
-														if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+														if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $_POST['vigencia'] . "')";
 															mysql_query($sqlr, $linkbd);
 														}
 													}
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 														$ncuent = buscacuenta($ctacon);
-														if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+														if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1','" . $_POST['vigencia'] . "')";
 															mysql_query($sqlr, $linkbd);
 														}
@@ -1960,14 +1960,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 													$ctacon = $cuentas[$cta][0];
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 														$ncuent = buscacuenta($ctacon);
-														if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+														if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $_POST['vigencia'] . "')";
 															mysql_query($sqlr, $linkbd);
 														}
 													}
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 														$ncuent = buscacuenta($ctacon);
-														if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+														if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1','" . $_POST['vigencia'] . "')";
 															mysql_query($sqlr, $linkbd);
 														}
@@ -1980,14 +1980,14 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 													$ctacon = $cuentas[$cta][0];
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 														$ncuent = buscacuenta($ctacon);
-														if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+														if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "','',0," . $_POST['dvalores'][$x] . ",'1','" . $vigusu . "')";
 															mysql_query($sqlr, $linkbd);
 														}
 													}
 													if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 														$ncuent = buscacuenta($ctacon);
-														if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+														if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 															$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('11 $consec','" . $ctacon . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','Causacion " . $_POST['dncuentas'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
 															mysql_query($sqlr, $linkbd);
 														}

@@ -4,7 +4,8 @@
  * The data comes from Controladores/Contabilidad/Procesos/RadicarDestino.php,
  * which searches through App\Accounting\PurchaseDestination. The screen opens
  * on the current year up to today; every filter change searches again from
- * the first page, and double clic or Editar open Ver.
+ * the first page, and double clic or Editar open Ver. The filters fold away
+ * so the table gets the whole height.
  */
 import { viewFormatNumber, exportarPost } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
@@ -22,6 +23,7 @@ const app = {
         const hoy = new Date();
         return {
             isLoading: false,
+            isFiltrosOcultos: false,
             objBuscar: {
                 codigo: "",
                 rp: "",

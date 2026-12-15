@@ -25,7 +25,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Contabilidad</title>
+    <title>IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -578,7 +578,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
             $color = '';
             $colorRev = '';
             while ($r = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
-                if ($_POST['oculto'] == 2) {
+                if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
                     $_POST['fecha'] = $r[3];
                 }
                 $_POST['concepto'] = $r[4];
@@ -930,8 +930,8 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                     $_POST['dcheques'][] = $_POST['cheque'];
                     $_POST['vlrcre'] = str_replace(",", ".", $_POST['vlrcre']);
                     $_POST['vlrdeb'] = str_replace(",", ".", $_POST['vlrdeb']);
-                    $_POST['dcreditos'][] = round($_POST['vlrcre'], 2);
-                    $_POST['ddebitos'][] = round($_POST['vlrdeb'], 2);
+                    $_POST['dcreditos'][] = round(\App\LegacyNumber::of($_POST['vlrcre']), 2);
+                    $_POST['ddebitos'][] = round(\App\LegacyNumber::of($_POST['vlrdeb']), 2);
                     $_POST['agregadet'] = 0;
                     echo "
 								<script>

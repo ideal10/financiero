@@ -14,6 +14,13 @@ namespace App\Database;
  */
 final class QueryPlaceholders
 {
+    /**
+     * Matches, left to right, either a piece of SQL whose `?` are not
+     * markers (a quoted string, a quoted identifier, a comment) or a `?`
+     * marker, so a replacement callback can keep the first kind as is.
+     */
+    public const string QUOTED_OR_MARKER = "/'(?:[^'\\\\]|\\\\.|'')*'|\"(?:[^\"\\\\]|\\\\.|\"\")*\"|`[^`]*`|\\/\\*.*?\\*\\/|(?:--\\s|#)[^\\n]*|\\?/s";
+
     public static function count(string $sql): int
     {
         $unquoted = preg_replace(

@@ -160,8 +160,8 @@
                     <td>{{ item.tercero }}</td>
                     <td class="text-center">{{ item.nombre_centro_costo }}</td>
                     <td>{{ item.detalle }}</td>
-                    <td>{{ $formatNumber(item.valor_debito )}}</td>
-                    <td>{{ $formatNumber(item.valor_credito) }}</td>
+                    <td class="text-right text-nowrap">{{ $formatNumber(item.valor_debito) }}</td>
+                    <td class="text-right text-nowrap">{{ $formatNumber(item.valor_credito) }}</td>
                 </tr>
 
                 <tr v-if="bloqueoEditar == 'N'" v-for="(item,index) in arrItems" :key="index">

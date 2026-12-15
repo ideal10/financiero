@@ -18,7 +18,7 @@ if (!checkPermisoLegacy("r", "teso-informestesoreria")) {
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -73,7 +73,7 @@ if (!checkPermisoLegacy("r", "teso-informestesoreria")) {
 										<li onClick="location.href='teso-reporteliquidacionpredial.php'" style="cursor:pointer;">Reporte liquidacion predial</li>
 										<li onClick="location.href='teso-reporteliquidacionpredial1.php'" style="cursor:pointer;">Reporte liquidacion predial 1.0 </li>
 										<li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
-										<li onClick="location.href='teso-reporteidentificados.php'" style="cursor:pointer;">Reporte de recaudos por Clasificar</li>
+										<li onClick="location.href='tesoreria/informes/recaudos-por-clasificar'" style="cursor:pointer;">Reporte de recaudos por Clasificar</li>
 										<li onClick="location.href='teso-reportebancos.php'" style="cursor:pointer;">Reporte de recaudo por Bancos</li>
 										<li onClick="location.href='teso-comparapresu-conta.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental presupuesto - contabilidad</li>
 										<li onClick="location.href='teso-comparaconta-presu.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental contabilidad - presupuesto</li>

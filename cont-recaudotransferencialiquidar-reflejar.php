@@ -24,7 +24,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script>
@@ -552,7 +552,7 @@ date_default_timezone_set("America/Bogota");
 											<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' style='width:100%;' readonly>
 										</td>
 									</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -617,11 +617,11 @@ date_default_timezone_set("America/Bogota");
 									if ($seccionP['id_cc'] == $rowc[5]) {
 										if ($rowc[3] == 'N') {
 											if ($rowc[6] == 'S') {
-												$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+												$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 												$valorcred = 0;
 											}
 											if ($rowc[7] == 'S') {
-												$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+												$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 												$valordeb = 0;
 											}
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));

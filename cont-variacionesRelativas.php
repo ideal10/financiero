@@ -36,7 +36,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -228,7 +228,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		if ($_POST['reglas'] == 1) {
+		if (\App\LegacyNumber::of($_POST['reglas']) == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%;">
 					<?php
 
-					if ($_POST['pasos'] > 1) {
+					if (\App\LegacyNumber::of($_POST['pasos']) > 1) {
 					?>
 						<input type="text" name="vigencias" value="<?php echo $_POST['vigencias'] ?>" style="width:98%;" readonly>
 					<?php
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo3" style="width:10%;">Periodo:</td>
 				<td style="width:15%;">
 					<?php
-					if ($_POST['pasos'] > 1) {
+					if (\App\LegacyNumber::of($_POST['pasos']) > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 
 
 
-			if ($_POST['genbal'] == 1 && $_POST['gbalance'] == 0) {
+			if (\App\LegacyNumber::of($_POST['genbal']) == 1 && \App\LegacyNumber::of($_POST['gbalance']) == 0) {
 				//**** para sacar la consulta del balance se necesitan estos datos ********
 				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
 				$oculto = $_POST['oculto'];
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 
 					$mes1 = substr($_POST['periodo'], 1, 2);
 					$mes2 = substr($_POST['periodo'], 3, 2);
-					$vig = $_POST['vigencias'] - 1;
+					$vig = \App\LegacyNumber::of($_POST['vigencias']) - 1;
 					$numero = cal_days_in_month(CAL_GREGORIAN, $mes2, $vig);
 
 					$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $_POST['vigencias'];
@@ -821,8 +821,8 @@ date_default_timezone_set("America/Bogota");
 			  					} */
 
 							$negrilla = " ";
-							$_POST['tsaldoant'] += $row["saldoinicial"];
-							$_POST['tsaldofinal'] += $row["saldofinal"];
+							$_POST['tsaldoant'] = \App\LegacyNumber::of($_POST['tsaldoant']) + ($row["saldoinicial"]);
+							$_POST['tsaldofinal'] = \App\LegacyNumber::of($_POST['tsaldofinal']) + ($row["saldofinal"]);
 							$dobleclick = "ondblclick='direccionaCuentaGastos(this)'";
 						}
 						$total = (($row["saldofinal"] - $row["saldoinicial"]) / $row["saldoinicial"]) * 100;
@@ -872,7 +872,7 @@ date_default_timezone_set("America/Bogota");
 					//echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
 				}
 
-				if ($_POST['vchip'] == 1) {
+				if (\App\LegacyNumber::of($_POST['vchip']) == 1) {
 			?>
 					<div class="inicio">
 						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
@@ -888,7 +888,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 			}
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
-			if ($_POST['gbalance'] == 1 && $_POST['gchip'] != '1') {
+			if (\App\LegacyNumber::of($_POST['gbalance']) == 1 && $_POST['gchip'] != '1') {
 				$fechab = date('Y-m-d');
 				$sqlr = "Delete from chipcarga_cab where vigencia=$_POST[vigencias] and periodo=$_POST[periodo]";
 				mysqli_query($linkbd_v7, $sqlr);

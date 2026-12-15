@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 		</table>
 
 		<?php
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			//Variables ocultas para información de tablas
 			unset($_POST['recaudocc']);
 			unset($_POST['conceptocc']);
@@ -384,7 +384,7 @@ date_default_timezone_set("America/Bogota");
 		$rowSec = $respSec instanceof \mysqli_result ? mysqli_fetch_row($respSec) : null;
 		$seccion_presupuestal = $rowSec[0];
 
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			//Se actualizan a vacio las variables
 			unset($_POST['cuentacaja']);
 			unset($_POST['cobrorecibo']);
@@ -672,7 +672,7 @@ date_default_timezone_set("America/Bogota");
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>
 							<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 
@@ -1069,7 +1069,7 @@ date_default_timezone_set("America/Bogota");
 														}
 														if ($siAlumbrado > 0) {
 															$vi = round($siAlumbrado, 0);
-															if ($vi > 0) {
+															if (\App\LegacyNumber::of($vi) > 0) {
 																$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
 																mysqli_query($linkbd_v7, $sqlr);
 															}
@@ -1089,7 +1089,7 @@ date_default_timezone_set("America/Bogota");
 														}
 														if ($cobroPapeleria > 0) {
 															$vi = round($cobroPapeleria, 0);
-															if ($vi > 0) {
+															if (\App\LegacyNumber::of($vi) > 0) {
 																$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia,ingreso,fuente,seccion_presupuestal, medio_pago, vigencia_gasto) values('$rowi[6]', $concecc,$vi,'$vigusu','$codigoIng','$rowi[10]', '$seccion_presupuestal', 'CSF', '1')";
 																mysqli_query($linkbd_v7, $sqlr);
 															}
@@ -1520,7 +1520,7 @@ date_default_timezone_set("America/Bogota");
 									if ($rowi[6] != "") {
 										//**** busqueda cuenta presupuestal*****
 										$porce = $rowi[5];
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valordeb = 0;
 										//*****inserta del concepto contable
 										//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
@@ -1528,7 +1528,7 @@ date_default_timezone_set("America/Bogota");
 										$respto = mysqli_query($linkbd_v7, $sqlrpto);
 										//echo "con: $sqlrpto <br>";
 										$rowpto = $respto instanceof \mysqli_result ? mysqli_fetch_row($respto) : null;
-										$vi = $_POST['dvalores'][$x] * ($porce / 100);
+										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 										//****creacion documento presupuesto ingresos
 										$sql = "SELECT terceros FROM tesoingresos WHERE codigo=" . $_POST['dcoding'][$x];

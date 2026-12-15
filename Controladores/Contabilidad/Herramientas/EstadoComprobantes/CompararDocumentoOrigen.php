@@ -1,0 +1,222 @@
+<?php
+
+use App\Accounting\AccountSearch;
+use App\Accounting\LegacyNames;
+use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonCalculator;
+use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonEntry;
+use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonRequest;
+use App\Accounting\SourceDocumentComparison\SourceDocumentComparisonSpreadsheet;
+use App\Accounting\SourceDocumentComparison\SourceDocumentSource;
+use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+
+/**
+ * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar
+ * ingresos liquidación - recaudo transferencia o ingresos internos,
+ * liquidación ingresos - recibos de caja, obligación - egresos, egresos -
+ * obligación, nómina - egresos hasta 2025 y nómina - egresos 2026. Replaces
+ * cont-comparacion-liquidacion_ingresos.php,
+ * cont-comparacion-liquidacion_ingresosb.php,
+ * cont-comparacion-liquidacion_egreso.php,
+ * cont-comparacion-egreso_liquidacion.php,
+ * cont-comparacion-nomina_egreso_Old.php and
+ * cont-comparacion-nomina_egreso.php (with its Excel
+ * cont-comparacion-nomina_egreso_excel.php), which now forward here; the six
+ * screens are one, told apart by the source (SourceDocumentSource) their
+ * route renders and their requests post as `fuente`. The rows come from
+ * App\Accounting\SourceDocumentComparison, which reproduces the legacy pages.
+ * This controller only reads the request and answers.
+ */
+class CompararDocumentoOrigen extends Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = 'cont-estadocomprobantes';
+
+    private const string URL_PATH = '/contabilidad/herramientas/estado-comprobantes/';
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function liquidacionIngresos(): void
+    {
+        $this->reporte(SourceDocumentSource::IncomeSettlement);
+    }
+
+    public function liquidacionIngresosRecibos(): void
+    {
+        $this->reporte(SourceDocumentSource::IncomeSettlementReceipt);
+    }
+
+    public function obligacionEgresos(): void
+    {
+        $this->reporte(SourceDocumentSource::PayableDisbursement);
+    }
+
+    public function egresosObligacion(): void
+    {
+        $this->reporte(SourceDocumentSource::DisbursementPayable);
+    }
+
+    public function nominaEgresosHasta2025(): void
+    {
+        $this->reporte(SourceDocumentSource::PayrollDisbursementUntil2025);
+    }
+
+    public function nominaEgresos(): void
+    {
+        $this->reporte(SourceDocumentSource::PayrollDisbursement);
+    }
+
+    /**
+     * The legacy default dates (January 1 of this year and today, in Bogota)
+     * and, with POST cuenta, the account's name.
+     */
+    public function getDatos(): void
+    {
+        $this->requirePermission(json: true);
+
+        $today = $this->today();
+        $account = trim((string) ($_POST['cuenta'] ?? ''));
+        $this->respond([
+            'status' => true,
+            'fecha' => $today->format('Y').'-01-01',
+            'fecha2' => $today->format('Y-m-d'),
+            'nombre_cuenta' => $account === '' ? '' : (new LegacyNames(Database::mysqli()))->account($account),
+        ]);
+    }
+
+    /**
+     * POST buscar: the auxiliary accounts whose code starts with it or whose
+     * name has it, each under the Mayor accounts above it (AccountSearch).
+     */
+    public function getCuentas(): void
+    {
+        $this->requirePermission(json: true);
+
+        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+    }
+
+    /**
+     * POST fuente (a SourceDocumentSource) and the filters (see
+     * SourceDocumentComparisonRequest).
+     */
+    public function getReporte(): void
+    {
+        $this->requirePermission(json: true);
+
+        $source = SourceDocumentSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        if ($source === null) {
+            $this->respond(['status' => false, 'msg' => 'La fuente de la comparación no es válida.']);
+        }
+
+        try {
+            $criteria = SourceDocumentComparisonRequest::criteria($_POST, $source, $this->today());
+        } catch (InvalidArgumentException $e) {
+            $this->respond(['status' => false, 'msg' => $e->getMessage()]);
+        }
+
+        $connection = Database::mysqli();
+        $entries = (new SourceDocumentComparisonCalculator($connection))->calculate($source, $criteria);
+        $this->respond([
+            'status' => true,
+            'account_name' => $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
+            'data' => array_map(fn (SourceDocumentComparisonEntry $entry): array => $entry->toArray(), $entries),
+        ]);
+    }
+
+    /**
+     * POST the filters of the last Comparar, fuente included: the Excel of
+     * the whole report (see SourceDocumentComparisonSpreadsheet).
+     */
+    public function exportar(): void
+    {
+        $this->requirePermission();
+
+        $source = SourceDocumentSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        if ($source === null) {
+            http_response_code(422);
+            echo 'La fuente de la comparación no es válida.';
+            die();
+        }
+
+        try {
+            $criteria = SourceDocumentComparisonRequest::criteria($_POST, $source, $this->today());
+        } catch (InvalidArgumentException $e) {
+            http_response_code(422);
+            echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
+            die();
+        }
+
+        $connection = Database::mysqli();
+        (new SourceDocumentComparisonSpreadsheet(
+            Issuer::current($connection),
+            $source,
+            $criteria,
+            $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
+            (new SourceDocumentComparisonCalculator($connection))->calculate($source, $criteria),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
+            Branding::logoPath(),
+        ))->download();
+    }
+
+    private function reporte(SourceDocumentSource $source): void
+    {
+        $this->requirePermission();
+
+        $url = URL.self::URL_PATH.$source->routeSegment();
+        $data['botones'] = [
+            'nuevo' => ['mostrar' => true, 'url' => $url],
+            'excel' => ['mostrar' => true, 'funcion' => 'exportar()'],
+            'ventana' => ['mostrar' => true, 'url' => URL.'/cont-principal.php'],
+            'duplicar_ventana' => ['mostrar' => true, 'url' => $url],
+            'atras' => ['mostrar' => true, 'url' => URL.self::URL_PATH.'comparacion'],
+        ];
+        $data['titulo_pagina'] = $source->title();
+        $data['nombre_tipo_pagina'] = 'Reporte';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = 'Contabilidad/Herramientas/EstadoComprobantes/comparar_documento_origen.js';
+        $data['fuente'] = $source;
+        $data['url_reporte'] = $url;
+        $this->view->getView($this, 'Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/reporte', $data, true);
+    }
+
+    private function today(): DateTimeImmutable
+    {
+        return new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('w', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

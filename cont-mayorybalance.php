@@ -37,7 +37,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 						$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
 						unset($pctas);
 						unset($pctasb);
-						$tam = $niveles[$_POST['nivel'] - 1];
+						$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 						$sqlr2 = "SELECT distinct cuenta,tipo from cuentasnicsp where estado ='S'  and length(cuenta)=$tam " . $crit1 . "  order by cuenta ";
 						$rescta = mysqli_query($linkbd, $sqlr2);
 						$i = 0;
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							//$crit1=" and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 
-							$tam = $niveles[$_POST['nivel'] - 1];
+							$tam = $niveles[\App\LegacyNumber::of($_POST['nivel']) - 1];
 							//echo "tc:".count($pctas);
 
 							//******MOVIMIENTOS PERIODO
@@ -557,18 +557,18 @@ date_default_timezone_set("America/Bogota");
 									//$_POST[tcredito]+=$row[5];
 								}
 
-								if ($niveles[$_POST['nivel'] - 1] == strlen($row[1])) {
+								if ($niveles[\App\LegacyNumber::of($_POST['nivel']) - 1] == strlen($row[1])) {
 									//$negrilla=" "; 
 									$negrilla = "style='font-weight:normal'";
 									$puntero = "style=\"cursor: hand\" ";
 									$dobleclick = "ondblclick='direccionaCuentaGastos(this)'";
 
-									$_POST['tsaldoantdeb'] += $row[3];
-									$_POST['tsaldoantcred'] += $row[4];
-									$_POST['tdebito'] += $row[5];
-									$_POST['tcredito'] += $row[6];
-									$_POST['tsaldofinaldeb'] += $row[7];
-									$_POST['tsaldofinalcred'] += $row[8];
+									$_POST['tsaldoantdeb'] = \App\LegacyNumber::of($_POST['tsaldoantdeb']) + ($row[3]);
+									$_POST['tsaldoantcred'] = \App\LegacyNumber::of($_POST['tsaldoantcred']) + ($row[4]);
+									$_POST['tdebito'] = \App\LegacyNumber::of($_POST['tdebito']) + ($row[5]);
+									$_POST['tcredito'] = \App\LegacyNumber::of($_POST['tcredito']) + ($row[6]);
+									$_POST['tsaldofinaldeb'] = \App\LegacyNumber::of($_POST['tsaldofinaldeb']) + ($row[7]);
+									$_POST['tsaldofinalcred'] = \App\LegacyNumber::of($_POST['tsaldofinalcred']) + ($row[8]);
 								}
 								echo "
 										<tr class='$co' $puntero $dobleclick>

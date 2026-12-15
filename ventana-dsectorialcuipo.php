@@ -60,7 +60,7 @@ date_default_timezone_set("America/Bogota");
 			$sql = "SELECT detalle_sectorial FROM ccpecuentasdsectorial WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 			$res = mysqli_query($linkbd, $sql);
 			$_POST['nuevodoc'] = $res instanceof \mysqli_result ? mysqli_num_rows($res) : null;
-			if ($_POST['nuevodoc'] > 0) {
+			if (\App\LegacyNumber::of($_POST['nuevodoc']) > 0) {
 				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 				$_POST['dsectorial'] = $row[0];
 			}
@@ -102,8 +102,8 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="oculto" id="oculto" value="1" />
 		<input type="hidden" name="nuevodoc" id="nuevodoc" value="<?php echo $_POST['nuevodoc']; ?>" />
 		<?php
-		if ($_POST['oculto'] == 2) {
-			if ($_POST['nuevodoc'] == 0) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
+			if (\App\LegacyNumber::of($_POST['nuevodoc']) == 0) {
 				$sqlr = "INSERT INTO ccpecuentasdsectorial(cuenta, detalle_sectorial, estado) VALUES ('" . $_POST['ncuenta'] . "', '" . $_POST['dsectorial'] . "', 'S')";
 				mysqli_query($linkbd, $sqlr);
 			} else {

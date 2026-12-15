@@ -19,7 +19,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Servicios publicos</title>
+	<title>IDEAL 10 - Servicios publicos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -443,7 +443,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 						}
 
 						// Factura anterior + saldo/interés anterior por servicio (evita N+1 por servicio)
-						$corteAnterior = $corte - 1;
+						$corteAnterior = \App\LegacyNumber::of($corte) - 1;
 						$facturaAnt = '';
 						$saldoInteresPrevPorServicio = [];
 						$sqlFacturaAntCliente = "SELECT numero_facturacion
@@ -527,7 +527,7 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 							$servicio[$ind] = $rowServicios[0];
 
 							if ($rowAsignacionServicio[0] != '') {
-								if ($corte == 1) //cargar saldos iniciales al kardex
+								if (\App\LegacyNumber::of($corte) == 1) //cargar saldos iniciales al kardex
 								{
 									$saldoInicial = 0;
 

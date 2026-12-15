@@ -45,7 +45,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -546,7 +546,7 @@ date_default_timezone_set("America/Bogota");
 			?>
 			<tr>
 				<td class="saludo1">Concepto:</td>
-				<td colspan="<?php if ($_POST['tiporec'] == 2) {
+				<td colspan="<?php if (\App\LegacyNumber::of($_POST['tiporec']) == 2) {
 									echo '3';
 								} else {
 									echo '5';
@@ -555,7 +555,7 @@ date_default_timezone_set("America/Bogota");
 					<input type="hidden" name="notaf" id="notaf" value="<?php echo $_POST['notaf'] ?>">&nbsp;<img src="imagenes/notaf.png" class="icobut" onClick="despliegamodal2('visible',2);" title="Notas" />
 				</td>
 				<?php
-				if (($_POST['tiporec'] == 2) || ($_POST['tiporec'] == 1)) {
+				if ((\App\LegacyNumber::of($_POST['tiporec']) == 2) || (\App\LegacyNumber::of($_POST['tiporec']) == 1)) {
 					echo "
 							<td class='saludo1'>No Cuota:</td>
 							<td><input type='text' name='cuotas' size='1' value='" . $_POST['cuotas'] . "' readonly>/<input type='text' id='tcuotas' name='tcuotas' value='" . $_POST['tcuotas'] . "' size='1' readonly ></td>";
@@ -662,7 +662,7 @@ date_default_timezone_set("America/Bogota");
 								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dcoding'][] = $row2[0];
 								$_POST['dncoding'][] = $row2[1];
-								$_POST['dvalores'][] = $row[6] / $_POST['tcuotas'];
+								$_POST['dvalores'][] = \App\LegacyNumber::divide($row[6], $_POST['tcuotas']);
 							}
 						}
 						break;
@@ -715,7 +715,7 @@ date_default_timezone_set("America/Bogota");
 									<td>" . $_POST['dncoding'][$x] . "</td>
 									<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "</td>
 								</tr>";
-						$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 						$aux = $co;
@@ -724,7 +724,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 
-				if ($_POST['totalc'] != '' && $_POST['totalc'] != 0) {
+				if ($_POST['totalc'] != '' && \App\LegacyNumber::of($_POST['totalc']) != 0) {
 					$_POST['letras'] = convertirdecimal($totalg, '.');
 				} else {
 					$_POST['letras'] = '';
@@ -854,13 +854,13 @@ date_default_timezone_set("America/Bogota");
 											while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 												$porce = $rowi[5];
 												if ($rowc[7] == 'S') {
-													$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+													$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 													$valordeb = 0;
 													if ($rowc[3] == 'N') {
 														//*****inserta del concepto contable
 														//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO
 
-														$vi = $_POST['dvalores'][$x] * ($porce / 100);
+														$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 														$sqlr = "update pptocuentaspptoinicial  set ingresos=ingresos+" . $vi . " where cuenta ='$rowi[6]' and vigencia='$vigusu'";
 														mysqli_query($linkbd, $sqlr);
 														//************ FIN MODIFICACION PPTAL
@@ -2345,7 +2345,7 @@ date_default_timezone_set("America/Bogota");
 										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											switch ($row[0]) {
 												case '00': { //*****Sanciones
-														if (($totalsanciones > 0) || ($_POST['valorecaudo'] > 0)) {
+														if (($totalsanciones > 0) || (\App\LegacyNumber::of($_POST['valorecaudo']) > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -2378,8 +2378,8 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '04': { //*****industria
-														if (($totalica > 0) || ($_POST['valorecaudo'] >= 0)) {
-															if ($_POST['valorecaudo'] == 0) {
+														if (($totalica > 0) || (\App\LegacyNumber::of($_POST['valorecaudo']) >= 0)) {
+															if (\App\LegacyNumber::of($_POST['valorecaudo']) == 0) {
 																$totalica = 0;
 															}
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
@@ -2416,7 +2416,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '05': { //************avisos
-														if (($totalavisos > 0) && ($_POST['valorecaudo'] > 0)) {
+														if (($totalavisos > 0) && (\App\LegacyNumber::of($_POST['valorecaudo']) > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -2452,7 +2452,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '06': { //*********bomberil ********
-														if (($totalbombe > 0) && ($_POST['valorecaudo'] > 0)) {
+														if (($totalbombe > 0) && (\App\LegacyNumber::of($_POST['valorecaudo']) > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -2487,7 +2487,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case 'P12': { //Anticipo vigencia Actual
-														if (($totalantivigact > 0) && ($_POST['valorecaudo'] > 0)) {
+														if (($totalantivigact > 0) && (\App\LegacyNumber::of($_POST['valorecaudo']) > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -2520,7 +2520,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case 'P16': { //*****INTERESES INDUSTRIA
-														if (($indinteres > 0) && ($_POST['valorecaudo'] > 0)) {
+														if (($indinteres > 0) && (\App\LegacyNumber::of($_POST['valorecaudo']) > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
@@ -2691,7 +2691,7 @@ date_default_timezone_set("America/Bogota");
                                             }
                                         }
 										//**************Ajuste de redondeo******************
-										$diferenciatotal = ($_POST['valorecaudo'] / $ncuotas) - $valorcuentabanco;
+										$diferenciatotal = (\App\LegacyNumber::divide($_POST['valorecaudo'], $ncuotas)) - $valorcuentabanco;
 										$diferencia_abs = abs($diferenciatotal);
 										if ($diferenciatotal != 0) {
 											$sqlr = "SELECT valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
@@ -2757,7 +2757,7 @@ date_default_timezone_set("America/Bogota");
 								while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 									$concecc = $r[0];
 								}
-								$concecc += 1;
+								$concecc = \App\LegacyNumber::of($concecc) + (1);
 								// $consec=$concecc;
 								//***cabecera comprobante
 								$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($concecc,5,'$fechaf','$_POST[concepto]',0,$_POST[totalc],$_POST[totalc],0,'1')";
@@ -2774,7 +2774,7 @@ date_default_timezone_set("America/Bogota");
 										$porce = $rowi[5];
 										if ($rowi[6] != "") {
 											$fuente = '';
-											$vi = $_POST['dvalores'][$x] * ($porce / 100);
+											$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											//****creacion documento presupuesto ingresos
 											$sql = "SELECT terceros FROM tesoingresos WHERE codigo=" . $_POST['dcoding'][$x];
 											$res = mysqli_query($linkbd, $sql);
@@ -2820,7 +2820,7 @@ date_default_timezone_set("America/Bogota");
 												$cuentacont = $rowc[4];
 											}
 											if ($columna == 'S') {
-												$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+												$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 												$valordeb = 0;
 												if ($rowc[3] == 'N') {
 													//*****inserta del concepto contable

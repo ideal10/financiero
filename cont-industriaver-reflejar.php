@@ -21,7 +21,7 @@
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -618,7 +618,7 @@
 									<input type='checkbox' name='liquidaciones' value='1'>
 								</td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 				}
 				$resultado = convertir($_POST['saldopagar']);
@@ -669,11 +669,11 @@
 								</script>";
 						}
 					} else {
-						$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] - $_POST['autoretenciones'] + $_POST['sanciones'] + $_POST['pagoVoluntario'] + $_POST['unidadesComerciales'];
-						$totalica = $_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'] + $_POST['pagoVoluntario'] + $_POST['seguridad'] + $_POST['unidadesComerciales'];
-						$totalbombe = $_POST['bomberil'] - $_POST['descuenbombe'];
-						$totalavisos = $_POST['avisos'] - $_POST['descuenaviso'];
-						$totalRetenciones = $_POST['retenciones'] + $_POST['autoretenciones'] + $_POST['antivigant'] + $_POST['saldopanterior'];
+						$sumtop = \App\LegacyNumber::of($_POST['industria']) + \App\LegacyNumber::of($_POST['avisos']) + \App\LegacyNumber::of($_POST['bomberil']) - \App\LegacyNumber::of($_POST['descuenindus']) - \App\LegacyNumber::of($_POST['descuenaviso']) - \App\LegacyNumber::of($_POST['descuenbombe']) - \App\LegacyNumber::of($_POST['antivigant']) - \App\LegacyNumber::of($_POST['saldopanterior']) - \App\LegacyNumber::of($_POST['retenciones']) - \App\LegacyNumber::of($_POST['autoretenciones']) + \App\LegacyNumber::of($_POST['sanciones']) + \App\LegacyNumber::of($_POST['pagoVoluntario']) + \App\LegacyNumber::of($_POST['unidadesComerciales']);
+						$totalica = \App\LegacyNumber::of($_POST['industria']) + \App\LegacyNumber::of($_POST['antivigact']) - \App\LegacyNumber::of($_POST['descuenindus']) + \App\LegacyNumber::of($_POST['pagoVoluntario']) + \App\LegacyNumber::of($_POST['seguridad']) + \App\LegacyNumber::of($_POST['unidadesComerciales']);
+						$totalbombe = \App\LegacyNumber::of($_POST['bomberil']) - \App\LegacyNumber::of($_POST['descuenbombe']);
+						$totalavisos = \App\LegacyNumber::of($_POST['avisos']) - \App\LegacyNumber::of($_POST['descuenaviso']);
+						$totalRetenciones = \App\LegacyNumber::of($_POST['retenciones']) + \App\LegacyNumber::of($_POST['autoretenciones']) + \App\LegacyNumber::of($_POST['antivigant']) + \App\LegacyNumber::of($_POST['saldopanterior']);
 						$totalretencionica = $totalretencionavisos = $totalretencionbomberil = 0;
 						$restem1 = $totalica - $totalRetenciones;
 						$totalVigenciaAnterior = $_POST['antivigant'];
@@ -706,7 +706,7 @@
 								$restem3 = $totalbombe + $restem1;
 								if ($restem3 > 0) {
 									$totalbombe = $restem3;
-									$totalretencionbomberil = $_POST['retenciones'] + $_POST['autoretenciones'] - $totalica - $totalavisos;
+									$totalretencionbomberil = \App\LegacyNumber::of($_POST['retenciones']) + \App\LegacyNumber::of($_POST['autoretenciones']) - $totalica - $totalavisos;
 								} else {
 									$totalbombe = 0;
 								}
@@ -714,24 +714,24 @@
 						}
 
 						$desindustriant = $desavisosant = $desbomberilant = 0;
-						if (($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0) && $sumtop >= 0) {
-							$desindustriant = $_POST['industria'] - $_POST['antivigant'] - $_POST['saldopanterior'];
-							if ($desindustriant < 0) {
+						if ((\App\LegacyNumber::of($_POST['antivigant']) > 0 || \App\LegacyNumber::of($_POST['saldopanterior']) > 0) && $sumtop >= 0) {
+							$desindustriant = \App\LegacyNumber::of($_POST['industria']) - \App\LegacyNumber::of($_POST['antivigant']) - \App\LegacyNumber::of($_POST['saldopanterior']);
+							if (\App\LegacyNumber::of($desindustriant) < 0) {
 								$desindustriant = $_POST['industria'];
-								$desavisosant = $desindustriant + $_POST['avisos'] - $_POST['antivigant'] - $_POST['saldopanterior'];
-								if ($desavisosant < 0) {
+								$desavisosant = \App\LegacyNumber::of($desindustriant) + \App\LegacyNumber::of($_POST['avisos']) - \App\LegacyNumber::of($_POST['antivigant']) - \App\LegacyNumber::of($_POST['saldopanterior']);
+								if (\App\LegacyNumber::of($desavisosant) < 0) {
 									$desavisosant = $_POST['avisos'];
-									$desbomberilant = $desindustriant + $desavisosant + $_POST['bomberil'] - $_POST['antivigant'] - $_POST['saldopanterior'];
+									$desbomberilant = \App\LegacyNumber::of($desindustriant) + \App\LegacyNumber::of($desavisosant) + \App\LegacyNumber::of($_POST['bomberil']) - \App\LegacyNumber::of($_POST['antivigant']) - \App\LegacyNumber::of($_POST['saldopanterior']);
 									if ($desbomberilant < 0) {
 										$desbomberilant = 0;
 									} else {
-										$desbomberilant = $_POST['antivigant'] + $_POST['saldopanterior'] - $_POST['industria'] - $_POST['avisos'];
+										$desbomberilant = \App\LegacyNumber::of($_POST['antivigant']) + \App\LegacyNumber::of($_POST['saldopanterior']) - \App\LegacyNumber::of($_POST['industria']) - \App\LegacyNumber::of($_POST['avisos']);
 									}
 								} else {
-									$desavisosant = $_POST['antivigant'] + $_POST['saldopanterior'] - $_POST['industria'];
+									$desavisosant = \App\LegacyNumber::of($_POST['antivigant']) + \App\LegacyNumber::of($_POST['saldopanterior']) - \App\LegacyNumber::of($_POST['industria']);
 								}
 							} else {
-								$desindustriant = $_POST['antivigant'] + $_POST['saldopanterior'];
+								$desindustriant = \App\LegacyNumber::of($_POST['antivigant']) + \App\LegacyNumber::of($_POST['saldopanterior']);
 							}
 						}
 						$nter = buscatercero($_POST['tercero']);
@@ -766,7 +766,7 @@
 						while ($row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null) {
 							switch ($row[2]) {
 								case '00': { //************Sanciones
-										if ($_POST['sanciones'] > 0) {
+										if (\App\LegacyNumber::of($_POST['sanciones']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -801,10 +801,10 @@
 												}
 												$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 												if ($row2[6] == 'S') {
-													if ($_POST['antivigact'] > 0) { //anticipo vigencia actual
+													if (\App\LegacyNumber::of($_POST['antivigact']) > 0) { //anticipo vigencia actual
 														$cuenta_antivigact = $row2[4];
 													}
-													if ($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0) { //anticipo vigencia Anterior
+													if (\App\LegacyNumber::of($_POST['antivigant']) > 0 || \App\LegacyNumber::of($_POST['saldopanterior']) > 0) { //anticipo vigencia Anterior
 														$cuenta_saldoica = $row2[4];
 													}
 													if ($totalretencionica > 0) { //retenciones
@@ -816,7 +816,7 @@
 									}
 									//break;
 								case '04': { //*****pago voluntario
-										if($_POST['pagoVoluntario'] > 0){
+										if(\App\LegacyNumber::of($_POST['pagoVoluntario']) > 0){
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -838,7 +838,7 @@
 									}
 									//break;
 								case '04': { //*****unidades comerciales
-										if($_POST['unidadesComerciales'] > 0){
+										if(\App\LegacyNumber::of($_POST['unidadesComerciales']) > 0){
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -858,7 +858,7 @@
 									}
 									break;
 								case '05': { //************avisos
-										if ($_POST['avisos'] > 0) {
+										if (\App\LegacyNumber::of($_POST['avisos']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial <= '{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -883,7 +883,7 @@
 									}
 									break;
 								case '06': { //*********bomberil ********
-										if ($_POST['bomberil'] > 0) {
+										if (\App\LegacyNumber::of($_POST['bomberil']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial <= '{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -927,7 +927,7 @@
 									}
 									break;
 								case 'P10': { //descuentos sobretasa bomberil
-										if ($_POST['descuenbombe'] > 0) {
+										if (\App\LegacyNumber::of($_POST['descuenbombe']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P10' AND tipo='C' AND fechainicial<='$_POST[fecha]')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -984,7 +984,7 @@
 									break;
 								
 								case 'P12': { //Anticipo vigencia Actual
-										if ($_POST['antivigact'] > 0) {
+										if (\App\LegacyNumber::of($_POST['antivigact']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -1040,7 +1040,7 @@
 									}
 									break;
 								case 'P14': { //descuento industria y comercio
-										if ($_POST['descuenindus'] > 0) {
+										if (\App\LegacyNumber::of($_POST['descuenindus']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P14' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {
@@ -1059,7 +1059,7 @@
 									}
 									break;
 								case 'P15': { //descuento avisos y tableros
-										if ($_POST['descuenaviso'] > 0) {
+										if (\App\LegacyNumber::of($_POST['descuenaviso']) > 0) {
 											$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P15' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 											$res2 = mysqli_query($linkbd, $sqlr2);
 											while ($row2 = $res2 instanceof \mysqli_result ? mysqli_fetch_row($res2) : null) {

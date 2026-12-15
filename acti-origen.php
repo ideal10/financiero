@@ -15,7 +15,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<script src="css/calendario.js"></script>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dcuentas'][] = $_POST['cuenta'];
 					$_POST['dncuentas'][] = $_POST['ncuenta'];
 					$_POST['dccs'][] = $_POST['cc'];
-					if ($_POST['debcred'] == 1) {
+					if (\App\LegacyNumber::of($_POST['debcred']) == 1) {
 						$_POST['dcreditos'][] = 'N';
 						$_POST['ddebitos'][] = "S";
 					} else {

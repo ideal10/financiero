@@ -1173,7 +1173,7 @@ class CdpNominaModel extends Mysql
 		$id = $this->insert($sql, $cab);
 
 		if ($id > 0) {
-			$cons_t = $this->get_search_consecutivo();
+			$cons_t = $consecutivo;
 			$this->insert_items($items, $cons_t);
 			$this->insert_items_aux($items_aux, $cons_t);
 			$this->update_solicitud($data["solicitud"], $cons_t);

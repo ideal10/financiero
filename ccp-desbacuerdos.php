@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Presupuesto</title>
+    <title>IDEAL 10 - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -146,10 +146,10 @@ date_default_timezone_set("America/Bogota");
     <?php
     if ($_GET['numpag'] != "") {
         $oculto = $_POST['oculto'];
-        if ($oculto != 2) {
+        if (\App\LegacyNumber::of($oculto) != 2) {
             $_POST['numres'] = $_GET['limreg'];
-            $_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-            $_POST['nummul'] = $_GET['numpag'] - 1;
+            $_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+            $_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
         }
     } else {
         if ($_POST['nummul'] == "") {
@@ -169,12 +169,12 @@ date_default_timezone_set("America/Bogota");
         <div class="subpantalla" style="height:64.5%; width:99.6%; overflow-x:hidden;" id="divdet">
             <?php
             $oculto = $_POST['oculto'];
-            if ($_POST['oculto'] == 2) {
+            if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
                 $sqlr = "UPDATE pptoacuerdos SET estado='N' WHERE id_acuerdo='$_POST[var1]'";
                 mysqli_query($linkbd, $sqlr);
             }
 
-            if ($_POST['hab'] == 1) {
+            if (\App\LegacyNumber::of($_POST['hab']) == 1) {
                 $sqlr = "UPDATE pptoacuerdos SET estado='S' WHERE id_acuerdo='$_POST[var1]'";
                 mysqli_query($linkbd, $sqlr);
             }
@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
             $resp = mysqli_query($linkbd, $sqlr);
             $ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
             $_POST['numtop'] = $ntr;
-            $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+            $nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
             $cond2 = "";
             if ($_POST['numres'] != "-1") {
                 $cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
             $sqlr = "select *from pptoacuerdos where pptoacuerdos.estado!='A' " . $crit1 . $crit2 . $crit3 . $crit4 . $crit5 . " order by pptoacuerdos.fecha desc, pptoacuerdos.consecutivo $cond2";
             $resp = mysqli_query($linkbd, $sqlr);
             $con = 1;
-            $numcontrol = $_POST['nummul'] + 1;
+            $numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
             if ($nuncilumnas == $numcontrol) {
                 $imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
                 $imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
                 $imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                 $imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
             }
-            if ($_POST['numpos'] == 0) {
+            if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
                 $imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
                 $imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
             } else {
@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
                 $iter2 = $aux;
                 $filas++;
             }
-            if ($_POST['numtop'] == 0) {
+            if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
                 echo "
                     <table class='inicio'>
                         <tr>

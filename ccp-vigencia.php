@@ -14,7 +14,7 @@ $linkbd->set_charset("utf8");
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 SAS - Presupuesto</title>
+	<title>IDEAL 10 - Presupuesto</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -145,7 +145,7 @@ $linkbd->set_charset("utf8");
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$sqlr = "select count(*) from dominios where nombre_dominio='VIGENCIA_RG' and  ('$_POST[vigenciai]' between valor_inicial and valor_final or '$_POST[vigenciaf]' between valor_inicial and valor_final)";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$nreg = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;

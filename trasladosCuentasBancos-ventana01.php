@@ -84,7 +84,7 @@
 				}else{
 					$crit1 = '';
 				}
-				if($_POST['ncuenta'] == '2' && $_POST['tipotras'] == 1){
+				if($_POST['ncuenta'] == '2' && \App\LegacyNumber::of($_POST['tipotras']) == 1){
 					if ($_POST['cc1'] == $_POST['cc2']){
 						$crit2 = "AND T1.cuenta <> '".$_POST['cuenta1']."'";
 					} else {
@@ -95,7 +95,7 @@
 				}
 				
 				$sqlr = "SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit INNER JOIN cuentasnicsp AS T3 ON T3.cuenta = T1.cuenta WHERE T1.estado = 'S' $crit1 $crit2";
-				if($_POST['tipotras'] == 1){ 
+				if(\App\LegacyNumber::of($_POST['tipotras']) == 1){ 
 					$resp = mysqli_query($linkbd,$sqlr);
 				} else if($_POST['ncuenta'] == '1'){
 					$resp = mysqli_query($linkbd,$sqlr);

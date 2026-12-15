@@ -89,19 +89,19 @@ ini_set('display_errors', '1');
 	if(@$_POST['cel03']==0){$cl03='titulos3';$ord03="";}
 	else 
 	{
-		if($_POST['cel03']==1) {$ord03="ORDER BY empleado ASC";}
+		if(\App\LegacyNumber::of($_POST['cel03'])==1) {$ord03="ORDER BY empleado ASC";}
 		else {$ord03="ORDER BY empleado DESC";}
 	}
-	if($_POST['cel04']==0){$cl04='titulos3';$ord04="";}
+	if(\App\LegacyNumber::of($_POST['cel04'])==0){$cl04='titulos3';$ord04="";}
 	else 
 	{
-		if($_POST['cel04']==1){$ord04="ORDER BY nombrefun ASC";}
+		if(\App\LegacyNumber::of($_POST['cel04'])==1){$ord04="ORDER BY nombrefun ASC";}
 		else {$ord04="ORDER BY nombrefun DESC";}
 	}
-	if($_POST['cel05']==0){$cl05='titulos3';$ord05="";}
+	if(\App\LegacyNumber::of($_POST['cel05'])==0){$cl05='titulos3';$ord05="";}
 	else 
 	{
-		if($_POST['cel05']==1){$ord05=" ORDER BY fecha ASC";}
+		if(\App\LegacyNumber::of($_POST['cel05'])==1){$ord05=" ORDER BY fecha ASC";}
 		else {$ord05=" ORDER BY fecha DESC";}
 	}
 	$sqlr="SELECT * FROM humvistadescuentos WHERE estado<>'' $crit1 $crit2 $crit3 $ord01 $ord02 $ord03 $ord04 $ord05";

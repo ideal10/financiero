@@ -73,7 +73,7 @@ class RutasModel extends Mysql {
         $sqlTotal = "SELECT COUNT(*) AS total_row FROM srvrutas WHERE id >= 0 $filtro";
         $totalRegistros = $this->select($sqlTotal)["total_row"];
 
-        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+        $totalPaginas = intval($totalRegistros > 0 && (float) $limitePagina != 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
         return ["data"=>$resultRutas,"total"=>$totalPaginas];

@@ -25,7 +25,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -384,7 +384,7 @@ date_default_timezone_set("America/Bogota");
 				<td colspan="2"><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST['ningreso'] ?>" style="width:100%;" readonly></td>
 				<?php
 
-				if ($_POST['valor'] > 0) {
+				if (\App\LegacyNumber::of($_POST['valor']) > 0) {
 				?>
 					<td class="saludo1">Cantidad:</td>
 					<td>
@@ -485,15 +485,15 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dvalores'] = is_array($_POST['dvalores']) ? array_values($_POST['dvalores']) : null;
 				}
 				if ($_POST['agregadet'] == '1') {
-					if ($_POST['valorcant'] > 0) {
-						$_POST['valor'] = $_POST['valor'] * $_POST['valorcant'];
+					if (\App\LegacyNumber::of($_POST['valorcant']) > 0) {
+						$_POST['valor'] = \App\LegacyNumber::of($_POST['valor']) * \App\LegacyNumber::of($_POST['valorcant']);
 					}
 					$valorIvaGravado = 0;
 					$valorIva = 0;
 
-					if ($_POST['porcentaje'] > 0) {
-						$valorIvaGravado = round(($_POST['valor'] / (($_POST['porcentaje'] / 100) + 1)), 0);
-						$valorIva = $_POST['valor'] - $valorIvaGravado;
+					if (\App\LegacyNumber::of($_POST['porcentaje']) > 0) {
+						$valorIvaGravado = round((\App\LegacyNumber::divide($_POST['valor'], (\App\LegacyNumber::divide($_POST['porcentaje'], 100)) + 1)), 0);
+						$valorIva = \App\LegacyNumber::of($_POST['valor']) - $valorIvaGravado;
 						$_POST['valor'] = $valorIvaGravado;
 					}
 
@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 					//$_POST[valor]=str_replace(".","",$_POST[valor]);
 					$_POST['dvalores'][] = $_POST['valor'];
 
-					if ($_POST['porcentaje'] > 0) {
+					if (\App\LegacyNumber::of($_POST['porcentaje']) > 0) {
 						$_POST['dcoding'][] = 'P08';
 						$_POST['dncoding'][] = 'IVA GRAVADO';
 						$_POST['dvalores'][] = $valorIva;
@@ -541,7 +541,7 @@ date_default_timezone_set("America/Bogota");
 										<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "</td>
 										<td style='text-align:center;'><a onclick='eliminar($x)'><img src='imagenes/del.png' style='cursor:pointer;'></a></td>
 									</tr>";
-						$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 						$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
@@ -552,7 +552,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				//$resultado = convertir((int)$_POST[totalc]);
-				if ($_POST['totalc'] != '' && $_POST['totalc'] != 0) {
+				if ($_POST['totalc'] != '' && \App\LegacyNumber::of($_POST['totalc']) != 0) {
 					$_POST['letras'] = convertirdecimal($totalg, '.');
 				} else {
 					$_POST['letras'] = '';
@@ -621,7 +621,7 @@ date_default_timezone_set("America/Bogota");
 								$porce = $rowi[5];
 								//$valorcred=0;
 								if ($rowc[6] == 'S') {
-									$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+									$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 									$valorcred = 0;
 
@@ -634,7 +634,7 @@ date_default_timezone_set("America/Bogota");
                                                 //mysql_query($sqlr,$linkbd);
                                             } */
 
-									$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+									$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valordeb = 0;
 								}
 								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('2 $consec','" . $rowc[4] . "','" . $_POST['tercero'] . "','" . $rowc[5] . "','Causacion " . strtoupper($_POST['dncoding'][$x]) . "',''," . $valordeb . "," . $valorcred . ",'1','" . $_POST['vigencia'] . "')";

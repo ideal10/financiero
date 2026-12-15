@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("r", "acti-menuCertificados.php")) {
 <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>IDEAL 10 SAS - Activos fijos</title>
+    <title>IDEAL 10 - Activos fijos</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />

@@ -103,7 +103,7 @@ trait ObligacionesPdfTrait
 
         $fechaActo = "";
         $fechaOriginal = $solicitud["fecha_acto"] ?? "";
-        if($fechaOriginal !== "" && strpos($fechaOriginal, "-") !== false){
+        if($fechaOriginal !== "" && str_contains($fechaOriginal, "-")){
             $partes = explode("-", $fechaOriginal);
             if(count($partes) === 3){
                 $fechaActo = "{$partes[2]}/{$partes[1]}/{$partes[0]}";
@@ -142,12 +142,10 @@ trait ObligacionesPdfTrait
         $sumDetalle = 0.0;
 
         $nombreCuenta = function(string $codigo) use (&$cache, $versionCuentas): string {
-            if(!isset($cache["cta:$codigo"])){
-                $cache["cta:$codigo"] = $this->select(
-                    "SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version = ? LIMIT 1",
-                    [$codigo, $versionCuentas]
-                )["nombre"] ?? "";
-            }
+            $cache["cta:$codigo"] ??= $this->select(
+                "SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version = ? LIMIT 1",
+                [$codigo, $versionCuentas]
+            )["nombre"] ?? "";
             return $cache["cta:$codigo"];
         };
 
@@ -183,21 +181,15 @@ trait ObligacionesPdfTrait
                 $codPrograma = substr($codInd, 0, 4);
                 $codProducto = substr($codInd, 0, 7);
 
-                if(!isset($cache["sec:$codSector"])){
-                    $cache["sec:$codSector"] = $this->select("SELECT nombre FROM ccpetsectores WHERE codigo = ? LIMIT 1", [$codSector])["nombre"] ?? "";
-                }
-                if(!isset($cache["prg:$codPrograma"])){
-                    $cache["prg:$codPrograma"] = $this->select(
-                        "SELECT nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE codigo LIKE ? LIMIT 1",
-                        [$codPrograma]
-                    ) ?: [];
-                }
-                if(!isset($cache["prd:$codProducto"])){
-                    $cache["prd:$codProducto"] = $this->select(
-                        "SELECT DISTINCT producto AS nombre FROM ccpetproductos WHERE cod_producto LIKE ? LIMIT 1",
-                        [$codProducto]
-                    )["nombre"] ?? "";
-                }
+                $cache["sec:$codSector"] ??= $this->select("SELECT nombre FROM ccpetsectores WHERE codigo = ? LIMIT 1", [$codSector])["nombre"] ?? "";
+                $cache["prg:$codPrograma"] ??= $this->select(
+                    "SELECT nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE codigo LIKE ? LIMIT 1",
+                    [$codPrograma]
+                ) ?: [];
+                $cache["prd:$codProducto"] ??= $this->select(
+                    "SELECT DISTINCT producto AS nombre FROM ccpetproductos WHERE cod_producto LIKE ? LIMIT 1",
+                    [$codProducto]
+                )["nombre"] ?? "";
 
                 $prg = $cache["prg:$codPrograma"];
                 $cuentasInv[] = [
@@ -216,13 +208,11 @@ trait ObligacionesPdfTrait
 
             // Reutiliza directamente el código y nombre armados por Rubros::getRubro()
             $codigoArmado = (string) ($rubro["codigo"] ?? "");
-            if(!isset($resumen[$codigoArmado])){
-                $resumen[$codigoArmado] = [
-                    "codigo" => $codigoArmado,
-                    "descripcion" => (string) ($rubro["nombre"] ?? ""),
-                    "total" => 0.0,
-                ];
-            }
+            $resumen[$codigoArmado] ??= [
+                "codigo" => $codigoArmado,
+                "descripcion" => (string) ($rubro["nombre"] ?? ""),
+                "total" => 0.0,
+            ];
             $resumen[$codigoArmado]["total"] += $valor;
         }
 

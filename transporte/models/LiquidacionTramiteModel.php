@@ -58,7 +58,7 @@
             (cab.concepto LIKE '$strBuscar%' OR cab.id_recaudo LIKE '$strBuscar%') AND cab.id_recaudo LIKE '$this->intConsecutivo%' AND cab.placa LIKE '$this->strPlaca%' $strEstado";
 
             $totalRecords = $this->select($sqlTotal)['total'];
-            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
 

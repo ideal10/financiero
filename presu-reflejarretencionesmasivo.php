@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 
 		<?php
 
-		if ($_POST['oculto'] == 3) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 			//Variables ocultas para información de tablas
 			unset($_POST['recaudocc']);
 			unset($_POST['recaudocc1']);
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 
 		echo "</table></tbody></div><script>document.getElementById('divcarga').style.display='none';</script>";
 
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$recibos = "";
 			$recibosfallidos = "";
 
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 					$resdes = mysqli_query($linkbd, $sqlr);
 					$valordes = 0;
 					while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_assoc($resdes) : null) {
-						if ($_POST['iva'] > 0 && $rowdes['tercero'] == 1) {
+						if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['tercero'] == 1) {
 							$valordes = round($rowRetencion[3] * ($rowdes['porcentaje'] / 100), 0);
 						} else {
 							$valordes = round(($rowRetencion[3]) * ($rowdes['porcentaje'] / 100), 0);

@@ -309,7 +309,7 @@ if($_POST['tipop']=='rural')
 	 		{
 				if(count((array) $_POST['dvalorAlumbrado'])>0)
 				{
-					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+					$interes=\App\LegacyNumber::of($_POST['dinteres1'][$cont])+\App\LegacyNumber::of($_POST['dipredial'][$cont]);
 					$pdf->Cell(15,4,''.$_POST['dvigencias'][$cont],'BR',0,'C');
 				    $pdf->Cell(12,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');
 				    $pdf->Cell(22,4,''.number_format((float) ($_POST['dpredial'][$cont] ?? 0),2),'LBR',0,'C');
@@ -323,7 +323,7 @@ if($_POST['tipop']=='rural')
 				}
 				else
 				{
-					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+					$interes=\App\LegacyNumber::of($_POST['dinteres1'][$cont])+\App\LegacyNumber::of($_POST['dipredial'][$cont]);
 				    $pdf->Cell(25,4,''.number_format((float) ($_POST['dvaloravaluo'][$cont] ?? 0),2),'BR',0,'C');
 					$pdf->Cell(10,4,''.$_POST['dvigencias'][$cont],'LBR',0,'C');
 					$pdf->Cell(10,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');

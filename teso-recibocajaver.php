@@ -40,7 +40,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -370,7 +370,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 		$_POST['tiporec'] = $r[10];
 		$_POST['usuario_elaboro'] = $r[12];
 	}
-	if ($_POST['oculto'] != 2) {
+	if (\App\LegacyNumber::of($_POST['oculto']) != 2) {
 		switch ($_POST['tiporec']) {
 			case 1: { //Predial
 					$sql = "SELECT FIND_IN_SET($_POST[idcomp],recibo),idacuerdo FROM tesoacuerdopredial ";
@@ -781,7 +781,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 						?>
 						<tr>
 							<td class="saludo1">Concepto:</td>
-							<td colspan="<?php if ($_POST['tiporec'] == 2) {
+							<td colspan="<?php if (\App\LegacyNumber::of($_POST['tiporec']) == 2) {
 												echo '3';
 											} else {
 												echo '5';
@@ -801,7 +801,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 								?>
 							</td>
 							<?php
-							if ($_POST['tiporec'] == 2 || $_POST['tiporec'] == 1) {
+							if (\App\LegacyNumber::of($_POST['tiporec']) == 2 || \App\LegacyNumber::of($_POST['tiporec']) == 1) {
 								echo "
 							<td class='saludo1'>No Cuota:</td>
 							<td><input type='text' name='cuotas' size='1' value='$_POST[cuotas]' readonly>/<input type='text' id='tcuotas' name='tcuotas' value='$_POST[tcuotas]' size='1' readonly ></td>";
@@ -912,7 +912,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 		<input type="hidden" value="0" name="agregadet">
 		<div class="subpantalla" style="height:34.0%; width:99.5%; overflow-x:hidden;">
 			<?php
-			if ($_POST['oculto'] >= 0 && $_POST['encontro'] == '1') {
+			if (\App\LegacyNumber::of($_POST['oculto']) >= 0 && $_POST['encontro'] == '1') {
 				switch ($_POST['tiporec']) {
 					case 1: { //********PREDIAL
 							unset($_POST['dcoding']);
@@ -1077,7 +1077,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 								<td class='icoop'>" . $_POST['dncoding'][$x] . "</td>
 								<td class='icoop' style='width:20%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 					$aux = $iter;
@@ -1086,7 +1086,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 				}
 				App\Storage::uploads()->writeStream($namearch, $Descriptor1);
 				fclose($Descriptor1);
-				if ($_POST['totalc'] != '' && $_POST['totalc'] != 0) {
+				if ($_POST['totalc'] != '' && \App\LegacyNumber::of($_POST['totalc']) != 0) {
 					$_POST['letras'] = convertirdecimal($totalg, '.');
 				} else {
 					$_POST['letras'] = '';

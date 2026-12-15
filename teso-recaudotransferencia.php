@@ -12,7 +12,7 @@ $linkbd->set_charset("utf8");
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script>
@@ -236,7 +236,7 @@ $linkbd->set_charset("utf8");
 					<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
 				</svg>
 			</button>
-			<button type="button" <?php if ($_POST['oculto'] == 2) { ?> onClick="pdf()" <?php } ?> class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+			<button type="button" <?php if (\App\LegacyNumber::of($_POST['oculto']) == 2) { ?> onClick="pdf()" <?php } ?> class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
 				<span>Exportar PDF</span>
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 					<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
@@ -453,7 +453,7 @@ $linkbd->set_charset("utf8");
 								</tr>
 								<tr>
 									<?php
-									if ($_POST['medioDePago'] != 2) {
+									if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 									?>
 										<td style="width:5%;" class="saludo1">Recaudado:</td>
 										<td style="width:10%;">
@@ -571,7 +571,7 @@ $linkbd->set_charset("utf8");
 										<input name='dvalores[]' class='inpnovisibles' value='" . $_POST['dvalores'][$x] . "' type='text' style='width:100%; text-align:right;' readonly>
 									</td>
 								</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -625,7 +625,7 @@ $linkbd->set_charset("utf8");
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 						echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
 
-						if ($_POST['medioDePago'] != 2) {
+						if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
 
@@ -640,12 +640,12 @@ $linkbd->set_charset("utf8");
 									foreach ($cuentasContables as $cuentaCont) {
 										$porce = $rowi[1];
 										if ($cuentaCont[2] == 'S') {
-											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
 
-											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 2), (float) $valorcred));
@@ -673,11 +673,11 @@ $linkbd->set_charset("utf8");
 									foreach ($cuentasContables as $cuentaCont) {
 										$porce = $rowi[1];
 										if ($cuentaCont[2] == 'S') {
-											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCont[0], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) round($valorcred, 2)));
 
-											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 											$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[mediodepagosgr]' AND estado='S'";
 											$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
@@ -708,7 +708,7 @@ $linkbd->set_charset("utf8");
 
 
 						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
-							$sqlr = "INSERT INTO tesorecaudotransferencia_det (id_recaudo, ingreso, valor, estado) VALUES ($idrec, '" . $_POST['dcoding'][$x] . "', " . round($_POST['dvalores'][$x], 2) . ", 'S')";
+							$sqlr = "INSERT INTO tesorecaudotransferencia_det (id_recaudo, ingreso, valor, estado) VALUES ($idrec, '" . $_POST['dcoding'][$x] . "', " . round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2) . ", 'S')";
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";
 								//	 $e =mysql_error($respquery);
@@ -739,12 +739,12 @@ $linkbd->set_charset("utf8");
 									$medio_pa = 'SSF';
 								}
 
-								if ($_POST['medioDePago'] != 2) {
+								if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 									$sqlri = "SELECT porcentaje, cuentapres, cuenta_clasificadora FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' )";
 									$resi = mysqli_query($linkbd, $sqlri);
 									while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 										$porce = $rowi[0];
-										$vi = $_POST['dvalores'][$x] * ($porce / 100);
+										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 										if ($_POST['presupuesto'] == "1" && $vi > 0 && $rowi[1] != '') {
 											//****creacion documento presupuesto ingresos
@@ -760,7 +760,7 @@ $linkbd->set_charset("utf8");
 									//	echo "$sqlri <br>";	    
 									while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 										$porce = $rowi[0];
-										$vi = $_POST['dvalores'][$x] * ($porce / 100);
+										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 
 										if ($_POST['presupuesto'] == "1" && $vi > 0 && $rowi[1] != '') {
 											//****creacion documento presupuesto ingresos

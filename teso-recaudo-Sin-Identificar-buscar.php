@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: an unfinished Vue copy of the unclassified collection search
+ * that no menu or page linked to. The search now lives at
+ * tesoreria/recaudos/por-clasificar/buscar
+ * (see docs/es/recaudo-por-clasificar.md), so this page only forwards
+ * there; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/por-clasificar/buscar');
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
@@ -20,7 +31,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Tesoreria</title>
+    <title>IDEAL 10 - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />

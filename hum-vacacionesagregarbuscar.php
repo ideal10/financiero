@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
-	<title>IDEAL 10 SAS - Gestion humana</title>
+	<title>IDEAL 10 - Gestion humana</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -275,7 +275,7 @@ date_default_timezone_set("America/Bogota");
 					SELECT num_vaca,nom_funcionario,meses,vigencia,dias_total,valor_total,estado FROM hum_vacaciones $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT " . $_POST['numpos'] . ", " . $_POST['numres'];
@@ -284,8 +284,8 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
-			if ($_POST['iddeshff'] == 1) {
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
+			if (\App\LegacyNumber::of($_POST['iddeshff']) == 1) {
 				$tff01 = 9;
 				$tff02 = 10;
 			} else {
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST['numpos'] == 0 || ($_POST['numres'] == "-1")) {
+			if (\App\LegacyNumber::of($_POST['numpos']) == 0 || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {

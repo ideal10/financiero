@@ -37,7 +37,7 @@ if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Contabilidad</title>
+    <title>IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -297,7 +297,7 @@ if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
                 </tr>
                 <?php
                 $oculto = $_POST['oculto'];
-                if ($_POST['gencom'] == 1) {
+                if (\App\LegacyNumber::of($_POST['gencom']) == 1) {
                     //**** creamos tabla temporal para almacenar el comprobante
                     $sqlr = "create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),tercero varchar(30),cc varchar(4),debito double,credito double)";
                     mysqli_query($linkbd, $sqlr);
@@ -381,7 +381,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                             </tr>";
                 }
                 //****** TRASLADAR LA  CUENTA DEL EJERCICIO
-                if ($_POST['gentrasladar'] == 1) {
+                if (\App\LegacyNumber::of($_POST['gentrasladar']) == 1) {
                     $sqlr = "create  temporary table usr_session (id int(11),cuenta varchar(20),nombrecuenta varchar(100),tercero varchar(30),cc varchar(4),debito double,credito double)";
                     mysqli_query($linkbd, $sqlr);
                     //*****************************************
@@ -463,7 +463,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
             </table>
         </div>
         <?php
-        if ($_POST['oculto'] == 3) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
             $_POST['periodo'] = "0" . $_POST['periodo'];
             $_POST['periodo'] = substr($_POST['periodo'], strlen($_POST['periodo']) - 2, 2);
             $ultimod = ultimodia($_POST['ages'], $_POST['periodo']);
@@ -519,7 +519,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
             }
             echo "</table> </div>";
         }
-        if ($_POST['oculto'] == 2) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
             echo "
                     <div class='subpantallac4'>
                         <table class='inicio'>";

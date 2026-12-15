@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -273,16 +273,16 @@ date_default_timezone_set("America/Bogota");
 			if (!$_POST['ajusteMil']) {
 				$_POST['ajuste'] = $r[11];
 				if ($r[11] == 1) {
-					$_POST['valorpagarmil'] = round($_POST['valorpagar'] / 1000) * 1000;
-					$_POST['diferencia'] = $_POST['valorpagarmil'] - $_POST['valorpagar'];
+					$_POST['valorpagarmil'] = round(\App\LegacyNumber::divide($_POST['valorpagar'], 1000)) * 1000;
+					$_POST['diferencia'] = \App\LegacyNumber::of($_POST['valorpagarmil']) - \App\LegacyNumber::of($_POST['valorpagar']);
 				} else {
 					$_POST['valorpagarmil'] = $_POST['valorpagar'];
 					$_POST['diferencia'] = 0;
 				}
 			} else {
-				if ($_POST['ajuste'] == 1) {
-					$_POST['valorpagarmil'] = round($_POST['valorpagar'] / 1000) * 1000;
-					$_POST['diferencia'] = $_POST['valorpagarmil'] - $_POST['valorpagar'];
+				if (\App\LegacyNumber::of($_POST['ajuste']) == 1) {
+					$_POST['valorpagarmil'] = round(\App\LegacyNumber::divide($_POST['valorpagar'], 1000)) * 1000;
+					$_POST['diferencia'] = \App\LegacyNumber::of($_POST['valorpagarmil']) - \App\LegacyNumber::of($_POST['valorpagar']);
 				} else {
 					$_POST['valorpagarmil'] = $_POST['valorpagar'];
 					$_POST['diferencia'] = 0;
@@ -486,11 +486,11 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1">Ajuste Miles:
-					<input type="checkbox" name="ajuste" id="ajuste" value="1" onClick="ajusteMiles()" <?php if ($_POST['ajuste'] == 1) echo "checked"; ?> />
+					<input type="checkbox" name="ajuste" id="ajuste" value="1" onClick="ajusteMiles()" <?php if (\App\LegacyNumber::of($_POST['ajuste']) == 1) echo "checked"; ?> />
 				</td>
 				<td>
 					<input name="valorpagarmil" type="text" id="valorpagarmil" onKeyUp="return tabular(event,this)" value="<?php echo number_format((float) ($_POST['valorpagarmil'] ?? 0), 0, ',', '.') ?>" style="width:60%; text-align:right" readonly />
-					<input name="diferencia" type="text" id="diferencia" onKeyUp="return tabular(event,this)" value="<?php echo round($_POST['diferencia'], 0) ?>" style="width:30%; text-align:center" readonly>
+					<input name="diferencia" type="text" id="diferencia" onKeyUp="return tabular(event,this)" value="<?php echo round(\App\LegacyNumber::of($_POST['diferencia']), 0) ?>" style="width:30%; text-align:center" readonly>
 				</td>
 			</tr>
 		</table>
@@ -564,7 +564,7 @@ date_default_timezone_set("America/Bogota");
 									<input name='centroCosto[]' value='" . $_POST['centroCosto'][$x] . "' type='hidden'>" . $_POST['centroCosto'][$x] . "
 								</td>
 								<td align='right'>
-									<input name='mddesvalores[]' value='" . round($_POST['mddesvalores'][$x], 0) . "' type='hidden'>
+									<input name='mddesvalores[]' value='" . round(\App\LegacyNumber::of($_POST['mddesvalores'][$x]), 0) . "' type='hidden'>
 									<input name='mddesvalores2[]' value='" . ($_POST['mddesvalores2'][$x]) . "' type='hidden'>" . number_format((float) ($_POST['mddesvalores2'][$x] ?? 0), 0, ',', '.') . "
 								</td>
 							</tr>";
@@ -631,19 +631,19 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['centroCosto'][$x] . "', 'PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]',0, " . $_POST['mddesvalores'][$x] . ",'1','" . $_POST['vigencia'] . "')";
 						mysqli_query($linkbd_v7, $sqlr);
 					}
-					if ($_POST['diferencia'] <> 0) {
-						if ($_POST['diferencia'] > 0) {
+					if (\App\LegacyNumber::of($_POST['diferencia']) <> 0) {
+						if (\App\LegacyNumber::of($_POST['diferencia']) > 0) {
 							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['cuentamiles'] . "', '" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]'," . $_POST['diferencia'] . ",0,'1','" . $_POST['vigencia'] . "')";
 							mysqli_query($linkbd_v7, $sqlr);
 							//*** Cuenta BANCO **
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "', '" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]',0," . abs($_POST['diferencia']) . ", '1','" . $_POST['vigencia'] . "')";
+							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "', '" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]',0," . abs(\App\LegacyNumber::of($_POST['diferencia'])) . ", '1','" . $_POST['vigencia'] . "')";
 							mysqli_query($linkbd_v7, $sqlr);
 						}
-						if ($_POST['diferencia'] < 0) {
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['cuentamiles'] . "', '" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]',0," . abs($_POST['diferencia']) . ",'1','" . $_POST['vigencia'] . "')";
+						if (\App\LegacyNumber::of($_POST['diferencia']) < 0) {
+							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['cuentamiles'] . "', '" . $_POST['tercero'] . "','" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]',0," . abs(\App\LegacyNumber::of($_POST['diferencia'])) . ",'1','" . $_POST['vigencia'] . "')";
 							mysqli_query($linkbd_v7, $sqlr);
 							//*** Cuenta BANCO **
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "', '" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]'," . abs($_POST['diferencia']) . ",0,'1','" . $_POST['vigencia'] . "')";
+							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('12 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "', '" . $_POST['cc'] . "','AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']] . "', '$_POST[ncheque]$_POST[ntransfe]'," . abs(\App\LegacyNumber::of($_POST['diferencia'])) . ",0,'1','" . $_POST['vigencia'] . "')";
 							mysqli_query($linkbd_v7, $sqlr);
 						}
 					}

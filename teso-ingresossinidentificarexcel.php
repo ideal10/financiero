@@ -1,3 +1,14 @@
+<?php
+/**
+ * RETIRED: the unclassified collection list Excel is now built on the server
+ * from the last search at tesoreria/recaudos/por-clasificar/buscar
+ * (App\Treasury\UnclassifiedCollection\CollectionSpreadsheet). Nothing
+ * posts to this page any more, so it answers 410 Gone; the code below is
+ * kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
 <?php  
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;

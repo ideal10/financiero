@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -442,7 +442,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						</select>
 					</td>
 					<?php
-					if ($_POST['tipotras'] == 2) {
+					if (\App\LegacyNumber::of($_POST['tipotras']) == 2) {
 						echo "
 										<td class='textonew01' style='width:2.5cm;'>Destino:</td>
 										<td>
@@ -515,7 +515,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						<select name='cc2' onChange="validar()" onKeyUp="return tabular(event,this)" style='width:98%;'>
 							<option value="">Seleccione....</option>
 							<?php
-							if ($_POST['tipotras'] == 1) {
+							if (\App\LegacyNumber::of($_POST['tipotras']) == 1) {
 								$sqlr = "SELECT * FROM centrocosto WHERE estado = 'S'";
 								$res = mysqli_query($linkbd, $sqlr);
 								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
@@ -564,7 +564,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 							} else {
 								echo "<option value='CSF'>CSF</option>";
 							}
-							if ($_POST['tipotras'] == 1) {
+							if (\App\LegacyNumber::of($_POST['tipotras']) == 1) {
 								if ($_POST['tipopago'] == 'SSF') {
 									echo "<option value='SSF' SELECTED>SSF</option>";
 								} else {
@@ -584,7 +584,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						} else {
 							echo "<option value='N'>NO</option>";
 						}
-						if ($_POST['tipotras'] == 1) {
+						if (\App\LegacyNumber::of($_POST['tipotras']) == 1) {
 							if ($_POST['corresponder'] == 'S') {
 								echo "<option value='S' SELECTED>SI</option>>";
 							} else {
@@ -835,7 +835,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
-						if ($_POST['dtipotraslado'][$x] == 1) {
+						if (\App\LegacyNumber::of($_POST['dtipotraslado'][$x]) == 1) {
 							$tipotraslado = 'Interno';
 							$nomdestino = '--';
 						} else {
@@ -876,7 +876,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 											<td style='width:11%;text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 0) . "&nbsp;</td>
 											<td style='width:4%;text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 										</tr>";
-						$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						$aux = $iter;
 						$iter = $iter2;
@@ -1062,9 +1062,9 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					} else {
 						//***************CREACION DE LA TABLA EN CTRASLADOS *********************
 						for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
-							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
+							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 							mysqli_query($linkbd, $sqlr);
-							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
+							$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 							mysqli_query($linkmulti, $sqlr);
 						}
 						$linkmulti->commit();

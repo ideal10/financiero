@@ -107,7 +107,7 @@ date_default_timezone_set("America/Bogota");
 				for ($x = 0; $x < count($cuentasDebito); $x++) {
 					$nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
-					$con2 = $con + $_POST['numpos'];
+					$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 					echo "
 							<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[$x]','$cuentasCredito[$x]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 								<td>$con2</td>
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
 					if (substr($cuentasDebito[$x], 0, 4) == $rowCuentaSector[0]) {
 						$nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
-						$con2 = $con + $_POST['numpos'];
+						$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 						echo "
 								<tr class='$iter' onClick=\"javascript:ponprefijo('$cuentasDebito[0]','$cuentasCredito[0]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$con2</td>
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 					if (substr($rowCuentaContable[0], 0, 4) == $rowCuentaSector[0] || !str_starts_with($_POST['cuenta'], '2.3')) {
 						$nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 
-						$con2 = $con + $_POST['numpos'];
+						$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 						echo "
 								<tr class='$iter' onClick=\"javascript:ponprefijo('$rowCuentaContable[0]','$rowCuentaContable[1]', '" . $_POST['posicion'] . "')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#a4f4cf';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 									<td>$con2</td>

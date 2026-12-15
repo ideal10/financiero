@@ -131,7 +131,7 @@ $dvaloravaluo=[];
 $numresolucion=[];
 $fecha="";
 	$sqlr="select *from configbasica where estado='S'";
-	$res=mysqli_query($linkbd, $sqlr);
+	$res=isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 	while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 	{
 	  $rs=$row[1];
@@ -149,7 +149,7 @@ $fecha="";
 	}
 			
 	$sql="select codcatastral,fecha,sum(valortotal),MIN(vigencia),MAX(vigencia) from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 group by codcatastral";
-	$result = mysqli_query($linkbd, $sql);
+	$result = isset($linkbd) ? mysqli_query($linkbd, $sql) : null;
 	$i=0;
 	$vigMin = 0;
 	$vigMax = 0;
@@ -192,7 +192,7 @@ for($v=0;$v<$disc;$v++)
 		$ntercero="";
 
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
-		$res=mysqli_query($linkbd, $sqlr);
+		$res=isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
 		{
 			$direccion=$row[7];
@@ -239,7 +239,7 @@ for($v=0;$v<$disc;$v++)
 		\n \n Cordialmente, ", 'ISO-8859-1'),0,'J');			
 		$sqlr="select *from  tesoparametros where estado='S'";
 		//echo $sqlr;
-		$res=mysqli_query($linkbd, $sqlr);
+		$res=isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 
 		while($row=$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null)
  		{
@@ -254,9 +254,9 @@ for($v=0;$v<$disc;$v++)
 	$nr=$nr+1;
 
 	$sqlr="UPDATE tesocobroreporte SET expediente='' WHERE numresolucion='$_POST[numresolucion]'";
-	mysqli_query($linkbd, $sqlr);
+	isset($linkbd) ? mysqli_query($linkbd, $sqlr) : null;
 	$sq="UPDATE tesocobroreporte SET expediente='$_POST[expediente]' WHERE numresolucion='$_POST[numresolucion]'";
-	mysqli_query($linkbd, $sq);
+	isset($linkbd) ? mysqli_query($linkbd, $sq) : null;
 	//fin de if
 }//**fin de for
 

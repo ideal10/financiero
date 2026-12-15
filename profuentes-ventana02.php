@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ncc = $row[1];
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				echo " 
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$row[1]')\" >
 							<td>$con2</td>
@@ -98,7 +98,7 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ncc = $row[1];
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				echo " 
 						<tr class='$iter'  onClick=\"javascript:ponprefijo('$row[0]','$row[1]')\" >
 							<td>$con2</td>

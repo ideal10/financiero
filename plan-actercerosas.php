@@ -88,11 +88,11 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM terceros $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			$sqlr = "SELECT * FROM terceros $crit1 ORDER BY apellido1,apellido2,nombre1,nombre2,razonsocial LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -100,7 +100,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST['numpos'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 				$ntercero = buscatercero($row[12]);
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				echo "
 							<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$row[9]','$row[6]','$row[7]','$row[8]')\">
 								<td>$con2</td>
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 							<table class='inicio'>
 								<tr>

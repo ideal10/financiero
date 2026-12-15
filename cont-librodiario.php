@@ -36,7 +36,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ncuenta'] = "";
 			}
 		}
-		if ($_POST['resumido'] == 1) {
+		if (\App\LegacyNumber::of($_POST['resumido']) == 1) {
 			$chk = " checked";
 		} else {
 			$chk = " ";
@@ -248,13 +248,13 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 			$oculto = $_POST['oculto'];
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				$uldia = ultimodia($_POST['anio'], $_POST['periodo1']);
 				$fechaf = $_POST['anio'] . "-" . $_POST['periodo1'] . "-01";
 				$fechaf2 = $_POST['anio'] . "-" . $_POST['periodo1'] . "-" . $uldia;
 				switch ($_POST['orden']) {
 					case 1: //fecha	
-						if ($_POST['resumido'] == 1) {
+						if (\App\LegacyNumber::of($_POST['resumido']) == 1) {
 							$criterio = " comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_cab.concepto, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia,comprobante_det.numerotipo, comprobante_det.tipo_comp, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) ";
 							$criterio2 = " group by comprobante_cab.numerotipo,comprobante_cab.tipo_comp order by comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
 						} else {
@@ -330,7 +330,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 
 						break;
 					case 2: //comprobantes
-						if ($_POST['resumido'] == 1) {
+						if (\App\LegacyNumber::of($_POST['resumido']) == 1) {
 							$criterio = " comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_cab.concepto, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia,comprobante_det.numerotipo, comprobante_det.tipo_comp, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) ";
 							$criterio2 = " group by comprobante_cab.numerotipo,comprobante_cab.tipo_comp order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.id_det";
 						} else {
@@ -395,7 +395,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 
 						break;
 					case 3: //cuenta
-						if ($_POST['resumido'] == 1) {
+						if (\App\LegacyNumber::of($_POST['resumido']) == 1) {
 							$criterio = " comprobante_cab.id_comp,comprobante_cab.numerotipo,comprobante_cab.tipo_comp, comprobante_cab.fecha, comprobante_cab.concepto, comprobante_cab.estado, comprobante_det.cuenta, comprobante_det.tercero, comprobante_det.centrocosto, comprobante_det.detalle, comprobante_det.vigencia,comprobante_det.numerotipo, comprobante_det.tipo_comp, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) ";
 							$criterio2 = "group by comprobante_det.cuenta order by  comprobante_det.cuenta, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.id_det";
 						} else {

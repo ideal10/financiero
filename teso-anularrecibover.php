@@ -35,7 +35,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -559,7 +559,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			?>
 			<tr>
 				<td class="saludo1">Concepto:</td>
-				<td colspan="<?php if ($_POST['tiporec'] == 2) {
+				<td colspan="<?php if (\App\LegacyNumber::of($_POST['tiporec']) == 2) {
 									echo '3';
 								} else {
 									echo '5';
@@ -602,7 +602,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			<?php
 			//echo $_POST[oculto]."dddhdhdhd".$_POST[encontro];
 
-			if ($_POST['oculto'] >= 0 && $_POST['encontro'] == '1') {
+			if (\App\LegacyNumber::of($_POST['oculto']) >= 0 && $_POST['encontro'] == '1') {
 
 				switch ($_POST['tiporec']) {
 					case 1: //********PREDIAL
@@ -701,7 +701,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					<td class="titulos2">Valor</td>
 				</tr>
 				<?php
-				if ($_POST['oculto'] >= 0 && $_POST['encontro'] == '1') {
+				if (\App\LegacyNumber::of($_POST['oculto']) >= 0 && $_POST['encontro'] == '1') {
 					$_POST['totalc'] = 0;
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
@@ -724,7 +724,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<td style='width:10%;'>$rowg[0]</td>
 								<td>$descrip</td>
 								<td style='width:20%;text-align:right;'>$ " . number_format((float) ($rowg[1] ?? 0), 2, ',', '.') . "</td></tr>";
-						$_POST['totalc'] = $_POST['totalc'] + $rowg[1];
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $rowg[1];
 						$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 						$aux = $iter;
@@ -732,7 +732,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$iter2 = $aux;
 					}
 				}
-				if ($_POST['totalc'] != '' && $_POST['totalc'] != 0) {
+				if ($_POST['totalc'] != '' && \App\LegacyNumber::of($_POST['totalc']) != 0) {
 					$_POST['letras'] = convertirdecimal($totalg, '.');
 				} else {
 					$_POST['letras'] = '';

@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT codigo, nombre, padre, tipo FROM cuentasccpet WHERE codigo LIKE '%2%' ";
 					}
 
-					$resp = mysqli_query($linkbd, $sqlr);
+					$resp = $sqlr != '' ? mysqli_query($linkbd, $sqlr) : false;
 					$co   = 'saludo1a';
 					$co2  = 'saludo2';
 					$i = 1;

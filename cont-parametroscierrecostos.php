@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="agregadet" id="agregadet" value="<?php echo $_SESSION['agregadet'] ?>">
 		<div class="subpantalla" style="height:61%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST['bcr'] == 1) {
+			if (\App\LegacyNumber::of($_POST['bcr']) == 1) {
 				$nresul = existecuentanicsp($_POST['cuentacerrar']);
 				if ($nresul != '') {
 					echo "
@@ -323,7 +323,7 @@ date_default_timezone_set("America/Bogota");
 							</script>";
 				}
 			}
-			if ($_POST['bcre'] == 1) {
+			if (\App\LegacyNumber::of($_POST['bcre']) == 1) {
 				$nresul = existecuentanicsp($_POST['cuentacierre']);
 				if ($nresul != '') {
 					echo "
@@ -341,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 							</script>";
 				}
 			}
-			if ($_POST['bct'] == 1) {
+			if (\App\LegacyNumber::of($_POST['bct']) == 1) {
 				$nresul = existecuentanicsp($_POST['cuentatras']);
 				if ($nresul != '') {
 					echo "

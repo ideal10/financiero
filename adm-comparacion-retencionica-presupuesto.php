@@ -23,7 +23,7 @@
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -219,7 +219,7 @@
 			</thead>
 			<tbody style='height:55vh;'>
 			<?php
-				if ($_POST['oculto'] == 2) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 					$fechaf = $_POST['fechaReflejar'];
 					$idRefleja = $_POST['var1'];
 					$intValorTotal = $_POST['valorReflejar'];

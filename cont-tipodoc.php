@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Parametrización</title>
+    <title>IDEAL 10 - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
                 $mxa = selconsecutivo('tipo_comprobante', 'id_tipo');
 
                 $codigoReversar = 0;
-                $codigoReversar = 2000 + $_POST['codigo'];
+                $codigoReversar = 2000 + \App\LegacyNumber::of($_POST['codigo']);
                 $nombreReversar = "Reversion $_POST[nombre]";
                 $mxa2 = $mxa + 1;
 

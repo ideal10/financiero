@@ -298,7 +298,7 @@
             WHERE reversado.id > 0 $search";
 
             $totalRegistros = $this->select($sqlTotal)["total"];
-            $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPages = intval($totalRegistros > 0 && (float) $limitePagina != 0 ? ceil($totalRegistros/$limitePagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             return ["data"=>$row,"total"=>$totalPages];

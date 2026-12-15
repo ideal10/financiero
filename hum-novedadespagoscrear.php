@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge">
-	<title>IDEAL 10 SAS - Gestion humana</title>
+	<title>IDEAL 10 - Gestion humana</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -611,7 +611,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$_POST['lfuncionarios'] = '';
 		}
-		if ($_POST['cambios'] == 2) {
+		if (\App\LegacyNumber::of($_POST['cambios']) == 2) {
 			$sqlr = "SELECT pparafiscal, psalud, ppension, parl FROM ccpethumvariables WHERE codigo = '" . $_POST['variablepago'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null;
@@ -674,8 +674,8 @@ date_default_timezone_set("America/Bogota");
 		} else {
 			$_POST['salbasico'] = 0;
 		}
-		if (($_POST['diasn'] != '') && ($_POST['diasn'] != 0) && ($_POST['salbasico'] != 0)) {
-			$_POST['valdias'] = round(($_POST['salbasico'] / 30) * $_POST['diasn'], 0, \RoundingMode::HalfTowardsZero);
+		if (($_POST['diasn'] != '') && (\App\LegacyNumber::of($_POST['diasn']) != 0) && (\App\LegacyNumber::of($_POST['salbasico']) != 0)) {
+			$_POST['valdias'] = round((\App\LegacyNumber::divide($_POST['salbasico'], 30)) * \App\LegacyNumber::of($_POST['diasn']), 0, \RoundingMode::HalfTowardsZero);
 		} else if (($_POST['variablepago'] == '01') || $_POST['variablepago'] == '04' || $_POST['variablepago'] == '05') {
 			$_POST['valdias'] = 0;
 		}

@@ -154,7 +154,7 @@
                 ],
                 "indicador"=>[
                     "codigo"=>$data["indicador"],
-                    "nombre"=>isset($this->indicadores[$data["indicador"]]) ? $this->indicadores[$data["indicador"]] : ""
+                    "nombre"=>$this->indicadores[$data["indicador"]] ?? ""
                 ],
                 "fuente"=>[
                     "codigo"=>$data["fuente"],
@@ -166,7 +166,7 @@
                 ],
                 "bpim"=>[
                     "codigo"=>$data["bpim"],
-                    "nombre"=>isset($this->rubrosInversion[$data["bpim"]]) ? $this->rubrosInversion[$data["bpim"]] : ""
+                    "nombre"=>$this->rubrosInversion[$data["bpim"]] ?? ""
                 ],
                 "medio_pago"=>$data["medio_pago"],
                 "cuenta"=>[
@@ -175,15 +175,15 @@
                 ],
                 "producto_servicio"=>[
                     "codigo"=>$data["productoservicio"],
-                    "nombre"=>isset($this->productoServicios[$data["productoservicio"]]) ? $this->productoServicios[$data["productoservicio"]] :""
+                    "nombre"=>$this->productoServicios[$data["productoservicio"]] ?? ""
                 ],
                 "detalle_sectorial"=>[
                     "codigo"=>$data["detalle_sectorial"],
-                    "nombre"=>isset($this->detalleSectorial[$data["detalle_sectorial"]]) ? $this->detalleSectorial[$data["detalle_sectorial"]] :""
+                    "nombre"=>$this->detalleSectorial[$data["detalle_sectorial"]] ?? ""
                 ],
                 "divipola"=>[
                     "codigo"=>$data["divipola"],
-                    "nombre"=>isset($this->diviPolas[$data["divipola"]]) ? $this->diviPolas[$data["divipola"]] :""
+                    "nombre"=>$this->diviPolas[$data["divipola"]] ?? ""
                 ]
             ];
             

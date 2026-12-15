@@ -1,4 +1,8 @@
 <?php
+/**
+ * RETIRED: the model of the retired RecaudoIdentificadoController.php, replaced by
+ * App\Treasury\UnclassifiedCollection\Identification (see docs/es/identificar-recaudo.md). Nothing includes it anymore.
+ */
 require_once '../../../Librerias/core/Helpers.php';
 require_once '../../../Librerias/core/Mysql.php';
 if (session_status() === PHP_SESSION_NONE) {
@@ -143,7 +147,7 @@ class RecaudoIdentificadoModel extends Mysql{
         $total_registros = $this->select($sql_total)["valortotal"];
         
 
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         return ["data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData];
 

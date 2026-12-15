@@ -24,7 +24,7 @@
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script>
@@ -475,7 +475,7 @@
 									<input name='ccd[]' value='" . $_POST['ccd'][$x] . "' type='hidden'>
 								</td>
 							</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['valtotal'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['valtotal'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 							$aux = $iter;
 							$iter = $iter2;

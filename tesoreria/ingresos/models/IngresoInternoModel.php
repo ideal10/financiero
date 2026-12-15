@@ -440,7 +440,7 @@
             }
             $total_registros = count(is_countable($requesFull) ? $requesFull : (array) $requesFull);
 
-            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             return ["data"=>$request,"full_data"=>$requesFull,"total"=>$totalPages];

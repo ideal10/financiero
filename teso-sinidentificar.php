@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Tesorería > Recaudo por clasificar (crear) now lives at
+ * tesoreria/recaudos/por-clasificar/crear
+ * (Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\Collection*), which does the same
+ * for movement 201. The reversal branch (movement 401), which no screen
+ * reached, was not ported. This page
+ * only forwards the menu option, old links and bookmarks there; the code
+ * below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/por-clasificar/crear');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -21,7 +35,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -518,7 +532,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 								<td style='width:20%;'>" . @$_POST['dvalores'][$x] . "</td>
 								<td style='width:2%;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$aux = $iter;
 					$iter = $iter2;
@@ -580,13 +594,13 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 									$porce = $rowi[5];
 									if ($_POST['cc'] == $rowc[5]) {
 										if ($rowc[6] == 'N') {
-											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-											$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
 											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-											$vi = $_POST['dvalores'][$x] * ($porce / 100);
+											$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										}
 									}
 								}
@@ -617,7 +631,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 								$resi = mysqli_query($linkbd, $sqlri);
 								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									$porce = $rowi[5];
-									$vi = $_POST['dvalores'][$x] * ($porce / 100);
+									$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								}
 								echo "<table  class='inicio'><tr><td class='tamano01'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 										<script>
@@ -661,13 +675,13 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 							$porce = $rowi[5];
 							if ($rowc[6] == 'N') {
-								$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+								$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valordeb = 0;
 								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
-								$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+								$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valorcred = 0;
 								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
-								$vi = $_POST['dvalores'][$x] * ($porce / 100);
+								$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 							}
 						}
 					}
@@ -699,7 +713,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						$resi = mysqli_query($linkbd, $sqlri);
 						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							$porce = $rowi[5];
-							$vi = $_POST['dvalores'][$x] * ($porce / 100);
+							$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 						}
 						echo "<table  class='inicio'><tr><td class='tamano01'><center>Se ha almacenado el Ingreso por Identificar con Exito <img src='imagenes/confirm.png'></center></td></tr></table>
 								<script>

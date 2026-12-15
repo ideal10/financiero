@@ -114,7 +114,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -155,7 +155,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
 			$i = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -163,7 +163,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+			if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -234,7 +234,7 @@ $maxVersion = ultimaVersionGastosCCPET();
 				$co2 = $aux;
 				$i = 1 + $i;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>

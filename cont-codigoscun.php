@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
-	<title>IDEAL 10 SAS - Informes</title>
+	<title>IDEAL 10 - Informes</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -161,7 +161,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 
-					if ($_POST['oculto'] == 2) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 						$subio = '';
 						if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 							$archivo = $_FILES['archivotexto']['name'];

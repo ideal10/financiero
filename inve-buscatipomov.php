@@ -20,7 +20,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -150,10 +150,10 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if ($_POST['nummul'] == "") {
@@ -173,12 +173,12 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 		//*****************************************************************
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
-				if ($_POST['tipom'] > 2) {
-					$normal = $_POST['tipom'] - 2;
+				if (\App\LegacyNumber::of($_POST['tipom']) > 2) {
+					$normal = \App\LegacyNumber::of($_POST['tipom']) - 2;
 					$reverso = $_POST['tipom'];
 				} else {
 					$normal = $_POST['tipom'];
-					$reverso = $_POST['tipom'] + 2;
+					$reverso = \App\LegacyNumber::of($_POST['tipom']) + 2;
 				}
 				$sqlr = "UPDATE almtipomov
 							SET estado = CASE 
@@ -188,12 +188,12 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 							WHERE tipom IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
 				($legacyQueryResult = mysqli_query($linkbd, $sqlr)) instanceof \mysqli_result ? mysqli_fetch_row($legacyQueryResult) : null;
 			} else {
-				if ($_POST['tipom'] > 2) {
-					$normal = $_POST['tipom'] - 2;
+				if (\App\LegacyNumber::of($_POST['tipom']) > 2) {
+					$normal = \App\LegacyNumber::of($_POST['tipom']) - 2;
 					$reverso = $_POST['tipom'];
 				} else {
 					$normal = $_POST['tipom'];
-					$reverso = $_POST['tipom'] + 2;
+					$reverso = \App\LegacyNumber::of($_POST['tipom']) + 2;
 				}
 				$sqlr = "UPDATE almtipomov
 							SET estado = CASE 
@@ -248,7 +248,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 			$sqlr = "select * from almtipomov  $crit1 order by tipom";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -258,7 +258,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 			$resp = mysqli_query($linkbd, $sqlr);
 			$filas = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -266,7 +266,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+			if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -387,7 +387,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 				$iter2 = $aux;
 				$filas++;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 			<table class='inicio'>
 				<tr>

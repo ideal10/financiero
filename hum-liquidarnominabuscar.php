@@ -18,7 +18,7 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 		<meta name="viewport" content="user-scalable=no">
-		<title>IDEAL 10 SAS - Gestion humana</title>
+		<title>IDEAL 10 - Gestion humana</title>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
 		<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -174,14 +174,14 @@
 				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
+				$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 				if ($_POST['numres'] != "-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
 				else{$cond2='';}
 				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1 ORDER BY id_nom DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$ntr = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
 				$con = 1;
-				$numcontrol = $_POST['nummul']+1;
+				$numcontrol = \App\LegacyNumber::of($_POST['nummul'])+1;
 				if($nuncilumnas == $numcontrol || ($_POST['numres'] == "-1")){
 					$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 					$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -190,7 +190,7 @@
 					$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if($_POST['numpos'] == 0 || ($_POST['numres'] == "-1")){
+				if(\App\LegacyNumber::of($_POST['numpos']) == 0 || ($_POST['numres'] == "-1")){
 					$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 				}
@@ -229,7 +229,7 @@
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){
-					$con2 = $con + $_POST['numpos'];
+					$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 					$sqlr2 = "SELECT count(*) FROM humnomina_aprobado WHERE estado = 'S' AND id_nom = '$row[0]'";
 					$resp2 = mysqli_query($linkbd,$sqlr2);
 					$row2 = $resp2 instanceof \mysqli_result ? mysqli_fetch_row($resp2) : null;

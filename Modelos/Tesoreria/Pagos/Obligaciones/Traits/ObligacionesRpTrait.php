@@ -455,9 +455,7 @@ trait ObligacionesRpTrait
     }
 
     public function validarPagosAnteriores(array $pagosAnteriores, ?array $pagosAnterioresDb = null, bool $esAnticipo = false, int $excluirOrdenId = 0): array{
-        if($pagosAnterioresDb === null){
-            $pagosAnterioresDb = $this->selectPagosAnteriores($excluirOrdenId);
-        }
+        $pagosAnterioresDb ??= $this->selectPagosAnteriores($excluirOrdenId);
 
         $mapaDb = [];
         foreach($pagosAnterioresDb as $pagoDb){

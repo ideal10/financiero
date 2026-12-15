@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -352,7 +352,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			case 6:
 				$check6 = 'checked';
 		}
-		if ($_POST['sinavisos'] == 1) {
+		if (\App\LegacyNumber::of($_POST['sinavisos']) == 1) {
 			$chkav = " checked ";
 		} else {
 			$chkav = " ";
@@ -590,7 +590,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: TOTAL INGRESOS ORDINARIOS Y EXTRAORDINARIOS EN ESTE MUNICIPIO:</td>
-							<?php $_POST['id10'] = $_POST['id08'] - $_POST['id09']; ?>
+							<?php $_POST['id10'] = (float)$_POST['id08'] - (float)$_POST['id09']; ?>
 							<td style="width:12%;"><input type="text" name="id10" id="id10" style="width:100%;" value="<?php echo $_POST['id10'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>
 						</tr>
 						<tr>
@@ -613,7 +613,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							<td class="tamano01" style="width:50%;">.: MENOS INGRESOS POR OTRAS ACTIVIDADES EXENTAS EN ESTE MUNICIPIO (POR ACUERDO):</td>
 							<td style="width:12%;"><input type="text" name="id15" id="id15" style="width:100%;" value="<?php echo $_POST['id15'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
 						</tr>
-						<?php $_POST['id16'] = (($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])); ?>
+						<?php $_POST['id16'] = (((float)$_POST['id08'] - (float)$_POST['id09']) - ((float)$_POST['id11'] + (float)$_POST['id12'] + (float)$_POST['id13'] + (float)$_POST['id14'] + (float)$_POST['id15'])); ?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: TOTAL INGRESOS GRAVABLES:</td>
 							<td style="width:12%;"><input type="text" name="id16" id="id16" style="width:100%;" value="<?php echo $_POST['id16'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>
@@ -666,9 +666,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								$_POST['dtarifas'][] = $_POST['tciiu'];
 								$_POST['dingresoact'][] = $_POST['ingreso'];
 								if ($_POST['redongravadas'] == 'S') {
-									$_POST['dvalores'][] = round((ceil(($_POST['tciiu'] / 1000) * $_POST['ingreso'])) / 1000, 0) * 1000;
+									$_POST['dvalores'][] = round((ceil(((float)$_POST['tciiu'] / 1000) * (float)$_POST['ingreso'])) / 1000, 0) * 1000;
 								} else {
-									$_POST['dvalores'][] = ($_POST['tciiu'] / 1000) * $_POST['ingreso'];
+									$_POST['dvalores'][] = ((float)$_POST['tciiu'] / 1000) * (float)$_POST['ingreso'];
 								}
 								echo "
 										<script>
@@ -751,9 +751,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 								$aux = $iter;
 								$iter = $iter2;
 								$iter2 = $aux;
-								$totaldes = $totaldes + ($_POST['dvalores'][$x]);
+								$totaldes = $totaldes + ((float)$_POST['dvalores'][$x]);
 							}
-							if ((($_POST['id08'] - $_POST['id09']) - ($_POST['id11'] + $_POST['id12'] + $_POST['id13'] + $_POST['id14'] + $_POST['id15'])) == (is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null)) {
+							if ((((float)$_POST['id08'] - (float)$_POST['id09']) - ((float)$_POST['id11'] + (float)$_POST['id12'] + (float)$_POST['id13'] + (float)$_POST['id14'] + (float)$_POST['id15'])) == (is_array($_POST['dingresoact']) ? array_sum($_POST['dingresoact']) : null)) {
 								$colort = "style='background-color:#74FF7B;text-align:right;'";
 								$tituro = "";
 							} else {
@@ -782,10 +782,10 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 					</table>
 					<?php
 					if ($_POST['tpcalculo'] == '1') {
-						$_POST['industria'] = (round((ceil(($totaldes + $_POST['id19']))) / 1000, 0) * 1000);
+						$_POST['industria'] = (round((ceil(($totaldes + (float)$_POST['id19']))) / 1000, 0) * 1000);
 						$minima = 0;
 						//****cuando hay valor minimo
-						if (($_POST['industria']) <= ($_POST['salariomin'])) {
+						if (($_POST['industria']) <= ((float)$_POST['salariomin'])) {
 							$_POST['industria'] = $_POST['salariomin'];
 							$minima = 1;
 						}
@@ -805,9 +805,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[2] == '05') {
-								$_POST['avisos'] = round((ceil($row[5] * ($_POST['industria'] / 100))) / 1000, 0) * 1000; //ho
+								$_POST['avisos'] = round((ceil($row[5] * ((float)$_POST['industria'] / 100))) / 1000, 0) * 1000; //ho
 							}
-							if ($_POST['sinavisos'] != 1) {
+							if (\App\LegacyNumber::of($_POST['sinavisos']) != 1) {
 								$_POST['id21'] = $_POST['avisos'];
 								$valavisos = $_POST['avisos'];
 							} else {
@@ -816,8 +816,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							}
 							if ($_POST['acbom'] == 'S') {
 								if ($row[2] == '06') {
-									$_POST['bomberil'] = round((ceil($row[5] * ($_POST['industria'] / 100))) / 1000, 0) * 1000;
-									$_POST['id23'] = round((ceil($row[5] * ($_POST['industria'] / 100))) / 1000, 0) * 1000;
+									$_POST['bomberil'] = round((ceil($row[5] * ((float)$_POST['industria'] / 100))) / 1000, 0) * 1000;
+									$_POST['id23'] = round((ceil($row[5] * ((float)$_POST['industria'] / 100))) / 1000, 0) * 1000;
 								}
 							} else {
 								$_POST['id23'] = $_POST['bomberil'] = $_POST['id23'];
@@ -879,7 +879,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<?php
 							if ($_POST['tpcalculo'] == '1') {
-								$_POST['id25'] = $_POST['industria'] + $valavisos + $_POST['id23'] + $_POST['id22'] + $_POST['id24'];
+								$_POST['id25'] = (float)$_POST['industria'] + (float)$valavisos + (float)$_POST['id23'] + (float)$_POST['id22'] + (float)$_POST['id24'];
 							}
 						?>
 						<tr>
@@ -893,7 +893,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							<td></td>
 						</tr>
 						<?php
-						if ($_POST['id27'] != 0) {
+						if ((float)$_POST['id27'] != 0) {
 							$_POST['retenciones'] = $_POST['id27'];
 						} else {
 							$_POST['retenciones'] = $_POST['id27'] = 0;
@@ -910,7 +910,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							<td></td>
 						</tr>
 						<?php
-						if ($_POST['id29'] != 0) {
+						if ((float)$_POST['id29'] != 0) {
 							$_POST['antivigant'] = $_POST['id29'];
 						} else {
 							$_POST['antivigant'] = $_POST['id29'] = 0;
@@ -922,7 +922,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							<td></td>
 						</tr>
 						<?php
-						if ($_POST['id30'] != 0) {
+						if ((float)$_POST['id30'] != 0) {
 							$_POST['antivigact'] = $_POST['id30'];
 						} else {
 							$_POST['antivigact'] = $_POST['id30'] = 0;
@@ -960,7 +960,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<?php
 						if ($_POST['tpcalculo'] == '1') {
-							$sumtotal = $_POST['id25'] - $_POST['id26'] - $_POST['id27'] - $_POST['id28'] - $_POST['id29'] + $_POST['id30'] + $_POST['id31'] - $_POST['id32'];
+							$sumtotal = (float)$_POST['id25'] - (float)$_POST['id26'] - (float)$_POST['id27'] - (float)$_POST['id28'] - (float)$_POST['id29'] + (float)$_POST['id30'] + (float)$_POST['id31'] - (float)$_POST['id32'];
 							if ($sumtotal >= 0) {
 								$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = $sumtotal;
 								$_POST['id34'] = $_POST['saldofavor'] = 0;
@@ -987,43 +987,43 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<?php
 						if ($_POST['tpcalculo'] == '1') {
-							if ($_POST['id36p'] != 0) {
+							if ((float)$_POST['id36p'] != 0) {
 								$_POST['descuento'] = $_POST['id36p'];
 								switch ($_POST['descunidos']) {
 									case 'NNN':
 										$_POST['id36a'] = $_POST['id36b'] = $_POST['id36c'] = 0;
 										break;
 									case 'SNN':
-										$_POST['id36a'] = ($_POST['id20'] * $_POST['id36p']) / 100;
+										$_POST['id36a'] = ((float)$_POST['id20'] * (float)$_POST['id36p']) / 100;
 										$_POST['id36b'] = $_POST['id36c'] = 0;
 										break;
 									case 'SSN':
-										$_POST['id36a'] = ($_POST['id20'] * $_POST['id36p']) / 100;
-										$_POST['id36b'] = ($_POST['id21'] * $_POST['id36p']) / 100;
+										$_POST['id36a'] = ((float)$_POST['id20'] * (float)$_POST['id36p']) / 100;
+										$_POST['id36b'] = ((float)$_POST['id21'] * (float)$_POST['id36p']) / 100;
 										$_POST['id36c'] = 0;
 										break;
 									case 'SNS':
-										$_POST['id36a'] = ($_POST['id20'] * $_POST['id36p']) / 100;
+										$_POST['id36a'] = ((float)$_POST['id20'] * (float)$_POST['id36p']) / 100;
 										$_POST['id36b'] = 0;
-										$_POST['id36c'] = ($_POST['id23'] * $_POST['id36p']) / 100;
+										$_POST['id36c'] = ((float)$_POST['id23'] * (float)$_POST['id36p']) / 100;
 										break;
 									case 'SSS':
-										$_POST['id36a'] = ($_POST['id20'] * $_POST['id36p']) / 100;
-										$_POST['id36b'] = ($_POST['id21'] * $_POST['id36p']) / 100;
-										$_POST['id36c'] = ($_POST['id23'] * $_POST['id36p']) / 100;
+										$_POST['id36a'] = ((float)$_POST['id20'] * (float)$_POST['id36p']) / 100;
+										$_POST['id36b'] = ((float)$_POST['id21'] * (float)$_POST['id36p']) / 100;
+										$_POST['id36c'] = ((float)$_POST['id23'] * (float)$_POST['id36p']) / 100;
 										break;
 									case 'NSS':
 										$_POST['id36a'] = 0;
-										$_POST['id36b'] = ($_POST['id21'] * $_POST['id36p']) / 100;
-										$_POST['id36c'] = ($_POST['id23'] * $_POST['id36p']) / 100;
+										$_POST['id36b'] = ((float)$_POST['id21'] * (float)$_POST['id36p']) / 100;
+										$_POST['id36c'] = ((float)$_POST['id23'] * (float)$_POST['id36p']) / 100;
 										break;
 									case 'NSN':
 										$_POST['id36a'] = $_POST['id36c'] = 0;
-										$_POST['id36b'] = ($_POST['id21'] * $_POST['id36p']) / 100;
+										$_POST['id36b'] = ((float)$_POST['id21'] * (float)$_POST['id36p']) / 100;
 										break;
 									case 'NNS':
 										$_POST['id36a'] = $_POST['id36b'] = 0;
-										$_POST['id36c'] = ($_POST['id23'] * $_POST['id36p']) / 100;
+										$_POST['id36c'] = ((float)$_POST['id23'] * (float)$_POST['id36p']) / 100;
 										break;
 								}
 							} else {
@@ -1047,7 +1047,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							<td></td>
 						</tr>
 						<?php
-						$_POST['id36'] = $_POST['id36a'] + $_POST['id36b'] + $_POST['id36c'];
+						$_POST['id36'] = (float)$_POST['id36a'] + (float)$_POST['id36b'] + (float)$_POST['id36c'];
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquídelo según el Acuerdo Municipal o distrital):</td>
@@ -1056,49 +1056,49 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<?php
 						if ($_POST['tpcalculo'] == '1') {
-							if ($_POST['id37p'] != 0) {
+							if ((float)$_POST['id37p'] != 0) {
 								switch ($_POST['intecunidos']) {
 									case 'NNN':
 										$_POST['id37a'] = $_POST['id37b'] = $_POST['id37c'] = 0;
 										break;
 									case 'SNN':
-										$_POST['id37a'] = ($_POST['id20'] * $_POST['id37p']) / 100;
+										$_POST['id37a'] = ((float)$_POST['id20'] * (float)$_POST['id37p']) / 100;
 										$_POST['id37b'] = $_POST['id37c'] = 0;
 										break;
 									case 'SSN':
-										$_POST['id37a'] = ($_POST['id20'] * $_POST['id37p']) / 100;
-										$_POST['id37b'] = ($_POST['id21'] * $_POST['id37p']) / 100;
+										$_POST['id37a'] = ((float)$_POST['id20'] * (float)$_POST['id37p']) / 100;
+										$_POST['id37b'] = ((float)$_POST['id21'] * (float)$_POST['id37p']) / 100;
 										$_POST['id37c'] = 0;
 										break;
 									case 'SNS':
-										$_POST['id37a'] = ($_POST['id20'] * $_POST['id37p']) / 100;
+										$_POST['id37a'] = ((float)$_POST['id20'] * (float)$_POST['id37p']) / 100;
 										$_POST['id37b'] = 0;
-										$_POST['id37c'] = ($_POST['id23'] * $_POST['id37p']) / 100;
+										$_POST['id37c'] = ((float)$_POST['id23'] * (float)$_POST['id37p']) / 100;
 										break;
 									case 'SSS':
-										$_POST['id37a'] = ($_POST['id20'] * $_POST['id37p']) / 100;
-										$_POST['id37b'] = ($_POST['id21'] * $_POST['id37p']) / 100;
-										$_POST['id37c'] = ($_POST['id23'] * $_POST['id37p']) / 100;
+										$_POST['id37a'] = ((float)$_POST['id20'] * (float)$_POST['id37p']) / 100;
+										$_POST['id37b'] = ((float)$_POST['id21'] * (float)$_POST['id37p']) / 100;
+										$_POST['id37c'] = ((float)$_POST['id23'] * (float)$_POST['id37p']) / 100;
 										break;
 									case 'NSS':
 										$_POST['id37a'] = 0;
-										$_POST['id37b'] = ($_POST['id21'] * $_POST['id37p']) / 100;
-										$_POST['id37c'] = ($_POST['id23'] * $_POST['id37p']) / 100;
+										$_POST['id37b'] = ((float)$_POST['id21'] * (float)$_POST['id37p']) / 100;
+										$_POST['id37c'] = ((float)$_POST['id23'] * (float)$_POST['id37p']) / 100;
 										break;
 									case 'NSN':
 										$_POST['id37a'] = $_POST['id37c'] = 0;
-										$_POST['id37b'] = ($_POST['id21'] * $_POST['id37p']) / 100;
+										$_POST['id37b'] = ((float)$_POST['id21'] * (float)$_POST['id37p']) / 100;
 										break;
 									case 'NNS':
 										$_POST['id37a'] = $_POST['id36b'] = 0;
-										$_POST['id37c'] = ($_POST['id23'] * $_POST['id37p']) / 100;
+										$_POST['id37c'] = ((float)$_POST['id23'] * (float)$_POST['id37p']) / 100;
 										break;
 								}
 							} else {
 								$_POST['intereses'] = $_POST['id37a'] = $_POST['id37b'] = $_POST['id37c'] = 0;
 							}
 						} else {
-							$_POST['id37'] = $_POST['intereses'] = $_POST['id37a'] + $_POST['id37b'] + $_POST['id37c'];
+							$_POST['id37'] = $_POST['intereses'] = (float)$_POST['id37a'] + (float)$_POST['id37b'] + (float)$_POST['id37c'];
 						}
 						?>
 						<tr>
@@ -1118,8 +1118,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<?php
 						if ($_POST['tpcalculo'] == '1') {
-							if ($_POST['id37p'] != 0) {
-								$_POST['intereses'] = $_POST['id37'] = $_POST['id37a'] + $_POST['id37b'] + $_POST['id37c'];
+							if ((float)$_POST['id37p'] != 0) {
+								$_POST['intereses'] = $_POST['id37'] = (float)$_POST['id37a'] + (float)$_POST['id37b'] + (float)$_POST['id37c'];
 								$modinter = "readonly";
 							} else {
 								$_POST['intereses'] = $_POST['id37'];
@@ -1134,7 +1134,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 							<?php
 							if ($_POST['tpcalculo'] == '1') {
-								$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, \RoundingMode::HalfAwayFromZero);
+								$_POST['id38'] = \App\LegacyRound::halfUp((float)$_POST['id35'] - (float)$_POST['id36'] + (float)$_POST['id37'], -3);
 							}
 						?>
 						<tr>
@@ -1149,7 +1149,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<?php
 							if ($_POST['tpcalculo'] == '1') {
-								$_POST['id40'] = $_POST['saldopagar'] = $_POST['id38'] + $_POST['id39'];
+								$_POST['id40'] = $_POST['saldopagar'] = (float)$_POST['id38'] + (float)$_POST['id39'];
 							}else{
 								$_POST['saldopagar'] =$_POST['id40'];
 							}
@@ -1171,9 +1171,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 			if ($_POST['tpcalculo'] == '1') {
 				$limite = $_POST['salariomin'];
-				if ($_POST['sinavisos'] == 1) {
+				if (\App\LegacyNumber::of($_POST['sinavisos']) == 1) {
 					if ($minima == 1) {
-						$_POST['industria'] = $_POST['industria'] + $_POST['avisos'] + $_POST['id19'];
+						$_POST['industria'] = (float)$_POST['industria'] + (float)$_POST['avisos'] + (float)$_POST['id19'];
 						$_POST['avisos'] = 0;
 					} else {
 						$_POST['avisos'] = 0;
@@ -1257,37 +1257,37 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 				$fechaf = null;
 			}
 			if ($fechaf !== null && $fechaf < "2026-01-01") {
-				if (($_POST['id36a'] + $_POST['id36b'] + $_POST['id36c']) > 0) {
-					$totalica = $_POST['industria'] - $_POST['id36a'];
-					$totalbombe = $_POST['bomberil'] - $_POST['id36c'];
-					$totalavisos = $_POST['avisos'] - $_POST['id36b'];
+				if (((float)$_POST['id36a'] + (float)$_POST['id36b'] + (float)$_POST['id36c']) > 0) {
+					$totalica = (float)$_POST['industria'] - (float)$_POST['id36a'];
+					$totalbombe = (float)$_POST['bomberil'] - (float)$_POST['id36c'];
+					$totalavisos = (float)$_POST['avisos'] - (float)$_POST['id36b'];
 					$totaldesica = $_POST['id36a'];
 				} else {
-					$totalica = $_POST['industria'] - $_POST['id36'];
+					$totalica = (float)$_POST['industria'] - (float)$_POST['id36'];
 					$totalbombe = $_POST['bomberil'];
 					$totalavisos = $_POST['avisos'];
 					$totaldesica = $_POST['id36'];
 				}
 
-				$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] + $_POST['sanciones'];
+				$sumtop = (float)$_POST['industria'] + (float)$_POST['avisos'] + (float)$_POST['bomberil'] - (float)$_POST['descuenindus'] - (float)$_POST['descuenaviso'] - (float)$_POST['descuenbombe'] - (float)$_POST['antivigant'] - (float)$_POST['saldopanterior'] - (float)$_POST['retenciones'] + (float)$_POST['sanciones'];
 				$desindustriant = $desavisosant = $desbomberilant = 0;
 				$totalretencionica = $totalretencionavisos = $totalretencionbomberil = 0;
-				$restem1 = $totalica - $_POST['retenciones'];
+				$restem1 = $totalica - (float)$_POST['retenciones'];
 				if ($restem1 >= 0) {
 					$totalretencionica = $_POST['retenciones'];
 				} else {
 					$totalretencionica = $totalica;
-					$restem2 = $totalavisos + $restem1;
+					$restem2 = (float)$totalavisos + $restem1;
 					if ($restem2 >= 0) {
 						$totalavisos = $restem2;
-						$totalretencionavisos = $_POST['retenciones'] - $totalica;
+						$totalretencionavisos = (float)$_POST['retenciones'] - $totalica;
 					} else {
 						$totalretencionavisos = $totalavisos;
-						if ($totalbombe > 0) {
-							$restem3 = $totalbombe + $restem2;
+						if (\App\LegacyNumber::of($totalbombe) > 0) {
+							$restem3 = (float)$totalbombe + $restem2;
 							if ($restem3 > 0) {
 								$totalbombe = $restem3;
-								$totalretencionbomberil = $_POST['retenciones'] - $totalica - $totalavisos;
+								$totalretencionbomberil = (float)$_POST['retenciones'] - $totalica - (float)$totalavisos;
 							} else {
 								$totalbombe = 0;
 							}
@@ -1310,12 +1310,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 				}
 			
 				$idliquidacion = $_POST['idcomp'];
-				if ($_POST['consorcio'] == 1) {
+				if (\App\LegacyNumber::of($_POST['consorcio']) == 1) {
 					$n1check = 'S';
 				} else {
 					$n1check = 'N';
 				}
-				if ($_POST['actipataut'] == 1) {
+				if (\App\LegacyNumber::of($_POST['actipataut']) == 1) {
 					$n2check = 'S';
 				} else {
 					$n2check = 'N';

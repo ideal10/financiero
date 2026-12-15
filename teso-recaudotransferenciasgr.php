@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet">
@@ -542,7 +542,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$_POST['valoregreso'] = $_POST['valor'];
 							$_POST['valorretencion'] = $_POST['totaldes'];
-							$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+							$_POST['valorcheque'] = (float)$_POST['valoregreso'] - (float)$_POST['valorretencion'];
 							if ($_POST['eliminad'] != '') {
 								$posi = $_POST['eliminad'];
 								unset($_POST['ddescuentos'][$posi]);
@@ -592,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 											<td style='width:20%;text-align:right;''>$" . number_format((float) ($_POST['ddesvalores'][$x] ?? 0), 0, ',', '.') . "</td>
 											<td style='width:8%;text-align:center;'><img src='imagenes/del.png' class='icoop' onclick='eliminard($x)'></td>
 										</tr>";
-									$totaldes = $totaldes + ($_POST['ddesvalores'][$x]);
+									$totaldes = $totaldes + (float)($_POST['ddesvalores'][$x]);
 								}
 								$_POST['valorretencion'] = $totaldes;
 								echo "
@@ -600,7 +600,7 @@ date_default_timezone_set("America/Bogota");
 										document.form2.totaldes.value='$totaldes';		
 										document.form2.valorretencion.value='$totaldes';
 									</script>";
-								$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+								$_POST['valorcheque'] = (float)$_POST['valoregreso'] - (float)$_POST['valorretencion'];
 								?>
 							</tbody>
 						</table>
@@ -717,7 +717,7 @@ date_default_timezone_set("America/Bogota");
 									</a>
 								</td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = (float)$_POST['totalc'] + (float)$_POST['dvalores'][$x];
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 				}
 				$resultado = convertir($_POST['totalc']);

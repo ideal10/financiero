@@ -518,11 +518,11 @@ function barra_imagenes(modulo=""){
     if(typeof base_url != "undefined"){
         url = base_url+"/assets/img/logo_ideal.jpeg";
     }
-	let title="IDEAL 10 SAS";
+	let title="IDEAL 10";
 	if(imgmodulo!=""){
-		title = `IDEAL 10 SAS - ${imgmodulo}`;
+		title = `IDEAL 10 - ${imgmodulo}`;
 	}
-    document.querySelector("title").innerHTML = title;
+    document.title = title;
     let html =`
         <td class="header-content">
             <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">

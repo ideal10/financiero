@@ -25,7 +25,7 @@ $scrtop = 20 * (int) $totreg;
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Gestion humana</title>
+	<title>IDEAL 10 - Gestion humana</title>
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
@@ -308,7 +308,7 @@ $scrtop = 20 * (int) $totreg;
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-							if (in_array($row[0], $vtiponum)) {
+							if (is_array($vtiponum ?? null) && in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {
 								$vartip = "N";

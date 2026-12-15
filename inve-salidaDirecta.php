@@ -22,7 +22,7 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - Almacen</title>
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />

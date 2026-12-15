@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("w", "inve-buscaunidadmedida.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - Almacen</title>
 	<script>
 		//**************FUNCIONES*********
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
@@ -174,7 +174,7 @@ if (!checkPermisoLegacy("w", "inve-buscaunidadmedida.php")) {
 				</table>
 				<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST['oculto'] == 2) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 
 					if ($_POST['nombre'] != "") {
 						$nr = "1";

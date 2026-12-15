@@ -16,7 +16,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script>
@@ -375,7 +375,7 @@ if (!checkPermisoLegacy("w", "teso-cierrecaja")) {
 					<?php
 					$oculto = $_POST['oculto'];
 					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-					if ($_POST['oculto'] == 0 && $_POST['fechac'] != '') {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 0 && $_POST['fechac'] != '') {
 						$crit1 = " ";
 						$crit2 = " ";
 						if ($_POST['fechac'] != "") {

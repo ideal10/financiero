@@ -22,7 +22,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -165,10 +165,10 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if ($_POST['nummul'] == "") {
@@ -243,7 +243,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 			$sqlr = "SELECT valor_inicial, descripcion_valor, tipo FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND tipo<>'' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -252,7 +252,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 			$sqlr = "SELECT valor_inicial, descripcion_valor, tipo FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND tipo<>'' $crit1 ORDER BY length(valor_inicial),valor_inicial ASC " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -260,7 +260,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+			if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -317,7 +317,7 @@ if (!checkPermisoLegacy("r", "meci-tipoliticasbusca.php")) {
 			$iter2 = 'saludo2';
 			$filas = 1;
 			while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-				$con2 = $con + $_POST['numpos'];
+				$con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 				if ($row[2] == 'S') {
 					$coloracti = "#0F0";
 					$_POST['lswitch1'][$row[0]] = 0;

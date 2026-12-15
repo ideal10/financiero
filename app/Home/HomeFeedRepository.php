@@ -8,10 +8,9 @@ use App\Query;
 use mysqli;
 
 /**
- * The tasks and publications the home page lists under the module cards:
- * the pending tasks assigned to the user (`planacresponsables` joined to the
- * filing they answer, `planacradicacion`) and the publications of interest
- * (`infor_interes`).
+ * The tasks the home page lists under the module cards: the pending tasks
+ * assigned to the user (`planacresponsables` joined to the filing they
+ * answer, `planacradicacion`). Its publications are App\Home\Publications'.
  */
 final class HomeFeedRepository
 {
@@ -49,33 +48,5 @@ final class HomeFeedRepository
                 'tiporad' => $row['tipot'],
             ]),
         ], $rows);
-    }
-
-    /**
-     * Publications of interest, newest first. The title is in sentence case,
-     * as the home page always showed it.
-     *
-     * @return list<array{id: int, date: string, title: string, imageFile: ?string}>
-     */
-    public function publications(): array
-    {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT indices, fecha_inicio, titulos, imgnombre FROM infor_interes ORDER BY DATE(fecha_inicio) DESC, indices DESC'
-        );
-
-        return array_map(static fn (array $row): array => [
-            'id' => (int) $row['indices'],
-            'date' => (string) $row['fecha_inicio'],
-            'title' => self::sentenceCase(trim((string) $row['titulos'])),
-            'imageFile' => ($row['imgnombre'] ?? '') !== '' ? basename((string) $row['imgnombre']) : null,
-        ], $rows);
-    }
-
-    private static function sentenceCase(string $text): string
-    {
-        $lower = mb_strtolower($text, 'UTF-8');
-
-        return mb_strtoupper(mb_substr($lower, 0, 1, 'UTF-8'), 'UTF-8').mb_substr($lower, 1, null, 'UTF-8');
     }
 }

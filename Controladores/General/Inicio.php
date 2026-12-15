@@ -37,14 +37,16 @@
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
-                $data['modules'] = (new \App\Home\HomeModules(
-                    static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
-                ))->cards($_SESSION['navegacion'] ?? []);
+                $data['modules'] = $this->homeModules()->cards($_SESSION['navegacion'] ?? []);
                 $connection = \App\Database::mysqli();
                 $feed = new \App\Home\HomeFeedRepository($connection);
                 $data['tasks'] = $feed->pendingTasks((string) ($_SESSION['cedulausu'] ?? ''), (int) date('Y'));
-                $data['publications'] = $feed->publications();
-                $data['publicationImageUrl'] = static fn (string $file): string => \App\Storage::uploads()->url("informacion/imagenes/".$file);
+                /* The general publications (ideal-10.com) and the entity's own;
+                   the urgent ones are announced right after logging in, once
+                   per session, until the user acknowledges them. */
+                $data['publications'] = \App\Home\Publications\HomePublications::forCurrentTenant()->active($_SESSION, date('Y-m-d'), time());
+                $data['announcements'] = \App\Home\Publications\PublicationFeed::toAnnounce($data['publications'], $_SESSION, $this->acknowledgedPublications($connection));
+                $data['canCreatePublication'] = (bool) (($_SESSION['opciones_permisos']['mipg/procesos/publicaciones/buscar']['w'] ?? false));
                 $agendaCatalog = new \App\Planning\Agenda\AgendaCatalog($connection);
                 $data['eventos'] = (new \App\Planning\Agenda\EventRepository($connection))->upcoming($_SESSION['cedulausu'] ?? '', date('Y-m-d'));
                 $data['tiposEvento'] = $agendaCatalog->eventTypes();
@@ -60,33 +62,33 @@
             }
         }
 
+        /**
+         * The cover page of a module (principal/modulo/{slug}): its image,
+         * name and description. It also leaves the module in the session,
+         * where the sidebar and the toolbar of its screens read it.
+         *
+         * @param  string  $params  the module's path, e.g. contabilidad
+         */
         public function modulo($params){
-            $params = strClean($params);
             getPermisos();
-            if(isset($_SESSION['login'])){
-                $arrModulo = $this->model->selectModulo($params);
-                if(!empty($arrModulo)){
-                    $id = $arrModulo['id_modulo'];
-                    $arrModulo = array_first(is_array($_SESSION['navegacion']) ? array_filter($_SESSION['navegacion'],fn($e) => $id == $e['id']) : []) ;
-
-                    $_SESSION['permisos']['modulo'] = $id;
-                    $_SESSION['permisos']['ruta_modulo'] = $arrModulo['full_ruta'] ?? URL."/principal/modulo/$params";
-                    $_SESSION['modulo'] = $arrModulo;
-
-                    $data['botones'] = [
-                        "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
-                        "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/$params"],
-                    ];
-                    $data['js'] = "modulo.js";
-                    $this->view->getView($this,"modulo",$data);
-                }else{
-                    header("location: ".URL."/principal/inicio");
-                    die();
-                }
-            }else{
+            $module = \App\Home\HomeModules::find($_SESSION['navegacion'] ?? [], strClean((string) $params));
+            if($module === null){
                 header("location: ".URL."/principal/inicio");
                 die();
             }
+
+            $_SESSION['permisos']['modulo'] = $module['id'];
+            $_SESSION['permisos']['ruta_modulo'] = $module['full_ruta'] ?? URL."/principal/modulo/".$module['ruta'];
+            $_SESSION['modulo'] = $module;
+
+            $data['botones'] = [
+                "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/".$module['ruta']],
+            ];
+            $data['cover'] = $this->homeModules()->card($module);
+            /* Nothing on the page is rendered by Vue: it paints with the header. */
+            $data['cloak'] = false;
+            $this->view->getView($this,"modulo",$data);
         }
 
         public function atajo(){
@@ -160,6 +162,51 @@
             die();
         }
 
+        /**
+         * Notes the urgent publications the user acknowledged ("Entendido")
+         * in the home page's announcement, so it does not show them again.
+         * Posted keys: keys[] = Publication::key().
+         */
+        public function entendido(){
+            header('Content-Type: application/json; charset=utf-8');
+            $keys = array_values(array_filter((array) ($_POST['keys'] ?? []), 'is_string'));
+            if (empty($_SESSION['login']) || $_SERVER['REQUEST_METHOD'] !== 'POST' || $keys === []) {
+                echo json_encode(["status"=>false], JSON_UNESCAPED_UNICODE);
+                die();
+            }
+            (new \App\Home\Publications\AcknowledgedPublicationRepository(\App\Database::mysqli()))->acknowledge((int) $_SESSION['id'], array_slice($keys, 0, 50));
+            echo json_encode(["status"=>true], JSON_UNESCAPED_UNICODE);
+            die();
+        }
+
+        /**
+         * The keys of the urgent publications the user acknowledged; none
+         * when the table is not migrated yet.
+         *
+         * @return list<string>
+         */
+        private function acknowledgedPublications(\mysqli $connection): array
+        {
+            try {
+                return (new \App\Home\Publications\AcknowledgedPublicationRepository($connection))->keysFor((int) ($_SESSION['id'] ?? 0));
+            } catch (\RuntimeException $e) {
+                error_log('Acknowledged publications unavailable: '.$e->getMessage());
+                return [];
+            }
+        }
+
+        /**
+         * The module cards, with each cover from the tenant's uploads or,
+         * when it has none, from the bundled images.
+         */
+        private function homeModules(): \App\Home\HomeModules
+        {
+            return new \App\Home\HomeModules(
+                static fn (string $file): string => \App\Storage::uploads()->urlIfExists("assets/img/".$file) ?? media()."/img/".$file
+            );
+        }
+
+        /** RETIRED: the legacy publications (infor_interes) are no longer shown; the home page reads App\Home\Publications. */
         public function getPublicacion(){
             if($_POST){
                 $id = intval($_POST['id']);

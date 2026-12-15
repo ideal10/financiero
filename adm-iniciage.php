@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -94,7 +94,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 					<select name="ages">
 						<option value="">Seleccione...</option>
 						<?php
-						$x = $_POST['vigenciaact'] + 1;
+						$x = \App\LegacyNumber::of($_POST['vigenciaact']) + 1;
 						echo "<option value='$x' >$x</option>";
 						?>
 					</select>

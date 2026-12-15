@@ -82,7 +82,7 @@
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']=$resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+					$nuncilumnas=ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1 ORDER BY TB3.cuenta,TB1.cedulanit";
 				}
 				else
@@ -90,14 +90,14 @@
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$_POST['numtop']=$resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
+					$nuncilumnas=ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 					$cond2 = "";
 					if ($_POST['numres']!="-1"){$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1 ORDER BY TB3.cuenta,TB1.cedulanit $cond2";
 				}
 				$resp = mysqli_query($linkbd,$sqlr);
 				$con=1;
-				$numcontrol=$_POST['nummul']+1;
+				$numcontrol=\App\LegacyNumber::of($_POST['nummul'])+1;
 				if($nuncilumnas==$numcontrol)
 				{
 					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
@@ -108,7 +108,7 @@
 					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if($_POST['numpos']==0)
+				if(\App\LegacyNumber::of($_POST['numpos'])==0)
 				{
 					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
@@ -146,7 +146,7 @@
 				$iter2='saludo2';
 				while ($row =$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) 
 				{	
-					$con2=$con+ $_POST['numpos'];
+					$con2=$con+ \App\LegacyNumber::of($_POST['numpos']);
 					if($_POST['tipo']=="C")
 					{
 						$sqlrft="SELECT COUNT(*) FROM tesochequeras WHERE banco='$row[5]' AND cuentabancaria='$row[3]' AND estado='S'";
@@ -171,7 +171,7 @@
 					$iter=$iter2;
 					$iter2=$aux;
 				}
-				if ($_POST['numtop']==0)
+				if (\App\LegacyNumber::of($_POST['numtop'])==0)
 					{
 						echo "
 						<table class='inicio'>

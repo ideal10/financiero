@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -513,7 +513,7 @@ date_default_timezone_set("America/Bogota");
 				while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 
 					$_POST['tasa'] = $row2[0];
-					$_POST['predial'] = ($row2[0] / 1000) * $_POST['vavaluo'];
+					$_POST['predial'] = ($row2[0] / 1000) * \App\LegacyNumber::of($_POST['vavaluo']);
 					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 				}
 			}
@@ -766,7 +766,7 @@ date_default_timezone_set("America/Bogota");
 				ini_set('max_execution_time', 7200);
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaav'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				$tasaintdiaria = ($_POST['tasamora'] / 100);
+				$tasaintdiaria = (\App\LegacyNumber::divide($_POST['tasamora'], 100));
 				$cuentavigencias = 0;
 				$valorAlumbrado = 0;
 				$alumbrado = 0;
@@ -808,9 +808,9 @@ date_default_timezone_set("America/Bogota");
 						$res2 = mysqli_query($linkbd, $sqlr2);
 						$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 						$base = $r[2];
-						$valorperiodo = $base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * ($_POST['deduccion'] / 100);
+						$valorperiodo = $base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100));
 						$tasav = $row2[0];
-						$predial = round($base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * ($_POST['deduccion'] / 100), 2);
+						$predial = round($base * ($row2[0] / 1000) - $base * ($row2[0] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)), 2);
 						$valoringresos = 0;
 						$sidescuentos = 0;
 						//**validacion normatividad predial *****
@@ -856,8 +856,8 @@ date_default_timezone_set("America/Bogota");
 						$in = 0;
 						if ($cuentavigencias > 1) {
 							$diasd = 0;
-							if (($_POST['descuento'] > 0 or $condes == 1) && $vigusu == $r[0]) {
-								$pdescuento = $_POST['descuento'] / 100;
+							if ((\App\LegacyNumber::of($_POST['descuento']) > 0 or $condes == 1) && $vigusu == $r[0]) {
+								$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 
 								if ($_POST['descuentoConDeuda'] == 'S') {
 									$tdescuentos = round(($predial) * $pdescuento, 0);
@@ -930,8 +930,8 @@ date_default_timezone_set("America/Bogota");
 							$totalintereses = 0;
 							$tdescuentos = 0;
 							$sidescuentos = 1;
-							if ($vigusu == $r[0] && ($_POST['descuento'] > 0 or $condes == 1)) {
-								$pdescuento = $_POST['descuento'] / 100;
+							if ($vigusu == $r[0] && (\App\LegacyNumber::of($_POST['descuento']) > 0 or $condes == 1)) {
+								$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 								$tdescuentos += round(($predial) * $pdescuento, 0);
 							} elseif ($interespredial == 'inicioanio') //Si se cuentan los dias desde el principio del a�o 
 							{
@@ -1016,12 +1016,12 @@ date_default_timezone_set("America/Bogota");
 										} else {
 											$tasa_bomberil = $r3[5];
 										}
-										if ($_POST['basepredial'] == 1) {
+										if (\App\LegacyNumber::of($_POST['basepredial']) == 1) {
 
-											$valoringreso[0] = round($base * ($tasa_bomberil / 1000), 0) - ($base * ($tasa_bomberil / 1000) * ($_POST['deduccion'] / 100));
-											$valoringresos += round($base * ($tasa_bomberil / 1000), 0) - ($base * ($tasa_bomberil / 1000) * ($_POST['deduccion'] / 100));
+											$valoringreso[0] = round($base * ($tasa_bomberil / 1000), 0) - ($base * ($tasa_bomberil / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
+											$valoringresos += round($base * ($tasa_bomberil / 1000), 0) - ($base * ($tasa_bomberil / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 										}
-										if ($_POST['basepredial'] == 2) {
+										if (\App\LegacyNumber::of($_POST['basepredial']) == 2) {
 											$baseParaBomberilAmbiental = 0;
 											$baseParaBomberilAmbiental = $predial;
 											$valoringreso[0] = round($baseParaBomberilAmbiental * ($tasa_bomberil / 100), 0);
@@ -1143,13 +1143,13 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								if ($r3[2] == '24') {
-									if ($_POST['basepredialamb'] == 1) {
-										$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+									if (\App\LegacyNumber::of($_POST['basepredialamb']) == 1) {
+										$valoringreso[1] = round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 										if ($_POST['cobro_ambiental'] != 'S') {
-											$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * ($_POST['deduccion'] / 100));
+											$valoringresos += round($base * ($r3[5] / 1000), 0) - ($base * ($r3[5] / 1000) * (\App\LegacyNumber::divide($_POST['deduccion'], 100)));
 										}
 									}
-									if ($_POST['basepredialamb'] == 2) {
+									if (\App\LegacyNumber::of($_POST['basepredialamb']) == 2) {
 										$baseParaBomberilAmbiental = 0;
 										$baseParaBomberilAmbiental = $predial - $tdescuentos;
 										$valoringreso[1] = round($baseParaBomberilAmbiental * ($r3[5] / 100), 0);
@@ -1281,8 +1281,8 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['tcobroalumbrado'] == 'S' && $_POST['tipop'] == 'rural') {
 							$alumbrado = 1;
 							if ($r[0] > '2016') {
-								$valorAlumbrado = round($base * ($_POST['vcobroalumbrado'] / 1000), 0);
-								$valoringresos += round($base * ($_POST['vcobroalumbrado'] / 1000), 0);
+								$valorAlumbrado = round($base * (\App\LegacyNumber::divide($_POST['vcobroalumbrado'], 1000)), 0);
+								$valoringresos += round($base * (\App\LegacyNumber::divide($_POST['vcobroalumbrado'], 1000)), 0);
 							}
 						}
 						$otros += $valoringresos;
@@ -1400,7 +1400,7 @@ date_default_timezone_set("America/Bogota");
 						$descipred = 0;
 						$tdescuentos1 = 0;
 						if ($r[0] <= $_POST['vigmaxdescint'] && $_POST['aplicadescint'] == 'S') {
-							$descipred = $ipredial * ($_POST['porcdescint'] / 100) + $intereses[0] * ($_POST['porcdescint'] / 100) + $intereses[1] * ($_POST['porcdescint'] / 100);
+							$descipred = $ipredial * (\App\LegacyNumber::divide($_POST['porcdescint'], 100)) + $intereses[0] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100)) + $intereses[1] * (\App\LegacyNumber::divide($_POST['porcdescint'], 100));
 						}
 						//echo "$ipredial*($_POST[porcdescint]/100)+$intereses[0]*($_POST[porcdescint]/100)+$intereses[1]*($_POST[porcdescint]/100) <br>";
 						$totalpredial = round(($predial + $otros + $totalintereses + $ipredial - $descipred), 0);
@@ -1462,7 +1462,7 @@ date_default_timezone_set("America/Bogota");
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['davaluos'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 						}
 					}

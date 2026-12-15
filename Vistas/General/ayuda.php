@@ -1,153 +1,122 @@
-<?php  headerAdmin($data); ?>
-<input type="hidden" value = "<?=$data['id']?>" ref="ruta">
-<div v-show="isModalAyudaBuscar" class="modal">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Buscar artículos</h5>
-                <button type="button" @click="isModalAyudaBuscar=false;" class="btn btn-close"><div></div><div></div></button>
-            </div>
-            <div class="modal-body">
-                <div class="d-flex">
-                    <div class="form-control justify-between">
-                        <div></div>
-                        <input type="search" placeholder="Buscar por titulo o módulo" v-model="strBuscar" @keyup="getSearch(1,'ayuda')">
-                    </div>
-                    <div class="form-control w-25">
-                        <label class="form-label" for="">Por página:</label>
-                        <select v-model="selectPorPagina" @change="getSearch(1,'ayuda')">
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                            <option value="250">250</option>
-                            <option value="500">500</option>
-                            <option value="1000">1000</option>
-                            <option value="">Todo</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr>
-                                <th>Módulo</th>
-                                <th>Título</th>
-                                <th>Opciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(data,index) in arrData" :key="index">
-                                <td>{{data.modulo}}</td>
-                                <td>{{data.titulo}}</td>
-                                <td>
-                                    <div class="d-flex gap-2 justify-center">
-                                        <app-button color="primary" btn="buscar" @click="ver(data)"></app-button>
-                                        <?php if($_SESSION['id'] == 1){?>
-                                        <app-button btn="editar" @click="edit(data.id)"></app-button>
-                                        <app-button btn="eliminar" @click="del(data.id)"></app-button>
-                                        <?php }?>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <?php getComponent("paginacion","ayuda")?>
-            </div>
-        </div>
-    </div>
-</div>
+<?php
+/**
+ * Ayuda (principal/ayuda): App\Help\HelpPage's page, or null when the help
+ * can't be read. Plain PHP: nothing here waits for Vue, and the articles'
+ * HTML is never compiled as a Vue template.
+ *
+ * @var array{help: array<string, mixed>|null, homeUrl: string, term: string} $data
+ */
+$help = $data['help'];
+$e = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$articles = static fn (int $count): string => $count === 1 ? '1 artículo' : $count.' artículos';
+headerAdmin($data);
+?>
 
-<div v-show="isModalAyudaNuevo" class="modal">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">{{modalTitulo}}</h5>
-                <button type="button" @click="isModalAyudaNuevo=false;" class="btn btn-close"><div></div><div></div></button>
-            </div>
-            <div class="modal-body">
-                <div class="d-flex">
-                    <div class="form-control">
-                        <label class="form-label">Módulo <span class="text-danger fw-bolder">*</span>:</label>
-                        <select v-model="selectModulo">
-                            <option value="">Seleccione</option>
-                            <option v-for="(data,index) in arrModulos" :value ="data.id">{{data.nombre}}</option>
-                        </select>
-                        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modulo" :key="index">{{data}}</li></ul>
-                    </div>
-                    <div class="form-control">
-                        <label class="form-label">Título <span class="text-danger fw-bolder">*</span>:</label>
-                        <input type="text" v-model="strTitulo">
-                        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.titulo" :key="index">{{data}}</li></ul>
-                    </div>
-                </div>
-                <div class="form-control">
-                    <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                    <textarea id="strDescripcion" name="strDescripcion" rows="5"></textarea>
-                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.descripcion" :key="index">{{data}}</li></ul>
-                </div>
-                <div class="d-flex justify-end mt-2 gap-2">
-                    <button type="button" @click="isModalAyudaNuevo = false" class="btn btn-secondary d-flex justify-between align-items-center">
-                        Cerrar
-                    </button>
-                    <button type="button" @click="save()" class="btn btn-primary d-flex justify-between align-items-center">
-                        Guardar
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="workstation d-flex flex-row vh-100">
-    <div class="workstation-sidebar-horizontal w-50">
-        <div class="workstation-filters">
-            <div class="dropdown-container" v-for="(modulo,i) in arrModulos" :key="i">
-                <button type="button" onclick="showDropdown(this)" class=" dropdown-item d-flex align-items-center justify-between w-100">
-                    <span class="fw-bold text-left">{{modulo.nombre}}</span>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
-                        <path d="M480-360 280-560h400L480-360Z"/>
-                    </svg>
-                </button>
-                <div class="dropdown-content-submenu d-none w-100 ">
-                    <ul class="border-none p-0">
-                        <li class="dropdown-item d-flex align-items-center justify-between" v-for="(det,index) in modulo.detalle">
-                            <a class="w-100" :href="det.enlace" target="__blank">{{det.titulo}}</a>
-                            <?php if($_SESSION['id'] == 1){?>
-                            <div class="d-flex gap-2">
-                                <app-button btn="editar" @click="edit(det.id)"></app-button>
-                                <app-button btn="eliminar" @click="del(det.id)"></app-button>
-                            </div>
-                            <?php }?>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-    <app-button btn="filtro" class="d-flex justify-center" onclick="toggleWorkstation(this)"></app-button>
-    <div class="workstation-display ms-5 me-5">
-        <div v-if="objAyuda.id != ''">
-            <div class="d-flex align-items-center justify-between">
-                <h1 class="fs-4 mb-3">{{objAyuda.titulo}}</h1>
-                <?php if($_SESSION['id'] == 1){?>
+<div class="help-center">
+    <aside class="help-nav">
+        <form class="help-search" method="get" action="<?= $e($data['homeUrl']) ?>" role="search">
+            <div class="form-control">
+                <label class="form-label" for="help-search">Buscar en la ayuda:</label>
                 <div class="d-flex gap-2">
-                    <app-button btn="editar" @click="edit(objAyuda.id)"></app-button>
-                    <app-button btn="eliminar" @click="del(objAyuda.id)"></app-button>
+                    <input type="search" id="help-search" name="buscar" value="<?= $e($data['term']) ?>" placeholder="Título o contenido" minlength="2" required>
+                    <button type="submit" class="btn btn-primary">Buscar</button>
                 </div>
-                <?php }?>
             </div>
-            <div ref="descripcion"></div>
-        </div>
-        <div v-else>
-            <h1>Ayuda</h1>
-            <p>Aquí podra encontrar los artículos explicando como usar las funcionalidades paso a paso y entre otras utilidades,
-                para su correcta operación en nuestro sistema.<br>
-                En la barra lateral podrá encontrar los artículos por módulo. Si es necesario, podrá buscar los articulos que requiera en el botón de buscar.
-            </p>
-        </div>
-    </div>  
+        </form>
+
+        <?php if ($help !== null && $help['modules'] !== []) { ?>
+        <?php /* One module open at a time: <details> sharing a name close each other. */ ?>
+        <nav class="help-modules" aria-label="Artículos por módulo">
+            <?php foreach ($help['modules'] as $module) { ?>
+            <details class="help-module<?= $module['current'] ? ' is-current' : '' ?>" name="help-modules"<?= $module['open'] ? ' open' : '' ?>>
+                <summary>
+                    <span><?= $e($module['name']) ?></span>
+                    <span class="help-count"><?= count($module['articles']) ?></span>
+                </summary>
+                <ul>
+                    <?php foreach ($module['articles'] as $link) { ?>
+                    <li><a href="<?= $e($link['url']) ?>"<?= $link['current'] ? ' class="is-current" aria-current="page"' : '' ?>><?= $e($link['title']) ?></a></li>
+                    <?php } ?>
+                </ul>
+            </details>
+            <?php } ?>
+        </nav>
+        <?php } ?>
+    </aside>
+
+    <section class="help-main">
+        <?php if ($help === null) { ?>
+            <p class="help-alert" role="alert"><?= $e(App\Help\HelpPage::UNAVAILABLE) ?></p>
+
+        <?php } elseif ($help['search'] !== null) { ?>
+            <nav class="help-breadcrumb" aria-label="Ruta"><a href="<?= $e($data['homeUrl']) ?>">Ayuda</a> › Búsqueda</nav>
+            <h1 class="help-title">Resultados para «<?= $e($help['search']['term']) ?>»</h1>
+            <?php if ($help['notice'] !== null) { ?>
+            <p class="help-alert" role="alert"><?= $e($help['notice']) ?></p>
+            <?php } elseif ($help['search']['results'] === []) { ?>
+            <p class="help-empty">No se encontraron artículos. Pruebe con otras palabras o revise los módulos de la izquierda.</p>
+            <?php } else { ?>
+            <p class="help-lead"><?= $articles(count($help['search']['results'])) ?></p>
+            <ul class="help-results">
+                <?php foreach ($help['search']['results'] as $result) { ?>
+                <li>
+                    <a href="<?= $e($result['url']) ?>">
+                        <span class="help-result-module"><?= $e($result['module']) ?></span>
+                        <span class="help-result-title"><?= $e($result['title']) ?></span>
+                    </a>
+                </li>
+                <?php } ?>
+            </ul>
+            <?php } ?>
+
+        <?php } elseif ($help['article'] !== null) { ?>
+            <nav class="help-breadcrumb" aria-label="Ruta"><a href="<?= $e($data['homeUrl']) ?>">Ayuda</a> › <a href="<?= $e($help['article']['moduleUrl']) ?>"><?= $e($help['article']['module']) ?></a></nav>
+            <h1 class="help-title"><?= $e($help['article']['title']) ?></h1>
+            <article class="help-article">
+                <?= $help['article']['html'] /* HTML from the help API, rendered there from the site's Markdown with raw HTML stripped. */ ?>
+            </article>
+
+        <?php } elseif ($help['module'] !== null) { ?>
+            <nav class="help-breadcrumb" aria-label="Ruta"><a href="<?= $e($data['homeUrl']) ?>">Ayuda</a> › Módulo</nav>
+            <h1 class="help-title"><?= $e($help['module']['name']) ?></h1>
+            <p class="help-lead"><?= $articles(count($help['module']['articles'])) ?></p>
+            <ul class="help-results">
+                <?php foreach ($help['module']['articles'] as $link) { ?>
+                <li><a href="<?= $e($link['url']) ?>"><span class="help-result-title"><?= $e($link['title']) ?></span></a></li>
+                <?php } ?>
+            </ul>
+
+        <?php } elseif ($help['notice'] !== null) { ?>
+            <nav class="help-breadcrumb" aria-label="Ruta"><a href="<?= $e($data['homeUrl']) ?>">Ayuda</a></nav>
+            <p class="help-alert" role="alert"><?= $e($help['notice']) ?></p>
+
+        <?php } else { ?>
+            <h1 class="help-title">¿En qué le podemos ayudar?</h1>
+            <p class="help-lead">Aquí encontrará artículos que explican paso a paso cómo usar el sistema. Elija un módulo o busque el artículo por título o contenido.</p>
+            <?php if ($help['modules'] === []) { ?>
+            <p class="help-empty">Todavía no hay artículos de ayuda para sus módulos.</p>
+            <?php } else { ?>
+            <div class="help-cards">
+                <?php foreach ($help['modules'] as $module) { ?>
+                <section class="help-card">
+                    <h2>
+                        <a href="<?= $e($module['url']) ?>"><?= $e($module['name']) ?></a>
+                        <span class="help-count"><?= count($module['articles']) ?></span>
+                    </h2>
+                    <ul>
+                        <?php foreach ($module['preview'] as $link) { ?>
+                        <li><a href="<?= $e($link['url']) ?>"><?= $e($link['title']) ?></a></li>
+                        <?php } ?>
+                    </ul>
+                    <?php if (count($module['articles']) > count($module['preview'])) { ?>
+                    <a class="help-card-more" href="<?= $e($module['url']) ?>">Ver los <?= count($module['articles']) ?> artículos</a>
+                    <?php } ?>
+                </section>
+                <?php } ?>
+            </div>
+            <?php } ?>
+        <?php } ?>
+    </section>
 </div>
 
 <?php footerAdmin($data); ?>

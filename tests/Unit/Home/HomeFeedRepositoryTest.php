@@ -35,27 +35,6 @@ final class HomeFeedRepositoryTest extends TestCase
         ], $tasks);
     }
 
-    public function test_it_lists_the_publications_newest_first_in_sentence_case(): void
-    {
-        $con = $this->throwawayDatabase();
-        $con->query('CREATE TABLE infor_interes (
-            indices BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-            titulos VARCHAR(200) DEFAULT NULL,
-            imgnombre VARCHAR(100) DEFAULT NULL,
-            fecha_inicio DATE NOT NULL
-        )');
-        $con->query("INSERT INTO infor_interes (indices, titulos, imgnombre, fecha_inicio) VALUES
-            (1, 'JORNADA DE VACUNACIÓN', 'img/jornada.webp', '2026-11-01'),
-            (2, 'cierre fiscal', NULL, '2026-12-01'),
-            (3, 'Nueva versión', '', '2026-12-01')");
-
-        $this->assertSame([
-            ['id' => 3, 'date' => '2026-12-01', 'title' => 'Nueva versión', 'imageFile' => null],
-            ['id' => 2, 'date' => '2026-12-01', 'title' => 'Cierre fiscal', 'imageFile' => null],
-            ['id' => 1, 'date' => '2026-11-01', 'title' => 'Jornada de vacunación', 'imageFile' => 'jornada.webp'],
-        ], (new HomeFeedRepository($con))->publications());
-    }
-
     private function createTaskTables(mysqli $con): void
     {
         $con->query("CREATE TABLE planacradicacion (

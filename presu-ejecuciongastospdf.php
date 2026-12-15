@@ -111,17 +111,17 @@ EOD;
 	$pdf->SetFont('dejavusans','',6);
 	for($x=0;$_POST['cuenta'] != null && $x<count((array) $_POST['cuenta']);$x++)
 	{		 		
-		$sumapcr+=$_POST['cred'][$x];
-		$sumapccr+=$_POST['contra'][$x];
-		$sumapred+=$_POST['red'][$x];
-		$sumapad+=$_POST['adc'][$x];
-		$sumapi+=$_POST['pid'][$x];
-		$sumai+=$_POST['ppto'][$x]; 
-		$sumacdp+=$_POST['cdpd'][$x];
-		$sumarp+=$_POST['rpd'][$x];
-		$sumaop+=$_POST['cxpd'][$x];
-		$sumap+=$_POST['egd'][$x];
-		$sumasaldo+=$_POST['saldos'][$x];
+		$sumapcr+=(float)$_POST['cred'][$x];
+		$sumapccr+=(float)$_POST['contra'][$x];
+		$sumapred+=(float)$_POST['red'][$x];
+		$sumapad+=(float)$_POST['adc'][$x];
+		$sumapi+=(float)$_POST['pid'][$x];
+		$sumai+=(float)$_POST['ppto'][$x]; 
+		$sumacdp+=(float)$_POST['cdpd'][$x];
+		$sumarp+=(float)$_POST['rpd'][$x];
+		$sumaop+=(float)$_POST['cxpd'][$x];
+		$sumap+=(float)$_POST['egd'][$x];
+		$sumasaldo+=(float)$_POST['saldos'][$x];
 		$nombrett=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST['nombre'][$x]);
 		$lineas = $pdf->getNumLines($nombrett, 25);
 		$altura=(3*$lineas);
@@ -144,7 +144,7 @@ EOD;
 		$con=$con+1;
 	}
 	$pdf->SetFont('dejavusans','',5);
-	$psumasaldo=round(($sumacdp/$sumai)*100,2);
+	$psumasaldo=round(fdiv((float)$sumacdp, (float)$sumai)*100,2);
 	$pdf->SetFillColor(150,150,150);
 	$pdf->SetTextColor(255,255,255);
 	

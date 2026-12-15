@@ -28,7 +28,7 @@ final class HeaderAdminTemplateTest extends TestCase
         $this->assertStringContainsString("<div<?= \$cloak ?>><?php getTemplate('navButtons',\$data); ?></div>", $source);
     }
 
-    public function test_the_home_modules_paint_with_the_header_and_only_the_news_modal_waits_for_vue(): void
+    public function test_the_home_page_paints_with_the_header_without_vue(): void
     {
         $root = dirname(__DIR__, 2);
         $controller = (string) file_get_contents($root.'/Controladores/General/Inicio.php');
@@ -36,7 +36,9 @@ final class HeaderAdminTemplateTest extends TestCase
 
         preg_match('~public function inicio\(\).*?getView\(\$this,"inicio",\$data\);~s', $controller, $home);
         $this->assertStringContainsString("\$data['cloak'] = false;", $home[0] ?? '');
-        $this->assertStringContainsString('<div v-show="isModalNoticia" class="modal" v-cloak>', $view);
+        $this->assertStringNotContainsString('v-cloak', $view);
+        $this->assertStringNotContainsString('@click', $view);
+        $this->assertStringNotContainsString('new Vue', (string) file_get_contents($root.'/assets/js/inicio.js'));
     }
 
     public function test_the_vue_page_sidebar_options_carry_their_url_to_find_the_current_one(): void
@@ -55,6 +57,17 @@ final class HeaderAdminTemplateTest extends TestCase
 
         $this->assertMatchesRegularExpression('~@view-transition\s*\{\s*navigation:\s*auto;\s*\}~', $css);
         $this->assertMatchesRegularExpression('~\.menu-sidebar\s*\{\s*view-transition-name:\s*menu-sidebar;\s*\}~', $css);
+    }
+
+    public function test_pages_without_the_sidebar_skip_the_view_transition(): void
+    {
+        $source = (string) file_get_contents(dirname(__DIR__, 2).'/Vistas/Templates/headerAdmin.php');
+
+        $this->assertStringContainsString(
+            "<?php if(!\$isMenu){ ?><script> window.addEventListener('pagereveal', function (event) { if (event.viewTransition) { event.viewTransition.skipTransition(); } }); </script><?php } ?>",
+            $source,
+        );
+        $this->assertLessThan(strpos($source, '</head>'), strpos($source, "addEventListener('pagereveal'"));
     }
 
     public function test_a_click_outside_closes_dropdowns_but_not_the_sidebar_groups(): void

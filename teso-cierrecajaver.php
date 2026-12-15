@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 	}
 	$oculto = $_POST['oculto'];
-	if ($_POST['oculto'] == 0 && $_POST['fechac'] != '') {
+	if (\App\LegacyNumber::of($_POST['oculto']) == 0 && $_POST['fechac'] != '') {
 		/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechac],$fecha); */
 		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechac'], $fecha);
 		$fechab = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				$oculto = $_POST['oculto'];
-				if ($_POST['oculto'] == 0 && $_POST['fechac'] != '') {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 0 && $_POST['fechac'] != '') {
 					$crit1 = " ";
 					$crit2 = " ";
 					if ($_POST['fechac'] != "") {
