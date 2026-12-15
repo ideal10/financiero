@@ -21,18 +21,32 @@ final class PublicationViewsTest extends TestCase
     public function test_the_list_shows_every_active_publication_with_its_marks(): void
     {
         $html = $this->render('Vistas/General/publicaciones.php', ['publication' => null, 'notice' => null, 'publications' => [
-            new Publication(PublicationSource::General, 4, 'Cierre <vigencia>', '2026-12-15', null, Importance::Urgent, 'https://ideal-10.com/c.jpg', '', null),
+            new Publication(PublicationSource::General, 4, 'Cierre <vigencia>', '2026-12-15', null, Importance::Urgent, 'https://ideal-10.com/c.jpg', '<p>Traiga los soportes</p>', null),
             new Publication(PublicationSource::Entity, 7, 'Vacunación', '2026-12-10', null, Importance::Normal, null, '', null),
         ]]);
 
-        $this->assertStringContainsString('<li class="publication-card is-urgent">', $html);
+        $this->assertStringContainsString('<li class="publication-card is-urgent" data-importance="urgent" data-source="general">', $html);
+        $this->assertStringContainsString('<span class="publication-card-excerpt">Traiga los soportes</span>', $html);
+        $this->assertStringContainsString('<button type="button" class="publications-filter is-active" data-filter="all" aria-pressed="true">Todas <span>2</span></button>', $html);
+        $this->assertStringContainsString('data-filter="urgent" aria-pressed="false">Urgentes <span>1</span>', $html);
+        $this->assertStringNotContainsString('data-filter="important"', $html);
+        $this->assertStringContainsString('<div class="publications-toolbar" data-publication-filters hidden>', $html);
         $this->assertStringContainsString('href="http://app/principal/publicaciones/general/4"', $html);
         $this->assertStringContainsString('Cierre &lt;vigencia&gt;', $html);
         $this->assertStringContainsString('<span class="publication-importance is-urgent">Urgente</span>', $html);
         $this->assertSame(1, substr_count($html, '<span class="publication-source">General</span>'));
+        $this->assertSame(2, substr_count($html, '<span class="publication-source">De la entidad</span>'), 'On the card and in its modal.');
         $this->assertStringContainsString('href="http://app/principal/publicaciones/entidad/7" data-publication-dialog="publication-entidad-7"', $html);
         $this->assertStringContainsString('<dialog class="publication-dialog is-urgent" id="publication-general-4"', $html);
         $this->assertStringContainsString('<dialog class="publication-dialog is-normal" id="publication-entidad-7"', $html);
+    }
+
+    public function test_an_empty_list_says_so_without_filters(): void
+    {
+        $html = $this->render('Vistas/General/publicaciones.php', ['publication' => null, 'notice' => null, 'publications' => []]);
+
+        $this->assertStringContainsString('No hay publicaciones vigentes.', $html);
+        $this->assertStringNotContainsString('data-publication-filters', $html);
     }
 
     public function test_the_reader_page_shows_the_content_and_the_link(): void

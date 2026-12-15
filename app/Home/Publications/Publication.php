@@ -54,6 +54,24 @@ final readonly class Publication
         return $this->source->value.':'.$this->id;
     }
 
+    /**
+     * The start of its content as plain text, for the cards that list it:
+     * tags dropped, entities decoded, whitespace collapsed, cut on a word
+     * with an ellipsis when longer than $length characters.
+     */
+    public function excerpt(int $length = 160): string
+    {
+        $blocks = (string) preg_replace('~<(?:br|/p|/li|/h[1-6]|/blockquote)\b[^>]*>~i', ' ', $this->html);
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($blocks), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        if (mb_strlen($text) <= $length) {
+            return $text;
+        }
+        $cut = mb_substr($text, 0, $length);
+        $space = mb_strrpos($cut, ' ');
+
+        return rtrim($space === false ? $cut : mb_substr($cut, 0, $space), " ,.;:").'…';
+    }
+
     /** Its reader page, under financiero's base address. */
     public function url(string $appUrl): string
     {
