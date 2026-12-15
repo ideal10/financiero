@@ -25,6 +25,10 @@
     $router->setRoute("tesoreria/pagos/terceros/ver/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/ver");
     $router->setRoute("tesoreria/pagos/terceros/pdf/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/pdf");
 
+    //Caja menor
+    $router->setRoute( "tesoreria/pagos/acuerdo-caja-menor/buscar/","Tesoreria/Pagos/GestionCajaMenor/AcuerdoCajaMenor/buscar");
+     $router->setRoute( "tesoreria/pagos/egreso-caja-menor/buscar/","Tesoreria/Pagos/GestionCajaMenor/EgresoCajaMenor/buscar");
+
     //Obligaciones
     $router->setRoute("tesoreria/pagos/obligaciones/crear/","Tesoreria/Pagos/Obligaciones/Obligaciones/crear");
     $router->setRoute("tesoreria/pagos/obligaciones/buscar/","Tesoreria/Pagos/Obligaciones/Obligaciones/buscar");

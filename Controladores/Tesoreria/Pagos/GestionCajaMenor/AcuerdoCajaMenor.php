@@ -1,0 +1,302 @@
+<?php
+    class AcuerdoCajaMenor extends Controllers{
+        public function __construct()
+        {
+            session_start();
+            parent::__construct();
+            if (empty($_SESSION)) {
+                header("location: " . URL);
+                die();
+            }
+        }
+
+        public function buscar(){
+            if(true){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true, "evento" => "@click", "funcion"=>"abrirModalCrear()"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/pagos/acuerdo-caja-menor/buscar"],
+                    "atras" => ["mostrar"=>true, "url"=>URL."/teso-gestioncajamenor"],
+                   
+                ];
+                $data['titulo_pagina'] = "Actos Administrativos";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['vue'] = true;
+                $data['js'] = "Tesoreria/Pagos/acuerdo_caja_menor.js";
+                $this->view->getView($this, "Tesoreria/Pagos/GestionCajaMenor/acuerdo-caja-menor", $data, true);
+            } else {
+                header("location: " . URL);
+                die();
+            }
+        }
+
+        public function  guardar(){
+            if(true){
+                $fecha=$_POST['fecha'];
+                $numeroAcuerdo=$_POST['numero'];
+                $valor=$_POST['valor'];
+                $detalleAcuerdo=$_POST['detalle'];
+                $data = [
+                    "fecha" => $fecha,
+                    "numero" => $numeroAcuerdo,
+                    "valor" => $valor,
+                    "detalle" => $detalleAcuerdo
+                ];
+                $errores= validator()->validate([
+                    "fecha"=>"required;Fecha",
+                    "numero"=>"required;Numero Acuerdo",
+                    "valor"=>"required;Valor",
+                    "detalle"=>"required;Acto Administrativo",
+                ],$data)->getErrors();
+                
+                if(!empty($errores)){
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "Por favor, revise los campos",
+                        "errores" => $errores
+                    ];
+
+                }else if(!checkBlock($_SESSION['cedulausu'], $fecha)){
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "No es posible guardar, la fecha está bloqueada."
+                    ];  
+                    
+                }else{
+                    try {
+                        $this->model->beginTransaction();
+                        $datos = [
+                            "fecha" => $fecha,
+                            "numero" => $numeroAcuerdo,
+                            "valor" => $valor,
+                            "detalle" => $detalleAcuerdo
+                        ];
+                        $idAcuerdo=$this->model->insertDatos($datos);
+                        $arrResponse = [
+                            "status" => true,
+                            "msg" => "Datos guardados correctamente",
+                            "id" =>$idAcuerdo
+                        ];
+
+                        $info = [
+                            "cabecera"=>[
+                                "Consecutivo|".$idAcuerdo,
+                                "Fecha|".$fecha,
+                                "Numero Acuerdo|".$numeroAcuerdo,
+                                "Acto Administrativo|".$detalleAcuerdo,
+                                "Valor|" .$valor
+                            ],
+                        ];
+
+                        HelperVarios::auditoria($idAcuerdo, 'crear',"",$info);
+
+                        $this->model->commit();
+                    
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = [
+                            "status" => false,
+                            "msg" => "Ha ocurrido un error, intente de nuevo.",
+                            "error" =>$e->getMessage()
+                        ];
+                    }
+  
+                }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                die();
+            }
+        }
+
+
+        public function getBuscar(){
+
+            if(true){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $filtroNumero = strClean($_POST['numero']);
+                $filtroDetalle = strClean($_POST['detalle']);
+                $strEstado = strClean($_POST['estado']);
+
+                $Filtros = [
+                    "fecha_inicial" => $strFechaInicial,
+                    "fecha_final" => $strFechaFinal,
+                    "numero" => $filtroNumero,
+                    "detalle" => $filtroDetalle,
+                    "estado" => $strEstado
+                ];
+
+                $request = $this->model->selectDatos( $intPaginas, $intPaginaNow, $Filtros);
+
+                echo json_encode($request, JSON_UNESCAPED_UNICODE);
+            }
+
+            die();
+        }
+
+        public function anular(){
+            if(true){
+                $id=$_POST['id_acuerdo'];
+
+                $request = $this->model->selectDato($id);  
+                
+                if(!empty($request)){
+                    if(!checkBlock($_SESSION['cedulausu'], $request['fecha'] )){
+                        $arrResponse = array(
+                            "status"=>false,
+                            "msg"=>"No es posible anular, la fecha está bloqueada."); 
+                    } else{
+                        try {
+
+                            $this->model->beginTransaction();
+
+                            $response = $this->model->deleteDatos($id);
+
+                            $info = [
+                                "cabecera" => [
+                                    "Consecutivo|" . $request["id_acuerdo"],
+                                    "Fecha|" . $request["fecha"],
+                                    "Numero Acuerdo|" . $request["consecutivo"],
+                                    "Acto Administrativo|" . $request["detalle_acuerdo"],
+                                    "Valor|" .$request["valor"],
+                                    "Acción|Anulación"
+                                ],
+                            ];
+
+                            HelperVarios::auditoria($id, 'anular', "", $info);
+
+                            $arrResponse = [
+                                "status" => true,
+                                "msg" => "El acuerdo se anuló correctamente."
+                            ];
+
+                            $this->model->commit();
+
+
+                        } catch (Exception $e) {
+                            $this->model->rollback();
+                            $arrResponse = array (
+                                "status" => false,
+                                "msg"=> "Ha ocurrido un error, intente de nuevo.",
+                                "error"=>$e->getMessage()
+                            );
+                        }
+                    }
+
+                }
+                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function updateCabecera(){
+            if(true){
+                $id=$_POST['id_acuerdo'];
+                $fecha=$_POST['fecha'];
+                $numeroAcuerdo=$_POST['numero'];
+                $detalleAcuerdo=$_POST['detalle'];
+                $valor=$_POST['valor'];
+
+                $datosacuerdo = $this->model->selectDato($id);
+                if (!$datosacuerdo || $datosacuerdo['estado'] != 'S') {
+                    $arrResponse = [
+                        "status"=>false,
+                        "msg"=>"No es posible actualizar, el acuerdo esta anulado."
+                    ];
+
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+
+                if(!checkBlock($_SESSION['cedulausu'], $fecha )){
+                    $arrResponse = array(
+                        "status"=>false,
+                        "msg"=>"No es posible actualizar, la fecha está bloqueada.");
+   
+                }else{
+
+                    try {
+                        $this->model->beginTransaction();
+    
+                        $arrData=[
+                            "id" => $id,
+                            "fecha" => $fecha,
+                            "numero" => $numeroAcuerdo,
+                            "valor" => $valor,
+                            "detalle" => $detalleAcuerdo
+                        ];
+                        
+                       
+                        $this->model->updateCabecera($arrData);
+
+  
+                        $datos = $this->model->selectDato($id);
+                        $total = $datos['total'];
+
+                        $info = [
+                            "cabecera" => [
+                                "Consecutivo|" . $id,
+                                "Fecha|" . $fecha,
+                                "Numero Acuerdo|" . $numeroAcuerdo,
+                                "Acto Administrativo|" . $detalleAcuerdo,
+                                "Valor|" . $valor,
+                                "Acción|Edición"
+                            ]
+                        ];
+
+                        HelperVarios::auditoria($id, 'editar', "", $info);
+
+                        $arrResponse = [
+                            "status" => true,
+                            "msg" => "Datos actualizados."
+                        ];
+
+                        $this->model->commit();
+
+    
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array (
+                            "status" => false,
+                            "msg"=> "Ha ocurrido un error, intente de nuevo.",
+                            "error"=>$e->getMessage()
+                        );
+                    }      
+                }
+                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+        
+
+        public function getDatos(){         
+            if(true){
+                $id= $_POST['id'];
+                $request = $this->model->selectDato($id); 
+
+                if(!empty($request)){
+                    $arrResponse = array (
+                        "status" => true,
+                        "data" =>$request
+                    );
+                
+                }else{
+                    $arrResponse = array (
+                    "status" => false,
+                    "msg"=> "No se encontro la información",
+                    );
+                }   
+
+                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            }
+            die();
+
+        }
+
+
+
+    }
+?>
