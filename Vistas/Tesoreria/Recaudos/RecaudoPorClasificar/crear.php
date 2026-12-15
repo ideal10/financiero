@@ -3,7 +3,7 @@
     <div class="d-flex flex-wrap">
         <div class="form-control w-15">
             <label class="form-label">Número ingreso:</label>
-            <input type="text" class="text-center" :value="intConsecutivo" readonly>
+            <input type="text" class="text-center" :value="intConsecutivo" disabled>
         </div>
         <div class="form-control w-15">
             <label class="form-label">Fecha<span class="text-danger fw-bolder">*</span>:</label>
@@ -11,13 +11,13 @@
         </div>
         <div class="form-control w-15">
             <label class="form-label">Vigencia:</label>
-            <input type="text" class="text-center" :value="strVigencia" readonly>
+            <input type="text" class="text-center" :value="strVigencia" disabled>
         </div>
         <div class="form-control w-50">
             <label class="form-label">Cuenta<span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar la cuenta bancaria" :value="objCuenta.numero" @dblclick="abrirModal('cuentas')" autocomplete="off" readonly>
-                <input type="text" :value="objCuenta.nombre" readonly>
+                <input type="text" :value="objCuenta.nombre" disabled>
             </div>
         </div>
     </div>
@@ -32,14 +32,14 @@
             <label class="form-label">Contribuyente:</label>
             <div class="d-flex">
                 <input type="text" class="w-30 me-1 colordobleclik" title="Doble clic para buscar el tercero" v-model="objTercero.documento" @change="buscarTercero()" @dblclick="abrirModal('terceros')" autocomplete="off">
-                <input type="text" :value="objTercero.nombre" readonly>
+                <input type="text" :value="objTercero.nombre" disabled>
             </div>
         </div>
         <div class="form-control w-50">
             <label class="form-label">Ingreso:</label>
             <div class="d-flex">
-                <input type="text" class="w-15 me-1 text-center" :value="objIngreso.code" readonly>
-                <input type="text" :value="objIngreso.name" readonly>
+                <input type="text" class="w-15 me-1 text-center" :value="objIngreso.code" disabled>
+                <input type="text" :value="objIngreso.name" disabled>
             </div>
         </div>
     </div>
@@ -92,7 +92,7 @@
     <div class="d-flex">
         <div class="form-control">
             <label class="form-label">Son:</label>
-            <input type="text" :value="strLetras" readonly>
+            <input type="text" :value="strLetras" disabled>
         </div>
     </div>
 <?php footerAdmin($data); ?>
