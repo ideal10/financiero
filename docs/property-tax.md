@@ -34,26 +34,12 @@ pages already refuse to write (see [Retired and guarded screens](#retired-and-gu
 
 ## Where the code lives
 
-New code goes only in the composer-autoloaded folders; everything else is
-legacy that may call into them but must not grow:
-
-| Folder | Namespace | Holds |
-|---|---|---|
-| `app/` | `App\` | Shared and domain code (property tax accounting, guards) |
-| `api/` | — | JSON endpoints AMS calls |
-| `ams/` | `AMS\` | The AMS client and its helpers |
-
-The quasi-MVC folders (`Controladores/`, `Modelos/`, `Rutas/`, `Librerias/core`),
-per-screen traits under `tesoreria/<feature>/<action>/`, `funciones.inc` and the
-root `teso-*.php` screens are legacy.
-
-The autoloaded code follows PSR-12 (`pint app api ams tests` with a global Pint
-install formats it, as `pint.json` sets the psr12 preset; `pint --test` only
-reports) and must run on PHP 7.4, which production
-uses. Identifiers and comments are in English with AMS's nomenclature; legacy
-table and column names appear only in SQL and at the boundary that reads them.
-Voucher line descriptions and messages shown to financiero staff stay in
-Spanish, because they are accounting data and UI.
+The layers, the code style and the naming rules are in
+[architecture.md](architecture.md), [new-code-guide.md](new-code-guide.md) and
+[naming-and-language.md](naming-and-language.md). Property tax code is today
+`App\Treasury\PropertyTax\` (transitional: it moves to
+`Modules\Tesoreria\ImpuestoPredial\` when it is next reworked), with the screens
+still in the root `teso-*.php` pages and the per-screen folders under `tesoreria/`.
 
 ## Autoloaded code
 

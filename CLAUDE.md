@@ -1,105 +1,171 @@
 # financiero
 
 Legacy PHP application for municipal financial administration (accounting,
-budget, treasury, payroll, planning…), being modernized alongside AMS. Branch,
-commit and deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
+budget, treasury, payroll, planning…), being modernized screen by screen
+alongside AMS. It is **not** the Laravel app: there is no `artisan`, and the
+Laravel/Sail rules of the parent `ams/CLAUDE.md` do not apply here.
 
-## Where new code goes
+The method: business logic lives in `modules/`, one folder per business domain
+(`Modules\Tesoreria\…`), tested without the screen; a thin Laravel-style
+controller calls it; the old page is kept only as a retired record. Read
+[docs/README.md](docs/README.md) before your first change. Branch, commit and
+deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-New code goes only in the composer-autoloaded folders. Everything else is
-legacy: it may call into the autoloaded code, but it must not grow.
+> **Status.** The standard below is the target. Parts of it are not wired yet
+> (namespaced controllers in the router, the Illuminate packages; the `Modules\`
+> autoload and `modules/` already exist): see "Adoption status" in [docs/architecture.md](docs/architecture.md).
+> Until they land, fix existing features where they are and ask before starting
+> a new module.
 
-| Folder | Namespace | Holds |
+## Where does it go?
+
+| I need to… | Put it in | Guide |
 |---|---|---|
-| `app/` | `App\` (PSR-4) | Shared and domain code, grouped by module (e.g. `App\Storage`, `App\Treasury\PropertyTax`) |
-| `api/` | — | JSON endpoints AMS calls |
-| `ams/` | `AMS\` (PSR-4) | The AMS bridge client and its helpers |
-| `tests/Unit` | `Tests\` | PHPUnit tests for the autoloaded code |
+| Add or change business logic, queries, calculations, PDF/Excel builders | `modules/<Modulo>/<Funcionalidad>/` (`Modules\`, PSR-4) | [new-code-guide](docs/new-code-guide.md) |
+| Add shared technical code (connections, storage, PDF base, env) | `app/` (`App\`, PSR-4), English, no business rules | [architecture](docs/architecture.md) |
+| Add a controller | `app/Http/Controllers/<Modulo>/` (`App\Http\Controllers\`), Laravel-style | [architecture](docs/architecture.md) |
+| Register a route, write a view or its Vue file | `Rutas/`, `Vistas/`, `assets/js/` (**transitional**, see below) | [migrating-a-screen](docs/migrating-a-screen.md) |
+| Replace a legacy screen | All of the above, then retire the old page | [migrating-a-screen](docs/migrating-a-screen.md) |
+| Add a JSON endpoint AMS calls | `api/` (thin script) + `modules/` logic | [architecture](docs/architecture.md) |
+| Talk to AMS | `ams/` (`AMS\`, PSR-4) | [ams-modules](docs/ams-modules.md) |
+| Name a module, class or concept | Spanish domain, English roles | [naming-and-language](docs/naming-and-language.md) |
+| Test any of it | `tests/`, mirroring the namespace | [testing](docs/testing.md) |
 
-Legacy, do not add to:
+### Transitional
 
-- the quasi-MVC folders `Controladores/`, `Modelos/`, `Vistas/`, `Rutas/`,
-  `Librerias/core`, and the `Controllers/`, `Models/`, `Helpers/`,
-  `Interfaces/`, `FunctionsAux/` folders;
-- per-screen traits and AJAX files under `<module>/<feature>/<action>/`;
-- `comun.inc`, `funciones.inc` and the other `*.inc` helpers;
-- the logic inside root screens (`teso-*.php`, `plan-*.php`, `cont-*.php`, …).
+`Rutas/`, `Vistas/` and `assets/js/` still host the routes, views and Vue files
+of new screens "for the time being", until a Laravel-style `routes/` and
+`resources/views` replace them. They hold registration and presentation only:
+no SQL, no business rules.
 
-When a legacy screen or controller needs new behavior, put the behavior in an
-`app/` class and have the screen call it. A root page that is kept should be a
-thin view: it reads the request, calls `App\` classes, and renders HTML. Do not
-move a legacy pattern into a new place: a `Helpers/` class, a model method or
-a page-local function is still the legacy pattern.
+### Legacy: do not grow
 
-AMS (Office) modules are hosted one page per module, at `/ams-{module}`, never
-one `Embed::create()` page per AMS route. ICA Tax and any future AMS module
-follow the same pattern: see [docs/ams-modules.md](docs/ams-modules.md).
+Everything else is legacy. It may call into `modules/` and `app/`, but must not
+get new logic:
 
-Pages whose only database access was the removed `conectar_bd()` were
-deleted in December 2026. A page that still calls `conectar_bd()` or
-`mysql_*` in one branch but otherwise works through `conectar_v7()` is kept
-as it is: that branch used `mysql_connect()` and already failed on PHP 7. Other dead or duplicated code is flagged with
-a `RETIRED` file docblock giving the reason, not deleted.
+- `Controladores/`, `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`,
+  `FunctionsAux/`, `Controllers/`, `Librerias/core` (and the rest of
+  `Librerias/`, except the menu file `Librerias/services/Navegacion/Utiles/Variables.php`,
+  where menu entries are added);
+- root screens (`teso-*.php`, `plan-*.php`, `cont-*.php`, …) and their
+  per-screen traits and AJAX files under `<module>/<feature>/<action>/`;
+- `comun.inc`, `funciones.inc` and the other `*.inc` helpers.
 
-## Code style
+A legacy screen that needs new behavior gets it from a `modules/` class. Do not
+move a legacy pattern into a new place: a `Helpers/` class, a model method or a
+page-local function is still the legacy pattern. A kept root page is a thin
+view: it reads the request, calls the classes, renders HTML.
 
-- PSR-12, formatted with Pint's `psr12` preset (`pint.json`). `composer lint`
-  formats `app api ams tests` and `composer lint:check` only reports. Never
-  run Pint on the whole repo, so legacy screens are not reformatted.
+A replaced page is not deleted: it gets a `RETIRED` file docblock with the
+reason, forwards old links to the new URL (or answers 410 for backends nothing
+posts to any more), and keeps its old code below as a record. Pages whose only
+database access was the removed `conectar_bd()` were deleted in December 2026;
+a page that still calls `conectar_bd()` or `mysql_*` in one branch but
+otherwise works through `conectar_v7()` stays as it is.
+
+### Existing `App\<Modulo>` code
+
+`app/Accounting`, `app/Treasury`, `app/Budget`, … hold business logic written
+before `modules/` existed (English names). It is transitional: it is not renamed
+in bulk. New business code goes in `modules/`; a feature never straddles both;
+a feature that is substantially reworked moves whole (`git mv` and the
+namespace change in a commit of their own, first).
+
+## Commands
+
+Run everything through the `./sail` wrapper (it runs in the `app` container,
+PHP 8.5, as www-data). The `justfile` only has stack recipes (`up`, `down`,
+`logs`, `shell`, `db-shell`).
+
+```
+./sail vendor/bin/phpunit tests/Unit/Storage/DiskTest.php   # one file
+./sail vendor/bin/phpunit --filter test_name                # one test
+./sail composer test                                        # whole suite, parallel
+./sail composer lint                                        # format the autoloaded code
+./sail php -l path/to/file.php                              # syntax check
+```
+
+Never run Pint on the whole repo: legacy screens must not be reformatted.
+`composer lint:check` only reports.
+
+## Code style (new code in `modules/`, `app/`, `api/`, `ams/`, `tests/`)
+
+- PSR-4 autoloading, PSR-12 formatting via Pint's `psr12` preset (`pint.json`),
+  Laravel's vocabulary for the HTTP shell (`Http\Controllers`).
 - `declare(strict_types=1);`, `final` classes, typed properties, parameters,
   return types and constants, constructor promotion, `readonly` value objects.
-- One class per file, named after the class, under the PSR-4 path of its
-  namespace.
-- PHPDoc on public methods, with array shapes (`array{total: int}`,
-  `list<Event>`) for arrays.
+- One class per file, named after the class, under the PSR-4 path of its namespace.
+- PHPDoc on public methods, with array shapes (`array{total: int}`, `list<Event>`).
+  Document *why* and which legacy quirk is kept, not what the code says.
 
 ## Language and naming
 
-- Identifiers, comments, docblocks and commit messages are in English, using
-  AMS's nomenclature (fiscal_year, property, settlement, receipt…), not the
-  legacy Spanish names.
-- Legacy table and column names (`agenda.horainicial`, `comprobante_cab`,
-  `tesoreciboscaja`…) appear only in SQL and at the one boundary adapter that
-  reads them (e.g. a `fromRow()` named constructor). Do not pass around
-  intermediate arrays shaped like legacy columns; map rows to English value
-  objects or arrays right away.
+- **Spanish domain, English roles.** Business concepts are Spanish (modules
+  `Tesoreria`, `Almacen`, `Contabilidad`; features `RecaudoPorClasificar`;
+  `$recaudo`, `$tercero`); technical roles are English (`Repository`, `Recorder`,
+  `Pdf`, `Spreadsheet`, `Filters`, `Invalid…`, `Controller`). Verbs and generic
+  words are English. No accents in identifiers. Glossary and the open items:
+  [docs/naming-and-language.md](docs/naming-and-language.md).
+- Shared technical code in `app/` is English.
+- Legacy table and column names (`comprobante_cab`, `tesoreciboscaja`…) appear only in
+  SQL and at the one boundary adapter that reads them (a `fromRow()` named
+  constructor). Map rows to value objects right away; never pass around arrays
+  shaped like legacy columns.
 - Text shown to financiero staff (UI labels, validation messages) and
-  accounting data (voucher line descriptions) stays in Spanish.
-- A URL or form contract that legacy pages depend on (e.g. `?modo=ver&fecha=`)
-  stays as it is. Fields only the new code reads use English names.
+  accounting data (voucher line descriptions) is **Spanish**, and so are the
+  per-screen guides in `docs/es/`. Comments, docblocks, commit messages and the
+  developer guides in `docs/` are English.
+- A URL or form contract legacy pages depend on (e.g. `?modo=ver&fecha=`) stays
+  as it is. Fields only the new code reads use English names.
 
-## Database access
+## Database
 
-- Get a connection with `App\Database::mysqli()` (legacy code uses
-  `conectar_v7()`, which delegates to it).
-- Use prepared statements (mysqli `prepare()` with bound parameters), never
-  request values interpolated into SQL. Escape every value written into HTML
-  (`htmlspecialchars($value, ENT_QUOTES, 'UTF-8')`).
-- Keep queries in repository or service classes under `app/`, scoped by the
-  caller's inputs (user, tenant, fiscal year), not read from globals inside
-  the class. Pass `$_SESSION` / `$_POST` values in from the page.
-- Write `comprobante_cab` / `comprobante_det` only through
-  `App\Accounting\Voucher\VoucherStore` (legacy screens: `setComprobanteCab()`
-  / `setComprobanteDet()` then `guardarComprobante()`). It enforces the
-  closed period, balance, unique active number and complete lines; see
-  [docs/es/comprobantes.md](docs/es/comprobantes.md).
+- Existing code: `App\Database::mysqli()` (legacy `conectar_v7()` delegates to it)
+  and `App\Query`, with prepared statements always; never interpolate request
+  values into SQL. Escape every value written into HTML
+  (`htmlspecialchars($v, ENT_QUOTES, 'UTF-8')`).
+- Planned for new `modules/` code: `illuminate/database` (query builder,
+  migrations) over a PDO connection built from `App\Database::configFor()`.
+  Not installed yet. A mysqli transaction and a PDO one cannot be shared, so one
+  write never mixes both.
+- Queries live in repository or service classes, scoped by the caller's inputs
+  (user, tenant, fiscal year), never read from globals inside the class. The
+  controller or page passes `$_SESSION` / `$_POST` values in.
+- Write `comprobante_cab` / `comprobante_det` **only** through
+  `App\Accounting\Voucher\VoucherStore` (legacy screens: `setComprobanteCab()` /
+  `setComprobanteDet()` then `guardarComprobante()`). A test fails if anything
+  else writes them. See [docs/es/comprobantes.md](docs/es/comprobantes.md).
+
+## Behavior when migrating
+
+Port what the legacy screen did, quirks included, so accountants see the same
+rows, order, totals and vouchers. Each kept quirk gets its own test and a line in
+the screen's guide, so fixing it is a deliberate decision. Deliberate
+differences are listed in the commit body and the guide. Never "improve" results
+silently.
 
 ## Tests
 
-- Every change to autoloaded code gets a PHPUnit test in `tests/Unit`,
-  mirroring the namespace (`App\Storage\Disk` →
-  `tests/Unit/Storage/DiskTest.php`).
-- Keep domain logic (validation, calculations, layout) in plain classes that
-  are tested without a database. Tests that need one create a throwaway
-  database on the server given by environment variables and skip themselves
-  when those are not set.
-- Run one file or `--filter` with `vendor/bin/phpunit`. Run the full suite
-  in parallel with `composer test` (`vendor/bin/paratest`, one process per
-  core); serially it needs more than PHP's default 128M:
-  `php -d memory_limit=-1 vendor/bin/phpunit`.
+- Every change to autoloaded code gets a PHPUnit test in `tests/`, mirroring
+  the namespace (`App\Storage\Disk` → `tests/Unit/Storage/DiskTest.php`;
+  `Modules\Tesoreria\X` → `tests/Unit/Modules/Tesoreria/XTest.php`).
+- Keep domain logic in plain classes tested without a database. Tests that need
+  one use `Tests\Unit\ThrowawayDatabase` and skip themselves when the
+  `PROPERTY_TAX_TEST_DB_*` variables are not set.
+- Controllers, views and Vue are verified in the browser; say so in the pull
+  request instead of claiming they were tested.
+
+## Docs
+
+A migrated screen ships its Spanish guide in `docs/es/<screen>.md` (what it
+does, rules, where the code lives, endpoints, old links, how parity was
+verified) in the same pull request. Developer guides in `docs/*.md` are English
+and each has a Spanish twin in `docs/es/`. When a new pattern becomes the
+standard, update the guide and this file.
 
 ## Commits
 
-Atomic Conventional Commits in English (see CONTRIBUTING.md), one logical
-change each. No `Co-Authored-By` or other AI attribution lines in commits or
-pull requests.
+Atomic Conventional Commits in English, one logical change each; branch
+`<type>/<topic>` (`feature/`, not `feat/`). Commitlint rejects Spanish headers
+and any AI `Co-Authored-By` trailer. No AI attribution lines in commits or pull
+requests.
