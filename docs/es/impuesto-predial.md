@@ -125,6 +125,27 @@ corren en una transacción; si fallan, se reversa el pago en AMS. La reversión
 pago en AMS de último, así que si AMS se niega no cambia nada.
 `amsPaymentOf()` encuentra el pago de AMS detrás de abonos antiguos.
 
+Ninguna pantalla la usa mientras los acuerdos se lleven en financiero (ver
+"Acuerdos y abonos"); `api/agreement-payment-voucher*.php` siguen numerando sus
+comprobantes con sus tipos 34 / 2034.
+
+### `app/Treasury/PropertyTax/Agreements/SettledYearsInvoice`
+
+El lado de AMS de un abono registrado contra un acuerdo de financiero
+(`tesoacuerdopredial`). AMS es dueño de la deuda predial, así que las vigencias
+que un abono deja totalmente pagas se vuelven una liquidación autorizada de AMS
+del estado de cuenta del que se hizo el acuerdo (`tesoacuerdopredial.recibo`
+guarda el consecutivo del estado de cuenta): `create()` toma las liquidaciones
+de esas vigencias y autoriza la factura, `recordPayment()` registra su pago con
+el número del recibo local. AMS marca entonces las vigencias pagas y refleja la
+factura en `tesoliquidapredial*`; su consecutivo es el `cierre` del abono y el
+`id_recaudo` del recibo. Reemplaza la fila de `factura_predials` y
+`predio_avaluos.pagado` de v0.1, escritas directamente en la base de AMS.
+`assertCanAnnul()` / `annul()` devuelven el pago y anulan la factura al reversar,
+solo si el documento es del mismo predio y vigencias; un abono liquidado antes
+de AMS 0.2 apunta a una factura v0.1 sin recibo en AMS y su reversión se rechaza.
+`discard()` deshace `create()` cuando falla el guardado local.
+
 ### `app/Treasury/PropertyTax/ReceiptAnnulment`
 
 Anula un recibo de caja predial primero en AMS: `reverseInAms()` reversa el
@@ -254,11 +275,17 @@ retiradas.
 
 ### Acuerdos y abonos
 
-Las pantallas de acuerdos gen-1 (`tesoreria/predial_acuerdos/*`) y la de abonos
-(`tesoreria/predial_abonos/crear`) están bloqueadas: las reemplaza la página de
-acuerdos de AMS (`teso-reporteacuerdosdepago.php`). Cuando la pantalla de abonos
-guarda, traduce sus filas gen-1 a una solicitud de `AgreementPaymentService`.
-`tesoreria/predial_abonos/buscar` todavía lista los abonos y enlaza sus recibos.
+Los acuerdos de pago se llevan en financiero hasta que los endpoints de acuerdos
+de AMS lleguen a producción. `tesoreria/predial_acuerdos/crear` crea un acuerdo
+a partir de un estado de cuenta de AMS del día: guarda el consecutivo del estado
+de cuenta en `tesoacuerdopredial.recibo` y el propietario principal más reciente
+del predio, ambos leídos de AMS. `tesoreria/predial_abonos/crear` registra y
+reversa los abonos localmente (`tesoabono*`, el recibo tipo 1, los comprobantes
+34 / 2034 y el comprobante tipo 5 del recibo, en una transacción) y salda las
+vigencias en AMS con `SettledYearsInvoice`, de último, así que si AMS se niega
+no se guarda nada. `tesoreria/predial_abonos/buscar` y `editar` listan y muestran
+los abonos; los nombres de propietarios y los avalúos vienen del directorio de
+predios de AMS.
 
 ### Liquidaciones, maestro de predios y tarifas
 
@@ -365,6 +392,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `app/Treasury/PropertyTax/Accounting/CashReceiptAccounting.php` | autocargado | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `app/Treasury/PropertyTax/Accounting/SettlementVoucherAccounting.php` | autocargado | `ams_settlement_vouchers`, `conceptoscontables_det`, `configbasica` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
 | `app/Treasury/PropertyTax/Agreements/AgreementPaymentService.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
+| `app/Treasury/PropertyTax/Agreements/SettledYearsInvoice.php` | autocargado | — | — |
 | `app/Treasury/PropertyTax/ReceiptAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `app/Treasury/PropertyTax/RetiredScreen.php` | autocargado | — | — |
 | `app/Treasury/TreasuryParameters.php` | autocargado | `tesoparametros` | — |
@@ -485,14 +513,14 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `teso-pdfrecaja01.php` | activo | `tesoacuerdopredial` | — |
 | `teso-pdfrecaudostrans.php` | activo | `tesoacuerdopredial` | — |
 | `teso-pdfsinrecaja.php` | activo | `tesoacuerdopredial` | — |
-| `tesoreria/predial_abonos/buscar/teso-abonosPredialBuscar.php` | activo | `predio_propietarios`, `predios`, `tesoabono`, `tesoacuerdopredial` | `tesoabono` |
-| `tesoreria/predial_abonos/crear/ContabilidadTrait.php` | movido | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoliquidapredial_desc` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja_det` |
-| `tesoreria/predial_abonos/crear/LiquidacionTrait.php` | movido | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` | `tesoliquidapredial`, `tesoliquidapredial_desc`, `tesoliquidapredial_det` |
-| `tesoreria/predial_abonos/crear/ReciboTrait.php` | movido | `tesoabono` | `tesoabono`, `tesoreciboscaja` |
-| `tesoreria/predial_abonos/crear/teso-abonosPredialCrear.php` | bloqueado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det` |
-| `tesoreria/predial_abonos/editar/teso-abonosPredialEditar.php` | activo | `predio_avaluos`, `predio_propietarios`, `predios`, `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det` | — |
+| `tesoreria/predial_abonos/buscar/teso-abonosPredialBuscar.php` | activo | `tesoabono`, `tesoacuerdopredial`, `tesoreciboscaja` | `tesoabono` |
+| `tesoreria/predial_abonos/crear/ContabilidadTrait.php` | activo | `tesoingresos_predial`, `tesoingresos_predial_det`, `tesoliquidapredial_desc` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja_det` |
+| `tesoreria/predial_abonos/crear/LiquidacionTrait.php` | activo | `tesoacuerdopredial_det` | — |
+| `tesoreria/predial_abonos/crear/ReciboTrait.php` | activo | `tesoreciboscaja` | `tesoabono`, `tesoprediosavaluos`, `tesoreciboscaja` |
+| `tesoreria/predial_abonos/crear/teso-abonosPredialCrear.php` | activo | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det` |
+| `tesoreria/predial_abonos/editar/teso-abonosPredialEditar.php` | activo | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det` | — |
 | `tesoreria/predial_acuerdos/buscar/teso-acuerdosPredialBuscar.php` | bloqueado | `tesoabono`, `tesoacuerdopredial`, `tesoacuerdopredial_pagos` | `tesoacuerdopredial` |
-| `tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php` | bloqueado | `predio_propietarios`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` |
+| `tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php` | activo | `tesoacuerdopredial` | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` |
 | `tesoreria/predial_acuerdos/editar/teso-acuerdosPredialEditar.php` | retirado | `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoacuerdopredial_pagos` | — |
 
 ### Liquidaciones y estados de cuenta
