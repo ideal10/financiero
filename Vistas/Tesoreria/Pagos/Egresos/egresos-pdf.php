@@ -1,8 +1,6 @@
 <?php
     $arrData = $data['data'] ?? [];
     if (!empty($arrData)) {
-        require_once BASE_URL . '/tcpdf/tcpdf_include.php';
-
         $codigoDominio = $_SESSION['codigo_dominio'] ?? "";
         $logoPath = $codigoDominio
             ? BASE_URL . "/assets/img/logos/escudo{$codigoDominio}.jpg"
