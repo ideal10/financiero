@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: an unfinished Vue copy of the unclassified collection search
+ * that no menu or page linked to. The search now lives at
+ * tesoreria/recaudos/por-clasificar/buscar
+ * (see docs/es/recaudo-por-clasificar.md), so this page only forwards
+ * there; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/por-clasificar/buscar');
+exit;
+?>
+<?php
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");

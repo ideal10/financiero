@@ -1,4 +1,8 @@
 <?php
+/**
+ * RETIRED: the model of the retired RecaudoSinIdentificarController.php, replaced by
+ * App\Treasury\UnclassifiedCollection (see docs/es/recaudo-por-clasificar.md). Nothing includes it anymore.
+ */
 require_once '../../../Librerias/core/Helpers.php';
 require_once '../../../Librerias/core/Mysql.php';
 if (session_status() === PHP_SESSION_NONE) {

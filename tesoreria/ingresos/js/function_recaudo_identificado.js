@@ -1,3 +1,7 @@
+/**
+ * RETIRED: the script of the retired teso-Recaudo-identificar-buscar.php, replaced by
+ * assets/js/Tesoreria/Recaudos/ (see docs/es/identificar-recaudo.md). No page loads it anymore.
+ */
 const URL ='tesoreria/ingresos/controllers/RecaudoIdentificadoController.php';
 const URLEXPORT = 'tesoreria/ingresos/controllers/RecaudoIdentificadoExportController.php'
 var app = new Vue({

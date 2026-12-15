@@ -1,3 +1,7 @@
+/**
+ * RETIRED: the script of the retired teso-recaudo-Sin-Identificar-buscar.php, replaced by
+ * assets/js/Tesoreria/Recaudos/ (see docs/es/recaudo-por-clasificar.md). No page loads it anymore.
+ */
 const URL ='tesoreria/ingresos/controllers/RecaudoSinIdentificarController.php';
 const URLEXPORT = 'tesoreria/ingresos/controllers/RecaudoSinIdentificarExportController.php'
 var app = new Vue({

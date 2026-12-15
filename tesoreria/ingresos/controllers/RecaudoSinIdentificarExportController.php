@@ -1,4 +1,13 @@
 <?php
+/**
+ * RETIRED: the backend of an unfinished Vue search that nothing linked to,
+ * replaced by App\Treasury\UnclassifiedCollection (see docs/es/recaudo-por-clasificar.md). It built its SQL from the
+ * request, so it answers nothing; the code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
   use PhpOffice\PhpSpreadsheet\Cell\DataType;
   use PhpOffice\PhpSpreadsheet\IOFactory;
   use PhpOffice\PhpSpreadsheet\Spreadsheet;
