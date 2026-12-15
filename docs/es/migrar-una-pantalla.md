@@ -1,0 +1,158 @@
+# Migrar una pantalla legacy a la interfaz nueva
+
+El procedimiento para reemplazar una página legacy (`teso-*.php`, `cont-*.php`…)
+por una pantalla de la interfaz nueva. La versión en inglés es
+[../migrating-a-screen.md](../migrating-a-screen.md). Así se movieron los recaudos
+por clasificar, las comparaciones contables y los libros oficiales; sus commits
+(`feat(<módulo>): move … to the new interface`) son los ejemplos para leer.
+
+> **Estado.** El esquema meta (`modules/`, controladores con namespace) todavía no
+> está conectado ([Estado de adopción](arquitectura.md#estado-de-adopción)). Las
+> pantallas mencionadas arriba se construyeron con el esquema anterior (`App\<Modulo>`
+> más una clase delgada en `Controladores/`); son ejemplos del *método* y se moverán
+> al estándar. No copie su organización de carpetas.
+
+El principio: **mismos resultados, mejor estructura, un pull request por familia
+de pantallas**. Contabilidad debe ver las mismas filas, el mismo orden, los mismos
+totales y los mismos comprobantes después del cambio; lo que cambia es quién es
+dueño del código y cómo se prueba.
+
+## 1. Entender la página legacy
+
+- Lea la página y sus includes y archivos AJAX. Anote: las tablas que lee y
+  escribe, sus filtros, su permiso (opción de menú), sus salidas (pantalla, PDF,
+  Excel) y quién la enlaza (`grep -rn "nombre-pagina.php"`, entradas del menú).
+- Anote cada rareza: orden sin `ORDER BY`, un semáforo que miente, exportaciones
+  con campos ocultos, ramas inalcanzables. Decida cada una: **conservar** (por
+  defecto), **corregir** (deliberado y por escrito) o **descartar** (inalcanzable).
+- Busque en `docs/es/` una guía del área y lea [comprobantes.md](comprobantes.md)
+  si escribe comprobantes.
+
+## 2. Escribir el código de dominio en `modules/`
+
+Siga la [guía de código nuevo](guia-codigo-nuevo.md) y la de [nombres e idioma](nombres-e-idioma.md): filtros, filas,
+lector/escritor, generadores de PDF y Excel, una excepción `Invalid…`. Reproduzca
+las consultas y reglas legacy, con las rarezas que decidió conservar. Escriba cada
+rareza en el docblock de la clase.
+
+Las escrituras de comprobantes pasan por `VoucherStore`; si la pantalla legacy
+escribía distinto (sin cierre de periodo, descuadrado), la regla es *corregir al
+escribir* y la diferencia va en la guía.
+
+## 3. Probar
+
+Pruebas que replican el namespace (`tests/Unit/Modules/<Modulo>/<Funcionalidad>/`) ([pruebas.md](pruebas.md)):
+objetos de valor y cálculos sin base de datos; lectores y escritores contra una
+base de datos desechable con las columnas de producción. Cada rareza conservada y
+cada diferencia deliberada tiene una prueba que lleva su nombre.
+
+## 4. Demostrar la equivalencia
+
+Antes de que exista el controlador, compare lo viejo y lo nuevo con datos reales:
+
+- Ejecute la consulta legacy y la clase nueva sobre **copias de inquilinos** (el
+  commit que movió el reporte de recaudos por clasificar comparó 600 combinaciones
+  de filtros en cinco copias) y compare filas, orden y totales.
+- Para los escritores, reconstruya los documentos guardados (por ejemplo el
+  comprobante de cada recaudo guardado) con el código nuevo y compare las líneas.
+  Las diferencias deben tener explicación: ediciones posteriores de la pantalla
+  legacy, falta de parametrización, etc.
+- Ponga el resultado en el cuerpo del commit, con números simples.
+
+## 5. Construir el cascarón
+
+Solo registro y presentación; la lógica ya está en `modules/`.
+
+- **Controlador**: `app/Http/Controllers/<Modulo>/<Pantalla>Controller.php`
+  (`App\Http\Controllers\<Modulo>\…`), estilo Laravel: revisión de sesión,
+  `requirePermission()` en cada método (`checkPermiso('r', '<opción de menú>')`; la
+  variante JSON responde `{status: false, msg}`), leer la petición → clase de
+  `Modules\` → responder. Sin SQL. **No** agregue una clase a `Controladores/` ni cree
+  un archivo en `Modelos/`: ambos son legacy.
+- **Ruta**: `Rutas/<modulo>.php` (transitoria), URL en kebab-case que refleja la ruta
+  del menú, una ruta por página **y por endpoint al que envía Vue**.
+- **Vista**: `Vistas/<Modulo>/…` (transitoria): `headerAdmin($data)` …
+  `footerAdmin($data)`, directivas Vue, rótulos en español. El estado vacío y el de
+  carga son obligatorios. Se muestra con `getView(..., manual: true)`.
+- **Vue**: `assets/js/<Modulo>/…` (transitorio): envía a la ruta, muestra los errores
+  con `Swal`, guarda los filtros de la última búsqueda para el Excel.
+
+PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; el
+generador en `modules/` solo devuelve el objeto.
+
+Hasta que el router acepte controladores con namespace y `tools/scaffold` genere este
+esquema, no hay una forma soportada de conectar el paso 5; vea el
+[Estado de adopción](arquitectura.md#estado-de-adopción) y pregunte antes de empezar.
+
+## 6. Conectar el menú y retirar la página legacy
+
+1. Apunte la entrada del menú a la ruta nueva en
+   `Librerias/services/Navegacion/Utiles/Variables.php` (y toda página legacy que
+   enlace a la vieja, como el índice `teso-informes*.php`). Conserve la misma clave
+   de permiso para que los roles sigan funcionando. Una entrada obsoleta se retira
+   con `estado => 0`; la sincronización nunca borra filas.
+2. Marque cada página reemplazada con un docblock `RETIRED` **al comienzo**, que
+   diga dónde vive ahora la pantalla, y reenvíe los enlaces y favoritos viejos:
+
+   ```php
+   <?php
+   /**
+    * RETIRED: the report of unclassified collections now lives at
+    * tesoreria/informes/recaudos-por-clasificar
+    * (App\Http\Controllers\Tesoreria\ReporteRecaudosPorClasificarController,
+    * Modules\Tesoreria\RecaudoPorClasificar\ReporteRepository). This page only
+    * forwards old links there; the code below is kept only as a record.
+    */
+   header('Location: tesoreria/informes/recaudos-por-clasificar');
+   exit;
+   ?>
+   <?php
+   // …código viejo, intacto…
+   ```
+
+   Conserve los parámetros que otras páginas envían (`?idrecaudo=`). Los backends
+   a los que ya nada envía (Excel, PDF, AJAX) responden
+   `http_response_code(410); exit;`.
+3. No borre el código viejo ni lo edite más allá del encabezado: queda como
+   registro de lo que hacía la pantalla legacy.
+
+## 7. Documentar
+
+Agregue `docs/es/<pantalla>.md` en español, en el mismo pull request. Use
+[reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md) como
+plantilla. Contiene:
+
+1. Qué hace (filtros, columnas, salidas, permiso).
+2. Las reglas, en tabla donde ayude.
+3. Dónde vive el código (dominio, controlador, ruta, vista, Vue, pruebas).
+4. Endpoints (método, entrada, salida).
+5. Enlaces viejos (qué hacen las páginas retiradas).
+6. Cómo se verificó la equivalencia y las rarezas conservadas a propósito, cada
+   una con su prueba.
+7. Diferencias con la pantalla legacy, si las hay, con su razón.
+
+Enlace las guías relacionadas y actualice las de las pantallas vecinas si cambió
+un enlace.
+
+## 8. Commit y revisión
+
+- Commits atómicos, Conventional Commits en inglés: el código de dominio con sus
+  pruebas, luego el cascarón y el menú, luego el retiro y la guía, o un commit por
+  pantalla si es pequeña:
+  `feat(treasury): move the unclassified collections report to the new interface`.
+- El cuerpo dice qué se movió, qué quedó idéntico, cómo se verificó la
+  equivalencia y qué difiere a propósito.
+- El pull request lista lo que se verificó en el navegador. Los controladores, las
+  vistas y Vue no los cubre la suite de PHPUnit; no diga que se probaron.
+
+## Lista de verificación
+
+- [ ] Rarezas legacy listadas; cada una conservada / corregida / descartada
+- [ ] La lógica solo en `modules/`; nada en `modules/` lee superglobales ni envía salida
+- [ ] Sentencias preparadas; HTML escapado; permiso en cada método del controlador
+- [ ] Escrituras de comprobantes por `VoucherStore`
+- [ ] Pruebas por clase y por rareza conservada; suite en verde
+- [ ] Equivalencia comprobada en copias de inquilinos y escrita en el commit
+- [ ] El menú apunta a la ruta nueva; páginas viejas `RETIRED`, con reenvío o 410
+- [ ] `docs/es/<pantalla>.md` agregada; guías relacionadas enlazadas
+- [ ] Pint solo sobre las carpetas autocargadas (`composer lint`); commit convencional, en inglés, sin trailer de IA
