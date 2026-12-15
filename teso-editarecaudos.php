@@ -22,7 +22,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -311,14 +311,14 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 								<td>" . $_POST['dfuente'][$x] . "</td>
                                 <td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2) . "</td>
                             </tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 					$totalg = number_format((float) ($_POST['totalc'] ?? 0), 2, '.', '');
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
 				}
-				if ($_POST['totalc'] != '' && $_POST['totalc'] != 0) {
+				if ($_POST['totalc'] != '' && \App\LegacyNumber::of($_POST['totalc']) != 0) {
 					$_POST['letras'] = convertirdecimal($totalg, '.');
 				} else {
 					$_POST['letras'] = '';

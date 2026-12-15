@@ -26,7 +26,7 @@ $scrtop = 20 * (int) $totreg;
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
-	<title>IDEAL 10 SAS - Gestion humana</title>
+	<title>IDEAL 10 - Gestion humana</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -527,9 +527,9 @@ $scrtop = 20 * (int) $totreg;
 							switch ($_POST['porcinca']) {
 								case 1: {
 										$totaldias = $_POST['diasperiodo'];
-										$saldia = $_POST['salbas'] / 30;
-										$diasalmin = ($_POST['salmin'] / 30);
-										if ($totaldias > 2) {
+										$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
+										$diasalmin = (\App\LegacyNumber::divide($_POST['salmin'], 30));
+										if (\App\LegacyNumber::of($totaldias) > 2) {
 											$saldo1 = $saldia * 2;
 											$saldia2 = ($saldia * 66.667) / 100;
 											if ($saldia2 >= $diasalmin) {
@@ -537,7 +537,7 @@ $scrtop = 20 * (int) $totreg;
 											} else {
 												$saldia2g = $diasalmin;
 											}
-											$saldo2 = $saldia2g * ($totaldias - 2);
+											$saldo2 = $saldia2g * (\App\LegacyNumber::of($totaldias) - 2);
 											//100%
 											$_POST['idinca'][] = "";
 											$_POST['viginca'][] = $_POST['vigenciat'];
@@ -551,13 +551,13 @@ $scrtop = 20 * (int) $totreg;
 											$_POST['idinca'][] = "";
 											$_POST['viginca'][] = $_POST['vigenciat'];
 											$_POST['mesinca'][] = $_POST['periodo'];
-											$_POST['diasinca'][] = $totaldias - 2;
+											$_POST['diasinca'][] = \App\LegacyNumber::of($totaldias) - 2;
 											$_POST['valordiainca'][] = $saldia2g;
 											$_POST['valorinca'][] = round($saldo2);
 											$_POST['porvinca'][] = 66.667;
 											$_POST['tipinca'][] = $_POST['tipoinca'];
 										} else {
-											$saldo1 = round($saldia * $totaldias);
+											$saldo1 = round($saldia * \App\LegacyNumber::of($totaldias));
 											$_POST['idinca'][] = "";
 											$_POST['viginca'][] = $_POST['vigenciat'];
 											$_POST['mesinca'][] = $_POST['periodo'];
@@ -570,16 +570,16 @@ $scrtop = 20 * (int) $totreg;
 									}
 									break;
 								case 2: {
-										$saldia = $_POST['salbas'] / 30;
+										$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
 										$totaldias = $_POST['diasperiodo'];
-										$diasalmin = ($_POST['salmin'] / 30);
+										$diasalmin = (\App\LegacyNumber::divide($_POST['salmin'], 30));
 										$saldia2 = ($saldia * 66.667) / 100;
 										if ($saldia2 >= $diasalmin) {
 											$saldia2g = $saldia2;
 										} else {
 											$saldia2g = $diasalmin;
 										}
-										$saldo2 = $saldia2g * ($totaldias);
+										$saldo2 = $saldia2g * (\App\LegacyNumber::of($totaldias));
 										//66,667%
 										$_POST['idinca'][] = "";
 										$_POST['viginca'][] = $_POST['vigenciat'];
@@ -592,16 +592,16 @@ $scrtop = 20 * (int) $totreg;
 									}
 									break;
 								case 3: {
-										$saldia = $_POST['salbas'] / 30;
+										$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
 										$totaldias = $_POST['diasperiodo'];
-										$diasalmin = ($_POST['salmin'] / 30);
+										$diasalmin = (\App\LegacyNumber::divide($_POST['salmin'], 30));
 										$saldia2 = ($saldia * 50) / 100;
 										if ($saldia2 >= $diasalmin) {
 											$saldia2g = $saldia2;
 										} else {
 											$saldia2g =  $diasalmin;
 										}
-										$saldo2 = $saldia2g * ($totaldias);
+										$saldo2 = $saldia2g * (\App\LegacyNumber::of($totaldias));
 										//50%
 										$_POST['idinca'][] = "";
 										$_POST['viginca'][] = $_POST['vigenciat'];
@@ -627,10 +627,10 @@ $scrtop = 20 * (int) $totreg;
 							}
 							break;
 						case "180": {
-								$saldia = $_POST['salbas'] / 30;
+								$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
 								$totaldias = $_POST['diasperiodo'];
 								$saldia2 = ($saldia * 50) / 100;
-								$saldo2 = $saldia2 * ($totaldias);
+								$saldo2 = $saldia2 * (\App\LegacyNumber::of($totaldias));
 								//50%
 								$_POST['idinca'][] = "";
 								$_POST['viginca'][] = $_POST['vigenciat'];
@@ -656,8 +656,8 @@ $scrtop = 20 * (int) $totreg;
 						case "LM":
 						case "LP": {
 								$totaldias = $_POST['diasperiodo'];
-								$saldia = $_POST['salbas'] / 30;
-								$saldo1 = $saldia * $totaldias;
+								$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
+								$saldo1 = $saldia * \App\LegacyNumber::of($totaldias);
 								//100%
 								$_POST['idinca'][] = "";
 								$_POST['viginca'][] = $_POST['vigenciat'];
@@ -701,8 +701,8 @@ $scrtop = 20 * (int) $totreg;
 								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valorinca'][$x] ?? 0), 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
-					$sumtotal += $_POST['valorinca'][$x];
+					$_POST['totaldiasinca'] = \App\LegacyNumber::of($_POST['totaldiasinca']) + (\App\LegacyNumber::of($_POST['diasinca'][$x]));
+					$sumtotal += \App\LegacyNumber::of($_POST['valorinca'][$x]);
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
@@ -738,7 +738,7 @@ $scrtop = 20 * (int) $totreg;
 			</table>
 		</div>
 		<?php
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'], $fecha);
 			$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'], $fecha);

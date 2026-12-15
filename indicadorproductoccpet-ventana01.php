@@ -134,7 +134,7 @@ $linkbd = conectar_v7();
 				$co2 = $aux;
 				$i = 1 + $i;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>

@@ -116,8 +116,8 @@
 
 		$totalRecaudoCuenta = $recaudoPorCuenta;
 
-		$saldoPorRecaudar = $_POST['presupuestoDefinitivo'][$xx] - $totalRecaudoCuenta;
-		$enEjecucion = round((($totalRecaudoCuenta/$_POST['presupuestoDefinitivo'][$xx])*100),0);
+		$saldoPorRecaudar = \App\LegacyNumber::of($_POST['presupuestoDefinitivo'][$xx]) - $totalRecaudoCuenta;
+		$enEjecucion = round(((\App\LegacyNumber::divide($totalRecaudoCuenta, $_POST['presupuestoDefinitivo'][$xx]))*100),0);
 
 		
 

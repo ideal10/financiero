@@ -19,7 +19,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Activos fijos</title>
+	<title>IDEAL 10 - Activos fijos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -172,10 +172,10 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if ($_POST['nummul'] == "") {
@@ -237,7 +237,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 				$sqlr = "SELECT * FROM acti_montajes WHERE estado='S'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+				$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 				$cond2 = "";
 				if ($_POST['numres'] != "-1") {
@@ -245,7 +245,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 				}
 				$sqlr = "SELECT acti_montajes.orden, acti_montajes.fecha, acti_montajes.descripcion,acti_montajes.supervisor, actiubicacion.nombre, acti_tipo_cab.nombre FROM (acti_montajes LEFT JOIN actiubicacion ON acti_montajes.secretaria=actiubicacion.id_cc) LEFT JOIN acti_tipo_cab ON acti_montajes.tipo=acti_tipo_cab.id WHERE acti_montajes.estado='S' ORDER BY acti_montajes.orden";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$numcontrol = $_POST['nummul'] + 1;
+				$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 
 				$con = 1;
 				echo "
@@ -331,7 +331,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 					$iter2 = $aux;
 					$filas++;
 				}
-				if ($_POST['numtop'] == 0) {
+				if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 					echo "
 						<table class='inicio'>
 							<tr>

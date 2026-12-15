@@ -1,7 +1,7 @@
 <?php headerAdmin($data); ?>
 <div class="bg">
-    <div class="overflow-auto" style="height:70vh">
-        <ol class="list-group w-50">
+    <div class="menu-columns">
+        <ol class="list-group">
             <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/auxiliar-cuenta'">Auxiliar por cuenta</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/auxiliar-tercero'">Auxiliar por tercero</li>
             <li onclick="window.location.href='<?= URL ?>/contabilidad/reportes/auxiliar-cuenta-tercero'">Auxiliar por cuenta y tercero</li>

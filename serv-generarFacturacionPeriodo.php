@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("w", "serv-menuFacturacionNew.php")) {
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Servicios publicos</title>
+	<title>IDEAL 10 - Servicios publicos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -557,7 +557,7 @@ if (!checkPermisoLegacy("w", "serv-menuFacturacionNew.php")) {
 
 							//Consultar estado de factura a anterior cliente
 							if ($corte != '1') {
-								$corteAnterior = $corte - 1;
+								$corteAnterior = \App\LegacyNumber::of($corte) - 1;
 								$sqlConsultaFacturaAnterior = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
 								//echo $sqlConsultaFacturaAnterior;
 

@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>IDEAL 10 SAS - Presupuesto</title>
+    <title>IDEAL 10 - Presupuesto</title>
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -510,7 +510,7 @@ date_default_timezone_set("America/Bogota");
                     $iter1 = $iter2;
                     $iter2 = $aux;
                     $gas = $gas;
-                    $cuentagas = $cuentagas + $gas;
+                    $cuentagas = $cuentagas + \App\LegacyNumber::of($gas);
                     $_POST['cuentagas2'] = $cuentagas;
                     $total = number_format((float) ($total ?? 0), 2, $_SESSION["spdecimal"], "");
                     $_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]);

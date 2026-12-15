@@ -257,9 +257,7 @@ trait ObligacionesConsultasTrait
                 ($c["seccion_presupuestal"] ?? "").
                 ($c["bpim"] ?? "");
             $mapaCuentas[$llave] = $c;
-            if(!isset($mapaCuentasPorRubro[$c["rubro"]])){
-                $mapaCuentasPorRubro[$c["rubro"]] = $c;
-            }
+            $mapaCuentasPorRubro[$c["rubro"]] ??= $c;
         }
 
         $detalleRows = $this->select_all(
@@ -578,7 +576,13 @@ trait ObligacionesConsultasTrait
         }
     }
 
-    public function anularOrden(int $id){
+    /**
+     * Annuls the obligation, restores the RP balance and annuls its type 11
+     * voucher (header and lines, through VoucherStore, for $strUsuario).
+     *
+     * @throws \App\Accounting\Voucher\InvalidVoucherWrite
+     */
+    public function anularOrden(int $id, string $strUsuario = ""){
         $orden = $this->selectOrden($id);
         if(empty($orden)){
             return false;
@@ -604,10 +608,16 @@ trait ObligacionesConsultasTrait
         $this->update("UPDATE tesoordenpago_retenciones SET estado = ? WHERE id_orden = ?", ["N", $id]);
         $this->delete("DELETE FROM tesoordenpago_bases WHERE id_orden = ?", [$id]);
 
-        $this->update("UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->tipoComprobante]);
-        $this->update("UPDATE comprobante_det SET estado = ? WHERE numerotipo = ? AND tipo_comp = ?", [0, $id, $this->tipoComprobante]);
-
         $this->restaurarSaldoRpOrden($orden, $detalles);
+
+        $con = \App\Database::mysqli();
+        $key = new \App\Accounting\Voucher\VoucherKey((int) $this->tipoComprobante, $id);
+        if(new \App\Accounting\Voucher\VoucherReader($con)->activeHeaderExists($key)){
+            new \App\Accounting\Voucher\VoucherStore($con)->annul(
+                $key,
+                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario)
+            );
+        }
 
         return true;
     }

@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script src="JQuery/jquery-2.1.4.min.js"></script>
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 					<td class="titulos2">Accion</td>
 				</tr>
 				<?php
-				if ($_POST['oculto'] == 1) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 					$saludo1 = 'saludo1a';
 					$saludo2 = 'saludo2';
 					$sqlr = "SELECT * FROM tesopredioshistorico WHERE cedulacatastral='$_POST[codcat]' order by fecha desc";

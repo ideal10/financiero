@@ -180,6 +180,24 @@ final class TrialBalanceCalculatorTest extends TestCase
         $this->assertSame([2600.0, 800.0], [$this->line($result, '111005001')->openingBalance, $this->line($result, '111005001')->debits]);
     }
 
+    public function test_ledgers_that_open_their_own_connections_give_the_same_balance(): void
+    {
+        $con = $this->database();
+        $criteria = new TrialBalanceCriteria(5, '2026-03-01', '2026-03-31', costCenters: ['01'], withoutReversals: true);
+        $open = fn (): mysqli => new mysqli(
+            (string) getenv('PROPERTY_TAX_TEST_DB_HOST'),
+            (string) getenv('PROPERTY_TAX_TEST_DB_USER'),
+            (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'),
+            (string) $this->database,
+            (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306),
+        );
+
+        $calculator = new TrialBalanceCalculator($con);
+
+        $this->assertEquals($calculator->calculate($criteria, [$con]), $calculator->calculate($criteria, [$open]));
+        $this->assertEquals($calculator->calculate($criteria, [$con, $con], true), $calculator->calculate($criteria, [$open, $con], true));
+    }
+
     public function test_account_names_are_cut_to_100_characters(): void
     {
         $con = $this->database();

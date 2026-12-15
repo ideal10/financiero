@@ -41,11 +41,11 @@
 	while($row=$resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null){$tprd=$row[0];}
 	$tam=count((array) $_POST['docres']);   
     for($x=0;$x<$tam;$x++){if($_POST['lecesc'][$x] == "E"){$nomresponsable=$_POST['nomdes'][$x];}}
-	if ($_POST['trescrito'] == 1){$marca1="checked";}
+	if (\App\LegacyNumber::of($_POST['trescrito']) == 1){$marca1="checked";}
 	else {$marca1="";}
-	if ($_POST['trtelefono'] == 1){$marca2="checked";}
+	if (\App\LegacyNumber::of($_POST['trtelefono']) == 1){$marca2="checked";}
 	else {$marca2="";}
-	if ($_POST['trcorreo'] == 1){$marca3="checked";}
+	if (\App\LegacyNumber::of($_POST['trcorreo']) == 1){$marca3="checked";}
 	else {$marca3="";}
 	$styleline = ['width' => 0.3, 'cap' => 'butt', 'join' => 'miter', 'dash' => '10,5', 'phase' => 0, 'color' => [0, 0, 0]];
 	//------------PRIMER COMPROVANTE------------------------	

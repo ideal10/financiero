@@ -21,7 +21,7 @@ if (!checkPermisoLegacy("w", "inve-buscatipomov.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -217,7 +217,7 @@ if (!checkPermisoLegacy("w", "inve-buscatipomov.php")) {
 				<td></td>
 				<td class="saludo1">Codigo Tipo Mov.:</td>
 				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST['tipom'] == "") echo 3;
-																											else echo $_POST['tipom'] + 2; ?>" readonly=readonly></td>
+																											else echo \App\LegacyNumber::of($_POST['tipom']) + 2; ?>" readonly=readonly></td>
 
 				<td width="119" class="saludo1">Codigo Reversi&oacute;n:</td>
 				<td valign="middle"><input type="text" id="numrev" name="numrev" size="10" value="<?php echo $_POST['numrev'] ?>" readonly=readonly></td>
@@ -241,7 +241,7 @@ if (!checkPermisoLegacy("w", "inve-buscatipomov.php")) {
 		if (!mysqli_query($linkbd, $sqlr)) {
 			echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 		} else {
-			$sqlr = "insert into almtipomov (codigo,tipom,nombre,estado) values ('$_POST[numero]','" . ($_POST['tipom'] + 2) . "','$_POST[nombre]','S')";
+			$sqlr = "insert into almtipomov (codigo,tipom,nombre,estado) values ('$_POST[numero]','" . (\App\LegacyNumber::of($_POST['tipom']) + 2) . "','$_POST[nombre]','S')";
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 			} else {

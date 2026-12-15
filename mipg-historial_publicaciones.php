@@ -1,4 +1,13 @@
 <?php
+/**
+ * RETIRED: the history of the legacy publications (infor_interes), which are
+ * no longer shown. Every active publication, general (ideal-10.com) and the
+ * entity's own, is listed at principal/publicaciones (App\Home\Publications);
+ * this page only forwards old links there. The code below is kept only as a
+ * record.
+ */
+header('Location: principal/publicaciones');
+exit;
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
@@ -21,7 +30,7 @@
 		<meta charset="utf-8"/>
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
 		<meta name="viewport" content="user-scalable=no">
-		<title>IDEAL 10 SAS - Herramientas MIPG</title>
+		<title>IDEAL 10 - Herramientas MIPG</title>
 		<link href="favicon.ico" rel="shortcut icon"/>
 		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />

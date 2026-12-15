@@ -115,11 +115,18 @@ const app = {
                 formData.append("tipo",this.selectModificacion);
                 formData.append("acto",flag);
                 this.isLoading = true;
-                const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
-                const objData = await response.json();
-                this.isLoading = false;
-                this.arrActos = objData.actos;
-                this.arrActosPlaneacion = objData.actos_planeacion
+                try{
+                    const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
+                    const objData = await response.json();
+                    this.arrActos = objData.actos;
+                    this.arrActosPlaneacion = objData.actos_planeacion
+                }catch(error){
+                    this.arrActos = [];
+                    this.arrActosPlaneacion = [];
+                    Swal.fire("Error","No se pudieron cargar los actos administrativos","error");
+                }finally{
+                    this.isLoading = false;
+                }
             }
         },
 
@@ -133,21 +140,26 @@ const app = {
                 formData.append("actualizar",type);
                 
                 this.isLoading = true;
-                const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActoDetalle",{"method":"POST",body:formData});
-                const objData = await response.json();
-                this.isLoading = false;
+                try{
+                    const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActoDetalle",{"method":"POST",body:formData});
+                    const objData = await response.json();
 
-                this.arrDetalle = objData.detalle;
+                    this.arrDetalle = objData.detalle;
 
-                if(this.intTipoModificacion == 1){
-                    this.arrActosPlaneacion = objData.actos_planeacion;
+                    if(this.intTipoModificacion == 1){
+                        this.arrActosPlaneacion = objData.actos_planeacion;
 
-                    if(objData.plan_acuerdo_id != 0){
-                        this.isActoPlaneacion = true;
-                        this.selectActoPlaneacion = objData.plan_acuerdo_id;
+                        if(objData.plan_acuerdo_id != 0){
+                            this.isActoPlaneacion = true;
+                            this.selectActoPlaneacion = objData.plan_acuerdo_id;
+                        }
                     }
+                }catch(error){
+                    this.arrDetalle = [];
+                    Swal.fire("Error","No se pudo cargar el detalle del acto administrativo","error");
+                }finally{
+                    this.isLoading = false;
                 }
-                
             }
         },
 

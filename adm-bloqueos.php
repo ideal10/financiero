@@ -24,7 +24,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
@@ -128,7 +128,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 					<select name="ages">
 						<option value="">Seleccione...</option>
 						<?php
-						for ($x = ($_POST['vigenciaact'] - 20); $x <= ($_POST['vigenciaact'] + 5); $x++) {
+						for ($x = (\App\LegacyNumber::of($_POST['vigenciaact']) - 20); $x <= (\App\LegacyNumber::of($_POST['vigenciaact']) + 5); $x++) {
 
 							if ($_POST['ages'] == $x) {
 								echo "<option value='$x' SELECTED>$x</option>";
@@ -317,7 +317,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 								<td style='width:15%;text-align:Center;'>
 									<select name='vigt[]'>
 										<option value=''>Seleccione...</option>";
-					for ($x = ($_POST['vigenciaact'] - 20); $x <= ($_POST['vigenciaact'] + 5); $x++) {
+					for ($x = (\App\LegacyNumber::of($_POST['vigenciaact']) - 20); $x <= (\App\LegacyNumber::of($_POST['vigenciaact']) + 5); $x++) {
 						if ($vig == $x) {
 							echo "<option value='$x' SELECTED>$x</option>";
 						} else {

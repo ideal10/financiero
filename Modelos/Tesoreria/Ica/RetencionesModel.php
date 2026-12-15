@@ -147,7 +147,7 @@
 			$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
 
 			//********Comprobante contable sanciones
-			if($this->intValorSanciones > 0){
+			if((float)$this->intValorSanciones > 0){
 
 				$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial <= '$this->strFecha')";
 				$requestDet = $this->select_all($sql);
@@ -179,7 +179,7 @@
 
 			}
 			//********Comprobante contable intereses
-			if($this->intValorIntereses > 0){
+			if((float)$this->intValorIntereses > 0){
 
 				$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial <= '$this->strFecha')";
 				$requestDet = $this->select_all($sql);
@@ -396,7 +396,7 @@
 					$request[$key]["nombre"] = $nombreR['nombre'];
 				}
 			
-			$totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+			$totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
 			$totalPages = $totalPages == 0 ? 1 : $totalPages;
 
 			$startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));

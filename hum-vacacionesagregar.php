@@ -16,7 +16,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
-	<title>IDEAL 10 SAS - Gestion humana</title>
+	<title>IDEAL 10 - Gestion humana</title>
 	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$pf[] = [];
 		$pfcp = [];
-		if ($_POST['vactodos'] == 1) {
+		if (\App\LegacyNumber::of($_POST['vactodos']) == 1) {
 			$checkt = " checked";
 		} else {
 			$checkt = " ";
@@ -382,8 +382,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST['oculto'] == '4') {
 					$totaldias = $_POST['diasperiodo'];
-					$saldia = $_POST['salbas'] / 30;
-					$saldo1 = $saldia * $totaldias;
+					$saldia = \App\LegacyNumber::divide($_POST['salbas'], 30);
+					$saldo1 = $saldia * \App\LegacyNumber::of($totaldias);
 					$_POST['viginca'][] = $_POST['vigenciat'];
 					$_POST['mesinca'][] = $_POST['periodo'];
 					$_POST['diasinca'][] = $totaldias;
@@ -415,8 +415,8 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;'>$ " . number_format((float) ($_POST['valorinca'][$x] ?? 0), 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
-					$sumtotal += $_POST['valorinca'][$x];
+					$_POST['totaldiasinca'] = \App\LegacyNumber::of($_POST['totaldiasinca']) + (\App\LegacyNumber::of($_POST['diasinca'][$x]));
+					$sumtotal += \App\LegacyNumber::of($_POST['valorinca'][$x]);
 					$aux = $co;
 					$co = $co2;
 					$co2 = $aux;
@@ -464,7 +464,7 @@ date_default_timezone_set("America/Bogota");
 						</script>";
 			}
 		}
-		if ($_POST['oculto'] == 2) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 			$consec = selconsecutivo('hum_vacaciones', 'num_vaca');
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'], $fecha);
 			$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";

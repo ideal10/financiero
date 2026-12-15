@@ -235,7 +235,7 @@ $totalSinIva=0;
 			$pdf->SetY(81+($i*3.7));
 			$pdf->Cell(170);
 			$pdf->Cell(25,10,number_format((float) ($_POST['dvalores'][$i] ?? 0),2,",","."),0,1,'R');//v/tot
-			$totalSinIva += $_POST['dvalores'][$i];
+			$totalSinIva += \App\LegacyNumber::of($_POST['dvalores'][$i]);
 		  }
 		 else
 		 {

@@ -264,11 +264,11 @@
  	preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$fecha);
 
  	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='26' AND vigencia='$fecha[1]'";
-	$res = mysqli_query($linkbd,$sqlr);
+	$res = isset($linkbd) ? mysqli_query($linkbd,$sqlr) : null;
 	while($row=$res instanceof \mysqli_result ? mysqli_fetch_assoc($res) : null)
 	{
 		$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
-		$res1 = mysqli_query($linkbd,$sqlr1);
+		$res1 = isset($linkbd) ? mysqli_query($linkbd,$sqlr1) : null;
 		$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 		$persona = buscatercero($row1[0]);
 		$cargo = $row1[1];

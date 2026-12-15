@@ -14,7 +14,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Servicios publicos</title>
+	<title>IDEAL 10 - Servicios publicos</title>
 	<style>
 		form input[type='text'] {
 			width: 100%;

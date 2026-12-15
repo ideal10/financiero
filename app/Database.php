@@ -186,18 +186,20 @@ final class Database
     }
 
     /**
-     * Opens a persistent connection, optionally to a network member's
-     * database (see configFor()).
+     * Opens a connection, optionally to a network member's database (see
+     * configFor()). It is persistent unless $persistent is false, as for the
+     * extra connections a request opens to run queries side by side (see
+     * ParallelSelect), which should not stay open in every worker.
      *
      * @throws RuntimeException when the connection fails, whatever the mysqli_report() mode
      */
-    public static function mysqli(?string $database = null, ?string $username = null): mysqli
+    public static function mysqli(?string $database = null, ?string $username = null, bool $persistent = true): mysqli
     {
         $config = self::configFor($database, $username);
 
         try {
             $connection = mysqli_connect(
-                'p:'.$config['host'],
+                ($persistent ? 'p:' : '').$config['host'],
                 $config['username'],
                 $config['password'],
                 $config['database'],

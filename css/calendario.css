@@ -156,3 +156,21 @@
 	color: #fff;
 	font-weight: 600;
 }
+
+/*
+ * Date fields calendario.js turned into dd/mm/aaaa text fields: the calendar icon the
+ * browser drew, in the 32px at the right that open the calendar (fc_iconWidth).
+ */
+input[data-fc-date] {
+	padding-right: 32px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960' fill='%234b5563'%3E%3Cpath d='M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Zm0-480h560v-80H200v80Zm0 0v-80 80Z'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 10px center;
+	background-size: 15px 15px;
+	cursor: text;
+}
+
+input[data-fc-date]:disabled,
+input[data-fc-date][readonly] {
+	background-image: none;
+}

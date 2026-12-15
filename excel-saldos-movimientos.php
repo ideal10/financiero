@@ -29,14 +29,14 @@
             $saldoinicial=$_POST['saldoinic'][$x];
             $debitos=$_POST['debitosc'][$x];
             $creditos=$_POST['creditosc'][$x];
-            $salfinal=($saldoinicial+$debitos-$creditos);
+            $salfinal=(\App\LegacyNumber::of($saldoinicial)+\App\LegacyNumber::of($debitos)-\App\LegacyNumber::of($creditos));
             if($_POST['reglas']=='1')
             {
                 $cuentasCredito = [2,3,4,9];
                 $evaluaCuentaCreditoArray = esta_en_array($cuentasCredito,substr($_POST['cuentac'][$x],0,1));
                 if($evaluaCuentaCreditoArray == 1)
                 {
-                    $saldoinicial=$saldoinicial*(-1);
+                    $saldoinicial=\App\LegacyNumber::of($saldoinicial)*(-1);
                     $salfinal=$salfinal*(-1);
                 }
                 else
@@ -51,9 +51,9 @@
                 $objPHPExcel->setActiveSheetIndex(0)
                 ->setCellValue("A$row", 'D')
                 ->setCellValue("B$row", $ncuentas)
-                ->setCellValue("C$row", round($saldoinicial,2))
-                ->setCellValue("D$row", round($debitos,2))
-                ->setCellValue("E$row", round($creditos,2))
+                ->setCellValue("C$row", round(\App\LegacyNumber::of($saldoinicial),2))
+                ->setCellValue("D$row", round(\App\LegacyNumber::of($debitos),2))
+                ->setCellValue("E$row", round(\App\LegacyNumber::of($creditos),2))
                 ->setCellValue("F$row", round($salfinal,2))
                 ->setCellValue("G$row", round($salfinal,2));
                 $row++;
@@ -64,9 +64,9 @@
                 $objPHPExcel->setActiveSheetIndex(0)
                 ->setCellValue("A$row", 'D')
                 ->setCellValue("B$row", $ncuentas)
-                ->setCellValue("C$row", round($saldoinicial,2))
-                ->setCellValue("D$row", round($debitos,2))
-                ->setCellValue("E$row", round($creditos,2))
+                ->setCellValue("C$row", round(\App\LegacyNumber::of($saldoinicial),2))
+                ->setCellValue("D$row", round(\App\LegacyNumber::of($debitos),2))
+                ->setCellValue("E$row", round(\App\LegacyNumber::of($creditos),2))
                 ->setCellValue("F$row", round($salfinal,2))
                 ->setCellValue("G$row", round($salfinal,2));
                 $row++;

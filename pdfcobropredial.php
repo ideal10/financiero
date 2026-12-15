@@ -120,7 +120,7 @@
 		$cont=0;
 		while($cont<count((array) $_POST['dvigencias'])){
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){	
-				$interes = $_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
+				$interes = \App\LegacyNumber::of($_POST['dinteres1'][$cont])+\App\LegacyNumber::of($_POST['dipredial'][$cont]);
 				$pdf->Cell(25,4,''.$_POST['dvaloravaluo'][$cont],'LBR',0,'C');
 				$pdf->Cell(10,4,''.$_POST['dvigencias'][$cont],'LBR',0,'C');
 				$pdf->Cell(10,4,''.$_POST['dtasavig'][$cont].' xmil','LBR',0,'C');

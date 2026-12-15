@@ -291,7 +291,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 				}
 			}
 
-			$age = substr($fecha,0,4);
+			$age = is_array($fecha) ? null : substr($fecha,0,4);
 			$posy=$pdf->GetY();
 			$pdf->SetY($posy+10);
 			$pdf->Cell(0.5);
@@ -336,7 +336,7 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			$pdf->Cell(10,4,$ha,0,0,'L');
 			$pdf->Cell(10,4,$m2,0,0,'L');
 			$pdf->Cell(10,4,$ac,0,0,'L');
-			$pdf->Cell(50,4,$fecha,0,0,'L');
+			$pdf->Cell(50,4,is_array($fecha) ? "" : $fecha,0,0,'L');
 
 			//************************************************************************************
 
@@ -447,8 +447,8 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 			$pdf->MultiCell(195,4,mb_convert_encoding('De conformidad con el decreto 2150 de 1995, la firma mecánica aquí plasmada tiene validez para todos los efectos legales.', 'ISO-8859-1'),0,'J');
 			$pdf->MultiCell(195,4,'',0,0,'');
 			$meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-			$dias = substr($fecha,8,2);
-			$mes = substr($fecha,5,2);
+			$dias = is_array($fecha) ? null : substr($fecha,8,2);
+			$mes = is_array($fecha) ? null : substr($fecha,5,2);
 			$mes = (int) $mes;
 			$pdf->MultiCell(195,4,mb_convert_encoding('Dada en '.$rs.' a los '.strtoupper(convertir($dias)).' ('.$dias.') días del mes de '.$meses[$mes-1].' de '.strtoupper(convertir($age)).' ('.$age.').', 'ISO-8859-1'),0,'J');
 			$pdf->SetFont('Arial','B',10);		

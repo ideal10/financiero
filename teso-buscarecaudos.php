@@ -14,7 +14,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -204,10 +204,10 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_GET['numpag'] != "") {
 			$oculto = $_POST['oculto'];
-			if ($oculto != 2) {
+			if (\App\LegacyNumber::of($oculto) != 2) {
 				$_POST['numres'] = $_GET['limreg'];
-				$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-				$_POST['nummul'] = $_GET['numpag'] - 1;
+				$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+				$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 			}
 		} else {
 			if ($_POST['nummul'] == "") {

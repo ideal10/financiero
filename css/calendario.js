@@ -26,7 +26,7 @@ var fc_baseUrl = document.currentScript && document.currentScript.src
 	link.id = 'fc-stylesheet';
 	link.rel = 'stylesheet';
 	link.type = 'text/css';
-	link.href = fc_baseUrl + 'calendario.css?v=20261209';
+	link.href = fc_baseUrl + 'calendario.css?v=20261213';
 	(document.head || document.getElementsByTagName('head')[0]).appendChild(link);
 })();
 
@@ -44,20 +44,135 @@ document.addEventListener('mousedown', function fc_closeOnOutsideClick(event) {
 
 /**
  * Date fields (<input type="date">) inside an element marked data-calendario, as the whole
- * new interface is (#myapp in Vistas/Templates/headerAdmin.php), keep the browser's field,
- * but its calendar icon opens this calendar instead of the browser's. A field marked
- * data-calendario="no" keeps the browser's calendar; disabled and read-only fields are left
- * alone.
+ * new interface is (#myapp in Vistas/Templates/headerAdmin.php), show their date as
+ * dd/mm/aaaa (see fc_convertDateField below) and their calendar icon opens this calendar.
+ * A field marked data-calendario="no" keeps the browser's field and calendar; the calendar
+ * of disabled and read-only fields does not open.
  */
 var fc_iconWidth = 32;
 document.addEventListener('click', function fc_openForDateFields(event) {
 	var field = event.target;
-	if (!field.matches || !field.matches('input[type="date"]') || field.disabled || field.readOnly) { return; }
+	if (!field.matches || !field.matches(fc_dateFieldSelector) || field.disabled || field.readOnly) { return; }
 	var marked = field.closest('[data-calendario]');
 	if (!marked || marked.getAttribute('data-calendario') == 'no') { return; }
 	if (event.clientX < field.getBoundingClientRect().right - fc_iconWidth) { return; }
 	event.preventDefault();
 	displayCalendar(field);
+}, true);
+
+/**
+ * The browser draws <input type="date"> in its own language, so an English browser shows
+ * month/day/year. Each date field marked as above becomes a text field (data-fc-date) that
+ * shows and takes the date as day/month/year (dd/mm/aaaa) but still reads and writes its
+ * value property as YYYY-MM-DD, as the date field did: v-model, :value and the scripts
+ * that read .value keep working unchanged. Its calendar icon is drawn by calendario.css.
+ * Fields are converted when they enter the page, including those Vue renders later.
+ */
+var fc_dateFieldSelector = 'input[type="date"], input[data-fc-date]';
+var fc_valueProperty = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+function fc_isValidDate(year, month, day) {
+	return year >= 1 && month >= 1 && month <= 12 && day >= 1 && day <= new Date(year, month, 0).getDate();
+}
+
+/** "2026-12-13" as "13/12/2026"; anything that is not a valid YYYY-MM-DD date as "", as a date field drops it. */
+function fc_isoToDayFirst(value) {
+	var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value == null ? '' : String(value));
+	if (!match || !fc_isValidDate(+match[1], +match[2], +match[3])) { return ''; }
+	return match[3] + '/' + match[2] + '/' + match[1];
+}
+
+/** "13/12/2026" as "2026-12-13"; an incomplete or invalid date as "", as a date field reports it. */
+function fc_dayFirstToIso(text) {
+	var match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+	if (!match || !fc_isValidDate(+match[3], +match[2], +match[1])) { return ''; }
+	return match[3] + '-' + match[2] + '-' + match[1];
+}
+
+/**
+ * Formats what was typed as dd/mm/aaaa: digits only, a slash before the month and the year
+ * once their digits start. A slash typed after a single digit of the day or the month pads
+ * it ("1/" is "01"), and a pasted YYYY-MM-DD date is turned around.
+ */
+function fc_maskDayFirst(text) {
+	if (/^\s*\d{4}-\d{2}-\d{2}\s*$/.test(text)) { return fc_isoToDayFirst(text.trim()); }
+	var parts = text.replace(/[^\d\/]/g, '').split('/');
+	var digits = '';
+	for (var i = 0; i < parts.length; i++) {
+		var closed = i < parts.length - 1;
+		digits += closed && i < 2 && digits.length == i * 2 && parts[i].length == 1 ? '0' + parts[i] : parts[i];
+	}
+	digits = digits.substring(0, 8);
+	var out = digits.substring(0, 2);
+	if (digits.length > 2) { out += '/' + digits.substring(2, 4); }
+	if (digits.length > 4) { out += '/' + digits.substring(4); }
+	return out;
+}
+
+/** The position in a masked text right after its count-th digit. */
+function fc_positionAfterDigits(text, count) {
+	if (count <= 0) { return 0; }
+	for (var i = 0, seen = 0; i < text.length; i++) {
+		if (/\d/.test(text.charAt(i)) && ++seen == count) { return i + 1; }
+	}
+	return text.length;
+}
+
+function fc_convertDateField(field) {
+	if (field.fc_dayFirst) { return; }
+	var marked = field.closest('[data-calendario]');
+	if (!marked || marked.getAttribute('data-calendario') == 'no') { return; }
+	var value = fc_valueProperty.get.call(field);
+	field.fc_dayFirst = true;
+	field.setAttribute('data-fc-date', '');
+	field.type = 'text';
+	field.maxLength = 10;
+	field.inputMode = 'numeric';
+	field.autocomplete = 'off';
+	if (!field.hasAttribute('placeholder')) { field.placeholder = 'dd/mm/aaaa'; }
+	Object.defineProperty(field, 'value', {
+		configurable: true,
+		get: function () { return fc_dayFirstToIso(fc_valueProperty.get.call(this)); },
+		set: function (iso) { fc_valueProperty.set.call(this, fc_isoToDayFirst(iso)); }
+	});
+	field.value = value;
+}
+
+function fc_convertDateFieldsIn(node) {
+	if (node.nodeType != 1) { return; }
+	if (node.matches(fc_dateFieldSelector)) { fc_convertDateField(node); }
+	var fields = node.querySelectorAll(fc_dateFieldSelector);
+	for (var i = 0; i < fields.length; i++) { fc_convertDateField(fields[i]); }
+}
+
+new MutationObserver(function fc_convertAddedDateFields(records) {
+	for (var i = 0; i < records.length; i++) {
+		for (var j = 0; j < records[i].addedNodes.length; j++) { fc_convertDateFieldsIn(records[i].addedNodes[j]); }
+	}
+}).observe(document.documentElement, { childList: true, subtree: true });
+
+if (document.readyState == 'loading') {
+	document.addEventListener('DOMContentLoaded', function () { fc_convertDateFieldsIn(document.body); });
+} else {
+	fc_convertDateFieldsIn(document.body);
+}
+
+/**
+ * Masks a converted field as the user types, in the capture phase so v-model reads the
+ * masked text. The caret stays after the same digit, or at the end if it was there.
+ */
+document.addEventListener('input', function fc_maskDateFields(event) {
+	var field = event.target;
+	if (!field.fc_dayFirst) { return; }
+	var text = fc_valueProperty.get.call(field);
+	var masked = fc_maskDayFirst(text);
+	if (masked == text) { return; }
+	var caret = field.selectionStart;
+	var position = caret >= text.length
+		? masked.length
+		: fc_positionAfterDigits(masked, text.substring(0, caret).replace(/\D/g, '').length);
+	fc_valueProperty.set.call(field, masked);
+	field.setSelectionRange(position, position);
 }, true);
 
 function getCalendar(fieldId)
@@ -124,7 +239,7 @@ function floobleCalendar()
 function fc_setElement(formElement)
 {
 	this.element = formElement;
-	this.format = this.element.type == 'date' ? 'YYYY-MM-DD' : this.element.title;
+	this.format = this.element.type == 'date' || this.element.fc_dayFirst ? 'YYYY-MM-DD' : this.element.title;
 	this.value = this.element.value;
 	this.id = this.element.id;
 	this.mode = 1;
@@ -284,10 +399,22 @@ function fc_show()
 		this.div.innerHTML = this.generateHTML();
 		document.body.appendChild(this.div);
 	}
+	// Under the field, aligned to its left edge; shifted left (or above the field) when
+	// that would leave the window, as for date fields at the right end of a filter bar.
 	var rect = this.element.getBoundingClientRect();
-	this.div.style.left = (rect.left + window.pageXOffset) + 'px';
-	this.div.style.top = (rect.bottom + window.pageYOffset + 1) + 'px';
-	this.div.style.display =  'block';
+	this.div.style.visibility = 'hidden';
+	this.div.style.display = 'block';
+	var width = this.div.offsetWidth;
+	var height = this.div.offsetHeight;
+	var viewportWidth = document.documentElement.clientWidth;
+	var viewportHeight = document.documentElement.clientHeight;
+	var left = rect.left;
+	if (left + width > viewportWidth) { left = Math.max(0, Math.min(rect.right, viewportWidth) - width); }
+	var top = rect.bottom + 1;
+	if (top + height > viewportHeight && rect.top - height - 1 >= 0) { top = rect.top - height - 1; }
+	this.div.style.left = (left + window.pageXOffset) + 'px';
+	this.div.style.top = (top + window.pageYOffset) + 'px';
+	this.div.style.visibility = '';
 	this.shown = true;
 	fc_openCal = this;
 }

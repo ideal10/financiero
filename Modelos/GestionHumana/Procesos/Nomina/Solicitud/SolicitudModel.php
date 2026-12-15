@@ -31,7 +31,7 @@
                 $request = $this->insert($sql,[$this->intVigenciaV,$this->intConsecutivo,$this->strDescripcion,$this->intTotal,$this->intLiquidacion,$this->strFecha]);
                 $return = $request;
                 $sqlNom = "UPDATE hum_nom_cdp_rp SET solicitud=? WHERE nomina = $this->intLiquidacion AND estado = 'S'";
-                $this->update($sqlNom,[$this->selectConsecutivo()-1]);
+                $this->update($sqlNom,[$this->intConsecutivo]);
             }else{
                 $return = "existe";
             }
@@ -110,7 +110,7 @@
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
 
-            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = intval($totalRecords > 0 && (float) $intPaginas != 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));

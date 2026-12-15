@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script>
 		function validar() {
@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['vigenciadoc'] = $row[3];
 					$_POST['fechacxp'] = $row[2];
 					$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
-					$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
+					$_POST['valorpagar'] = \App\LegacyNumber::of($_POST['valororden']) - \App\LegacyNumber::of($_POST['retenciones']);
 					$_POST['bop'] = "";
 					$_POST['medioDePago'] = $row[19];
 					if ($_POST['medioDePago'] == '')
@@ -738,7 +738,7 @@ date_default_timezone_set("America/Bogota");
 								<input name='dvalores[]' value='" . $row2[4] . "' type='hidden'>" . number_format((float) ($row2[4] ?? 0), 2, ',', '.') . "
 							</td>
 						</tr>";
-				$_POST['totalc'] = $_POST['totalc'] + $row2[4];
+				$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $row2[4];
 				$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 				$aux = $iter;
 				$iter = $iter2;
@@ -784,7 +784,7 @@ date_default_timezone_set("America/Bogota");
 			while ($rowdes = $resdes instanceof \mysqli_result ? mysqli_fetch_row($resdes) : null) {
 				$val2 = $rowdes[7];
 				$val3 = $_POST['ddesvalores'][$x];
-				$valordes = round(($valor / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+				$valordes = round((\App\LegacyNumber::divide($valor, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 0);
 				$total += $valordes;
 			}
 			//echo $arreglocuenta[$_POST[dcuentas][$j]]." hola <br>";
@@ -833,9 +833,9 @@ date_default_timezone_set("America/Bogota");
 			$numrub = 0;
 			$totpago = 0;
 			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-				if ($_POST['dvalores'][$x] > 0) {
+				if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0) {
 					$numrub += 1;
-					$totpago += $_POST['dvalores'][$x];
+					$totpago += \App\LegacyNumber::of($_POST['dvalores'][$x]);
 				}
 			}
 			$totaldes = is_array($_POST['ddesvalores']) ? array_sum($_POST['ddesvalores']) : null;
@@ -889,11 +889,11 @@ date_default_timezone_set("America/Bogota");
 											$valordes = 0;
 											$val2 = 0;
 											$val2 = $rowdes['porcentaje'];
-											if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
-												$valordes = round(($row2[4] / $_POST['valororden']) * ($val2 / 100) * $_POST['ddesvalores'][$x], 0);
+											if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['terceros'] == 1) {
+												$valordes = round((\App\LegacyNumber::divide($row2[4], $_POST['valororden'])) * ($val2 / 100) * \App\LegacyNumber::of($_POST['ddesvalores'][$x]), 0);
 												//$valordes=round(($rw['base']*$rowdes['retencion']/100)*($rowdes['porcentaje']/100),0);
 											} else {
-												$valordes = round(($row2[4] / $_POST['valororden']) * ($val2 / 100) * $_POST['ddesvalores'][$x], 0);
+												$valordes = round((\App\LegacyNumber::divide($row2[4], $_POST['valororden'])) * ($val2 / 100) * \App\LegacyNumber::of($_POST['ddesvalores'][$x]), 0);
 											}
 											$valopb -= $valordes;
 

@@ -1,4 +1,21 @@
 <?php
+/**
+ * RETIRED: the Excel of Comparar nómina - egresos (hasta 2025 and 2026) was
+ * built from the last report the page left in the session
+ * (`$_SESSION['datos_nomia_egreso_excel']`). The screens now live at
+ * contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025
+ * and contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen.php,
+ * App\Accounting\SourceDocumentComparison), and export their own Excel from
+ * the filters of the last comparison, with the same columns, a status column
+ * and totals. Nothing links here any more, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-documento-origen.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos');
+exit;
+?>
+<?php
 	use PhpOffice\PhpSpreadsheet\IOFactory;
 	use PhpOffice\PhpSpreadsheet\Spreadsheet;
 	use PhpOffice\PhpSpreadsheet\Style\Alignment;

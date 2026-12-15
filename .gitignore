@@ -37,3 +37,4 @@ logs/
 
 # Tenant file storage (App\Storage)
 /storage/
+/resources/editor/node_modules

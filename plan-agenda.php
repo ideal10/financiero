@@ -56,7 +56,7 @@ $now = (int) date('G') * 60 + (int) date('i');
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Herramientas MIPG</title>
+    <title>IDEAL 10 - Herramientas MIPG</title>
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet">
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet">
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet">

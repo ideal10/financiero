@@ -82,8 +82,8 @@
     {
         $total = 0;
         $porcentaje = 0;
-        $total = $_POST['dsaldoant'][$xx] - $_POST['dsaldo'][$xx];
-        $porcentaje=round(((($_POST['dsaldoant'][$xx] - $_POST['dsaldo'][$xx])/$_POST['dsaldo'][$xx])*100),2);
+        $total = \App\LegacyNumber::of($_POST['dsaldoant'][$xx]) - \App\LegacyNumber::of($_POST['dsaldo'][$xx]);
+        $porcentaje=round(((\App\LegacyNumber::divide(\App\LegacyNumber::of($_POST['dsaldoant'][$xx]) - \App\LegacyNumber::of($_POST['dsaldo'][$xx]), $_POST['dsaldo'][$xx]))*100),2);
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$i", $_POST['dcuentas'][$xx], DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$i", $_POST['dncuentas'][$xx], DataType :: TYPE_STRING)

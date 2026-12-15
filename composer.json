@@ -9,7 +9,8 @@
         "tecnickcom/tcpdf": "^6.11",
         "mitoteam/jpgraph": "^10.5",
         "league/flysystem": "^3.36",
-        "symfony/uid": "^8.1"
+        "symfony/uid": "^8.1",
+        "league/commonmark": "^2.8"
     },
     "config": {
         "policy": {

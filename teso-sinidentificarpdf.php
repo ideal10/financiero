@@ -1,4 +1,16 @@
 <?php
+/**
+ * RETIRED: the unclassified collection receipt is now printed from
+ * tesoreria/recaudos/por-clasificar/ver/{number}
+ * (App\Treasury\UnclassifiedCollection\CollectionPdf),
+ * with every line of the collection. Nothing links to
+ * this page any more, so it answers 410 Gone; the code below is kept only as
+ * a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
 	require_once("tcpdf/tcpdf_include.php");    
 	require('comun.inc');
 	if (session_status() === PHP_SESSION_NONE) {

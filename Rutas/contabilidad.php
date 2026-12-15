@@ -71,6 +71,30 @@
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/variaciones-relativas/","Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte");
     $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina/","Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios/","Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/trasladosBancarios");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros/","Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/recaudoTerceros");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos/","Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/otrosEgresos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-ingresos-internos/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/ingresosInternos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recaudo-por-clasificar/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/recaudoPorClasificar");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recaudo-transferencias/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/recaudoTransferencias");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-otros-recaudos/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/otrosRecaudos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/retencionesIca");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja/","Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/recibosCaja");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos/","Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/serviciosPublicos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-internos/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/liquidacionIngresosInternos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-recaudo-transferencia/","Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/liquidacionRecaudoTransferencia");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025/","Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/liquidacionNomina");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-2026/","Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/liquidacionNomina2026");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026/","Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/egresoNomina2026");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-retenciones/","Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/liquidacionIngresos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-recibos/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/liquidacionIngresosRecibos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-obligacion-egresos/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/obligacionEgresos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-egresos-obligacion/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/egresosObligacion");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/nominaEgresosHasta2025");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos/","Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen/nominaEgresos");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados/","Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/radicados");
+    $router->setRoute("contabilidad/herramientas/estado-comprobantes/trazabilidad-entradas-almacen/","Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/entradas");
 
     $router->setRoute("contabilidad/herramientas/nivel-cuentas/","Contabilidad/Herramientas/NivelCuentas/editar");
 

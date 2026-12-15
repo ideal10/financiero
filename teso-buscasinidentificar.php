@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: the unclassified collection search now lives at
+ * tesoreria/recaudos/por-clasificar/buscar
+ * (Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\Collection*), which does the same
+ * and annuls from the list. This page only forwards old links and bookmarks
+ * there, keeping ?idcta= (the collection the search highlighted) as
+ * ?recibo=; the code below is kept only as a record.
+ */
+$highlighted = (int) ($_GET['idcta'] ?? 0);
+header('Location: tesoreria/recaudos/por-clasificar/buscar'.($highlighted > 0 ? '?recibo='.$highlighted : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -17,7 +31,7 @@ $_POST['oculto'] = "2";
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -163,10 +177,10 @@ $_POST['oculto'] = "2";
 		<?php
 		if ($_GET['numpag'] != "") {
 			$oculto = $_POST['oculto'];
-			if ($oculto != 2) {
+			if (\App\LegacyNumber::of($oculto) != 2) {
 				$_POST['numres'] = $_GET['limreg'];
-				$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-				$_POST['nummul'] = $_GET['numpag'] - 1;
+				$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+				$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 			}
 		} else {
 			if ($_POST['nummul'] == "") {
@@ -206,7 +220,7 @@ $_POST['oculto'] = "2";
 			<?php
 			$oculto = $_POST['oculto'];
 
-			if ($_POST['oculto'] == 2) {
+			if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 				if ($_POST['var1'] != '') {
 					/* preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['var2'],$fecha);
 						$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1]; */
@@ -270,7 +284,7 @@ $_POST['oculto'] = "2";
 
 				$_POST['numtop'] = $ntr;
 
-				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+				$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 				$cond2 = "";
 
@@ -281,7 +295,7 @@ $_POST['oculto'] = "2";
 				$sqlr = "SELECT * FROM tesosinidentificar WHERE tesosinidentificar.id_recaudo>-1 AND tipo_mov='201' " . $crit1 . $crit2 . $crit3 . " ORDER BY tesosinidentificar.id_recaudo DESC $cond2";
 				$resp = mysqli_query($linkbd, $sqlr);
 
-				$numcontrol = $_POST['nummul'] + 1;
+				$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 
 				if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 					$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
@@ -290,7 +304,7 @@ $_POST['oculto'] = "2";
 					$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 					$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 				}
-				if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+				if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 					$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 					$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 				} else {

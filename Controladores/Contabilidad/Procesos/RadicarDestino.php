@@ -89,6 +89,7 @@ class RadicarDestino extends Controllers
                 "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/ver/' . $params],
                 "anular" => ["mostrar"=>true,"funcion"=>"anularRadicado($intId)"],
+                "atras" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';
             $data['nombre_tipo_pagina'] = 'Ver';

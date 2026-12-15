@@ -144,7 +144,7 @@ $pdf->SetMargins(10,45,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 		$pdf->MultiCell(18,4,''.$_POST['adqfecha2'][$k],'0','L');		
 		$pdf->SetY($y+1);
 		$pdf->Cell(120);
-		if ($_POST['adqduracion'][$k]>1){$admes=" Meses";}
+		if (\App\LegacyNumber::of($_POST['adqduracion'][$k])>1){$admes=" Meses";}
 		else {$admes=" Mes";}
 		$pdf->MultiCell(15,4,''.$_POST['adqduracion'][$k].$admes,'0','L');
 		$pdf->SetY($y+1);

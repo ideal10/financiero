@@ -20,7 +20,7 @@ if (!checkPermisoLegacy("r", "acti-reportecontraloria.php")) {
 
 <head>
 	<?php require 'head.php'; ?>
-	<title>IDEAL 10 SAS - Activos fijos</title>
+	<title>IDEAL 10 - Activos fijos</title>
 	<script>
 		function csv() {
 			document.form2.action = "acti-reportecontraloriacsv.php";
