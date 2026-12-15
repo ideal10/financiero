@@ -73,7 +73,7 @@ if (!checkPermisoLegacy("r", "teso-informestesoreria")) {
 										<li onClick="location.href='teso-reporteliquidacionpredial.php'" style="cursor:pointer;">Reporte liquidacion predial</li>
 										<li onClick="location.href='teso-reporteliquidacionpredial1.php'" style="cursor:pointer;">Reporte liquidacion predial 1.0 </li>
 										<li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
-										<li onClick="location.href='teso-reporteidentificados.php'" style="cursor:pointer;">Reporte de recaudos por Clasificar</li>
+										<li onClick="location.href='tesoreria/informes/recaudos-por-clasificar'" style="cursor:pointer;">Reporte de recaudos por Clasificar</li>
 										<li onClick="location.href='teso-reportebancos.php'" style="cursor:pointer;">Reporte de recaudo por Bancos</li>
 										<li onClick="location.href='teso-comparapresu-conta.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental presupuesto - contabilidad</li>
 										<li onClick="location.href='teso-comparaconta-presu.php'" style="cursor:pointer;">Reporte para comparar el ingreso ambiental contabilidad - presupuesto</li>

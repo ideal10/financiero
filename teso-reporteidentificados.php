@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: the report of unclassified collections now lives at
+ * tesoreria/informes/recaudos-por-clasificar
+ * (Controladores/Tesoreria/Informes/ReporteRecaudosPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\IdentificationReport), with the same
+ * rows, order and status text and an Excel built on the server. This page only
+ * forwards old links and bookmarks there; the code below is kept only as a
+ * record.
+ */
+header('Location: tesoreria/informes/recaudos-por-clasificar');
+exit;
+?>
+<?php
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";

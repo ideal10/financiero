@@ -115,6 +115,8 @@
 
     $router->setRoute("tesoreria/informes/reporte-legalizaciones/reporte/", "Tesoreria/Informes/ReporteLegalizaciones/reporte");
 
+    $router->setRoute("tesoreria/informes/recaudos-por-clasificar/", "Tesoreria/Informes/ReporteRecaudosPorClasificar/reporte");
+
     $router->setRoute("tesoreria/informes/informe-ica-actividad/reporte/","Tesoreria/Informes/InformeIcaActividad/informeIcaActividad");
 
 

@@ -177,8 +177,8 @@ código como registro):
   desde Ver y el Excel desde Buscar.
 
 `teso-sinidentificar-ventana.php` y `teso-identificar*` se migraron después
-(ver [identificar recaudo](identificar-recaudo.md)); `teso-reporteidentificados.php`
-no se migró.
+(ver [identificar recaudo](identificar-recaudo.md)) y `teso-reporteidentificados.php`
+después de ellas (ver [reporte de recaudos por clasificar](reporte-recaudos-por-clasificar.md)).
 
 ## Errores de lógica conservados
 
