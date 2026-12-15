@@ -6,6 +6,7 @@ namespace App\Accounting\TrialBalance;
 
 use App\Database;
 use App\TenantNetwork;
+use Closure;
 use InvalidArgumentException;
 use mysqli;
 
@@ -24,7 +25,9 @@ final readonly class TrialBalanceSource
     public const string EXTERNAL = 'externo';
 
     /**
-     * @param  list<mysqli>  $ledgers
+     * @param  list<Closure(): mysqli>  $ledgers  each opens a new connection to one of the
+     *                                           databases, so the calculator can query them
+     *                                           side by side
      * @param  bool  $aggregate  whether the ledgers' amounts are added up (Agregado)
      */
     private function __construct(public array $ledgers, public bool $aggregate)
@@ -42,7 +45,7 @@ final readonly class TrialBalanceSource
         return match ($scope) {
             self::ENTITY => new self([self::entityLedger()], false),
             self::AGGREGATE => new self(array_map(
-                fn (array $member): mysqli => Database::mysqli($member['base'], $member['usuario']),
+                fn (array $member): Closure => self::ledger($member['base'], $member['usuario']),
                 TenantNetwork::members(['in_accounting_consolidation' => true]),
             ), true),
             self::EXTERNAL => new self([self::externalLedger($externalCode)], false),
@@ -67,23 +70,34 @@ final readonly class TrialBalanceSource
      * The network's internal member, or the current tenant's own database
      * when the network has none.
      */
-    private static function entityLedger(): mysqli
+    private static function entityLedger(): Closure
     {
         $central = TenantNetwork::members(['type' => 'internal'])[0] ?? null;
 
         return $central === null || $central['base'] === ''
-            ? Database::mysqli()
-            : Database::mysqli($central['base'], $central['usuario'] !== '' ? $central['usuario'] : null);
+            ? self::ledger(null, null)
+            : self::ledger($central['base'], $central['usuario'] !== '' ? $central['usuario'] : null);
     }
 
-    private static function externalLedger(string $code): mysqli
+    private static function externalLedger(string $code): Closure
     {
         foreach (TenantNetwork::members(['type' => 'external', 'in_accounting_consolidation' => true]) as $member) {
             if ($member['codigo'] === $code) {
-                return Database::mysqli($member['base'], $member['usuario']);
+                return self::ledger($member['base'], $member['usuario']);
             }
         }
 
         throw new InvalidArgumentException("The entity {$code} is not an external member of the accounting consolidation.");
+    }
+
+    /**
+     * Opens a connection of its own to the database each time it is called
+     * (not a persistent one, as a report opens several at once).
+     *
+     * @return Closure(): mysqli
+     */
+    private static function ledger(?string $database, ?string $username): Closure
+    {
+        return fn (): mysqli => Database::mysqli($database, $username, persistent: false);
     }
 }
