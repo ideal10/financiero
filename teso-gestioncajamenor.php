@@ -50,7 +50,7 @@ date_default_timezone_set("America/Bogota");
 				<tr>
 					<td style="background-repeat:no-repeat; background-position:center;">
 						<ol id="lista2">
-							<li onClick="location.href='teso-acuerdo.php'" style="cursor:pointer;">Acuerdo de apertura caja menor</li>
+							<li onClick="location.href='tesoreria/pagos/acuerdo-caja-menor/buscar'" style="cursor:pointer;">Acuerdo de apertura caja menor</li>
 							<li onClick="location.href='teso-egresocajamenor.php'" style="cursor:pointer;">Egreso Caja Menor </li>
 							<li onClick="location.href='teso-contabilizacajamenor1.php'" style="cursor:pointer;">Coontabiliza Reintegro Caja Menor </li>
 						</ol>
