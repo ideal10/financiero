@@ -100,7 +100,7 @@ filas del recaudo, en una sola transacción. Las líneas
 
 ### Permisos
 
-Los de la opción del menú (`tesoreria/recaudos/por-clasificar/buscar`; en las sesiones abiertas antes de que el menú apuntara aquí, los de `teso-sinidentificar`): `r` para buscar, ver, PDF y
+Los de la opción del menú (`tesoreria/recaudos/por-clasificar/crear`; en las sesiones abiertas antes de que el menú apuntara aquí, los de `teso-sinidentificar`): `r` para buscar, ver, PDF y
 Excel; `w` para crear, anular y la identificación manual. No usa `d`.
 
 ## Dónde vive el código
@@ -168,7 +168,7 @@ no existe. Desde 2023 no queda ninguna fuera de estos dos casos:
 Las páginas legacy quedan como redirecciones (marcadas `RETIRED`, con su
 código como registro):
 
-- `teso-sinidentificar.php` lleva a Crear. La opción del menú (`Librerias/services/Navegacion/Utiles/Variables.php`) apunta directo a `tesoreria/recaudos/por-clasificar/buscar`, y cada base la toma al iniciar sesión.
+- `teso-sinidentificar.php` lleva a Crear. La opción del menú (`Librerias/services/Navegacion/Utiles/Variables.php`) apunta directo a `tesoreria/recaudos/por-clasificar/crear`, como entraba legacy, y cada base la toma al iniciar sesión.
 - `teso-buscasinidentificar.php` lleva a Buscar; `?idcta=N` pasa a
   `?recibo=N`.
 - `teso-editasinidentificar.php?idrecaudo=N` lleva a Ver del recaudo N.

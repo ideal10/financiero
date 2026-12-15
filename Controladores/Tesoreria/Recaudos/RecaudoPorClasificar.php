@@ -32,7 +32,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class RecaudoPorClasificar extends Controllers
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'tesoreria/recaudos/por-clasificar/buscar';
+    private const string OPTION = 'tesoreria/recaudos/por-clasificar/crear';
 
     /**
      * The option's former path, which sessions started before the menu

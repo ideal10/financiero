@@ -29,7 +29,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 class IdentificarRecaudo extends Controllers
 {
     /** The menu option the screen hangs from, which carries its permissions. */
-    private const string OPTION = 'tesoreria/recaudos/identificar/buscar';
+    private const string OPTION = 'tesoreria/recaudos/identificar/crear';
 
     /**
      * The option's former path, which sessions started before the menu
