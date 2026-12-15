@@ -23,6 +23,12 @@
                     <span class="badge" :class="estado(objRecaudo.status).clase">{{ objRecaudo.status_label }}</span>
                 </div>
             </div>
+            <div v-if="objRecaudo.identification" class="form-control w-15">
+                <label class="form-label">Ingreso identificado:</label>
+                <div class="d-flex align-items-center" style="height: 1.8rem;">
+                    <a :href="urlIdentificado + objRecaudo.identification" title="Abrir el ingreso identificado">{{ objRecaudo.identification }}</a>
+                </div>
+            </div>
         </div>
         <div class="d-flex">
             <div class="form-control w-50">

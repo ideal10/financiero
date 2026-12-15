@@ -95,6 +95,7 @@ final class CollectionRepository
      * The collection as the Ver screen showed it, or null when it does not
      * exist. The bank is read from the active account with its number, as
      * the screen did; the vigencia is the collection's own, not the user's.
+     * The identification of the collection is added, to link to it.
      */
     public function find(string $number): ?CollectionDetail
     {
@@ -128,6 +129,11 @@ final class CollectionRepository
         $voucher = Query::select($this->connection, 'SELECT comprobante FROM tesoidentidicadoscont WHERE id_identificado = ?', [$number])[0]['comprobante'] ?? null;
         $manual = CollectionDetail::manualState((string) $header['estado'], $voucher === null ? null : (string) $voucher);
         $thirdParty = (string) $header['tercero'];
+        $identification = Query::select(
+            $this->connection,
+            "SELECT id FROM tesoidentificar WHERE idcomp = ? AND tipo_mov = '201' ORDER BY estado = 'S' DESC, id DESC LIMIT 1",
+            [$number],
+        )[0]['id'] ?? null;
 
         return new CollectionDetail(
             $this->number($header['id_recaudo']),
@@ -145,6 +151,7 @@ final class CollectionRepository
             $lines,
             $manual['mode'],
             $manual['voucher'],
+            $identification === null ? null : (string) $identification,
         );
     }
 

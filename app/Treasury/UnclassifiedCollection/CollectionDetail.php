@@ -28,6 +28,7 @@ final readonly class CollectionDetail
      * @param  string  $bankAccount  the bank's accounting account
      * @param  list<array{code: string, name: string, value: string}>  $lines
      * @param  string  $manualVoucher  the manual voucher number typed, or "Con comprobante" when locked
+     * @param  string|null  $identification  the number of the identification (`tesoidentificar`) of the collection, the active one when it has several, null when none
      */
     public function __construct(
         public string $number,
@@ -45,6 +46,7 @@ final readonly class CollectionDetail
         public array $lines,
         public string $manualMode,
         public string $manualVoucher,
+        public ?string $identification = null,
     ) {
     }
 
@@ -121,6 +123,7 @@ final readonly class CollectionDetail
             'total' => (float) $this->total(),
             'manual_mode' => $this->manualMode,
             'manual_voucher' => $this->manualVoucher,
+            'identification' => $this->identification,
         ];
     }
 }

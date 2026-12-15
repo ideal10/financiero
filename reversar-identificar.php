@@ -1,4 +1,14 @@
 <?php
+/**
+ * RETIRED: it was the picker of the reversal branch of teso-identificar.php
+ * (movement 401), which no screen reached and which was not ported (see
+ * docs/es/identificar-recaudo.md). Nothing opens this page any more, so it
+ * answers 410 Gone; the code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
 
 require "comun.inc";
 $linkbd = conectar_v7();

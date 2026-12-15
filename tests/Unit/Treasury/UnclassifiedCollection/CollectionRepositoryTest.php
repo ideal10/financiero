@@ -143,6 +143,25 @@ final class CollectionRepositoryTest extends TestCase
         $this->assertSame('pending', $repository->find('8')?->manualMode);
     }
 
+    public function test_it_links_the_identification_of_the_collection_preferring_the_active_one(): void
+    {
+        $con = $this->database();
+        $repository = new CollectionRepository($con);
+        $this->assertNull($repository->find('6')?->identification);
+
+        $this->savedIdentification($con, 3, 6, status: 'N');
+        $this->savedIdentification($con, 4, 6, status: 'S');
+        $this->savedIdentification($con, 5, 6, status: 'N');
+        $this->savedIdentification($con, 6, 6, status: 'R', movement: '401');
+
+        $this->assertSame('4', $repository->find('6')?->identification);
+        $this->assertSame('4', $repository->find('6')?->toArray()['identification']);
+        $this->assertNull($repository->find('5')?->identification);
+
+        $con->query("UPDATE tesoidentificar SET estado = 'N' WHERE id = 4");
+        $this->assertSame('5', $repository->find('6')?->identification, 'without an active one, the latest');
+    }
+
     public function test_a_collection_that_does_not_exist_is_not_found(): void
     {
         $con = $this->database();

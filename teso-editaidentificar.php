@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: an identification now opens at
+ * tesoreria/recaudos/identificar/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/IdentificarRecaudo.php,
+ * App\Treasury\UnclassifiedCollection\Identification), which does the same.
+ * The re-save of the identification and its voucher (oculto=2), which nothing
+ * on the screen reached, was not ported. This page only forwards old links
+ * (the search, the other identified collection searches) and bookmarks there,
+ * keeping ?idrecaudo=; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/identificar/ver/'.(int) ($_GET['idrecaudo'] ?? 0));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

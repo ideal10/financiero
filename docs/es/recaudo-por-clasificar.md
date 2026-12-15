@@ -19,7 +19,7 @@ Un recaudo por clasificar es un dinero que entró al banco sin saber todavía
 de qué ingreso es. Se registra con un ingreso fijo (el del dominio
 `INGRESOS_IDENTIFICAR`) y se contabiliza en un comprobante tipo 27; cuando
 tesorería lo identifica, se clasifica con las pantallas de
-[ingresos por identificar](comprobantes.md) (35), que esta migración no toca.
+[identificar recaudo por clasificar](identificar-recaudo.md) (comprobante 35).
 
 Tiene tres pantallas:
 
@@ -38,9 +38,10 @@ Tiene tres pantallas:
   fecha, documento, contribuyente, valor y estado; y el total de los activos
   (los anulados y reversados salen en gris y no suman).
 - **Ver** (`/tesoreria/recaudos/por-clasificar/ver/{número}`): el recaudo con
-  su banco, sus líneas, su estado real y el PDF. Las flechas junto al número
-  abren el anterior o el siguiente. Aquí también se hace la
-  **identificación manual** (ver abajo).
+  su banco, sus líneas, su estado real, el enlace al ingreso identificado (si
+  lo tiene, ver [identificar recaudo](identificar-recaudo.md)) y el PDF. Las
+  flechas junto al número abren el anterior o el siguiente. Aquí también se
+  hace la **identificación manual** (ver abajo).
 
 Estados que muestra: `S` y `P` Activo, `I` Identificado, `R` Reversado, `N`
 Anulado. Las páginas legacy pintaban un semáforo que no seguía el estado
@@ -175,8 +176,9 @@ código como registro):
   `teso-ingresossinidentificarexcel.php` responden 410: el PDF se imprime
   desde Ver y el Excel desde Buscar.
 
-`teso-sinidentificar-ventana.php`, `teso-identificar*` y
-`teso-reporteidentificados.php` no se migraron.
+`teso-sinidentificar-ventana.php` y `teso-identificar*` se migraron después
+(ver [identificar recaudo](identificar-recaudo.md)); `teso-reporteidentificados.php`
+no se migró.
 
 ## Errores de lógica conservados
 

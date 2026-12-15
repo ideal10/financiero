@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: Tesorería > Identificar recaudo por clasificar (crear) now lives at
+ * tesoreria/recaudos/identificar/crear
+ * (Controladores/Tesoreria/Recaudos/IdentificarRecaudo.php,
+ * App\Treasury\UnclassifiedCollection\Identification), which does the same
+ * for movement 201. The reversal branch (movement 401), which no screen
+ * reached, was not ported. This page only forwards the menu option, old links
+ * and bookmarks there; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/identificar/crear');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

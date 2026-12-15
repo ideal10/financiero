@@ -14,6 +14,8 @@ use Tests\Unit\ThrowawayDatabase;
  * and the data every test starts from: the user jdoe (fiscal year 2025, free
  * to change documents from 1900), the income 99 for unclassified
  * collections, the cost centers 01 and 02, and a bank account at 111005.
+ * Identifications (`tesoidentificar`, with the columns of the production
+ * tables) start empty.
  */
 trait CollectionTables
 {
@@ -29,6 +31,8 @@ trait CollectionTables
         foreach ([
             "CREATE TABLE tesosinidentificar (id_recaudo FLOAT NOT NULL, idcomp FLOAT NOT NULL, fecha DATE NOT NULL, vigencia VARCHAR(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(4) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, usuario VARCHAR(50) NOT NULL, PRIMARY KEY (id_recaudo, tipo_mov))",
             "CREATE TABLE tesosinidentificar_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recaudo FLOAT NOT NULL, ingreso VARCHAR(10) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL)",
+            'CREATE TABLE tesoidentificar (id INT(11) NOT NULL AUTO_INCREMENT, idcomp INT(11) NOT NULL, fecha DATE NOT NULL, vigencia INT(4) NOT NULL, banco VARCHAR(30) NOT NULL, ncuentaban VARCHAR(30) NOT NULL, concepto VARCHAR(200) NOT NULL, tercero VARCHAR(30) NOT NULL, cc VARCHAR(2) NOT NULL, valortotal DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, PRIMARY KEY (id, estado, tipo_mov))',
+            'CREATE TABLE tesoidentificar_det (id INT(11) NOT NULL AUTO_INCREMENT, id_identificar INT(11) NOT NULL, ingreso VARCHAR(3) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL, tipo_mov VARCHAR(3) NOT NULL, PRIMARY KEY (id))',
             'CREATE TABLE tesoidentidicadoscont (id INT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_identificado INT DEFAULT NULL, comprobante INT DEFAULT NULL)',
             'CREATE TABLE tesoingresos (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL, tipo VARCHAR(2) NOT NULL, estado VARCHAR(1) NOT NULL)',
             'CREATE TABLE tesoingresos_det (id_det INT NOT NULL AUTO_INCREMENT PRIMARY KEY, codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, modulo VARCHAR(2) NOT NULL, tipoconce VARCHAR(2) NOT NULL, porcentaje VARCHAR(5) NOT NULL, cuentapres VARCHAR(40) NOT NULL, estado VARCHAR(1) NOT NULL, vigencia VARCHAR(4) NOT NULL)',
@@ -59,6 +63,16 @@ trait CollectionTables
         $this->conceptAccount($con, 'C9', '240', false);
 
         return $con;
+    }
+
+    /**
+     * Gives the income 99 the concept 57 instead of C9, as the production
+     * ones are numbers, which the identification compares as numbers.
+     */
+    private function numericConcept(mysqli $con): void
+    {
+        $con->query("UPDATE tesoingresos_det SET concepto = '57' WHERE concepto = 'C9'");
+        $con->query("UPDATE conceptoscontables_det SET codigo = '57' WHERE codigo = 'C9'");
     }
 
     /**
@@ -100,6 +114,24 @@ trait CollectionTables
         foreach ($values as $value) {
             $stmt = $con->prepare("INSERT INTO tesosinidentificar_det (id_recaudo, ingreso, valor, estado, tipo_mov) VALUES (?, '99', ?, ?, ?)");
             $stmt->bind_param('isss', $number, $value, $status, $movement);
+            $stmt->execute();
+        }
+    }
+
+    /**
+     * An identification as the legacy screen saved it, without its voucher.
+     *
+     * @param  list<string>  $values
+     */
+    private function savedIdentification(mysqli $con, int $id, int $collection = 6, string $date = '2026-04-01', string $status = 'S', string $concept = 'IDENTIFICADO', array $values = ['1000'], string $movement = '201', string $thirdParty = '900'): void
+    {
+        $total = (string) array_sum(array_map('floatval', $values));
+        $stmt = $con->prepare("INSERT INTO tesoidentificar (id, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, cc, valortotal, estado, tipo_mov) VALUES (?, ?, ?, 2025, '800', '123-45', ?, ?, '01', ?, ?, ?)");
+        $stmt->bind_param('iissssss', $id, $collection, $date, $concept, $thirdParty, $total, $status, $movement);
+        $stmt->execute();
+        foreach ($values as $value) {
+            $stmt = $con->prepare("INSERT INTO tesoidentificar_det (id_identificar, ingreso, valor, estado, tipo_mov) VALUES (?, '99', ?, ?, ?)");
+            $stmt->bind_param('isss', $id, $value, $status, $movement);
             $stmt->execute();
         }
     }

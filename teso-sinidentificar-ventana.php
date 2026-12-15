@@ -1,3 +1,14 @@
+<?php
+/**
+ * RETIRED: the picker of the collections waiting to be identified is now a
+ * modal of tesoreria/recaudos/identificar/crear
+ * (App\Treasury\UnclassifiedCollection\Identification\IdentificationRepository::pending()).
+ * Nothing opens this page any more, so it answers 410 Gone; the code below is
+ * kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
 <?php //V 1002 28/12/16 No mostraba los egresos reversados
 ?>
 <?php

@@ -1,4 +1,15 @@
 <?php
+/**
+ * RETIRED: the identified income receipt is now printed from
+ * tesoreria/recaudos/identificar/ver/{number}
+ * (App\Treasury\UnclassifiedCollection\Identification\IdentificationPdf),
+ * with every line of the identification. Nothing links to this page any more,
+ * so it answers 410 Gone; the code below is kept only as a record.
+ */
+http_response_code(410);
+exit;
+?>
+<?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";

@@ -12,6 +12,7 @@ const urlControlador = base_url + "/Tesoreria/Recaudos/RecaudoPorClasificar";
 const urlCrear = base_url + "/tesoreria/recaudos/por-clasificar/crear";
 const urlBuscar = base_url + "/tesoreria/recaudos/por-clasificar/buscar";
 const urlVer = base_url + "/tesoreria/recaudos/por-clasificar/ver/";
+const urlIdentificado = base_url + "/tesoreria/recaudos/identificar/ver/";
 const claveBusqueda = "recaudoPorClasificarBuscar";
 
 /** Y-m-d of a Date, in local time. */
@@ -36,6 +37,7 @@ const app = {
         const hoy = new Date();
         return {
             isLoading: false,
+            urlIdentificado,
 
             // Crear
             intConsecutivo: "",
