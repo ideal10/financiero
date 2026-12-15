@@ -1,0 +1,101 @@
+# Documentación de financiero (español)
+
+Empiece aquí. El [CLAUDE.md](../../CLAUDE.md) de la raíz es la versión corta de
+las reglas (lo leen los asistentes de IA y sirve de resumen de una página para
+las personas); estas guías son la versión larga. Las convenciones de ramas,
+commits y despliegue están en [CONTRIBUTING.md](../../CONTRIBUTING.md).
+
+## Guías para desarrolladores
+
+Cada una es la versión en español de la guía en inglés de [docs/](../README.md).
+
+| Guía | Léala cuando |
+|---|---|
+| [arquitectura.md](arquitectura.md) | Es nuevo en el proyecto o no sabe dónde va un archivo. Capas (`modules/`, `app/`), flujo de una petición, qué es transitorio o legacy, planes con Illuminate y qué está conectado hoy. |
+| [nombres-e-idioma.md](nombres-e-idioma.md) | Nombra un módulo, una clase o un concepto. Dominio en español, roles en inglés, y el glosario. |
+| [guia-codigo-nuevo.md](guia-codigo-nuevo.md) | Agrega o cambia una clase en `modules/`, `app/`, `api/` o `ams/`. |
+| [migrar-una-pantalla.md](migrar-una-pantalla.md) | Reemplaza una pantalla legacy por una de la interfaz nueva. Receta completa y lista de verificación. |
+| [pruebas.md](pruebas.md) | Escribe pruebas o la suite falla. |
+| [modulos-ams.md](modulos-ams.md) | Aloja un módulo de AMS (ICA Tax, …) dentro de financiero. |
+| [impuesto-predial.md](impuesto-predial.md) | Toca el impuesto predial: quién es dueño de qué y el plan de retiro. |
+
+## Guías por pantalla
+
+Cada pantalla migrada tiene su guía: qué hace, sus reglas, dónde vive el código,
+cómo se verificó contra la página legacy y qué se conservó a propósito. Ábrala
+antes de cambiar la pantalla.
+
+### Contabilidad: comprobantes
+
+[comprobantes.md](comprobantes.md) (la única puerta de escritura),
+[reflejar-recibo-caja.md](reflejar-recibo-caja.md),
+[reflejar-traslados-bancarios.md](reflejar-traslados-bancarios.md),
+[radicar-destino-compra.md](radicar-destino-compra.md),
+[comprobantes-descuadrados.md](comprobantes-descuadrados.md),
+[comprobantes-descuadrados-centro-costo.md](comprobantes-descuadrados-centro-costo.md),
+[comprobantes-incompletos-completos.md](comprobantes-incompletos-completos.md),
+[comprobantes-sin-contabilizacion.md](comprobantes-sin-contabilizacion.md),
+[comprobantes-sin-cuenta-anulados.md](comprobantes-sin-cuenta-anulados.md),
+[comprobantes-sin-utilizar.md](comprobantes-sin-utilizar.md),
+[chequeos-comprobantes.md](chequeos-comprobantes.md).
+
+### Contabilidad: libros, auxiliares y balances
+
+[libros-oficiales.md](libros-oficiales.md), [balance-prueba.md](balance-prueba.md),
+[balance-prueba-terceros.md](balance-prueba-terceros.md),
+[auxiliar-cuentas.md](auxiliar-cuentas.md),
+[auxiliar-cuenta-tercero.md](auxiliar-cuenta-tercero.md),
+[auxiliar-tercero-cuenta.md](auxiliar-tercero-cuenta.md),
+[auxiliar-tercero.md](auxiliar-tercero.md),
+[movimientos-periodo.md](movimientos-periodo.md),
+[variaciones-relativas.md](variaciones-relativas.md),
+[razonabilidad-saldos-finales.md](razonabilidad-saldos-finales.md),
+[catalogo-cuentas.md](catalogo-cuentas.md), [nivel-cuentas.md](nivel-cuentas.md),
+[cierre-costos.md](cierre-costos.md), [cierre-resultados.md](cierre-resultados.md),
+[cierre-predial.md](cierre-predial.md).
+
+### Contabilidad: comparaciones
+
+[comparar-banco-egreso.md](comparar-banco-egreso.md),
+[comparar-banco-egreso-nomina.md](comparar-banco-egreso-nomina.md),
+[comparar-documento-origen.md](comparar-documento-origen.md),
+[comparar-ingresos-contabilidad.md](comparar-ingresos-contabilidad.md),
+[comparar-nomina-contabilidad.md](comparar-nomina-contabilidad.md),
+[comparar-recibos-caja-contabilidad.md](comparar-recibos-caja-contabilidad.md),
+[comparar-retenciones-contabilidad.md](comparar-retenciones-contabilidad.md),
+[comparar-tesoreria-contabilidad.md](comparar-tesoreria-contabilidad.md),
+[trazabilidad-almacen.md](trazabilidad-almacen.md).
+
+### Tesorería
+
+[recibo-caja.md](recibo-caja.md), [anular-recibo-caja.md](anular-recibo-caja.md),
+[recaudo-por-clasificar.md](recaudo-por-clasificar.md),
+[identificar-recaudo.md](identificar-recaudo.md),
+[reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md),
+[cambio-banco-egresos.md](cambio-banco-egresos.md),
+[cambio-banco-ingresos-internos.md](cambio-banco-ingresos-internos.md),
+[cambio-banco-recaudos-transferencia.md](cambio-banco-recaudos-transferencia.md),
+[cambio-banco-recibos-caja.md](cambio-banco-recibos-caja.md),
+[conciliacion-bancaria.md](conciliacion-bancaria.md),
+[informe-conciliacion.md](informe-conciliacion.md),
+[ingreso-bienes-servicios.md](ingreso-bienes-servicios.md),
+[liquidacion-bienes-servicios.md](liquidacion-bienes-servicios.md),
+[parametros-tesoreria.md](parametros-tesoreria.md).
+
+## Cómo escribir documentación
+
+- Las guías de desarrollo están en inglés en `docs/`; su gemela en español va en
+  `docs/es/` con el mismo contenido, y cada una enlaza a la otra en sus primeras
+  líneas.
+- Una pantalla migrada lleva su guía en español (`docs/es/<pantalla>.md`) en el
+  mismo pull request que el código. Use
+  [reporte-recaudos-por-clasificar.md](reporte-recaudos-por-clasificar.md) como
+  plantilla.
+- La documentación dice lo que el código no puede: por qué, qué comportamiento
+  legacy se conserva a propósito y cómo se verificó. No repite firmas: enlace la
+  clase.
+- Si el código y la documentación no coinciden, manda el código en ejecución;
+  corrija la guía en el mismo cambio que lo mostró.
+- Dominio en español, roles en inglés ([nombres-e-idioma.md](nombres-e-idioma.md));
+  los textos de la interfaz y los datos contables siguen en español, igual que las
+  guías por pantalla.

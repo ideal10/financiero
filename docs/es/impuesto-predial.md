@@ -37,27 +37,13 @@ duplican páginas de AMS ya no guardan (ver
 
 ## Dónde vive el código
 
-El código nuevo va solo en las carpetas que carga composer; todo lo demás es
-legado, que puede llamar a ese código pero no debe crecer:
-
-| Carpeta | Namespace | Contiene |
-|---|---|---|
-| `app/` | `App\` | Código compartido y de dominio (contabilidad predial, bloqueos) |
-| `api/` | — | Endpoints JSON que llama AMS |
-| `ams/` | `AMS\` | El cliente de AMS y sus helpers |
-
-Las carpetas cuasi-MVC (`Controladores/`, `Modelos/`, `Rutas/`, `Librerias/core`),
-los traits por pantalla en `tesoreria/<funcionalidad>/<accion>/`, `funciones.inc`
-y las pantallas `teso-*.php` de la raíz son legado.
-
-El código autocargado sigue PSR-12 (`pint app api ams tests` con una instalación
-global de Pint lo formatea, pues `pint.json` fija el preset psr12; `pint --test`
-solo reporta) y debe correr en PHP 7.4, que es el de
-producción. Identificadores y comentarios van en inglés con la nomenclatura de
-AMS; los nombres de tablas y columnas heredadas solo aparecen en el SQL y en el
-borde que las lee. Las descripciones de las líneas de los comprobantes y los
-mensajes que ve el personal de financiero siguen en español, porque son datos
-contables e interfaz.
+Las capas, el estilo de código y las reglas de nombres están en
+[arquitectura.md](arquitectura.md), [guia-codigo-nuevo.md](guia-codigo-nuevo.md) y
+[nombres-e-idioma.md](nombres-e-idioma.md). El código del impuesto predial es hoy
+`App\Treasury\PropertyTax\` (transitorio: pasa a
+`Modules\Tesoreria\ImpuestoPredial\` cuando se retoque a fondo), con las pantallas
+aún en las páginas `teso-*.php` de la raíz y las carpetas por pantalla bajo
+`tesoreria/`.
 
 ## Código autocargado
 

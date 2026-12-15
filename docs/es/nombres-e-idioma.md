@@ -1,0 +1,106 @@
+# Nombres e idioma
+
+Cómo se nombran los módulos, las clases y los conceptos, y en qué idioma se escribe
+cada cosa. La versión en inglés es [../naming-and-language.md](../naming-and-language.md).
+
+La regla es **dominio en español, roles en inglés**: el negocio lo hablan en español
+el personal, la base de datos y el menú, así que los conceptos de negocio conservan
+su nombre en español; el vocabulario técnico (PSR, Laravel, PHP) es inglés, así que
+los roles técnicos conservan el suyo. Esto reemplaza la regla anterior de
+identificadores en inglés con la nomenclatura de AMS para el código nuevo.
+
+## Qué se escribe en qué idioma
+
+| Cosa | Idioma | Ejemplo |
+|---|---|---|
+| Carpetas y namespaces de módulo y funcionalidad | Español | `Modules\Tesoreria\RecaudoPorClasificar` |
+| Conceptos de negocio como nombres de clase, propiedad y parámetro | Español | `Recaudo`, `$tercero`, `$vigencia` |
+| Sufijos de rol técnico | Inglés | `RecaudoRepository`, `RecaudoPdf`, `ReporteFilters`, `InvalidRecaudo`, `ReporteController` |
+| Verbos y palabras genéricas (métodos, ayudas) | Inglés | `rows()`, `total()`, `record()`, `fromInput()`, `fromRow()` |
+| Núcleo compartido en `app/` | Inglés | `App\Database`, `App\Storage\Disk` |
+| Rótulos de la interfaz, mensajes de validación, descripciones de líneas de comprobante | Español | `'Ya Existe un Recibo con este numero'` |
+| Comentarios, docblocks, mensajes de commit, `docs/*.md` | Inglés | |
+| Guías por pantalla en `docs/es/` | Español | |
+| Nombres de tablas y columnas legacy | Tal cual | `tesosinidentificar`, solo en el SQL y en `fromRow()` |
+
+## Reglas
+
+1. **PascalCase, sin tildes, sin `ñ`.** `Planeacion`, `Contratacion`, `Ano`, no
+   `Año`; `Tesoreria`, `Conciliacion`. Escriba como el menú y las carpetas legacy de
+   `Controladores/` (`Controladores/Almacen`, `Controladores/Tesoreria`).
+2. **Una clase es un concepto en español más un rol en inglés.** `Recaudo`,
+   `RecaudoRepository`, `RecaudoRecorder`, `RecaudoPdf`, `RecaudoSpreadsheet`,
+   `RecaudoSearch`, `ReporteFilters`, `InvalidRecaudo`. Los nombres de rol son los de
+   la [guía de código nuevo](guia-codigo-nuevo.md#organización) y los de Laravel
+   (`Controller`, más adelante `Request`, `Middleware`).
+3. **Sin mezclar español e inglés dentro de una palabra.** `RecaudoRepository`, no
+   `RecaudoRepositorio`; `fromRow`, no `desdeFila`.
+4. **Sustantivos de dominio en español, todo lo demás en inglés.** Un método es
+   `identify(Recaudo $recaudo)` o `rows(ReporteFilters $filters)`: el verbo y el tipo
+   genérico en inglés, el sustantivo de negocio en español. No traduzca un término de
+   negocio para que parezca inglés (`Recaudo` no es `Collection`, `Tercero` no es
+   `ThirdParty`, `Vigencia` no es `FiscalYear`).
+5. **Las columnas legacy se quedan en la frontera.** Los nombres de tablas y columnas
+   aparecen solo en el SQL y en el único `fromRow()` que los lee; el objeto de valor
+   tiene nombres de negocio limpios (`$numero`, `$concepto`, `$valor`), no nombres de
+   columna (`$ncuentaban`, `$valortotal`).
+6. **Un nombre por concepto**, tomado del glosario de abajo. Si el glosario no tiene
+   la entrada, agréguela en el mismo pull request, con el término que usa contabilidad,
+   no con una traducción literal de la columna legacy.
+7. **El código técnico de `app/` es en inglés** y no tiene vocabulario de negocio. Si
+   necesita una palabra de negocio, pertenece a `modules/`.
+
+## Glosario de módulos
+
+Los dominios de negocio. Las carpetas `App\<Modulo>` existentes, en inglés, se
+corresponden con el módulo en español al que pasarán (vea
+[Código `App\<Modulo>` existente](arquitectura.md#código-appmodulo-existente)).
+
+| Carpeta `App\` existente | Nombre en `Modules\` | Notas |
+|---|---|---|
+| `Accounting` | `Contabilidad` | |
+| `Treasury` | `Tesoreria` | |
+| `Treasury\PropertyTax` | `Tesoreria\ImpuestoPredial` | AMS es dueño del impuesto, financiero de la contabilidad (ver [impuesto-predial.md](impuesto-predial.md)) |
+| `Treasury\UnclassifiedCollection` | `Tesoreria\RecaudoPorClasificar` | |
+| `Budget` | `Presupuesto` | |
+| `Planning` | `Planeacion` | |
+| `Contracting` | `Contratacion` | |
+| `Inventory` | `Almacen` | El menú legacy y `Controladores/Almacen` dicen *Almacén*; allí viven los flujos de existencias y compras. `Inventario` no se usa. |
+| `Inventory\Procurement` | `Almacen\Adquisiciones` | Plan de compras y sus certificados |
+| `Home` | *abierto* | Página de inicio y publicaciones: ¿negocio o núcleo? |
+| `Users` | *abierto* | |
+| `Help` | *abierto* | Lee Ayuda de ideal-10.com |
+| `Audit` | *abierto* | |
+| `Navigation` | *abierto* | Menú y permisos; probablemente núcleo |
+
+Nombres del núcleo compartido que siguen en inglés en `app/`: `Database`, `Query`,
+`Env`, `Request`, `Storage`, `Pdf`, `Spreadsheet`, `Http`, `Logging`, `Tenancy`,
+`Pagination`, `Html`, `Chart`.
+
+### Glosario de conceptos (inicio)
+
+Agregue entradas a medida que se muevan los módulos; mantenga la tabla ordenada.
+
+| Español (úselo en el código) | Nombre legacy / inglés anterior | Notas |
+|---|---|---|
+| `Centro de costo` | cost center | |
+| `Comprobante` | voucher | `VoucherStore` se renombra con su módulo |
+| `Cuenta` | account | Entrada del catálogo de cuentas |
+| `Predial` | property tax | `ImpuestoPredial` para el módulo |
+| `Recaudo` | collection | Recibo de dinero recibido |
+| `Recaudo por clasificar` | unclassified collection | Dinero recibido cuyo concepto aún no se conoce |
+| `Recibo de caja` | cash receipt | |
+| `Tercero` | third party | |
+| `Vigencia` | fiscal year | El año presupuestal/contable |
+
+## Pendientes
+
+- Los nombres en español de las filas *abierto* de arriba, que se deciden cuando se
+  mueva cada una.
+- Si `VoucherStore` y las demás clases contables que parecen núcleo (`ClosedPeriod`,
+  `WriteGuard`) se renombran al moverlas o conservan nombres en inglés como
+  infraestructura contable.
+- Si las propiedades de los objetos de valor serializadas a JSON para Vue
+  (`toArray()`) conservan las claves actuales en inglés (`number`, `value`) o pasan a
+  español. Los archivos Vue y las pruebas las leen hoy; cambiarlas es cambiar un
+  contrato, así que se decide por pantalla cuando se mueva.
