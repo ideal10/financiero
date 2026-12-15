@@ -65,7 +65,6 @@ $arrModulo = \AMS\MenuModule::resolve(
             </div>
         </div>
         <?php } ?>
-        <button type="button" onClick="window.open('<?= $url ?>/principal/publicaciones', '_blank')" class="btn btn-dropdown">Publicaciones</button>
         <button type="button" onClick="window.open('<?= $url ?>/principal/ayuda', '_blank')" class="btn btn-dropdown">Ayuda</button>
     </div>
 </div>
