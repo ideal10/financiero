@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: an unclassified collection now opens at
+ * tesoreria/recaudos/por-clasificar/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\Collection*), which does the same.
+ * The re-save of the collection and its voucher (oculto=2), which nothing
+ * on the screen reached, was not ported. This page only forwards old links
+ * (the search, the other unclassified collection search) and bookmarks
+ * there, keeping ?idrecaudo=; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/por-clasificar/ver/'.(int) ($_GET['idrecaudo'] ?? 0));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';

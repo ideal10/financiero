@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: the unclassified collection search now lives at
+ * tesoreria/recaudos/por-clasificar/buscar
+ * (Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\Collection*), which does the same
+ * and annuls from the list. This page only forwards old links and bookmarks
+ * there, keeping ?idcta= (the collection the search highlighted) as
+ * ?recibo=; the code below is kept only as a record.
+ */
+$highlighted = (int) ($_GET['idcta'] ?? 0);
+header('Location: tesoreria/recaudos/por-clasificar/buscar'.($highlighted > 0 ? '?recibo='.$highlighted : ''));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";

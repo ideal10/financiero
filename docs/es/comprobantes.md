@@ -103,7 +103,7 @@ En Tesorería también pasan por la interfaz:
 |---|---|
 | `teso-editaconsignaciones.php` | Consignaciones (8) |
 | `teso-editaidentificar.php` | Ingresos por identificar (35) |
-| `teso-editasinidentificar.php` | Recaudos sin identificar (27) |
+| `teso-editasinidentificar.php` (RETIRED) | Recaudos sin identificar (27); el comprobante lo escribe `App\Treasury\UnclassifiedCollection\CollectionRecorder` y lo anula `CollectionAnnulment` (ver [recaudo por clasificar](recaudo-por-clasificar.md)) |
 | `teso-editarecaudotransferencia.php` | Recaudo por transferencia (14); antes escribía solo líneas, sin cabecera |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |

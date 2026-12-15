@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: Tesorería > Recaudo por clasificar (crear) now lives at
+ * tesoreria/recaudos/por-clasificar/crear
+ * (Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\Collection*), which does the same
+ * for movement 201. The reversal branch (movement 401), which no screen
+ * reached, was not ported. This page
+ * only forwards the menu option, old links and bookmarks there; the code
+ * below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/por-clasificar/crear');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
