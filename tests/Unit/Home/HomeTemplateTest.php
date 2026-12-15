@@ -56,7 +56,7 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringNotContainsString('<b>Contabilidad</b>', $html);
     }
 
-    public function test_each_panel_lists_its_first_ten_in_a_scrolling_window_and_links_to_all_when_there_are_more(): void
+    public function test_each_panel_lists_its_first_ten_in_a_scrolling_window_and_links_to_all_when_there_are_more_and_always_for_publications(): void
     {
         $tasks = array_map(
             static fn (int $n): array => ['date' => sprintf('2026-12-%02d', $n), 'description' => "Tarea {$n}", 'url' => "plan-actareasresponder.php?idradicado={$n}&idresponsable=1"],
@@ -83,7 +83,8 @@ final class HomeTemplateTest extends TestCase
         $this->assertStringContainsString('Cierre &lt;fiscal&gt;', $html);
         $this->assertStringNotContainsString('Crear +</a>', $html);
         $this->assertStringNotContainsString('id="publication-announcement"', $html);
-        $this->assertSame(1, substr_count($html, 'home-panel-more'));
+        $this->assertStringContainsString('<a class="home-panel-more" href="http://app/principal/publicaciones">Ver todo (1)</a>', $html);
+        $this->assertSame(2, substr_count($html, 'home-panel-more'));
     }
 
     public function test_empty_panels_say_so(): void

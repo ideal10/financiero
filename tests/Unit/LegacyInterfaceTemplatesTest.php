@@ -109,6 +109,7 @@ final class LegacyInterfaceTemplatesTest extends TestCase
 
         $this->assertStringContainsString('/principal/inicio', $html);
         $this->assertStringContainsString('/principal/ayuda', $html);
+        $this->assertStringContainsString("window.open('http://demo.test/financiero/principal/publicaciones', '_blank')", $html);
     }
 
     #[RunInSeparateProcess]

@@ -1063,6 +1063,7 @@
         }
 
         $htmlNav.='
+            <button type="button" onClick="window.open(\''.URL.'/principal/publicaciones\', \'_blank\')" class="btn btn-dropdown">Publicaciones</button>
             <button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
         </div>
         ';

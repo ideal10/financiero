@@ -2,7 +2,8 @@
     headerAdmin($data); 
     $e = \App\Html::escape(...);
     $modules = $data['modules'] ?? [];
-    /* Items each panel lists; they scroll by themselves when they don't fit (inicio.js). */
+    /* Items each panel lists; they scroll by themselves when they don't fit (inicio.js).
+       "Ver todo" shows when there are more, and always for Publicaciones, whose page is otherwise out of reach. */
     $panelLimit = 10;
     $tasks = $data['tasks'] ?? [];
     $events = $data['eventos'] ?? [];
@@ -15,9 +16,9 @@
     $general = \App\Home\Publications\PublicationSource::General;
     $shortDate = static fn (string $date): string => ($parsed = date_create($date)) instanceof \DateTimeInterface ? $parsed->format('d/m/Y') : '';
     $panels = [
-        ['title' => 'Tareas', 'total' => count($tasks), 'more' => URL.'/plan-actareasbusca.php', 'create' => URL.'/plan-actareasbusca.php', 'popup' => true, 'empty' => 'No tiene tareas pendientes.'],
-        ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/plan-agenda.php', 'create' => URL.'/plan-agenda.php', 'popup' => true, 'empty' => 'No tiene eventos próximos.'],
-        ['title' => 'Publicaciones', 'total' => count($publications), 'more' => URL.'/principal/publicaciones', 'create' => !empty($data['canCreatePublication']) ? URL.'/mipg/procesos/publicaciones/crear' : null, 'popup' => false, 'empty' => 'No hay publicaciones.'],
+        ['title' => 'Tareas', 'total' => count($tasks), 'more' => URL.'/plan-actareasbusca.php', 'create' => URL.'/plan-actareasbusca.php', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene tareas pendientes.'],
+        ['title' => 'Agenda', 'total' => count($events), 'more' => URL.'/plan-agenda.php', 'create' => URL.'/plan-agenda.php', 'popup' => true, 'alwaysMore' => false, 'empty' => 'No tiene eventos próximos.'],
+        ['title' => 'Publicaciones', 'total' => count($publications), 'more' => URL.'/principal/publicaciones', 'create' => !empty($data['canCreatePublication']) ? URL.'/mipg/procesos/publicaciones/crear' : null, 'popup' => false, 'alwaysMore' => true, 'empty' => 'No hay publicaciones.'],
     ];
 ?>
 <div class="home">
@@ -43,7 +44,7 @@
         <section class="home-panel">
             <header class="home-panel-header">
                 <h2><?=$e($panel['title'])?> <span class="home-panel-count"><?=$panel['total']?></span></h2>
-                <?php if ($panel['total'] > $panelLimit) { ?>
+                <?php if ($panel['total'] > $panelLimit || ($panel['alwaysMore'] && $panel['total'] > 0)) { ?>
                 <a class="home-panel-more" href="<?=$e($panel['more'])?>"<?= $panel['popup'] ? ' target="_blank"' : '' ?>>Ver todo (<?=$panel['total']?>)</a>
                 <?php } ?>
                 <?php if ($panel['create'] !== null && $panel['popup']) { ?>
