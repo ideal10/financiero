@@ -28,7 +28,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-type" content="text/html; charset=iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Servicios publicos</title>
+	<title>IDEAL 10 - Servicios publicos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />

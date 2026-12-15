@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Informes</title>
+	<title>IDEAL 10 - Informes</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -132,7 +132,7 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantallap" style="height:65%; width:99.7%;">
 					<?php
 					if ($_POST['oculto']) {
-						$vigenciaAnt = $_POST['vigencias'] - 1;
+						$vigenciaAnt = (float)$_POST['vigencias'] - 1;
 						$sqlr = "SELECT TB1.tercero,TB2.codigociiu,TB2.ingreso,TB3.industria,TB3.avisos,TB3.bomberil FROM tesoindustria TB1, tesoindustria_ciiu TB2, tesoindustria_det TB3 WHERE TB1.estado='P' AND TB1.ageliquidado='$vigenciaAnt' AND year(TB1.fecha)='$_POST[vigencias]' AND TB1.id_industria=TB2.id_industria AND TB1.id_industria=TB3.id_industria GROUP BY TB1.tercero";
 						$res = mysqli_query($linkbd, $sqlr);
 						$talbus = ($res ? mysqli_num_rows($res) : 0);

@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Comparación >
+ * Comparar traslados bancarios - contabilidad now lives at
+ * contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad.php,
+ * App\Accounting\TreasuryVoucherComparison), which lists the same rows and
+ * exports them to Excel. Only this page and the legacy comparison menu
+ * (which forwards to the new one) link here, so this page only forwards.
+ * The code below is kept only as a record.
+ * See docs/es/comparar-tesoreria-contabilidad.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios');
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -22,7 +37,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Accounting\TrialBalance;
 
+use App\Database\ParallelSelect;
 use App\Query;
+use Closure;
 use mysqli;
 
 /**
@@ -32,7 +34,11 @@ use mysqli;
  *
  * The entity's own tables (levels, account names, cost centers, reversals,
  * voucher types) are read from $entity; the vouchers are read from each of
- * the $ledgers given to calculate() and added up.
+ * the $ledgers given to calculate() and added up. Given a way to open
+ * connections, the queries of every ledger run side by side
+ * (ParallelSelect). The movements before the period, which go back to 2018
+ * and take most of the time, stay one query: added up a year at a time,
+ * their sums come out in another order and move the half cents.
  */
 final class TrialBalanceCalculator
 {
@@ -66,7 +72,10 @@ final class TrialBalanceCalculator
     }
 
     /**
-     * @param  list<mysqli>  $ledgers  the databases whose vouchers are added up
+     * @param  list<mysqli|Closure(): mysqli>  $ledgers  the databases whose vouchers are added up:
+     *                                                   a connection, queried one query after
+     *                                                   another, or a function opening a new
+     *                                                   connection, queried side by side
      * @param  bool  $aggregate  whether this is the aggregate of the network
      *                           (Agregado), which the legacy screen added up
      *                           instead of taking each amount as read
@@ -126,33 +135,67 @@ final class TrialBalanceCalculator
                         AND comprobante_cab.fecha BETWEEN ? AND ?
                         {$range} {$costCenterFilter}
                       GROUP BY {$account}";
-        $priorParameters = [...$otherEntities, self::LEDGER_START, $criteria->dayBefore(), $accountFrom, $accountTo, ...$costCenters];
+        $priorQueries = $criteria->dayBefore() >= self::LEDGER_START
+            ? [[$priorSql, [...$otherEntities, self::LEDGER_START, $criteria->dayBefore(), $accountFrom, $accountTo, ...$costCenters]]]
+            : [];
 
-        foreach ($ledgers as $ledger) {
-            foreach (Query::select($ledger, $periodSql, $periodParameters) as $row) {
+        $rowsByLedger = $this->select($ledgers, [[$periodSql, $periodParameters], [$openingSql, $openingParameters], ...$priorQueries]);
+
+        foreach ($rowsByLedger as $rows) {
+            foreach ($rows[0] as $row) {
                 $balance = $balances[(string) $row['cuenta']] ??= new AccountBalance((string) $row['cuenta']);
                 $balance->debits = $balance->debits->add((float) $row['debito'], $aggregate);
                 $balance->credits = $balance->credits->add((float) $row['credito'], $aggregate);
             }
         }
-        foreach ($ledgers as $ledger) {
-            foreach (Query::select($ledger, $openingSql, $openingParameters) as $row) {
+        foreach ($rowsByLedger as $rows) {
+            foreach ($rows[1] as $row) {
                 $balance = $balances[(string) $row['cuenta']] ??= new AccountBalance((string) $row['cuenta']);
                 $balance->opening = $balance->opening->add((float) $row['saldo'], $aggregate);
             }
         }
-        if ($criteria->dayBefore() >= self::LEDGER_START) {
-            foreach ($ledgers as $ledger) {
-                foreach (Query::select($ledger, $priorSql, $priorParameters) as $row) {
-                    $balance = $balances[(string) $row['cuenta']] ??= new AccountBalance((string) $row['cuenta']);
-                    $balance->opening = $balance->opening->add((float) $row['saldo'], true);
-                }
+        foreach ($rowsByLedger as $rows) {
+            foreach ($rows[2] ?? [] as $row) {
+                $balance = $balances[(string) $row['cuenta']] ??= new AccountBalance((string) $row['cuenta']);
+                $balance->opening = $balance->opening->add((float) $row['saldo'], true);
             }
         }
 
         $balances = $this->rollUp($balances, array_slice($digitsByPosition, 0, max(0, $criteria->level - 1)));
 
         return $this->result($balances, $digits);
+    }
+
+    /**
+     * Runs every query on every ledger: one after another on a connection,
+     * side by side, all ledgers at once, when the ledger opens its own.
+     *
+     * @param  list<mysqli|Closure(): mysqli>  $ledgers
+     * @param  list<array{0: string, 1: list<scalar>}>  $queries
+     * @return list<list<list<array<string, mixed>>>> by ledger, then by query, the rows
+     */
+    private function select(array $ledgers, array $queries): array
+    {
+        $rows = array_fill(0, count($ledgers), array_fill(0, count($queries), []));
+        $parallel = [];
+        $slots = [];
+        foreach (array_values($ledgers) as $ledgerIndex => $ledger) {
+            foreach (array_values($queries) as $queryIndex => [$sql, $parameters]) {
+                if ($ledger instanceof mysqli) {
+                    $rows[$ledgerIndex][$queryIndex] = Query::select($ledger, $sql, $parameters);
+                } else {
+                    $parallel[] = ['connect' => $ledger, 'sql' => $sql, 'parameters' => $parameters];
+                    $slots[] = [$ledgerIndex, $queryIndex];
+                }
+            }
+        }
+
+        foreach (ParallelSelect::run($parallel) as $index => $result) {
+            [$ledgerIndex, $queryIndex] = $slots[$index];
+            $rows[$ledgerIndex][$queryIndex] = $result;
+        }
+
+        return $rows;
     }
 
     /**

@@ -67,7 +67,7 @@ class ReversionOtrosTributosModel extends Mysql
             $limit
         ";
         $totalRegistros = $this->select($sqlTotal)["total"];
-        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = intval($totalRegistros > 0 && (float) $limitePagina != 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
 
         $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));

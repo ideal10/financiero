@@ -10,13 +10,13 @@ date_default_timezone_set("America/Bogota");
 
 //TRIMESTRE Y VIGENCIA CHIP
 $arrper=['','Ene-Mar','Abr-Jun','Jul-Sep','Oct-Dic'];
-if($_POST['nperiodo']<4){
-	$trimchip=$_POST['nperiodo']-1;
+if(\App\LegacyNumber::of($_POST['nperiodo'])<4){
+	$trimchip=\App\LegacyNumber::of($_POST['nperiodo'])-1;
 	$vigchip=$_POST['vigencias'];
 }
 else{
 	$trimchip=4;
-	$vigchip=$_POST['vigencias']-1;
+	$vigchip=\App\LegacyNumber::of($_POST['vigencias'])-1;
 }
 //FIN CHIP
 echo'<table>

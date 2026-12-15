@@ -24,7 +24,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Informes</title>
+	<title>IDEAL 10 - Informes</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -135,10 +135,10 @@ date_default_timezone_set("America/Bogota");
 				<td width="12%">
 					<select name="trimestre" onchange="document.form2.submit()">
 						<option value="">Seleccione...</option>
-						<option value="1" <?php if ($_POST['trimestre'] == 1) echo 'selected="selected"'; ?>>Enero - Marzo</option>
-						<option value="2" <?php if ($_POST['trimestre'] == 2) echo 'selected="selected"'; ?>>Abril - Junio</option>
-						<option value="3" <?php if ($_POST['trimestre'] == 3) echo 'selected="selected"'; ?>>Julio - Septiembre</option>
-						<option value="4" <?php if ($_POST['trimestre'] == 4) echo 'selected="selected"'; ?>>Octubre - Diciembre</option>
+						<option value="1" <?php if (\App\LegacyNumber::of($_POST['trimestre']) == 1) echo 'selected="selected"'; ?>>Enero - Marzo</option>
+						<option value="2" <?php if (\App\LegacyNumber::of($_POST['trimestre']) == 2) echo 'selected="selected"'; ?>>Abril - Junio</option>
+						<option value="3" <?php if (\App\LegacyNumber::of($_POST['trimestre']) == 3) echo 'selected="selected"'; ?>>Julio - Septiembre</option>
+						<option value="4" <?php if (\App\LegacyNumber::of($_POST['trimestre']) == 4) echo 'selected="selected"'; ?>>Octubre - Diciembre</option>
 					</select>
 				</td>
 				<td width="15%" class="saludo1">Seleccione Archivo: </td>
@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos'>NOMBRE CUENTA</td>
 							<td class='titulos'>SALDO FINAL</td>
 						</tr>";
-				if ($_POST['oculto'] == 2) {
+				if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 						$archivo = App\Storage::temporaryCopy(fopen($_FILES['archivotexto']['tmp_name'], 'rb'), $_FILES['archivotexto']['name']);
 						$archivoF = $archivo;

@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: an identification now opens at
+ * tesoreria/recaudos/identificar/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/IdentificarRecaudo.php,
+ * App\Treasury\UnclassifiedCollection\Identification), which does the same.
+ * The re-save of the identification and its voucher (oculto=2), which nothing
+ * on the screen reached, was not ported. This page only forwards old links
+ * (the search, the other identified collection searches) and bookmarks there,
+ * keeping ?idrecaudo=; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/identificar/ver/'.(int) ($_GET['idrecaudo'] ?? 0));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
@@ -17,7 +31,7 @@ titlepag();
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 
 	<script>
 		//************* ver reporte ************
@@ -582,7 +596,7 @@ titlepag();
 									 			</td>
 									 			
 									 		</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -636,15 +650,15 @@ titlepag();
 								$porce = $rowi[5];
 								if ($_POST['cc'] == $rowc[5]) {
 									if ($rowc[7] == 'S') {
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										//echo "-Valor:".$_POST[dvalores][$x];
 										$valordeb = 0;
 										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 										//									echo "<br>".$sqlr;
-										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
 										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
-										$vi = $_POST['dvalores'][$x] * ($porce / 100);
+										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									}
 								}
 								//echo "Conc: $sqlr <br>";

@@ -159,7 +159,7 @@ class GirarChequesModel extends Mysql{
         WHERE tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Orden";
         $total_registros = $this->select($sql_total)["valorpago"];
         
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         return ["data"=>$request,"valorpago"=>$totalPages,"full_data" => $requestFullData];
     }

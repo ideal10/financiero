@@ -19,7 +19,7 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - Almacen</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -193,10 +193,10 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 	<?php
 	if ($_GET['numpag'] != "") {
 		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
+		if (\App\LegacyNumber::of($oculto) != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if ($_POST['nummul'] == "") {
@@ -349,7 +349,7 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST['numtop'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
 
 				echo "
 	<table class='inicio'>

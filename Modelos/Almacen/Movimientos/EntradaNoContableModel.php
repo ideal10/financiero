@@ -92,7 +92,7 @@ class EntradaNoContableModel extends Mysql
 
         $sql_total = "SELECT COUNT(*) AS total_row FROM almarticulos WHERE estado = 'S' $search";
         $total_registros = $this->select($sql_total)["total_row"];
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         return ["data"=>$row_articulos,"total"=>$totalPages];
@@ -449,7 +449,7 @@ class EntradaNoContableModel extends Mysql
         LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
         WHERE alm.tipo_mov = 1 $fecha $search $filtroEstado $filtroRp";
         $total_registros = $this->select($sql_total)["total_row"];
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         return ["data"=>$row_cab,"total"=>$totalPages];

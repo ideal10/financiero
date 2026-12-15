@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valorretencion'] = $row[12];
 		$_POST['base'] = $row[14];
 		$_POST['iva'] = $row[15];
-		$_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+		$_POST['valorcheque'] = \App\LegacyNumber::of($_POST['valoregreso']) - \App\LegacyNumber::of($_POST['valorretencion']);
 		?>
 		<div class="tabsic">
 			<div class="tab">
@@ -518,7 +518,7 @@ date_default_timezone_set("America/Bogota");
 					<td colspan="8" class="titulos">Detalle Orden de Pago</td>
 				</tr>
 				<?php
-				if ($_POST['inicia'] == 1) {
+				if (\App\LegacyNumber::of($_POST['inicia']) == 1) {
 					$checkint = 'checked';
 				} else {
 					$checkint = '';
@@ -540,7 +540,7 @@ date_default_timezone_set("America/Bogota");
 					$ck = esta_en_array($_POST['inicios'], $_POST['dcuentas'][$x]);
 					if ($ck == '1') {
 						$chs = "checked";
-						$_POST['token'] = $_POST['token'] + $_POST['dvalores'][$x];
+						$_POST['token'] = \App\LegacyNumber::of($_POST['token']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					}
 					$sql1 = "SELECT regalias FROM pptocuentas WHERE cuenta='" . $_POST['dcuentas'][$x] . "' AND (vigencia='$vigusu' or vigenciaf='$vigusu')";
 					$rst1 = mysqli_query($linkbd, $sql1);
@@ -553,7 +553,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:10%'><input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='hidden'>" . $_POST['drecursos'][$x] . "</td>
 								<td align='right'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>" . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, ',', '.') . "</td>
 							</tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 					$aux = $iter;
 					$iter = $iter2;
@@ -631,7 +631,7 @@ date_default_timezone_set("America/Bogota");
 				for ($j = 0; $j < count((array) $_POST['dvalores']); $j++) {
 					if ($opcion == "1") {
 						$valneto = 0;
-						if ($_POST['valor'] > 0) {
+						if (\App\LegacyNumber::of($_POST['valor']) > 0) {
 							for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 								$dd = $_POST['ddescuentos'][$x];
 								$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd'";
@@ -673,14 +673,14 @@ date_default_timezone_set("America/Bogota");
 									}
 									$valordes = 0;
 
-									if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
+									if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['terceros'] == 1) {
 										$val1 = $_POST['dvalores'][$j];
 										$val3 = $_POST['ddesvalores'][$x];
-										$valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+										$valordes = round((\App\LegacyNumber::divide($val1, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 0);
 									} else {
 										$val1 = $_POST['dvalores'][$j];
 										$val3 = $_POST['ddesvalores'][$x];
-										$valordes = round(($val1 / $_POST['valor']) * ($val2 / 100) * $val3, 0);
+										$valordes = round((\App\LegacyNumber::divide($val1, $_POST['valor'])) * ($val2 / 100) * \App\LegacyNumber::of($val3), 0);
 									}
 									//echo $arreglocuenta[$_POST[dcuentas][$j]]."--".$valordes."<br>";
 									$arreglocuenta[$_POST['dcuentas'][$j]] += $valordes;
@@ -745,7 +745,7 @@ date_default_timezone_set("America/Bogota");
 							if (0 == strcmp($_POST['dcuentas'][$x], $_POST['inicios'][$y])) {
 								//***BUSCAR CUENTA PPTAL ***************
 								if ($_POST['dregalias'][$x] == 'S') {
-									$numvigencia = "(vigencia='$_POST[vigencia]' OR vigencia='" . ($_POST['vigencia'] - 1) . "')";
+									$numvigencia = "(vigencia='$_POST[vigencia]' OR vigencia='" . (\App\LegacyNumber::of($_POST['vigencia']) - 1) . "')";
 								} else {
 									$numvigencia = "vigencia='$_POST[vigencia]'";
 								}
@@ -763,7 +763,7 @@ date_default_timezone_set("America/Bogota");
 										$ctacon = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 											$ncuent = buscacuenta($ctacon);
-											if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+											if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 												if ($arreglocuenta[$_POST['dcuentas'][$x]] > 0) {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $arreglocuenta[$_POST['dcuentas'][$x]], 0.0));
 													//echo "<br>".$sqlr;
@@ -773,7 +773,7 @@ date_default_timezone_set("America/Bogota");
 										}
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 											$ncuent = buscacuenta($ctacon);
-											if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+											if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
 											}
 										}
@@ -785,8 +785,8 @@ date_default_timezone_set("America/Bogota");
 										$sqlrVal = "SELECT SUM(almg_det.valortotal) FROM almginventario almg, almginventario_det almg_det WHERE almg.codmov='$_POST[rp]' AND almg.consec=almg_det.codigo AND almg.tipomov='1'";
 										$respaVal = mysqli_query($linkbd, $sqlrVal);
 										$rowaVal = $respaVal instanceof \mysqli_result ? mysqli_fetch_row($respaVal) : null;
-										$rr = round(($_POST['dvalores'][$x] / $_POST['valor']) * $rowaVal[0]);
-										$residuoCuentaGasto = $_POST['dvalores'][$x] - $rr;
+										$rr = round((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['valor'])) * $rowaVal[0]);
+										$residuoCuentaGasto = \App\LegacyNumber::of($_POST['dvalores'][$x]) - \App\LegacyNumber::of($rr);
 										if ($residuoCuentaGasto < 0) {
 											$rr = $_POST['dvalores'][$x];
 										}
@@ -801,13 +801,13 @@ date_default_timezone_set("America/Bogota");
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
-												if ($rr > 0 && $ncuent != '') {
+												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
-												if ($rr > 0 && $ncuent != '') {
+												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
 												}
 											}
@@ -834,8 +834,8 @@ date_default_timezone_set("America/Bogota");
 										$sqlrVal = "SELECT SUM(act_det.valor) FROM acticrearact act, acticrearact_det act_det WHERE documento='$_POST[rp]' AND act.codigo=act_det.codigo";
 										$respaVal = mysqli_query($linkbd, $sqlrVal);
 										$rowaVal = $respaVal instanceof \mysqli_result ? mysqli_fetch_row($respaVal) : null;
-										$rr = round(($_POST['dvalores'][$x] / $_POST['valor']) * $rowaVal[0]);
-										$residuoCuentaGasto = $_POST['dvalores'][$x] - $rr;
+										$rr = round((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['valor'])) * $rowaVal[0]);
+										$residuoCuentaGasto = \App\LegacyNumber::of($_POST['dvalores'][$x]) - \App\LegacyNumber::of($rr);
 										if ($residuoCuentaGasto < 0) {
 											$rr = $_POST['dvalores'][$x];
 										}
@@ -851,14 +851,14 @@ date_default_timezone_set("America/Bogota");
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
-												if ($rr > 0 && $ncuent != '') {
+												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
 													//echo $sqlr."<br>";
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
-												if ($rr > 0 && $ncuent != '') {
+												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
 												}
 											}
@@ -887,13 +887,13 @@ date_default_timezone_set("America/Bogota");
 											$ctacon = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
-												if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+												if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
-												if ($_POST['dvalores'][$x] > 0 && $ncuent != '') {
+												if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
 												}
 											}

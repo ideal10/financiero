@@ -21,7 +21,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Parametrización</title>
+	<title>IDEAL 10 - Parametrización</title>
 	<script>
 		//**************FUNCIONES*********
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
@@ -230,10 +230,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$_POST['codmov'] = $_GET['codigo'];
 	?>
 	<?php
-	if ($_POST['oculto'] == 0) {
+	if (\App\LegacyNumber::of($_POST['oculto']) == 0) {
 		$linkbd = conectar_v7();
-		if ($_GET['tm'] > 2)
-			$vartm = $_GET['tm'] - 2;
+		if (\App\LegacyNumber::of($_GET['tm']) > 2)
+			$vartm = \App\LegacyNumber::of($_GET['tm']) - 2;
 		else
 			$vartm = $_GET['tm'];
 		$sqlr = "select * from acti_tipomov where acti_tipomov.codigo='$_GET[codigo]' and tipom='$vartm'";
@@ -293,7 +293,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td></td>
 				<td class="saludo1">Codigo Tipo Mov.:</td>
 				<td valign="middle"><input type="text" id="codtipomov" name="codtipomov" size="10" value="<?php if ($_POST['tipom'] == "") echo 3;
-																											else echo $_POST['tipom'] + 2; ?>" readonly=readonly></td>
+																											else echo \App\LegacyNumber::of($_POST['tipom']) + 2; ?>" readonly=readonly></td>
 				<td width="119" class="saludo1">Codigo Reversi&oacute;n:</td>
 				<td valign="middle"><input type="text" id="numrev" name="numrev" size="10" value="<?php echo $_POST['numrev'] ?>" readonly=readonly></td>
 
@@ -314,7 +314,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (!mysqli_query($linkbd, $sqlr)) {
 			echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 		} else {
-			$sqlr = "update acti_tipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='" . ($_POST['tipom'] + 2) . "'";
+			$sqlr = "update acti_tipomov set nombre='$_POST[nombre]' where codigo='$_POST[numero]' and tipom='" . (\App\LegacyNumber::of($_POST['tipom']) + 2) . "'";
 			//echo $sqlr;
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";

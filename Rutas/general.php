@@ -1,6 +1,7 @@
 <?php
     $router->setRoute("principal/inicio/","General/Inicio/inicio",false);
     $router->setRoute("principal/ayuda/","General/Ayuda/index");
+    $router->setRoute("principal/publicaciones/","General/Publicaciones/index");
     $router->setRoute("auth/login/","Auth/Login/login",false);
     $router->setRoute("auth/logout/","Auth/Logout",false);
 

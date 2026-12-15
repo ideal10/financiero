@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<!-- ETIQUETA QUE SIRVE PARA PONER ACENTOS A LAS PALABRAS, PARA NO USAR CARACTERES ESPECIALES ::RECICLAR CÓDIGO:: <meta charset="UTF-8"> -->
-	<title>IDEAL 10 SAS - Planeacion estrategica</title>
+	<title>IDEAL 10 - Planeacion estrategica</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -656,7 +656,7 @@ date_default_timezone_set("America/Bogota");
 			$metascert = "";
 			for ($x = 0; $x < $_POST['contadorsol']; $x++) {
 				if ($_POST['aceptab'][$x]) {
-					$meta = $_POST["matmetas$x"][$_POST['niveles'] - 1];
+					$meta = $_POST["matmetas$x"][\App\LegacyNumber::of($_POST['niveles']) - 1];
 					$metascert .= ($meta . "-");
 				}
 			}

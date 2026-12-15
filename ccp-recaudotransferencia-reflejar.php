@@ -16,7 +16,7 @@ $linkbd_v7->set_charset("utf8");
 	<meta charset="UTF-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>IDEAL 10 SAS - Presupuesto</title>
+	<title>IDEAL 10 - Presupuesto</title>
 
 	<script>
 		//************* ver reporte ************
@@ -296,7 +296,7 @@ $linkbd_v7->set_charset("utf8");
 		<td colspan="3" class="tablaprin" align="center">
 			<?php
 
-			if ($_POST['tabgroup1'] == 1) {
+			if (\App\LegacyNumber::of($_POST['tabgroup1']) == 1) {
 				$check1 = "checked";
 			}
 			if (!$_POST['oculto']) {
@@ -384,7 +384,7 @@ $linkbd_v7->set_charset("utf8");
 				$res_liq = mysqli_query($linkbd_v7, $sqlr_liq);
 				$row_liq = $res_liq instanceof \mysqli_result ? mysqli_fetch_row($res_liq) : null;
 				$_POST['medioDePago'] = $row_liq[0];
-				if ($_POST['medioDePago'] != 2) {
+				if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 					$sqlr_ban = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '" . $_POST['cb'] . "'";
 					$res_ban = mysqli_query($linkbd_v7, $sqlr_ban);
 					$row_ban = $res_ban instanceof \mysqli_result ? mysqli_fetch_row($res_ban) : null;
@@ -491,7 +491,7 @@ $linkbd_v7->set_charset("utf8");
 
 								<tr>
 									<?php
-									if ($_POST['medioDePago'] != 2) {
+									if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
 									?>
 										<td class="saludo1">Recaudado:</td>
 										<td style="width:10%">
@@ -691,7 +691,7 @@ $linkbd_v7->set_charset("utf8");
 
 											</td>
 										</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -728,7 +728,7 @@ $linkbd_v7->set_charset("utf8");
 						while ($rowi = $resi instanceof \mysqli_result ? mysqli_fetch_row($resi) : null) {
 							if ($rowi[6] != "") {
 								$porce = $rowi[5];
-								$valor = round($_POST['dvalores'][$x] * ($porce / 100), 2);
+								$valor = round(\App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100), 2);
 
 								if ($valor > 0) {
 									if ($_POST['dfuente'][$x] == '') {

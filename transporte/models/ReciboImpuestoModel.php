@@ -32,7 +32,7 @@
 
             $sql_total = "SELECT COUNT(*) AS total FROM trans_impuesto_cab WHERE estado = 'S' $search";
             $total_registros = $this->select($sql_total)["total"];
-            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             return ["liquidaciones"=>$row_liquidaciones,"total"=>$totalPages];
@@ -83,7 +83,7 @@
                     $requestTotal[$i] = $data;
                 }
             }
-            $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+            $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
             return ["recaudos"=>$row_recaudos,"total"=>$totalPages,"full_data"=>$requestTotal];

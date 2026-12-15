@@ -58,7 +58,7 @@
 		$sumarp+=$row2[1];
 		$sumaop+=$row3[1];
 		$sumap+=$row4[1];	
-		printf($ft,''.$_POST['fechas'][$x],$_POST['tipocomps'][$x],$_POST['ncomps'][$x],$_POST['ccs'][$x],$_POST['cuentas'][$x],$_POST['ncuentas'][$x],$_POST['terceros'][$x],$_POST['nterceros'][$x],$_POST['detalles'][$x],number_format(round($_POST['saldanteriores'][$x],2),2,',','.'),number_format(round($_POST['debitos'][$x],2),2,',','.'),number_format(round($_POST['creditos'][$x],2),2,',','.'),number_format(round($_POST['nuevosaldos'][$x],2),2,',','.'));	
+		printf($ft,''.$_POST['fechas'][$x],$_POST['tipocomps'][$x],$_POST['ncomps'][$x],$_POST['ccs'][$x],$_POST['cuentas'][$x],$_POST['ncuentas'][$x],$_POST['terceros'][$x],$_POST['nterceros'][$x],$_POST['detalles'][$x],number_format(round(\App\LegacyNumber::of($_POST['saldanteriores'][$x]),2),2,',','.'),number_format(round(\App\LegacyNumber::of($_POST['debitos'][$x]),2),2,',','.'),number_format(round(\App\LegacyNumber::of($_POST['creditos'][$x]),2),2,',','.'),number_format(round(\App\LegacyNumber::of($_POST['nuevosaldos'][$x]),2),2,',','.'));	
  	}
 
 ?>

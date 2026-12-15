@@ -25,7 +25,7 @@
 		<meta charset="utf-8" />
 		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 		<meta name="viewport" content="user-scalable=no">
-		<title>IDEAL 10 SAS - Contabilidad</title>
+		<title>IDEAL 10 - Contabilidad</title>
 		<link href="favicon.ico" rel="shortcut icon" />
 		<link href="css/css2n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -380,7 +380,7 @@
 					$terceroAjuste = (string) ($rowsp['documento'] ?? '');
 					$ccAjuste = (string) ($rowServicio[1] ?? '');
 					$detalleAjuste = (string) ($rowsp['concepto'] ?? '');
-					if ($_POST['diferencia'] > 0) {
+					if (\App\LegacyNumber::of($_POST['diferencia']) > 0) {
 						$valorAjuste = (float) $_POST['diferencia'];
 						$lineasAjuste = [
 							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
@@ -388,7 +388,7 @@
 						];
 					} else {
 
-						$_POST['diferencia'] = $_POST['diferencia'] * -1;
+						$_POST['diferencia'] = \App\LegacyNumber::of($_POST['diferencia']) * -1;
 						$valorAjuste = (float) $_POST['diferencia'];
 						$lineasAjuste = [
 							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),

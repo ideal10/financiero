@@ -29,7 +29,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Activos fijos</title>
+	<title>IDEAL 10 - Activos fijos</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -288,7 +288,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 						<option value="">...</option>
 						<?php
 						$sqlr = "SELECT * from acti_tipo_cab where estado='S'";
-						$resp = mysqli_query($link, $sqlr);
+						$resp = isset($link) ? mysqli_query($link, $sqlr) : null;
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
@@ -325,7 +325,7 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 						<option value="">...</option>
 						<?php
 						$sqlr = "Select * from actiubicacion where estado='S'";
-						$resp = mysqli_query($link, $sqlr);
+						$resp = isset($link) ? mysqli_query($link, $sqlr) : null;
 						while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];

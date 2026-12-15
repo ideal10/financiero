@@ -28,7 +28,7 @@
 	$res=mysqli_query($linkbd,$sqlr);
 	$row =$res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 	$copi=$_GET['copi'];
-	if($copi!=1)
+	if(\App\LegacyNumber::of($copi)!=1)
 	{
 		if($row[0]=="")
 		{
@@ -239,12 +239,12 @@ $pdf->SetMargins(10,10,10); $pdf->SetAutoPageBreak(true,20); $pdf->SetCellPaddin
 						$pdf->SetFillColor(235,235,235);
 						  if(!empty($_POST["matmetas1$x"][$cont])){
 								$tamano=strlen($_POST['datoaux'][$cont])+strlen(strtoupper(mb_convert_encoding($_POST['datoaux'][$cont], 'ISO-8859-1')));
-								$modulo=$_POST['tam'][$cont]%80;
+								$modulo=\App\LegacyNumber::of($_POST['tam'][$cont])%80;
 								if($modulo==$_POST['tam'][$cont]){
 									$pdf->Cell(50,4.4,' '.strtoupper(mb_convert_encoding($wres[0], 'ISO-8859-1')),1,1,'C',TRUE);
 								}else{
-									$multi=(round($_POST['tam'][$cont]/80));
-									if($_POST['tam'][$cont]>=80){
+									$multi=(round(\App\LegacyNumber::divide($_POST['tam'][$cont], 80)));
+									if(\App\LegacyNumber::of($_POST['tam'][$cont])>=80){
 										$pdf->Cell(50,(4.2*2),' '.strtoupper(mb_convert_encoding($wres[0], 'ISO-8859-1')),1,1,'C',TRUE);
 									}else{
 										if($modulo>=37){

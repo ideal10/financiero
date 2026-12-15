@@ -213,7 +213,7 @@ function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
     FROM terceros WHERE cedulanit LIKE '$campoBusqueda%'
     OR CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial) LIKE '%$campoBusqueda%'";
     $totalRegistros = $con->select($sqlTotal)["total"];
-    $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+    $totalPages = intval($totalRegistros > 0 && (float) $limitePagina != 0 ? ceil($totalRegistros/$limitePagina) : 0);
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
     return ["data"=>$row,"total"=>$totalPages];
@@ -270,7 +270,7 @@ function getAllClientesPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
             $filtroBusqueda
     ";
     $totalRegistros = $con->select($sqlTotal)["total"];
-    $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+    $totalPages = intval($totalRegistros > 0 && (float) $limitePagina != 0 ? ceil($totalRegistros/$limitePagina) : 0);
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
     return ["data"=>$rowClientes,"total"=>$totalPages];

@@ -20,7 +20,7 @@ class ObligacionesModel extends Mysql
     private $tipoComprobante;
     private $vigencia = "";
 
-    function __construct(){
+    public function __construct(){
         $this->vigencia = date_format(date_create("now"), "Y");
         $this->rubro = new Rubros();
         $this->tipoComprobante = 11;

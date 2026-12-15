@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Parametrización</title>
+    <title>IDEAL 10 - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -197,17 +197,17 @@ date_default_timezone_set("America/Bogota");
     <?php
     if ($_GET['numpag'] != "") {
         $oculto = $_POST['oculto'];
-        if ($oculto != 2) {
+        if (\App\LegacyNumber::of($oculto) != 2) {
             $_POST['numres'] = $_GET['limreg'];
-            $_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-            $_POST['nummul'] = $_GET['numpag'] - 1;
+            $_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+            $_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
         }
 
         $oculto = $_POST['ocultoRev'];
-        if ($ocultoRev != 2) {
+        if (\App\LegacyNumber::of($ocultoRev) != 2) {
             $_POST['numresRev'] = $_GET['limreg'];
-            $_POST['numposRev'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-            $_POST['nummulRev'] = $_GET['numpag'] - 1;
+            $_POST['numposRev'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+            $_POST['nummulRev'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
         }
     } else {
         if ($_POST['nummul'] == "") {
@@ -331,7 +331,7 @@ date_default_timezone_set("America/Bogota");
                             $sqlr = "SELECT * FROM tipo_comprobante WHERE CONVERT(codigo, SIGNED INTEGER) < 2000 $crit1";
                             $resp = mysqli_query($linkbd, $sqlr);
                             $_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-                            $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+                            $nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
                             $cond2 = "";
                             if ($_POST['numres'] != "-1") {
@@ -349,7 +349,7 @@ date_default_timezone_set("America/Bogota");
                             $resp = mysqli_query($linkbd, $sqlr);
 
                             $con = 1;
-                            $numcontrol = $_POST['nummul'] + 1;
+                            $numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 
                             if ($nuncilumnas == $numcontrol) {
                                 $imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
@@ -358,7 +358,7 @@ date_default_timezone_set("America/Bogota");
                                 $imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
                                 $imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
                             }
-                            if ($_POST['numpos'] == 0) {
+                            if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
                                 $imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
                                 $imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
                             } else {
@@ -425,7 +425,7 @@ date_default_timezone_set("America/Bogota");
                             $filas = 1;
 
                             while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-                                $con2 = $con + $_POST['numpos'];
+                                $con2 = $con + \App\LegacyNumber::of($_POST['numpos']);
 
                                 if ($row[4] == 'N') {
                                     $ddt = 'cont-editartipodoc.php?idtipocom=';
@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
                                 $filas++;
                             }
 
-                            if ($_POST['numtop'] == 0) {
+                            if (\App\LegacyNumber::of($_POST['numtop']) == 0) {
                                 echo "
 											<table class='inicio'>
 												<tr>
@@ -602,7 +602,7 @@ date_default_timezone_set("America/Bogota");
                             $sqlr = "SELECT * FROM tipo_comprobante AS tc WHERE CONVERT(tc.codigo, SIGNED INTEGER) >= 2000 $crit1";
                             $resp = mysqli_query($linkbd, $sqlr);
                             $_POST['numtopRev'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-                            $nuncilumnasRev = ceil($_POST['numtopRev'] / $_POST['numresRev']);
+                            $nuncilumnasRev = ceil(\App\LegacyNumber::divide($_POST['numtopRev'], $_POST['numresRev']));
 
                             $cond2 = "";
                             if ($_POST['numresRev'] != "-1") {
@@ -620,7 +620,7 @@ date_default_timezone_set("America/Bogota");
                             $resp = mysqli_query($linkbd, $sqlr);
 
                             $con = 1;
-                            $numcontrolRev = $_POST['nummulRev'] + 1;
+                            $numcontrolRev = \App\LegacyNumber::of($_POST['nummulRev']) + 1;
 
                             if ($nuncilumnasRev == $numcontrolRev) {
                                 $imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
@@ -629,7 +629,7 @@ date_default_timezone_set("America/Bogota");
                                 $imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente2()'>";
                                 $imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol2(\"$nuncilumnasRev\")'>";
                             }
-                            if ($_POST['numposRev'] == 0) {
+                            if (\App\LegacyNumber::of($_POST['numposRev']) == 0) {
                                 $imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
                                 $imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
                             } else {
@@ -697,7 +697,7 @@ date_default_timezone_set("America/Bogota");
                             $filas = 1;
 
                             while ($row = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-                                $con2 = $con + $_POST['numposRev'];
+                                $con2 = $con + \App\LegacyNumber::of($_POST['numposRev']);
 
                                 if ($row[4] == 'N') {
                                     $ddt = 'cont-editartipodoc.php?idtipocom=';
@@ -774,7 +774,7 @@ date_default_timezone_set("America/Bogota");
                                 $filas++;
                             }
 
-                            if ($_POST['numtopRev'] == 0) {
+                            if (\App\LegacyNumber::of($_POST['numtopRev']) == 0) {
                                 echo "
 											<table class='inicio'>
 												<tr>

@@ -75,6 +75,12 @@
     $router->setRoute("tesoreria/recaudos/bienes-servicios/crear/","Tesoreria/Recaudos/IngresoBienesServicios/crear");
     $router->setRoute("tesoreria/recaudos/bienes-servicios/buscar/","Tesoreria/Recaudos/IngresoBienesServicios/buscar");
     $router->setRoute("tesoreria/recaudos/bienes-servicios/ver/","Tesoreria/Recaudos/IngresoBienesServicios/ver");
+    $router->setRoute("tesoreria/recaudos/por-clasificar/crear/","Tesoreria/Recaudos/RecaudoPorClasificar/crear");
+    $router->setRoute("tesoreria/recaudos/por-clasificar/buscar/","Tesoreria/Recaudos/RecaudoPorClasificar/buscar");
+    $router->setRoute("tesoreria/recaudos/por-clasificar/ver/","Tesoreria/Recaudos/RecaudoPorClasificar/ver");
+    $router->setRoute("tesoreria/recaudos/identificar/crear/","Tesoreria/Recaudos/IdentificarRecaudo/crear");
+    $router->setRoute("tesoreria/recaudos/identificar/buscar/","Tesoreria/Recaudos/IdentificarRecaudo/buscar");
+    $router->setRoute("tesoreria/recaudos/identificar/ver/","Tesoreria/Recaudos/IdentificarRecaudo/ver");
     $router->setRoute("tesoreria/recaudos/recibos-caja/crear/","Tesoreria/Recaudos/ReciboCaja/crear");
     $router->setRoute("tesoreria/recaudos/recibos-caja/buscar/","Tesoreria/Recaudos/ReciboCaja/buscar");
     $router->setRoute("tesoreria/recaudos/recibos-caja/ver/","Tesoreria/Recaudos/ReciboCaja/ver");
@@ -108,6 +114,8 @@
     /* /SCAFFOLD:InformeRetenciones */
 
     $router->setRoute("tesoreria/informes/reporte-legalizaciones/reporte/", "Tesoreria/Informes/ReporteLegalizaciones/reporte");
+
+    $router->setRoute("tesoreria/informes/recaudos-por-clasificar/", "Tesoreria/Informes/ReporteRecaudosPorClasificar/reporte");
 
     $router->setRoute("tesoreria/informes/informe-ica-actividad/reporte/","Tesoreria/Informes/InformeIcaActividad/informeIcaActividad");
 

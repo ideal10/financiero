@@ -36,7 +36,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Contabilidad</title>
+    <title>IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -289,19 +289,19 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
                 $disabledButtonCerrar = '';
                 $disabledButtonCalcular = '';
                 $disabledButtonTrasladar = '';
-                if ($_POST['gencom'] == 1 && $_POST['oculto'] == '1') {
+                if (\App\LegacyNumber::of($_POST['gencom']) == 1 && $_POST['oculto'] == '1') {
                     $colorButtonGenerar = "style = 'background-color: #7ADA50'";
                     $disabledButtonGenerar = 'disabled';
                 }
 
-                if ($_POST['oculto'] == 2) {
+                if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
                     $colorButtonGenerar = "style = 'background-color: #7ADA50'";
                     $colorButtonCerrar = "style = 'background-color: #7ADA50'";
                     $disabledButtonGenerar = 'disabled';
                     $disabledButtonCerrar = 'disabled';
                 }
 
-                if ($_POST['gencom'] == 0 && $_POST['gentrasladar'] == 1 && $_POST['oculto'] == 0) {
+                if (\App\LegacyNumber::of($_POST['gencom']) == 0 && \App\LegacyNumber::of($_POST['gentrasladar']) == 1 && \App\LegacyNumber::of($_POST['oculto']) == 0) {
                     $colorButtonGenerar = "style = 'background-color: #7ADA50'";
                     $colorButtonCerrar = "style = 'background-color: #7ADA50'";
                     $colorButtonCalcular = "style = 'background-color: #7ADA50'";
@@ -310,7 +310,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
                     $disabledButtonCalcular = 'disabled';
                 }
 
-                if ($_POST['gencom'] == 0 && $_POST['gentrasladar'] == 1 && $_POST['oculto'] == 3) {
+                if (\App\LegacyNumber::of($_POST['gencom']) == 0 && \App\LegacyNumber::of($_POST['gentrasladar']) == 1 && \App\LegacyNumber::of($_POST['oculto']) == 3) {
                     $colorButtonGenerar = "style = 'background-color: #7ADA50'";
                     $colorButtonCerrar = "style = 'background-color: #7ADA50'";
                     $colorButtonCalcular = "style = 'background-color: #7ADA50'";
@@ -402,7 +402,7 @@ if (!checkPermisoLegacy("r", "cont-cierreresultados")) {
             }
         }
         $oculto = $_POST['oculto'];
-        if ($_POST['gencom'] == 1) {
+        if (\App\LegacyNumber::of($_POST['gencom']) == 1) {
             $critcons = "";
             if ($_POST['tipocc'] == 'N') {
                 $critcons = "";
@@ -496,7 +496,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                     </tr>";
         }
         //****** TRASLADAR LA  CUENTA DEL EJERCICIO
-        if ($_POST['gentrasladar'] == 1) {
+        if (\App\LegacyNumber::of($_POST['gentrasladar']) == 1) {
             $critcons = "";
             if ($_POST['tipocc'] == 'N') {
                 $critcons = "";
@@ -575,7 +575,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
             }
         }
         echo "</table></div>";
-        if ($_POST['oculto'] == 3) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
             echo "
 					<div class='subpantallac6'>
 						<table class='inicio'>";
@@ -612,7 +612,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
             }
             echo "</table></div>";
         }
-        if ($_POST['oculto'] == 2) {
+        if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
             echo "
 					<div class='subpantallac4'>
 						<table class='inicio'>";

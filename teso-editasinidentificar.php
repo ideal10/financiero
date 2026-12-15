@@ -1,4 +1,18 @@
 <?php
+/**
+ * RETIRED: an unclassified collection now opens at
+ * tesoreria/recaudos/por-clasificar/ver/{number}
+ * (Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\Collection*), which does the same.
+ * The re-save of the collection and its voucher (oculto=2), which nothing
+ * on the screen reached, was not ported. This page only forwards old links
+ * (the search, the other unclassified collection search) and bookmarks
+ * there, keeping ?idrecaudo=; the code below is kept only as a record.
+ */
+header('Location: tesoreria/recaudos/por-clasificar/ver/'.(int) ($_GET['idrecaudo'] ?? 0));
+exit;
+?>
+<?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
@@ -16,7 +30,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -619,7 +633,7 @@ date_default_timezone_set("America/Bogota");
 												</td>
 												
 											</tr>";
-							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+							$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
 							$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2);
 						}
 						$resultado = convertir($_POST['totalc']);
@@ -687,13 +701,13 @@ date_default_timezone_set("America/Bogota");
 								$porce = $rowi[5];
 								if ($_POST['cc'] == $rowc[5]) {
 									if ($rowc[7] == 'S') {
-										$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
+										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valordeb = 0;
 										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-										$valordeb = $_POST['dvalores'][$x] * ($porce / 100);
+										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
 										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
-										$vi = $_POST['dvalores'][$x] * ($porce / 100);
+										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									}
 								}
 							}

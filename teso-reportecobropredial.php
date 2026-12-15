@@ -23,7 +23,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		$_POST['tasamora'] = $tasamoratoria[0];
-		if ($_POST['tasamora'] == 0) {
+		if (\App\LegacyNumber::of($_POST['tasamora']) == 0) {
 			echo "<script>alert('LA TASA DE INTERES DE MORA ES CERO (0) POR FAVOR ACTUALIZAR EL VALOR')</script>";
 		}
 		$_POST['tasa'] = 0;
@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
 				$res2 = mysqli_query($linkbd, $sqlr2);
 				while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 					$_POST['tasa'] = $row2[5];
-					$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
+					$_POST['predial'] = ($row2[5] / 1000) * \App\LegacyNumber::of($_POST['vavaluo']);
 					$_POST['predial'] = number_format((float) ($_POST['predial'] ?? 0), 2);
 				}
 			}
@@ -556,7 +556,7 @@ date_default_timezone_set("America/Bogota");
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaav'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
-				$tasaintdiaria = ($_POST['tasamora'] / 100);
+				$tasaintdiaria = (\App\LegacyNumber::divide($_POST['tasamora'], 100));
 				$cuentavigencias = 0;
 				$tdescuentos = 0;
 				$sqlr = "SELECT * from tesoprediosavaluos, tesopredios WHERE tesoprediosavaluos.codigocatastral=$_POST[catastral] AND tesoprediosavaluos.estado='S' AND tesoprediosavaluos.pago='N' AND tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral ORDER BY tesoprediosavaluos.vigencia ASC";
@@ -583,7 +583,7 @@ date_default_timezone_set("America/Bogota");
 					$valoringreso = [];
 					$in = 0;
 					if ($cuentavigencias > 1) {
-						if ($vigusu == $r[0] && $_POST['descuento'] > 0) {
+						if ($vigusu == $r[0] && \App\LegacyNumber::of($_POST['descuento']) > 0) {
 							$diasd = 0;
 							$totalintereses = 0;
 							$sidescuentos = 0;
@@ -610,8 +610,8 @@ date_default_timezone_set("America/Bogota");
 						$totalintereses = 0;
 						$tdescuentos = 0;
 						$sidescuentos = 1;
-						if ($vigusu == $r[0] && $_POST['descuento'] > 0) {
-							$pdescuento = $_POST['descuento'] / 100;
+						if ($vigusu == $r[0] && \App\LegacyNumber::of($_POST['descuento']) > 0) {
+							$pdescuento = \App\LegacyNumber::divide($_POST['descuento'], 100);
 							$tdescuentos += round(($valorperiodo) * $pdescuento, 0);
 						} elseif ($interespredial == 'inicioanio') {
 							//Si se cuentan los dias desde el principio del año 
@@ -680,7 +680,7 @@ date_default_timezone_set("America/Bogota");
 								<td class='saludo1'><input name='davaluos[]' value='" . number_format((float) ($totalpagar ?? 0), 2) . "' type='text' size='10' readonly><input name='dhavaluos[]' value='" . $totalpagar . "' type='hidden' ></td>
 								<td class='saludo1'><input type='text' name='dias[]' value='$diasd' size='4' readonly></td>
 								<td class='saludo1'><input type='checkbox' name='dselvigencias[]' value='$r[0]' onClick='buscavigencias(this)' $chk></td></tr>";
-					$_POST['totalc'] = $_POST['totalc'] + $_POST['davaluos'][$x];
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['davaluos'][$x]);
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
 					//$ageliqui=$ageliqui." ".$_POST[dselvigencias][$x];
 				}

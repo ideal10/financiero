@@ -281,7 +281,7 @@
                     mysqli_query($this->linkbd,$sql);
                 }
             }
-            mysqli_query($this->linkbd,$sql);
+            if($sql != ""){ mysqli_query($this->linkbd,$sql); }
         }
         public function insertRepresentante($id,$data){
             mysqli_query($this->linkbd,"DELETE FROM tesorepresentantesecundario WHERE representante_id = $id");

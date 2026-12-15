@@ -7,11 +7,8 @@ const app = {
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
             listadoReporte: [],
+            consultado: false,
         }
-    },
-    mounted() {
-        this.tipoReporte = this.$refs.pageType.value;
-
     },
     methods: {
         
@@ -27,6 +24,7 @@ const app = {
             this.isLoading = false;    
             if (objData.status) {
                 this.listadoReporte = objData.reporte;
+                this.consultado = true;
             } else {
                 Swal.fire(objData.msg, "", "warning");
             }

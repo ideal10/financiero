@@ -1,4 +1,17 @@
 <?php
+/**
+ * RETIRED: the report of unclassified collections now lives at
+ * tesoreria/informes/recaudos-por-clasificar
+ * (Controladores/Tesoreria/Informes/ReporteRecaudosPorClasificar.php,
+ * App\Treasury\UnclassifiedCollection\IdentificationReport), with the same
+ * rows, order and status text and an Excel built on the server. This page only
+ * forwards old links and bookmarks there; the code below is kept only as a
+ * record.
+ */
+header('Location: tesoreria/informes/recaudos-por-clasificar');
+exit;
+?>
+<?php
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
@@ -15,7 +28,7 @@ date_default_timezone_set("America/Bogota");
 <head>
     <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
-    <title>IDEAL 10 SAS - Tesoreria</title>
+    <title>IDEAL 10 - Tesoreria</title>
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />

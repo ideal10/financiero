@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Presupuesto</title>
+	<title>IDEAL 10 - Presupuesto</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -479,7 +479,7 @@ date_default_timezone_set("America/Bogota");
 								$valorCDP = generaSaldoCDPccpet($row[2], $row[1], $fechaf1);
 								if ($valorCDP > 0) {
 									if ($row[2] == $_POST['numerocdp']) {
-										if ($_POST['oculto'] == 1) {
+										if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 											$_POST['solicita'] = $row[6];
 											$_POST['fechacdp'] = $row[3];
 											preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fechacdp'], $fecha);
@@ -579,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 
 					</tr>
 					<?php
-					if ($_POST['oculto'] == 1) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 						$_POST['dcuentas'] = [];
 						$_POST['dncuentas'] = [];
 						$_POST['dgastos'] = [];
@@ -681,7 +681,7 @@ date_default_timezone_set("America/Bogota");
 						//$cred=number_format($cred,2,".","");
 						//$deb=number_format($deb,2,".","");
 						/* $gas=$gas; */
-						$cuentagas = $cuentagas + $gas;
+						$cuentagas = $cuentagas + \App\LegacyNumber::of($gas);
 						$_POST['cuentagas2'] = $cuentagas;
 						$total = number_format((float) ($total ?? 0), 2, ",", "");
 						$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");
@@ -778,7 +778,7 @@ date_default_timezone_set("America/Bogota");
 						//	 		$deb=number_format($deb,2,".","");
 
 						/* $gas=$gas; */
-						$cuentagas = $cuentagas + $gas;
+						$cuentagas = $cuentagas + \App\LegacyNumber::of($gas);
 						$_POST['cuentagas2'] = $cuentagas;
 						$total = number_format((float) ($total ?? 0), 2, ",", "");
 						$_POST['cuentagas'] = number_format((float) ($cuentagas ?? 0), 2, ".", ",");

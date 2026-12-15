@@ -93,10 +93,10 @@
     {
         $total = 0;
         $porcentaje = 0;
-        $total = $_POST['dsaldoant'][$xx] - $_POST['dsaldo'][$xx];
+        $total = \App\LegacyNumber::of($_POST['dsaldoant'][$xx]) - \App\LegacyNumber::of($_POST['dsaldo'][$xx]);
 
-        if ($_POST['dsaldo'][$xx] != 0) {
-            $porcentaje = round(((($_POST['dsaldoant'][$xx] - $_POST['dsaldo'][$xx]) / $_POST['dsaldo'][$xx]) * 100), 2);
+        if (\App\LegacyNumber::of($_POST['dsaldo'][$xx]) != 0) {
+            $porcentaje = round(((\App\LegacyNumber::divide(\App\LegacyNumber::of($_POST['dsaldoant'][$xx]) - \App\LegacyNumber::of($_POST['dsaldo'][$xx]), $_POST['dsaldo'][$xx])) * 100), 2);
         } else {
             $porcentaje = 0;
         }

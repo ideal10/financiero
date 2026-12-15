@@ -15,7 +15,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Informes</title>
+	<title>IDEAL 10 - Informes</title>
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 		<div class="loading" id="divcarga"><span>Cargando...</span></div>
 		<?php
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-		if ($_POST['reglas'] == 1) {
+		if (\App\LegacyNumber::of($_POST['reglas']) == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['oculto'] = 1;
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
-		if ($_POST['oculto'] == 1) {
+		if (\App\LegacyNumber::of($_POST['oculto']) == 1) {
 			echo "<script>document.getElementById('divcarga').style.display='none';</script>";
 		}
 		$vact = $vigusu;
@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
 		}
-		if ($_POST['ncuen'] == 1) {
+		if (\App\LegacyNumber::of($_POST['ncuen']) == 1) {
 			if (!empty($_POST['cuenta'])) {
 				$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuenta'] . "%' order by cuenta";
 				$res = mysqli_query($linkbd_v7, $sqlr);

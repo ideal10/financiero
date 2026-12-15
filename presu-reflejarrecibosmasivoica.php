@@ -17,7 +17,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Administración</title>
+	<title>IDEAL 10 - Administración</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 				</thead>
 				<tbody>
 					<?php
-					if ($_POST['oculto'] == 3) {
+					if (\App\LegacyNumber::of($_POST['oculto']) == 3) {
 						unset($_POST['estado1cc']);
 						unset($_POST['estado2cc']);
 						unset($_POST['fechacc']);
@@ -341,7 +341,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'saludo2b';
 					$ntr2 = count((array) $_POST['recaudocc']);
 					for ($k = 0; $k < $ntr2; $k++) {
-						if ($_POST['oculto'] == 4) {
+						if (\App\LegacyNumber::of($_POST['oculto']) == 4) {
 							$valtesoreria = $_POST['valtotaltescc'][$k];
 							$numliquidacion = $_POST['liquidaicacc'][$k];
 							$industria = $avisos = $bomberil = 0;

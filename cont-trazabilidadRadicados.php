@@ -1,4 +1,19 @@
 <?php
+/**
+ * RETIRED: Estado comprobantes > Trazabilidad >
+ * Trazabilidad documentos radicados stock de almacén now lives at
+ * contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen.php,
+ * App\Accounting\WarehouseTraceability), which lists the same rows and
+ * exports them to Excel. Only the legacy Trazabilidad menu (which forwards to
+ * the new one) links here, so this page only forwards. The code below is
+ * kept only as a record.
+ * See docs/es/trazabilidad-almacen.md.
+ */
+header('Location: contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados');
+exit;
+?>
+<?php
 require 'comun.inc';
 require 'funciones.inc';
 if (session_status() === PHP_SESSION_NONE) {
@@ -20,7 +35,7 @@ titlepag();
 	<meta http-equiv="Content-type" content="text/html; charset=utf8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />

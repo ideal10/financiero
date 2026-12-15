@@ -13,7 +13,7 @@ $isHeader = true;
 $isNav = true;
 $isMenu = true;
 
-$titulo = "IDEAL 10 SAS";
+$titulo = "IDEAL 10";
 $arrModulo = [];
 
 require_once dirname(__DIR__, 2).'/ams/MenuModule.php';
@@ -68,6 +68,8 @@ $cloak = (!isset($data['cloak']) || $data['cloak']) ? ' v-cloak' : '';
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
         <?php /* The first paint waits for the top bar, which comes after the sidebar, so it never shows without it. */ ?>
         <?php if($isHeader){ ?><link rel="expect" href="#app-top-bar" blocking="render"><?php } ?>
+        <?php /* Pages without the sidebar (the home page...) skip the view transition: it would keep the previous page's sidebar over them until they paint. */ ?>
+        <?php if(!$isMenu){ ?><script> window.addEventListener('pagereveal', function (event) { if (event.viewTransition) { event.viewTransition.skipTransition(); } }); </script><?php } ?>
 	</head>
     <body>
         <div class="d-flex" style="height:100vh">

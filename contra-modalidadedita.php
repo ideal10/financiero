@@ -28,7 +28,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Planeacion estrategica</title>
+	<title>IDEAL 10 - Planeacion estrategica</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -280,7 +280,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['dnvars'][] = $row2[2];
 			$_POST['dadjs'][] = $row2[1];
 			$_POST['estadosub'][] = $row2[4];
-			$_POST['contdet'] = $_POST['contdet'] + 1;
+			$_POST['contdet'] = \App\LegacyNumber::of($_POST['contdet']) + 1;
 		}
 		//*****************************************************************
 		if ($_POST['cambioestado'] != "") {

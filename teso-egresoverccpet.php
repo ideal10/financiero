@@ -47,7 +47,7 @@ if ($_POST['oculto'] == '2') {
     <meta charset="utf-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Tesoreria</title>
+    <title>IDEAL 10 - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -426,7 +426,7 @@ if ($_POST['oculto'] == '2') {
             $_POST['detallegreso'] = $row[7];
             $_POST['valoregreso'] = $_POST['valor'];
             $_POST['valorretencion'] = $row[12];
-            $_POST['valorcheque'] = $_POST['valoregreso'] - $_POST['valorretencion'];
+            $_POST['valorcheque'] = \App\LegacyNumber::of($_POST['valoregreso']) - \App\LegacyNumber::of($_POST['valorretencion']);
             $_POST['base'] = $row[14];
             $_POST['iva'] = $row[15];
             if ($_POST['movimiento'] == '401') {
@@ -483,9 +483,9 @@ if ($_POST['oculto'] == '2') {
                             <td class="saludo1" style="width:3cm;">Medio de pago: </td>
                             <td style="width:17%;">
                                 <select name="medioDePago" id="medioDePago" onKeyUp="return tabular(event,this)" style="width:80%" <?= $isDisabled ?>>
-                                    <option value="-1" <?= $_POST['medioDePago'] == -1 ? "selected" : "" ?>>Seleccione...</option>
-                                    <option value="1" <?= $_POST['medioDePago'] == 1 ? "selected" : "" ?>>Con SF</option>
-                                    <option value="2" <?= $_POST['medioDePago'] == 2 ? "selected" : "" ?>>Sin SF</option>
+                                    <option value="-1" <?= \App\LegacyNumber::of($_POST['medioDePago']) == -1 ? "selected" : "" ?>>Seleccione...</option>
+                                    <option value="1" <?= \App\LegacyNumber::of($_POST['medioDePago']) == 1 ? "selected" : "" ?>>Con SF</option>
+                                    <option value="2" <?= \App\LegacyNumber::of($_POST['medioDePago']) == 2 ? "selected" : "" ?>>Sin SF</option>
                                 </select>
                                 <input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia'] ?>"
                                     style='width:50%' readonly>
@@ -909,7 +909,7 @@ if ($_POST['oculto'] == '2') {
 								 <td>" . $_POST['dCPC'][$x] . "</td>
 		 						<td style='text-align:right;'>$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "</td>
 		 					</tr>";
-                    $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+                    $_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
                     $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), (int) ($_SESSION["ndecimales"] ?? 0), $_SESSION["spdecimal"], $_SESSION["spmillares"]);
                     $aux = $iter;
                     $iter = $iter2;

@@ -14,7 +14,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
-	<title>IDEAL 10 SAS - Planeacion estrategica</title>
+	<title>IDEAL 10 - Planeacion estrategica</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -700,7 +700,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			unset($_POST['patharchivos']);
 			// $_POST['valactiu'] = $_POST['aporconvu'] = $_POST['apormuniu'] = $_POST['valorproyecto'] = 0;
 
-			if ($_POST['tipo'] == 1) {
+			if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 				$sql = "SELECT codproyecto FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
 				$res = mysqli_query($linkbd, $sql);
 				$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
@@ -751,7 +751,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 			$total = $valorMunicipio = $valorConvenio = 0;
 			$valorMunicipio = $_POST['apormuniu'];
 			$valorConvenio = $_POST['aporconvu'];
-			$total = $valorMunicipio + $valorConvenio;
+			$total = \App\LegacyNumber::of($valorMunicipio) + \App\LegacyNumber::of($valorConvenio);
 			$_POST['valactiu'] = $total;
 			$_POST['valacti'] = $total;
 			$_POST['valorproyecto'] = number_format((float) ($total ?? 0), 2);
@@ -792,10 +792,10 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<tr>
 							<td class="titulos" style="width:100%;">.: Tipo
 								<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" onChange="cargarproyecto()" style="width:20%;">
-									<option value='1' <?php if ($_POST['tipo'] == 1) {
+									<option value='1' <?php if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 															echo 'SELECTED';
 														} ?>>Solicitud de Compra</option>
-									<option value='2' <?php if ($_POST['tipo'] == 2) {
+									<option value='2' <?php if (\App\LegacyNumber::of($_POST['tipo']) == 2) {
 															echo 'SELECTED';
 														} ?>>Manual</option>
 								</select>
@@ -815,7 +815,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 							<td width="6%"><input name="fecha" onChange="" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /></td>
 							<td class="saludo1" style="width:5%">Solicitud:</td>
 							<td colspan="4" width="50%">
-								<select name="solproyecod" id="solproyecod" onChange="cargarproyecto(this)" style="width: 90%" <?php if ($_POST['tipo'] == 2) { ?> disabled <?php } else {
+								<select name="solproyecod" id="solproyecod" onChange="cargarproyecto(this)" style="width: 90%" <?php if (\App\LegacyNumber::of($_POST['tipo']) == 2) { ?> disabled <?php } else {
 																																										} ?>>
 									<option value=''>Seleccione...</option>
 									<?php
@@ -878,7 +878,7 @@ cargarcodigopag($_GET['codpag'] ?? '', $_SESSION["nivel"] ?? '');
 						<tr>
 							<td class="titulos" colspan="10">Asignacion de Proyecto</td>
 						</tr>
-						<?php if ($_POST['tipo'] == 2) { ?>
+						<?php if (\App\LegacyNumber::of($_POST['tipo']) == 2) { ?>
 							<tr>
 								<td class="saludo1" style="width:7%">Codigo: </td>
 								<input type="hidden" name="conproyec" id="conproyec" value="<?php echo $_POST['conproyec']; ?>" />

@@ -11,7 +11,7 @@
 	<div class="form-control"></div>
 	<div class="form-control justify-between">
 		<div></div>
-		<button type="button" @click="generar()" class="btn btn-primary">Generar</button>
+		<button type="button" @click="generar()" class="btn btn-primary" :disabled="isLoading">Generar</button>
 	</div>
 </div>
 
@@ -37,6 +37,9 @@
 				<td class="text-left">{{ item.nombretercero }}</td>
 				<td class="text-left">{{ item.concepto }}</td>
 				<td class="text-right">{{ $formatNumber(item.totaliquida) }}</td>
+			</tr>
+			<tr v-if="consultado && listadoReporte.length === 0">
+				<td colspan="7" class="text-center text-muted">No hay liquidaciones de predial pagas sin recibo de caja en el período.</td>
 			</tr>
 		</tbody>
 	</table>

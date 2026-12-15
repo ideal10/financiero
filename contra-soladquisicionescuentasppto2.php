@@ -82,12 +82,12 @@ date_default_timezone_set("America/Bogota");
 			//ECHO $sqlr2;
 			$resp = mysqli_query($linkbd, $sqlr1);
 			$_POST['numtop'] = $resp instanceof \mysqli_result ? mysqli_num_rows($resp) : null;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 			$resp = mysqli_query($linkbd, $sqlr2);
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
 			$i = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -95,7 +95,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST['numpos'] == 0) {
+			if (\App\LegacyNumber::of($_POST['numpos']) == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2' style='width:5%'>Estado</td>	  	  
     					</tr>";
 			while ($r = $resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null) {
-				$con2 = $i + $_POST['numpos'];
+				$con2 = $i + \App\LegacyNumber::of($_POST['numpos']);
 				if ($r[2] == 'Auxiliar') {
 					echo "
 							<tr class='$co' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$r[0]','$r[29]','$r[1]')\">";

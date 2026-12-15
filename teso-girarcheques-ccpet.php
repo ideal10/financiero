@@ -29,7 +29,7 @@ if (!empty($arrNotificacion)) {
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
     <meta name="viewport" content="user-scalable=no">
-    <title>IDEAL 10 SAS - Tesoreria</title>
+    <title>IDEAL 10 - Tesoreria</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -328,7 +328,7 @@ if (!empty($arrNotificacion)) {
             $res = mysqli_query($linkbd, $sqlr);
             $row = ($res ? mysqli_fetch_row($res) : null);
             $_POST['egreso'] = $row[0] + 1;
-            if ($_POST['egresoo'] != 1) {
+            if (\App\LegacyNumber::of($_POST['egresoo']) != 1) {
                 $_POST['tipomovimiento'] = '201';
                 $_POST['tabgroup1'] = 1;
                 $_POST['orden'] = '';
@@ -889,7 +889,7 @@ if (!empty($arrNotificacion)) {
                                     echo " >$ " . number_format((float) ($_POST['dvalores'][$x] ?? 0), 2, '.', ',') . "</td>
 											</tr>";
 
-                                    $_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
+                                    $_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + \App\LegacyNumber::of($_POST['dvalores'][$x]);
                                     $_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");
                                     $aux = $iter;
                                     $iter = $iter2;
@@ -1004,12 +1004,12 @@ if (!empty($arrNotificacion)) {
                                 <td colspan="11" class="titulos">Parametrizar Progranacion Contable</td>
                             </tr>
                             <?php
-                            if ($_POST['todos'] == 1) {
+                            if (\App\LegacyNumber::of($_POST['todos']) == 1) {
                                 $checkt = 'checked';
                             } else {
                                 $checkt = '';
                             }
-                            if ($_POST['inicios'] == 1) {
+                            if (\App\LegacyNumber::of($_POST['inicios']) == 1) {
                                 $checkint = 'checked';
                             } else {
                                 $checkint = '';
@@ -1152,9 +1152,9 @@ if (!empty($arrNotificacion)) {
                     if ($valorProcentaje <= 100) {
                         if ($rowdes[1] == 1) {
                             //$valordes = round(($valor / $_POST['valororden']) * ($_POST['iva'] * ($rowdes[2] / 100)), 0);
-                            $valordes = round(($valor / $_POST['valororden']) * $rowRete[1], 2);
+                            $valordes = round((\App\LegacyNumber::divide($valor, $_POST['valororden'])) * $rowRete[1], 2);
                         } else {
-                            $valordes = round(($valor / $_POST['valororden']) * (($rowdes[0] / 100) * $rowRete[1]), 0);
+                            $valordes = round((\App\LegacyNumber::divide($valor, $_POST['valororden'])) * (($rowdes[0] / 100) * $rowRete[1]), 0);
                         }
                         $valordes = $_POST['redondeo_miles'] ? round($valordes, -3) : $valordes;
                         $total += $valordes;
@@ -1276,13 +1276,13 @@ if (!empty($arrNotificacion)) {
                                             if ($rowdes['iva'] > 0 && $rowdes['terceros'] == 1) {
                                                 $val1 = $_POST['dvalores'][$j];
                                                 $val3 = $gddesvalores[$x];
-                                                $valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 2);
+                                                $valordes = round((\App\LegacyNumber::divide($val1, $_POST['valororden'])) * ($val2 / 100) * $val3, 2);
                                                 //echo "$val1 ---> ".$_POST['valor']." ---> $val2 ------> $val3";
                                                 //$valordes = round(($val2/100)*$val3,0);
                                             } else {
                                                 $val1 = $_POST['dvalores'][$j];
                                                 $val3 = $gddesvalores[$x];
-                                                $valordes = round(($val1 / $_POST['valororden']) * ($val2 / 100) * $val3, 2);
+                                                $valordes = round((\App\LegacyNumber::divide($val1, $_POST['valororden'])) * ($val2 / 100) * $val3, 2);
                                                 //echo "$val1 ---> ".$_POST['valor']." ---> $val2 ------> $val3";
                                                 //$valordes = round(($val2/100)*$val3,0);
                                             }
@@ -1420,7 +1420,7 @@ if (!empty($arrNotificacion)) {
                                 $resdes = mysqli_query($linkbd, $sqlr);
                                 $valordescuento = 0;
                                 while ($rowdes = ($resdes ? mysqli_fetch_assoc($resdes) : null)) {
-                                    if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
+                                    if (\App\LegacyNumber::of($_POST['iva']) > 0 && $rowdes['terceros'] == 1) {
                                         $valordescuento = round($rowRetencion[3] * ($rowdes['porcentaje'] / 100), 0);
                                     } else {
                                         $valordescuento = round(($rowRetencion[3]) * ($rowdes['porcentaje'] / 100), 0);
@@ -1447,16 +1447,16 @@ if (!empty($arrNotificacion)) {
 
                                 $valneto = $_POST['dvalores'][$x];
                                 if ($opcion == "1") {
-                                    $valneto -= generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]);
+                                    $valneto = \App\LegacyNumber::of($valneto) - (generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]));
                                 }
-                                if ($valneto > 0) {
+                                if (\App\LegacyNumber::of($valneto) > 0) {
                                     $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], (string) $_POST['tercero'], (string) $cc, 'Pago ' . $_POST['dncuentas'][$x], (float) $valneto, 0.0));
-                                    $valorades += $valneto;
+                                    $valorades += \App\LegacyNumber::of($valneto);
                                 }
 
 
                                 //$totdes=$valorades-$valopb;
-                                $totdes = $valneto - (round(($valopb * $valneto / $_POST['valororden']), 0));
+                                $totdes = \App\LegacyNumber::of($valneto) - (round((\App\LegacyNumber::divide($valopb * \App\LegacyNumber::of($valneto), $_POST['valororden'])), 0));
 
                                 if ($_POST['codingreso'] != '') {
                                     if ($_POST['entidadAdministradora'] == 'S') {

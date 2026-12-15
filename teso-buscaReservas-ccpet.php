@@ -14,7 +14,7 @@ date_default_timezone_set("America/Bogota");
 <head>
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -192,8 +192,8 @@ date_default_timezone_set("America/Bogota");
 	if (@$_GET['numpag'] != "") {
 		if (@$_POST['oculto'] != 2) {
 			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+			$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+			$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 		}
 	} else {
 		if (@$_POST['nummul'] == "") {
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			@$_POST['numtop'] = $ntr;
-			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+			$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 			$cond2 = "";
 
@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 
 			$resp = mysqli_query($linkbd, $sqlr);
 			$con = 1;
-			$numcontrol = $_POST['nummul'] + 1;
+			$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 			if (($nuncilumnas == $numcontrol) || (@$_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px;cursor:default;'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px;cursor:default;' >";

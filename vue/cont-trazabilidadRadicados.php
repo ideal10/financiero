@@ -1,5 +1,16 @@
 <?php
-
+/**
+ * RETIRED: the endpoint of the legacy Trazabilidad documentos radicados stock
+ * de almacén and Trazabilidad entradas almacén pages
+ * (cont-trazabilidadRadicados.php and cont-trazabilidadEntradasAlmacen.php),
+ * which now forward to
+ * contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados and
+ * trazabilidad-entradas-almacen
+ * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen.php,
+ * App\Accounting\WarehouseTraceability). Nothing else calls it. The code
+ * below is kept only as a record.
+ * See docs/es/trazabilidad-almacen.md.
+ */
     require '../comun.inc';
     require '../funciones.inc';
 

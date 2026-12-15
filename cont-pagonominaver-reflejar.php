@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Contabilidad</title>
+	<title>IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 									$vauxtra = $rown[1];
 								}
 								$vnom = $_POST['devalores'][$y];
-								if ($vnom > 0) {
+								if (\App\LegacyNumber::of($vnom) > 0) {
 									$concepto = buscapptovarnom($_POST['tedet'][$y], 'N', $vigusu);
 									$ccosto = $_POST['deccs'][$y];
 									$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='" . $_POST['tedet'][$y] . "'";
@@ -584,8 +584,8 @@ date_default_timezone_set("America/Bogota");
 			$_POST['valororden'] = $row[7];
 			$_POST['retenciones'] = 0;
 			$_POST['totaldes'] = number_format((float) ($_POST['retenciones'] ?? 0), 2);
-			$_POST['valorpagar'] = $_POST['valororden'] - $_POST['retenciones'];
-			$_POST['valpalgar'] = $_POST['valororden'] - $_POST['retenciones'];
+			$_POST['valorpagar'] = \App\LegacyNumber::of($_POST['valororden']) - \App\LegacyNumber::of($_POST['retenciones']);
+			$_POST['valpalgar'] = \App\LegacyNumber::of($_POST['valororden']) - \App\LegacyNumber::of($_POST['retenciones']);
 			$_POST['bop'] = "";
 		} else {
 			$_POST['cdp'] = "";
@@ -843,7 +843,7 @@ date_default_timezone_set("America/Bogota");
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
-					$_POST['totalc'] = $_POST['totalc'] + $valorneto;
+					$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $valorneto;
 					if ($vauxali != 0) {
 						$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='07'";
 						$resdes = mysqli_query($linkbd, $sqlrdes);
@@ -872,7 +872,7 @@ date_default_timezone_set("America/Bogota");
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						$_POST['totalc'] = $_POST['totalc'] + $vauxali;
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $vauxali;
 					}
 					if ($vauxtra != 0) {
 						$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='08'";
@@ -902,7 +902,7 @@ date_default_timezone_set("America/Bogota");
 						$aux = $iter;
 						$iter = $iter2;
 						$iter2 = $aux;
-						$_POST['totalc'] = $_POST['totalc'] + $vauxtra;
+						$_POST['totalc'] = \App\LegacyNumber::of($_POST['totalc']) + $vauxtra;
 					}
 
 					$_POST['totalcf'] = number_format((float) ($_POST['totalc'] ?? 0), 2, ".", ",");

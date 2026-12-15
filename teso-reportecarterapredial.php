@@ -21,7 +21,7 @@ ini_set('max_execution_time', 0);
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
-	<title>IDEAL 10 SAS - Tesoreria</title>
+	<title>IDEAL 10 - Tesoreria</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -154,10 +154,10 @@ ini_set('max_execution_time', 0);
 			<?php
 			if ($_GET['numpag'] != "") {
 				$oculto = $_POST['oculto'];
-				if ($oculto != 2) {
+				if (\App\LegacyNumber::of($oculto) != 2) {
 					$_POST['numres'] = $_GET['limreg'];
-					$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-					$_POST['nummul'] = $_GET['numpag'] - 1;
+					$_POST['numpos'] = \App\LegacyNumber::of($_GET['limreg']) * (\App\LegacyNumber::of($_GET['numpag']) - 1);
+					$_POST['nummul'] = \App\LegacyNumber::of($_GET['numpag']) - 1;
 				}
 			} else {
 				if ($_POST['nummul'] == "") {
@@ -220,12 +220,12 @@ ini_set('max_execution_time', 0);
 					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 					$_POST['numtop'] = $ntr;
-					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+					$nuncilumnas = ceil(\App\LegacyNumber::divide($_POST['numtop'], $_POST['numres']));
 
 					$sqlr = "select *from tesocarterapredial where tesocarterapredial.idtesoreporte>-1 $crit1";
 					$resp = mysqli_query($linkbd, $sqlr);
 
-					$numcontrol = $_POST['nummul'] + 1;
+					$numcontrol = \App\LegacyNumber::of($_POST['nummul']) + 1;
 					if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -233,7 +233,7 @@ ini_set('max_execution_time', 0);
 						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+					if ((\App\LegacyNumber::of($_POST['numpos']) == 0) || ($_POST['numres'] == "-1")) {
 						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 					} else {

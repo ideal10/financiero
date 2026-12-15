@@ -24,7 +24,7 @@
             $saldoCdp = 0;
             $saldoFinal = 0;
             $incluirSolicitudes = !empty($parametros['incluir_solicitudes']);
-            $metaOriginal = isset($parametros['meta']) ? $parametros['meta'] : '';
+            $metaOriginal = $parametros['meta'] ?? '';
 
             $parametros["area"] = toogleArea() == "S" ? $parametros["area"] : '';
             $parametros["cpc"] = toogleArea() == "S" ? $parametros["cpc"] : '%';

@@ -17,7 +17,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - Almacen</title>
 	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -596,7 +596,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$_POST['solproyec'] = $registro[0];
 			$_POST['tipo'] = 1;
 			$_POST['estado'] = $registro[2];
-			if ($_POST['solproyec'] == 0) {
+			if (\App\LegacyNumber::of($_POST['solproyec']) == 0) {
 				$_POST['tipo'] = 2;
 				$div = explode("-", $registro[7]);
 				$_POST['codadquisicion'] = $registro[0];
@@ -627,7 +627,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 					$_POST[nadquisicion]=$row[0];
 					*/
 		//****
-		if ($_POST['tipo'] == 1) {
+		if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 			$_POST['nadquisicion'] = 'SOLICITUD DE PRODUCTOS A ALMACEN';
 			$sql = "SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$_POST[solproyec]' ";
 			$res = mysqli_query($linkbd, $sql);
@@ -642,10 +642,10 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 				<td class="titulos" style="width:100%;">.: Tipo
 					<input type="hidden" name="codigosol" id="codigosol" value="<?php echo $_POST['codigosol']; ?>">
 					<select name="tipo" id="tipo" onKeyUp="return tabular(event,this)" onChange="cargarproyecto()" style="width:20%;">
-						<option value='1' <?php if ($_POST['tipo'] == 1) {
+						<option value='1' <?php if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 												echo 'SELECTED';
 											} ?>>Orden de Compra</option>
-						<option value='2' <?php if ($_POST['tipo'] == 2) {
+						<option value='2' <?php if (\App\LegacyNumber::of($_POST['tipo']) == 2) {
 												echo 'SELECTED';
 											} ?>>Manual</option>
 					</select>
@@ -662,13 +662,13 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			<tr>
 				<td class="saludo1" style="width:13%">Fecha:</td>
 				<td width="13%"><input name="fecha" type="text" id="fecha" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" style="width: 80%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fecha');" class="icobut" /></td>
-				<td class="saludo1" style="width:13%"><?php if ($_POST['tipo'] == 1) {
+				<td class="saludo1" style="width:13%"><?php if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 															echo "Solicitud:";
 														} else {
 															echo "Codigo UNSPSC";
 														} ?></td>
 				<td style="width:30%">
-					<?php if ($_POST['tipo'] == 1) { ?>
+					<?php if (\App\LegacyNumber::of($_POST['tipo']) == 1) { ?>
 						<select name="solproyec" id="solproyec" onChange="cargarproyecto()" style="width: 90%">
 							<option value=''>Seleccione...</option>
 							<?php
@@ -798,7 +798,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultante[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
 										$ro = $r instanceof \mysqli_result ? mysqli_fetch_row($r) : null;
-										$dura = $duracion[0] + ($duracion[1] * 30);
+										$dura = (float)$duracion[0] + ((float)$duracion[1] * 30);
 										echo "<tr class='$co' >";
 										echo "<td><input type='checkbox' name='acepta[$i]' id='acepta[$i]' onChange='comprueba($arreglouns[$i],this)' CHECKED/></td>";
 										echo "<td><input type='hidden' name='dcodigos[]' value='$resultante[$i]'/> $resultante[$i] </td>";
@@ -832,7 +832,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 
 								</tr>
 								<?php
-								if ($_POST['tipo'] == 1) {
+								if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 									$sql = "SELECT codigossol FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 									$res = mysqli_query($linkbd, $sql);
 									$fila = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
@@ -891,7 +891,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			for ($i = 0; $i < $_POST['contador']; $i++) {
 				if (isset($_POST['acepta'][$i])) {
 					$codigos .= ($_POST['dcodigos'][$i] . "-");
-					if ($_POST['tipo'] == 1) {
+					if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 						$cantidad .= (obtenerValorProducto("cantidadunit", $solicitud, $_POST['dcodigos'][$i]) . "-");
 						$valores .= (obtenerValorProducto("valoresunit", $solicitud, $_POST['dcodigos'][$i]) . "-");
 						$totalcert += $valores;
@@ -908,7 +908,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$valores = substr($valores, 0, -1);
 			$planes = substr($planes, 0, -1);
 			if (isset($aceptar)) {
-				if ($_POST['tipo'] == 1) {
+				if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 					$sql = "SELECT codproductos,numproductos,valunitariop FROM contrasoladquisiciones WHERE codsolicitud='$solicitud' ";
 					$res = mysqli_query($linkbd, $sql);
 					$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
@@ -959,7 +959,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 					view($sql);
 				}
 			} else if (isset($rechazar)) {
-				if ($_POST['tipo'] == 1) {
+				if (\App\LegacyNumber::of($_POST['tipo']) == 1) {
 					$sql = "UPDATE contrasolicitudpaa SET estado='CO',observaciones='$_POST[observacion]',codigosaprob='',codplan='',valtotalcerti='0' WHERE codsolicitud=$solicitud";
 					mysqli_query($linkbd, $sql);
 					$sql = "UPDATE contrasoladquisiciones SET codplan='',objeto='',codproductos='',numproductos='',valunitariop='' WHERE codsolicitud=$solicitud";

@@ -42,14 +42,14 @@ date_default_timezone_set("America/Bogota");
 <body>
 	<form action="" method="post" name="form2">
 		<?php
-		if ($_POST['edita'] != 2) {
+		if (\App\LegacyNumber::of($_POST['edita']) != 2) {
 			$_POST['nota1'] = $_GET['nota'];
 			$_POST['modulo'] = $_GET['modulo'];
 			$_POST['doc'] = $_GET['doc'];
 			$_POST['tdoc'] = $_GET['tdoc'];
 			$_POST['valor'] = $_GET['valor'];
 		}
-		if ($_POST['edita'] == 2) {
+		if (\App\LegacyNumber::of($_POST['edita']) == 2) {
 			$sqlr = "delete from teso_notasrevelaciones where modulo='$_POST[modulo]' and numero_documento='$_POST[doc]' and tipo_documento='$_POST[tdoc]'";
 			mysqli_query($linkbd, $sqlr);
 			$date = getdate();
@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<tr>
-					<td><input type="button" value="Editar" onClick="editar()"><input type="button" value="Guardar" onClick="guardar()" <?php if ($_POST['edita'] != 2) {
+					<td><input type="button" value="Editar" onClick="editar()"><input type="button" value="Guardar" onClick="guardar()" <?php if (\App\LegacyNumber::of($_POST['edita']) != 2) {
 																																			echo "disabled";
 																																		} ?>></td>
 				</tr>

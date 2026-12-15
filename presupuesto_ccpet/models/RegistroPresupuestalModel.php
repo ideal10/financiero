@@ -154,7 +154,7 @@ class RegistroPresupuestalModel extends Mysql{
         INNER JOIN terceros tr ON cp.tercero = tr.cedulanit
         WHERE cp.tipo_mov  ='201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp";
         $total_registros = $this->select($sql_total)["saldo"];
-        $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
+        $totalPages = intval($total_registros > 0 && (float) $limite_pagina != 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         return ["data"=>$request,"saldo"=>$totalPages, "full_data"=>$requestFullData];
     }

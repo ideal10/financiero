@@ -26,7 +26,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 <head>
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
-	<title>IDEAL 10 SAS - Almacen</title>
+	<title>IDEAL 10 - Almacen</title>
 	<script>
 		//**************FUNCIONES*********
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
@@ -195,7 +195,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$_POST['codigo'] = $row[0];
 	}
 
-	if (($_POST['oculto'] != 2)) {
+	if ((\App\LegacyNumber::of($_POST['oculto']) != 2)) {
 		$sqlr = "select * from dominios where dominios.valor_inicial='$_POST[codigo]' and nombre_dominio='unidad_medida'";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
