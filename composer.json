@@ -22,7 +22,8 @@
     "autoload": {
         "psr-4": {
             "AMS\\": "ams/",
-            "App\\": "app/"
+            "App\\": "app/",
+            "Modules\\": "modules/"
         },
         "files": [
             "app/Helpers.php",
@@ -43,7 +44,7 @@
     },
     "scripts": {
         "test": "paratest",
-        "lint": "pint app api ams tests",
-        "lint:check": "pint --test app api ams tests"
+        "lint": "pint app api ams modules tests",
+        "lint:check": "pint --test app api ams modules tests"
     }
 }
