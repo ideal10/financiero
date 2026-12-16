@@ -2,7 +2,8 @@
 
 Legacy PHP application for municipal financial administration (accounting,
 budget, treasury, payroll, planning…), being modernized screen by screen
-alongside AMS. It is **not** the Laravel app: there is no `artisan`, and the
+alongside AMS. It is **not** the Laravel app: its `artisan` is only a small
+`illuminate/console` generator app (see below), and the
 Laravel/Sail rules of the parent `ams/CLAUDE.md` do not apply here.
 
 The method: business logic lives in `modules/`, one folder per business domain
@@ -82,6 +83,7 @@ PHP 8.5, as www-data). The `justfile` only has stack recipes (`up`, `down`,
 ./sail vendor/bin/phpunit --filter test_name                # one test
 ./sail composer test                                        # whole suite, parallel
 ./sail composer lint                                        # format the autoloaded code
+./sail php artisan list                                     # generators: make:feature, make:controller…
 ./sail php -l path/to/file.php                              # syntax check
 ```
 

@@ -20,6 +20,12 @@ Each has a Spanish twin in [es/](es/README.md).
 | [ams-embed-inventory.md](ams-embed-inventory.md) | You need the list of AMS pages embedded today. |
 | [property-tax.md](property-tax.md) | You touch property tax (predial): who owns what, retirement plan. |
 
+## Decisions
+
+| ADR | Decides |
+|---|---|
+| [adr/0001-module-structure.md](adr/0001-module-structure.md) | How `modules/` is organized (by feature), when to use Eloquent, where the HTTP shell goes, and `artisan` replacing `tools/scaffold`. |
+
 ## Per-screen guides (Spanish)
 
 [es/](es/README.md) has one guide per migrated screen: what it does, its rules,
