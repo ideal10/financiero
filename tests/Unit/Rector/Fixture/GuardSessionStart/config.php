@@ -3,6 +3,6 @@
 declare(strict_types=1);
 
 use Rector\Config\RectorConfig;
-use Tools\Rector\GuardSessionStartRector;
+use App\Console\Rector\GuardSessionStartRector;
 
 return RectorConfig::configure()->withRules([GuardSessionStartRector::class]);

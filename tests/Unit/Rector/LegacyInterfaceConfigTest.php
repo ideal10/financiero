@@ -23,6 +23,6 @@ final class LegacyInterfaceConfigTest extends AbstractRectorTestCase
 
     public function provideConfigFilePath(): string
     {
-        return __DIR__.'/../../../tools/rector/legacy-interface.php';
+        return __DIR__.'/../../../app/Console/Rector/config/legacy-interface.php';
     }
 }
