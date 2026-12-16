@@ -8,7 +8,7 @@ use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php73\Rector\ConstFetch\SensitiveConstantNameRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
-use Tools\Rector\QuoteBareWordArrayKeyRector;
+use App\Console\Rector\QuoteBareWordArrayKeyRector;
 
 /**
  * Upgrades the legacy codebase to PHP 8.5 syntax and semantics.
@@ -53,14 +53,13 @@ return RectorConfig::configure()
         __DIR__.'/soporte_varios',
         __DIR__.'/tesoreria',
         __DIR__.'/tests',
-        __DIR__.'/tools',
         __DIR__.'/transporte',
         __DIR__.'/vue',
         __DIR__.'/ws',
     ])
     ->withSkip([
         __DIR__.'/rector.php',
-        __DIR__.'/tools/rector',
+        __DIR__.'/app/Console/Rector',
         // Per-environment, gitignored credentials files.
         __DIR__.'/zxy.inc.php',
         __DIR__.'/zzz.php',

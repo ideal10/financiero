@@ -49,7 +49,7 @@ These break at runtime on PHP 8.5 and must be fixed before deploying.
 
 `phpoffice/phpexcel` cannot install or run on PHP 8. The 265 live files that
 used it now use PhpSpreadsheet 5, migrated module by module with the local
-Rector rules in `tools/rector/PhpSpreadsheet/` (`rector/rector-phpoffice`,
+Rector rules in `app/Console/Rector/PhpSpreadsheet/` (`rector/rector-phpoffice`,
 the upstream set, was abandoned in 2022 and does not run on Rector 2). The
 checklist, the rules and the per-module review notes are in
 [PHPSPREADSHEET-MIGRATION.md](PHPSPREADSHEET-MIGRATION.md).
@@ -67,7 +67,7 @@ The 62 dead-generation files that also use PHPExcel were not migrated.
 
 `$_POST[codpag]` relied on PHP < 8 treating an undefined constant as the string
 `'codpag'`; PHP 8 throws `Error: Undefined constant`. The custom rule
-`tools/rector/QuoteBareWordArrayKeyRector.php` (registered in `rector.php`)
+`app/Console/Rector/QuoteBareWordArrayKeyRector.php` (registered in `rector.php`)
 quoted 40,245 lines in 949 files (96 live) in `fix: quote bare-word array
 keys for PHP 8`, and the token scan finds none left. The rule keeps real
 constants: PHP's own, those a file declares itself, and the shared-include
