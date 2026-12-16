@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ testNamespace }};
+
+use {{ namespace }}\{{ class }};
+use PHPUnit\Framework\TestCase;
+
+final class {{ class }}Test extends TestCase
+{
+    public function test_it_trims_the_input(): void
+    {
+        $this->assertSame('abc', {{ class }}::fromInput(['search' => '  abc '])->search);
+    }
+
+    public function test_it_drops_values_that_are_not_scalars(): void
+    {
+        $this->assertSame('', {{ class }}::fromInput(['search' => ['x']])->search);
+        $this->assertSame('', {{ class }}::fromInput([])->search);
+    }
+}
