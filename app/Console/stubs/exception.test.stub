@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ testNamespace }};
+
+use DomainException;
+use {{ namespace }}\{{ class }};
+use PHPUnit\Framework\TestCase;
+
+final class {{ class }}Test extends TestCase
+{
+    public function test_it_is_a_domain_exception_that_carries_the_message(): void
+    {
+        $exception = new {{ class }}('Mensaje para el usuario');
+
+        $this->assertInstanceOf(DomainException::class, $exception);
+        $this->assertSame('Mensaje para el usuario', $exception->getMessage());
+    }
+}

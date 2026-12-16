@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use DomainException;
+
+/**
+ * A {{ entity }} that cannot be saved or changed. The message is shown to the
+ * user as it is, so it is in Spanish.
+ */
+final class {{ class }} extends DomainException
+{
+}

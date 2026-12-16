@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ testNamespace }};
+
+use PHPUnit\Framework\TestCase;
+
+final class {{ class }}Test extends TestCase
+{
+    public function test_it_reads_through_a_throwaway_database(): void
+    {
+        $this->markTestIncomplete('Use Tests\Unit\ThrowawayDatabase (see docs/testing.md) and cover the queries of {{ class }}.');
+    }
+}

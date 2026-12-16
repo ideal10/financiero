@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ testNamespace }};
+
+use {{ namespace }}\{{ class }};
+use {{ namespace }}\{{ entity }};
+use PHPUnit\Framework\TestCase;
+
+final class {{ class }}Test extends TestCase
+{
+    public function test_it_totals_the_rows(): void
+    {
+        $this->assertSame(2, {{ class }}::total([new {{ entity }}(1), new {{ entity }}(2)]));
+    }
+}

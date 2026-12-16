@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use App\Query;
+use mysqli;
+
+/**
+ * The report of {{ entity }} for TODO (legacy page): one query plus the shaping
+ * of its rows, ordered as the legacy screen listed them.
+ */
+final readonly class {{ class }}
+{
+    public function __construct(private mysqli $connection)
+    {
+    }
+
+    /**
+     * @return list<{{ entity }}>
+     */
+    public function rows({{ entity }}Filters $filters): array
+    {
+        $rows = Query::select(
+            $this->connection,
+            'SELECT id FROM todo_table WHERE todo_column LIKE ? ORDER BY id',
+            ['%'.$filters->search.'%'],
+        );
+
+        return array_map({{ entity }}::fromRow(...), $rows);
+    }
+
+    /**
+     * @param  list<{{ entity }}>  $rows
+     */
+    public static function total(array $rows): int
+    {
+        return count($rows);
+    }
+}

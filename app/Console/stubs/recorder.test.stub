@@ -1,0 +1,15 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ testNamespace }};
+
+use PHPUnit\Framework\TestCase;
+
+final class {{ class }}Test extends TestCase
+{
+    public function test_it_saves_in_one_transaction(): void
+    {
+        $this->markTestIncomplete('Use Tests\Unit\ThrowawayDatabase (see docs/testing.md); cover the happy path, each refusal and the rollback of {{ class }}.');
+    }
+}

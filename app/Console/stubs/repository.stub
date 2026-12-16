@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use App\Query;
+use mysqli;
+
+/**
+ * Reads {{ entity }} rows for TODO (legacy page). Read-only: writes go through
+ * the feature's recorder.
+ */
+final readonly class {{ class }}
+{
+    public function __construct(private mysqli $connection)
+    {
+    }
+
+    /**
+     * @return list<{{ entity }}>
+     */
+    public function all(): array
+    {
+        $rows = Query::select($this->connection, 'SELECT id FROM todo_table ORDER BY id');
+
+        return array_map({{ entity }}::fromRow(...), $rows);
+    }
+}

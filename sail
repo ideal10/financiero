@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# Sail-style dev CLI. Not Laravel Sail itself (this app has no artisan) — a
+# Sail-style dev CLI. Not Laravel Sail itself (`./sail php artisan` is a small
+# illuminate/console app, not the framework) — a
 # thin wrapper so `./sail composer install`, `./sail npm run build`,
 # `./sail php -l some-file.php`, `./sail bash`, etc. all run inside the `app`
 # container as the www-data user, without typing docker compose incantations

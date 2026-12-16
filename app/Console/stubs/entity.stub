@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+/**
+ * TODO: what a {{ entity }} is, the legacy table it comes from and the legacy
+ * page it serves. Spanish business properties; fromRow() is the only place
+ * that sees the legacy column names.
+ */
+final readonly class {{ class }}
+{
+    public function __construct(public int $id)
+    {
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     */
+    public static function fromRow(array $row): self
+    {
+        return new self((int) $row['id']);
+    }
+
+    /**
+     * @return array{id: int}
+     */
+    public function toArray(): array
+    {
+        return ['id' => $this->id];
+    }
+}
