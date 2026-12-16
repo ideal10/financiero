@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\{{ module }};
+
+/**
+ * {{ module }} > TODO menu path. Thin: reads the request, checks the permission,
+ * calls the Modules\{{ module }} classes and answers. No SQL, no business rules.
+ * Needs the router to accept namespaced controllers (docs/architecture.md,
+ * "Adoption status").
+ */
+final class {{ class }} extends \Controllers
+{
+    /** The menu option the screen hangs from, which carries its permissions. */
+    private const string OPTION = '{{ option }}';
+
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header('location: '.URL);
+            die();
+        }
+    }
+
+    public function index(): void
+    {
+        $this->requirePermission();
+
+        $data['titulo_pagina'] = 'TODO título';
+        $data['nombre_tipo_pagina'] = 'Reporte';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = '{{ module }}/TODO/archivo.js';
+        $this->view->getView($this, '{{ module }}/TODO/vista', $data, true);
+    }
+
+    private function requirePermission(bool $json = false): void
+    {
+        if (checkPermiso('r', self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

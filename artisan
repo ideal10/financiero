@@ -1,0 +1,18 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use App\Console\Kernel;
+use Symfony\Component\Console\Input\ArgvInput;
+use Symfony\Component\Console\Output\ConsoleOutput;
+
+/*
+ * financiero's command line: ./sail php artisan list
+ *
+ * Not the Laravel framework, only illuminate/console around the generators in
+ * app/Console/Commands (see docs/architecture.md).
+ */
+require __DIR__.'/vendor/autoload.php';
+
+exit((new Kernel(__DIR__))->handle(new ArgvInput, new ConsoleOutput));

@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use mysqli;
+use Throwable;
+
+/**
+ * Saves a {{ entity }} as TODO (legacy page) did, in one transaction. List the
+ * legacy quirks it keeps on purpose here, each with a test. Voucher rows
+ * (`comprobante_cab`/`comprobante_det`) are written only through
+ * App\Accounting\Voucher\VoucherStore.
+ */
+final readonly class {{ class }}
+{
+    public function __construct(private mysqli $connection)
+    {
+    }
+
+    /**
+     * @return int the saved number
+     *
+     * @throws Invalid{{ entity }} when the user may not save it or it breaks a rule
+     */
+    public function record({{ entity }} $entity): int
+    {
+        $this->connection->begin_transaction();
+
+        try {
+            // TODO: check the period lock and the user, then write with App\Query::execute().
+            $this->connection->commit();
+        } catch (Throwable $e) {
+            $this->connection->rollback();
+
+            throw $e;
+        }
+
+        return $entity->id;
+    }
+}
