@@ -24,6 +24,7 @@ class InversionInicial extends Controllers{
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "presu";
             $data['vue'] = true;
+            $data['flag_meta'] = $this->model->getFlagMetaInversion();
             $data['js'] = "/Presupuesto/Procesos/inversion_inicial.js";
             $this->view->getView($this,"Presupuesto/Procesos/InversionInicial/inversion-inicial",$data,true);
         }else{
@@ -81,6 +82,7 @@ class InversionInicial extends Controllers{
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
+                "flag_meta" => $this->model->getFlagMetaInversion() == 1,
             );
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -161,12 +163,13 @@ class InversionInicial extends Controllers{
             $medioPago = $_POST['medio_pago'];
             $valor = $_POST['valor'];
             $checkIndicador = $_POST['check_indicador'];
-            $checkMeta = intval($_POST['check_meta']);
+            $checkMeta = $this->model->getFlagMetaInversion();
             $politicaPublica = $_POST['politica_publica'];
             $vigenciaGasto = $_POST['vigencia_gasto'];
             $detalleSectorial = $_POST['detalle_sectorial'];
             $gastoSectorial = $_POST['sectorial_gasto'];
             $arrItem = json_decode($_POST['arr_item'], true);
+            $codigoMeta = $checkMeta == 1 ? ($arrItem['codigo_meta'] ?? '') : '';
 
             $requestIdProyecto = $this->model->getCodProyecto($arrItem['dependencia'], $arrItem['bpin_proyecto'], $vigencia);
             if ($requestIdProyecto == NULL) {
@@ -182,7 +185,7 @@ class InversionInicial extends Controllers{
                 "check_meta" => $checkMeta,
                 "producto" => $arrItem['producto'],
                 "indicador_producto" => $arrItem['indicador_producto'],
-                "meta" => $arrItem['codigo_meta'],
+                "meta" => $codigoMeta,
                 "politica_publica" => $politicaPublica,
                 "vigencia_gasto" => $vigenciaGasto,
                 "detalle_sectorial" => $detalleSectorial,
@@ -214,7 +217,7 @@ class InversionInicial extends Controllers{
                     "Valor|" . $valor,
                     "Producto|" . $arrItem['producto'],
                     "Indicador de producto|" . $arrItem['indicador_producto'],
-                    "Meta|" . $arrItem['codigo_meta'],
+                    "Meta|" . $codigoMeta,
                     "Indicador|" . $checkIndicador,
                     "Check meta|" . $checkMeta,
                     "Política pública|" . $politicaPublica,
