@@ -10,7 +10,8 @@
         "mitoteam/jpgraph": "^10.5",
         "league/flysystem": "^3.36",
         "symfony/uid": "^8.1",
-        "league/commonmark": "^2.8"
+        "league/commonmark": "^2.8",
+        "illuminate/console": "^13.0"
     },
     "config": {
         "policy": {
