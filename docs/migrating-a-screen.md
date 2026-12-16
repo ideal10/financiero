@@ -79,8 +79,9 @@ Only registration and presentation; the logic is already in `modules/`.
 PDF and Excel: the controller sets headers and writes `php://output`; the builder in
 `modules/` only returns the object.
 
-Until the router accepts namespaced controllers and `tools/scaffold` generates this
-layout, there is no supported way to wire step 5; see the
+`./sail php artisan make:feature` and `make:controller` generate the classes of steps 2
+and 5 ([ADR 0001](adr/0001-module-structure.md)). Until the router accepts namespaced
+controllers, there is no supported way to wire step 5; see the
 [Adoption status](architecture.md#adoption-status) and ask before starting.
 
 ## 6. Wire the menu and retire the legacy page

@@ -19,6 +19,12 @@ Cada una es la versión en español de la guía en inglés de [docs/](../README.
 | [modulos-ams.md](modulos-ams.md) | Aloja un módulo de AMS (ICA Tax, …) dentro de financiero. |
 | [impuesto-predial.md](impuesto-predial.md) | Toca el impuesto predial: quién es dueño de qué y el plan de retiro. |
 
+## Decisiones
+
+| ADR | Decide |
+|---|---|
+| [adr/0001-estructura-de-modulos.md](adr/0001-estructura-de-modulos.md) | Cómo se organiza `modules/` (por funcionalidad), cuándo usar Eloquent, dónde va la capa HTTP y `artisan` en lugar de `tools/scaffold`. |
+
 ## Guías por pantalla
 
 Cada pantalla migrada tiene su guía: qué hace, sus reglas, dónde vive el código,

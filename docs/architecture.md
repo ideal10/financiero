@@ -173,10 +173,10 @@ is wired:
 | Namespaced controllers in `app/Http/Controllers/` | **Not supported by the router.** `Librerias/core/Router.php` requires a file under `Controladores/` and instantiates a global class; it must accept a class name, and `Controllers::load()` must stop deriving the view path |
 | Explicit routes for Vue endpoints | Today Vue posts to the automatic `/<Namespace>/<Class>/<method>` URL, which does not exist for namespaced controllers |
 | `illuminate/database` and friends | **Not installed**, compatibility unverified |
-| `tools/scaffold` | Generates the old `Controladores/` + `Modelos/` layout; templates need updating |
-| Move of `App\<Modulo>` → `Modules\<Modulo>` | Not started; a namespace codemod (Rector is in the repo) and a test run per module |
+| `artisan` (`App\Console`) | **Done.** `./sail php artisan list`; generators for the `modules/` layout, replacing the removed `tools/scaffold` ([ADR 0001](adr/0001-module-structure.md)). The generated controller needs the router change |
+| Move of `App\<Modulo>` → `Modules\<Modulo>` | Not started; a namespace codemod (Rector is in the repo; its rules are in `app/Console/Rector/`) and a test run per module |
 
-Order: the router change next (the autoload entry and `modules/` are in), then the
-database component, then the scaffold, then the moves. Until the router accepts
+Order: the router change next (the autoload entry, `modules/` and `artisan` are in), then the
+database component, then the moves. Until the router accepts
 namespaced controllers, fix existing features in place and ask before starting a
 new module.
