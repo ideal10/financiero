@@ -176,10 +176,10 @@ conectado lo demás:
 | Controladores con namespace en `app/Http/Controllers/` | **El router no los soporta.** `Librerias/core/Router.php` exige un archivo bajo `Controladores/` e instancia una clase global; debe aceptar un nombre de clase, y `Controllers::load()` debe dejar de derivar la ruta de la vista |
 | Rutas explícitas para los endpoints de Vue | Hoy Vue envía a la URL automática `/<Namespace>/<Clase>/<método>`, que no existe para controladores con namespace |
 | `illuminate/database` y compañía | **No instalados**, compatibilidad sin verificar |
-| `tools/scaffold` | Genera el esquema viejo `Controladores/` + `Modelos/`; las plantillas deben actualizarse |
-| Paso de `App\<Modulo>` → `Modules\<Modulo>` | No iniciado; requiere un cambio masivo de namespace (Rector está en el repositorio) y una corrida de pruebas por módulo |
+| `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). El controlador generado necesita el cambio del router |
+| Paso de `App\<Modulo>` → `Modules\<Modulo>` | No iniciado; requiere un cambio masivo de namespace (Rector está en el repositorio; sus reglas están en `app/Console/Rector/`) y una corrida de pruebas por módulo |
 
-Orden: ahora el cambio del router (la entrada PSR-4 y `modules/` ya están), luego el
-componente de base de datos, luego el scaffold y por último los traslados. Hasta que
+Orden: ahora el cambio del router (la entrada PSR-4, `modules/` y `artisan` ya están), luego el
+componente de base de datos y por último los traslados. Hasta que
 el router acepte controladores con namespace, corrija las funcionalidades existentes
 donde están y pregunte antes de empezar un módulo nuevo.
