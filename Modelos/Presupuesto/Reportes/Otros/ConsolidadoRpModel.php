@@ -94,11 +94,11 @@
                 $req['valor_saldo']= $req['valor_rp']-$req['valor_obligacion'];
 
                 $req['descripcion'] = $req['nombre_cuenta'];
-                $req['format_saldo'] = formatNum($req['valor_saldo']);
-                $req['format_pagar'] = formatNum($req['valor_pagar']);
+                $req['format_saldo'] = formatNum($req['valor_saldo'],2);
+                $req['format_pagar'] = formatNum($req['valor_pagar'],2);
                 $req['format_rp'] = formatNum($req['valor_rp']);
-                $req['format_obligacion'] = formatNum($req['valor_obligacion']);
-                $req['format_egreso'] = formatNum($req['valor_egreso']);
+                $req['format_obligacion'] = formatNum($req['valor_obligacion'],2);
+                $req['format_egreso'] = formatNum($req['valor_egreso'],2);
 
                 $arrResultados[] = $req;
             }

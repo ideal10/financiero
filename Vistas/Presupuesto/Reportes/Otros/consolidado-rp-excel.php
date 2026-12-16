@@ -192,11 +192,17 @@ if(!empty($arrData)){
         ->setCellValueExplicit ("G$row", $data['nombre_tercero'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("H$row", $data['objeto'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("I$row", $data['contrato'], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("J$row", $data['valor_rp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("K$row", $data['valor_obligacion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("L$row", $data["valor_saldo"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("M$row", $data['valor_egreso'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$row", $data["valor_pagar"], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("J$row", $data['format_rp'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("K$row", $data['format_obligacion'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("L$row", $data["format_saldo"], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("M$row", $data['format_egreso'], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("N$row", $data["format_pagar"], PHPExcel_Cell_DataType :: TYPE_STRING);
+
+        $objPHPExcel-> getActiveSheet ()
+        -> getStyle ("J$row:N$row")
+        -> getAlignment ()
+        -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_RIGHT));
+
         $objPHPExcel->getActiveSheet()->getStyle("A$row:N$row")->applyFromArray($borders);
         $row++;
     }
