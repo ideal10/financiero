@@ -271,7 +271,9 @@ class InversionInicialModel extends Mysql {
 
                         foreach ($rowFuentes as $fuente) {
 
-                            $filtroMetaPresupuesto = $this->flagMeta == 1 ? " AND det.metas = '$meta[codigo]'" : "";
+                            $filtroMetaPresupuesto = $this->flagMeta == 1
+                                ? " AND det.metas = '$meta[codigo]'"
+                                : " AND (det.metas = '0' OR det.metas = '' OR det.metas IS NULL)";
 
                             $sqlPresupuesto = "
                                 SELECT
@@ -343,7 +345,9 @@ class InversionInicialModel extends Mysql {
         foreach ($arrEstructuraPresupuestal as $key => $item) {
             $filtroBusquedaIndicador = $checkIndicadorProducto == "true" ? " AND det.indicador_producto = '$item[indicador_producto]'" : " AND det.indicador_producto = '$item[producto]'";
 
-            $filtroBusquedaMeta = $this->flagMeta == 1 ? " AND det.metas = '$item[codigo_meta]'" : "";
+            $filtroBusquedaMeta = $this->flagMeta == 1
+                ? " AND det.metas = '$item[codigo_meta]'"
+                : " AND (det.metas = '0' OR det.metas = '' OR det.metas IS NULL)";
 
             $sqlPresupuesto = "
                 SELECT
@@ -378,7 +382,9 @@ class InversionInicialModel extends Mysql {
     public function getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta) {
         $campoBusqueda = $medioPago == 'CSF' ? 'det.valorcsf' : 'det.valorssf';
 
-        $filtroMeta = $this->flagMeta == 1 ? " AND det.metas = '$meta'" : "";
+        $filtroMeta = $this->flagMeta == 1
+            ? " AND det.metas = '$meta'"
+            : " AND (det.metas = '0' OR det.metas = '' OR det.metas IS NULL)";
 
         $sql = "
             SELECT
@@ -477,9 +483,9 @@ class InversionInicialModel extends Mysql {
                 AND medio_pago = '$this->medioPago'
                 AND (
                     (indicador_producto = '$this->indicadorProducto' AND metas = '$this->meta')
-                    OR (indicador_producto = '$this->indicadorProducto' AND (metas = '0' OR metas = ''))
+                    OR (indicador_producto = '$this->indicadorProducto' AND (metas = '0' OR metas = '' OR metas IS NULL))
                     OR (indicador_producto = '$this->producto' AND metas = '$this->meta')
-                    OR (indicador_producto = '$this->producto' AND (metas = '0' OR metas = ''))
+                    OR (indicador_producto = '$this->producto' AND (metas = '0' OR metas = '' OR metas IS NULL))
                 )
             ";
         } else {
@@ -492,6 +498,7 @@ class InversionInicialModel extends Mysql {
                     indicador_producto = '$this->indicadorProducto'
                     OR indicador_producto = '$this->producto'
                 )
+                AND (metas = '0' OR metas = '' OR metas IS NULL)
             ";
         }
         $this->delete($sqlDelete);
