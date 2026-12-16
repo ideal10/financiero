@@ -90,6 +90,15 @@
                 $req["valor_rp"] = round($req["valor"]-$arrSaldosRp[$key],2);
                 $req['valor_obligacion'] = round($arrSaldosOrden[$key]+$arrSaldosNomina[$key],2);
                 $req['valor_egreso'] = round($arrSaldosPago[$key]+$arrSaldosPagoNomina[$key],2);
+                $req['valor_pagar']= $req['valor_obligacion']-$req['valor_egreso'];
+                $req['valor_saldo']= $req['valor_rp']-$req['valor_obligacion'];
+
+                $req['descripcion'] = $req['nombre_cuenta'];
+                $req['format_saldo'] = formatNum($req['valor_saldo']);
+                $req['format_pagar'] = formatNum($req['valor_pagar']);
+                $req['format_rp'] = formatNum($req['valor_rp']);
+                $req['format_obligacion'] = formatNum($req['valor_obligacion']);
+                $req['format_egreso'] = formatNum($req['valor_egreso']);
 
                 $arrResultados[] = $req;
             }

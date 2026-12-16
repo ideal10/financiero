@@ -174,7 +174,7 @@ if(!empty($arrData)){
 
     foreach ($arrData as $data) {
         $saldo = $data['valor_rp']-$data['valor_obligacion'];
-        $deuda = $data['valor_obligacion']-$data['valor_egreso']<
+        $deuda = $data['valor_obligacion']-$data['valor_egreso'];
 
         $totalRp += $data['valor_rp'];
         $totalObligacion += $data['valor_obligacion'];
