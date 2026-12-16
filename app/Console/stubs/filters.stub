@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+/**
+ * The filters of TODO (legacy page): the only place that knows the form field
+ * names. Values are trimmed and typed; invalid ones become empty.
+ */
+final readonly class {{ class }}
+{
+    public function __construct(public string $search = '')
+    {
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    public static function fromInput(array $input): self
+    {
+        $search = $input['search'] ?? '';
+
+        return new self(is_scalar($search) ? trim((string) $search) : '');
+    }
+}
