@@ -80,8 +80,9 @@ Solo registro y presentación; la lógica ya está en `modules/`.
 PDF y Excel: el controlador envía los encabezados y escribe en `php://output`; el
 generador en `modules/` solo devuelve el objeto.
 
-Hasta que el router acepte controladores con namespace y `tools/scaffold` genere este
-esquema, no hay una forma soportada de conectar el paso 5; vea el
+`./sail php artisan make:feature` y `make:controller` generan las clases de los pasos 2
+y 5 ([ADR 0001](adr/0001-estructura-de-modulos.md)). Hasta que el router acepte controladores
+con namespace, no hay una forma soportada de conectar el paso 5; vea el
 [Estado de adopción](arquitectura.md#estado-de-adopción) y pregunte antes de empezar.
 
 ## 6. Conectar el menú y retirar la página legacy
