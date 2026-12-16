@@ -38,7 +38,7 @@ const app = ({
 
             arrEstructuraPresupuestal: [],
             checkIndicadorProducto: true,
-            checkMeta: true,
+            checkMeta: false,
 
             isModalAtributos: false,
             informacionRubro: '',
@@ -84,11 +84,12 @@ const app = ({
             this.arrPoliticasPublicas = objData.politicas_publicas;
             this.arrVigenciasGasto = objData.vigencias_gasto;
             this.arrDetallesSectorial = objData.detalles_sectorial;
+            this.checkMeta = Boolean(objData.flag_meta);
             this.isLoading = false;
         },
 
         getEstructuraPresupuestalPoai: async function() {
-            if (this.pdtId == "" && this.vigencia == "") {
+            if (this.pdtId == "" || this.vigencia == "") {
                 Swal.fire("Campos incompletos","El campo plan de desarrollo territorial y vigencia es obligatorio","info");
                 return false;
             }
@@ -110,7 +111,7 @@ const app = ({
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getEstructuraPresupuestalPoai",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrEstructuraPresupuestal = objData.estructura_presupuestal;
-            this.armarRubro();
+            await this.armarRubro();
             this.isLoading = false;
         },
 
@@ -138,13 +139,13 @@ const app = ({
 
                 element.rubro = sector + "." + programa + "." + subprograma + "." + producto;
 
-                if (this.checkIndicadorProducto == true) {
+                if (this.checkIndicadorProducto == true && indicadorProducto) {
                     element.rubro += "." + indicadorProducto;
                 }
 
                 element.rubro += "-" + bpin;
 
-                if (this.checkMeta == true) {
+                if (this.checkMeta == true && meta) {
                     element.rubro += "-" + meta;
                 }
 
@@ -196,7 +197,7 @@ const app = ({
             formData.append("indicador_producto", this.checkIndicadorProducto == true ? this.arrItem['indicador_producto'] : this.arrItem['producto']);
             formData.append("medio_pago", this.situacionFondos);
             formData.append("check_meta", this.checkMeta);
-            formData.append("meta", this.arrItem['codigo_meta']);
+            formData.append("meta", this.checkMeta ? (this.arrItem['codigo_meta'] || '') : '');
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getValorPresupuesto",{method:"POST",body:formData});
             const objData = await response.json();
             if (objData.data_presupuesto != false) {

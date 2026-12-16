@@ -22,7 +22,12 @@ class InversionInicialModel extends Mysql {
 
     function __construct(){
         parent::__construct();
-        $this->flagMeta = configBasica()["meta"];
+        $this->flagMeta = $this->getFlagMetaInversion();
+    }
+
+    public function getFlagMetaInversion() {
+        $config = configBasica();
+        return isset($config['meta']) && intval($config['meta']) === 1 ? 1 : 0;
     }
 
     public function getAllPdtActivos() {
@@ -119,18 +124,41 @@ class InversionInicialModel extends Mysql {
 
         foreach ($rowLineas as $key => $linea) {
 
-            $sqlMetas = "
-                SELECT
-                    codigo,
-                    nombre,
-                    indicador
-                FROM
-                    plan_indicativo_det_metas
-                WHERE
-                    plan_id = '$linea[plan_indicativo_id]'
-                ORDER BY
-                    codigo ASC
-            ";
+            if ($this->flagMeta == 1) {
+                $sqlMetas = "
+                    SELECT
+                        codigo,
+                        nombre,
+                        indicador
+                    FROM
+                        plan_indicativo_det_metas
+                    WHERE
+                        plan_id = '$linea[plan_indicativo_id]'
+                    ORDER BY
+                        codigo ASC
+                ";
+            } else {
+                $sqlMetas = "
+                    SELECT DISTINCT
+                        '' AS codigo,
+                        '' AS nombre,
+                        indicador
+                    FROM (
+                        SELECT codigo AS indicador
+                        FROM plan_indicativo_det_indicadores
+                        WHERE plan_id = '$linea[plan_indicativo_id]'
+                        UNION
+                        SELECT indicador
+                        FROM plan_indicativo_det_metas
+                        WHERE plan_id = '$linea[plan_indicativo_id]'
+                    ) AS indicadores_plan
+                    WHERE
+                        indicador IS NOT NULL
+                        AND indicador != ''
+                    ORDER BY
+                        indicador ASC
+                ";
+            }
 
             $rowMetas = $this->select_all($sqlMetas);
 
@@ -194,27 +222,56 @@ class InversionInicialModel extends Mysql {
 
                     if ($rowBancoProyectos != false) {
 
-                        $sqlFuentes = "
-                            SELECT
-                                bpd.fuente AS codigo_fuente,
-                                fuente.nombre AS nombre_fuente,
-                                bpd.valor AS valor_fuente
-                            FROM
-                                plan_banco_proyectos_det AS bpd
-                            LEFT JOIN
-                                ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
-                            WHERE
-                                bpd.banco_proyecto_id = $rowBancoProyectos[id]
-                                AND bpd.vigencia = $this->vigencia
-                                AND bpd.indicador = $meta[indicador]
-                                AND bpd.meta = '$meta[codigo]'
-                            ORDER BY
-                                bpd.fuente ASC
-                        ";
+                        if ($this->flagMeta == 1) {
+                            $sqlFuentes = "
+                                SELECT
+                                    bpd.fuente AS codigo_fuente,
+                                    (
+                                        SELECT fuente.nombre
+                                        FROM ccpet_fuentes_cuipo AS fuente
+                                        WHERE fuente.codigo_fuente = bpd.fuente
+                                        LIMIT 1
+                                    ) AS nombre_fuente,
+                                    bpd.valor AS valor_fuente
+                                FROM
+                                    plan_banco_proyectos_det AS bpd
+                                WHERE
+                                    bpd.banco_proyecto_id = $rowBancoProyectos[id]
+                                    AND bpd.vigencia = '$this->vigencia'
+                                    AND bpd.indicador = '$meta[indicador]'
+                                    AND bpd.meta = '$meta[codigo]'
+                                ORDER BY
+                                    bpd.fuente ASC
+                            ";
+                        } else {
+                            $sqlFuentes = "
+                                SELECT
+                                    bpd.fuente AS codigo_fuente,
+                                    (
+                                        SELECT fuente.nombre
+                                        FROM ccpet_fuentes_cuipo AS fuente
+                                        WHERE fuente.codigo_fuente = bpd.fuente
+                                        LIMIT 1
+                                    ) AS nombre_fuente,
+                                    SUM(bpd.valor) AS valor_fuente
+                                FROM
+                                    plan_banco_proyectos_det AS bpd
+                                WHERE
+                                    bpd.banco_proyecto_id = $rowBancoProyectos[id]
+                                    AND bpd.vigencia = '$this->vigencia'
+                                    AND bpd.indicador = '$meta[indicador]'
+                                GROUP BY
+                                    bpd.fuente
+                                ORDER BY
+                                    bpd.fuente ASC
+                            ";
+                        }
 
                         $rowFuentes = $this->select_all($sqlFuentes);
 
                         foreach ($rowFuentes as $fuente) {
+
+                            $filtroMetaPresupuesto = $this->flagMeta == 1 ? " AND det.metas = '$meta[codigo]'" : "";
 
                             $sqlPresupuesto = "
                                 SELECT
@@ -228,7 +285,7 @@ class InversionInicialModel extends Mysql {
                                     AND cab.vigencia = '$this->vigencia'
                                     AND det.id_fuente = '$fuente[codigo_fuente]'
                                     AND det.indicador_producto = '$meta[indicador]'
-                                    AND det.metas = '$meta[codigo]'
+                                    $filtroMetaPresupuesto
                                     AND cab.estado = 'S'
                             ";
 
@@ -251,9 +308,9 @@ class InversionInicialModel extends Mysql {
                                 "sub_programa" => $linea['codigo_subprograma'],
                                 "nombre_sub_programa" => $linea['nombre_subprograma'],
                                 "producto" => $codigoProducto,
-                                "nombre_producto" => $rowProducto['producto'],
+                                "nombre_producto" => $rowProducto['producto'] ?? '',
                                 "indicador_producto" => $meta['indicador'],
-                                "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
+                                "nombre_indicador_producto" => $rowIndicador['indicador_producto'] ?? '',
                                 "bpin_proyecto" => $rowBancoProyectos['bpin'],
                                 "nombre_proyecto" => $rowBancoProyectos['objeto'],
                                 "codigo_meta" => $this->flagMeta == 1 ? $meta['codigo'] : "",
@@ -277,12 +334,16 @@ class InversionInicialModel extends Mysql {
     }
 
     public function getAllValoresPresupuestales($checkIndicadorProducto, $checkMeta, $arrEstructuraPresupuestal, $vigencia) {
+        if (!is_array($arrEstructuraPresupuestal)) {
+            return [];
+        }
+
         $filtroBusquedaIndicador = $filtroBusquedaMeta = "";
         
         foreach ($arrEstructuraPresupuestal as $key => $item) {
             $filtroBusquedaIndicador = $checkIndicadorProducto == "true" ? " AND det.indicador_producto = '$item[indicador_producto]'" : " AND det.indicador_producto = '$item[producto]'";
 
-            $filtroBusquedaMeta = $this->flagMeta == 1 ? " AND det.metas = '$item[codigo_meta]'" : " AND (det.metas = '0' OR det.metas = '')";
+            $filtroBusquedaMeta = $this->flagMeta == 1 ? " AND det.metas = '$item[codigo_meta]'" : "";
 
             $sqlPresupuesto = "
                 SELECT
@@ -308,6 +369,7 @@ class InversionInicialModel extends Mysql {
             $arrEstructuraPresupuestal[$key]['vigencia_gasto'] = $rowPresupuesto['vigencia_gasto'];
             $arrEstructuraPresupuestal[$key]['valor_csf'] = $rowPresupuesto['valor_csf'];
             $arrEstructuraPresupuestal[$key]['valor_ssf'] = $rowPresupuesto['valor_ssf'];
+            $arrEstructuraPresupuestal[$key]['estado'] = is_numeric($rowPresupuesto['valor_presupuesto']) ? 1 : 0;
         }
 
         return $arrEstructuraPresupuestal;
@@ -316,15 +378,15 @@ class InversionInicialModel extends Mysql {
     public function getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta) {
         $campoBusqueda = $medioPago == 'CSF' ? 'det.valorcsf' : 'det.valorssf';
 
-        $filtroMeta = $this->flagMeta == 1 ? " AND det.metas = '$meta'" : " AND (det.metas = '0' OR det.metas = '')";
+        $filtroMeta = $this->flagMeta == 1 ? " AND det.metas = '$meta'" : "";
 
         $sql = "
             SELECT
-                $campoBusqueda AS valor_presupuesto,
-                det.politicas_publicas,
-                det.vigencia_gasto,
-                det.detalle_sectorial,
-                det.sectorial_gasto
+                SUM($campoBusqueda) AS valor_presupuesto,
+                MAX(det.politicas_publicas) AS politicas_publicas,
+                MAX(det.vigencia_gasto) AS vigencia_gasto,
+                MAX(det.detalle_sectorial) AS detalle_sectorial,
+                MAX(det.sectorial_gasto) AS sectorial_gasto
             FROM
                 ccpproyectospresupuesto AS cab
             INNER JOIN 
@@ -337,6 +399,7 @@ class InversionInicialModel extends Mysql {
                 AND det.medio_pago = '$medioPago'
                 $filtroMeta
                 AND cab.estado = 'S'
+            HAVING COUNT(*) > 0
         ";
         $row = $this->select($sql);
         return $row;
@@ -355,7 +418,7 @@ class InversionInicialModel extends Mysql {
                 AND estado = 'S'
         ";
         $row = $this->select($sql);
-        return $row['id'];
+        return !empty($row) ? $row['id'] : null;
     }
 
     public function insertCabProyecto($dependencia, $bpin, $nombreProyecto, $vigencia) {
@@ -406,18 +469,31 @@ class InversionInicialModel extends Mysql {
 
         $filtroMedioPago = $this->medioPago == 'CSF' ? "valorcsf" : "valorssf";
 
-       $sqlDelete = "
-            DELETE FROM ccpproyectospresupuesto_presupuesto 
-            WHERE codproyecto = $this->codProyecto 
-            AND id_fuente = '$this->fuente' 
-            AND medio_pago = '$this->medioPago'
-            AND (
-                (indicador_producto = $this->indicadorProducto AND metas = '$this->meta')
-                OR (indicador_producto = $this->indicadorProducto AND (metas = '0' OR metas = ''))
-                OR (indicador_producto = $this->producto AND metas = '$this->meta')
-                OR (indicador_producto = $this->producto AND (metas = '0' OR metas = ''))
-            )
-        ";
+        if ($this->flagMeta == 1) {
+            $sqlDelete = "
+                DELETE FROM ccpproyectospresupuesto_presupuesto 
+                WHERE codproyecto = $this->codProyecto 
+                AND id_fuente = '$this->fuente' 
+                AND medio_pago = '$this->medioPago'
+                AND (
+                    (indicador_producto = '$this->indicadorProducto' AND metas = '$this->meta')
+                    OR (indicador_producto = '$this->indicadorProducto' AND (metas = '0' OR metas = ''))
+                    OR (indicador_producto = '$this->producto' AND metas = '$this->meta')
+                    OR (indicador_producto = '$this->producto' AND (metas = '0' OR metas = ''))
+                )
+            ";
+        } else {
+            $sqlDelete = "
+                DELETE FROM ccpproyectospresupuesto_presupuesto 
+                WHERE codproyecto = $this->codProyecto 
+                AND id_fuente = '$this->fuente' 
+                AND medio_pago = '$this->medioPago'
+                AND (
+                    indicador_producto = '$this->indicadorProducto'
+                    OR indicador_producto = '$this->producto'
+                )
+            ";
+        }
         $this->delete($sqlDelete);
 
         $sqlInsert = "
@@ -513,7 +589,7 @@ class InversionInicialModel extends Mysql {
 
             $arrDetalle = $this->getEstructuraPresupuestalPoai( $pdtId, $vigencia, $codigoSeccion,'',[], [],  [], []);
 
-            $arrDetalle = $this->getAllValoresPresupuestales( "true",  "true", $arrDetalle,  $vigencia);
+            $arrDetalle = $this->getAllValoresPresupuestales("true", $this->flagMeta == 1 ? "true" : "false", $arrDetalle, $vigencia);
 
             foreach ($arrDetalle as $detalle) {
 
@@ -659,7 +735,9 @@ class InversionInicialModel extends Mysql {
                     continue;
                 }
 
-                $claveRubro = $detalle['bpin_proyecto'] . '-' . $detalle['codigo_fuente'] . '-' . $medioPago;
+                $claveRubro = $this->flagMeta == 1
+                    ? $detalle['bpin_proyecto'] . '-' . $detalle['codigo_meta'] . '-' . $detalle['codigo_fuente'] . '-' . $medioPago
+                    : $detalle['bpin_proyecto'] . '-' . $detalle['codigo_fuente'] . '-' . $medioPago;
 
                 if (!isset($indicador['rubros'][$claveRubro])) {
 
@@ -672,7 +750,7 @@ class InversionInicialModel extends Mysql {
                         'medio_pago' => $medioPago,
                         'bpim' => $detalle['bpin_proyecto'],
                         'indicador' => $codigoIndicador,
-                        'meta' => $detalle['codigo_meta']
+                        'meta' => $this->flagMeta == 1 ? $detalle['codigo_meta'] : ''
                     ];
 
                     $rubro = $objRubro->getRubro($arrRubro);
