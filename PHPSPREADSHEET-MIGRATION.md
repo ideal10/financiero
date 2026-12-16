@@ -5,25 +5,18 @@ files that used PHPExcel, grouped by module. **Status: all modules done.** Work 
 and commit each module together with its ticked boxes, so this file and git
 always agree on what is done.
 
-## Procedure (resume from any point)
+## Procedure (historical)
 
-1. `git status`. If a module was left half done (changed files, boxes not
-   ticked), either finish reviewing it or discard it with
-   `git checkout -- <its files>` and start it again; the run is
-   deterministic.
-2. Pick the first module below that still has unticked boxes and run
-   `tools/phpspreadsheet-migrate.sh <module>`. It runs the Rector rules in
-   `tools/rector/phpspreadsheet.php` on the module's unticked files, then
-   lints them on PHP 8.5, lists the PHPExcel leftovers, and runs PHPStan
-   (only PhpSpreadsheet-related errors are shown).
-3. Fix every reported line by hand, then read the diff: the
-   `*ByColumnAndRow` column shifts, the `require` of
-   `PHPExcel/Classes/PHPExcel.php`, and that each page still loads
-   `vendor/autoload.php` (normally through `comun.inc` or `funciones.inc`).
-   Re-run with `--check` until it reports nothing. Write anything
-   noteworthy into the module's "Review notes".
-4. `tools/phpspreadsheet-migrate.sh <module> --tick`, then commit the module:
-   `refactor(<module>): migrate the Excel exports to PhpSpreadsheet`.
+The migration is finished. The helper script `tools/phpspreadsheet-migrate.sh`,
+which ran the Rector config on one module's unticked files, linted them and
+listed the leftovers, was removed together with `tools/`. The rules and configs
+now live in `app/Console/Rector/` (`App\Console\Rector`): run a config by hand
+with `vendor/bin/rector process --config=app/Console/Rector/config/phpspreadsheet.php <paths>`,
+then `php app/Console/Rector/config/phpspreadsheet-import-names.php <file>...` to
+turn the fully qualified names into imports. Fix what Rector reports by hand and
+read the diff: the `*ByColumnAndRow` column shifts, the `require` of
+`PHPExcel/Classes/PHPExcel.php`, and that each page still loads
+`vendor/autoload.php`.
 
 ## What the Rector rules do
 

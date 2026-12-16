@@ -33,7 +33,6 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Tools\\Rector\\": "tools/rector/",
             "Tests\\": "tests/"
         }
     },
