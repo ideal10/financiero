@@ -88,7 +88,9 @@ Agregue entradas a medida que se muevan los módulos; mantenga la tabla ordenada
 |---|---|---|
 | `Centro de costo` | cost center | |
 | `Comprobante` | voucher | `VoucherStore` pasó a `ComprobanteStore` y `ClosedPeriod` a `PeriodoCerrado`; `WriteGuard` conserva su nombre |
+| `Contabilizacion` | posting, booking | `PropertyTaxPosting` pasó a `ContabilizacionPredial`; el registro de los pagos electrónicos que AMS contabiliza es `ContabilizacionRegistry` |
 | `Cuenta` | account | Entrada del catálogo de cuentas |
+| `Pago electronico` | electronic payment | Un pago eCollect/Wompi que AMS contabiliza en financiero (`Tesoreria\PagoElectronico`) |
 | `Predial` | property tax | `ImpuestoPredial` para el módulo |
 | `Recaudo` | collection | Recibo de dinero recibido |
 | `Recaudo por clasificar` | unclassified collection | Dinero recibido cuyo concepto aún no se conoce |
