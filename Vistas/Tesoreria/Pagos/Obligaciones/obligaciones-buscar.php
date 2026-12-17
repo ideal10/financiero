@@ -76,6 +76,7 @@
                     <th>Nombre</th>
                     <th>Detalle</th>
                     <th>Valor</th>
+                    <th>Saldo pendiente</th>
                     <th>Fecha</th>
                     <th>Estado</th>
                     <th>Opciones</th>
@@ -89,6 +90,7 @@
                     <td class="text-left">{{data.tercero}} - {{data.nombre}}</td>
                     <td class="text-left">{{data.conceptorden}}</td>
                     <td class="text-right">{{$formatNumber($parseDecimal(data.valorpagar))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(data.saldo_pendiente))}}</td>
                     <td class="text-center">{{data.fecha}}</td>
                     <td class="text-center">
                         <span
@@ -106,7 +108,7 @@
                     </td>
                 </tr>
                 <tr v-if="arrData.length === 0 && !isLoading">
-                    <td colspan="9" class="text-center fw-bold">No se encontraron resultados para tu búsqueda.</td>
+                    <td colspan="10" class="text-center fw-bold">No se encontraron resultados para tu búsqueda.</td>
                 </tr>
             </tbody>
         </table>

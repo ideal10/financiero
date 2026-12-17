@@ -61,8 +61,8 @@
 
         public static function setComprobanteDet($data){
             $con = isset($data["con"]) ? $data["con"] : getConexion();
-            $arrConcepto = $data['conceptos'];
-            $intIdConcepto = $data['concepto'];
+            $arrConcepto = $data['conceptos'] ?? [];
+            $intIdConcepto = $data['concepto'] ?? "";
             $strCentroCosto = $data['centro'];
             $intIdComp = $data['comprobante'];
             $intConsecutivo = $data['consecutivo'];
@@ -70,25 +70,27 @@
             $strTercero = $data['tercero'];
             $strDescripcion = $data['descripcion'];
             $strVigencia = $data['vigencia'];
-            $intModulo = $data['modulo'];
-            $strTipo = $data['tipo'];
+            $intModulo = $data['modulo'] ?? "";
+            $strTipo = $data['tipo'] ?? "";
             $intEstado = 1;
-            $orden = $data['orden'] != "" ? $data['orden'] : "";
-            $empleado = $data['empleado'] !="" ? $data["empleado"] : "";
+            $strCheque = (string) ($data['cheque'] ?? "");
+            $orden = !empty($data['orden']) ? $data['orden'] : "";
+            $empleado = !empty($data['empleado']) ? $data["empleado"] : "";
 
             $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
             $request = 0;
             foreach($arrConcepto as $concepto){
-                if($concepto["cuenta"] !=""){
-                    $strDescripcion = isset($concepto["descripcion"]) ? $concepto["descripcion"] : $strDescripcion;
-                    $debito = $concepto['debito'] == "S" ? $intValor : 0 ;
-                    $credito = $concepto['debito'] != "S" ? $intValor : 0 ;
+                if(!empty($concepto["cuenta"])){
+                    $strDescripcionLinea = isset($concepto["descripcion"]) ? $concepto["descripcion"] : $strDescripcion;
+                    $debito = ($concepto['debito'] ?? "") == "S" ? $intValor : 0 ;
+                    $credito = ($concepto['debito'] ?? "") != "S" ? $intValor : 0 ;
                     $sql="INSERT INTO comprobante_det (
                         id_comp,
                         cuenta,
                         tercero,
                         centrocosto,
                         detalle,
+                        cheque,
                         valdebito,
                         valcredito,
                         estado,
@@ -98,7 +100,7 @@
                         bodega_ubicacion,
                         cedula_catastral
                     )
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
     
                     $strIdComp = $intIdComp.' '.$intConsecutivo;
                     $arrValuesDet = [
@@ -106,7 +108,8 @@
                         $concepto['cuenta'],
                         $strTercero,
                         $strCentroCosto,
-                        $strDescripcion,
+                        $strDescripcionLinea,
+                        $strCheque,
                         $debito,
                         $credito,
                         $intEstado,
