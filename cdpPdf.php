@@ -27,7 +27,7 @@ if ($print->isVoided()) {
 
 $pdf = new CertificadoCdpPdf(
     Issuer::current($linkbd),
-    (new CertificadoCdpRepository($linkbd))->certificate($print),
+    (new CertificadoCdpRepository(App\Database::connection()))->certificate($print),
     Branding::logoPath(),
     (string) ($_SESSION['nickusu'] ?? ''),
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),

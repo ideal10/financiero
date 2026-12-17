@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Presupuesto;
 
-use App\Query;
-use mysqli;
 use App\Pdf\Signatory;
+use Illuminate\Database\Connection;
 
 /**
  * Reads who signs each budget document type in a fiscal year (`pptofirmas`):
  * every configured position resolves to the active third party holding it
- * (`planestructura_terceros`), or to the beneficiary for position 0.
+ * (`planestructura_terceros`), or to the beneficiary for position 0. Every
+ * query goes through the query builder.
  */
 final class FirmanteRepository
 {
@@ -20,7 +20,7 @@ final class FirmanteRepository
 
     private const string BENEFICIARY_POSITION = '0';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -31,11 +31,13 @@ final class FirmanteRepository
      */
     public function forDocument(int $documentType, string $fiscalYear, string $beneficiaryId = ''): array
     {
-        $positions = Query::select(
-            $this->connection,
-            'SELECT id_cargo FROM pptofirmas WHERE id_comprobante = ? AND vigencia = ?',
-            [$documentType, $fiscalYear],
-        );
+        $positions = $this->db->table('pptofirmas')
+            ->select('id_cargo')
+            ->where('id_comprobante', $documentType)
+            ->where('vigencia', $fiscalYear)
+            ->get()
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
 
         $signatories = [];
         foreach ($positions as $position) {
@@ -51,15 +53,13 @@ final class FirmanteRepository
 
     private function holderOf(string $positionId): Signatory
     {
-        $row = Query::select(
-            $this->connection,
-            "SELECT t.cedulanit, c.nombrecargo
-               FROM planestructura_terceros t
-               LEFT JOIN planaccargos c ON c.codcargo = t.codcargo
-              WHERE t.codcargo = ? AND t.estado = 'S'
-              LIMIT 1",
-            [$positionId],
-        )[0] ?? [];
+        $row = (array) $this->db->table('planestructura_terceros as t')
+            ->select('t.cedulanit', 'c.nombrecargo')
+            ->leftJoin('planaccargos as c', 'c.codcargo', '=', 't.codcargo')
+            ->where('t.codcargo', $positionId)
+            ->where('t.estado', 'S')
+            ->limit(1)
+            ->first();
 
         return new Signatory(
             $this->thirdPartyName((string) ($row['cedulanit'] ?? '')),
@@ -73,11 +73,11 @@ final class FirmanteRepository
             return '';
         }
 
-        $row = Query::select(
-            $this->connection,
-            'SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = ? LIMIT 1',
-            [$documentId],
-        )[0] ?? [];
+        $row = (array) $this->db->table('terceros')
+            ->select('nombre1', 'nombre2', 'apellido1', 'apellido2', 'razonsocial')
+            ->where('cedulanit', $documentId)
+            ->limit(1)
+            ->first();
 
         $parts = array_filter(
             array_map(fn (mixed $part): string => trim((string) $part), $row),

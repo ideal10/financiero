@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace Modules\Presupuesto\Cdp;
 
 use App\Pdf\Signatory;
-use App\Query;
-use mysqli;
-use mysqli_sql_exception;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 
 /**
  * Reads a budget availability certificate (CDP) for printing: its CDP
  * request (`plan_solicitud_cdp` and its detail) or, for CDPs made without
  * one, its own detail (`ccpetcdp_detalle`), with the names of every code
- * and the budget head who certifies it. Every query is a prepared
- * statement; a query that fails reads as no rows, as the legacy page's did.
+ * and the budget head who certifies it, through the query builder. A query
+ * that fails reads as no rows, as the legacy page's did.
  */
 final class CertificadoCdpRepository
 {
@@ -31,14 +30,17 @@ final class CertificadoCdpRepository
         4 => 'PRESTACIÓN DE SERVICIOS',
     ];
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
     public function certificate(CdpPrintRequest $print): CertificadoCdp
     {
-        $requestId = (int) ($this->value('SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = ? AND vigencia = ?', [$print->number, $print->fiscalYear], $print->number !== '') ?? 0);
-        $request = $this->first('SELECT * FROM plan_solicitud_cdp WHERE id = ?', [$requestId]);
+        $requestId = (int) ($this->value(
+            $this->db->table('ccpet_solicitud_cdp')->select('id_solicitud_cdp')->where('consecutivo', $print->number)->where('vigencia', $print->fiscalYear),
+            $print->number !== '',
+        ) ?? 0);
+        $request = $this->first($this->db->table('plan_solicitud_cdp')->where('id', $requestId));
 
         $budgetType = $request['tipo_presupuesto'] ?? 0;
         $documentType = $request['tipo_contrato_o_acto'] ?? 0;
@@ -47,12 +49,11 @@ final class CertificadoCdpRepository
         $expenseType = '';
         if ($budgetType == 1) {
             $expenseType = mb_strtoupper((string) $this->value(
-                'SELECT nombre FROM cuentasccpet WHERE codigo = ? AND nivel = 3 AND version = ?',
-                [(string) ($request['tipo_gasto'] ?? ''), $this->budgetVersion()],
+                $this->db->table('cuentasccpet')->select('nombre')->where('codigo', (string) ($request['tipo_gasto'] ?? ''))->where('nivel', 3)->where('version', $this->budgetVersion()),
             ));
         } elseif ($budgetType == 2) {
             $sectorCode = (string) ($request['sector'] ?? '');
-            $sectorName = mb_strtoupper((string) $this->value('SELECT nombre FROM ccpetsectores WHERE codigo = ?', [$sectorCode]));
+            $sectorName = mb_strtoupper((string) $this->value($this->db->table('ccpetsectores')->select('nombre')->where('codigo', $sectorCode)));
         }
 
         [$procurementPlan, $procurementMethod] = $this->procurementPlan($request['id_paa'] ?? 0);
@@ -90,11 +91,11 @@ final class CertificadoCdpRepository
             purpose: $print->purpose,
             section: 'ADMINISTRACIÓN CENTRAL',
             sectionComponent: (string) $this->value(
-                'SELECT d.nombre
-                   FROM plan_solicitud_cdp_det AS s
-                  INNER JOIN pptoseccion_presupuestal AS d ON s.dependencia = d.id_seccion_presupuestal
-                  WHERE s.id_solicitud_cdp = ? LIMIT 1',
-                [$requestId],
+                $this->db->table('plan_solicitud_cdp_det as s')
+                    ->select('d.nombre')
+                    ->join('pptoseccion_presupuestal as d', 's.dependencia', '=', 'd.id_seccion_presupuestal')
+                    ->where('s.id_solicitud_cdp', $requestId)
+                    ->limit(1),
             ),
             dependency: $print->requestingArea,
             operatingLines: $operatingLines,
@@ -103,7 +104,7 @@ final class CertificadoCdpRepository
             items: $this->items($print, $requestId, $names),
             sectoralDetails: $sectoralDetails,
             sectoralExpenses: $sectoralExpenses,
-            madeBy: (string) $this->value('SELECT nom_usu FROM usuarios WHERE usu_usu = ?', [$print->madeByLogin]),
+            madeBy: (string) $this->value($this->db->table('usuarios')->select('nom_usu')->where('usu_usu', $print->madeByLogin)),
         );
     }
 
@@ -113,17 +114,16 @@ final class CertificadoCdpRepository
      */
     private function validityType(CdpPrintRequest $print, int $requestId): string
     {
-        $row = $this->first('SELECT id_vig_gasto FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = ? LIMIT 1', [$requestId]);
+        $row = $this->first($this->db->table('plan_solicitud_cdp_det')->select('id_vig_gasto')->where('id_solicitud_cdp', $requestId)->limit(1));
         if ($row === []) {
             $row = $this->first(
-                'SELECT codigo_vigenciag FROM ccpetcdp_detalle WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = ? LIMIT 1',
-                [$print->number, $print->fiscalYear, $print->movementType],
+                $this->cdpLines($print)->select('codigo_vigenciag')->limit(1),
                 $print->number !== '',
             );
         }
         $validityId = $row['id_vig_gasto'] ?? $row['codigo_vigenciag'] ?? 0;
 
-        return (string) $this->value('SELECT nombre FROM ccpet_vigenciadelgasto WHERE id = ?', [$validityId]);
+        return (string) $this->value($this->db->table('ccpet_vigenciadelgasto')->select('nombre')->where('id', $validityId));
     }
 
     /**
@@ -132,11 +132,10 @@ final class CertificadoCdpRepository
      */
     private function amount(CdpPrintRequest $print, int $requestId): float
     {
-        $total = $this->value('SELECT SUM(valor) FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = ?', [$requestId]);
+        $total = $this->value($this->db->table('plan_solicitud_cdp_det')->selectRaw('SUM(valor)')->where('id_solicitud_cdp', $requestId));
         if (empty($total)) {
             $total = $this->value(
-                'SELECT SUM(valor) FROM ccpetcdp_detalle WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = ?',
-                [$print->number, $print->fiscalYear, $print->movementType],
+                $this->cdpLines($print)->selectRaw('SUM(valor)'),
                 $print->number !== '',
             );
         }
@@ -157,11 +156,11 @@ final class CertificadoCdpRepository
         }
 
         $plan = $this->first(
-            "SELECT p.codplan, m.nombre
-               FROM contraplancompras AS p
-              INNER JOIN plan_modalidad_seleccion AS m ON p.modalidad = m.codigo
-              WHERE p.id = ? AND p.estado = 'S'",
-            [$planId],
+            $this->db->table('contraplancompras as p')
+                ->select('p.codplan', 'm.nombre')
+                ->join('plan_modalidad_seleccion as m', 'p.modalidad', '=', 'm.codigo')
+                ->where('p.id', $planId)
+                ->where('p.estado', 'S'),
         );
 
         return [
@@ -177,12 +176,15 @@ final class CertificadoCdpRepository
     private function certifier(string $fiscalYear): Signatory
     {
         $positionId = $this->value(
-            'SELECT id_cargo FROM pptofirmas WHERE id_comprobante = ? AND vigencia = ? ORDER BY id_cargo DESC',
-            [self::SIGNATURE_DOCUMENT, $fiscalYear],
+            $this->db->table('pptofirmas')
+                ->select('id_cargo')
+                ->where('id_comprobante', self::SIGNATURE_DOCUMENT)
+                ->where('vigencia', $fiscalYear)
+                ->orderByDesc('id_cargo'),
         ) ?? 0;
-        $position = (string) $this->value('SELECT nombrecargo FROM planaccargos WHERE codpadre = 1 AND codcargo = ?', [$positionId]);
-        $document = (string) $this->value("SELECT cedulanit FROM planestructura_terceros WHERE codcargo = ? AND estado = 'S'", [$positionId]);
-        $name = (string) $this->value("SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) FROM terceros WHERE cedulanit = ?", [$document]);
+        $position = (string) $this->value($this->db->table('planaccargos')->select('nombrecargo')->where('codpadre', 1)->where('codcargo', $positionId));
+        $document = (string) $this->value($this->db->table('planestructura_terceros')->select('cedulanit')->where('codcargo', $positionId)->where('estado', 'S'));
+        $name = (string) $this->value($this->db->table('terceros')->selectRaw("CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2)")->where('cedulanit', $document));
 
         return new Signatory(mb_strtoupper((string) preg_replace('/\s+/', ' ', trim($name))), $position);
     }
@@ -200,14 +202,11 @@ final class CertificadoCdpRepository
         }
 
         $rows = $this->rows(
-            'SELECT co.codigo AS codigo_sectorial, co.concepto AS nombre_sectorial,
-                    ga.codigo AS codigo_gasto, ga.concepto AS nombre_gasto,
-                    det.id_detalle_sectorial AS sectorial_detalle, det.id_sectorial_gasto AS sectorial_gasto
-               FROM plan_solicitud_cdp_det det
-               LEFT JOIN ppto_codigos_sectoriales co ON det.id_detalle_sectorial = co.codigo
-               LEFT JOIN cuipo_sec_prog_gastos ga ON det.id_sectorial_gasto = ga.codigo
-              WHERE det.id_solicitud_cdp = ?',
-            [$requestId],
+            $this->db->table('plan_solicitud_cdp_det as det')
+                ->select('co.codigo as codigo_sectorial', 'co.concepto as nombre_sectorial', 'ga.codigo as codigo_gasto', 'ga.concepto as nombre_gasto', 'det.id_detalle_sectorial as sectorial_detalle', 'det.id_sectorial_gasto as sectorial_gasto')
+                ->leftJoin('ppto_codigos_sectoriales as co', 'det.id_detalle_sectorial', '=', 'co.codigo')
+                ->leftJoin('cuipo_sec_prog_gastos as ga', 'det.id_sectorial_gasto', '=', 'ga.codigo')
+                ->where('det.id_solicitud_cdp', $requestId),
         );
 
         $details = fn (array $row): array => ['code' => (string) $row['codigo_sectorial'], 'name' => (string) $row['nombre_sectorial']];
@@ -232,13 +231,12 @@ final class CertificadoCdpRepository
      */
     private function operatingLines(CdpPrintRequest $print, int $requestId, array &$names): array
     {
-        $rows = $this->rows("SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = ? AND indicador = ''", [$requestId]);
+        $rows = $this->rows($this->db->table('plan_solicitud_cdp_det')->select('cuenta', 'cpc', 'fuente', 'valor')->where('id_solicitud_cdp', $requestId)->where('indicador', ''));
         if ($rows === []) {
             $rows = $this->rows(
-                "SELECT cuenta, productoservicio AS cpc, fuente, valor
-                   FROM ccpetcdp_detalle
-                  WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = ? AND (indicador_producto = '' OR indicador_producto IS NULL)",
-                [$print->number, $print->fiscalYear, $print->movementType],
+                $this->cdpLines($print)
+                    ->select('cuenta', 'productoservicio as cpc', 'fuente', 'valor')
+                    ->where(fn (Builder $query) => $query->where('indicador_producto', '')->orWhereNull('indicador_producto')),
                 $print->number !== '',
             );
         }
@@ -253,7 +251,7 @@ final class CertificadoCdpRepository
                 $levels[] = $code.' - '.$this->accountName($version, $code);
             }
             $accountName = $this->accountName($version, $account);
-            $sourceName = (string) $this->value('SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = ?', [(string) $row['fuente']]);
+            $sourceName = $this->sourceName((string) $row['fuente']);
             $cpcName = ! empty($row['cpc']) ? $this->cpcName((string) $row['cpc']) : '';
 
             if (substr($account, 0, 3) != '2.3') {
@@ -287,18 +285,17 @@ final class CertificadoCdpRepository
     private function investmentLines(CdpPrintRequest $print, int $requestId, array &$names): array
     {
         $rows = $this->rows(
-            "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta
-               FROM plan_solicitud_cdp_det AS s
-               LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id
-              WHERE s.id_solicitud_cdp = ? AND s.indicador != ''",
-            [$requestId],
+            $this->db->table('plan_solicitud_cdp_det as s')
+                ->select('s.indicador as codIndicador', 'b.codigo as bpin', 's.fuente as codFuente', 's.cuenta', 's.valor', 's.meta')
+                ->leftJoin('ccpproyectospresupuesto as b', 's.id_bpin', '=', 'b.id')
+                ->where('s.id_solicitud_cdp', $requestId)
+                ->where('s.indicador', '!=', ''),
         );
         if ($rows === []) {
             $rows = $this->rows(
-                "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, meta
-                   FROM ccpetcdp_detalle
-                  WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = ? AND indicador_producto != ''",
-                [$print->number, $print->fiscalYear, $print->movementType],
+                $this->cdpLines($print)
+                    ->select('indicador_producto as codIndicador', 'bpim as bpin', 'fuente as codFuente', 'cuenta', 'valor', 'meta')
+                    ->where('indicador_producto', '!=', ''),
                 $print->number !== '',
             );
         }
@@ -310,10 +307,10 @@ final class CertificadoCdpRepository
             $bpin = (string) ($row['bpin'] ?? '');
             $sector = substr($indicator, 0, 2);
             $programCode = substr($indicator, 0, 4);
-            $program = $this->first('SELECT nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE codigo LIKE ?', [$programCode]);
+            $program = $this->first($this->db->table('ccpetprogramas')->select('nombre', 'codigo_subprograma', 'nombre_subprograma')->where('codigo', 'like', $programCode));
             $productCode = substr($indicator, 0, 7);
-            $projectName = (string) $this->value('SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = ? AND vigencia = ?', [$bpin, $print->fiscalYear]);
-            $sourceName = (string) $this->value('SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = ?', [(string) $row['codFuente']]);
+            $projectName = (string) $this->value($this->db->table('ccpproyectospresupuesto')->select('nombre')->where('codigo', $bpin)->where('vigencia', $print->fiscalYear));
+            $sourceName = $this->sourceName((string) $row['codFuente']);
             $goalName = ! empty($row['meta']) ? $this->goalName($print->fiscalYear, $bpin, $indicator, (string) $row['meta']) : '';
             $accountName = $this->accountName($version, (string) $row['cuenta']);
 
@@ -323,11 +320,11 @@ final class CertificadoCdpRepository
             $names[(string) $row['codFuente']] = $sourceName;
 
             $lines[] = [
-                'sector' => $sector.' - '.$this->value('SELECT nombre FROM ccpetsectores WHERE codigo = ?', [$sector]),
+                'sector' => $sector.' - '.$this->value($this->db->table('ccpetsectores')->select('nombre')->where('codigo', $sector)),
                 'program' => $programCode.' - '.($program['nombre'] ?? ''),
                 'subprogram' => $programCode.($program['codigo_subprograma'] ?? '').' - '.($program['nombre_subprograma'] ?? ''),
-                'product' => $productCode.' - '.$this->value('SELECT DISTINCT producto FROM ccpetproductos WHERE cod_producto LIKE ?', [$productCode]),
-                'indicator' => $row['codIndicador'].' - '.$this->value('SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador LIKE ?', [$indicator]),
+                'product' => $productCode.' - '.$this->value($this->db->table('ccpetproductos')->distinct()->select('producto')->where('cod_producto', 'like', $productCode)),
+                'indicator' => $row['codIndicador'].' - '.$this->value($this->db->table('ccpetproductos')->select('indicador_producto')->where('codigo_indicador', 'like', $indicator)),
                 'bpin' => $row['bpin'].' - '.$projectName,
                 'goal' => $row['meta'].' - '.$goalName,
                 'source' => $row['codFuente'].' - '.$sourceName,
@@ -357,7 +354,7 @@ final class CertificadoCdpRepository
                 'source' => (string) ($row['fuente'] ?? ''),
                 'project' => (string) ($row['proyecto'] ?? ''),
                 'value' => (float) ($row['valor'] ?? 0),
-            ], $this->rows('SELECT * FROM plan_solicitud_cdp_vigencias_futuras WHERE solicitud_id = ?', [$requestId])),
+            ], $this->rows($this->db->table('plan_solicitud_cdp_vigencias_futuras')->where('solicitud_id', $requestId))),
         ];
     }
 
@@ -372,23 +369,20 @@ final class CertificadoCdpRepository
     private function items(CdpPrintRequest $print, int $requestId, array $names): array
     {
         $rows = $this->rows(
-            'SELECT s.cuenta, s.fuente AS codFuente, s.indicador AS codIndicador, b.codigo AS bpin, s.valor, s.meta
-               FROM plan_solicitud_cdp_det AS s
-               LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id
-              WHERE s.id_solicitud_cdp = ?
-              ORDER BY s.cuenta',
-            [$requestId],
+            $this->db->table('plan_solicitud_cdp_det as s')
+                ->select('s.cuenta', 's.fuente as codFuente', 's.indicador as codIndicador', 'b.codigo as bpin', 's.valor', 's.meta')
+                ->leftJoin('ccpproyectospresupuesto as b', 's.id_bpin', '=', 'b.id')
+                ->where('s.id_solicitud_cdp', $requestId)
+                ->orderBy('s.cuenta'),
         );
         if ($rows === []) {
             $rows = $this->rows(
-                'SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor, meta
-                   FROM ccpetcdp_detalle WHERE consvigencia = ? AND vigencia = ? AND tipo_mov = ?',
-                [$print->number, $print->fiscalYear, $print->movementType],
+                $this->cdpLines($print)->select('cuenta', 'fuente as codFuente', 'indicador_producto as codIndicador', 'bpim as bpin', 'valor', 'meta'),
                 $print->number !== '',
             );
         }
 
-        $format = $this->value("SELECT formato_rubro FROM configbasica WHERE estado = 'S'") ?? '';
+        $format = $this->value($this->db->table('configbasica')->select('formato_rubro')->where('estado', 'S')) ?? '';
         $items = [];
         foreach ($rows as $key => $row) {
             $code = '';
@@ -403,7 +397,7 @@ final class CertificadoCdpRepository
                     $code = "{$indicator}-{$row['bpin']}-{$source}-".substr($print->budgetSections[$key] ?? '', 0, 2).'-'.substr($print->expenseValidities[$key] ?? '', 0, 1).'-'.($print->paymentMeans[$key] ?? '');
                     $description = $names[(string) $row['bpin']] ?? '';
                 } else {
-                    $subprogram = (string) $this->value('SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE ?', [substr($indicator, 0, 4)]);
+                    $subprogram = (string) $this->value($this->db->table('ccpetprogramas')->select('codigo_subprograma')->where('codigo', 'like', substr($indicator, 0, 4)));
                     $program = substr($indicator, 0, 2).'.'.substr($indicator, 2, 2).".{$subprogram}.".substr($indicator, 4, 3).'.'.substr($indicator, 7, 2);
                     $description = 'Proyecto: '.($names[(string) $row['bpin']] ?? '').' - Meta: '.($names[(string) $row['meta']] ?? '')." - {$source} ".($names[$source] ?? '');
                     $code = $row['meta'] == ''
@@ -426,6 +420,22 @@ final class CertificadoCdpRepository
         return $items;
     }
 
+    private function sourceName(string $source): string
+    {
+        return (string) $this->value($this->db->table('ccpet_fuentes_cuipo')->select('nombre')->where('codigo_fuente', $source));
+    }
+
+    /**
+     * The CDP's own detail lines of the movement printed.
+     */
+    private function cdpLines(CdpPrintRequest $print): Builder
+    {
+        return $this->db->table('ccpetcdp_detalle')
+            ->where('consvigencia', $print->number)
+            ->where('vigencia', $print->fiscalYear)
+            ->where('tipo_mov', $print->movementType);
+    }
+
     /**
      * An account's name in the CCPET version, followed by its auxiliary's
      * when the code carries one ("2.1.1.01-01").
@@ -433,12 +443,11 @@ final class CertificadoCdpRepository
     private function accountName(mixed $version, string $account): string
     {
         $parts = explode('-', $account);
-        $name = (string) $this->value('SELECT nombre FROM cuentasccpet WHERE codigo = ? AND version = ?', [$parts[0], $version]);
+        $name = (string) $this->value($this->db->table('cuentasccpet')->select('nombre')->where('codigo', $parts[0])->where('version', $version));
 
         if (! empty($parts[1])) {
             return $name.' '.$this->value(
-                'SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = ? AND codigo_auxiliar = ? AND version = ?',
-                [$parts[0], $parts[1], $version],
+                $this->db->table('cuentasccpet')->select('nombre_auxiliar')->where('codigo', $parts[0])->where('codigo_auxiliar', $parts[1])->where('version', $version),
             );
         }
 
@@ -453,26 +462,28 @@ final class CertificadoCdpRepository
     {
         $table = substr($cpc, 0, 1) < 5 ? 'ccpetbienestransportables' : 'ccpetservicios';
 
-        return (string) $this->value("SELECT titulo FROM {$table} WHERE grupo LIKE CONCAT(?, '%') LIMIT 1", [$cpc]);
+        return (string) $this->value($this->db->table($table)->select('titulo')->where('grupo', 'like', $cpc.'%')->limit(1));
     }
 
     private function goalName(string $fiscalYear, string $bpin, string $indicator, string $goal): string
     {
         return (string) $this->value(
-            'SELECT det.nombre
-               FROM plan_inscripcion_proyectos cab
-              INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
-              INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
-              INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
-              WHERE cab.vigencia = ? AND pro.bpin = ? AND det.indicador = ? AND det.codigo = ?',
-            [$fiscalYear, $bpin, $indicator, $goal],
+            $this->db->table('plan_inscripcion_proyectos as cab')
+                ->select('det.nombre')
+                ->join('plan_banco_proyectos as pro', 'pro.id', '=', 'cab.banco_proyecto_id')
+                ->join('plan_indicativo_cab as ind', 'ind.pdt_id', '=', 'pro.pdt_id')
+                ->join('plan_indicativo_det_metas as det', 'ind.id', '=', 'det.plan_id')
+                ->where('cab.vigencia', $fiscalYear)
+                ->where('pro.bpin', $bpin)
+                ->where('det.indicador', $indicator)
+                ->where('det.codigo', $goal),
             $fiscalYear !== '',
         );
     }
 
     private function budgetVersion(): mixed
     {
-        return $this->value('SELECT MAX(version) FROM cuentasccpet') ?? 1;
+        return $this->value($this->db->table('cuentasccpet')->selectRaw('MAX(version)')) ?? 1;
     }
 
     /**
@@ -493,39 +504,36 @@ final class CertificadoCdpRepository
     /**
      * The first column of the first row, or null when there is none.
      *
-     * @param  list<scalar|null>  $parameters
      * @param  bool  $when  false to skip the query (a legacy query that
      *                      could not run with an empty value)
      */
-    private function value(string $sql, array $parameters = [], bool $when = true): mixed
+    private function value(Builder $query, bool $when = true): mixed
     {
-        $row = $this->first($sql, $parameters, $when);
+        $row = $this->first($query, $when);
 
         return $row === [] ? null : reset($row);
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
      * @return array<string, mixed>
      */
-    private function first(string $sql, array $parameters = [], bool $when = true): array
+    private function first(Builder $query, bool $when = true): array
     {
-        return $this->rows($sql, $parameters, $when)[0] ?? [];
+        return $this->rows($query, $when)[0] ?? [];
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
      * @return list<array<string, mixed>>
      */
-    private function rows(string $sql, array $parameters = [], bool $when = true): array
+    private function rows(Builder $query, bool $when = true): array
     {
         if (! $when) {
             return [];
         }
 
         try {
-            return Query::select($this->connection, $sql, $parameters);
-        } catch (RuntimeException|mysqli_sql_exception) {
+            return $query->get()->map(fn (object $row): array => (array) $row)->all();
+        } catch (QueryException) {
             return [];
         }
     }
