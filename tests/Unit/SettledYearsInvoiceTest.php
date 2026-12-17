@@ -50,8 +50,8 @@ final class SettledYearsInvoiceTest extends TestCase
 
         $this->assertSame(512, $invoice->create('41', ['2024', 2022]));
 
-        $this->assertRequest(0, 'GET', '/private/api/financiero/property-tax/account-statements/41');
-        $this->assertRequest(1, 'POST', '/private/api/financiero/property-tax/authorized-invoices', [
+        $this->assertRequest(0, 'GET', '/office/api/financiero/property-tax/account-statements/41');
+        $this->assertRequest(1, 'POST', '/office/api/financiero/property-tax/authorized-invoices', [
             'account_statement_consecutive' => 41,
             'assessment_ids' => ['01AAA', '01CCC'],
         ]);
@@ -92,7 +92,7 @@ final class SettledYearsInvoiceTest extends TestCase
 
         $invoice->recordPayment(512, 1500.5, 3301);
 
-        $this->assertRequest(0, 'POST', '/private/api/financiero/property-tax/payment-receipts', [
+        $this->assertRequest(0, 'POST', '/office/api/financiero/property-tax/payment-receipts', [
             'authorized_invoice_consecutive' => 512,
             'amount' => '1500.50',
             'financiero_receipt_number' => 3301,
@@ -110,9 +110,9 @@ final class SettledYearsInvoiceTest extends TestCase
         $document = $invoice->assertCanAnnul(512, '01-02-03', ['2023', '2022']);
         $invoice->annul($document);
 
-        $this->assertRequest(0, 'GET', '/private/api/financiero/property-tax/documents/512');
-        $this->assertRequest(1, 'DELETE', '/private/api/financiero/property-tax/invoices/512/payment-receipt');
-        $this->assertRequest(2, 'DELETE', '/private/api/financiero/property-tax/invoices/512');
+        $this->assertRequest(0, 'GET', '/office/api/financiero/property-tax/documents/512');
+        $this->assertRequest(1, 'DELETE', '/office/api/financiero/property-tax/invoices/512/payment-receipt');
+        $this->assertRequest(2, 'DELETE', '/office/api/financiero/property-tax/invoices/512');
     }
 
     public function test_an_annulled_invoice_is_left_alone_and_an_open_one_is_only_deleted(): void
@@ -124,7 +124,7 @@ final class SettledYearsInvoiceTest extends TestCase
 
         $invoice->annul($this->document('open'));
         $this->assertCount(1, $this->sent);
-        $this->assertRequest(0, 'DELETE', '/private/api/financiero/property-tax/invoices/512');
+        $this->assertRequest(0, 'DELETE', '/office/api/financiero/property-tax/invoices/512');
     }
 
     public function test_it_will_not_annul_a_document_of_another_property_or_other_years(): void
@@ -171,9 +171,9 @@ final class SettledYearsInvoiceTest extends TestCase
         $invoice->discard(512, false);
         $invoice->discard(513, true);
 
-        $this->assertRequest(0, 'DELETE', '/private/api/financiero/property-tax/invoices/512');
-        $this->assertRequest(1, 'DELETE', '/private/api/financiero/property-tax/invoices/513/payment-receipt');
-        $this->assertRequest(2, 'DELETE', '/private/api/financiero/property-tax/invoices/513');
+        $this->assertRequest(0, 'DELETE', '/office/api/financiero/property-tax/invoices/512');
+        $this->assertRequest(1, 'DELETE', '/office/api/financiero/property-tax/invoices/513/payment-receipt');
+        $this->assertRequest(2, 'DELETE', '/office/api/financiero/property-tax/invoices/513');
     }
 
     /**
