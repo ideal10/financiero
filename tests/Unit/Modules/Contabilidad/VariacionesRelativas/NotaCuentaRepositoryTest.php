@@ -22,7 +22,7 @@ final class NotaCuentaRepositoryTest extends TestCase
     public function test_a_new_note_is_a_conta_one_with_the_legacy_hour_and_quotes_are_kept(): void
     {
         $con = $this->database();
-        $notes = new NotaCuentaRepository($con);
+        $notes = new NotaCuentaRepository($this->throwawayConnection());
 
         $notes->save(2026, '10406', self::ACCOUNT, "Pago d'Or", 12.5, 'admin', new DateTimeImmutable('2026-07-03 09:05'));
 
@@ -35,7 +35,7 @@ final class NotaCuentaRepositoryTest extends TestCase
     public function test_an_empty_text_adds_nothing_but_empties_an_existing_note(): void
     {
         $con = $this->database();
-        $notes = new NotaCuentaRepository($con);
+        $notes = new NotaCuentaRepository($this->throwawayConnection());
 
         $notes->save(2026, '10406', self::ACCOUNT, '', 1, 'admin', new DateTimeImmutable());
         $this->assertNull($notes->find(2026, '10406', self::ACCOUNT));
@@ -49,7 +49,7 @@ final class NotaCuentaRepositoryTest extends TestCase
     {
         $con = $this->database();
         $con->query("INSERT INTO conta_notas VALUES ('8:0', '2026-01-01', 'u', 'teso', 2026, '10406', ".self::ACCOUNT.", 'Tesoreria', 0)");
-        $notes = new NotaCuentaRepository($con);
+        $notes = new NotaCuentaRepository($this->throwawayConnection());
 
         $notes->save(2026, '10406', self::ACCOUNT, 'Nueva', 3, 'admin', new DateTimeImmutable());
         $this->assertSame([['teso', 'Nueva', '3']], array_map(fn (array $row): array => [$row[3], $row[7], $row[8]], $this->notes($con)));

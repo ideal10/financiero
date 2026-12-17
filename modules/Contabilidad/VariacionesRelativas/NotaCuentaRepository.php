@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\VariacionesRelativas;
 
-use App\Query;
 use DateTimeImmutable;
-use mysqli;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 
 /**
  * The notes staff write on an account's variation for a fiscal year and a
@@ -23,7 +23,7 @@ final class NotaCuentaRepository
 
     private const string MODULE = 'conta';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -32,13 +32,9 @@ final class NotaCuentaRepository
      */
     public function find(int $fiscalYear, string $periodCode, string $account): ?string
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT notas FROM conta_notas WHERE vigencia = ? AND cuenta = ? AND periodo = ?',
-            [$fiscalYear, $account, $periodCode],
-        );
+        $row = $this->note($fiscalYear, $periodCode, $account)->select('notas')->get()->first();
 
-        return $rows === [] ? null : (string) $rows[0]['notas'];
+        return $row === null ? null : (string) $row->notas;
     }
 
     /**
@@ -51,13 +47,13 @@ final class NotaCuentaRepository
     public function accountsWithNotes(int $fiscalYear, string $periodCode): array
     {
         try {
-            $rows = Query::select($this->connection, 'SELECT cuenta FROM conta_notas WHERE vigencia = ? AND periodo = ?', [$fiscalYear, $periodCode]);
-        } catch (RuntimeException) {
+            $rows = $this->db->table('conta_notas')->where('vigencia', $fiscalYear)->where('periodo', $periodCode)->pluck('cuenta');
+        } catch (QueryException) {
             return [];
         }
         $accounts = [];
-        foreach ($rows as $row) {
-            $accounts[(string) $row['cuenta']] = true;
+        foreach ($rows as $accountCode) {
+            $accounts[(string) $accountCode] = true;
         }
 
         return $accounts;
@@ -70,22 +66,24 @@ final class NotaCuentaRepository
     public function save(int $fiscalYear, string $periodCode, string $account, string $text, float $balance, string $user, DateTimeImmutable $now): void
     {
         if ($this->find($fiscalYear, $periodCode, $account) !== null) {
-            Query::execute(
-                $this->connection,
-                'UPDATE conta_notas SET notas = ?, saldofinal = ? WHERE vigencia = ? AND cuenta = ? AND periodo = ?',
-                [$text, $balance, $fiscalYear, $account, $periodCode],
-            );
+            $this->note($fiscalYear, $periodCode, $account)->update(['notas' => $text, 'saldofinal' => $balance]);
 
             return;
         }
         if ($text === '') {
             return;
         }
-        Query::execute(
-            $this->connection,
-            'INSERT INTO conta_notas (hora, fecha, usuario, modulo, vigencia, periodo, cuenta, notas, saldofinal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [$now->format('G').':'.(int) $now->format('i'), $now->format('Y-m-d'), $user, self::MODULE, $fiscalYear, $periodCode, $account, $text, $balance],
-        );
+        $this->db->table('conta_notas')->insert([
+            'hora' => $now->format('G').':'.(int) $now->format('i'),
+            'fecha' => $now->format('Y-m-d'),
+            'usuario' => $user,
+            'modulo' => self::MODULE,
+            'vigencia' => $fiscalYear,
+            'periodo' => $periodCode,
+            'cuenta' => $account,
+            'notas' => $text,
+            'saldofinal' => $balance,
+        ]);
     }
 
     /**
@@ -93,10 +91,14 @@ final class NotaCuentaRepository
      */
     public function clear(int $fiscalYear, string $periodCode, string $account): void
     {
-        Query::execute(
-            $this->connection,
-            'DELETE FROM conta_notas WHERE vigencia = ? AND cuenta = ? AND periodo = ? AND modulo = ?',
-            [$fiscalYear, $account, $periodCode, self::MODULE],
-        );
+        $this->note($fiscalYear, $periodCode, $account)->where('modulo', self::MODULE)->delete();
+    }
+
+    /**
+     * The notes of an account in the fiscal year and period, of any module.
+     */
+    private function note(int $fiscalYear, string $periodCode, string $account): Builder
+    {
+        return $this->db->table('conta_notas')->where('vigencia', $fiscalYear)->where('cuenta', $account)->where('periodo', $periodCode);
     }
 }

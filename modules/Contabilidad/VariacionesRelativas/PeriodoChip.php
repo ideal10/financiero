@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\VariacionesRelativas;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * A CHIP reporting period (`chip_periodos`): its code is "1" and the first
@@ -25,20 +24,23 @@ final readonly class PeriodoChip
      *
      * @return list<self>
      */
-    public static function active(mysqli $connection): array
+    public static function active(Connection $db): array
     {
-        return array_map(
-            fn (array $row): self => new self((int) $row['id'], (string) $row['periodo'], (string) $row['nombre']),
-            Query::select($connection, "SELECT id, periodo, nombre FROM chip_periodos WHERE estado = 'S' ORDER BY id"),
-        );
+        return $db->table('chip_periodos')
+            ->select('id', 'periodo', 'nombre')
+            ->where('estado', 'S')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (object $row): self => new self((int) $row->id, (string) $row->periodo, (string) $row->nombre))
+            ->all();
     }
 
     /**
      * The active period with this id, or null.
      */
-    public static function activeById(mysqli $connection, int $id): ?self
+    public static function activeById(Connection $db, int $id): ?self
     {
-        foreach (self::active($connection) as $period) {
+        foreach (self::active($db) as $period) {
             if ($period->id === $id) {
                 return $period;
             }
