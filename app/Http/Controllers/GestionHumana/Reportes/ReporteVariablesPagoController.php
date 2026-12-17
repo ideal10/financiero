@@ -11,6 +11,7 @@ use Exception;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:gestion-humana/reportes/reporte-variables-pago/reporte');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

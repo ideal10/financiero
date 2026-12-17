@@ -10,6 +10,7 @@ class SeguimientoPdtFuentesController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:planeacion/reportes/seguimiento-pdt-fuentes/buscar');
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();

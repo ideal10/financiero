@@ -9,6 +9,7 @@ class OtrosCobrosController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:servicios-publicos/recursos/otros-cobros/buscar');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;

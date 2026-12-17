@@ -11,6 +11,7 @@ use HelperPaginacion;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:gestion-humana/procesos/contratos/menu');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

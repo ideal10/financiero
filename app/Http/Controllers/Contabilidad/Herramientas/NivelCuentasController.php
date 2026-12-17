@@ -33,6 +33,7 @@ class NivelCuentasController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:cont-nivelcuentas');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

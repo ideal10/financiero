@@ -10,6 +10,7 @@ class MenuReflejarController extends Controller
     {
         session_start();
         parent::__construct();
+        $this->middleware('menu:contabilidad/herramientas/reflejar/menu');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

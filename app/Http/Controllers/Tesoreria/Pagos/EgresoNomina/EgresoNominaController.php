@@ -18,6 +18,7 @@ use NominaModel;
             $this->nomina = new NominaModel();
 
             parent::__construct();
+            $this->middleware('menu:tesoreria/pagos/nomina/menu');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

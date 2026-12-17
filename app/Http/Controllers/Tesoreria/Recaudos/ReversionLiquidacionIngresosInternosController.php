@@ -12,6 +12,7 @@ class ReversionLiquidacionIngresosInternosController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/liquidaciones/reversion-liquidacion-ingresos-internos/crear');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

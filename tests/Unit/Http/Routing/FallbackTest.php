@@ -77,7 +77,7 @@ final class FallbackTest extends TestCase
         $this->assertSame(['id' => '7', 'tipo' => 'ingresos', 'greeting' => 'hola'], $this->json('FallbackDemo/Sample/show/7/ingresos'));
         $this->assertSame(['id' => '7', 'tipo' => 'todos', 'greeting' => 'hola'], $this->json('FallbackDemo/Sample/show/7'));
         $this->assertSame(['id' => '', 'tipo' => 'todos', 'greeting' => 'hola'], $this->json('FallbackDemo/Sample/show'), 'a missing string argument is empty, as the old $params');
-        $this->assertSame(['id' => '9', 'method' => 'POST'], $this->json('FallbackDemo/Sample/inject/9', 'POST'));
+        $this->assertSame(['id' => '9', 'method' => 'POST', 'permisos' => null], $this->json('FallbackDemo/Sample/inject/9', 'POST'));
         $this->assertSame(['total' => 3], $this->json('FallbackDemo/Sample/count/3'));
     }
 
@@ -87,6 +87,14 @@ final class FallbackTest extends TestCase
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('http://app/principal/inicio', $response->headers->get('Location'));
+    }
+
+    public function test_the_menu_option_of_the_controller_applies_to_its_automatic_urls(): void
+    {
+        $_SESSION = ['opciones_permisos' => ['demo/opcion' => ['r' => '1']], 'permisos' => ['r' => '0']];
+
+        $this->assertSame(['r' => '1'], $this->json('FallbackDemo/Sample/inject/9')['permisos']);
+        $_SESSION = [];
     }
 
     public function test_the_controller_middleware_runs_for_its_methods(): void

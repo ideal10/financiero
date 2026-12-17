@@ -176,6 +176,7 @@ final class MakeCommandsTest extends TestCase
         $this->assertStringContainsString("'teso-reporte\\'recaudos'", $controller);
         $this->assertStringContainsString('final class ReporteRecaudosController extends Controller', $controller);
         $this->assertStringContainsString('use App\Http\Controllers\Controller;', $controller);
+        $this->assertStringContainsString("\$this->middleware('menu:'.self::OPTION);", $controller);
         $this->assertFileDoesNotExist($this->path('routes/tesoreria.php'));
     }
 
@@ -219,6 +220,7 @@ final class MakeCommandsTest extends TestCase
 
         $controller = (string) file_get_contents($this->path('app/Http/Controllers/Almacen/BodegasController.php'));
         $this->assertStringContainsString('use Modules\\Almacen\\Bodegas\\Bodega;', $controller);
+        $this->assertStringContainsString("\$this->middleware('menu:'.self::OPTION);", $controller);
         foreach (['index()', 'create()', 'store(Request $request)', 'show(Bodega $bodega)', 'edit(Bodega $bodega)', 'update(Request $request, Bodega $bodega)', 'destroy(Bodega $bodega)'] as $action) {
             $this->assertStringContainsString('public function '.$action, $controller);
         }

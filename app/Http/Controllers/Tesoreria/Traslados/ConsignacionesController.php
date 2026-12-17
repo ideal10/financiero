@@ -12,6 +12,7 @@ use HelperVarios;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:tesoreria/traslados/consignaciones/buscar');
             if (empty($_SESSION)) {
                 header("location: " . URL);
                 die();

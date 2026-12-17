@@ -11,6 +11,7 @@ class CargueLecturasController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:servicios-publicos/procesos/cargue-lecturas/buscar');
         if(empty($_SESSION)){
             header("location: ".URL);
             die();
