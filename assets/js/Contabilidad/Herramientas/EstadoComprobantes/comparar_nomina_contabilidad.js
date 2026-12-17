@@ -4,7 +4,7 @@
  * contabilidad: one script for the three screens, told apart by the source
  * (`fuente`) the view leaves in #fuente-comparacion. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php,
- * which computes it through App\Accounting\PayrollVoucherComparison like the
+ * which computes it through Modules\Contabilidad\ComparacionNomina like the
  * legacy cont-comparacion-*Nomina*.php pages, and exports it to Excel with the
  * filters of the last Comparar. The 2026 sources also filter by Estado (Todos,
  * Con diferencias). Opened with ?fecha=&fecha2=&estado= (as the screen leaves

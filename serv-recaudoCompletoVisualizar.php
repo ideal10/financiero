@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlAnulaRecaudo = "UPDATE srvrecibo_caja SET estado = 'N' WHERE consecutivo = $consecutivoRecaudo";
 					mysqli_query($linkbd, $sqlAnulaRecaudo);
 
-					$voucherAnnul = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(30, (int) $consecutivoRecaudo), $linkbd, (string) $_SESSION['cedulausu']);
+					$voucherAnnul = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(30, (int) $consecutivoRecaudo), $linkbd, (string) $_SESSION['cedulausu']);
 
 					if ($voucherAnnul['status']) {
 						$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";

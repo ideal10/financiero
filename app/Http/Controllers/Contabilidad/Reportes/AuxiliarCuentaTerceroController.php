@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceCalculator;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalancePdf;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceRequest;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceResult;
-use App\Accounting\ThirdPartyBalance\ThirdPartyBalanceSpreadsheet;
-use App\Accounting\ThirdPartySearch;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroCalculator;
+use Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroPdf;
+use Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroRequest;
+use Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroResult;
+use Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroSpreadsheet;
+use Modules\Contabilidad\TerceroSearch;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * Contabilidad > Auxiliares > Auxiliar por cuenta y tercero. Replaces
  * cont-auxiliarcuentatercero.php, which now forwards here keeping its link
  * contract (`?cod=&fec=&fec1=`); the numbers come from
- * App\Accounting\ThirdPartyBalance, which reproduces the legacy screen. This
+ * Modules\Contabilidad\AuxiliarCuentaTercero, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class AuxiliarCuentaTerceroController extends Controller
@@ -76,11 +76,11 @@ class AuxiliarCuentaTerceroController extends Controller
         $this->requirePermission(json: true);
 
         $connection = Database::mysqli();
-        $calculator = new ThirdPartyBalanceCalculator($connection);
+        $calculator = new AuxiliarCuentaTerceroCalculator($connection);
         $name = fn (string $key, callable $lookup): string => ($value = trim((string) ($_POST[$key] ?? ''))) === '' ? '' : $lookup($value);
         $this->respond([
             'status' => true,
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository($connection))->active(),
             'nombre_cuenta' => $name('cuenta', $calculator->accountName(...)),
             'nombre_cuenta2' => $name('cuenta2', $calculator->accountName(...)),
             'nombre_tercero' => $name('tercero', $calculator->thirdPartyName(...)),
@@ -88,7 +88,7 @@ class AuxiliarCuentaTerceroController extends Controller
     }
 
     /**
-     * POST the filters (see ThirdPartyBalanceRequest).
+     * POST the filters (see AuxiliarCuentaTerceroRequest).
      */
     public function getReporte(): void
     {
@@ -123,14 +123,14 @@ class AuxiliarCuentaTerceroController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = ThirdPartyBalanceRequest::criteria($_POST);
+            $criteria = AuxiliarCuentaTerceroRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
         $connection = Database::mysqli();
-        $result = (new ThirdPartyBalanceCalculator($connection))->calculate($criteria);
+        $result = (new AuxiliarCuentaTerceroCalculator($connection))->calculate($criteria);
         $format = (string) ($_POST['formato'] ?? '');
 
         if ($format === 'csv') {
@@ -140,7 +140,7 @@ class AuxiliarCuentaTerceroController extends Controller
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
         if ($format === 'pdf') {
-            $pdf = (new ThirdPartyBalancePdf(
+            $pdf = (new AuxiliarCuentaTerceroPdf(
                 Issuer::current($connection),
                 $criteria,
                 $result,
@@ -149,13 +149,13 @@ class AuxiliarCuentaTerceroController extends Controller
                 (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
                 $now,
             ))->build();
-            $pdf->render()->Output(ThirdPartyBalancePdf::FILE_NAME, 'I');
+            $pdf->render()->Output(AuxiliarCuentaTerceroPdf::FILE_NAME, 'I');
             die();
         }
 
-        $spreadsheet = (new ThirdPartyBalanceSpreadsheet(Issuer::current($connection), $criteria, $result, $now, Branding::logoPath()))->build();
+        $spreadsheet = (new AuxiliarCuentaTerceroSpreadsheet(Issuer::current($connection), $criteria, $result, $now, Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.ThirdPartyBalanceSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.AuxiliarCuentaTerceroSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -163,13 +163,13 @@ class AuxiliarCuentaTerceroController extends Controller
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose name
-     * has it, each under the Mayor accounts above it (AccountSearch).
+     * has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
@@ -179,22 +179,22 @@ class AuxiliarCuentaTerceroController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): ThirdPartyBalanceResult
+    private function calculate(array $input): AuxiliarCuentaTerceroResult
     {
-        return (new ThirdPartyBalanceCalculator(Database::mysqli()))->calculate(ThirdPartyBalanceRequest::criteria($input));
+        return (new AuxiliarCuentaTerceroCalculator(Database::mysqli()))->calculate(AuxiliarCuentaTerceroRequest::criteria($input));
     }
 
     /**
      * The CSV the legacy screen wrote on every query, headings included:
      * semicolons, two decimals with a comma.
      */
-    private function csv(ThirdPartyBalanceResult $result): never
+    private function csv(AuxiliarCuentaTerceroResult $result): never
     {
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment;filename="cuentatercero.csv"');

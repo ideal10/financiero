@@ -557,9 +557,9 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				/* The voucher (type 28, the settlement's number) is written through VoucherStore, in one transaction with the settlement: closed period, balance, unique number. */
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(28, (int) $consec);
-				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(28, (int) $consec);
+				\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 				echo "<input type='hidden' name='ncomp' id='ncomp' value='$idrec'>";
 				if ($_POST['causacion'] != '2') {
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -588,7 +588,7 @@ date_default_timezone_set("America/Bogota");
 											$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
 											$valordeb = 0;
 										}
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['dcc'][$x], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 									}
 								}
 							}
@@ -597,10 +597,10 @@ date_default_timezone_set("America/Bogota");
 				}
 				/* A settlement that does not require accounting causation has no lines and gets no voucher. */
 				if ($draft->lines() === []) {
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					$resultado = ['status' => true, 'msg' => ''];
 				} else {
-					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 				}
 				if (!$resultado['status']) {
 					$linkbd->rollback();

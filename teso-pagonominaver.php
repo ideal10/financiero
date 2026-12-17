@@ -487,14 +487,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "UPDATE tesoegresos SET fecha='$fechaf' WHERE id_egreso='" . $_POST['egreso'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
 			try {
-				$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(6, (int) $_POST['egreso']);
+				$voucherStore = new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(6, (int) $_POST['egreso']);
 				$voucherHeader = $voucherStore->reader()->activeHeader($voucherKey);
 				if ($voucherHeader !== null) {
-					$voucherStore->updateHeader($voucherKey, $fechaf, $voucherHeader->concept, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					$voucherStore->updateHeader($voucherKey, $fechaf, $voucherHeader->concept, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 				}
 				$linkbd->commit();
-			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+			} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 				$linkbd->rollback();
 				echo "<script>alert(" . json_encode('No se pudo cambiar la fecha: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 			}

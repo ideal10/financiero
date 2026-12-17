@@ -590,17 +590,17 @@ date_default_timezone_set("America/Bogota");
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			/* The voucher (type 11) is written through VoucherStore (closed period, balance, closed bank reconciliation), in one transaction with the order's own writes. */
-			$voucherKey = new \App\Accounting\Voucher\VoucherKey(11, (int) $consec);
+			$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(11, (int) $consec);
 			if ($_POST['estado'] == 'N' || $_POST['estado'] == 'R') {
-				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 				if (!$resultado['status']) {
 					echo "<script>alert(" . json_encode('No se reflejó la orden de pago N° ' . $consec . ': ' . $resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 				}
 			} else {
 				$linkbd->begin_transaction();
 				//***cabecera comprobante CXP LIQUIDADA
-				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['detallegreso'], replaces: true);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+				\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['detallegreso'], replaces: true);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 				$idcomp = $_POST['idcomp'];
 				$sqexis = "SELECT * FROM pptorp_almacen WHERE id_rp='$_POST[rp]' AND vigencia='$_POST[vigencia]'";
 				$resexis = mysqli_query($linkbd, $sqexis);
@@ -697,7 +697,7 @@ date_default_timezone_set("America/Bogota");
 									$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
 									//TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 									if ($row1['cuenta'] != '' && $valordes > 0) {
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
 										$valneto += $valordes;
 									}
 									//cuenta puente
@@ -714,8 +714,8 @@ date_default_timezone_set("America/Bogota");
 										$rst = mysqli_query($linkbd, $sqlr);
 										$row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
 										if ($row1['cuenta'] != '' && $valordes > 0) {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $tercero, (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
 											$sq = "SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion='" . $rowdes['id'] . "'";
 											$rs = mysqli_query($linkbd, $sq);
 											while ($rw1 = $rs instanceof \mysqli_result ? mysqli_fetch_row($rs) : null) {
@@ -765,16 +765,16 @@ date_default_timezone_set("America/Bogota");
 											$ncuent = buscacuenta($ctacon);
 											if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
 												if ($arreglocuenta[$_POST['dcuentas'][$x]] > 0) {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $arreglocuenta[$_POST['dcuentas'][$x]], 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $arreglocuenta[$_POST['dcuentas'][$x]], 0.0));
 													//echo "<br>".$sqlr;
 												}
-												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
+												$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
 											}
 										}
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 											$ncuent = buscacuenta($ctacon);
 											if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
-												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
+												$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$ctacon", "$_POST[tercero]", "$_POST[cc]", "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
 											}
 										}
 									}
@@ -802,13 +802,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
 												}
 											}
 										}
@@ -819,13 +819,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $residuoCuentaGasto));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $residuoCuentaGasto));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $residuoCuentaGasto, 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $residuoCuentaGasto, 0.0));
 												}
 											}
 										}
@@ -852,14 +852,14 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $rr, 0.0));
 													//echo $sqlr."<br>";
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if (\App\LegacyNumber::of($rr) > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $rr));
 												}
 											}
 										}
@@ -870,13 +870,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $residuoCuentaGasto));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $residuoCuentaGasto));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if ($residuoCuentaGasto > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $residuoCuentaGasto, 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $residuoCuentaGasto, 0.0));
 												}
 											}
 										}
@@ -888,13 +888,13 @@ date_default_timezone_set("America/Bogota");
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][3] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], 0.0, (float) $_POST['dvalores'][$x]));
 												}
 											}
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ncuent = buscacuenta($ctacon);
 												if (\App\LegacyNumber::of($_POST['dvalores'][$x]) > 0 && $ncuent != '') {
-													$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
+													$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacon, (string) $_POST['tercero'], (string) $_POST['cc'], "Causacion " . $_POST['dncuentas'][$x], (float) $_POST['dvalores'][$x], 0.0));
 												}
 											}
 										}
@@ -905,16 +905,16 @@ date_default_timezone_set("America/Bogota");
 					} //**************FIN DE CONTABILIDAD
 				}
 				if ($draft->lines() !== []) {
-					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 				} else {
 					/* Without lines (e.g. an order that does not require accounting causation) there is no voucher (the store writes no empty voucher): the stored one is removed. */
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					$resultado = ['status' => true, 'msg' => ''];
 					try {
-						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 						}
-					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$resultado = ['status' => false, 'msg' => $e->getMessage()];
 					}
 				}

@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Nivel de cuentas now lives at
  * contabilidad/herramientas/nivel-cuentas
  * (app/Http/Controllers/Contabilidad/Herramientas/NivelCuentasController.php,
- * App\Accounting\ChartOfAccounts\AccountLevelRepository), which edits the
+ * Modules\Contabilidad\CatalogoCuentas\NivelCuentaRepository), which edits the
  * same NICSP levels (`nivelesctasing`). This page also emptied
  * `nivelesctasgas` on every save, since its expense tab was gone; the new
  * screen leaves that table alone. The menu option still points here, so

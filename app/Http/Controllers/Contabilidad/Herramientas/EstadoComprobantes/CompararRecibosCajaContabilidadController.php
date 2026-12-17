@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonCalculator;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonEntry;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherComparisonSpreadsheet;
-use App\Accounting\CashReceiptVoucherComparison\CashReceiptVoucherSource;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
+use Modules\Contabilidad\ComparacionRecibosCaja\ComparacionRecibosCajaCalculator;
+use Modules\Contabilidad\ComparacionRecibosCaja\ComparacionRecibosCajaEntry;
+use Modules\Contabilidad\ComparacionRecibosCaja\ComparacionRecibosCajaSpreadsheet;
+use Modules\Contabilidad\ComparacionRecibosCaja\ComparacionRecibosCajaSource;
+use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -21,9 +21,9 @@ use App\Storage\Branding;
  * recibo de ingreso (recibo de caja) - contabilidad and Comparar recaudo
  * servicios públicos - contabilidad. Replaces adm-reciboscaja-cont.php and
  * cont-recibocajasp-cont.php, which now forward here; the two screens are one,
- * told apart by the source (CashReceiptVoucherSource) their route renders and
+ * told apart by the source (ComparacionRecibosCajaSource) their route renders and
  * their requests post as `fuente`. The rows come from
- * App\Accounting\CashReceiptVoucherComparison, which reproduces the legacy
+ * Modules\Contabilidad\ComparacionRecibosCaja, which reproduces the legacy
  * pages. This controller only reads the request and answers.
  */
 class CompararRecibosCajaContabilidadController extends Controller
@@ -48,12 +48,12 @@ class CompararRecibosCajaContabilidadController extends Controller
 
     public function recibosCaja(): void
     {
-        $this->reporte(CashReceiptVoucherSource::CashReceipt);
+        $this->reporte(ComparacionRecibosCajaSource::CashReceipt);
     }
 
     public function serviciosPublicos(): void
     {
-        $this->reporte(CashReceiptVoucherSource::PublicServiceReceipt);
+        $this->reporte(ComparacionRecibosCajaSource::PublicServiceReceipt);
     }
 
     /**
@@ -72,14 +72,14 @@ class CompararRecibosCajaContabilidadController extends Controller
     }
 
     /**
-     * POST fuente (a CashReceiptVoucherSource), fecha and fecha2 (Y-m-d; blank
+     * POST fuente (a ComparacionRecibosCajaSource), fecha and fecha2 (Y-m-d; blank
      * takes the legacy default).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
-        $source = CashReceiptVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionRecibosCajaSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             $this->respond(['status' => false, 'msg' => 'La fuente de la comparación no es válida.']);
         }
@@ -90,19 +90,19 @@ class CompararRecibosCajaContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new CashReceiptVoucherComparisonCalculator(Database::mysqli()))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (CashReceiptVoucherComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $entries = (new ComparacionRecibosCajaCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionRecibosCajaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     /**
      * POST the filters of the last Comparar, fuente included: the Excel of
-     * the whole report (see CashReceiptVoucherComparisonSpreadsheet).
+     * the whole report (see ComparacionRecibosCajaSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
-        $source = CashReceiptVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionRecibosCajaSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             http_response_code(422);
             echo 'La fuente de la comparación no es válida.';
@@ -118,18 +118,18 @@ class CompararRecibosCajaContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        (new CashReceiptVoucherComparisonSpreadsheet(
+        (new ComparacionRecibosCajaSpreadsheet(
             Issuer::current($connection),
             $source,
             $dateFrom,
             $dateTo,
-            (new CashReceiptVoucherComparisonCalculator($connection))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo)),
+            (new ComparacionRecibosCajaCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
     }
 
-    private function reporte(CashReceiptVoucherSource $source): void
+    private function reporte(ComparacionRecibosCajaSource $source): void
     {
         $this->requirePermission();
 
@@ -161,7 +161,7 @@ class CompararRecibosCajaContabilidadController extends Controller
      */
     private function dateRange(): array
     {
-        [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+        [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         if ($dateFrom > $dateTo) {
             throw new InvalidArgumentException('La Fecha Inicial no puede ser mayor a la Fecha Final');
         }

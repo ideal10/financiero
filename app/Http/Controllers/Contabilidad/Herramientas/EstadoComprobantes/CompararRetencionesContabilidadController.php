@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\WithholdingComparison\WithholdingComparisonCalculator;
-use App\Accounting\WithholdingComparison\WithholdingComparisonCriteria;
-use App\Accounting\WithholdingComparison\WithholdingComparisonEntry;
-use App\Accounting\WithholdingComparison\WithholdingComparisonMode;
-use App\Accounting\WithholdingComparison\WithholdingComparisonSpreadsheet;
+use Modules\Contabilidad\ComprobanteReportRequest;
+use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesCalculator;
+use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesCriteria;
+use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesEntry;
+use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesMode;
+use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -24,7 +24,7 @@ use App\Treasury\TreasuryParameters;
  * cont-comparacxp.php and cont-comparaegresocxp.php, which now forward here:
  * one screen with two modes, which the entity's treasury parameters pick
  * (it pays through payables or not, as the comparison menu read it). The rows
- * come from App\Accounting\WithholdingComparison, which reproduces the legacy
+ * come from Modules\Contabilidad\ComparacionRetenciones, which reproduces the legacy
  * pages. This controller only reads the request and answers.
  */
 class CompararRetencionesContabilidadController extends Controller
@@ -94,27 +94,27 @@ class CompararRetencionesContabilidadController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $connection = Database::mysqli();
-        $mode = WithholdingComparisonMode::forPayablePayments(TreasuryParameters::paysThroughPayables($connection));
-        $entries = (new WithholdingComparisonCalculator($connection))->calculate($mode, new WithholdingComparisonCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (WithholdingComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $mode = ComparacionRetencionesMode::forPayablePayments(TreasuryParameters::paysThroughPayables($connection));
+        $entries = (new ComparacionRetencionesCalculator($connection))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo));
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionRetencionesEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     /**
      * POST the filters of the last Comparar: the Excel of the whole report
-     * (see WithholdingComparisonSpreadsheet).
+     * (see ComparacionRetencionesSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -122,21 +122,21 @@ class CompararRetencionesContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        $mode = WithholdingComparisonMode::forPayablePayments(TreasuryParameters::paysThroughPayables($connection));
-        (new WithholdingComparisonSpreadsheet(
+        $mode = ComparacionRetencionesMode::forPayablePayments(TreasuryParameters::paysThroughPayables($connection));
+        (new ComparacionRetencionesSpreadsheet(
             Issuer::current($connection),
             $mode,
             $dateFrom,
             $dateTo,
-            (new WithholdingComparisonCalculator($connection))->calculate($mode, new WithholdingComparisonCriteria($dateFrom, $dateTo)),
+            (new ComparacionRetencionesCalculator($connection))->calculate($mode, new ComparacionRetencionesCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
     }
 
-    private function mode(): WithholdingComparisonMode
+    private function mode(): ComparacionRetencionesMode
     {
-        return WithholdingComparisonMode::forPayablePayments(TreasuryParameters::paysThroughPayables(Database::mysqli()));
+        return ComparacionRetencionesMode::forPayablePayments(TreasuryParameters::paysThroughPayables(Database::mysqli()));
     }
 
     private function today(): DateTimeImmutable

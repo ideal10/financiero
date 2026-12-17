@@ -2,7 +2,7 @@
  * RETIRED: nothing calls this anymore. cont-conciliacionNuevo.php forwards to
  * contabilidad/procesos/conciliacion-bancaria
  * (app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php), whose logic
- * lives in App\Accounting\BankReconciliation. Kept only as a record of the
+ * lives in Modules\Contabilidad\ConciliacionBancaria. Kept only as a record of the
  * legacy behavior; see docs/es/conciliacion-bancaria.md.
  */
 const URL = 'contabilidad_vue/procesos/controllers/ConciliacionController.php';

@@ -4,7 +4,7 @@
  * Comprobantes sin utilizar now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizarController.php,
- * App\Accounting\VoucherNumberGaps), which lists the same numbers. No
+ * Modules\Contabilidad\ComprobantesSinUtilizar), which lists the same numbers. No
  * screen links here with parameters, so this page only forwards. The code
  * below is kept only as a record. See docs/es/comprobantes-sin-utilizar.md.
  */

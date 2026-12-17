@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace App\Treasury\UnclassifiedCollection;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\UserFiscalYear;
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\LegacyNumber;
 use App\Query;
 use mysqli;
@@ -65,11 +65,11 @@ final class CollectionRecorder
      * @return int the collection's number
      *
      * @throws InvalidCollection when the user may not change documents of the date or the number is taken
-     * @throws InvalidVoucherWrite when the voucher store refuses the voucher
+     * @throws InvalidComprobanteWrite when the voucher store refuses the voucher
      */
     public function record(Collection $collection, WriteGuard $guard, string $userName): int
     {
-        if (! (new ClosedPeriod($this->connection))->isOpenFor($guard->userDocument, $collection->date)) {
+        if (! (new PeriodoCerrado($this->connection))->isOpenFor($guard->userDocument, $collection->date)) {
             throw new InvalidCollection(self::NOT_ALLOWED);
         }
         if ($this->catalog->exists($collection->number)) {
@@ -91,13 +91,13 @@ final class CollectionRecorder
 
     private function save(Collection $collection, WriteGuard $guard, string $userName): void
     {
-        (new VoucherStore($this->connection))->create(
+        (new ComprobanteStore($this->connection))->create(
             self::VOUCHER_TYPE,
             $collection->number,
             $collection->date,
             strtoupper($collection->concept),
             $this->voucherLines($collection),
-            HeaderTotals::DebitCredit,
+            CabeceraTotals::DebitCredit,
             $guard,
         );
 
@@ -108,7 +108,7 @@ final class CollectionRecorder
             [
                 $collection->number,
                 $collection->date,
-                (new UserFiscalYear($this->connection))->of($guard->userDocument),
+                (new VigenciaUsuario($this->connection))->of($guard->userDocument),
                 $collection->bankHolder,
                 $collection->bankAccountNumber,
                 strtoupper($collection->concept),
@@ -129,7 +129,7 @@ final class CollectionRecorder
     }
 
     /**
-     * @return list<VoucherLine>
+     * @return list<ComprobanteLine>
      */
     private function voucherLines(Collection $collection): array
     {
@@ -154,8 +154,8 @@ final class CollectionRecorder
                     // The legacy screen compared the cost centers with ==, so "01" and "1" are the same one.
                     if ($collection->costCenter == $account['cc'] && $account['debito'] == 'N') {
                         $value = (float) ($line->amount() * (LegacyNumber::of($income['porcentaje']) / 100));
-                        $voucherLines[] = VoucherLine::of((string) $account['cuenta'], $collection->thirdParty, $collection->costCenter, $detail, 0.0, $value);
-                        $voucherLines[] = VoucherLine::of($collection->bankAccount, $collection->thirdParty, $collection->costCenter, $detail, $value, 0.0);
+                        $voucherLines[] = ComprobanteLine::of((string) $account['cuenta'], $collection->thirdParty, $collection->costCenter, $detail, 0.0, $value);
+                        $voucherLines[] = ComprobanteLine::of($collection->bankAccount, $collection->thirdParty, $collection->costCenter, $detail, $value, 0.0);
                     }
                 }
             }

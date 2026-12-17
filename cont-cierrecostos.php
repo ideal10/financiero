@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Cierre de Costos now lives at
  * contabilidad/procesos/cierre-costos (app/Http/Controllers/Contabilidad/Procesos/CierreCostosController.php,
- * App\Accounting\CostClosing), which computes and saves the same vouchers.
+ * Modules\Contabilidad\CierreCostos), which computes and saves the same vouchers.
  * This page only forwards the menu option, old links and bookmarks there;
  * the code below is kept only as a record. See docs/es/cierre-costos.md.
  */

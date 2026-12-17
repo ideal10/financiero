@@ -6,7 +6,7 @@
  * contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025
  * and contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigenController.php,
- * App\Accounting\SourceDocumentComparison), and export their own Excel from
+ * Modules\Contabilidad\ComparacionDocumentoOrigen), and export their own Excel from
  * the filters of the last comparison, with the same columns, a status column
  * and totals. Nothing links here any more, so this page only forwards.
  * The code below is kept only as a record.

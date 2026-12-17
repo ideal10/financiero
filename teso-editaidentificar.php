@@ -627,9 +627,9 @@ titlepag();
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					/* The voucher (type 35) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
 					$consec = $_POST['idcomp'];
-					$voucherKey = new \App\Accounting\Voucher\VoucherKey(35, (int) $consec);
-					\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
-					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(35, (int) $consec);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 
@@ -655,11 +655,11 @@ titlepag();
 										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										//echo "-Valor:".$_POST[dvalores][$x];
 										$valordeb = 0;
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 										//									echo "<br>".$sqlr;
 										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									}
 								}
@@ -667,7 +667,7 @@ titlepag();
 							}
 						}
 					}
-					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 					if (!$resultado['status']) {
 						echo "<script>alert(" . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 					}

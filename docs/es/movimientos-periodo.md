@@ -65,7 +65,7 @@ apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\PeriodMovements\PeriodMovementsCalculator`, con la
+Lo calcula `Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCalculator`, con la
 consulta legacy tal cual (`SELECT DISTINCT *` sobre `comprobante_cab` y
 `comprobante_det`):
 
@@ -77,7 +77,7 @@ consulta legacy tal cual (`SELECT DISTINCT *` sobre `comprobante_cab` y
 
 La fila del comprobante sale cada vez que cambia el `id_comp` del encabezado
 entre una línea y la siguiente. Los nombres de cuenta y tercero son los de
-`buscacuenta()` y `buscatercero()` (`App\Accounting\LegacyNames`).
+`buscacuenta()` y `buscatercero()` (`Modules\Contabilidad\LegacyNames`).
 
 La consulta tiene que ser `SELECT DISTINCT *`: con otra lista de columnas la
 base de datos ordena distinto las líneas de un comprobante con el encabezado
@@ -139,7 +139,7 @@ Las líneas, el orden y los montos son los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/PeriodMovements/`) cubren cada regla y cada
+Los tests (`tests/Unit/Modules/Contabilidad/MovimientosPeriodo/`) cubren cada regla y cada
 rareza sobre una base desechable.
 
 Además se comparó la lógica legacy (su consulta y su ciclo, copiados tal cual)
@@ -155,12 +155,12 @@ totales con los 14 dígitos que iban al PDF legacy y el CSV byte a byte.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/PeriodMovements/`: `PeriodMovementsCalculator`, `PeriodMovementsCriteria`, `PeriodMovementsEntry`, `PeriodMovementsResult` |
+| Cálculo | `modules/Contabilidad/MovimientosPeriodo/`: `PeriodMovementsCalculator`, `PeriodMovementsCriteria`, `PeriodMovementsEntry`, `PeriodMovementsResult` |
 | Filtros y exportaciones | `PeriodMovementsRequest`, `PeriodMovementsSpreadsheet`, `PeriodMovementsPdf`, `PeriodMovementsCsv` |
 | Formato del Excel y del PDF | `App\Spreadsheet\ListingSpreadsheet`, `App\Pdf\ListingPdf` |
-| Compartido | `App\Accounting\LegacyNames` |
+| Compartido | `Modules\Contabilidad\LegacyNames` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/MovimientosPeriodoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/movimientos-periodo` |
 | Vista | `Vistas/Contabilidad/Reportes/MovimientosPeriodo/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/movimientos_periodo.js` |
-| Tests | `tests/Unit/Accounting/PeriodMovements/` |
+| Tests | `tests/Unit/Modules/Contabilidad/MovimientosPeriodo/` |

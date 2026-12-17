@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Cierre de Resultados now lives at
  * contabilidad/procesos/cierre-resultados (app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php,
- * App\Accounting\ResultsClosing), which computes and saves the same vouchers.
+ * Modules\Contabilidad\CierreResultados), which computes and saves the same vouchers.
  * This page only forwards the menu option, old links and bookmarks there;
  * the code below is kept only as a record. See docs/es/cierre-resultados.md.
  */

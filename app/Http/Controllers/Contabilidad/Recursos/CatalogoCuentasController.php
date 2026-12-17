@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsEditor;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsFilters;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;
-use App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet;
-use App\Accounting\ChartOfAccounts\InvalidAccount;
+use Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasEditor;
+use Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasFilters;
+use Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasRepository;
+use Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasSpreadsheet;
+use Modules\Contabilidad\CatalogoCuentas\InvalidCuenta;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -20,7 +20,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Recursos > Catálogo de cuentas NICSP: Buscar (with its Excel
  * and its Anular / Eliminar actions), Crear and Ver. The logic lives in
- * App\Accounting\ChartOfAccounts; this controller only reads the request and
+ * Modules\Contabilidad\CatalogoCuentas; this controller only reads the request and
  * answers. Creating needs the write permission of the option, updating the
  * update one and Anular / Eliminar the delete one.
  */
@@ -119,24 +119,24 @@ class CatalogoCuentasController extends Controller
     }
 
     /**
-     * POST the Buscar filters (see ChartOfAccountsFilters::fromInput()):
+     * POST the Buscar filters (see CatalogoCuentasFilters::fromInput()):
      * every account they find, as an Excel file.
      */
     public function excelBuscar(): void
     {
         $connection = Database::mysqli();
-        $filters = ChartOfAccountsFilters::fromInput($_POST);
+        $filters = CatalogoCuentasFilters::fromInput($_POST);
         date_default_timezone_set('America/Bogota');
-        $spreadsheet = (new ChartOfAccountsSpreadsheet(
+        $spreadsheet = (new CatalogoCuentasSpreadsheet(
             Issuer::current($connection),
             $filters,
-            (new ChartOfAccountsRepository($connection))->search($filters),
+            (new CatalogoCuentasRepository($connection))->search($filters),
             date('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.ChartOfAccountsSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.CatalogoCuentasSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -155,7 +155,7 @@ class CatalogoCuentasController extends Controller
 
         try {
             $this->respond(['status' => true, ...$this->editor()->check($this->input('cuenta'))]);
-        } catch (InvalidAccount $e) {
+        } catch (InvalidCuenta $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
     }
@@ -170,7 +170,7 @@ class CatalogoCuentasController extends Controller
 
         try {
             $account = $this->editor()->create($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'), $this->auditContext());
-        } catch (InvalidAccount $e) {
+        } catch (InvalidCuenta $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         } catch (Throwable $e) {
             error_log('Catálogo de cuentas: '.$e->getMessage());
@@ -185,17 +185,17 @@ class CatalogoCuentasController extends Controller
      */
     public function getInitialSearch(): void
     {
-        $repository = new ChartOfAccountsRepository(Database::mysqli());
+        $repository = new CatalogoCuentasRepository(Database::mysqli());
         $this->respond(['naturalezas' => $repository->natures(), 'estados' => $repository->statuses()]);
     }
 
     /**
-     * POST the Buscar filters (see ChartOfAccountsFilters::fromInput()):
+     * POST the Buscar filters (see CatalogoCuentasFilters::fromInput()):
      * every account they find.
      */
     public function getDataSearch(): void
     {
-        $this->respond(['data' => (new ChartOfAccountsRepository(Database::mysqli()))->search(ChartOfAccountsFilters::fromInput($_POST))]);
+        $this->respond(['data' => (new CatalogoCuentasRepository(Database::mysqli()))->search(CatalogoCuentasFilters::fromInput($_POST))]);
     }
 
     /**
@@ -219,7 +219,7 @@ class CatalogoCuentasController extends Controller
                 $this->respond(['status' => true]);
             }
             $deleted = $this->editor()->delete($code, $this->auditContext());
-        } catch (InvalidAccount $e) {
+        } catch (InvalidCuenta $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         } catch (Throwable $e) {
             error_log('Catálogo de cuentas: '.$e->getMessage());
@@ -236,7 +236,7 @@ class CatalogoCuentasController extends Controller
      */
     public function getInitialView(): void
     {
-        $account = (new ChartOfAccountsRepository(Database::mysqli()))->find($this->input('cuenta'));
+        $account = (new CatalogoCuentasRepository(Database::mysqli()))->find($this->input('cuenta'));
         if ($account === null) {
             $this->respond(['status' => false, 'msg' => 'Información de cuenta contable no encontrada']);
         }
@@ -257,7 +257,7 @@ class CatalogoCuentasController extends Controller
 
         try {
             $this->editor()->update($this->input('cuenta'), $this->input('descripcion'), $this->input('naturaleza'), $this->auditContext());
-        } catch (InvalidAccount $e) {
+        } catch (InvalidCuenta $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         } catch (Throwable $e) {
             error_log('Catálogo de cuentas: '.$e->getMessage());
@@ -287,9 +287,9 @@ class CatalogoCuentasController extends Controller
         );
     }
 
-    private function editor(): ChartOfAccountsEditor
+    private function editor(): CatalogoCuentasEditor
     {
-        return new ChartOfAccountsEditor(new ChartOfAccountsRepository(Database::mysqli()));
+        return new CatalogoCuentasEditor(new CatalogoCuentasRepository(Database::mysqli()));
     }
 
     private function input(string $key): string

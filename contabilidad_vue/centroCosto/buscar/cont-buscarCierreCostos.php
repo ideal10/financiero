@@ -50,17 +50,17 @@
         $fechaf = "$fecha[3]-$fecha[2]-$fecha[1]"; */
         /* The closing voucher (type 31) is deleted through VoucherStore: closed period, closed bank reconciliation. */
         try {
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey(31, (int) $consecutivo);
-            (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(31, (int) $consecutivo);
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 
             $tienePermiso = 'Si';
 
             cargartrazas('conta', 'comprobante_cab', 'borrar', $voucherKey->number, '31', $voucherKey->number, '', '', 'VoucherStore::delete 31 ' . $voucherKey->number);
             cargartrazas('conta', 'comprobante_det', 'borrar', $voucherKey->number, '31', $voucherKey->number, '', '', 'VoucherStore::delete 31 ' . $voucherKey->number);
-        } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
+        } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite | \InvalidArgumentException $e) {
 
             $tienePermiso = 'No';
-            $out['msg'] = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : \App\Accounting\Voucher\VoucherStore::NOT_FOUND;
+            $out['msg'] = $e instanceof \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite ? $e->getMessage() : \Modules\Contabilidad\Comprobante\ComprobanteStore::NOT_FOUND;
 
         }
 

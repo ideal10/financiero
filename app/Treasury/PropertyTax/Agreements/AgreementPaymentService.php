@@ -4,11 +4,11 @@ namespace App\Treasury\PropertyTax\Agreements;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\TreasuryParameters;
 use Exception;
@@ -35,7 +35,7 @@ use Throwable;
  * property tax rules (CashReceiptAccounting), the same ones the electronic and
  * AMS agreement receipts use.
  *
- * Every voucher goes through VoucherStore with the caller's guard. A reversal
+ * Every voucher goes through ComprobanteStore with the caller's guard. A reversal
  * leaves the original vouchers active and books their opposite: the receipt's
  * as type 2005 with its number (it used to be a second type 5 header with the
  * same number) and the payment's as type 2034 with the reversal's number (the
@@ -539,7 +539,7 @@ class AgreementPaymentService
     private function recordReceiptVoucher(int $receiptId, string $concept, string $thirdParty, array $entries, WriteGuard $guard): void
     {
         $lines = array_map(
-            fn (array $line): VoucherLine => VoucherLine::of(
+            fn (array $line): ComprobanteLine => ComprobanteLine::of(
                 (string) $line['account'],
                 $thirdParty,
                 CashReceiptAccounting::COST_CENTER,
@@ -549,8 +549,8 @@ class AgreementPaymentService
             ),
             $entries['lines']
         );
-        $voucherId = (new VoucherStore($this->con))
-            ->create(CashReceiptAccounting::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $lines, HeaderTotals::DebitCredit, $guard)
+        $voucherId = (new ComprobanteStore($this->con))
+            ->create(CashReceiptAccounting::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $lines, CabeceraTotals::DebitCredit, $guard)
             ->headerId;
         mysqli_query($this->con, "UPDATE tesoreciboscaja SET id_comp = $voucherId WHERE id_recibos = $receiptId");
 
@@ -581,11 +581,11 @@ class AgreementPaymentService
      */
     private function reverseReceiptVoucher(int $receiptId, string $concept, WriteGuard $guard): void
     {
-        (new VoucherStore($this->con))->addReversal(
-            new VoucherKey(CashReceiptAccounting::VOUCHER_TYPE, $receiptId),
+        (new ComprobanteStore($this->con))->addReversal(
+            new ComprobanteKey(CashReceiptAccounting::VOUCHER_TYPE, $receiptId),
             date('Y-m-d'),
             $concept,
-            HeaderTotals::DebitCredit,
+            CabeceraTotals::DebitCredit,
             $guard
         );
 
@@ -610,7 +610,7 @@ class AgreementPaymentService
         // A payment debits the collecting account and credits the bridge; a reversal does the opposite.
         foreach ([[$voucher['debit_account'], true], [$voucher['bridge_account'], false]] as [$account, $isDebitLine]) {
             $isDebit = $isDebitLine !== $isReversal;
-            $lines[] = VoucherLine::of(
+            $lines[] = ComprobanteLine::of(
                 (string) $account,
                 (string) $voucher['third_party'],
                 $costCenter,
@@ -620,13 +620,13 @@ class AgreementPaymentService
             );
         }
 
-        (new VoucherStore($this->con))->create(
+        (new ComprobanteStore($this->con))->create(
             (int) $voucher['type'],
             (int) $voucher['number'],
             $date,
             (string) $voucher['concept'],
             $lines,
-            HeaderTotals::Full,
+            CabeceraTotals::Full,
             $guard
         );
     }

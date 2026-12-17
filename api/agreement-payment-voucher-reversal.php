@@ -6,12 +6,12 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherReader;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
 use App\Treasury\PropertyTax\Accounting\AmsUser;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
@@ -26,7 +26,7 @@ ams_require_inbound_token();
  * Undoes what api/agreement-payment-voucher.php booked for a payment that AMS
  * reversed: the bridge-account comprobante (type 34) and every predial receipt
  * (comprobante type 5, receipt row, budget lines) it created are voided. The
- * comprobantes are annulled through VoucherStore (estado 0 on the header and
+ * comprobantes are annulled through ComprobanteStore (estado 0 on the header and
  * its lines), the way the retired flow deactivated them, instead of being
  * offset with new entries, and only if the AMS user who reversed the payment
  * (`user_document`, see AmsUser) has their dates open in financiero.
@@ -77,15 +77,15 @@ try {
 
     $receiptIds = json_decode($voucher['id_recibos'], true) ?: [];
 
-    $guard = WriteGuard::forUser(new ClosedPeriod($con), $userDocument);
+    $guard = WriteGuard::forUser(new PeriodoCerrado($con), $userDocument);
 
     $con->begin_transaction();
 
     $voidVoucher = function (int $voucherType, int $number) use ($con, $guard): void {
-        $key = new VoucherKey($voucherType, $number);
+        $key = new ComprobanteKey($voucherType, $number);
 
-        if ((new VoucherReader($con))->activeHeaderExists($key)) {
-            (new VoucherStore($con))->annul($key, $guard);
+        if ((new ComprobanteReader($con))->activeHeaderExists($key)) {
+            (new ComprobanteStore($con))->annul($key, $guard);
         }
     };
 
@@ -116,7 +116,7 @@ try {
     $con->commit();
 
     JsonResponse::send(200, ['ok' => true, 'already_reversed' => false, 'id_recibos' => $receiptIds]);
-} catch (InvalidVoucherWrite $e) {
+} catch (InvalidComprobanteWrite $e) {
     if ($con) {
         $con->rollback();
     }

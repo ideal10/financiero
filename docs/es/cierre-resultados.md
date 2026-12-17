@@ -64,7 +64,7 @@ guarda comprobantes.
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\ResultsClosing\ResultsClosingCalculator`.
+Lo calcula `Modules\Contabilidad\CierreResultados\CierreResultadosCalculator`.
 
 ### Cierre de cuentas (Generar y Cerrar cuentas)
 
@@ -98,7 +98,7 @@ Todas las líneas del traslado llevan el NIT de la entidad.
 
 ### Cómo se guarda
 
-`App\Accounting\ResultsClosing\ResultsClosingRecorder`: número siguiente al
+`Modules\Contabilidad\CierreResultados\CierreResultadosRecorder`: número siguiente al
 mayor comprobante tipo 13, fecha 31/12 de la vigencia, totales en cero y
 líneas en estado 1 con la vigencia. Las líneas llevan los montos con 14 dígitos
 significativos y el tercero cortado a 30 caracteres, como los dejaba la tabla
@@ -113,7 +113,7 @@ temporal legacy.
 2. **Se puede trasladar dos veces** sin volver a cerrar. El segundo traslado
    encuentra la cuenta de cierre en cero y, sin líneas, ya no guarda nada.
 3. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
-4. Basta el permiso de **lectura** de la opción para guardar. **Corregido:** el comprobante se escribe con `App\Accounting\Voucher\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
+4. Basta el permiso de **lectura** de la opción para guardar. **Corregido:** el comprobante se escribe con `Modules\Contabilidad\Comprobante\ComprobanteStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 5. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
 6. **Tercero vacío** en el crédito de las cuentas con saldo débito (gastos y
@@ -171,11 +171,11 @@ comprobante, en el mismo orden.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/ResultsClosing/`: `ResultsClosingCalculator`, `ResultsClosingCriteria`, `ResultsClosingResult`, `ResultsClosingBalance`, `ResultsClosingLine`, `ResultsClosingSettings` |
+| Cálculo | `modules/Contabilidad/CierreResultados/`: `ResultsClosingCalculator`, `ResultsClosingCriteria`, `ResultsClosingResult`, `ResultsClosingBalance`, `ResultsClosingLine`, `ResultsClosingSettings` |
 | Formulario | `ResultsClosingRequest` |
 | Grabación | `ResultsClosingRecorder`, `ResultsClosingVoucher` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-resultados` |
 | Vista | `Vistas/Contabilidad/Procesos/CierreResultados/crear.php` |
 | Vue | `assets/js/Contabilidad/Procesos/cierre_resultados.js` |
-| Tests | `tests/Unit/Accounting/ResultsClosing/` |
+| Tests | `tests/Unit/Modules/Contabilidad/CierreResultados/` |

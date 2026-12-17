@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCalculator;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCriteria;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsPdf;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsRequest;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsResult;
-use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsSpreadsheet;
-use App\Accounting\ThirdPartySearch;
-use App\Accounting\UserFiscalYear;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCalculator;
+use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCriteria;
+use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroPdf;
+use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroRequest;
+use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroResult;
+use Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroSpreadsheet;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\Contabilidad\VigenciaUsuario;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Auxiliares > Auxiliar por tercero. Replaces
  * cont-auxiliartercero.php, which now forwards here; the numbers come from
- * App\Accounting\ThirdPartyMovements, which reproduces the legacy screen.
+ * Modules\Contabilidad\AuxiliarTercero, which reproduces the legacy screen.
  * This controller only reads the request and answers.
  */
 class AuxiliarTerceroController extends Controller
@@ -80,13 +80,13 @@ class AuxiliarTerceroController extends Controller
         $thirdParty = trim((string) ($_POST['tercero'] ?? ''));
         $this->respond([
             'status' => true,
-            'centros' => (new CostCenterRepository($connection))->active(),
-            'nombre_tercero' => $thirdParty === '' ? '' : (new ThirdPartyMovementsCalculator($connection))->thirdPartyName($thirdParty),
+            'centros' => (new CentroCostoRepository($connection))->active(),
+            'nombre_tercero' => $thirdParty === '' ? '' : (new AuxiliarTerceroCalculator($connection))->thirdPartyName($thirdParty),
         ]);
     }
 
     /**
-     * POST the filters (see ThirdPartyMovementsRequest).
+     * POST the filters (see AuxiliarTerceroRequest).
      */
     public function getReporte(): void
     {
@@ -119,11 +119,11 @@ class AuxiliarTerceroController extends Controller
             die();
         }
         $connection = Database::mysqli();
-        $result = (new ThirdPartyMovementsCalculator($connection))->calculate($criteria);
+        $result = (new AuxiliarTerceroCalculator($connection))->calculate($criteria);
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
         if ((string) ($_POST['formato'] ?? '') === 'pdf') {
-            $pdf = (new ThirdPartyMovementsPdf(
+            $pdf = (new AuxiliarTerceroPdf(
                 Issuer::current($connection),
                 $criteria,
                 $result,
@@ -132,13 +132,13 @@ class AuxiliarTerceroController extends Controller
                 (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
                 $now,
             ))->build();
-            $pdf->render()->Output(ThirdPartyMovementsPdf::FILE_NAME, 'I');
+            $pdf->render()->Output(AuxiliarTerceroPdf::FILE_NAME, 'I');
             die();
         }
 
-        $spreadsheet = (new ThirdPartyMovementsSpreadsheet(Issuer::current($connection), $criteria, $result, $now, Branding::logoPath()))->build();
+        $spreadsheet = (new AuxiliarTerceroSpreadsheet(Issuer::current($connection), $criteria, $result, $now, Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.ThirdPartyMovementsSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.AuxiliarTerceroSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -151,15 +151,15 @@ class AuxiliarTerceroController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): ThirdPartyMovementsResult
+    private function calculate(array $input): AuxiliarTerceroResult
     {
-        return (new ThirdPartyMovementsCalculator(Database::mysqli()))->calculate($this->criteria($input));
+        return (new AuxiliarTerceroCalculator(Database::mysqli()))->calculate($this->criteria($input));
     }
 
     /**
@@ -168,11 +168,11 @@ class AuxiliarTerceroController extends Controller
      *
      * @param  array<string, mixed>  $input
      */
-    private function criteria(array $input): ThirdPartyMovementsCriteria
+    private function criteria(array $input): AuxiliarTerceroCriteria
     {
-        $fiscalYear = (new UserFiscalYear(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
+        $fiscalYear = (new VigenciaUsuario(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
 
-        return ThirdPartyMovementsRequest::criteria($input, $fiscalYear);
+        return AuxiliarTerceroRequest::criteria($input, $fiscalYear);
     }
 
     /**

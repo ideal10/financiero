@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Treasury\CashReceipt\Annulment;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherReader;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Query;
 use App\Treasury\CashReceipt\InvalidCashReceipt;
 use App\Treasury\PropertyTax\ReceiptAnnulment;
@@ -30,7 +30,7 @@ use Throwable;
  *   number is the payment's and not an invoice's, so AMS would be asked to
  *   reverse another invoice;
  * - an annulled receipt is refused, instead of being reversed in AMS again;
- * - the voucher is annulled through VoucherStore: header and lines in state
+ * - the voucher is annulled through ComprobanteStore: header and lines in state
  *   '0', keeping their amounts (the legacy screen zeroed them and left the
  *   lines active);
  * - everything is done in one transaction, and AMS is asked last, right
@@ -40,7 +40,7 @@ final readonly class CashReceiptAnnulment
 {
     public function __construct(
         private mysqli $connection,
-        private ClosedPeriod $closedPeriod,
+        private PeriodoCerrado $closedPeriod,
         private ReceiptAnnulment $propertyTax,
         private AnnulmentRepository $repository,
     ) {
@@ -101,11 +101,11 @@ final readonly class CashReceiptAnnulment
     private function annulLocally(array $receipt, WriteGuard $guard): void
     {
         [$number, $type] = [$receipt[0], $receipt[10]];
-        $key = new VoucherKey(5, (int) $number);
-        if ((new VoucherReader($this->connection))->activeHeaderExists($key)) {
+        $key = new ComprobanteKey(5, (int) $number);
+        if ((new ComprobanteReader($this->connection))->activeHeaderExists($key)) {
             try {
-                (new VoucherStore($this->connection))->annul($key, $guard);
-            } catch (InvalidVoucherWrite $e) {
+                (new ComprobanteStore($this->connection))->annul($key, $guard);
+            } catch (InvalidComprobanteWrite $e) {
                 throw new InvalidCashReceipt($e->getMessage());
             }
         }

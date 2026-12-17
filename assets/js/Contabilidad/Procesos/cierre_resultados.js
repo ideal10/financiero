@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Procesos > Cierre de resultados. The balances and the
  * vouchers come from app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php,
- * which computes them through App\Accounting\ResultsClosing like the legacy
+ * which computes them through Modules\Contabilidad\CierreResultados like the legacy
  * cont-cierreresultados.php.
  *
  * The four buttons keep the order the legacy page enforced: Generar shows

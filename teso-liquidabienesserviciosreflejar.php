@@ -731,8 +731,8 @@ date_default_timezone_set("America/Bogota");
 					$estadog = 0;
 				}
 				/* The voucher (type 41) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(41, (int) $consec);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper($_POST['concepto']), replaces: true);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(41, (int) $consec);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper($_POST['concepto']), replaces: true);
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
@@ -749,7 +749,7 @@ date_default_timezone_set("America/Bogota");
 								$valorcred = $detalle['valor'];
 								$valordeb = 0;
 							}
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1[4], (string) $_POST['tercero'], (string) $row1[5], 'Causacion ' . strtoupper($detalle['ingreso']), (float) $valordeb, (float) $valorcred));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1[4], (string) $_POST['tercero'], (string) $row1[5], 'Causacion ' . strtoupper($detalle['ingreso']), (float) $valordeb, (float) $valorcred));
 						}
 						//IVA
 						$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IG' AND codigo = '" . $detalle['codigo_iva'] . "'";
@@ -762,9 +762,9 @@ date_default_timezone_set("America/Bogota");
 							$res2 = mysqli_query($linkbd, $sql2);
 							$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($row2[4] ?? ''), (string) $_POST['tercero'], (string) ($row2[5] ?? ''), 'IVA ' . $detalle['codigo_iva'] . ' ' . strtoupper($detalle['ingreso']), 0.0, (float) $valtotaliva));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) ($row2[4] ?? ''), (string) $_POST['tercero'], (string) ($row2[5] ?? ''), 'IVA ' . $detalle['codigo_iva'] . ' ' . strtoupper($detalle['ingreso']), 0.0, (float) $valtotaliva));
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $_POST['tercero'], (string) ($row2[5] ?? ''), 'IVA ' . $detalle['codigo_iva'] . ' ' . strtoupper($detalle['ingreso']), (float) $valtotaliva, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaiva, (string) $_POST['tercero'], (string) ($row2[5] ?? ''), 'IVA ' . $detalle['codigo_iva'] . ' ' . strtoupper($detalle['ingreso']), (float) $valtotaliva, 0.0));
 						}
 						//Retenciones
 						for ($xy = 0; $xy < count((array) $_POST['ddescuentos']); $xy++) {
@@ -778,25 +778,25 @@ date_default_timezone_set("America/Bogota");
 							$res3 = mysqli_query($linkbd, $sql3);
 							$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) ($row3[4] ?? ''), (string) $_POST['tercero'], (string) ($row3[5] ?? ''), "Retención $codrete " . strtoupper($detalle['ingreso']), (float) $_POST['ddesvalores'][$xy], 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) ($row3[4] ?? ''), (string) $_POST['tercero'], (string) ($row3[5] ?? ''), "Retención $codrete " . strtoupper($detalle['ingreso']), (float) $_POST['ddesvalores'][$xy], 0.0));
 
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaiva, (string) $_POST['tercero'], (string) ($row3[5] ?? ''), "Retención $codrete " . strtoupper($detalle['ingreso']), 0.0, (float) $_POST['ddesvalores'][$xy]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaiva, (string) $_POST['tercero'], (string) ($row3[5] ?? ''), "Retención $codrete " . strtoupper($detalle['ingreso']), 0.0, (float) $_POST['ddesvalores'][$xy]));
 						}
 					}
 				}
 				if ($draft->lines() === []) {
 					/* Without causation lines there is no voucher to keep (the store writes no empty voucher): the stored one is removed. */
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					$resultado = ['status' => true, 'msg' => ''];
 					try {
-						if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-							(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 						}
-					} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$resultado = ['status' => false, 'msg' => $e->getMessage()];
 					}
 				} else {
-					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estadog == 1);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estadog == 1);
 				}
 				if (!$resultado['status']) {
 					echo "

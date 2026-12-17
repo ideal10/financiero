@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 				/* The payment and its voucher (type 15, annulled through VoucherStore, header and lines) are annulled together or not at all. */
 				if ($row) {
 					$linkbd->begin_transaction();
-					$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(15, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(15, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
 					if ($resultado['status']) {
 						//******** RECIBO DE CAJA ANULAR 'N'	 
 						$sqlr = "update tesopagotercerosvigant set estado='N' where id_pago=$row[0]";

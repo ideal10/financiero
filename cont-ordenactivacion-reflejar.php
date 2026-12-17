@@ -334,13 +334,13 @@
         $consecutivo = $_POST['consecutivo'];
 
         /* The voucher (type 70) is written through VoucherStore, keeping its stored date and status. */
-        $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
-        $voucherReader = new \App\Accounting\Voucher\VoucherReader($linkbd);
+        $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $tipoComprobante, (int) $consecutivo);
+        $voucherReader = new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd);
         $cabeceraActiva = $voucherReader->activeHeader($voucherKey);
         $fechasCabecera = $voucherReader->headerDates($voucherKey);
         $fechaComprobante = $cabeceraActiva?->date ?? ($fechasCabecera[0] ?? date('Y-m-d', strtotime((string) $rowCabActivo['fechareg'])));
         $comprobanteActivo = $cabeceraActiva !== null || $fechasCabecera === [];
-        $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaComprobante, "Orden de activacion numero $_POST[consecutivo]", replaces: true);
+        $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaComprobante, "Orden de activacion numero $_POST[consecutivo]", replaces: true);
 
         $sqlDetalles = "SELECT placa, nombre, clasificacion, grupo, tipo, prototipo, area, ubicacion, dispoact, cc, valor, YEAR(fechact), estadoactivo FROM acticrearact_det WHERE codigo = '{$_POST['consecutivo']}'";
         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
@@ -382,25 +382,25 @@
             }
 
             //Debito
-            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $nit, (string) $rowDetalles['cc'], (string) $rowDetalles['nombre'], (float) $rowDetalles['valor'], 0.0, ['asset_number' => (float) $rowDetalles['placa']]));
+            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $nit, (string) $rowDetalles['cc'], (string) $rowDetalles['nombre'], (float) $rowDetalles['valor'], 0.0, ['asset_number' => (float) $rowDetalles['placa']]));
 
             //Credito
-            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $nit, (string) $rowDetalles['cc'], (string) $rowDetalles['nombre'], 0.0, (float) $rowDetalles['valor'], ['asset_number' => (float) $rowDetalles['placa']]));
+            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaCredito, (string) $nit, (string) $rowDetalles['cc'], (string) $rowDetalles['nombre'], 0.0, (float) $rowDetalles['valor'], ['asset_number' => (float) $rowDetalles['placa']]));
         }
 
         if ($draft->lines() === []) {
             /* No lines: no voucher is written, the stored one is deleted. */
-            \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
             $resultado = ['status' => true, 'msg' => ''];
             if ($fechasCabecera !== []) {
                 try {
-                    (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $resultado = ['status' => false, 'msg' => $e->getMessage()];
                 }
             }
         } else {
-            $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $comprobanteActivo);
+            $resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $comprobanteActivo);
         }
         if (! $resultado['status']) {
             echo "

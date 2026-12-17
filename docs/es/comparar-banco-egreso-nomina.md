@@ -71,7 +71,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonCalculator`,
+`Modules\Contabilidad\ComparacionBancoEgresoNomina\ComparacionBancoEgresoNominaCalculator`,
 con las consultas legacy:
 
 - egresos de nómina con fecha entre las dos del filtro, de cualquier
@@ -138,7 +138,7 @@ mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/PayrollDisbursementComparison/`) cubren
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionBancoEgresoNomina/`) cubren
 cada regla y cada error sobre una base desechable, y el Excel.
 
 Además, se ejecutó la lógica de la página legacy, con sus consultas tal cual,
@@ -156,12 +156,12 @@ egresos de nómina reversados, que quedan cubiertos por los tests.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/PayrollDisbursementComparison/`: `PayrollDisbursementComparisonCalculator`, `PayrollDisbursementComparisonEntry`, `PayrollDisbursementComparisonStatus` |
-| Excel | `app/Accounting/PayrollDisbursementComparison/PayrollDisbursementComparisonSpreadsheet.php` |
-| Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
+| Cálculo | `modules/Contabilidad/ComparacionBancoEgresoNomina/`: `PayrollDisbursementComparisonCalculator`, `PayrollDisbursementComparisonEntry`, `PayrollDisbursementComparisonStatus` |
+| Excel | `modules/Contabilidad/ComparacionBancoEgresoNomina/ComparacionBancoEgresoNominaSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso_nomina.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple` y `.status-teal`; la insignia es `.badge-danger` |
-| Tests | `tests/Unit/Accounting/PayrollDisbursementComparison/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComparacionBancoEgresoNomina/` |

@@ -60,7 +60,7 @@ revisaba permisos.
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\UnpostedVouchers\UnpostedVouchersCalculator`, con
+Lo calcula `Modules\Contabilidad\ComprobantesSinContabilizacion\ComprobantesSinContabilizacionCalculator`, con
 las dos consultas legacy tal cual, sobre `comprobante_cab` y
 `comprobante_det`:
 
@@ -142,7 +142,7 @@ Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/UnpostedVouchers/`) cubren cada regla y
+Los tests (`tests/Unit/Modules/Contabilidad/ComprobantesSinContabilizacion/`) cubren cada regla y
 cada error sobre una base desechable.
 
 Además, se ejecutó la lógica de la página legacy, con sus consultas tal cual,
@@ -158,11 +158,11 @@ conceptos, doble clic y página de reflejar.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/UnpostedVouchers/`: `UnpostedVouchersCalculator`, `UnpostedVouchersCriteria`, `UnpostedVouchersEntry` |
+| Cálculo | `modules/Contabilidad/ComprobantesSinContabilizacion/`: `UnpostedVouchersCalculator`, `UnpostedVouchersCriteria`, `UnpostedVouchersEntry` |
 | Filtros | `UnpostedVouchersRequest` |
-| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacionController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_contabilizacion.js` |
-| Tests | `tests/Unit/Accounting/UnpostedVouchers/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComprobantesSinContabilizacion/` |

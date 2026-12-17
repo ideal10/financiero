@@ -1,7 +1,7 @@
 <?php headerAdmin($data); ?>
     <?php
     $report = $data['reporte'];
-    $isStockPurchases = $report === App\Accounting\WarehouseTraceability\WarehouseTraceabilityReport::StockPurchases;
+    $isStockPurchases = $report === Modules\Contabilidad\TrazabilidadAlmacen\TrazabilidadAlmacenReport::StockPurchases;
     ?>
     <style>
         .table tbody tr.fila-traza-inicio > td { border-top: 2px solid var(--bs-border-color, #dee2e6); }

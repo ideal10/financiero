@@ -190,7 +190,7 @@ ini_set('max_execution_time', 3600);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				/* The voucher (type 26) is annulled through VoucherStore, header and lines keeping their amounts, in one transaction with the settlement. */
 				$linkbd->begin_transaction();
-				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(26, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(26, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
 				if (!$resultado['status']) {
 					$linkbd->rollback();
 					echo "<script>alert(" . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

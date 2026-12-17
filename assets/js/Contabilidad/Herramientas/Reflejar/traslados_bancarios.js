@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Reflejar documentos > Traslados bancarios.
  * The transfer comes from
  * app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancariosController.php,
- * which reads and books it through App\Accounting\Reflection\BankTransfer
+ * which reads and books it through Modules\Contabilidad\Reflejo\TrasladoBancario
  * as the legacy cont-trasladosreflejar.php did.
  */
 const urlControlador = base_url + "/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancarios";

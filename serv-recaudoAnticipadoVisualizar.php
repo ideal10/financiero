@@ -253,7 +253,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						mysqli_begin_transaction($linkbd);
 						$sqlAnulaAnticipo = "UPDATE srvrecaudo_anticipo SET estado = 'N' WHERE id = $consecutivoAnticipo";
 						mysqli_query($linkbd, $sqlAnulaAnticipo);
-						$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(40, (int) $consecutivoAnticipo), $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
+						$resultadoAnulacion = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(40, (int) $consecutivoAnticipo), $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
 						if ($resultadoAnulacion['status']) {
 							mysqli_commit($linkbd);
 
@@ -450,19 +450,19 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			 */
 			mysqli_begin_transaction($linkbd);
 			try {
-				$voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
+				$voucherStore = new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd);
 				$detalleReversion = "REVERSION PAGO POR ADELANTO CLIENTE $_POST[tercero]";
 				$lineasReversion = array_map(
-					fn (\App\Accounting\Voucher\VoucherLine $linea): \App\Accounting\Voucher\VoucherLine => new \App\Accounting\Voucher\VoucherLine($linea->account, $linea->thirdParty, $linea->costCenter, $detalleReversion, $linea->credit, $linea->debit),
-					$voucherStore->reader()->lines(new \App\Accounting\Voucher\VoucherKey((int) $codigo_tipo_comprobante, (int) $_POST['codban']))
+					fn (\Modules\Contabilidad\Comprobante\ComprobanteLine $linea): \Modules\Contabilidad\Comprobante\ComprobanteLine => new \Modules\Contabilidad\Comprobante\ComprobanteLine($linea->account, $linea->thirdParty, $linea->costCenter, $detalleReversion, $linea->credit, $linea->debit),
+					$voucherStore->reader()->lines(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $codigo_tipo_comprobante, (int) $_POST['codban']))
 				);
 				$consecutivoReversar = null;
 				if ($lineasReversion !== []) {
-				$reversion = $voucherStore->create((int) $codigo_reversado_tipo_comprobante, null, date('Y-m-d'), "Reversion de pago anticipado del consecutivo $_POST[codban]", $lineasReversion, \App\Accounting\Voucher\HeaderTotals::DebitCredit, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+				$reversion = $voucherStore->create((int) $codigo_reversado_tipo_comprobante, null, date('Y-m-d'), "Reversion de pago anticipado del consecutivo $_POST[codban]", $lineasReversion, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
 				$consecutivoReversar = $reversion->key->number;
 				}
 				$errorReversion = '';
-			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+			} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 				$errorReversion = $e->getMessage();
 			}
 

@@ -1584,8 +1584,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							}
 							$nter = buscatercero($_POST['tercero']);
 							//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
-							$voucherKey = new \App\Accounting\Voucher\VoucherKey(3, (int) $idliquidacion);
-							$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, "INDUSTRIA Y COMERCIO {$_POST['ageliquida']} - $nter ");
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(3, (int) $idliquidacion);
+							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, "INDUSTRIA Y COMERCIO {$_POST['ageliquida']} - $nter ");
 							//*******************DETALLE DEL COMPROBANTE CONTABLE *****************************
 							//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
 							$cuentabomberil = '';
@@ -1608,7 +1608,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $_POST['id31'];
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Sanciones Industria Y Comercio {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Sanciones Industria Y Comercio {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 												}
 											}
 										}
@@ -1626,11 +1626,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 													$valorcred = $_POST['industria'];
 													$valordeb = 0;
 												}
-												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 												if ($row2[6] == 'S') {
 													//anticipo vigencia actual
 													if (\App\LegacyNumber::of($_POST['antivigact']) > 0) {
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Actual", 0.0, (float) $_POST['antivigact']));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Actual", 0.0, (float) $_POST['antivigact']));
 													}
 													if (\App\LegacyNumber::of($totalretencionica) > 0) { //retenciones
 														$cuenta_retencionica = $row2[4];
@@ -1653,7 +1653,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $_POST['id39'];
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Pago Voluntario {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Pago Voluntario {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 													
 												}
 											}
@@ -1673,7 +1673,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $_POST['avisos'];
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 													if ($row2[6] == 'S') {
 														if ($totalretencionavisos > 0) { //retenciones
 															$cuenta_retencionavisos = $row2[4];
@@ -1697,7 +1697,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $_POST['bomberil'];
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 													if ($row2[6] == 'S') {
 														if ($totalretencionbomberil > 0) { //retenciones
 															$cuenta_retencionbomberil = $row2[4];
@@ -1720,7 +1720,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $bominteres;
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 												}
 											}
 										}
@@ -1735,11 +1735,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														//Debito
 														$valordeb = $_POST['id36c'];
 														$valorcred = 0;
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Descuentos Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Descuentos Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 														//Credito
 														$valordeb = 0;
 														$valorcred = $_POST['id36c'];
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentabomberil, (string) $_POST['tercero'], (string) $row2[5], "Descuentos Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentabomberil, (string) $_POST['tercero'], (string) $row2[5], "Descuentos Bomberil {$_POST['ageliquida']}", (float) $valordeb, (float) $valorcred));
 													}
 												}
 											}
@@ -1756,26 +1756,26 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														if (\App\LegacyNumber::of($totalretencionica) > 0) {
 															$valordeb = $totalretencionica;
 															$valorcred = 0;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $valordeb, (float) $valorcred));
 															$valordeb = 0;
 															$valorcred = $totalretencionica;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta_retencionica, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta_retencionica, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $valordeb, (float) $valorcred));
 														}
 														if ($totalretencionavisos > 0) {
 															$valordeb = $totalretencionavisos;
 															$valorcred = 0;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones Avisos y Tableros", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones Avisos y Tableros", (float) $valordeb, (float) $valorcred));
 															$valordeb = 0;
 															$valorcred = $totalretencionavisos;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta_retencionavisos, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Avisos y Tableros", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta_retencionavisos, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Avisos y Tableros", (float) $valordeb, (float) $valorcred));
 														}
 														if ($totalretencionbomberil > 0) {
 															$valordeb = $totalretencionbomberil;
 															$valorcred = 0;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones bomberil", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Retenciones bomberil", (float) $valordeb, (float) $valorcred));
 															$valordeb = 0;
 															$valorcred = $totalretencionbomberil;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta_retencionbomberil, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Bomberil", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta_retencionbomberil, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Bomberil", (float) $valordeb, (float) $valorcred));
 														}
 													}
 												}
@@ -1791,7 +1791,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 													if ($row2[6] == 'N') {
 														$valordeb = $_POST['antivigact'];
 														$valorcred = 0;
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Actual", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Actual", (float) $valordeb, (float) $valorcred));
 													}
 												}
 											}
@@ -1807,18 +1807,18 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														//si el total es negativo
 														if ($sumtop < 0) {
 															if (\App\LegacyNumber::of($_POST['industria']) > 0) {
-																$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce  ICA con el saldo del contribuyente", (float) $totalica, 0.0));
+																$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce  ICA con el saldo del contribuyente", (float) $totalica, 0.0));
 															}
 															if (\App\LegacyNumber::of($_POST['bomberil']) > 0) {
-																$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce Bomberil con el saldo del contribuyente", (float) $totalbombe, 0.0));
+																$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce Bomberil con el saldo del contribuyente", (float) $totalbombe, 0.0));
 															}
 															if (\App\LegacyNumber::of($_POST['avisos']) > 0) {
-																$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce Avisos con el saldo del contribuyente", (float) $totalavisos, 0.0));
+																$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Cruce Avisos con el saldo del contribuyente", (float) $totalavisos, 0.0));
 															}
 														} else {
 															$valordeb = $_POST['antivigant'];
 															$valorcred = 0;
-															$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Anterior", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Anticipo vigencia Anterior", (float) $valordeb, (float) $valorcred));
 														}
 													}
 												}
@@ -1835,11 +1835,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														//Debito
 														$valordeb = $totaldesica;
 														$valorcred = 0;
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Descuento Industria y Comercio $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Descuento Industria y Comercio $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 														//Credito
 														$valordeb = 0;
 														$valorcred = $totaldesica;
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaindustria, (string) $_POST['tercero'], (string) $row2[5], "Descuento Industria y Comercio $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaindustria, (string) $_POST['tercero'], (string) $row2[5], "Descuento Industria y Comercio $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 													}
 												}
 											}
@@ -1855,11 +1855,11 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														//Debito
 														$valordeb = $_POST['id36b'];
 														$valorcred = 0;
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Descuento Avisos y Tableros $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Descuento Avisos y Tableros $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 														//Credito
 														$valordeb = 0;
 														$valorcred = $_POST['id36b'];
-														$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaavisos, (string) $_POST['tercero'], (string) $row2[5], "Descuento Avisos y Tableros $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaavisos, (string) $_POST['tercero'], (string) $row2[5], "Descuento Avisos y Tableros $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 													}
 												}
 											}
@@ -1878,7 +1878,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $indinteres;
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Industria y Comercio " . $_POST['ageliquida'], (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Industria y Comercio " . $_POST['ageliquida'], (float) $valordeb, (float) $valorcred));
 												}
 											}
 
@@ -1893,7 +1893,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $indinteres;
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Industria y Comercio " . $_POST['ageliquida'], (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Industria y Comercio " . $_POST['ageliquida'], (float) $valordeb, (float) $valorcred));
 												}
 											}
 										}
@@ -1911,14 +1911,14 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 														$valorcred = $aviinteres;
 														$valordeb = 0;
 													}
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Avisos y Tableros " . $_POST['ageliquida'], (float) $valordeb, (float) $valorcred));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Intereses Avisos y Tableros " . $_POST['ageliquida'], (float) $valordeb, (float) $valorcred));
 												}
 											}
 										}
 									}break;
 								}
 							}
-							$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 							if ($resultadoComprobante['status']) {
 								$linkbd->commit();
 								echo "
@@ -2019,8 +2019,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 			/* The reversal (type 2003) is the type 3 voucher's lines swapped, written through VoucherStore with its header, in the same transaction as the document. */
 			$linkbd->begin_transaction();
 			try {
-				(new \App\Accounting\Voucher\VoucherStore($linkbd))->addReversal(new \App\Accounting\Voucher\VoucherKey(3, (int) $vid), $fechaf, (string) $vconcepto, \App\Accounting\Voucher\HeaderTotals::DebitCredit, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->addReversal(new \Modules\Contabilidad\Comprobante\ComprobanteKey(3, (int) $vid), $fechaf, (string) $vconcepto, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
+			} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 				$linkbd->rollback();
 				$errorReversion = $e->getMessage();
 			}

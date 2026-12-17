@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the Excel of the voucher search screen is now
- * App\Accounting\Voucher\VoucherSpreadsheet, built from the stored voucher instead of
+ * Modules\Contabilidad\Comprobante\ComprobanteSpreadsheet, built from the stored voucher instead of
  * the lines the browser posted; Comprobante::excelBuscar() no longer renders
  * this view.
  */

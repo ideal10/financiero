@@ -7,15 +7,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\AccountSearch;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\TrialBalance\TrialBalanceCalculator;
-use App\Accounting\TrialBalance\TrialBalancePdf;
-use App\Accounting\TrialBalance\TrialBalanceReport;
-use App\Accounting\TrialBalance\TrialBalanceRequest;
-use App\Accounting\TrialBalance\TrialBalanceResult;
-use App\Accounting\TrialBalance\TrialBalanceSource;
-use App\Accounting\TrialBalance\TrialBalanceSpreadsheet;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaPdf;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaReport;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaRequest;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaResult;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaSource;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -24,7 +24,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Reportes > Balance de prueba NICSP. Replaces
  * cont-balancepruebanicsp.php; the numbers come from
- * App\Accounting\TrialBalance, which reproduces the legacy screen. This
+ * Modules\Contabilidad\BalancePrueba, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class BalancePruebaController extends Controller
@@ -76,21 +76,21 @@ class BalancePruebaController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'niveles' => array_keys((new TrialBalanceCalculator($connection))->levels()),
-            'centros' => (new CostCenterRepository($connection))->active(ownEntityOnly: true),
-            'externos' => TrialBalanceSource::externalEntities(),
+            'niveles' => array_keys((new BalancePruebaCalculator($connection))->levels()),
+            'centros' => (new CentroCostoRepository($connection))->active(ownEntityOnly: true),
+            'externos' => BalancePruebaSource::externalEntities(),
         ]);
     }
 
     /**
-     * POST the filters (see TrialBalanceRequest).
+     * POST the filters (see BalancePruebaRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         try {
-            $result = $this->calculate(TrialBalanceRequest::fromInput($_POST));
+            $result = $this->calculate(BalancePruebaRequest::fromInput($_POST));
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -112,7 +112,7 @@ class BalancePruebaController extends Controller
         $this->requirePermission();
 
         try {
-            $request = TrialBalanceRequest::fromInput($_POST);
+            $request = BalancePruebaRequest::fromInput($_POST);
             $result = $this->calculate($request);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
@@ -122,8 +122,8 @@ class BalancePruebaController extends Controller
 
         $connection = Database::mysqli();
         $criteria = $request->criteria;
-        $costCenter = $request->externalCode !== '' ? (new CostCenterRepository($connection))->activeName($request->externalCode) ?? '' : '';
-        $report = TrialBalanceReport::fromResult(
+        $costCenter = $request->externalCode !== '' ? (new CentroCostoRepository($connection))->activeName($request->externalCode) ?? '' : '';
+        $report = BalancePruebaReport::fromResult(
             $result,
             $criteria->accountFrom,
             $criteria->accountTo,
@@ -138,16 +138,16 @@ class BalancePruebaController extends Controller
         };
     }
 
-    private function calculate(TrialBalanceRequest $request): TrialBalanceResult
+    private function calculate(BalancePruebaRequest $request): BalancePruebaResult
     {
-        $source = TrialBalanceSource::resolve($request->source, $request->externalCode);
+        $source = BalancePruebaSource::resolve($request->source, $request->externalCode);
 
-        return (new TrialBalanceCalculator(Database::mysqli()))->calculate($request->criteria, $source->ledgers, $source->aggregate);
+        return (new BalancePruebaCalculator(Database::mysqli()))->calculate($request->criteria, $source->ledgers, $source->aggregate);
     }
 
-    private function pdf(TrialBalanceReport $report, mysqli $connection): never
+    private function pdf(BalancePruebaReport $report, mysqli $connection): never
     {
-        $pdf = (new TrialBalancePdf(
+        $pdf = (new BalancePruebaPdf(
             Issuer::current($connection),
             $report,
             Branding::logoPath(),
@@ -155,15 +155,15 @@ class BalancePruebaController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             $this->now(),
         ))->build();
-        $pdf->render()->Output(TrialBalancePdf::FILE_NAME, 'I');
+        $pdf->render()->Output(BalancePruebaPdf::FILE_NAME, 'I');
         die();
     }
 
-    private function excel(TrialBalanceReport $report, mysqli $connection): never
+    private function excel(BalancePruebaReport $report, mysqli $connection): never
     {
-        $spreadsheet = (new TrialBalanceSpreadsheet(Issuer::current($connection), $report, $this->now(), Branding::logoPath()))->build();
+        $spreadsheet = (new BalancePruebaSpreadsheet(Issuer::current($connection), $report, $this->now(), Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.TrialBalanceSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.BalancePruebaSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -179,13 +179,13 @@ class BalancePruebaController extends Controller
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose name
-     * has it, each under the Mayor accounts above it (AccountSearch).
+     * has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

@@ -144,8 +144,8 @@
          * @return array{status: bool, msg: string}
          */
         public function save_voucher(int $consecutivo, string $userDocument): array {
-            $key = new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, $consecutivo);
-            $result = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($key, \App\Database::mysqli(), $userDocument);
+            $key = new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->tipoComprobante, $consecutivo);
+            $result = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($key, \App\Database::mysqli(), $userDocument);
             if ($result["status"]) {
                 $this->commit();
                 $this->create_auditoria("Crear", $consecutivo);
@@ -166,8 +166,8 @@
         }
 
         private function insert_cont_cab($consecutivo, $fecha, $detalle) {
-            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
-                new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $consecutivo),
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+                new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->tipoComprobante, (int) $consecutivo),
                 (string) $fecha,
                 (string) $detalle
             );
@@ -186,12 +186,12 @@
             $row_centro_costo = $this->select($sql_centro_costo);
             $cc = $row_centro_costo["id_cc"];
 
-            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $consecutivo));
+            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get(new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->tipoComprobante, (int) $consecutivo));
             $detail = "Legalizacion comision por concepto $concepto";
             //Debito
-            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta, (string) $tercero, (string) $cc, $detail, (float) $valor, 0.0));
+            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta, (string) $tercero, (string) $cc, $detail, (float) $valor, 0.0));
             // Credito
-            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCred, (string) $docBeneficiario, (string) $cc, $detail, 0.0, (float) $valor));
+            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaCred, (string) $docBeneficiario, (string) $cc, $detail, 0.0, (float) $valor));
         }
 
         private function create_auditoria(string $accion, int $consecutivo) {
@@ -214,8 +214,8 @@
             $request = $this->update($sql, ["$status"]);
 
             if ($status == "N") {
-                $result = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
-                    new \App\Accounting\Voucher\VoucherKey($this->tipoComprobante, (int) $consecutivo),
+                $result = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+                    new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->tipoComprobante, (int) $consecutivo),
                     \App\Database::mysqli(),
                     $userDocument
                 );

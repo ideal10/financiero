@@ -715,15 +715,15 @@ date_default_timezone_set("America/Bogota");
             try {
                 $voucherLines = [];
                 for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
-                    $voucherLines[] = \App\Accounting\Voucher\VoucherLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
+                    $voucherLines[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['dcuentas'][$x], (string) $_POST['dterceros'][$x], (string) $_POST['dccs'][$x], (string) $_POST['ddetalles'][$x], (float) $_POST['ddebitos'][$x], (float) $_POST['dcreditos'][$x]);
                 }
-                $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']);
-                (new \App\Accounting\Voucher\VoucherStore($linkbd))->create($voucherKey->type, $voucherKey->number, (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \App\Accounting\Voucher\HeaderTotals::DebitCredit, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $_POST['tipocomprobante'], (int) $_POST['ncomp']);
+                (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->create($voucherKey->type, $voucherKey->number, (string) $fechaf, (string) $_POST['concepto'], $voucherLines, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
                 echo "<script>despliegamodalm('visible','3','Se ha almacenado el Encabezado del Comprobante con Exito');</script>";
                 echo "<script>despliegamodalm('visible','3','Para MODIFICAR el Comprobante Creado Vaya a Buscar Comprobante dando Click en la Lupa de la Barra de Herramientas');</script>";
                 echo "<script>despliegamodalm('visible','1','Se ha almacenado el detalle con Exito ');</script>";
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite | \InvalidArgumentException $e) {
-                $mensajeError = $e instanceof \App\Accounting\Voucher\InvalidVoucherWrite ? $e->getMessage() : 'Seleccione el tipo y el numero del comprobante';
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite | \InvalidArgumentException $e) {
+                $mensajeError = $e instanceof \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite ? $e->getMessage() : 'Seleccione el tipo y el numero del comprobante';
                 echo "<script>despliegamodalm('visible','2'," . json_encode($mensajeError, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
             }
         }

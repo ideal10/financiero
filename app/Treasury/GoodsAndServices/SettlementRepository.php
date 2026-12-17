@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\GoodsAndServices;
 
-use App\Accounting\LegacyNames;
+use Modules\Contabilidad\LegacyNames;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Query;

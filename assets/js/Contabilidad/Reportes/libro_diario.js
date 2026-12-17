@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Libros oficiales > Libro diario. The lines come from
  * app/Http/Controllers/Contabilidad/Reportes/LibroDiarioController.php, which computes them
- * through App\Accounting\GeneralJournal like the legacy cont-librodiario.php.
+ * through Modules\Contabilidad\LibroDiario like the legacy cont-librodiario.php.
  * Opened with ?periodo1=&anio=&orden=&resumido= (as the screen leaves its
  * URL after Generar) it generates right away.
  */

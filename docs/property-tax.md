@@ -148,7 +148,7 @@ the bridge account, cash account and environmental-surcharge setting from
 
 All require the inbound bearer token (`ams_require_inbound_token()`).
 
-Every voucher is written through `App\Accounting\Voucher\VoucherStore`, so it
+Every voucher is written through `Modules\Contabilidad\Comprobante\ComprobanteStore`, so it
 must balance, its type and number must be free among active vouchers, and its
 period must be open. The endpoints that write or void a voucher, but for the
 electronic payments, **require `user_document`**: the ID document of the AMS

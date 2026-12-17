@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "update pptorp set saldo=saldo+$vpa where vigencia='" . $vigop . "' and consvigencia=$rpe and tipo_mov='201' ";
 						mysqli_query($linkbd, $sqlr);
-						$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(11, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
+						$resultadoAnulacion = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(11, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
 						if ($resultadoAnulacion['status']) {
 							$linkbd->commit();
 						} else {
@@ -683,7 +683,7 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "update pptorp set saldo=saldo+$vpa where vigencia='" . $vigop . "' and consvigencia=$rpe and tipo_mov='201' ";
 						mysqli_query($linkbd, $sqlr);
-						$resultadoAnulacion = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(11, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
+						$resultadoAnulacion = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(11, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
 						if ($resultadoAnulacion['status']) {
 							$linkbd->commit();
 						} else {

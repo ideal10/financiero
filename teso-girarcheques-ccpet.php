@@ -1245,8 +1245,8 @@ if (!empty($arrNotificacion)) {
 
                             //***********crear el contabilidad
                             /* The voucher (type 6, the disbursement's number) is written through VoucherStore, in the disbursement's transaction. */
-                            $voucherKey = new \App\Accounting\Voucher\VoucherKey(6, (int) $ideg);
-                            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+                            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(6, (int) $ideg);
+                            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
                             $valopb = 0;
                             $sqt = "SELECT *FROM tesoordenpago WHERE id_orden='$_POST[orden]' AND tipo_mov='201'";
                             $resp = mysqli_query($linkbd, $sqt);
@@ -1316,7 +1316,7 @@ if (!empty($arrNotificacion)) {
                                                 $row1 = ($rst ? mysqli_fetch_assoc($rst) : null);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], round($valordes, 2), 0.0));
+                                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], round($valordes, 2), 0.0));
                                                 }
 
                                                 //concepto contable //********************************************* */
@@ -1332,7 +1332,7 @@ if (!empty($arrNotificacion)) {
                                                 $row1 = ($rst ? mysqli_fetch_assoc($rst) : null);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
+                                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
                                                 }
 
                                                 //concepto contable //********************************************* */
@@ -1348,7 +1348,7 @@ if (!empty($arrNotificacion)) {
                                                 $row1 = ($rst ? mysqli_fetch_assoc($rst) : null);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
+                                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
                                                 }
 
 
@@ -1376,7 +1376,7 @@ if (!empty($arrNotificacion)) {
                                             //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
 
                                             if ($row1['cuenta'] != '' && $valordes > 0) {
-                                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
+                                                $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
                                             }
 
                                             $realizaCausacion = 0;
@@ -1401,9 +1401,9 @@ if (!empty($arrNotificacion)) {
                                                 $row1 = ($rst ? mysqli_fetch_assoc($rst) : null);
                                                 if ($row1['cuenta'] != '' && $valordes > 0) {
                                                     //echo "Hola 5  ";
-                                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], round($valordes, 2), 0.0));
+                                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], round($valordes, 2), 0.0));
                                                     if ($valorProcentaje <= 100) {
-                                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
+                                                        $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, 'Descuento ' . $gdndescuentos[$x], 0.0, round($valordes, 2)));
                                                     }
                                                 }
                                             }
@@ -1450,7 +1450,7 @@ if (!empty($arrNotificacion)) {
                                     $valneto = \App\LegacyNumber::of($valneto) - (generaRetenciones($_POST['orden'], $_POST['dvalores'][$x]));
                                 }
                                 if (\App\LegacyNumber::of($valneto) > 0) {
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaDebito'][$x], (string) $_POST['tercero'], (string) $cc, 'Pago ' . $_POST['dncuentas'][$x], (float) $valneto, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentaDebito'][$x], (string) $_POST['tercero'], (string) $cc, 'Pago ' . $_POST['dncuentas'][$x], (float) $valneto, 0.0));
                                     $valorades += \App\LegacyNumber::of($valneto);
                                 }
 
@@ -1465,7 +1465,7 @@ if (!empty($arrNotificacion)) {
                                         $resi = mysqli_query($linkbd, $sqlri);
                                         $rowi = ($resi ? mysqli_fetch_row($resi) : null);
                                         if ($totdes > 0) {
-                                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowi[2], (string) $_POST['tercero'], (string) $cc, 'Pago Banco ' . $_POST['dncuentas'][$x], 0.0, (float) $totdes, ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
+                                            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowi[2], (string) $_POST['tercero'], (string) $cc, 'Pago Banco ' . $_POST['dncuentas'][$x], 0.0, (float) $totdes, ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
                                         }
                                     } else {
                                         $sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['codingreso'] . "' and vigencia='$vigegreso'";
@@ -1484,7 +1484,7 @@ if (!empty($arrNotificacion)) {
                                                     if ($rowc[3] == 'N') {
                                                         if ($rowc[6] == 'S') {
                                                             if ($totdes > 0) {
-                                                                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $cc, 'Pago Banco ' . $_POST['dncuentas'][$x], 0.0, (float) $totdes, ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
+                                                                $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $cc, 'Pago Banco ' . $_POST['dncuentas'][$x], 0.0, (float) $totdes, ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
                                                             }
                                                         }
                                                     }
@@ -1494,13 +1494,13 @@ if (!empty($arrNotificacion)) {
                                     }
                                 } else {
                                     if ($totdes > 0) {
-                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $cc, 'Pago Banco ' . $_POST['dncuentas'][$x], 0.0, round($totdes, 2), ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
+                                        $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $cc, 'Pago Banco ' . $_POST['dncuentas'][$x], 0.0, round($totdes, 2), ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
                                     }
                                 }
                             }
 
                             try {
-                                $storedVoucher = \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                                $storedVoucher = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
                                 $sqlr = "update tesoegresos set id_comp=$storedVoucher->headerId where id_egreso=$ideg and tipo_mov='201' ";
                                 mysqli_query($linkbd, $sqlr);
                                 $linkbd->commit();
@@ -1508,7 +1508,7 @@ if (!empty($arrNotificacion)) {
                                 create_auditoria("Crear", $_POST['egreso']);
 
                                 echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
-                            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                                 $linkbd->rollback();
                                 echo "<script>despliegamodalm('visible','2'," . json_encode('No se pudo almacenar el Egreso: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                             }
@@ -1552,7 +1552,7 @@ if (!empty($arrNotificacion)) {
                     cargartrazas('teso', 'tesoordenpago', 'update', "$op", '', $op, '', '', $sqlr);
 
                     try {
-                        (new \App\Accounting\Voucher\VoucherStore($linkbd))->addReversal(new \App\Accounting\Voucher\VoucherKey(6, (int) $_POST['egreso']), $fechaf, (string) $_POST['descripcion'], \App\Accounting\Voucher\HeaderTotals::DebitCredit, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                        (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->addReversal(new \Modules\Contabilidad\Comprobante\ComprobanteKey(6, (int) $_POST['egreso']), $fechaf, (string) $_POST['descripcion'], \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
                         $linkbd->commit();
 
                         cargartrazas('conta', 'comprobante_cab', 'insert', $_POST['egreso'], '2006', $_POST['egreso'], '', $_POST['descripcion'], 'VoucherStore::addReversal 6 ' . $_POST['egreso']);
@@ -1560,7 +1560,7 @@ if (!empty($arrNotificacion)) {
                         create_auditoria("Reversar", $_POST['egreso']);
 
                         echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha reversado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table><script>funcionmensaje();</script>";
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $linkbd->rollback();
                         echo "<script>despliegamodalm('visible','2'," . json_encode('No se pudo reversar el Egreso: ' . $e->getMessage(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }

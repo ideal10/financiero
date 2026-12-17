@@ -4,7 +4,7 @@
  * entradas almacén: one script for the two screens, told apart by the report
  * (`reporte`) the view leaves in #reporte-trazabilidad. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php,
- * which computes it through App\Accounting\WarehouseTraceability like the
+ * which computes it through Modules\Contabilidad\TrazabilidadAlmacen like the
  * legacy cont-trazabilidadRadicados.php and
  * cont-trazabilidadEntradasAlmacen.php, and exports it to Excel with the
  * filters of the last Buscar. Opened with ?fecha=&fecha2= (as the screen

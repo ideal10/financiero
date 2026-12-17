@@ -7,16 +7,16 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\GeneralLedger\GeneralLedgerCalculator;
-use App\Accounting\GeneralLedger\GeneralLedgerCriteria;
-use App\Accounting\GeneralLedger\GeneralLedgerCsv;
-use App\Accounting\GeneralLedger\GeneralLedgerPdf;
-use App\Accounting\GeneralLedger\GeneralLedgerRequest;
-use App\Accounting\GeneralLedger\GeneralLedgerResult;
-use App\Accounting\GeneralLedger\GeneralLedgerSpreadsheet;
-use App\Accounting\MonthRepository;
-use App\Accounting\UnlockedYearRepository;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\LibroMayor\LibroMayorCalculator;
+use Modules\Contabilidad\LibroMayor\LibroMayorCriteria;
+use Modules\Contabilidad\LibroMayor\LibroMayorCsv;
+use Modules\Contabilidad\LibroMayor\LibroMayorPdf;
+use Modules\Contabilidad\LibroMayor\LibroMayorRequest;
+use Modules\Contabilidad\LibroMayor\LibroMayorResult;
+use Modules\Contabilidad\LibroMayor\LibroMayorSpreadsheet;
+use Modules\Contabilidad\MesRepository;
+use Modules\Contabilidad\VigenciaDesbloqueadaRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -25,7 +25,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Reportes > Libros oficiales > Libro mayor y balances.
  * Replaces cont-mayorybalance.php, which now forwards here; the numbers
- * come from App\Accounting\GeneralLedger, which reproduces the legacy
+ * come from Modules\Contabilidad\LibroMayor, which reproduces the legacy
  * screen. This controller only reads the request and answers.
  */
 class LibroMayorController extends Controller
@@ -80,22 +80,22 @@ class LibroMayorController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'niveles' => array_keys((new GeneralLedgerCalculator($connection))->levels()),
-            'meses' => (new MonthRepository($connection))->active(),
-            'anios' => (new UnlockedYearRepository($connection))->unlocked(),
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'niveles' => array_keys((new LibroMayorCalculator($connection))->levels()),
+            'meses' => (new MesRepository($connection))->active(),
+            'anios' => (new VigenciaDesbloqueadaRepository($connection))->unlocked(),
+            'centros' => (new CentroCostoRepository($connection))->active(),
         ]);
     }
 
     /**
-     * POST the filters (see GeneralLedgerRequest).
+     * POST the filters (see LibroMayorRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         try {
-            $result = $this->calculate(GeneralLedgerRequest::criteria($_POST));
+            $result = $this->calculate(LibroMayorRequest::criteria($_POST));
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -116,7 +116,7 @@ class LibroMayorController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = GeneralLedgerRequest::criteria($_POST);
+            $criteria = LibroMayorRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -128,17 +128,17 @@ class LibroMayorController extends Controller
 
         if ($format === 'csv') {
             header('Content-Type: text/csv; charset=utf-8');
-            header('Content-Disposition: attachment;filename="'.GeneralLedgerCsv::fileName($criteria->level).'"');
-            echo (new GeneralLedgerCsv($result))->build();
+            header('Content-Disposition: attachment;filename="'.LibroMayorCsv::fileName($criteria->level).'"');
+            echo (new LibroMayorCsv($result))->build();
             die();
         }
 
         $monthName = $this->monthName($connection, $criteria->month);
-        $costCenterName = $criteria->costCenterFilter() !== '' ? (new CostCenterRepository($connection))->activeName($criteria->costCenter) ?? '' : '';
+        $costCenterName = $criteria->costCenterFilter() !== '' ? (new CentroCostoRepository($connection))->activeName($criteria->costCenter) ?? '' : '';
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
         if ($format === 'pdf') {
-            $pdf = (new GeneralLedgerPdf(
+            $pdf = (new LibroMayorPdf(
                 Issuer::current($connection),
                 $result,
                 $criteria,
@@ -149,21 +149,21 @@ class LibroMayorController extends Controller
                 (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
                 $now,
             ))->build();
-            $pdf->render()->Output(GeneralLedgerPdf::FILE_NAME, 'I');
+            $pdf->render()->Output(LibroMayorPdf::FILE_NAME, 'I');
             die();
         }
 
-        $spreadsheet = (new GeneralLedgerSpreadsheet(Issuer::current($connection), $result, $criteria, $monthName, $costCenterName, $now, Branding::logoPath()))->build();
+        $spreadsheet = (new LibroMayorSpreadsheet(Issuer::current($connection), $result, $criteria, $monthName, $costCenterName, $now, Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.GeneralLedgerSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.LibroMayorSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
     }
 
-    private function calculate(GeneralLedgerCriteria $criteria): GeneralLedgerResult
+    private function calculate(LibroMayorCriteria $criteria): LibroMayorResult
     {
-        return (new GeneralLedgerCalculator(Database::mysqli()))->calculate($criteria);
+        return (new LibroMayorCalculator(Database::mysqli()))->calculate($criteria);
     }
 
     /**
@@ -171,7 +171,7 @@ class LibroMayorController extends Controller
      */
     private function monthName(mysqli $connection, int $month): string
     {
-        foreach ((new MonthRepository($connection))->active() as $row) {
+        foreach ((new MesRepository($connection))->active() as $row) {
             if ($row['number'] === $month) {
                 return $row['name'];
             }
@@ -189,7 +189,7 @@ class LibroMayorController extends Controller
      */
     private function withFormatted(array $row): array
     {
-        foreach (GeneralLedgerResult::AMOUNTS as $key) {
+        foreach (LibroMayorResult::AMOUNTS as $key) {
             $row["{$key}_formato"] = number_format((float) $row[$key], 2);
         }
 

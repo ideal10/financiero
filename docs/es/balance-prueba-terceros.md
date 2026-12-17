@@ -68,17 +68,17 @@ apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyCalculator`:
+Lo calcula `Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosCalculator`:
 
 1. **Las cuentas** son las del balance de prueba
-   (`App\Accounting\TrialBalance\TrialBalanceCalculator`, ver
+   (`Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator`, ver
    `balance-prueba.md`), con las mismas consultas, siempre **sin** los
    comprobantes de cierre (tipo 13) y **sin** quitar reversiones: la página legacy
    no tenía Cierre ni Sin reversión. Se lee la base de la entidad.
 2. **Los terceros** de cada cuenta del nivel elegido: las líneas de esa cuenta
    exacta en el periodo, de comprobantes aprobados (estado 1) de todos los tipos
    menos 101, 102 y 103, de los centros de costo elegidos, sumadas por tercero.
-   El nombre es el de `buscatercero()` (`App\Accounting\LegacyNames`).
+   El nombre es el de `buscatercero()` (`Modules\Contabilidad\LegacyNames`).
 3. **Orden de los terceros:** el de la consulta legacy, por una fecha que la
    base de datos escoge entre las líneas de cada tercero (ver el error 6).
 
@@ -154,7 +154,7 @@ siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/TrialBalanceByThirdParty/`) cubren cada regla
+Los tests (`tests/Unit/Modules/Contabilidad/BalancePruebaTerceros/`) cubren cada regla
 y cada rareza sobre una base desechable.
 
 Además se comparó la lógica legacy (sus consultas y su ciclo, copiados tal
@@ -175,11 +175,11 @@ cuentas y totales.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/TrialBalanceByThirdParty/`: `TrialBalanceByThirdPartyCalculator`, `TrialBalanceByThirdPartyResult`, `TrialBalanceByThirdPartyEntry` |
+| Cálculo | `modules/Contabilidad/BalancePruebaTerceros/`: `TrialBalanceByThirdPartyCalculator`, `TrialBalanceByThirdPartyResult`, `TrialBalanceByThirdPartyEntry` |
 | Filtros, Excel y PDF | `TrialBalanceByThirdPartyRequest`, `TrialBalanceByThirdPartySpreadsheet`, `TrialBalanceByThirdPartyPdf` |
-| Compartido | `App\Accounting\TrialBalance\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\BalancePrueba\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
 | Vista | `Vistas/Contabilidad/Reportes/BalancePruebaTerceros/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/balance_prueba_terceros.js` |
-| Tests | `tests/Unit/Accounting/TrialBalanceByThirdParty/` |
+| Tests | `tests/Unit/Modules/Contabilidad/BalancePruebaTerceros/` |

@@ -31,8 +31,8 @@ class RecaudoIdentificadoModel extends Mysql{
      * @return array{status: bool, msg: string}
      */
     public function anularComprobanteCab($id, string $strCedula){
-        return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
-            new \App\Accounting\Voucher\VoucherKey(35, (int) $id),
+        return \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey(35, (int) $id),
             \App\Database::mysqli(),
             $strCedula
         );

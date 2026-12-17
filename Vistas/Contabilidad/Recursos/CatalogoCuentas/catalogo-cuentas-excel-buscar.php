@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: CatalogoCuentas::excelBuscar() builds the Excel with
- * App\Accounting\ChartOfAccounts\ChartOfAccountsSpreadsheet, in the
+ * Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasSpreadsheet, in the
  * interface palette and for the filters of the search.
  */
     use PhpOffice\PhpSpreadsheet\IOFactory;

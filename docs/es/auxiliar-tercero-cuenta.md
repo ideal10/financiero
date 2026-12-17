@@ -78,7 +78,7 @@ pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\ThirdPartyLedger\ThirdPartyLedgerCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaCalculator`.
 
 **Líneas del periodo.** Cada línea de comprobante activo (`estado = '1'`) del
 rango de cuentas cuyo tercero **contiene** el filtro:
@@ -162,7 +162,7 @@ Los números son los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/ThirdPartyLedger/`) cubren cada regla y cada
+Los tests (`tests/Unit/Modules/Contabilidad/AuxiliarTerceroCuenta/`) cubren cada regla y cada
 rareza sobre una base desechable.
 
 Además se comparó la lógica legacy (sus consultas y su ciclo, copiados tal
@@ -183,11 +183,11 @@ totales.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/ThirdPartyLedger/`: `ThirdPartyLedgerCalculator`, `ThirdPartyLedgerCriteria`, `ThirdPartyLedgerEntry`, `ThirdPartyLedgerResult` |
+| Cálculo | `modules/Contabilidad/AuxiliarTerceroCuenta/`: `ThirdPartyLedgerCalculator`, `ThirdPartyLedgerCriteria`, `ThirdPartyLedgerEntry`, `ThirdPartyLedgerResult` |
 | Filtros y Excel | `ThirdPartyLedgerRequest`, `ThirdPartyLedgerSpreadsheet` |
-| Compartido | `App\Accounting\LegacyNames`, `App\Accounting\ThirdPartySearch`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero-cuenta` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarTerceroCuenta/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_tercero_cuenta.js` |
-| Tests | `tests/Unit/Accounting/ThirdPartyLedger/` |
+| Tests | `tests/Unit/Modules/Contabilidad/AuxiliarTerceroCuenta/` |

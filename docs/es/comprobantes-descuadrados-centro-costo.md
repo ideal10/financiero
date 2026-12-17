@@ -64,7 +64,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\UnbalancedVouchersByCostCenter\UnbalancedVouchersByCostCenterCalculator`,
+`Modules\Contabilidad\ComprobantesDescuadradosCentroCosto\ComprobantesDescuadradosCentroCostoCalculator`,
 con las tres consultas legacy tal cual, sobre `comprobante_cab` y
 `comprobante_det`:
 
@@ -162,7 +162,7 @@ Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/UnbalancedVouchersByCostCenter/`) cubren
+Los tests (`tests/Unit/Modules/Contabilidad/ComprobantesDescuadradosCentroCosto/`) cubren
 cada regla y cada rareza sobre una base desechable.
 
 Además, se ejecutó la lógica de la página legacy, con su SQL tal cual, y se
@@ -187,11 +187,11 @@ esquema aparte.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/UnbalancedVouchersByCostCenter/`: `UnbalancedVouchersByCostCenterCalculator`, `UnbalancedVouchersByCostCenterEntry`, `UnbalancedCostCenterIssue`, `UnbalancedVouchersByCostCenterResult` |
-| Filtros | `App\Accounting\UnbalancedVouchers\UnbalancedVouchersRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
-| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/ComprobantesDescuadradosCentroCosto/`: `UnbalancedVouchersByCostCenterCalculator`, `UnbalancedVouchersByCostCenterEntry`, `UnbalancedCostCenterIssue`, `UnbalancedVouchersByCostCenterResult` |
+| Filtros | `Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCostoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_descuadrados_centro_costo.js` |
-| Tests | `tests/Unit/Accounting/UnbalancedVouchersByCostCenter/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComprobantesDescuadradosCentroCosto/` |

@@ -73,7 +73,7 @@ conservados*).
 2. Revisa que el número no exista en ningún movimiento: "Ya Existe un Recibo
    con este numero".
 3. En una sola transacción escribe el comprobante tipo 27 con
-   `App\Accounting\Voucher\VoucherStore`, con los totales del encabezado como
+   `Modules\Contabilidad\Comprobante\ComprobanteStore`, con los totales del encabezado como
    suma de débitos y créditos. Por cada línea y por cada fila de
    `tesoingresos_det` de la vigencia más reciente del ingreso, toma la
    parametrización del concepto contable (`conceptoscontables_det`, módulo 4,

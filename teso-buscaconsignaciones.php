@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
                 $row = ($resp ? mysqli_fetch_row($resp) : null);
                 /* The voucher (type 8) is annulled through VoucherStore, header and lines keeping their amounts, in one transaction with the consignment. */
                 $linkbd->begin_transaction();
-                $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(8, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+                $resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(8, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
                 if (!$resultado['status']) {
                     $linkbd->rollback();
                     echo "<script>despliegamodalm('visible','2'," . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

@@ -352,21 +352,21 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 		 * the active voucher is rewritten with its lines plus the adjustment, or
 		 * created with the adjustment when the payment has none. Answers ['status', 'msg'].
 		 */
-		$repararComprobante = function (\App\Accounting\Voucher\VoucherKey $voucherKey, string $fecha, string $concepto, array $lineas) use ($linkbd): array {
-			$store = new \App\Accounting\Voucher\VoucherStore($linkbd);
-			$guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+		$repararComprobante = function (\Modules\Contabilidad\Comprobante\ComprobanteKey $voucherKey, string $fecha, string $concepto, array $lineas) use ($linkbd): array {
+			$store = new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd);
+			$guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
 			try {
 				$cabecera = $store->reader()->activeHeader($voucherKey);
 				if ($cabecera !== null) {
 					$store->update($voucherKey, $cabecera->date, $cabecera->concept, [...$store->reader()->lines($voucherKey), ...$lineas], $guard);
 				} elseif ($store->reader()->headerDates($voucherKey) === []) {
-					$store->create($voucherKey->type, $voucherKey->number, $fecha, $concepto, $lineas, \App\Accounting\Voucher\HeaderTotals::DebitCredit, $guard);
+					$store->create($voucherKey->type, $voucherKey->number, $fecha, $concepto, $lineas, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, $guard);
 				} else {
-					return ['status' => false, 'msg' => \App\Accounting\Voucher\VoucherStore::ALREADY_ANNULLED];
+					return ['status' => false, 'msg' => \Modules\Contabilidad\Comprobante\ComprobanteStore::ALREADY_ANNULLED];
 				}
 
 				return ['status' => true, 'msg' => ''];
-			} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+			} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 				return ['status' => false, 'msg' => $e->getMessage()];
 			}
 		};
@@ -397,19 +397,19 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 				if ($_POST['diferencia'] > 0) {
 					$valorAjuste = (float) $_POST['diferencia'];
 					$lineasAjuste = [
-						\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
-						\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+						\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+						\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
 					];
 				} else {
 
 					$_POST['diferencia'] = $_POST['diferencia'] * -1;
 					$valorAjuste = (float) $_POST['diferencia'];
 					$lineasAjuste = [
-						\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
-						\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
+						\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, $valorAjuste, 0.0),
+						\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, $valorAjuste),
 					];
 				}
-				$resultado = $repararComprobante(new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $_POST['codigoComprobante']), (string) ($rowsp['fecha_recaudo'] ?? ''), $detalleAjuste, $lineasAjuste);
+				$resultado = $repararComprobante(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $codigoComprobante, (int) $_POST['codigoComprobante']), (string) ($rowsp['fecha_recaudo'] ?? ''), $detalleAjuste, $lineasAjuste);
 
 				if ($resultado['status']) {
 					echo "
@@ -486,19 +486,19 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-factura-doce.php")) {
 
 						$diferencia = round($diferencia, 2);
 						$lineasAjuste = [
-							\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, (float) $diferencia, 0.0),
-							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, (float) $diferencia),
+							\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, (float) $diferencia, 0.0),
+							\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, (float) $diferencia),
 						];
 					} else {
 
 						$diferencia = $diferencia * -1;
 						$diferencia = round($diferencia, 2);
 						$lineasAjuste = [
-							\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, (float) $diferencia, 0.0),
-							\App\Accounting\Voucher\VoucherLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, (float) $diferencia),
+							\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, $terceroAjuste, $ccAjuste, $detalleAjuste, (float) $diferencia, 0.0),
+							\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaBancaria, $terceroAjuste, $ccAjuste, $detalleAjuste, 0.0, (float) $diferencia),
 						];
 					}
-					$resultado = $repararComprobante(new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $rowsp['codigo_recaudo']), (string) $rowsp['fecha_recaudo'], $detalleAjuste, $lineasAjuste);
+					$resultado = $repararComprobante(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $codigoComprobante, (int) $rowsp['codigo_recaudo']), (string) $rowsp['fecha_recaudo'], $detalleAjuste, $lineasAjuste);
 					if (!$resultado['status']) {
 						$erroresReflejo[] = $rowsp['codigo_recaudo'] . ': ' . $resultado['msg'];
 					}

@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonCalculator;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonEntry;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherComparisonSpreadsheet;
-use App\Accounting\IncomeVoucherComparison\IncomeVoucherSource;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
+use Modules\Contabilidad\ComparacionIngresos\ComparacionIngresosCalculator;
+use Modules\Contabilidad\ComparacionIngresos\ComparacionIngresosEntry;
+use Modules\Contabilidad\ComparacionIngresos\ComparacionIngresosSpreadsheet;
+use Modules\Contabilidad\ComparacionIngresos\ComparacionIngresosSource;
+use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -29,8 +29,8 @@ use App\Storage\Branding;
  * cont-comparacion-liquidacionIngresosInternos.php and
  * cont-comparacion-liquidacionRecaudoTransferencia.php, which now forward
  * here; the seven screens are one, told apart by the source
- * (IncomeVoucherSource) their route renders and their requests post as
- * `fuente`. The rows come from App\Accounting\IncomeVoucherComparison, which
+ * (ComparacionIngresosSource) their route renders and their requests post as
+ * `fuente`. The rows come from Modules\Contabilidad\ComparacionIngresos, which
  * reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
@@ -56,37 +56,37 @@ class CompararIngresosContabilidadController extends Controller
 
     public function ingresosInternos(): void
     {
-        $this->reporte(IncomeVoucherSource::InternalIncome);
+        $this->reporte(ComparacionIngresosSource::InternalIncome);
     }
 
     public function recaudoPorClasificar(): void
     {
-        $this->reporte(IncomeVoucherSource::UnclassifiedCollection);
+        $this->reporte(ComparacionIngresosSource::UnclassifiedCollection);
     }
 
     public function recaudoTransferencias(): void
     {
-        $this->reporte(IncomeVoucherSource::TransferCollection);
+        $this->reporte(ComparacionIngresosSource::TransferCollection);
     }
 
     public function otrosRecaudos(): void
     {
-        $this->reporte(IncomeVoucherSource::OtherCollection);
+        $this->reporte(ComparacionIngresosSource::OtherCollection);
     }
 
     public function retencionesIca(): void
     {
-        $this->reporte(IncomeVoucherSource::IcaWithholding);
+        $this->reporte(ComparacionIngresosSource::IcaWithholding);
     }
 
     public function liquidacionIngresosInternos(): void
     {
-        $this->reporte(IncomeVoucherSource::InternalIncomeLiquidation);
+        $this->reporte(ComparacionIngresosSource::InternalIncomeLiquidation);
     }
 
     public function liquidacionRecaudoTransferencia(): void
     {
-        $this->reporte(IncomeVoucherSource::TransferCollectionLiquidation);
+        $this->reporte(ComparacionIngresosSource::TransferCollectionLiquidation);
     }
 
     /**
@@ -105,14 +105,14 @@ class CompararIngresosContabilidadController extends Controller
     }
 
     /**
-     * POST fuente (an IncomeVoucherSource), fecha and fecha2 (Y-m-d; blank
+     * POST fuente (an ComparacionIngresosSource), fecha and fecha2 (Y-m-d; blank
      * takes the legacy default).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
-        $source = IncomeVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionIngresosSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             $this->respond(['status' => false, 'msg' => 'La fuente de la comparación no es válida.']);
         }
@@ -123,19 +123,19 @@ class CompararIngresosContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new IncomeVoucherComparisonCalculator(Database::mysqli()))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (IncomeVoucherComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $entries = (new ComparacionIngresosCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionIngresosEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     /**
      * POST the filters of the last Comparar, fuente included: the Excel of
-     * the whole report (see IncomeVoucherComparisonSpreadsheet).
+     * the whole report (see ComparacionIngresosSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
-        $source = IncomeVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionIngresosSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             http_response_code(422);
             echo 'La fuente de la comparación no es válida.';
@@ -151,18 +151,18 @@ class CompararIngresosContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        (new IncomeVoucherComparisonSpreadsheet(
+        (new ComparacionIngresosSpreadsheet(
             Issuer::current($connection),
             $source,
             $dateFrom,
             $dateTo,
-            (new IncomeVoucherComparisonCalculator($connection))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo)),
+            (new ComparacionIngresosCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
     }
 
-    private function reporte(IncomeVoucherSource $source): void
+    private function reporte(ComparacionIngresosSource $source): void
     {
         $this->requirePermission();
 
@@ -194,7 +194,7 @@ class CompararIngresosContabilidadController extends Controller
      */
     private function dateRange(): array
     {
-        [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+        [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         if ($dateFrom > $dateTo) {
             throw new InvalidArgumentException('La Fecha Inicial no puede ser mayor a la Fecha Final');
         }

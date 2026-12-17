@@ -212,7 +212,7 @@ class ReversaFacturaController extends Controller
 
                 $arrResponse = ["status" => true,"msg" => "Guardado ha sido exitoso","id" => $documentoId];
 
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 $this->model->rollBack();
                 $arrResponse = ["status" => false,"msg" => "No se guardó la reversión: ".$e->getMessage()];
             } catch (Exception $e) {

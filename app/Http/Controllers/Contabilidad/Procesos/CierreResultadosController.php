@@ -6,23 +6,23 @@ use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\ResultsClosing\ResultsClosingCalculator;
-use App\Accounting\ResultsClosing\ResultsClosingCriteria;
-use App\Accounting\ResultsClosing\ResultsClosingRecorder;
-use App\Accounting\ResultsClosing\ResultsClosingRequest;
-use App\Accounting\ResultsClosing\ResultsClosingResult;
-use App\Accounting\ResultsClosing\ResultsClosingVoucher;
-use App\Accounting\UserFiscalYear;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\CierreResultados\CierreResultadosCalculator;
+use Modules\Contabilidad\CierreResultados\CierreResultadosCriteria;
+use Modules\Contabilidad\CierreResultados\CierreResultadosRecorder;
+use Modules\Contabilidad\CierreResultados\CierreResultadosRequest;
+use Modules\Contabilidad\CierreResultados\CierreResultadosResult;
+use Modules\Contabilidad\CierreResultados\ComprobanteCierreResultados;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 
 /**
  * Contabilidad > Procesos > Cierre de Resultados. Replaces
  * cont-cierreresultados.php; the balances and the voucher lines come from
- * App\Accounting\ResultsClosing, which reproduces the legacy page. This
+ * Modules\Contabilidad\CierreResultados, which reproduces the legacy page. This
  * controller only reads the request and answers. Like the legacy page,
  * saving recomputes the lines and needs only the menu option's read
  * permission.
@@ -78,8 +78,8 @@ class CierreResultadosController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'vigencias' => ResultsClosingRequest::fiscalYears((new UserFiscalYear($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'vigencias' => CierreResultadosRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
+            'centros' => (new CentroCostoRepository($connection))->active(),
         ]);
     }
 
@@ -90,7 +90,7 @@ class CierreResultadosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (ResultsClosingCalculator $calculator, ResultsClosingCriteria $criteria): ResultsClosingResult => $calculator->closing($criteria));
+        $this->respondStep(fn (CierreResultadosCalculator $calculator, CierreResultadosCriteria $criteria): CierreResultadosResult => $calculator->closing($criteria));
     }
 
     /**
@@ -101,7 +101,7 @@ class CierreResultadosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (ResultsClosingCalculator $calculator, ResultsClosingCriteria $criteria): ResultsClosingResult => $calculator->closing($criteria), ResultsClosingVoucher::Closing);
+        $this->respondStep(fn (CierreResultadosCalculator $calculator, CierreResultadosCriteria $criteria): CierreResultadosResult => $calculator->closing($criteria), ComprobanteCierreResultados::Closing);
     }
 
     /**
@@ -112,7 +112,7 @@ class CierreResultadosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (ResultsClosingCalculator $calculator, ResultsClosingCriteria $criteria): ResultsClosingResult => $calculator->transfer($criteria));
+        $this->respondStep(fn (CierreResultadosCalculator $calculator, CierreResultadosCriteria $criteria): CierreResultadosResult => $calculator->transfer($criteria));
     }
 
     /**
@@ -123,7 +123,7 @@ class CierreResultadosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (ResultsClosingCalculator $calculator, ResultsClosingCriteria $criteria): ResultsClosingResult => $calculator->transfer($criteria), ResultsClosingVoucher::Transfer);
+        $this->respondStep(fn (CierreResultadosCalculator $calculator, CierreResultadosCriteria $criteria): CierreResultadosResult => $calculator->transfer($criteria), ComprobanteCierreResultados::Transfer);
     }
 
     /**
@@ -131,25 +131,25 @@ class CierreResultadosController extends Controller
      * saves its lines; answers with the balances, formatted as the screen
      * shows them, and the voucher number.
      *
-     * @param  Closure(ResultsClosingCalculator, ResultsClosingCriteria): ResultsClosingResult  $step
+     * @param  Closure(CierreResultadosCalculator, CierreResultadosCriteria): CierreResultadosResult  $step
      */
-    private function respondStep(Closure $step, ?ResultsClosingVoucher $voucher = null): never
+    private function respondStep(Closure $step, ?ComprobanteCierreResultados $voucher = null): never
     {
         try {
-            $criteria = ResultsClosingRequest::criteria($_POST);
+            $criteria = CierreResultadosRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         set_time_limit(self::TIME_LIMIT);
         $connection = Database::mysqli();
-        $result = $step(new ResultsClosingCalculator($connection), $criteria);
+        $result = $step(new CierreResultadosCalculator($connection), $criteria);
 
         $number = null;
         if ($voucher !== null) {
             try {
-                $number = (new ResultsClosingRecorder($connection))->record($voucher, $criteria, $result->lines, WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')));
-            } catch (InvalidVoucherWrite $e) {
+                $number = (new CierreResultadosRecorder($connection))->record($voucher, $criteria, $result->lines, WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')));
+            } catch (InvalidComprobanteWrite $e) {
                 $this->respond(['status' => false, 'msg' => $e->getMessage()]);
             } catch (Throwable $e) {
                 error_log('Cierre de resultados: '.$e->getMessage());

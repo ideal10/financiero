@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Http\Controllers\Controller;
-use App\Accounting\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -150,7 +150,7 @@ class AnularReciboCajaController extends Controller
         try {
             (new CashReceiptAnnulment(
                 $connection,
-                new ClosedPeriod($connection),
+                new PeriodoCerrado($connection),
                 new ReceiptAnnulment($connection),
                 new AnnulmentRepository($connection),
             ))->annul($number, (string) ($_SESSION['cedulausu'] ?? ''));

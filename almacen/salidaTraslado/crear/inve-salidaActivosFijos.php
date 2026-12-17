@@ -79,8 +79,8 @@
             $sqlSalida= "INSERT INTO alm_salida_activos_cab (consecutivo, tipo_movimiento, fecha, descripcion, valor_total, estado) VALUES ($consecutivo, '203', '$fecha', '$descripcion', $total, 'S')";
             mysqli_query($linkbd, $sqlSalida);
 
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
-            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, (string) $descripcion);
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $tipoComprobante, (int) $consecutivo);
+            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fecha, (string) $descripcion);
 
             for ($i=0; $i < count((array) $_POST['listaArticulos']); $i++) { 
                 
@@ -119,13 +119,13 @@
                 mysqli_query($linkbd, $sqlSalidaDet);
     
                 $extra = ['asset_number' => (float) $codArticulo, 'quantity' => (float) $cantidadSalida, 'warehouse_location' => (string) $bodega];
-                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $nitEntidad, (string) $cc, 'Salida por traslado a activos fijos', (float) $valorTotal, 0.0, $extra));
-                $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $nitEntidad, (string) $cc, 'Salida por traslado a activos fijos', 0.0, (float) $valorTotal, $extra));
+                $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $nitEntidad, (string) $cc, 'Salida por traslado a activos fijos', (float) $valorTotal, 0.0, $extra));
+                $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaCredito, (string) $nitEntidad, (string) $cc, 'Salida por traslado a activos fijos', 0.0, (float) $valorTotal, $extra));
     
                 $out['insertaBien'] = true;
             }
 
-            $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+            $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
             if ($resultadoComprobante['status']) {
                 $linkbd->commit();
             } else {

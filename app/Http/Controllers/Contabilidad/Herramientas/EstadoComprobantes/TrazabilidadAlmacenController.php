@@ -7,15 +7,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\WarehouseTraceability\StockPurchaseTrace;
-use App\Accounting\WarehouseTraceability\StockPurchaseTraceCalculator;
-use App\Accounting\WarehouseTraceability\StockPurchaseTraceSpreadsheet;
-use App\Accounting\WarehouseTraceability\WarehouseEntryTrace;
-use App\Accounting\WarehouseTraceability\WarehouseEntryTraceCalculator;
-use App\Accounting\WarehouseTraceability\WarehouseEntryTraceSpreadsheet;
-use App\Accounting\WarehouseTraceability\WarehouseTraceabilityCriteria;
-use App\Accounting\WarehouseTraceability\WarehouseTraceabilityReport;
+use Modules\Contabilidad\ComprobanteReportRequest;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicado;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicadoCalculator;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicadoSpreadsheet;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaEntradaAlmacen;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaEntradaAlmacenCalculator;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaEntradaAlmacenSpreadsheet;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazabilidadAlmacenCriteria;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazabilidadAlmacenReport;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -27,8 +27,8 @@ use App\Storage\Branding;
  * cont-trazabilidadEntradasAlmacen.php (with their endpoint
  * vue/cont-trazabilidadRadicados.php), which now forward here; the two
  * screens share the filters and the view, told apart by the report
- * (WarehouseTraceabilityReport) their route renders and their requests post
- * as `reporte`. The rows come from App\Accounting\WarehouseTraceability,
+ * (TrazabilidadAlmacenReport) their route renders and their requests post
+ * as `reporte`. The rows come from Modules\Contabilidad\TrazabilidadAlmacen,
  * which reproduces the legacy endpoint. This controller only reads the
  * request and answers.
  */
@@ -54,12 +54,12 @@ class TrazabilidadAlmacenController extends Controller
 
     public function radicados(): void
     {
-        $this->reporte(WarehouseTraceabilityReport::StockPurchases);
+        $this->reporte(TrazabilidadAlmacenReport::StockPurchases);
     }
 
     public function entradas(): void
     {
-        $this->reporte(WarehouseTraceabilityReport::WarehouseEntries);
+        $this->reporte(TrazabilidadAlmacenReport::WarehouseEntries);
     }
 
     /**
@@ -78,14 +78,14 @@ class TrazabilidadAlmacenController extends Controller
     }
 
     /**
-     * POST reporte (a WarehouseTraceabilityReport), fecha and fecha2 (Y-m-d;
+     * POST reporte (a TrazabilidadAlmacenReport), fecha and fecha2 (Y-m-d;
      * blank takes the legacy default).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
-        $report = WarehouseTraceabilityReport::tryFrom((string) ($_POST['reporte'] ?? ''));
+        $report = TrazabilidadAlmacenReport::tryFrom((string) ($_POST['reporte'] ?? ''));
         if ($report === null) {
             $this->respond(['status' => false, 'msg' => 'El reporte no es válido.']);
         }
@@ -98,20 +98,20 @@ class TrazabilidadAlmacenController extends Controller
 
         $this->respond([
             'status' => true,
-            'data' => array_map(fn (StockPurchaseTrace|WarehouseEntryTrace $trace): array => $trace->toArray(), $this->traces($report, $criteria, Database::mysqli())),
+            'data' => array_map(fn (TrazaRadicado|TrazaEntradaAlmacen $trace): array => $trace->toArray(), $this->traces($report, $criteria, Database::mysqli())),
         ]);
     }
 
     /**
      * POST the filters of the last Buscar, reporte included: the Excel of the
-     * whole report (see StockPurchaseTraceSpreadsheet and
-     * WarehouseEntryTraceSpreadsheet).
+     * whole report (see TrazaRadicadoSpreadsheet and
+     * TrazaEntradaAlmacenSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
-        $report = WarehouseTraceabilityReport::tryFrom((string) ($_POST['reporte'] ?? ''));
+        $report = TrazabilidadAlmacenReport::tryFrom((string) ($_POST['reporte'] ?? ''));
         if ($report === null) {
             http_response_code(422);
             echo 'El reporte no es válido.';
@@ -129,23 +129,23 @@ class TrazabilidadAlmacenController extends Controller
         $connection = Database::mysqli();
         $traces = $this->traces($report, $criteria, $connection);
         $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
-        $spreadsheet = $report === WarehouseTraceabilityReport::StockPurchases
-            ? new StockPurchaseTraceSpreadsheet(Issuer::current($connection), $criteria, $traces, $generatedAt, Branding::logoPath())
-            : new WarehouseEntryTraceSpreadsheet(Issuer::current($connection), $criteria, $traces, $generatedAt, Branding::logoPath());
+        $spreadsheet = $report === TrazabilidadAlmacenReport::StockPurchases
+            ? new TrazaRadicadoSpreadsheet(Issuer::current($connection), $criteria, $traces, $generatedAt, Branding::logoPath())
+            : new TrazaEntradaAlmacenSpreadsheet(Issuer::current($connection), $criteria, $traces, $generatedAt, Branding::logoPath());
         $spreadsheet->download();
     }
 
     /**
-     * @return list<StockPurchaseTrace>|list<WarehouseEntryTrace>
+     * @return list<TrazaRadicado>|list<TrazaEntradaAlmacen>
      */
-    private function traces(WarehouseTraceabilityReport $report, WarehouseTraceabilityCriteria $criteria, mysqli $connection): array
+    private function traces(TrazabilidadAlmacenReport $report, TrazabilidadAlmacenCriteria $criteria, mysqli $connection): array
     {
-        return $report === WarehouseTraceabilityReport::StockPurchases
-            ? (new StockPurchaseTraceCalculator($connection))->calculate($criteria)
-            : (new WarehouseEntryTraceCalculator($connection))->calculate($criteria);
+        return $report === TrazabilidadAlmacenReport::StockPurchases
+            ? (new TrazaRadicadoCalculator($connection))->calculate($criteria)
+            : (new TrazaEntradaAlmacenCalculator($connection))->calculate($criteria);
     }
 
-    private function reporte(WarehouseTraceabilityReport $report): void
+    private function reporte(TrazabilidadAlmacenReport $report): void
     {
         $this->requirePermission();
 
@@ -173,14 +173,14 @@ class TrazabilidadAlmacenController extends Controller
      *
      * @throws InvalidArgumentException when a date is not valid or the period is inverted
      */
-    private function criteria(): WarehouseTraceabilityCriteria
+    private function criteria(): TrazabilidadAlmacenCriteria
     {
-        [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+        [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         if ($dateFrom > $dateTo) {
             throw new InvalidArgumentException('La Fecha Inicial no puede ser mayor a la Fecha Final');
         }
 
-        return new WarehouseTraceabilityCriteria($dateFrom, $dateTo);
+        return new TrazabilidadAlmacenCriteria($dateFrom, $dateTo);
     }
 
     private function today(): DateTimeImmutable

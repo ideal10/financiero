@@ -481,8 +481,8 @@ date_default_timezone_set("America/Bogota");
 							}
 							//***********crear el contabilidad
 
-							$voucherKey = new \App\Accounting\Voucher\VoucherKey(17, (int) $ideg);
-							$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(17, (int) $ideg);
+							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto']);
 							for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 								switch ($_POST['tedet'][$y]) {
 									case '':
@@ -491,9 +491,9 @@ date_default_timezone_set("America/Bogota");
 									case 'SR': {
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, '');
 											//Cuanta Origen
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador", (float) $_POST['devalores'][$y], 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador", (float) $_POST['devalores'][$y], 0.0));
 											//**Cuenta Banco
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
 											//Desactivar Pago
 											$sqlr = "UPDATE humnomina_saludpension SET estado = 'P' WHERE tercero = '" . $_POST['decuentas'][$y] . "' AND id_nom = '" . $_POST['orden'] . "' AND cc = '" . $_POST['deccs'][$y] . "' AND tipo = 'SR'";
 											mysqli_query($linkbd, $sqlr);
@@ -503,9 +503,9 @@ date_default_timezone_set("America/Bogota");
 									case 'SE': {
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, $_POST['salud_empleado']);
 											//Cuenta Origen
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleado", (float) $_POST['devalores'][$y], 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleado", (float) $_POST['devalores'][$y], 0.0));
 											//Cuenta Banco
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleado Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleado Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
 											//Desactivar Pago
 											$sqlr = "UPDATE humnomina_saludpension SET estado = 'P' WHERE tercero = '" . $_POST['decuentas'][$y] . "' AND id_nom = '" . $_POST['orden'] . "' AND cc = '" . $_POST['deccs'][$y] . "' AND tipo = 'SE'";
 											mysqli_query($linkbd, $sqlr);
@@ -515,9 +515,9 @@ date_default_timezone_set("America/Bogota");
 									case 'PR': {
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, $_POST['pension_empleador']);
 											//Cuenta Origen
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador", (float) $_POST['devalores'][$y], 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador", (float) $_POST['devalores'][$y], 0.0));
 											//Cuenta Banco
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
 											//Desactivar Pago
 											$sqlr = "UPDATE humnomina_saludpension SET estado = 'P' WHERE tercero = '" . $_POST['decuentas'][$y] . "' AND id_nom = '" . $_POST['orden'] . "' AND cc = '" . $_POST['deccs'][$y] . "' AND tipo = 'PR'";
 											mysqli_query($linkbd, $sqlr);
@@ -527,9 +527,9 @@ date_default_timezone_set("America/Bogota");
 									case 'PE': {
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, $_POST['pension_empleado']);
 											//Cuenta Origen
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleado", (float) $_POST['devalores'][$y], 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleado", (float) $_POST['devalores'][$y], 0.0));
 											//Cuenta Banco
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleado Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleado Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
 											//Desactivar Pago
 											$sqlr = "UPDATE humnomina_saludpension SET estado = 'P' WHERE tercero = '" . $_POST['decuentas'][$y] . "' AND id_nom ='" . $_POST['orden'] . "' AND cc = '" . $_POST['deccs'][$y] . "' AND tipo = 'PE'";
 											mysqli_query($linkbd, $sqlr);
@@ -539,9 +539,9 @@ date_default_timezone_set("America/Bogota");
 									case 'FS': {
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, $_POST['pension_empleado']);
 											//Cuenta Origen
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo de Solidaridad", (float) $_POST['devalores'][$y], 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo de Solidaridad", (float) $_POST['devalores'][$y], 0.0));
 											//Cuenta Banco
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo de solidaridad Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo de solidaridad Banco", 0.0, (float) $_POST['devalores'][$y], ['cheque' => (string) $_POST['cheque'] . " " . $_POST['ntransfe']]));
 											//Desactivar Pago
 											$sqlr = "UPDATE humnomina_saludpension SET estado='P' WHERE tercero = '" . $_POST['decuentas'][$y] . "' AND id_nom = '" . $_POST['orden'] . "' AND cc = '" . $_POST['deccs'][$y] . "' AND tipo = 'FS'";
 											mysqli_query($linkbd, $sqlr);
@@ -552,10 +552,10 @@ date_default_timezone_set("America/Bogota");
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, '');
 											$ncppto = buscarnombreparafiscal($_POST['tedet'][$y]);
 											//Cuenta Origen
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales $ncppto", (float) $_POST['devalores'][$y], 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales $ncppto", (float) $_POST['devalores'][$y], 0.0));
 											//Cuenta Banco
 											$valorp = $_POST['devalores'][$y];
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales Banco $ncppto", 0.0, (float) $valorp, ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales Banco $ncppto", 0.0, (float) $valorp, ['cheque' => "$_POST[cheque]  $_POST[ntransfe]"]));
 											//Desactivar Pago
 											$sqlr = "UPDATE humnomina_parafiscales SET estado='P' WHERE id_nom = '$_POST[orden]' AND cc = '" . $_POST['deccs'][$y] . "' AND id_parafiscal = '" . $_POST['idedescuento'][$y] . "'";
 											mysqli_query($linkbd, $sqlr);
@@ -596,9 +596,9 @@ date_default_timezone_set("America/Bogota");
 												}
 												$ccosto = $_POST['deccs'][$y];
 												$ncppto = $rret[0];
-												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $ccosto, "Pago $rowdes[0] $nomdescu", (float) $vnom, 0.0));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $ccosto, "Pago $rowdes[0] $nomdescu", (float) $vnom, 0.0));
 
-												$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctabanco, (string) $_POST['tercero'], (string) $ccosto, (string) $desdecuento, 0.0, (float) $vnom, ['cheque' => (string) $deschequetransfe]));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctabanco, (string) $_POST['tercero'], (string) $ccosto, (string) $desdecuento, 0.0, (float) $vnom, ['cheque' => (string) $deschequetransfe]));
 
 												$sqlr = "UPDATE humnominaretenemp SET estado = 'P' WHERE id = '" . $_POST['idedescuento'][$y] . "' AND id_nom = '$_POST[orden]'";
 												$respr = mysqli_query($linkbd, $sqlr);
@@ -624,11 +624,11 @@ date_default_timezone_set("America/Bogota");
 													$debito = $valorlibranza;
 													$credito = 0;
 													$ncppto = buscacuentapres($_POST['derecursos'][$y], 2);
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowr[8], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $ncppto", (float) $_POST['devalores'][$y], 0.0));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowr[8], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $ncppto", (float) $_POST['devalores'][$y], 0.0));
 												}
 												if ('S' == $rowr[9]) {
 													$valorp = $_POST['devalores'][$y];
-													$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $ncppto", 0.0, (float) $valorp, ['cheque' => (string) $_POST['cheque'] . "  " . $_POST['ntransfe']]));
+													$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $ncppto", 0.0, (float) $valorp, ['cheque' => (string) $_POST['cheque'] . "  " . $_POST['ntransfe']]));
 												}
 											}
 											$sqlr = "UPDATE humnominaretenemp SET estado = 'P' WHERE `id`='" . $_POST['idedescuento'][$y] . "' AND id_nom = '$_POST[orden]'";
@@ -640,16 +640,16 @@ date_default_timezone_set("America/Bogota");
 											$vnom = $_POST['devalores'][$y];
 											$ctaconcepto = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $fechaf, '');
 											$ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $ncppto", (float) $vnom, 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $ncppto", (float) $vnom, 0.0));
 											//*** banco ***
-											$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $ncppto", 0.0, (float) $vnom, ['cheque' => (string) $_POST['cheque'] . "  " . $_POST['ntransfe']]));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $ncppto", 0.0, (float) $vnom, ['cheque' => (string) $_POST['cheque'] . "  " . $_POST['ntransfe']]));
 
 											$sqlr = "UPDATE humnomina_det SET estado = 'P' WHERE cedulanit='" . $_POST['decuentas'][$y] . "' AND id_nom = '" . $_POST['orden'] . "'";
 											mysqli_query($linkbd, $sqlr);
 										}
 								}
 							}
-							$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 							if ($resultadoComprobante['status']) {
 								$linkbd->commit();
 								echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";

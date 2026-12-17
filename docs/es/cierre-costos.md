@@ -66,7 +66,7 @@ El permiso es el de la opción **Cierre de Costos** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\CostClosing\CostClosingCalculator`.
+Lo calcula `Modules\Contabilidad\CierreCostos\CierreCostosCalculator`.
 
 ### Cierre de cuentas (Generar y Cerrar cuentas)
 
@@ -106,7 +106,7 @@ separado) y quedan ordenadas por cuenta y centro de costo, como lo hacía el
 
 ### Cómo se guarda
 
-`App\Accounting\CostClosing\CostClosingRecorder`: número siguiente al mayor
+`Modules\Contabilidad\CierreCostos\CierreCostosRecorder`: número siguiente al mayor
 comprobante tipo 31, fecha del último día del mes, totales en cero y líneas en
 estado 1 con la vigencia. Las líneas llevan los montos con 14 dígitos
 significativos y el tercero cortado a 30 caracteres, como los dejaba la tabla
@@ -123,7 +123,7 @@ legacy.
    750295001), uno que la cierra contra sí misma (débito y crédito a la misma
    cuenta). Un segundo traslado, sin líneas, ya no guarda nada.
 2. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
-3. **Corregido:** el comprobante se escribe con `App\Accounting\Voucher\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
+3. **Corregido:** el comprobante se escribe con `Modules\Contabilidad\Comprobante\ComprobanteStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 4. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
 5. **El centro de costo de cada grupo del cierre es uno cualquiera de sus
@@ -190,11 +190,11 @@ comprobante, en el mismo orden.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/CostClosing/`: `CostClosingCalculator`, `CostClosingCriteria`, `CostClosingParameter`, `CostClosingResult`, `CostClosingBalance`, `CostClosingLine` |
-| Formulario | `CostClosingRequest`, `App\Accounting\MonthRepository` |
+| Cálculo | `modules/Contabilidad/CierreCostos/`: `CostClosingCalculator`, `CostClosingCriteria`, `CostClosingParameter`, `CostClosingResult`, `CostClosingBalance`, `CostClosingLine` |
+| Formulario | `CostClosingRequest`, `Modules\Contabilidad\MesRepository` |
 | Grabación | `CostClosingRecorder`, `CostClosingVoucher` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreCostosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-costos` |
 | Vista | `Vistas/Contabilidad/Procesos/CierreCostos/crear.php` |
 | Vue | `assets/js/Contabilidad/Procesos/cierre_costos.js` |
-| Tests | `tests/Unit/Accounting/CostClosing/`, `tests/Unit/Accounting/MonthRepositoryTest.php` |
+| Tests | `tests/Unit/Modules/Contabilidad/CierreCostos/`, `tests/Unit/Modules/Contabilidad/MesRepositoryTest.php` |

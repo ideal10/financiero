@@ -616,8 +616,8 @@ date_default_timezone_set("America/Bogota");
 			$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 			if ($bloq >= 1) {
 				/* The payment and its voucher (type 12, written through VoucherStore) are saved together or not at all. */
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey(12, (int) $_POST['idcomp']);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(12, (int) $_POST['idcomp']);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 				$chequeTransferencia = $_POST['ncheque'] . $_POST['ntransfe'];
 				$linkbd_v7->begin_transaction();
 				try {
@@ -629,9 +629,9 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "insert into tesopagoterceros (id_pago,tercero,banco,cheque,transferencia,valor,mes,concepto,cc,estado,fecha,ajuste,anos) values ($_POST[idcomp],'$_POST[tercero]','$_POST[banco]', '$_POST[ncheque]','$_POST[ntransfe]',$_POST[valorpagar],'$_POST[mes]','$_POST[concepto]', '$_POST[cc]','S','$fechaf','$_POST[ajuste]','$_POST[vigencias]')";
 					mysqli_query($linkbd_v7, $sqlr);
 					for ($x = 0; $x < count((array) $_POST['mddescuentos']); $x++) {
-						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['mdctas'][$x], (string) $_POST['tercero'], (string) $_POST['centroCosto'][$x], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], (float) $_POST['mddesvalores'][$x], 0.0, ['cheque' => $chequeTransferencia]));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['mdctas'][$x], (string) $_POST['tercero'], (string) $_POST['centroCosto'][$x], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], (float) $_POST['mddesvalores'][$x], 0.0, ['cheque' => $chequeTransferencia]));
 						//*** Cuenta BANCO **
-						$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['centroCosto'][$x], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], 0.0, (float) $_POST['mddesvalores'][$x], ['cheque' => $chequeTransferencia]));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['centroCosto'][$x], "PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']], 0.0, (float) $_POST['mddesvalores'][$x], ['cheque' => $chequeTransferencia]));
 
 						$sqlr = "insert into tesopagoterceros_det(`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`, `cc`) values ($_POST[idcomp],'" . $_POST['mddescuentos'][$x] . "','" . $_POST['mtdescuentos'][$x] . "'," . $_POST['mddesvalores'][$x] . ",'" . $_POST['mdctas'][$x] . "','S','" . $_POST['centroCosto'][$x] . "')";
 						mysqli_query($linkbd_v7, $sqlr);
@@ -640,26 +640,26 @@ date_default_timezone_set("America/Bogota");
 						$ajusteMil = abs((float) $_POST['diferencia']);
 						$detalleAjuste = "AJUSTE MIL PAGO RECAUDO A TERCERO MES " . $meses[$_POST['mes']];
 						if ($_POST['diferencia'] > 0) {
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentamiles'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, $ajusteMil, 0.0, ['cheque' => $chequeTransferencia]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentamiles'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, $ajusteMil, 0.0, ['cheque' => $chequeTransferencia]));
 							//*** Cuenta BANCO **
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, 0.0, $ajusteMil, ['cheque' => $chequeTransferencia]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, 0.0, $ajusteMil, ['cheque' => $chequeTransferencia]));
 						}
 						if ($_POST['diferencia'] < 0) {
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentamiles'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, 0.0, $ajusteMil, ['cheque' => $chequeTransferencia]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentamiles'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, 0.0, $ajusteMil, ['cheque' => $chequeTransferencia]));
 							//*** Cuenta BANCO **
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, $ajusteMil, 0.0, ['cheque' => $chequeTransferencia]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], $detalleAjuste, $ajusteMil, 0.0, ['cheque' => $chequeTransferencia]));
 						}
 					}
-					\App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $linkbd_v7, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']));
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd_v7, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd_v7), (string) $_SESSION['cedulausu']));
 					$linkbd_v7->commit();
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'></center></td></tr></table>";
-				} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 					$linkbd_v7->rollback();
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>No se guardó el pago: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . "</center></td></tr></table>";
 				} catch (\Throwable $e) {
 					$linkbd_v7->rollback();
-					\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					throw $e;
 				}
 			} //*** if de guardado

@@ -52,7 +52,7 @@ mismas por POST), y el menú Estructura apunta a ellas.
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\VoucherIntegrityChecks\VoucherIntegrityChecksCalculator`
+Lo calcula `Modules\Contabilidad\IntegridadComprobantes\IntegridadComprobantesCalculator`
 (`nonAuxiliaryAccounts()`, `unknownAccounts()`, `repeatedHeaders()` y
 `negativeLines()`). Las consultas conservan las columnas, el agrupamiento y el
 orden legacy, para que MariaDB escoja las mismas filas y las devuelva en el
@@ -99,7 +99,7 @@ siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/VoucherIntegrityChecks/`) cubren cada regla
+Los tests (`tests/Unit/Modules/Contabilidad/IntegridadComprobantes/`) cubren cada regla
 y cada error sobre una base desechable.
 
 Además, se ejecutó la lógica de las cuatro páginas legacy, con sus consultas
@@ -123,10 +123,10 @@ chequeo.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/VoucherIntegrityChecks/`: `VoucherIntegrityChecksCalculator`, `VoucherIntegrityEntry`, `VoucherIntegrityResult` |
-| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/IntegridadComprobantes/`: `VoucherIntegrityChecksCalculator`, `VoucherIntegrityEntry`, `VoucherIntegrityResult` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliaresController.php`, `CuentasNoExistentesController.php`, `CabecerasRepetidasController.php`, `ComprobantesNegativosController.php` |
 | Rutas | `routes/contabilidad.php` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/{Pantalla}/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/cuentas_no_auxiliares.js`, `cuentas_no_existentes.js`, `cabeceras_repetidas.js`, `comprobantes_negativos.js` y `reporte_comprobantes.js` |
-| Tests | `tests/Unit/Accounting/VoucherIntegrityChecks/` |
+| Tests | `tests/Unit/Modules/Contabilidad/IntegridadComprobantes/` |

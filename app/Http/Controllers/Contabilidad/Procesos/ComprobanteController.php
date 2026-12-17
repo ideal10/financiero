@@ -7,21 +7,21 @@ use DateTimeImmutable;
 use DateTimeZone;
 use mysqli;
 use Throwable;
-use App\Accounting\BankReconciliation\ReconciliationClosing;
-use App\Accounting\CostCenterRepository;
+use Modules\Contabilidad\ConciliacionBancaria\CierreConciliacion;
+use Modules\Contabilidad\CentroCostoRepository;
 use App\Audit\AuditContext;
-use App\Accounting\Voucher\VoucherChanges;
-use App\Accounting\Voucher\VoucherExport;
-use App\Accounting\Voucher\VoucherHeader;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherNames;
-use App\Accounting\Voucher\VoucherPdf;
-use App\Accounting\Voucher\VoucherPickerSearch;
-use App\Accounting\Voucher\VoucherRepository;
-use App\Accounting\Voucher\VoucherScreenRequest;
-use App\Accounting\Voucher\VoucherScreenResponse;
-use App\Accounting\Voucher\VoucherSpreadsheet;
-use App\Accounting\Voucher\VoucherTemplate;
+use Modules\Contabilidad\Comprobante\ComprobanteChanges;
+use Modules\Contabilidad\Comprobante\ComprobanteExport;
+use Modules\Contabilidad\Comprobante\CabeceraComprobante;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteNames;
+use Modules\Contabilidad\Comprobante\ComprobantePdf;
+use Modules\Contabilidad\Comprobante\ComprobantePickerSearch;
+use Modules\Contabilidad\Comprobante\ComprobanteRepository;
+use Modules\Contabilidad\Comprobante\ComprobanteScreenRequest;
+use Modules\Contabilidad\Comprobante\ComprobanteScreenResponse;
+use Modules\Contabilidad\Comprobante\ComprobanteSpreadsheet;
+use Modules\Contabilidad\Comprobante\PlantillaComprobante;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -144,9 +144,9 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('w');
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.VoucherTemplate::FILE_NAME.'.xlsx"');
+        header('Content-Disposition: attachment;filename="'.PlantillaComprobante::FILE_NAME.'.xlsx"');
         header('Cache-Control: max-age=0');
-        IOFactory::createWriter(VoucherTemplate::build(), 'Xlsx')->save('php://output');
+        IOFactory::createWriter(PlantillaComprobante::build(), 'Xlsx')->save('php://output');
         die();
     }
 
@@ -160,7 +160,7 @@ class ComprobanteController extends Controller
         $export = $this->storedVoucher($connection);
 
         date_default_timezone_set('America/Bogota');
-        $spreadsheet = (new VoucherSpreadsheet(Issuer::current($connection), $export, date('d/m/Y H:i'), Branding::logoPath()))->build();
+        $spreadsheet = (new ComprobanteSpreadsheet(Issuer::current($connection), $export, date('d/m/Y H:i'), Branding::logoPath()))->build();
         header('Content-Type: application/vnd.ms-excel');
         header('Content-Disposition: attachment;filename="'.$export->fileName().'.xlsx"');
         header('Cache-Control: max-age=0');
@@ -177,10 +177,10 @@ class ComprobanteController extends Controller
         $connection = Database::mysqli();
         $export = $this->storedVoucher($connection);
 
-        $pdf = new VoucherPdf(
+        $pdf = new ComprobantePdf(
             Issuer::current($connection),
             $export,
-            (new VoucherNames($connection))->user((string) ($_SESSION['cedulausu'] ?? '')),
+            (new ComprobanteNames($connection))->user((string) ($_SESSION['cedulausu'] ?? '')),
             Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
@@ -200,9 +200,9 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('w', json: true);
         $connection = Database::mysqli();
-        $this->respond(VoucherScreenResponse::createOptions(
-            (new VoucherRepository($connection))->creatableTypes(),
-            (new CostCenterRepository($connection))->active(),
+        $this->respond(ComprobanteScreenResponse::createOptions(
+            (new ComprobanteRepository($connection))->creatableTypes(),
+            (new CentroCostoRepository($connection))->active(),
         ));
     }
 
@@ -213,7 +213,7 @@ class ComprobanteController extends Controller
     public function getConsecutivo()
     {
         $this->requirePermission('w', json: true);
-        $this->respond(['consecutivo' => (new VoucherRepository(Database::mysqli()))->nextNumber((string) ($_POST['tipo_comprobante'] ?? ''))]);
+        $this->respond(['consecutivo' => (new ComprobanteRepository(Database::mysqli()))->nextNumber((string) ($_POST['tipo_comprobante'] ?? ''))]);
     }
 
     /**
@@ -222,9 +222,9 @@ class ComprobanteController extends Controller
     public function cuentasContables()
     {
         $this->requirePermission('r', json: true);
-        $page = VoucherScreenRequest::pickerPage($_POST);
-        $search = (new VoucherPickerSearch(Database::mysqli()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
-        $this->respond(VoucherScreenResponse::accounts($search));
+        $page = ComprobanteScreenRequest::pickerPage($_POST);
+        $search = (new ComprobantePickerSearch(Database::mysqli()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $this->respond(ComprobanteScreenResponse::accounts($search));
     }
 
     /**
@@ -234,7 +234,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
-        $this->respond(VoucherScreenResponse::accountName((new VoucherNames(Database::mysqli()))->account($account)));
+        $this->respond(ComprobanteScreenResponse::accountName((new ComprobanteNames(Database::mysqli()))->account($account)));
     }
 
     /**
@@ -243,9 +243,9 @@ class ComprobanteController extends Controller
     public function terceros()
     {
         $this->requirePermission('r', json: true);
-        $page = VoucherScreenRequest::pickerPage($_POST);
-        $search = (new VoucherPickerSearch(Database::mysqli()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
-        $this->respond(VoucherScreenResponse::thirdParties($search));
+        $page = ComprobanteScreenRequest::pickerPage($_POST);
+        $search = (new ComprobantePickerSearch(Database::mysqli()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $this->respond(ComprobanteScreenResponse::thirdParties($search));
     }
 
     /**
@@ -255,7 +255,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $document = replaceChar(strClean($_POST['documento'] ?? ''));
-        $this->respond(VoucherScreenResponse::thirdPartyName((new VoucherNames(Database::mysqli()))->thirdParty($document)));
+        $this->respond(ComprobanteScreenResponse::thirdPartyName((new ComprobanteNames(Database::mysqli()))->thirdParty($document)));
     }
 
     /**
@@ -271,9 +271,9 @@ class ComprobanteController extends Controller
             $this->respond(['status' => false, 'msg' => 'El archivo no se pudo leer; por favor, utiliza nuestra plantilla.']);
         }
 
-        $this->respond(VoucherScreenResponse::templateLines(VoucherTemplate::read(
+        $this->respond(ComprobanteScreenResponse::templateLines(PlantillaComprobante::read(
             $sheet,
-            new VoucherNames(Database::mysqli()),
+            new ComprobanteNames(Database::mysqli()),
             fn (string $text): string => replaceChar(strClean($text)),
         )));
     }
@@ -282,7 +282,7 @@ class ComprobanteController extends Controller
      * Creates the voucher with the next number of its type: POST
      * tipo_comprobante, fecha, concepto and items (JSON). The type must be
      * one made by hand, the voucher balanced, and the user allowed to
-     * change documents of its date (see VoucherChanges). Nothing is saved
+     * change documents of its date (see ComprobanteChanges). Nothing is saved
      * when a write fails.
      */
     public function save()
@@ -291,12 +291,12 @@ class ComprobanteController extends Controller
         $connection = Database::mysqli();
         $type = (string) ($_POST['tipo_comprobante'] ?? '');
         try {
-            $result = (new VoucherChanges($connection))->create(
+            $result = (new ComprobanteChanges($connection))->create(
                 (string) $_SESSION['cedulausu'],
                 $type,
                 (string) ($_POST['fecha'] ?? ''),
                 replaceChar(strClean($_POST['concepto'] ?? '')),
-                VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+                ComprobanteScreenRequest::lines((string) ($_POST['items'] ?? '')),
                 $this->auditContext(),
             );
         } catch (Throwable $e) {
@@ -304,8 +304,8 @@ class ComprobanteController extends Controller
             $this->respond(['status' => false, 'msg' => 'Error al guardar el comprobante']);
         }
 
-        $this->respond($result instanceof VoucherHeader
-            ? VoucherScreenResponse::created($result, (string) (new VoucherRepository($connection))->category($type))
+        $this->respond($result instanceof CabeceraComprobante
+            ? ComprobanteScreenResponse::created($result, (string) (new ComprobanteRepository($connection))->category($type))
             : ['status' => false, 'msg' => $result]);
     }
 
@@ -316,9 +316,9 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $connection = Database::mysqli();
-        $this->respond(VoucherScreenResponse::searchOptions(
-            (new VoucherRepository($connection))->categories(),
-            (new CostCenterRepository($connection))->active(),
+        $this->respond(ComprobanteScreenResponse::searchOptions(
+            (new ComprobanteRepository($connection))->categories(),
+            (new CentroCostoRepository($connection))->active(),
         ));
     }
 
@@ -328,7 +328,7 @@ class ComprobanteController extends Controller
     public function tipoComprobantes()
     {
         $this->requirePermission('r', json: true);
-        $this->respond(VoucherScreenResponse::types((new VoucherRepository(Database::mysqli()))->types((string) ($_POST['categoria'] ?? ''))));
+        $this->respond(ComprobanteScreenResponse::types((new ComprobanteRepository(Database::mysqli()))->types((string) ($_POST['categoria'] ?? ''))));
     }
 
     /**
@@ -341,7 +341,7 @@ class ComprobanteController extends Controller
     {
         $this->requirePermission('r', json: true);
         $connection = Database::mysqli();
-        $vouchers = new VoucherRepository($connection);
+        $vouchers = new ComprobanteRepository($connection);
         $type = (string) ($_POST['tipo_comprobante'] ?? '');
 
         $fixedFlag = $vouchers->fixedFlag($type);
@@ -350,13 +350,13 @@ class ComprobanteController extends Controller
             $this->respond(['status' => false]);
         }
 
-        $this->respond(VoucherScreenResponse::voucher(
+        $this->respond(ComprobanteScreenResponse::voucher(
             $header,
-            $vouchers->lines($type, $header->number, new VoucherNames($connection)),
+            $vouchers->lines($type, $header->number, new ComprobanteNames($connection)),
             $vouchers->numbers($type),
             $vouchers->reversal($type, $header->number),
             $fixedFlag,
-            (new ReconciliationClosing($connection))->closureOfVoucher(new VoucherKey((int) $header->type, (int) $header->number)),
+            (new CierreConciliacion($connection))->closureOfVoucher(new ComprobanteKey((int) $header->type, (int) $header->number)),
         ));
     }
 
@@ -365,20 +365,20 @@ class ComprobanteController extends Controller
      * consecutivo, fecha, concepto and items (JSON). The stored voucher must
      * be editable, active, without reversal and balanced, and the user must
      * be allowed to change documents of its stored and new dates (see
-     * VoucherChanges). The
+     * ComprobanteChanges). The
      * voucher is left as it was when a write fails.
      */
     public function update()
     {
         $this->requirePermission('u', json: true);
         try {
-            $error = (new VoucherChanges(Database::mysqli()))->update(
+            $error = (new ComprobanteChanges(Database::mysqli()))->update(
                 (string) $_SESSION['cedulausu'],
                 (string) ($_POST['tipo_comprobante'] ?? ''),
                 (string) ($_POST['consecutivo'] ?? ''),
                 (string) ($_POST['fecha'] ?? ''),
                 replaceChar(strClean($_POST['concepto'] ?? '')),
-                VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+                ComprobanteScreenRequest::lines((string) ($_POST['items'] ?? '')),
                 $this->auditContext(),
             );
         } catch (Throwable $e) {
@@ -394,13 +394,13 @@ class ComprobanteController extends Controller
     /**
      * Annuls the voucher: POST tipo_comprobante and consecutivo. The stored
      * voucher must be editable and active, and the user must be allowed to
-     * change documents of its stored date (see VoucherChanges).
+     * change documents of its stored date (see ComprobanteChanges).
      */
     public function anular()
     {
         $this->requirePermission('d', json: true);
         try {
-            $error = (new VoucherChanges(Database::mysqli()))->annul(
+            $error = (new ComprobanteChanges(Database::mysqli()))->annul(
                 (string) $_SESSION['cedulausu'],
                 (string) ($_POST['tipo_comprobante'] ?? ''),
                 (string) ($_POST['consecutivo'] ?? ''),
@@ -420,11 +420,11 @@ class ComprobanteController extends Controller
      * The voucher posted for export, as it is stored; a short message
      * instead when there is none.
      */
-    private function storedVoucher(mysqli $connection): VoucherExport
+    private function storedVoucher(mysqli $connection): ComprobanteExport
     {
-        $export = VoucherExport::load(
-            new VoucherRepository($connection),
-            new VoucherNames($connection),
+        $export = ComprobanteExport::load(
+            new ComprobanteRepository($connection),
+            new ComprobanteNames($connection),
             (string) ($_POST['tipo_comprobante'] ?? ''),
             (string) ($_POST['consecutivo'] ?? ''),
         );

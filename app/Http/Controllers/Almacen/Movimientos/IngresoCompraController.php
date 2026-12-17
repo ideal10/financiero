@@ -230,7 +230,7 @@ class IngresoCompraController extends Controller
 
                 $this->model->commit();
                 $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente."];
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 $this->model->rollBack();
                 $arrResponse = ["status" => false,"msg" => $e->getMessage()];
             } catch (Exception $e) {

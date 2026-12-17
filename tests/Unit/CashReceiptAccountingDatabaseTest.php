@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use mysqli;
 use PHPUnit\Framework\TestCase;

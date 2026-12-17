@@ -4,7 +4,7 @@
  * Comparar liquidación de nómina - contabilidad hasta 2025 now lives at
  * contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php,
- * App\Accounting\PayrollVoucherComparison), which lists the same rows and
+ * Modules\Contabilidad\ComparacionNomina), which lists the same rows and
  * exports them to Excel. Only this page and the legacy comparison menus
  * (which forward to the new one) link here, so this page only forwards.
  * The code below is kept only as a record.

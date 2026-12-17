@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\UnclassifiedCollection\Identification;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherChangeRules;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\UnclassifiedCollection\Identification\Identification;
 use App\Treasury\UnclassifiedCollection\Identification\IdentificationLine;
 use App\Treasury\UnclassifiedCollection\Identification\IdentificationRecorder;
@@ -252,7 +252,7 @@ final class IdentificationRecorderTest extends TestCase
         try {
             $this->record($con, $this->identification());
             $this->fail('It saved on a locked date.');
-        } catch (InvalidVoucherWrite $e) {
+        } catch (InvalidComprobanteWrite $e) {
             $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
         }
 
@@ -264,7 +264,7 @@ final class IdentificationRecorderTest extends TestCase
         $con = $this->database();
         $con->query("DELETE FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC'");
 
-        $this->expectException(InvalidVoucherWrite::class);
+        $this->expectException(InvalidComprobanteWrite::class);
         try {
             $this->record($con, $this->identification());
         } finally {
@@ -353,7 +353,7 @@ final class IdentificationRecorderTest extends TestCase
         try {
             $this->record($con, $this->identification());
             $this->fail('It saved over an active voucher.');
-        } catch (InvalidVoucherWrite) {
+        } catch (InvalidComprobanteWrite) {
         }
 
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM tesoidentificar'));
@@ -400,7 +400,7 @@ final class IdentificationRecorderTest extends TestCase
      */
     private function record(mysqli $con, Identification $identification): array
     {
-        return (new IdentificationRecorder($con, new IdentificationRepository($con)))->record($identification, WriteGuard::forUser(new ClosedPeriod($con), 'jdoe'));
+        return (new IdentificationRecorder($con, new IdentificationRepository($con)))->record($identification, WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'));
     }
 
     private function assertRefused(mysqli $con, Identification $identification, string $message): void
@@ -418,8 +418,8 @@ final class IdentificationRecorderTest extends TestCase
         try {
             $this->record($con, $identification);
             $this->fail('It saved without voucher lines.');
-        } catch (InvalidVoucherWrite $e) {
-            $this->assertSame(VoucherChangeRules::NO_LINES, $e->getMessage());
+        } catch (InvalidComprobanteWrite $e) {
+            $this->assertSame(ComprobanteChangeRules::NO_LINES, $e->getMessage());
         }
 
         $this->assertNothingSaved($con);
