@@ -13,7 +13,9 @@ use Modules\Contabilidad\PeriodoCerrado;
  *
  * The only writes without the check are the electronic payments AMS posts
  * (api/electronic-payment-voucher.php, api/ica-electronic-payment-voucher.php):
- * the bank has already collected the money, whatever the period.
+ * the bank has already collected the money, whatever the period. Their reversal
+ * (api/electronic-payment-voucher-reversal.php) skips it too, unless AMS names
+ * the user who made it.
  */
 final readonly class WriteGuard
 {
@@ -36,7 +38,7 @@ final readonly class WriteGuard
     }
 
     /**
-     * An electronic payment AMS posts, which no closed period stops.
+     * An electronic payment AMS posts or reverses, which no closed period stops.
      */
     public static function amsElectronicPayment(): self
     {
