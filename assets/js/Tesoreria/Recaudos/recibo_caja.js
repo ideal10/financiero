@@ -1,7 +1,7 @@
 /**
  * Tesorería > Recibo de caja: crear (tipo_pagina 1), ver (tipo_pagina 2) and
  * buscar (tipo_pagina 3). The data comes from
- * Controladores/Tesoreria/Recaudos/ReciboCaja.php, which reads and saves it
+ * app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, which reads and saves it
  * through App\Treasury\CashReceipt like the legacy teso-recibocaja.php,
  * teso-buscarecibocaja.php and teso-recibocajaver.php. The screens keep the
  * legacy rules on purpose: the settlement fills the concept only while it is

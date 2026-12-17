@@ -180,8 +180,8 @@ los valores que iban al PDF.
 | Cálculo | `app/Accounting/ThirdPartyBalance/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
 | Filtros y exportaciones | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet`, `ThirdPartyBalancePdf` |
 | Compartido | `App\Accounting\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `App\Accounting\ThirdPartySearch`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
-| Controlador | `Controladores/Contabilidad/Reportes/AuxiliarCuentaTercero.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentaTercero/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_cuenta_tercero.js` |
 | Tests | `tests/Unit/Accounting/ThirdPartyBalance/`, `LegacyNamesTest`, `ThirdPartySearchTest` |

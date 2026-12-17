@@ -61,8 +61,8 @@ El texto del estado:
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/UnclassifiedCollection/`: `IdentificationReport` (la consulta y el estado), `IdentificationReportFilters` (fechas y estado), `IdentificationReportRow` (una fila y su texto de estado), `IdentificationReportSpreadsheet` (el Excel) |
-| Controlador | `Controladores/Tesoreria/Informes/ReporteRecaudosPorClasificar.php` |
-| Ruta | `Rutas/tesoreria.php`: `tesoreria/informes/recaudos-por-clasificar` |
+| Controlador | `app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php` |
+| Ruta | `routes/tesoreria.php`: `tesoreria/informes/recaudos-por-clasificar` |
 | Vista | `Vistas/Tesoreria/Informes/ReporteRecaudosPorClasificar/reporte.php` |
 | Vue | `assets/js/Tesoreria/Informes/reporte_recaudos_por_clasificar.js` |
 | Pruebas | `tests/Unit/Treasury/UnclassifiedCollection/IdentificationReport*Test.php` |

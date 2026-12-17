@@ -2,7 +2,7 @@
 /**
  * RETIRED: Tesorería > Anular recibo de caja now lives at
  * tesoreria/recaudos/anular-recibos-caja/buscar
- * (Controladores/Tesoreria/Recaudos/AnularReciboCaja.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php,
  * App\Treasury\CashReceipt\Annulment), which lists and annuls the same
  * receipts. This page only forwards the menu option, old links and bookmarks
  * there, keeping ?idcta= as the receipt to highlight; the code below is kept

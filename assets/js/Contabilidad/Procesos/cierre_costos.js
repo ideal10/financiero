@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Procesos > Cierre de costos. The balances and the vouchers
- * come from Controladores/Contabilidad/Procesos/CierreCostos.php, which
+ * come from app/Http/Controllers/Contabilidad/Procesos/CierreCostosController.php, which
  * computes them through App\Accounting\CostClosing like the legacy
  * cont-cierrecostos.php.
  *

@@ -5,7 +5,7 @@
  * which now forward to
  * contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados and
  * trazabilidad-entradas-almacen
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php,
  * App\Accounting\WarehouseTraceability). Nothing else calls it. The code
  * below is kept only as a record.
  * See docs/es/trazabilidad-almacen.md.

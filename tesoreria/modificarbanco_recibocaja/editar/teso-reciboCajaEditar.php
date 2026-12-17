@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the AJAX backend of the legacy teso-modificarBancoReciboCajaEditar.php,
- * replaced by Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php and
+ * replaced by app/Http/Controllers/Tesoreria/Recaudos/CambioBancoReciboController.php and
  * App\Treasury\BankChange (see docs/es/cambio-banco-recibos-caja.md).
  * Nothing calls it anymore, and it built its SQL from the request, so it
  * answers nothing; the code below is kept only as a record.

@@ -204,8 +204,8 @@ impresos), estado y comprobante que abre.
 | Cálculo | `app/Accounting/PayrollVoucherComparison/`: `PayrollVoucherComparisonCalculator`, `PayrollVoucherComparisonEntry`, `PayrollVoucherComparisonStatus`, `PayrollVoucherSource` |
 | Excel | `app/Accounting/PayrollVoucherComparison/PayrollVoucherComparisonSpreadsheet.php` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente` y `estado`) |
-| Rutas | `Rutas/contabilidad.php`: `comparar-liquidacion-nomina-hasta-2025`, `comparar-liquidacion-nomina-2026` y `comparar-egreso-nomina-2026` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente` y `estado`) |
+| Rutas | `routes/contabilidad.php`: `comparar-liquidacion-nomina-hasta-2025`, `comparar-liquidacion-nomina-2026` y `comparar-egreso-nomina-2026` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_nomina_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |

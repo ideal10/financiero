@@ -172,8 +172,8 @@ los 14 dígitos que iban a las exportaciones y totales.
 | Filtros y exportaciones | `ThirdPartyMovementsRequest`, `ThirdPartyMovementsSpreadsheet`, `ThirdPartyMovementsPdf` |
 | Vigencia del usuario | `App\Accounting\UserFiscalYear` |
 | Compartido | `App\Accounting\LegacyNames`, `App\Accounting\ThirdPartySearch`, `App\Accounting\CostCenterRepository` |
-| Controlador | `Controladores/Contabilidad/Reportes/AuxiliarTercero.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarTercero/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_tercero.js` |
 | Tests | `tests/Unit/Accounting/ThirdPartyMovements/` |

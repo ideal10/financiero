@@ -27,7 +27,7 @@ identificadores en inglés con la nomenclatura de AMS para el código nuevo.
 
 1. **PascalCase, sin tildes, sin `ñ`.** `Planeacion`, `Contratacion`, `Ano`, no
    `Año`; `Tesoreria`, `Conciliacion`. Escriba como el menú y las carpetas legacy de
-   `Controladores/` (`Controladores/Almacen`, `Controladores/Tesoreria`).
+   controladores (`app/Http/Controllers/Almacen`, `app/Http/Controllers/Tesoreria`).
 2. **Una clase es un concepto en español más un rol en inglés.** `Recaudo`,
    `RecaudoRepository`, `RecaudoRecorder`, `RecaudoPdf`, `RecaudoSpreadsheet`,
    `RecaudoSearch`, `ReporteFilters`, `InvalidRecaudo`. Los nombres de rol son los de
@@ -65,7 +65,7 @@ corresponden con el módulo en español al que pasarán (vea
 | `Budget` | `Presupuesto` | |
 | `Planning` | `Planeacion` | |
 | `Contracting` | `Contratacion` | |
-| `Inventory` | `Almacen` | El menú legacy y `Controladores/Almacen` dicen *Almacén*; allí viven los flujos de existencias y compras. `Inventario` no se usa. |
+| `Inventory` | `Almacen` | El menú legacy y `app/Http/Controllers/Almacen` dicen *Almacén*; allí viven los flujos de existencias y compras. `Inventario` no se usa. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Plan de compras y sus certificados |
 | `Home` | *abierto* | Página de inicio y publicaciones: ¿negocio o núcleo? |
 | `Users` | *abierto* | |

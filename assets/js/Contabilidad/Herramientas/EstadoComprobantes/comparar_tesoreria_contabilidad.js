@@ -3,7 +3,7 @@
  * traslados bancarios, pagos recaudos terceros and pagos otros egresos -
  * contabilidad: one script for the three screens, told apart by the source
  * (`fuente`) the view leaves in #fuente-comparacion. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php,
  * which computes it through App\Accounting\TreasuryVoucherComparison like the
  * legacy cont-comparartrasladosbancos.php, cont-compararrecaudoterceros.php
  * and cont-compararotrosegresos.php, and exports it to Excel with the filters

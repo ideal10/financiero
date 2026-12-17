@@ -2,7 +2,7 @@
 /**
  * RETIRED: Estado comprobantes > Estructura now lives at
  * contabilidad/herramientas/estado-comprobantes/estructura
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenu.php).
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/EstadoComprobantesMenuController.php).
  * About twenty legacy screens link back here, so this page forwards them. The code below is kept only as a record.
  */
 header('Location: contabilidad/herramientas/estado-comprobantes/estructura');

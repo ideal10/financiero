@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin utilizar. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizarController.php,
  * which computes it through App\Accounting\VoucherNumberGaps like the legacy
  * cont-compsinutilizar.php, grouped by type; each unused number becomes a
  * row here. Opened with ?tipocomprobante= (as the screen leaves its URL

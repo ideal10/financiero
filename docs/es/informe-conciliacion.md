@@ -70,8 +70,8 @@ página legacy no revisaba permisos.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Accounting/BankReconciliation/`: `BankReconciliationCalculator` (las consultas), `BankReconciliationLine` (diferencia y estado), `BankReconciliationStatus`, `BankReconciliationCriteria`, `BankReconciliationRequest`, `BankReconciliationPdf`, `BankReconciliationSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Reportes/InformeConciliacion.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/informe-conciliacion` |
 | Vista | `Vistas/Contabilidad/Reportes/InformeConciliacion/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/informe_conciliacion.js` |
 | Pruebas | `tests/Unit/Accounting/BankReconciliation/` |

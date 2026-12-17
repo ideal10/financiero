@@ -172,7 +172,7 @@ páginas en todos los casos.
 | JSON de la pantalla | `app/Accounting/PurchaseDestination/PurchaseDestinationScreen.php` |
 | Filtros | `app/Accounting/PurchaseDestination/PurchaseDestinationSearch.php` |
 | Excel | `app/Accounting/PurchaseDestination/PurchaseDestinationSpreadsheet.php` |
-| Controlador | `Controladores/Contabilidad/Procesos/RadicarDestino.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php` |
 | Vistas | `Vistas/Contabilidad/Procesos/RadicarDestino/` |
 | Vue | `assets/js/Contabilidad/Procesos/radicar_destino_buscar.js` (Buscar) y `radicar_destino.js` (Crear y Ver) |
 | Tests | `tests/Unit/Accounting/PurchaseDestination/` |

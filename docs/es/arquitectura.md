@@ -23,18 +23,19 @@ delgado alrededor de ella, código técnico compartido o legacy.
 | Cascarón HTTP | `app/Http/Controllers/<Modulo>/` | `App\Http\Controllers\<Modulo>\` | Controladores estilo Laravel: leen la petición, revisan el permiso, llaman clases de `Modules\` y responden | Sí, delgado |
 | Puente con AMS | `ams/` | `AMS\` | Cliente de AMS, login embebido, alojamiento de módulos | Sí |
 | API JSON | `api/` | — | Endpoints que llama AMS (`api/cash-receipt.php`…) | Sí, delgados |
-| Transitorio | `Rutas/`, `Vistas/`, `assets/js/`, el archivo de menú `Librerias/services/Navegacion/Utiles/Variables.php` | — | Registro de rutas, vistas, archivos Vue y entradas de menú de las pantallas nuevas | Sí, por ahora; solo registro y presentación |
+| Rutas | `routes/<modulo>.php` | — | Archivos de rutas de illuminate/routing (`App\Http\Kernel`) | Sí |
+| Transitorio | `Vistas/`, `assets/js/`, el archivo de menú `Librerias/services/Navegacion/Utiles/Variables.php` | — | Vistas, archivos Vue y entradas de menú de las pantallas nuevas | Sí, por ahora; solo presentación |
 | Pruebas | `tests/` | `Tests\` | Pruebas PHPUnit de todo lo anterior | Sí |
-| Legacy | `Controladores/`, `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, pantallas `*.php` de la raíz, `*.inc`, carpetas por pantalla (`tesoreria/`, `presupuesto_ccpet/`…) | — | La aplicación vieja | **No**: puede llamar a `modules/` y `app/`, no debe crecer |
+| Legacy | los controladores movidos en `app/Http/Controllers/` (en `notPath` de `pint.json`), `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, pantallas `*.php` de la raíz, `*.inc`, carpetas por pantalla (`tesoreria/`, `presupuesto_ccpet/`…) | — | La aplicación vieja | **No**: puede llamar a `modules/` y `app/`, no debe crecer |
 
 Dos cosas que hay que tener claras:
 
-- **`Rutas/` y `Vistas/` son transitorias; `Controladores/` es legacy.** Las rutas y
-  vistas de las pantallas nuevas todavía viven en `Rutas/` y `Vistas/` por ahora,
-  hasta que un `routes/` y un `resources/views` estilo Laravel las reemplacen.
-  `Controladores/` (clases globales, SQL en el controlador, archivos de modelo en
-  `Modelos/`) es el patrón viejo y no se extiende: los controladores nuevos van en
-  `app/Http/Controllers/`.
+- **`Vistas/` es transitoria; los controladores movidos son legacy.** Las vistas de
+  las pantallas nuevas todavía viven en `Vistas/`, hasta que `resources/views` la
+  reemplace. Los controladores que estaban en `Controladores/` ahora viven en
+  `app/Http/Controllers/` con su cuerpo sin cambios (SQL en el controlador,
+  archivos de modelo en `Modelos/`): ese es el patrón viejo y no se extiende. Un
+  controlador nuevo es delgado y llama clases de `Modules\`.
 - **`app/` ya no es el hogar de la lógica de negocio.** Lo era antes de `modules/`.
   Las carpetas `App\Accounting`, `App\Treasury`, `App\Budget`, `App\Planning`,
   `App\Contracting`, `App\Inventory`, `App\Home`… existentes tienen lógica de
@@ -45,10 +46,10 @@ Dos cosas que hay que tener claras:
 
 ```
 navegador ── GET /tesoreria/informes/recaudos-por-clasificar
-   │          Rutas/tesoreria.php  registra la URL para
+   │          routes/tesoreria.php  registra la URL para
    │          App\Http\Controllers\Tesoreria\ReporteRecaudosPorClasificarController::reporte
    ▼
-Router ── instancia el controlador con namespace y llama reporte()
+Router ── App\Http\Kernel (illuminate/routing) instancia el controlador y llama reporte()
    │        checkPermiso('r', '<opción de menú>'), arma $data, muestra la vista
    ▼
 Vistas/Tesoreria/…/reporte.php ── headerAdmin($data) … HTML + directivas Vue … footerAdmin($data)
@@ -61,10 +62,11 @@ Controller::getReporte() ── Modules\Tesoreria\RecaudoPorClasificar\ReporteRe
 JSON {status, data, total}  (o {status: false, msg: "…"}, que se muestra con Swal)
 ```
 
-- **Rutas:** se registran en `Rutas/<modulo>.php`. Registrar un controlador *con
-  namespace* necesita un cambio al router que todavía no existe (vea el
-  [Estado de adopción](#estado-de-adopción)); cada endpoint, incluidos los que
-  llama Vue, tiene su propia ruta explícita.
+- **Rutas:** se registran en `routes/<modulo>.php` como
+  `Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`
+  (`make:controller --route=` la escribe). Cada endpoint, incluidos los que llama
+  Vue, tiene su propia ruta explícita. Vea [Enrutamiento](#enrutamiento) para
+  saber cómo se resuelve una URL.
 - **Controlador:** delgado, en `App\Http\Controllers\<Modulo>\`, llamado
   `<Pantalla>Controller`. Sesión, revisión del permiso (`checkPermiso()` de la
   **opción de menú** de la que cuelga la pantalla) y respuesta. Sin SQL ni reglas de
@@ -83,6 +85,46 @@ JSON {status, data, total}  (o {status: false, msg: "…"}, que se muestra con S
 Las páginas que se quedan en la raíz como vistas delgadas (leen la petición, llaman
 clases de `modules/`, muestran HTML) están bien; son el patrón legacy solo si les
 crece lógica.
+
+## Enrutamiento
+
+`index.php` entrega el valor de `?url=` (lo fijan las reescrituras de `.htaccess`
+y `docker/Caddyfile`) a `App\Http\Kernel::handle()`: illuminate/routing sobre los
+archivos de `routes/`, más una ruta de respaldo (fallback). Reproduce exactamente
+el viejo `Librerias/core/Router.php`, manías incluidas, porque los menús, los
+archivos Vue y los marcadores de los usuarios dependen de él:
+
+- **Rutas con nombre** (`App\Http\Routing\LegacyRoute`). La URL se pasa a
+  minúsculas y se le quita `.php`; debe empezar con el nombre de la ruta. Una ruta
+  con `{params?}` entrega el resto de la URL original a la acción como `$params`,
+  unido por comas (`…/crear/15/abc` → `'15,abc'`); una ruta sin él solo coincide
+  con su nombre y entrega `[]`. Manías que se conservan: parámetros con mayúsculas
+  o comas, una barra final sola (`…/crear/`) y un `$params` que `empty()` rechaza
+  (`0`) no coinciden con la ruta y van al fallback.
+- **Fallback** (`App\Http\Routing\LegacyFallback`). Recorre la URL segmento por
+  segmento bajo `app/Http/Controllers/`: el primer `<Segmento>Controller.php` es
+  el controlador, el siguiente segmento el método y el resto los `$params`. Así
+  siguen funcionando las URLs automáticas `/<Carpeta>/<Clase>/<método>`. Si no
+  encuentra nada: 404 para un recurso estático; si no, redirige a
+  `principal/inicio`.
+- **La llamada** (`App\Http\Controllers\Controller::dispatchLegacy()`). load()
+  fija `$this->view` y `$this->model` a partir de la ruta vieja
+  (`Controladores/A/B/X.php` → `Vistas/A/B`, `Modelos/A/B/XModel.php`). Si falta
+  el método, redirige a `<método>.php` cuando esa página existe; si no,
+  getError(3). En otro caso `App\Http\Routing\MenuPermission` deja la opción de
+  menú en `$_SESSION['permisos']` y la acción se ejecuta.
+- **Salida.** Las acciones hacen `echo` y `die`; el `LegacyOutputResponse` que
+  devuelven no envía nada más.
+
+`tests/Unit/Http/Routing/LegacyParityTest.php` revisa cada URL registrada del
+router viejo (`tests/fixtures/routing/legacy-resolution.php`): rutas con nombre,
+cada método de controlador, las opciones de menú y las URLs de `assets/js`.
+Comprueba el resultado, el controlador, el método, `$params`, la ruta del permiso
+y la opción de menú. Un cambio de rutas que altere alguno de ellos lo hace fallar.
+
+Los controladores movidos están en `notPath` de `pint.json`, así que
+`composer lint` no los reformatea. Quite un controlador de la lista cuando lo
+reescriba.
 
 ## Endpoints JSON para AMS (`api/`)
 
@@ -105,14 +147,14 @@ conexión (o un repositorio) por el constructor; nunca abren la suya ni leen
 ## Componentes del framework
 
 El código de framework hecho a mano (router, modelos, paginación, migraciones) se
-reemplazará por paquetes de Illuminate, **un componente a la vez**. Solo el
-componente de base de datos está decidido; nada de lo siguiente está instalado aún.
+reemplazará por paquetes de Illuminate, **un componente a la vez**. El router ya
+está reemplazado; el componente de base de datos está decidido.
 
 | Hecho a mano hoy | Componente de Illuminate | Estado |
 |---|---|---|
 | `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` en los módulos nuevos | `illuminate/database` (constructor de consultas, migraciones) con `support`, `collections` | **Decidido, no instalado.** Modelos Eloquent: abierto. |
 | `Librerias/core/Paginacion.php`, `App\Pagination` | `illuminate/pagination` | Se decide junto con el de base de datos |
-| `Librerias/core/Router.php` | `illuminate/routing`, `http`, `container` | Después, sin decidir; por ahora un cambio mínimo al router propio |
+| `Librerias/core/Router.php`, `Controllers.php`, `Rutas/` (eliminados) | `illuminate/routing`, `http`, `container` | **Hecho** (vea [Enrutamiento](#enrutamiento)) |
 | `Librerias/core/Views.php` | `illuminate/view` (Blade) | Después, sin decidir |
 | validación ad hoc | `illuminate/validation` | Después, sin decidir |
 | `$_SESSION` nativo | `illuminate/session` | **No**: 2.447 archivos legacy leen `$_SESSION`; sigue nativo |
@@ -129,9 +171,9 @@ Restricciones que condicionan el despliegue:
   `App\Database::configFor()`; la resolución del inquilino sigue en `App\Database`.
 - **Controladores que hacen `echo` y `die`.** Los controladores legacy escriben la
   salida y llaman `die()`; el router de Illuminate espera objetos de respuesta. El
-  reemplazo del router los mantiene funcionando sin cambios (un método que no
-  devuelve nada da una respuesta vacía después de su propia salida) y se verifica
-  en el navegador.
+  `App\Http\Controllers\Controller` base devuelve un `LegacyOutputResponse` cuyo
+  send() no hace nada, así que los encabezados, el estado y el cuerpo que escribió
+  la acción quedan como están.
 - **Funciones globales.** `illuminate/support` define funciones globales (`env`,
   `collect`, `value`, `tap`, `with`…). financiero ya no define `env`:
   `app/Helpers.php` carga `.env` en el repositorio `Env` de Illuminate y todo lee
@@ -180,14 +222,14 @@ conectado lo demás:
 |---|---|
 | Núcleo `app/`, `ams/`, `api/` | Existen y funcionan |
 | Código de dominio `App\<Modulo>` (en inglés) | Existe: ≈560 archivos, importados por ≈1.277 archivos legacy |
-| Controladores delgados en `Controladores/` + `Rutas/` + `Vistas/` + Vue | Existen y así se construyeron las pantallas recientes; ahora son legacy (controladores) / transitorios (rutas, vistas) |
+| Controladores movidos + `Vistas/` + Vue | Existen y así se construyeron las pantallas recientes; ahora son legacy (controladores, cuerpo sin cambios) / transitorios (vistas) |
 | Carpeta `modules/` y entrada PSR-4 `"Modules\\": "modules/"` | **Hecho.** En `composer.json`, `lint`, `lint:check` y `rector.php`; la carpeta solo tiene un `.gitkeep` hasta que llegue el primer módulo |
-| Router y controladores | **Lo siguiente.** `illuminate/routing` reemplaza por completo a `Librerias/core/Router.php`; todas las clases de `Controladores/` pasan a `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, sin cambiar su cuerpo); las rutas pasan de `Rutas/` a `routes/<modulo>.php`; las URLs automáticas viejas `/<Namespace>/<Clase>/<método>` siguen funcionando con un `Route::fallback` que resuelve igual, así que ningún archivo Vue ni entrada del menú cambia |
+| Router y controladores | **Hecho.** `illuminate/routing` reemplazó a `Librerias/core/Router.php`; las 216 clases de `Controladores/` están en `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, sin cambiar su cuerpo); las rutas están en `routes/<modulo>.php`; las URLs automáticas `/<Carpeta>/<Clase>/<método>` siguen funcionando con la ruta de respaldo. `tests/Unit/Http/Routing/LegacyParityTest.php` obliga a cada URL conocida a dar lo mismo que daba el router viejo |
 | `illuminate/database` y compañía | **No instalados**, compatibilidad sin verificar |
-| `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). El controlador generado necesita el cambio del router |
+| `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). `make:controller --route=` también registra la ruta |
 | Paso de `App\<Modulo>` → `Modules\<Modulo>` | Decidido, no iniciado: módulo por módulo con comandos de artisan (mapa del glosario, `RenameClassRector` de Rector, verificación por tokens); ver [Código `App\<Modulo>` existente](#código-appmodulo-existente) |
 
-Orden: ahora el reemplazo del router (la entrada PSR-4, `modules/` y `artisan` ya
-están), luego los traslados de módulos y después `illuminate/database` con las
-reglas de persistencia del ADR 0001. Hasta que se reemplace el router, corrija las
-funcionalidades existentes donde están y pregunte antes de empezar un módulo nuevo.
+Orden: ahora los traslados de módulos (la entrada PSR-4, `modules/`, `artisan` y
+el router ya están), luego `illuminate/database` con las reglas de persistencia
+del ADR 0001. Hasta que un módulo se haya movido, corrija las funcionalidades
+existentes donde están y pregunte antes de empezar un módulo nuevo.

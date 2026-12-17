@@ -1,7 +1,7 @@
 /**
  * Tesorería > Cambio de banco > Modificar banco ingresos internos: the search
  * (tipo_pagina 3) and the view (tipo_pagina 2). The data comes from
- * Controladores/Tesoreria/Recaudos/CambioBancoIngresoInterno.php, which reads it
+ * app/Http/Controllers/Tesoreria/Recaudos/CambioBancoIngresoInternoController.php, which reads it
  * through App\Treasury\BankChange.
  */
 import { exportarPost, formatNumber } from "../../utils/generales.js";

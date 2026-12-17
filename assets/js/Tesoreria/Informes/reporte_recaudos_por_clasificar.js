@@ -1,6 +1,6 @@
 /**
  * Tesorería > Informes > Reporte de recaudos por clasificar. The data comes
- * from Controladores/Tesoreria/Informes/ReporteRecaudosPorClasificar.php,
+ * from app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php,
  * which builds it with App\Treasury\UnclassifiedCollection\IdentificationReport
  * like the legacy teso-reporteidentificados.php (see
  * docs/es/reporte-recaudos-por-clasificar.md). Without dates the report lists

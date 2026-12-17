@@ -186,8 +186,8 @@ totales.
 | Cálculo | `app/Accounting/ThirdPartyLedger/`: `ThirdPartyLedgerCalculator`, `ThirdPartyLedgerCriteria`, `ThirdPartyLedgerEntry`, `ThirdPartyLedgerResult` |
 | Filtros y Excel | `ThirdPartyLedgerRequest`, `ThirdPartyLedgerSpreadsheet` |
 | Compartido | `App\Accounting\LegacyNames`, `App\Accounting\ThirdPartySearch`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
-| Controlador | `Controladores/Contabilidad/Reportes/AuxiliarTerceroCuenta.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero-cuenta` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero-cuenta` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarTerceroCuenta/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/auxiliar_tercero_cuenta.js` |
 | Tests | `tests/Unit/Accounting/ThirdPartyLedger/` |

@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Variaciones relativas. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativasController.php,
  * which computes it through App\Accounting\RelativeVariations like the
  * legacy cont-variacionesRelativas.php. Opened with ?vigencias=&periodos=
  * (as the screen leaves its URL after Generar) it generates right away.

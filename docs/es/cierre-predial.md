@@ -155,8 +155,8 @@ orden.
 | Cálculo | `app/Accounting/PropertyTaxTransfer/`: `PropertyTaxTransferCalculator`, `PropertyTaxTransferCriteria`, `PropertyTaxTransferResult`, `PropertyTaxTransferSection`, `PropertyTaxTransferBalance`, `PropertyTaxTransferLine`, `PropertyTaxTransferSettings`, `PropertyTaxTransferAccounts` |
 | Formulario | `PropertyTaxTransferRequest` |
 | Grabación | `PropertyTaxTransferRecorder` |
-| Controlador | `Controladores/Contabilidad/Procesos/CierrePredial.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/procesos/cierre-predial` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierrePredialController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-predial` |
 | Vista | `Vistas/Contabilidad/Procesos/CierrePredial/crear.php` |
 | Vue | `assets/js/Contabilidad/Procesos/cierre_predial.js` |
 | Tests | `tests/Unit/Accounting/PropertyTaxTransfer/` |

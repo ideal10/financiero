@@ -48,7 +48,7 @@ la cabecera del recibo y su detalle de ingresos.
 
 | Pieza | Archivo |
 |---|---|
-| Controlador | `Controladores/Contabilidad/Herramientas/Reflejar/ReflejarReciboCaja.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarReciboCajaController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/Reflejar/ReciboCaja/ver.php`, `assets/js/Contabilidad/Herramientas/Reflejar/recibo_caja.js` |
 | Lectura del recibo | `App\Accounting\Reflection\CashReceipt\ReflectedReceiptRepository` |
 | Recibo y detalle | `ReflectedReceipt`, `ReflectedReceiptLine` |

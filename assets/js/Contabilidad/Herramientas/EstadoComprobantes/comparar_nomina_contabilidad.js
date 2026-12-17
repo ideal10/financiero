@@ -3,7 +3,7 @@
  * liquidación de nómina (hasta 2025 y 2026) y egreso de nómina 2026 -
  * contabilidad: one script for the three screens, told apart by the source
  * (`fuente`) the view leaves in #fuente-comparacion. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php,
  * which computes it through App\Accounting\PayrollVoucherComparison like the
  * legacy cont-comparacion-*Nomina*.php pages, and exports it to Excel with the
  * filters of the last Comparar. The 2026 sources also filter by Estado (Todos,

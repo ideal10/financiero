@@ -193,8 +193,8 @@ comprobante, en el mismo orden.
 | Cálculo | `app/Accounting/CostClosing/`: `CostClosingCalculator`, `CostClosingCriteria`, `CostClosingParameter`, `CostClosingResult`, `CostClosingBalance`, `CostClosingLine` |
 | Formulario | `CostClosingRequest`, `App\Accounting\MonthRepository` |
 | Grabación | `CostClosingRecorder`, `CostClosingVoucher` |
-| Controlador | `Controladores/Contabilidad/Procesos/CierreCostos.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/procesos/cierre-costos` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreCostosController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-costos` |
 | Vista | `Vistas/Contabilidad/Procesos/CierreCostos/crear.php` |
 | Vue | `assets/js/Contabilidad/Procesos/cierre_costos.js` |
 | Tests | `tests/Unit/Accounting/CostClosing/`, `tests/Unit/Accounting/MonthRepositoryTest.php` |

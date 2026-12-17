@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Libros oficiales > Libro diario now lives at
  * contabilidad/reportes/libro-diario
- * (Controladores/Contabilidad/Reportes/LibroDiario.php,
+ * (app/Http/Controllers/Contabilidad/Reportes/LibroDiarioController.php,
  * App\Accounting\GeneralJournal), which gives the same lines. Only the
  * Libros oficiales menu linked here, without parameters, so this page only
  * forwards. The code below is kept only as a record. See

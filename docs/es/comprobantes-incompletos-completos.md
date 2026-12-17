@@ -179,8 +179,8 @@ repetirlos dieron cero diferencias:
 | Tipos de comprobante | `app/Accounting/VoucherTypeCatalog.php` |
 | Filtros | `app/Accounting/VoucherReportRequest.php`, `VoucherReportCriteria.php` |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controladores | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos.php`, `ComprobantesCompletos.php` |
-| Rutas | `Rutas/contabilidad.php`: `.../comprobantes-incompletos` y `.../comprobantes-completos` |
+| Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletosController.php`, `ComprobantesCompletosController.php` |
+| Rutas | `routes/contabilidad.php`: `.../comprobantes-incompletos` y `.../comprobantes-completos` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos/reporte.php`, `ComprobantesCompletos/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_incompletos.js`, `comprobantes_completos.js` y el módulo común `reporte_comprobantes.js` |
 | Tests | `tests/Unit/Accounting/VoucherTotals/` |

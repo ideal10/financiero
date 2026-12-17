@@ -98,8 +98,8 @@ Las páginas legacy no auditaban.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/GoodsAndServices/`: `SettlementLine` (cálculo del IVA), `Settlement` (lo que se guarda), `SettlementWithholding`, `SettlementRecorder` (guardar), `SettlementAudit` (auditoría), `SettlementCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `SettlementRepository` (buscar, ver, anular), `SettlementSearch`, `SettlementDetail`, `SettlementPdf`, `InvalidSettlement` |
-| Controlador | `Controladores/Tesoreria/Recaudos/LiquidacionBienesServicios.php` |
-| Rutas | `Rutas/tesoreria.php`: `tesoreria/liquidaciones/bienes-servicios/crear`, `.../buscar` y `.../ver` |
+| Controlador | `app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/liquidaciones/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/LiquidacionBienesServicios/` |
 | Vue | `assets/js/Tesoreria/Recaudos/liquidacion_bienes_servicios.js` |
 | Pruebas | `tests/Unit/Treasury/GoodsAndServices/` |

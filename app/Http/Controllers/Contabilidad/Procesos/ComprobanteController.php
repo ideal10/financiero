@@ -1,0 +1,458 @@
+<?php
+namespace App\Http\Controllers\Contabilidad\Procesos;
+
+use App\Http\Controllers\Controller;
+use DateTimeImmutable;
+use DateTimeZone;
+use mysqli;
+use Throwable;
+
+use App\Accounting\BankReconciliation\ReconciliationClosing;
+use App\Accounting\CostCenterRepository;
+use App\Audit\AuditContext;
+use App\Accounting\Voucher\VoucherChanges;
+use App\Accounting\Voucher\VoucherExport;
+use App\Accounting\Voucher\VoucherHeader;
+use App\Accounting\Voucher\VoucherKey;
+use App\Accounting\Voucher\VoucherNames;
+use App\Accounting\Voucher\VoucherPdf;
+use App\Accounting\Voucher\VoucherPickerSearch;
+use App\Accounting\Voucher\VoucherRepository;
+use App\Accounting\Voucher\VoucherScreenRequest;
+use App\Accounting\Voucher\VoucherScreenResponse;
+use App\Accounting\Voucher\VoucherSpreadsheet;
+use App\Accounting\Voucher\VoucherTemplate;
+use App\Database;
+use App\Pdf\Issuer;
+use App\Storage\Branding;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+/**
+ * Contabilidad > Procesos > Comprobantes: the Crear and Buscar screens of
+ * the accounting voucher. Every action needs the menu option's permission:
+ * read to see, search and export; write to create; update to save changes;
+ * delete to annul.
+ */
+class ComprobanteController extends Controller{
+    /** The menu option the screens hang from, which carries their permissions. */
+    private const string OPTION = 'contabilidad/procesos/comprobantes/buscar';
+
+    public function __construct(){
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        parent::__construct();
+        if(empty($_SESSION)){
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    /* --------------------------
+                VISTAS
+    --------------------------- */
+    public function crear(){
+        $this->requirePermission('w');
+        if(!empty($_SESSION)){
+            $data['botones'] = [
+                "guardar" => ["mostrar"=>checkPermiso('w', self::OPTION),"funcion"=>"save()"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
+                "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
+                "atras" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
+            ];
+            $data['titulo_pagina'] = "Comprobante Contable";
+            $data['nombre_tipo_pagina'] = "Crear";
+            $data['tipo_pagina'] = 1;
+            $data['modulo'] = "cont";
+            $data['vue'] = true;
+            $data['js'] = "/Contabilidad/Procesos/comprobante.js";
+            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-crear",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+    /**
+     * RETIRED: no route reaches this action and its view
+     * (comprobante-ver.php) does not exist; the Buscar screen shows, edits
+     * and annuls a voucher.
+     */
+    public function ver($params){
+        $this->requirePermission('r');
+        if(!empty($_SESSION)){  
+            $data['botones'] = [
+                "nuevo" => ["mostrar"=>checkPermiso('w', self::OPTION),"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
+                "guardar" => ["mostrar"=>checkPermiso('u', self::OPTION),"funcion"=>"update()"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
+                "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
+                "duplicar_ventana" => ["mostrar"=>false,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
+                "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar/"],
+            ];
+            $data['titulo_pagina'] = "Comprobante Contable";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_pagina'] = 2;
+            $data['modulo'] = "cont";
+            $data['consecutivo'] = $params;
+            $data['vue'] = true;
+            $data['js'] = "/Contabilidad/Procesos/comprobante.js";
+            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-ver",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+    public function buscar($params){
+        $this->requirePermission('r');
+        if(!empty($_SESSION)){
+            $data['botones'] = [
+                "nuevo" => ["mostrar"=>checkPermiso('w', self::OPTION),"url"=>URL."/contabilidad/procesos/comprobantes/crear"],
+                "guardar" => ["mostrar"=>checkPermiso('u', self::OPTION),"funcion"=>"update()"],
+                "ventana" => ["mostrar"=>true,"url"=>URL."/cont-principal"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/procesos/comprobantes/buscar"],
+                "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
+            ];
+            $data['titulo_pagina'] = "Comprobante Contable";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['puede_editar'] = checkPermiso('u', self::OPTION);
+            $data['puede_anular'] = checkPermiso('d', self::OPTION);
+            $data['tipo_pagina'] = 2;
+            $data['modulo'] = "cont";
+            $data['consecutivo'] = $params;
+            $data['vue'] = true;
+            $data['js'] = "/Contabilidad/Procesos/comprobante.js";
+            $this->view->getView($this,"Contabilidad/Procesos/Comprobante/comprobante-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    /**
+     * The Excel template the Crear screen loads lines from.
+     */
+    public function excelFormato(){
+        $this->requirePermission('w');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="'.VoucherTemplate::FILE_NAME.'.xlsx"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter(VoucherTemplate::build(), 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * The Excel of the stored voucher: POST tipo_comprobante and consecutivo.
+     */
+    public function excelBuscar() {
+        $this->requirePermission('r');
+        $connection = Database::mysqli();
+        $export = $this->storedVoucher($connection);
+
+        date_default_timezone_set('America/Bogota');
+        $spreadsheet = (new VoucherSpreadsheet(Issuer::current($connection), $export, date('d/m/Y H:i'), Branding::logoPath()))->build();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="'.$export->fileName().'.xlsx"');
+        header('Cache-Control: max-age=0');
+        IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
+        die();
+    }
+
+    /**
+     * The PDF of the stored voucher: POST tipo_comprobante and consecutivo.
+     */
+    public function pdfBuscar() {
+        $this->requirePermission('r');
+        $connection = Database::mysqli();
+        $export = $this->storedVoucher($connection);
+
+        $pdf = new VoucherPdf(
+            Issuer::current($connection),
+            $export,
+            (new VoucherNames($connection))->user((string) ($_SESSION['cedulausu'] ?? '')),
+            Branding::logoPath(),
+            (string) ($_SESSION['nickusu'] ?? ''),
+            (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
+        );
+        $pdf->render()->Output($export->fileName().'.pdf', 'I');
+        die();
+    }
+
+    /* --------------------------
+                METODOS
+    --------------------------- */
+    /**
+     * The voucher types made by hand and the active cost centers the Crear
+     * form opens with.
+     */
+    public function getInitialData() {
+        $this->requirePermission('w', json: true);
+        $connection = Database::mysqli();
+        $this->respond(VoucherScreenResponse::createOptions(
+            (new VoucherRepository($connection))->creatableTypes(),
+            (new CostCenterRepository($connection))->active(),
+        ));
+    }
+
+    /**
+     * The number the next voucher of a type would get: POST
+     * tipo_comprobante. Saving takes it again.
+     */
+    public function getConsecutivo() {
+        $this->requirePermission('w', json: true);
+        $this->respond(['consecutivo' => (new VoucherRepository(Database::mysqli()))->nextNumber((string) ($_POST['tipo_comprobante'] ?? ''))]);
+    }
+
+    /**
+     * The account picker: POST search, limite_pagina and pagina_actual.
+     */
+    public function cuentasContables() {
+        $this->requirePermission('r', json: true);
+        $page = VoucherScreenRequest::pickerPage($_POST);
+        $search = (new VoucherPickerSearch(Database::mysqli()))->accounts((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $this->respond(VoucherScreenResponse::accounts($search));
+    }
+
+    /**
+     * The name of a typed account: POST cuenta.
+     */
+    public function nombreCuentaContable() {
+        $this->requirePermission('r', json: true);
+        $account = replaceChar(strClean($_POST['cuenta'] ?? ''));
+        $this->respond(VoucherScreenResponse::accountName((new VoucherNames(Database::mysqli()))->account($account)));
+    }
+
+    /**
+     * The third party picker: POST search, limite_pagina and pagina_actual.
+     */
+    public function terceros() {
+        $this->requirePermission('r', json: true);
+        $page = VoucherScreenRequest::pickerPage($_POST);
+        $search = (new VoucherPickerSearch(Database::mysqli()))->thirdParties((string) ($_POST['search'] ?? ''), $page['per_page'], $page['page']);
+        $this->respond(VoucherScreenResponse::thirdParties($search));
+    }
+
+    /**
+     * The name of a typed third party: POST documento.
+     */
+    public function nombreTercero() {
+        $this->requirePermission('r', json: true);
+        $document = replaceChar(strClean($_POST['documento'] ?? ''));
+        $this->respond(VoucherScreenResponse::thirdPartyName((new VoucherNames(Database::mysqli()))->thirdParty($document)));
+    }
+
+    /**
+     * The lines of a filled template: POST file. Every account must be
+     * auxiliary and every third party and cost center must exist.
+     */
+    public function cargueFormato() {
+        $this->requirePermission('w', json: true);
+        try {
+            $sheet = IOFactory::load((string) ($_FILES['file']['tmp_name'] ?? ''))->getSheet(0);
+        } catch (Throwable $e) {
+            $this->respond(['status' => false, 'msg' => 'El archivo no se pudo leer; por favor, utiliza nuestra plantilla.']);
+        }
+
+        $this->respond(VoucherScreenResponse::templateLines(VoucherTemplate::read(
+            $sheet,
+            new VoucherNames(Database::mysqli()),
+            fn (string $text): string => replaceChar(strClean($text)),
+        )));
+    }
+
+    /**
+     * Creates the voucher with the next number of its type: POST
+     * tipo_comprobante, fecha, concepto and items (JSON). The type must be
+     * one made by hand, the voucher balanced, and the user allowed to
+     * change documents of its date (see VoucherChanges). Nothing is saved
+     * when a write fails.
+     */
+    public function save() {
+        $this->requirePermission('w', json: true);
+        $connection = Database::mysqli();
+        $type = (string) ($_POST['tipo_comprobante'] ?? '');
+        try {
+            $result = (new VoucherChanges($connection))->create(
+                (string) $_SESSION['cedulausu'],
+                $type,
+                (string) ($_POST['fecha'] ?? ''),
+                replaceChar(strClean($_POST['concepto'] ?? '')),
+                VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+                $this->auditContext(),
+            );
+        } catch (Throwable $e) {
+            error_log('Comprobante contable: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error al guardar el comprobante']);
+        }
+
+        $this->respond($result instanceof VoucherHeader
+            ? VoucherScreenResponse::created($result, (string) (new VoucherRepository($connection))->category($type))
+            : ['status' => false, 'msg' => $result]);
+    }
+
+    /**
+     * The categories and cost centers the search form opens with.
+     */
+    public function getInitialSearch() {
+        $this->requirePermission('r', json: true);
+        $connection = Database::mysqli();
+        $this->respond(VoucherScreenResponse::searchOptions(
+            (new VoucherRepository($connection))->categories(),
+            (new CostCenterRepository($connection))->active(),
+        ));
+    }
+
+    /**
+     * The voucher types of a category: POST categoria.
+     */
+    public function tipoComprobantes() {
+        $this->requirePermission('r', json: true);
+        $this->respond(VoucherScreenResponse::types((new VoucherRepository(Database::mysqli()))->types((string) ($_POST['categoria'] ?? ''))));
+    }
+
+    /**
+     * A voucher with its lines, the numbers of its type, its reversal and
+     * the closed bank reconciliation it is in:
+     * POST tipo_comprobante and consecutivo, the last voucher of the type
+     * when consecutivo is empty.
+     */
+    public function dataComprobante() {
+        $this->requirePermission('r', json: true);
+        $connection = Database::mysqli();
+        $vouchers = new VoucherRepository($connection);
+        $type = (string) ($_POST['tipo_comprobante'] ?? '');
+
+        $fixedFlag = $vouchers->fixedFlag($type);
+        $header = $vouchers->header($type, (string) ($_POST['consecutivo'] ?? ''));
+        if ($header === null) {
+            $this->respond(['status' => false]);
+        }
+
+        $this->respond(VoucherScreenResponse::voucher(
+            $header,
+            $vouchers->lines($type, $header->number, new VoucherNames($connection)),
+            $vouchers->numbers($type),
+            $vouchers->reversal($type, $header->number),
+            $fixedFlag,
+            (new ReconciliationClosing($connection))->closureOfVoucher(new VoucherKey((int) $header->type, (int) $header->number)),
+        ));
+    }
+
+    /**
+     * Replaces the voucher's lines, date and concept: POST tipo_comprobante,
+     * consecutivo, fecha, concepto and items (JSON). The stored voucher must
+     * be editable, active, without reversal and balanced, and the user must
+     * be allowed to change documents of its stored and new dates (see
+     * VoucherChanges). The
+     * voucher is left as it was when a write fails.
+     */
+    public function update() {
+        $this->requirePermission('u', json: true);
+        try {
+            $error = (new VoucherChanges(Database::mysqli()))->update(
+                (string) $_SESSION['cedulausu'],
+                (string) ($_POST['tipo_comprobante'] ?? ''),
+                (string) ($_POST['consecutivo'] ?? ''),
+                (string) ($_POST['fecha'] ?? ''),
+                replaceChar(strClean($_POST['concepto'] ?? '')),
+                VoucherScreenRequest::lines((string) ($_POST['items'] ?? '')),
+                $this->auditContext(),
+            );
+        } catch (Throwable $e) {
+            error_log('Comprobante contable: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error al actualizar comprobante']);
+        }
+
+        $this->respond($error === null
+            ? ['status' => true, 'msg' => 'Comprobante actualizado con exito!']
+            : ['status' => false, 'msg' => $error]);
+    }
+
+    /**
+     * Annuls the voucher: POST tipo_comprobante and consecutivo. The stored
+     * voucher must be editable and active, and the user must be allowed to
+     * change documents of its stored date (see VoucherChanges).
+     */
+    public function anular() {
+        $this->requirePermission('d', json: true);
+        try {
+            $error = (new VoucherChanges(Database::mysqli()))->annul(
+                (string) $_SESSION['cedulausu'],
+                (string) ($_POST['tipo_comprobante'] ?? ''),
+                (string) ($_POST['consecutivo'] ?? ''),
+                $this->auditContext(),
+            );
+        } catch (Throwable $e) {
+            error_log('Comprobante contable: '.$e->getMessage());
+            $this->respond(['status' => false, 'msg' => 'Error al anular comprobante']);
+        }
+
+        $this->respond($error === null
+            ? ['status' => true, 'msg' => 'Comprobante anulado con exito!']
+            : ['status' => false, 'msg' => $error]);
+    }
+
+    /**
+     * The voucher posted for export, as it is stored; a short message
+     * instead when there is none.
+     */
+    private function storedVoucher(mysqli $connection): VoucherExport
+    {
+        $export = VoucherExport::load(
+            new VoucherRepository($connection),
+            new VoucherNames($connection),
+            (string) ($_POST['tipo_comprobante'] ?? ''),
+            (string) ($_POST['consecutivo'] ?? ''),
+        );
+        if ($export === null) {
+            echo 'El comprobante no existe.';
+            die();
+        }
+
+        return $export;
+    }
+
+    /**
+     * Who is acting, from where and when, for the audit log; null when the
+     * menu option is not in the session.
+     */
+    private function auditContext(): ?AuditContext
+    {
+        $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
+        if (($option['modulo'] ?? '') === '') {
+            return null;
+        }
+
+        return new AuditContext(
+            (int) $option['modulo'],
+            (int) ($option['id_opcion'] ?? 0),
+            (int) ($_SESSION['id'] ?? 0),
+            (string) getRealIP(),
+            (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
+        );
+    }
+
+    private function requirePermission(string $permission, bool $json = false): void
+    {
+        if (checkPermiso($permission, self::OPTION)) {
+            return;
+        }
+
+        if ($json) {
+            $this->respond(['status' => false, 'msg' => 'No tiene permiso para esta acción.']);
+        }
+
+        header('location: '.URL);
+        die();
+    }
+
+    /**
+     * @param  array<string, mixed>  $response
+     */
+    private function respond(array $response): never
+    {
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        die();
+    }
+}

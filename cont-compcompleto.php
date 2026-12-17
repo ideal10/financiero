@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes completos now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-completos
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletos.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesCompletosController.php,
  * App\Accounting\VoucherTotals), which lists the same rows.
  * cont-razsalfin.php still posts its dates here as dd/mm/yyyy, with its
  * voucher type, so this page forwards them as the new screen's query string

@@ -13,7 +13,7 @@ controller calls it; the old page is kept only as a retired record. Read
 deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > **Status.** The standard below is the target. Parts of it are not wired yet
-> (namespaced controllers in the router, the Illuminate packages; the `Modules\`
+> (`illuminate/database`, the move of `App\<Modulo>`; the router, the `Modules\`
 > autoload and `modules/` already exist): see "Adoption status" in [docs/architecture.md](docs/architecture.md).
 > Until they land, fix existing features where they are and ask before starting
 > a new module.
@@ -25,7 +25,8 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 | Add or change business logic, queries, calculations, PDF/Excel builders | `modules/<Modulo>/<Funcionalidad>/` (`Modules\`, PSR-4) | [new-code-guide](docs/new-code-guide.md) |
 | Add shared technical code (connections, storage, PDF base, env) | `app/` (`App\`, PSR-4), English, no business rules | [architecture](docs/architecture.md) |
 | Add a controller | `app/Http/Controllers/<Modulo>/` (`App\Http\Controllers\`), Laravel-style | [architecture](docs/architecture.md) |
-| Register a route, write a view or its Vue file | `Rutas/`, `Vistas/`, `assets/js/` (**transitional**, see below) | [migrating-a-screen](docs/migrating-a-screen.md) |
+| Register a route | `routes/<modulo>.php` (illuminate/routing) | [architecture](docs/architecture.md) |
+| Write a view or its Vue file | `Vistas/`, `assets/js/` (**transitional**, see below) | [migrating-a-screen](docs/migrating-a-screen.md) |
 | Replace a legacy screen | All of the above, then retire the old page | [migrating-a-screen](docs/migrating-a-screen.md) |
 | Add a JSON endpoint AMS calls | `api/` (thin script) + `modules/` logic | [architecture](docs/architecture.md) |
 | Talk to AMS | `ams/` (`AMS\`, PSR-4) | [ams-modules](docs/ams-modules.md) |
@@ -34,17 +35,20 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Transitional
 
-`Rutas/`, `Vistas/` and `assets/js/` still host the routes, views and Vue files
-of new screens "for the time being", until a Laravel-style `routes/` and
-`resources/views` replace them. They hold registration and presentation only:
-no SQL, no business rules.
+`Vistas/` and `assets/js/` still host the views and Vue files of new screens
+"for the time being", until `resources/views` replaces them. They hold
+presentation only: no SQL, no business rules. Routes are in `routes/<modulo>.php`,
+read by illuminate/routing (`App\Http\Kernel`).
 
 ### Legacy: do not grow
 
 Everything else is legacy. It may call into `modules/` and `app/`, but must not
 get new logic:
 
-- `Controladores/`, `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`,
+- the controllers moved from `Controladores/` to `app/Http/Controllers/` with
+  their bodies unchanged (listed in `pint.json` `notPath`, so Pint leaves them
+  alone; one leaves the list when it is rewritten);
+- `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`,
   `FunctionsAux/`, `Controllers/`, `Librerias/core` (and the rest of
   `Librerias/`, except the menu file `Librerias/services/Navegacion/Utiles/Variables.php`,
   where menu entries are added);

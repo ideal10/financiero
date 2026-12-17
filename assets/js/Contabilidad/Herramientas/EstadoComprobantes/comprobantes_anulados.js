@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes anulados. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnulados.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesAnuladosController.php,
  * which computes it through App\Accounting\VoucherLineIssues like the legacy
  * cont-companulados.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Buscar) it searches right away.

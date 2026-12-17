@@ -114,7 +114,7 @@ exportaciones usan siempre todos los movimientos.
 - el botón **Auxiliar por cuenta y tercero** abre esa pantalla con la cuenta y
   el periodo (ver `auxiliar-cuenta-tercero.md`);
 - **Atrás** vuelve al menú de auxiliares (`/contabilidad/reportes/auxiliares/menu`,
-  `Controladores/Contabilidad/Reportes/AuxiliaresMenu.php`).
+  `app/Http/Controllers/Contabilidad/Reportes/AuxiliaresMenuController.php`).
   `cont-auxiliarescontabilidad.php` quedó como redirección (`RETIRED`), porque
   es la ruta de la opción del menú que lleva los permisos de todos los
   auxiliares.
@@ -242,8 +242,8 @@ tests.
 | Cálculo del auxiliar | `app/Accounting/AccountLedger/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
 | Filtros y exportaciones del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet`, `AccountLedgerPdf` |
 | Compartido | `App\Accounting\AccountSearch` (buscador de cuentas), `App\Accounting\CostCenterRepository` |
-| Controladores | `Controladores/Contabilidad/Reportes/BalancePrueba.php` y `AuxiliarCuenta.php` |
-| Rutas | `Rutas/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
+| Controladores | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php` y `AuxiliarCuentaController.php` |
+| Rutas | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
 | Vistas | `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` y `AuxiliarCuenta/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/balance_prueba.js` y `auxiliar_cuenta.js` |
 | Tests | `tests/Unit/Accounting/TrialBalance/` y `tests/Unit/Accounting/AccountLedger/` |

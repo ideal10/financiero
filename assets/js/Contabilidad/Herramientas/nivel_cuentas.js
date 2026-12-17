@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Herramientas > Nivel de cuentas. The levels come from
- * Controladores/Contabilidad/Herramientas/NivelCuentas.php, which reads and
+ * app/Http/Controllers/Contabilidad/Herramientas/NivelCuentasController.php, which reads and
  * saves them through App\Accounting\ChartOfAccounts. As on the legacy
  * cont-nivelcuentas.php, a level is added at the end, only the last one can
  * be removed, the positions add up the digits and saving replaces them all.

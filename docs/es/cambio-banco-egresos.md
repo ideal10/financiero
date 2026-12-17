@@ -74,8 +74,8 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 | Dominio | `app/Treasury/BankChange/` | Reglas, validación, consultas y escritura. Sin `$_POST` ni `$_SESSION`. |
 | Paginación | `app/Pagination.php` | Calcula el `LIMIT` y los botones que dibuja el componente compartido `paginacion`. Sirve para cualquier búsqueda. |
 | Periodo cerrado | `app/Accounting/ClosedPeriod.php` | La versión con consulta preparada de `bloqueos()`. |
-| Controladores | `Controladores/Tesoreria/Pagos/CambioBancoEgreso.php` y `CambioBancoEgresoNomina.php` | Delgados: leen la petición, llaman a `App\` y responden HTML o JSON. El de nómina hereda del de egresos y solo cambia el libro, las URLs y el título. |
-| Rutas | `Rutas/tesoreria.php` | `tesoreria/cambio-banco/egresos/...` y `tesoreria/cambio-banco/egresos-nomina/...` (`buscar` y `ver`). |
+| Controladores | `app/Http/Controllers/Tesoreria/Pagos/CambioBancoEgresoController.php` y `CambioBancoEgresoNominaController.php` | Delgados: leen la petición, llaman a `App\` y responden HTML o JSON. El de nómina hereda del de egresos y solo cambia el libro, las URLs y el título. |
+| Rutas | `routes/tesoreria.php` | `tesoreria/cambio-banco/egresos/...` y `tesoreria/cambio-banco/egresos-nomina/...` (`buscar` y `ver`). |
 | Vistas | `Vistas/Tesoreria/Pagos/CambioBancoEgreso/` | `buscar.php` y `ver.php`, con `headerAdmin` y `footerAdmin`, para las dos pantallas (`$data['nomina']`). |
 | Vue | `assets/js/Tesoreria/Pagos/cambio_banco_egreso.js` | Vue 3, para las dos pantallas: deduce cuál es de la URL. Llama a `getBuscar`, `getDatos` y `guardar`. |
 | Migración | `Database/Migraciones/2026_12_10_000068_alter_tesoegresos_banco_tipo_nu.php` | Ver abajo. |
@@ -147,7 +147,7 @@ redirecciones (marcadas `RETIRED`), para no romper enlaces ni marcadores:
 
 Las de nómina hacen lo mismo hacia `tesoreria/cambio-banco/egresos-nomina/...`.
 El menú **Cambio de Banco** ya enlaza directo a las rutas nuevas. Vive en
-`/tesoreria/cambio-banco/menu` (`Controladores/Tesoreria/Herramientas/CambioBancoMenu.php`).
+`/tesoreria/cambio-banco/menu` (`app/Http/Controllers/Tesoreria/Herramientas/CambioBancoMenuController.php`).
 `teso-modificabancos.php` quedó como redirección (`RETIRED`), porque es la ruta
 de la opción del menú que lleva los permisos de todas estas pantallas.
 
