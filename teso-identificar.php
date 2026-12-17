@@ -3,7 +3,7 @@
  * RETIRED: Tesorería > Identificar recaudo por clasificar (crear) now lives at
  * tesoreria/recaudos/identificar/crear
  * (app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php,
- * App\Treasury\UnclassifiedCollection\Identification), which does the same
+ * Modules\Tesoreria\RecaudoPorClasificar\Identificacion), which does the same
  * for movement 201. The reversal branch (movement 401), which no screen
  * reached, was not ported. This page only forwards the menu option, old links
  * and bookmarks there; the code below is kept only as a record.

@@ -4,7 +4,7 @@
  * transferencia (editar) now lives at
  * tesoreria/cambio-banco/recaudos-transferencia/ver/{recaudo}
  * (app/Http/Controllers/Tesoreria/Recaudos/CambioBancoRecaudoTransferenciaController.php,
- * App\Treasury\BankChange). This page only forwards old links and bookmarks
+ * Modules\Tesoreria\CambioBanco). This page only forwards old links and bookmarks
  * there: ?id= is the collection. See
  * docs/es/cambio-banco-recaudos-transferencia.md.
  */

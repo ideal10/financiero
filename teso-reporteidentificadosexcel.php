@@ -3,7 +3,7 @@
  * RETIRED: the report of unclassified collections builds its Excel on the
  * server from the filters of the last search at
  * tesoreria/informes/recaudos-por-clasificar
- * (App\Treasury\UnclassifiedCollection\IdentificationReportSpreadsheet).
+ * (Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReportSpreadsheet).
  * Nothing posts to this page any more, so it answers 410 Gone; the code below
  * is kept only as a record.
  */

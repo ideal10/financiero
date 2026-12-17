@@ -3,7 +3,7 @@
  * RETIRED - predial retirement (gen-1 -> AMS).
  * Superseded by AMS Predial > Prescripcion (ams-treasury/forgiveness).
  * Kept in place because menu options are not moved; writes are blocked by
- * App\Treasury\PropertyTax\RetiredScreen. Do not extend or reuse.
+ * Modules\Tesoreria\ImpuestoPredial\RetiredScreen. Do not extend or reuse.
  */
 ini_set('max_execution_time', 3600);
 header("Cache-control: no-cache, no-store, must-revalidate");
@@ -158,7 +158,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					if (\App\LegacyNumber::of($_POST['oculto']) == 2) {
 						require_once __DIR__ . '/vendor/autoload.php';
-						\App\Treasury\PropertyTax\RetiredScreen::blockPage('AMS Predial > Prescripcion (ams-treasury/forgiveness)');
+						\Modules\Tesoreria\ImpuestoPredial\RetiredScreen::blockPage('AMS Predial > Prescripcion (ams-treasury/forgiveness)');
 						$sqlr = "UPDATE tesoprescripciones SET estado='N' WHERE id=$_POST[var1]";
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "UPDATE tesoprescripciones_det SET estado='N' WHERE id=$_POST[var1]";

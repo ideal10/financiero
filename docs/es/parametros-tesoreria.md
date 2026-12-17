@@ -69,12 +69,12 @@ la cuenta de la caja principal.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/Settings/`: `TreasurySettings`, `CashBox`, `TreasurySettingsRepository`, `CashBoxRepository`, `TreasurySettingsAudit`, `InvalidTreasurySettings` |
+| Dominio | `modules/Tesoreria/Parametros/`: `TreasurySettings`, `CashBox`, `TreasurySettingsRepository`, `CashBoxRepository`, `TreasurySettingsAudit`, `InvalidTreasurySettings` |
 | Controlador | `app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php` |
 | Ruta | `routes/parametrizacion.php`: `parametrizacion/tesoreria/parametros` |
 | Vista | `Vistas/Parametrizacion/Tesoreria/ParametrosTesoreria/editar.php` |
 | Vue | `assets/js/Parametrizacion/Tesoreria/parametros_tesoreria.js` |
-| Pruebas | `tests/Unit/Treasury/Settings/` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/Parametros/` |
 
 Los permisos son los de la opción del menú (`teso-parametrosteso`): `r`
 para abrir, `w` para guardar.

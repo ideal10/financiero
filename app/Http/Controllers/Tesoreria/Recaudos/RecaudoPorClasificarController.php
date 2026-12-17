@@ -14,16 +14,16 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\UnclassifiedCollection\Collection;
-use App\Treasury\UnclassifiedCollection\CollectionAnnulment;
-use App\Treasury\UnclassifiedCollection\CollectionCatalog;
-use App\Treasury\UnclassifiedCollection\CollectionPdf;
-use App\Treasury\UnclassifiedCollection\CollectionRecorder;
-use App\Treasury\UnclassifiedCollection\CollectionRepository;
-use App\Treasury\UnclassifiedCollection\CollectionSearch;
-use App\Treasury\UnclassifiedCollection\CollectionSpreadsheet;
-use App\Treasury\UnclassifiedCollection\InvalidCollection;
-use App\Treasury\UnclassifiedCollection\ManualIdentification;
+use Modules\Tesoreria\RecaudoPorClasificar\Recaudo;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoAnnulment;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoCatalog;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoPdf;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoRepository;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoSearch;
+use Modules\Tesoreria\RecaudoPorClasificar\RecaudoSpreadsheet;
+use Modules\Tesoreria\RecaudoPorClasificar\InvalidRecaudo;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionManual;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -31,7 +31,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * teso-sinidentificar.php, teso-buscasinidentificar.php,
  * teso-editasinidentificar.php, teso-pdfsinidentificar.php,
  * teso-sinidentificarpdf.php and teso-ingresossinidentificarexcel.php; the
- * logic lives in App\Treasury\UnclassifiedCollection, which reproduces the
+ * logic lives in Modules\Tesoreria\RecaudoPorClasificar, which reproduces the
  * legacy pages. This controller only reads the request and answers.
  */
 class RecaudoPorClasificarController extends Controller
@@ -136,7 +136,7 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('w', json: true);
 
         $connection = Database::mysqli();
-        $catalog = new CollectionCatalog($connection);
+        $catalog = new RecaudoCatalog($connection);
         $user = $this->userDocument();
         $this->respond([
             'status' => true,
@@ -195,25 +195,25 @@ class RecaudoPorClasificarController extends Controller
     }
 
     /**
-     * POST the collection (see App\Treasury\UnclassifiedCollection\Collection).
+     * POST the collection (see Modules\Tesoreria\RecaudoPorClasificar\Recaudo).
      */
     public function guardar(): void
     {
         $this->requirePermission('w', json: true);
 
         $connection = Database::mysqli();
-        $catalog = new CollectionCatalog($connection);
+        $catalog = new RecaudoCatalog($connection);
         try {
-            $collection = Collection::fromInput($_POST, $catalog->income());
+            $collection = Recaudo::fromInput($_POST, $catalog->income());
             if (! $catalog->hasBankAccount($collection->bankAccount, $collection->bankAccountNumber, $collection->bankHolder)) {
-                throw new InvalidCollection(Collection::MISSING_DATA);
+                throw new InvalidRecaudo(Recaudo::MISSING_DATA);
             }
-            $number = (new CollectionRecorder($connection, $catalog))->record(
+            $number = (new RecaudoRecorder($connection, $catalog))->record(
                 $collection,
                 WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
                 (string) ($_SESSION['usuario'] ?? ''),
             );
-        } catch (InvalidCollection|InvalidComprobanteWrite $e) {
+        } catch (InvalidRecaudo|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -229,11 +229,11 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('r', json: true);
 
         $connection = Database::mysqli();
-        $annulment = new CollectionAnnulment($connection);
+        $annulment = new RecaudoAnnulment($connection);
         $user = $this->userDocument();
         $rows = array_map(
             fn (array $row): array => [...$row, 'can_annul' => $annulment->canAnnul($row['status'], $row['date'], $user)],
-            (new CollectionRepository($connection))->search(CollectionSearch::fromInput($_POST)),
+            (new RecaudoRepository($connection))->search(RecaudoSearch::fromInput($_POST)),
         );
 
         $this->respond(['status' => true, 'data' => $rows]);
@@ -248,11 +248,11 @@ class RecaudoPorClasificarController extends Controller
 
         $connection = Database::mysqli();
         try {
-            (new CollectionAnnulment($connection))->annul(
+            (new RecaudoAnnulment($connection))->annul(
                 $this->input('recaudo'),
                 WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
             );
-        } catch (InvalidCollection|InvalidComprobanteWrite $e) {
+        } catch (InvalidRecaudo|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -268,17 +268,17 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = CollectionSearch::fromInput($_POST);
-        $spreadsheet = (new CollectionSpreadsheet(
+        $search = RecaudoSearch::fromInput($_POST);
+        $spreadsheet = (new RecaudoSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new CollectionRepository($connection))->search($search),
+            (new RecaudoRepository($connection))->search($search),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.CollectionSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.RecaudoSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -314,8 +314,8 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('w', json: true);
 
         try {
-            $message = (new ManualIdentification(Database::mysqli()))->identify($this->input('recaudo'), $this->rawInput('comprobante'));
-        } catch (InvalidCollection $e) {
+            $message = (new IdentificacionManual(Database::mysqli()))->identify($this->input('recaudo'), $this->rawInput('comprobante'));
+        } catch (InvalidRecaudo $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -330,14 +330,14 @@ class RecaudoPorClasificarController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $collection = (new CollectionRepository($connection))->find($this->input('recaudo'));
+        $collection = (new RecaudoRepository($connection))->find($this->input('recaudo'));
         if ($collection === null) {
             http_response_code(404);
             die();
         }
 
         date_default_timezone_set('America/Bogota');
-        $pdf = new CollectionPdf(
+        $pdf = new RecaudoPdf(
             Issuer::current($connection),
             $collection,
             $this->inWords((float) $collection->total()),
@@ -376,14 +376,14 @@ class RecaudoPorClasificarController extends Controller
         return is_scalar($_POST[$key] ?? null) ? (string) $_POST[$key] : '';
     }
 
-    private function catalog(): CollectionCatalog
+    private function catalog(): RecaudoCatalog
     {
-        return new CollectionCatalog(Database::mysqli());
+        return new RecaudoCatalog(Database::mysqli());
     }
 
-    private function repository(): CollectionRepository
+    private function repository(): RecaudoRepository
     {
-        return new CollectionRepository(Database::mysqli());
+        return new RecaudoRepository(Database::mysqli());
     }
 
     /**

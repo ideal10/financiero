@@ -13,10 +13,10 @@ use Modules\Contabilidad\Comprobante\ComprobanteReader;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\AmsUser;
-use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
-use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -29,7 +29,7 @@ ams_require_inbound_token();
  * comprobantes are annulled through ComprobanteStore (estado 0 on the header and
  * its lines), the way the retired flow deactivated them, instead of being
  * offset with new entries, and only if the AMS user who reversed the payment
- * (`user_document`, see AmsUser) has their dates open in financiero.
+ * (`user_document`, see UsuarioAms) has their dates open in financiero.
  *
  * Idempotent: a payment that was never booked, or is already reversed, answers
  * ok without touching anything.
@@ -43,7 +43,7 @@ if (! is_array($input) || ! isset($input['payment_consecutive']) || ! is_numeric
 $paymentConsecutive = (int) $input['payment_consecutive'];
 
 try {
-    $userDocument = AmsUser::document($input);
+    $userDocument = UsuarioAms::document($input);
 } catch (InvalidPayloadException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
@@ -89,7 +89,7 @@ try {
         }
     };
 
-    $voidVoucher(AgreementPaymentService::VOUCHER_TYPE, $paymentConsecutive);
+    $voidVoucher(AbonoAcuerdoService::VOUCHER_TYPE, $paymentConsecutive);
 
     foreach ($receiptIds as $receiptId) {
         $receiptId = (int) $receiptId;
@@ -106,7 +106,7 @@ try {
         $stmt->bind_param('i', $receiptId);
         $stmt->execute();
 
-        $voidVoucher(CashReceiptAccounting::VOUCHER_TYPE, $receiptId);
+        $voidVoucher(ContabilizacionReciboCaja::VOUCHER_TYPE, $receiptId);
     }
 
     $stmt = $con->prepare('UPDATE ams_agreement_payment_vouchers SET reversed_at = NOW() WHERE payment_consecutive = ?');

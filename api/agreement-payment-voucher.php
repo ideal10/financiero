@@ -13,11 +13,11 @@ use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\AmsUser;
-use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
-use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
-use App\Treasury\TreasuryParameters;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
+use Modules\Tesoreria\ParametrosContables;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -35,11 +35,11 @@ ams_require_inbound_token();
  *
  * AMS decides which years are settled and sends their amounts, so nothing here
  * recomputes a liquidation. The call is idempotent on `payment_consecutive`.
- * The receipt is dated when it is booked (CashReceiptAccounting::recordReceipt()
+ * The receipt is dated when it is booked (ContabilizacionReciboCaja::recordReceipt()
  * uses today), exactly as for electronic payments.
  *
  * Both vouchers go through ComprobanteStore: they must balance, and the AMS user
- * who registered the payment (`user_document`, see AmsUser) must have both
+ * who registered the payment (`user_document`, see UsuarioAms) must have both
  * dates open in financiero.
  */
 $input = json_decode(file_get_contents('php://input'), true);
@@ -71,7 +71,7 @@ if ($input['payment_method'] === 'bank' && empty($input['debit_account'])) {
 }
 
 try {
-    $userDocument = AmsUser::document($input);
+    $userDocument = UsuarioAms::document($input);
 } catch (InvalidPayloadException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
@@ -89,13 +89,13 @@ if (! is_array($settledAssessments)) {
 }
 
 try {
-    CashReceiptAccounting::validateAssessments($settledAssessments, 'settled assessment');
+    ContabilizacionReciboCaja::validateAssessments($settledAssessments, 'settled assessment');
 } catch (InvalidPayloadException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
 
 try {
-    $years = CashReceiptAccounting::summarizeAssessments($settledAssessments);
+    $years = ContabilizacionReciboCaja::summarizeAssessments($settledAssessments);
 } catch (InvalidArgumentException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
@@ -134,7 +134,7 @@ try {
         JsonResponse::send(200, ['ok' => true, 'already_processed' => true, 'id_recibos' => json_decode($existing['id_recibos'], true) ?: []]);
     }
 
-    $parameters = TreasuryParameters::load($con);
+    $parameters = ParametrosContables::load($con);
     $bridgeAccount = $parameters->bridgeAccount;
     $debitAccount = $input['payment_method'] === 'bank' ? (string) $input['debit_account'] : $parameters->cashAccount;
 
@@ -148,14 +148,14 @@ try {
 
     if ($years !== []) {
         $settledTotal = round(array_sum(array_column($years, 'total')), 2);
-        $entries = CashReceiptAccounting::buildEntries(
+        $entries = ContabilizacionReciboCaja::buildEntries(
             $con,
             (string) $input['cadastral_code'],
             $years,
             $bridgeAccount,
             $currentYear
         );
-        CashReceiptAccounting::assertBalanced($entries['lines']);
+        ContabilizacionReciboCaja::assertBalanced($entries['lines']);
     }
 
     $guard = WriteGuard::forUser(new PeriodoCerrado($con), $userDocument);
@@ -165,13 +165,13 @@ try {
     // Stage 1: the collected money enters the bridge account. The bridge line
     // used to be written with an undefined credit, so the voucher never balanced.
     (new ComprobanteStore($con))->create(
-        AgreementPaymentService::VOUCHER_TYPE,
+        AbonoAcuerdoService::VOUCHER_TYPE,
         $paymentConsecutive,
         $paidOnDate,
         $concept,
         [
-            ComprobanteLine::of($debitAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, $amount, 0.0),
-            ComprobanteLine::of($bridgeAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, 0.0, $amount),
+            ComprobanteLine::of($debitAccount, $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, $amount, 0.0),
+            ComprobanteLine::of($bridgeAccount, $payerIdentification, ContabilizacionReciboCaja::COST_CENTER, $concept, 0.0, $amount),
         ],
         CabeceraTotals::Full,
         $guard
@@ -179,7 +179,7 @@ try {
 
     // Stage 2: one property tax receipt for the fiscal years this payment settled.
     if ($entries !== null) {
-        $receiptIds[] = CashReceiptAccounting::recordReceipt(
+        $receiptIds[] = ContabilizacionReciboCaja::recordReceipt(
             $con,
             $entries,
             $concept,

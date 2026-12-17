@@ -10,19 +10,19 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\BankChange\BankChangeRecorder;
-use App\Treasury\BankChange\BankChangeRepository;
-use App\Treasury\BankChange\DisbursementBook;
-use App\Treasury\BankChange\BankChangeSearch;
-use App\Treasury\BankChange\BankChangeSpreadsheet;
-use App\Treasury\BankChange\InvalidBankChange;
+use Modules\Tesoreria\CambioBanco\CambioBancoRecorder;
+use Modules\Tesoreria\CambioBanco\CambioBancoRepository;
+use Modules\Tesoreria\CambioBanco\TipoEgreso;
+use Modules\Tesoreria\CambioBanco\CambioBancoSearch;
+use Modules\Tesoreria\CambioBanco\CambioBancoSpreadsheet;
+use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso: moves a
  * disbursement to another bank account, reference or payment method and
  * keeps the history of those changes. Replaces teso-buscaegresobanco.php
- * and teso-egresobancover.php. The logic lives in App\Treasury\BankChange;
+ * and teso-egresobancover.php. The logic lives in Modules\Tesoreria\CambioBanco;
  * this controller only reads the request and answers. CambioBancoEgresoNomina
  * extends it for payroll disbursements, overriding the constants below.
  */
@@ -31,7 +31,7 @@ class CambioBancoEgresoController extends Controller
     /** The menu option the screen hangs from, which carries its permissions. */
     protected const string OPTION = 'teso-modificabancos';
 
-    protected const DisbursementBook BOOK = DisbursementBook::Regular;
+    protected const TipoEgreso BOOK = TipoEgreso::Regular;
 
     protected const string SEARCH_URL = '/tesoreria/cambio-banco/egresos/buscar';
 
@@ -63,7 +63,7 @@ class CambioBancoEgresoController extends Controller
         ];
         $data['titulo_pagina'] = static::TITLE;
         $data['nombre_tipo_pagina'] = 'Buscar';
-        $data['nomina'] = static::BOOK === DisbursementBook::Payroll;
+        $data['nomina'] = static::BOOK === TipoEgreso::Payroll;
         $data['tipo_pagina'] = 3;
         $data['vue'] = true;
         $data['js'] = 'Tesoreria/Pagos/cambio_banco_egreso.js';
@@ -88,7 +88,7 @@ class CambioBancoEgresoController extends Controller
         ];
         $data['titulo_pagina'] = static::TITLE;
         $data['nombre_tipo_pagina'] = 'Ver';
-        $data['nomina'] = static::BOOK === DisbursementBook::Payroll;
+        $data['nomina'] = static::BOOK === TipoEgreso::Payroll;
         $data['tipo_pagina'] = 2;
         $data['consecutivo'] = $number;
         $data['vue'] = true;
@@ -103,7 +103,7 @@ class CambioBancoEgresoController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $search = BankChangeSearch::fromInput($_POST);
+        $search = CambioBancoSearch::fromInput($_POST);
         $repository = $this->repository();
         $result = ($_POST['tipo'] ?? '') === 'cambios' ? $repository->changes($search) : $repository->disbursements($search);
 
@@ -124,19 +124,19 @@ class CambioBancoEgresoController extends Controller
 
         $input = json_decode((string) ($_POST['data'] ?? ''), true);
         $input = is_array($input) ? $input : [];
-        $filters = BankChangeSearch::fromInput($input);
-        $search = new BankChangeSearch($filters->term, $filters->thirdParty, 1, null);
+        $filters = CambioBancoSearch::fromInput($input);
+        $search = new CambioBancoSearch($filters->term, $filters->thirdParty, 1, null);
         $connection = Database::mysqli();
         $issuer = Issuer::current($connection);
         $repository = $this->repository();
         $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
         $isChanges = ($input['tipo'] ?? '') === 'cambios';
         $spreadsheet = ($isChanges
-            ? BankChangeSpreadsheet::disbursementChanges($issuer, static::TITLE, static::BOOK, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
-            : BankChangeSpreadsheet::disbursements($issuer, static::TITLE, static::BOOK, $search, $repository->disbursements($search)['rows'], $generatedAt, Branding::logoPath()))->build();
+            ? CambioBancoSpreadsheet::disbursementChanges($issuer, static::TITLE, static::BOOK, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
+            : CambioBancoSpreadsheet::disbursements($issuer, static::TITLE, static::BOOK, $search, $repository->disbursements($search)['rows'], $generatedAt, Branding::logoPath()))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.BankChangeSpreadsheet::fileName((static::BOOK === DisbursementBook::Payroll ? 'egresos nomina' : 'egresos').($isChanges ? ' cambios' : '')).'"');
+        header('Content-Disposition: attachment;filename="'.CambioBancoSpreadsheet::fileName((static::BOOK === TipoEgreso::Payroll ? 'egresos nomina' : 'egresos').($isChanges ? ' cambios' : '')).'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -175,7 +175,7 @@ class CambioBancoEgresoController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new BankChangeRecorder(new BankChangeRepository($connection, static::BOOK), new PeriodoCerrado($connection));
+        $recorder = new CambioBancoRecorder(new CambioBancoRepository($connection, static::BOOK), new PeriodoCerrado($connection));
         $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
         $option = $_SESSION['opciones_permisos'][static::OPTION] ?? [];
         $audit = new AuditContext(
@@ -187,16 +187,16 @@ class CambioBancoEgresoController extends Controller
         );
         try {
             $recorder->record($_POST, (string) ($_SESSION['cedulausu'] ?? ''), (string) ($_SESSION['nickusu'] ?? ''), $now->format('Y-m-d'), $audit);
-        } catch (InvalidBankChange $e) {
+        } catch (InvalidCambioBanco $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $this->respond(['status' => true, 'msg' => 'Se ha actualizado el egreso con éxito.']);
     }
 
-    private function repository(): BankChangeRepository
+    private function repository(): CambioBancoRepository
     {
-        return new BankChangeRepository(Database::mysqli(), static::BOOK);
+        return new CambioBancoRepository(Database::mysqli(), static::BOOK);
     }
 
     private function requirePermission(string $permission, bool $json = false): void

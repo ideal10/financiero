@@ -81,12 +81,12 @@ comprobante puente tipo 34 y su recibo.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/CashReceipt/Annulment/`: `AnnulmentSearch` (filtros), `AnnulmentRepository` (Ver y abonos), `CashReceiptAnnulment` (anular). Reutiliza `CashReceiptRepository::search()` y `neighbors()`, `CashReceiptSpreadsheet` (Excel), `CashReceiptFilters` y `App\Treasury\PropertyTax\ReceiptAnnulment` (AMS y espejo) |
+| Dominio | `modules/Tesoreria/ReciboCaja/Anulacion/`: `AnnulmentSearch` (filtros), `AnnulmentRepository` (Ver y abonos), `CashReceiptAnnulment` (anular). Reutiliza `CashReceiptRepository::search()` y `neighbors()`, `CashReceiptSpreadsheet` (Excel), `CashReceiptFilters` y `Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment` (AMS y espejo) |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/anular-recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/AnularReciboCaja/` |
 | Vue | `assets/js/Tesoreria/Recaudos/anular_recibo_caja.js` |
-| Pruebas | `tests/Unit/Treasury/CashReceipt/Annulment/` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/ReciboCaja/Anulacion/` |
 
 Los permisos son los de la opción del menú `teso-anularecibocaja`.
 

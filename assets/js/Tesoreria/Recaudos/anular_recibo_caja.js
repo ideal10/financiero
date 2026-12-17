@@ -2,7 +2,7 @@
  * Tesorería > Anular recibo de caja: buscar (tipo_pagina 3), with the Anular
  * button of each active receipt, and ver (tipo_pagina 2). The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php, which reads and
- * annuls through App\Treasury\CashReceipt\Annulment like the legacy
+ * annuls through Modules\Tesoreria\ReciboCaja\Anulacion like the legacy
  * teso-anularecibocaja.php and teso-anularrecibover.php. The screens keep the
  * legacy rules on purpose: Buscar needs a filter, a single date asks for the
  * other one, the number and the concept are matched exactly, and the PDF is
@@ -175,7 +175,7 @@ const app = {
             this.getSearch(this.intPagina);
         },
 
-        /** Every receipt of the search, not only this page, in the Excel of App\Treasury\CashReceipt\CashReceiptSpreadsheet. */
+        /** Every receipt of the search, not only this page, in the Excel of Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet. */
         excel() {
             this.enviarFormulario(urlControlador + "/excel", Object.entries(this.objBuscar));
         },

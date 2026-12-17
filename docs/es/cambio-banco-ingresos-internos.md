@@ -74,13 +74,13 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/BankChange/`: `InternalIncomeBankChangeRepository`, `InternalIncomeBankChangeRecorder`, `InternalIncomeReceiptDetails`, `InternalIncomeReceiptSummary`, `InternalIncomeBankChangeAudit` |
+| Dominio | `modules/Tesoreria/CambioBanco/`: `InternalIncomeBankChangeRepository`, `InternalIncomeBankChangeRecorder`, `InternalIncomeReceiptDetails`, `InternalIncomeReceiptSummary`, `InternalIncomeBankChangeAudit` |
 | Compartido | `ReceiptBankChangeRequest` y `ReceiptBankChangeRecord` (de recibos de caja: el historial tiene las mismas columnas), `BankChangeQueries`, `BankChangeSearch`, `BankAccountDirectory`, `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoIngresoInternoController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/ingresos-internos/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoIngresoInterno/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_ingreso_interno.js` |
-| Tests | `tests/Unit/Treasury/BankChange/InternalIncomeBankChangeRepositoryTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
+| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/CambioBancoIngresoInternoRepositoryTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 

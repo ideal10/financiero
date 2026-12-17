@@ -8,9 +8,9 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\AmsUser;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
-use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionLiquidacion;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -32,11 +32,11 @@ try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    JsonResponse::send(200, SettlementVoucherAccounting::reverse(
+    JsonResponse::send(200, ContabilizacionLiquidacion::reverse(
         $con,
-        SettlementVoucherAccounting::FORGIVENESS,
+        ContabilizacionLiquidacion::FORGIVENESS,
         (int) $input['forgiveness_consecutive'],
-        AmsUser::guard($con, $input)
+        UsuarioAms::guard($con, $input)
     ));
 } catch (InvalidPayloadException|InvalidComprobanteWrite $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
