@@ -13,6 +13,9 @@ use App\Console\Commands\MakeFiltersCommand;
 use App\Console\Commands\MakeRecorderCommand;
 use App\Console\Commands\MakeReportCommand;
 use App\Console\Commands\MakeRepositoryCommand;
+use App\Console\Commands\ModulesMapCommand;
+use App\Console\Commands\ModulesMoveCommand;
+use App\Console\Commands\ModulesVerifyCommand;
 use App\Foundation\Application;
 use Illuminate\Console\Application as ConsoleApplication;
 use Illuminate\Events\Dispatcher;
@@ -40,6 +43,9 @@ final class Kernel
         MakeExceptionCommand::class,
         MakeControllerCommand::class,
         MakeModelCommand::class,
+        ModulesMapCommand::class,
+        ModulesMoveCommand::class,
+        ModulesVerifyCommand::class,
     ];
 
     public function __construct(private readonly string $basePath)
