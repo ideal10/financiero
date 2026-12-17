@@ -36,7 +36,7 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/Pparametrizacion/almacen/tipo-movimiento/crear/"],
@@ -51,7 +51,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "para";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Almacen/tipo_movimiento.js";
                 $this->view->getView($this,"Parametrizacion/Almacen/TipoMovimiento/tipo-movimiento-ver",$data,true);
             }else{

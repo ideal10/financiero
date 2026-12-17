@@ -74,11 +74,11 @@ class CatalogoCuentasController extends Controller
     }
 
     /**
-     * @param  string  $params  the account code
+     * @param  string  $id  the account code
      */
-    public function ver($params): void
+    public function ver(string $id = ''): void
     {
-        $code = trim(explode(',', (string) $params)[0]);
+        $code = trim($id);
         $data['botones'] = [
             "nuevo" => ["mostrar" => checkPermiso('w', self::OPTION), "url" => URL . self::CREATE_URL],
             "guardar" => ["mostrar" => checkPermiso('u', self::OPTION), "funcion" => "update()"],

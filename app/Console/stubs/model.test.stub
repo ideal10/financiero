@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ testNamespace }};
+
+use {{ namespace }}\{{ class }};
+use PHPUnit\Framework\TestCase;
+
+final class {{ class }}Test extends TestCase
+{
+    public function test_it_maps_its_legacy_table(): void
+    {
+        $model = new {{ class }}();
+
+        $this->assertSame('{{ table }}', $model->getTable());
+        $this->assertSame('{{ key }}', $model->getKeyName());
+        $this->assertFalse($model->usesTimestamps());
+    }
+}

@@ -58,9 +58,9 @@ use App\Http\Controllers\Controller;
             $this->form(null);
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             $this->requirePermission("r");
-            $publication = $this->repository()->find(intval($params));
+            $publication = $this->repository()->find(intval($id));
             if($publication === null){
                 header("location: ".URL."/mipg/procesos/publicaciones/buscar");
                 die();

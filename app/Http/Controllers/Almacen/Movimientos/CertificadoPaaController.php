@@ -56,7 +56,7 @@ class CertificadoPaaController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         if(checkPermiso("u", "almacen/movimientos/certificado-paa/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/almacen/movimientos/certificado-paa/crear"],
@@ -68,7 +68,7 @@ class CertificadoPaaController extends Controller{
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Almacen/Movimientos/certificado_paa.js";
             $this->view->getView($this,"Almacen/Movimientos/CertificadoPaa/certificado-paa-ver",$data,true);
         }else{

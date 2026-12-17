@@ -57,9 +57,9 @@ use App\Http\Controllers\Controller;
 			}
 		}
 
-		public function ver($params){
+		public function ver(string $id = ''){
 			if(checkPermiso("r","tesoreria/ica/crear")){
-				$intId = $params;
+				$intId = $id;
 				$data['botones'] = [
 					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
 					"guardar" => ["mostrar"=>true,"funcion"=>"editar()"],

@@ -67,9 +67,9 @@ use NovedadModel;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = $params;
+                $intId = $id;
                 $request = $this->model->selectRetencionEdit($intId);
                 $btnGuardar = false;
                 if($request['estado'] == "S" && $request['id_nom']==0 && checkPermiso("u")){

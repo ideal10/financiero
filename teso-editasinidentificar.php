@@ -9,7 +9,9 @@
  * (the search, the other unclassified collection search) and bookmarks
  * there, keeping ?idrecaudo=; the code below is kept only as a record.
  */
-header('Location: tesoreria/recaudos/por-clasificar/ver/'.(int) ($_GET['idrecaudo'] ?? 0));
+$number = (int) ($_GET['idrecaudo'] ?? 0);
+// Without a number the old route sent the browser home; ver/0 would now reach the screen.
+header('Location: '.($number > 0 ? 'tesoreria/recaudos/por-clasificar/ver/'.$number : 'principal/inicio'));
 exit;
 ?>
 <?php

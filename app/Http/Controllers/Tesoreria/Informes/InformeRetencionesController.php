@@ -84,7 +84,7 @@ class InformeRetencionesController extends Controller
         }
     }
 
-    public function detallado(string $params)
+    public function detallado(string $consecutivo = '')
     {
         if (checkPermiso("r", "tesoreria/informes/retenciones/menu")) {
             $data['botones'] = [
@@ -98,7 +98,7 @@ class InformeRetencionesController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = 'teso';
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = '/Tesoreria/Informes/informe_retenciones.js';
             $this->view->getView($this, "Tesoreria/Informes/InformeRetenciones/detallado", $data, true);
         } else {

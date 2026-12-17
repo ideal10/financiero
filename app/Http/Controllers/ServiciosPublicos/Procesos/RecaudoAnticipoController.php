@@ -60,7 +60,7 @@ class RecaudoAnticipoController extends Controller{
         }
     }
 
-    public function ver($params){
+    public function ver(string $consecutivo = ''){
         if(!empty($_SESSION)){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-anticipo/crear"],
@@ -74,7 +74,7 @@ class RecaudoAnticipoController extends Controller{
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_anticipo.js";
             $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-anticipo-ver",$data,true);
         }else{

@@ -61,124 +61,124 @@ use Illuminate\Support\Facades\Route;
 /* Recursos */
 
 //Catalogo de cuentas
-Route::any('contabilidad/recursos/catalogo-cuentas/buscar/{params?}', [CatalogoCuentasController::class, 'buscar'])->where('params', '.*');
-Route::any('contabilidad/recursos/catalogo-cuentas/crear/{params?}', [CatalogoCuentasController::class, 'crear'])->where('params', '.*');
-Route::any('contabilidad/recursos/catalogo-cuentas/ver/{params?}', [CatalogoCuentasController::class, 'ver'])->where('params', '.*');
+Route::any('contabilidad/recursos/catalogo-cuentas/buscar', [CatalogoCuentasController::class, 'buscar']);
+Route::any('contabilidad/recursos/catalogo-cuentas/crear', [CatalogoCuentasController::class, 'crear']);
+Route::any('contabilidad/recursos/catalogo-cuentas/ver/{id?}', [CatalogoCuentasController::class, 'ver']);
 
 /* Procesos */
 
-Route::any('contabilidad/procesos/radicar-destino/crear/{params?}', [RadicarDestinoController::class, 'crear'])->where('params', '.*');
-Route::any('contabilidad/procesos/radicar-destino/buscar/{params?}', [RadicarDestinoController::class, 'buscar'])->where('params', '.*');
-Route::any('contabilidad/procesos/radicar-destino/ver/{params?}', [RadicarDestinoController::class, 'ver'])->where('params', '.*');
+Route::any('contabilidad/procesos/radicar-destino/crear', [RadicarDestinoController::class, 'crear']);
+Route::any('contabilidad/procesos/radicar-destino/buscar', [RadicarDestinoController::class, 'buscar']);
+Route::any('contabilidad/procesos/radicar-destino/ver/{id?}', [RadicarDestinoController::class, 'ver']);
 
 //Comprobante
-Route::any('contabilidad/procesos/comprobantes/buscar/{params?}', [ComprobanteController::class, 'buscar'])->where('params', '.*');
-Route::any('contabilidad/procesos/comprobantes/crear/{params?}', [ComprobanteController::class, 'crear'])->where('params', '.*');
+Route::any('contabilidad/procesos/comprobantes/buscar/{categoria?}/{tipoComprobante?}/{idComprobante?}', [ComprobanteController::class, 'buscar']);
+Route::any('contabilidad/procesos/comprobantes/crear', [ComprobanteController::class, 'crear']);
 
 //Cierre de resultados
-Route::any('contabilidad/procesos/cierre-resultados/{params?}', [CierreResultadosController::class, 'crear'])->where('params', '.*');
+Route::any('contabilidad/procesos/cierre-resultados', [CierreResultadosController::class, 'crear']);
 
 //Cierre de costos
-Route::any('contabilidad/procesos/cierre-costos/{params?}', [CierreCostosController::class, 'crear'])->where('params', '.*');
+Route::any('contabilidad/procesos/cierre-costos', [CierreCostosController::class, 'crear']);
 
 //Cierre predial y bomberil
-Route::any('contabilidad/procesos/cierre-predial/{params?}', [CierrePredialController::class, 'crear'])->where('params', '.*');
+Route::any('contabilidad/procesos/cierre-predial', [CierrePredialController::class, 'crear']);
 
 //Conciliacion bancaria
-Route::any('contabilidad/procesos/conciliacion-bancaria/{params?}', [ConciliacionBancariaController::class, 'conciliar'])->where('params', '.*');
+Route::any('contabilidad/procesos/conciliacion-bancaria', [ConciliacionBancariaController::class, 'conciliar']);
 
 /* Reportes */
-Route::any('contabilidad/reportes/auxiliares/menu/{params?}', [AuxiliaresMenuController::class, 'menu'])->where('params', '.*');
-Route::any('contabilidad/reportes/balance-prueba/{params?}', [BalancePruebaController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/auxiliar-cuenta/{params?}', [AuxiliarCuentaController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/auxiliar-tercero/{params?}', [AuxiliarTerceroController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/auxiliar-cuenta-tercero/{params?}', [AuxiliarCuentaTerceroController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/auxiliar-tercero-cuenta/{params?}', [AuxiliarTerceroCuentaController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/movimientos-periodo/{params?}', [MovimientosPeriodoController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/auxiliar-cuentas/{params?}', [AuxiliarCuentasController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/balance-prueba-terceros/{params?}', [BalancePruebaTercerosController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/informe-conciliacion/{params?}', [InformeConciliacionController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/libros-oficiales/menu/{params?}', [LibrosOficialesController::class, 'menu'])->where('params', '.*');
-Route::any('contabilidad/reportes/libro-mayor/{params?}', [LibroMayorController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/libro-diario/{params?}', [LibroDiarioController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/reportes/estados-financieros/menu/{params?}', [EstadosFinancierosController::class, 'menu'])->where('params', '.*');
-Route::any('contabilidad/reportes/estados-financieros/situacion-financiera/{params?}', [EstadosFinancierosController::class, 'situacionFinanciera'])->where('params', '.*');
-Route::any('contabilidad/reportes/estados-financieros/resultados/{params?}', [EstadosFinancierosController::class, 'resultados'])->where('params', '.*');
+Route::any('contabilidad/reportes/auxiliares/menu', [AuxiliaresMenuController::class, 'menu']);
+Route::any('contabilidad/reportes/balance-prueba', [BalancePruebaController::class, 'reporte']);
+Route::any('contabilidad/reportes/auxiliar-cuenta', [AuxiliarCuentaController::class, 'reporte']);
+Route::any('contabilidad/reportes/auxiliar-tercero', [AuxiliarTerceroController::class, 'reporte']);
+Route::any('contabilidad/reportes/auxiliar-cuenta-tercero', [AuxiliarCuentaTerceroController::class, 'reporte']);
+Route::any('contabilidad/reportes/auxiliar-tercero-cuenta', [AuxiliarTerceroCuentaController::class, 'reporte']);
+Route::any('contabilidad/reportes/movimientos-periodo', [MovimientosPeriodoController::class, 'reporte']);
+Route::any('contabilidad/reportes/auxiliar-cuentas', [AuxiliarCuentasController::class, 'reporte']);
+Route::any('contabilidad/reportes/balance-prueba-terceros', [BalancePruebaTercerosController::class, 'reporte']);
+Route::any('contabilidad/reportes/informe-conciliacion', [InformeConciliacionController::class, 'reporte']);
+Route::any('contabilidad/reportes/libros-oficiales/menu', [LibrosOficialesController::class, 'menu']);
+Route::any('contabilidad/reportes/libro-mayor', [LibroMayorController::class, 'reporte']);
+Route::any('contabilidad/reportes/libro-diario', [LibroDiarioController::class, 'reporte']);
+Route::any('contabilidad/reportes/estados-financieros/menu', [EstadosFinancierosController::class, 'menu']);
+Route::any('contabilidad/reportes/estados-financieros/situacion-financiera', [EstadosFinancierosController::class, 'situacionFinanciera']);
+Route::any('contabilidad/reportes/estados-financieros/resultados', [EstadosFinancierosController::class, 'resultados']);
 
 /* Herramientas */
-Route::any('contabilidad/herramientas/estado-comprobantes/menu/{params?}', [EstadoComprobantesMenuController::class, 'menu'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/estructura/{params?}', [EstadoComprobantesMenuController::class, 'estructura'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparacion/{params?}', [EstadoComprobantesMenuController::class, 'comparacion'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/trazabilidad/{params?}', [EstadoComprobantesMenuController::class, 'trazabilidad'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte/{params?}', [LiquidacionesSinRecaudoController::class, 'liquidacionSinRecaudo'])->where('params', '.*');
+Route::any('contabilidad/herramientas/estado-comprobantes/menu', [EstadoComprobantesMenuController::class, 'menu']);
+Route::any('contabilidad/herramientas/estado-comprobantes/estructura', [EstadoComprobantesMenuController::class, 'estructura']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparacion', [EstadoComprobantesMenuController::class, 'comparacion']);
+Route::any('contabilidad/herramientas/estado-comprobantes/trazabilidad', [EstadoComprobantesMenuController::class, 'trazabilidad']);
+Route::any('contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte', [LiquidacionesSinRecaudoController::class, 'liquidacionSinRecaudo']);
 
-Route::any('contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte/{params?}', [ReportePredialReciboCajaController::class, 'reportePredialReciboCaja'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados/{params?}', [ComprobantesDescuadradosController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo/{params?}', [ComprobantesDescuadradosCentroCostoController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion/{params?}', [ComprobantesSinContabilizacionController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales/{params?}', [RazonabilidadSaldosFinalesController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos/{params?}', [ComprobantesIncompletosController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-completos/{params?}', [ComprobantesCompletosController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta/{params?}', [ComprobantesSinCuentaController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-anulados/{params?}', [ComprobantesAnuladosController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar/{params?}', [ComprobantesSinUtilizarController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares/{params?}', [CuentasNoAuxiliaresController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes/{params?}', [CuentasNoExistentesController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas/{params?}', [CabecerasRepetidasController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-negativos/{params?}', [ComprobantesNegativosController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/variaciones-relativas/{params?}', [VariacionesRelativasController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso/{params?}', [CompararBancoEgresoController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina/{params?}', [CompararBancoEgresoNominaController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios/{params?}', [CompararTesoreriaContabilidadController::class, 'trasladosBancarios'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros/{params?}', [CompararTesoreriaContabilidadController::class, 'recaudoTerceros'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos/{params?}', [CompararTesoreriaContabilidadController::class, 'otrosEgresos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-ingresos-internos/{params?}', [CompararIngresosContabilidadController::class, 'ingresosInternos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-por-clasificar/{params?}', [CompararIngresosContabilidadController::class, 'recaudoPorClasificar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-transferencias/{params?}', [CompararIngresosContabilidadController::class, 'recaudoTransferencias'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-otros-recaudos/{params?}', [CompararIngresosContabilidadController::class, 'otrosRecaudos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica/{params?}', [CompararIngresosContabilidadController::class, 'retencionesIca'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja/{params?}', [CompararRecibosCajaContabilidadController::class, 'recibosCaja'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos/{params?}', [CompararRecibosCajaContabilidadController::class, 'serviciosPublicos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-internos/{params?}', [CompararIngresosContabilidadController::class, 'liquidacionIngresosInternos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-recaudo-transferencia/{params?}', [CompararIngresosContabilidadController::class, 'liquidacionRecaudoTransferencia'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025/{params?}', [CompararNominaContabilidadController::class, 'liquidacionNomina'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-2026/{params?}', [CompararNominaContabilidadController::class, 'liquidacionNomina2026'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026/{params?}', [CompararNominaContabilidadController::class, 'egresoNomina2026'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-retenciones/{params?}', [CompararRetencionesContabilidadController::class, 'reporte'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos/{params?}', [CompararDocumentoOrigenController::class, 'liquidacionIngresos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-recibos/{params?}', [CompararDocumentoOrigenController::class, 'liquidacionIngresosRecibos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-obligacion-egresos/{params?}', [CompararDocumentoOrigenController::class, 'obligacionEgresos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-egresos-obligacion/{params?}', [CompararDocumentoOrigenController::class, 'egresosObligacion'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025/{params?}', [CompararDocumentoOrigenController::class, 'nominaEgresosHasta2025'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos/{params?}', [CompararDocumentoOrigenController::class, 'nominaEgresos'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados/{params?}', [TrazabilidadAlmacenController::class, 'radicados'])->where('params', '.*');
-Route::any('contabilidad/herramientas/estado-comprobantes/trazabilidad-entradas-almacen/{params?}', [TrazabilidadAlmacenController::class, 'entradas'])->where('params', '.*');
+Route::any('contabilidad/herramientas/estado-comprobantes/reporte-predial-recibo-caja/reporte', [ReportePredialReciboCajaController::class, 'reportePredialReciboCaja']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados', [ComprobantesDescuadradosController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo', [ComprobantesDescuadradosCentroCostoController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion', [ComprobantesSinContabilizacionController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales', [RazonabilidadSaldosFinalesController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-incompletos', [ComprobantesIncompletosController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-completos', [ComprobantesCompletosController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-sin-cuenta', [ComprobantesSinCuentaController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-anulados', [ComprobantesAnuladosController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-sin-utilizar', [ComprobantesSinUtilizarController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/cuentas-no-auxiliares', [CuentasNoAuxiliaresController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/cuentas-no-existentes', [CuentasNoExistentesController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas', [CabecerasRepetidasController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comprobantes-negativos', [ComprobantesNegativosController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/variaciones-relativas', [VariacionesRelativasController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso', [CompararBancoEgresoController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina', [CompararBancoEgresoNominaController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios', [CompararTesoreriaContabilidadController::class, 'trasladosBancarios']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-terceros', [CompararTesoreriaContabilidadController::class, 'recaudoTerceros']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-otros-egresos', [CompararTesoreriaContabilidadController::class, 'otrosEgresos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-ingresos-internos', [CompararIngresosContabilidadController::class, 'ingresosInternos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-por-clasificar', [CompararIngresosContabilidadController::class, 'recaudoPorClasificar']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-transferencias', [CompararIngresosContabilidadController::class, 'recaudoTransferencias']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-otros-recaudos', [CompararIngresosContabilidadController::class, 'otrosRecaudos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-retenciones-ica', [CompararIngresosContabilidadController::class, 'retencionesIca']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja', [CompararRecibosCajaContabilidadController::class, 'recibosCaja']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-recaudo-servicios-publicos', [CompararRecibosCajaContabilidadController::class, 'serviciosPublicos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-internos', [CompararIngresosContabilidadController::class, 'liquidacionIngresosInternos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-recaudo-transferencia', [CompararIngresosContabilidadController::class, 'liquidacionRecaudoTransferencia']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-hasta-2025', [CompararNominaContabilidadController::class, 'liquidacionNomina']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-nomina-2026', [CompararNominaContabilidadController::class, 'liquidacionNomina2026']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-egreso-nomina-2026', [CompararNominaContabilidadController::class, 'egresoNomina2026']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-retenciones', [CompararRetencionesContabilidadController::class, 'reporte']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos', [CompararDocumentoOrigenController::class, 'liquidacionIngresos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-liquidacion-ingresos-recibos', [CompararDocumentoOrigenController::class, 'liquidacionIngresosRecibos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-obligacion-egresos', [CompararDocumentoOrigenController::class, 'obligacionEgresos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-egresos-obligacion', [CompararDocumentoOrigenController::class, 'egresosObligacion']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025', [CompararDocumentoOrigenController::class, 'nominaEgresosHasta2025']);
+Route::any('contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos', [CompararDocumentoOrigenController::class, 'nominaEgresos']);
+Route::any('contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados', [TrazabilidadAlmacenController::class, 'radicados']);
+Route::any('contabilidad/herramientas/estado-comprobantes/trazabilidad-entradas-almacen', [TrazabilidadAlmacenController::class, 'entradas']);
 
-Route::any('contabilidad/herramientas/nivel-cuentas/{params?}', [NivelCuentasController::class, 'editar'])->where('params', '.*');
+Route::any('contabilidad/herramientas/nivel-cuentas', [NivelCuentasController::class, 'editar']);
 
 /* Reflejar documentos */
-Route::any('contabilidad/herramientas/reflejar/egreso-nomina/buscar/{params?}', [EgresoNominaController::class, 'buscar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/reflejar/egreso-nomina/ver/{params?}', [EgresoNominaController::class, 'ver'])->where('params', '.*');
+Route::any('contabilidad/herramientas/reflejar/egreso-nomina/buscar', [EgresoNominaController::class, 'buscar']);
+Route::any('contabilidad/herramientas/reflejar/egreso-nomina/ver/{id?}', [EgresoNominaController::class, 'ver']);
 
-Route::any('contabilidad/herramientas/reflejar/aprobar-nomina/buscar/{params?}', [AprobarNominaController::class, 'buscar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/reflejar/aprobar-nomina/ver/{params?}', [AprobarNominaController::class, 'ver'])->where('params', '.*');
+Route::any('contabilidad/herramientas/reflejar/aprobar-nomina/buscar', [AprobarNominaController::class, 'buscar']);
+Route::any('contabilidad/herramientas/reflejar/aprobar-nomina/ver/{id?}', [AprobarNominaController::class, 'ver']);
 
-Route::any('contabilidad/herramientas/reflejar/traslados-bancarios/ver/{params?}', [ReflejarTrasladosBancariosController::class, 'ver'])->where('params', '.*');
-Route::any('contabilidad/herramientas/reflejar/recibo-caja/ver/{params?}', [ReflejarReciboCajaController::class, 'ver'])->where('params', '.*');
+Route::any('contabilidad/herramientas/reflejar/traslados-bancarios/ver/{id?}', [ReflejarTrasladosBancariosController::class, 'ver']);
+Route::any('contabilidad/herramientas/reflejar/recibo-caja/ver/{id?}', [ReflejarReciboCajaController::class, 'ver']);
 
-Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/buscar/{params?}', [LiquidacionesController::class, 'buscarReflejar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/ver/{params?}', [LiquidacionesController::class, 'verReflejar'])->where('params', '.*');
+Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/buscar', [LiquidacionesController::class, 'buscarReflejar']);
+Route::any('contabilidad/herramientas/liquidacion-ingresos-internos/ver/{id?}', [LiquidacionesController::class, 'verReflejar']);
 
-Route::any('contabilidad/herramientas/liquidacion-transferencia/buscar/{params?}', [LiquidacionesController::class, 'buscarTransferenciaReflejar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/liquidacion-transferencia/ver/{params?}', [LiquidacionesController::class, 'verTransferenciaReflejar'])->where('params', '.*');
+Route::any('contabilidad/herramientas/liquidacion-transferencia/buscar', [LiquidacionesController::class, 'buscarTransferenciaReflejar']);
+Route::any('contabilidad/herramientas/liquidacion-transferencia/ver/{id?}', [LiquidacionesController::class, 'verTransferenciaReflejar']);
 
-Route::any('contabilidad/herramientas/comprobante-ingresos-internos/buscar/{params?}', [RecaudosController::class, 'buscarReflejar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/comprobante-ingresos-internos/ver/{params?}', [RecaudosController::class, 'verReflejar'])->where('params', '.*');
+Route::any('contabilidad/herramientas/comprobante-ingresos-internos/buscar', [RecaudosController::class, 'buscarReflejar']);
+Route::any('contabilidad/herramientas/comprobante-ingresos-internos/ver/{id?}', [RecaudosController::class, 'verReflejar']);
 
-Route::any('contabilidad/herramientas/comprobante-transferencia/buscar/{params?}', [RecaudosController::class, 'buscarTransferenciaReflejar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/comprobante-transferencia/ver/{params?}', [RecaudosController::class, 'verTransferenciaReflejar'])->where('params', '.*');
+Route::any('contabilidad/herramientas/comprobante-transferencia/buscar', [RecaudosController::class, 'buscarTransferenciaReflejar']);
+Route::any('contabilidad/herramientas/comprobante-transferencia/ver/{id?}', [RecaudosController::class, 'verTransferenciaReflejar']);
 
-Route::any('contabilidad/herramientas/pago-recaudo-terceros/buscar/{params?}', [PagoTercerosController::class, 'buscarReflejar'])->where('params', '.*');
-Route::any('contabilidad/herramientas/pago-recaudo-terceros/ver/{params?}', [PagoTercerosController::class, 'verReflejar'])->where('params', '.*');
+Route::any('contabilidad/herramientas/pago-recaudo-terceros/buscar', [PagoTercerosController::class, 'buscarReflejar']);
+Route::any('contabilidad/herramientas/pago-recaudo-terceros/ver/{id?}', [PagoTercerosController::class, 'verReflejar']);
 
-Route::any('contabilidad/herramientas/reflejar/menu/{params?}', [MenuReflejarController::class, 'menu'])->where('params', '.*');
+Route::any('contabilidad/herramientas/reflejar/menu', [MenuReflejarController::class, 'menu']);

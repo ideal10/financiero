@@ -65,7 +65,7 @@ class RecaudoDoceController extends Controller
         }
     }
 
-    public function ver($params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $data['botones'] = [
@@ -80,7 +80,7 @@ class RecaudoDoceController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_doce.js";
             $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-ver", $data, true);
         } else {

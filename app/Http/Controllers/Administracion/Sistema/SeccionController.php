@@ -36,9 +36,9 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if($_SESSION['id'] == 1){
-                $intId = intval($params);
+                $intId = intval($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/seccion/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],

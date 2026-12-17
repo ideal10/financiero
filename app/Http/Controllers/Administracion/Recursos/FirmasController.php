@@ -34,9 +34,9 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r",'administracion/recursos/firmas/buscar')){
-                $intId = intval($params);
+                $intId = intval($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>$_SESSION["id"]==1,"url"=>URL."/administracion/recursos/firmas/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],

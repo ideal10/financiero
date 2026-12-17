@@ -36,7 +36,7 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/almacen/recursos/unidad/crear/"],
@@ -51,7 +51,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "inve";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Almacen/Recursos/unidad.js";
                 $this->view->getView($this,"Almacen/Recursos/Unidad/unidad-ver",$data,true);
             }else{

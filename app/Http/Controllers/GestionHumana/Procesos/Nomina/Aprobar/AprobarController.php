@@ -59,9 +59,9 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = $params;
+                $intId = $id;
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
@@ -83,9 +83,9 @@ use HelperVarios;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = intval($params);
+                $intId = intval($id);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
                     $data['titulo_pagina'] = "OBLIGACIÓN DE NÓMINA No.$intId";

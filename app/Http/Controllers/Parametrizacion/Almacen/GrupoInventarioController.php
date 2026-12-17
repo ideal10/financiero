@@ -65,7 +65,7 @@ class GrupoInventarioController extends Controller
         }
     }
 
-    public function ver(string $params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("r", "parametrizacion/almacen/grupo-inventario/buscar")) {
             $data['botones'] = [
@@ -82,7 +82,7 @@ class GrupoInventarioController extends Controller
             $data['modulo'] = 'para';
             $data['vue'] = true;
             $data['js'] = '/Parametrizacion/Almacen/grupo_inventario.js';
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $this->view->getView($this, "Parametrizacion/Almacen/GrupoInventario/grupo-inventario-ver", $data, true);
         } else {
             header("location: " . URL);

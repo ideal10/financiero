@@ -56,9 +56,9 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = $params;
+                $intId = $id;
                 $request = $this->model->selectEdit($intId);
                 $btnGuardar = false;
                 if($request['estado'] == "S" && $request['prenomina']==0 && checkPermiso("u")){
