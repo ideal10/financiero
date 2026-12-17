@@ -31,7 +31,7 @@ final class EntityPublicationManagerTest extends TestCase
         $migration = (string) file_get_contents(dirname(__DIR__, 4).'/Database/Migraciones/2026_12_14_000075_create_publicaciones.php');
         preg_match('/"(CREATE TABLE.+?)",/s', $migration, $match);
         $con->query($match[1]);
-        $this->repository = new EntityPublicationRepository($con);
+        $this->repository = new EntityPublicationRepository($this->throwawayConnection());
         $this->images = new PublicationImages(Storage::uploads());
         $this->manager = new EntityPublicationManager($this->repository, $this->images);
     }

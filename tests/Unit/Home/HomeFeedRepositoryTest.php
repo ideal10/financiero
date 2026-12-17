@@ -27,7 +27,7 @@ final class HomeFeedRepositoryTest extends TestCase
             (7, '102', '2026-04-01', '123', 'AN', 'RA'),
             (8, '100', '2026-04-01', '456', 'AN', 'RA')");
 
-        $tasks = (new HomeFeedRepository($con))->pendingTasks('123', 2026);
+        $tasks = (new HomeFeedRepository($this->throwawayConnection()))->pendingTasks('123', 2026);
 
         $this->assertSame([
             ['date' => '2026-02-01', 'description' => 'Responder derecho de petición', 'url' => 'plan-actareasresponder.php?idradicado=100&idresponsable=3&tipoe=AN&tiporad=RA'],

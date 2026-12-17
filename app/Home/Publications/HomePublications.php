@@ -22,7 +22,7 @@ final readonly class HomePublications
     public static function forCurrentTenant(): self
     {
         return new self(new PublicationFeed(
-            new EntityPublicationRepository(Database::mysqli()),
+            new EntityPublicationRepository(Database::connection()),
             new MarkdownRenderer(),
             new PublicationImages(Storage::uploads()),
         ));

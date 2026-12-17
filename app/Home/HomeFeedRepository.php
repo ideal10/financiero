@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Home;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * The tasks the home page lists under the module cards: the pending tasks
@@ -14,7 +13,7 @@ use mysqli;
  */
 final class HomeFeedRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -26,17 +25,24 @@ final class HomeFeedRepository
      */
     public function pendingTasks(string $userDocument, int $fiscalYear): array
     {
-        $rows = Query::select(
-            $this->connection,
-            "SELECT responsable.fechasig, filing.descripcionr, responsable.codigo, responsable.codradicacion,
-                    responsable.tipot, responsable.estado
-               FROM planacresponsables responsable
-               JOIN planacradicacion filing ON filing.numeror = responsable.codradicacion
-              WHERE responsable.estado = 'AN' AND responsable.usuariocon = ? AND YEAR(responsable.fechasig) = ?
-                AND filing.usuarior = ?
-              ORDER BY responsable.codigo",
-            [$userDocument, $fiscalYear, $userDocument]
-        );
+        $rows = $this->db->table('planacresponsables as responsable')
+            ->join('planacradicacion as filing', 'filing.numeror', '=', 'responsable.codradicacion')
+            ->select(
+                'responsable.fechasig',
+                'filing.descripcionr',
+                'responsable.codigo',
+                'responsable.codradicacion',
+                'responsable.tipot',
+                'responsable.estado',
+            )
+            ->where('responsable.estado', 'AN')
+            ->where('responsable.usuariocon', $userDocument)
+            ->whereYear('responsable.fechasig', $fiscalYear)
+            ->where('filing.usuarior', $userDocument)
+            ->orderBy('responsable.codigo')
+            ->get()
+            ->map(static fn (object $row): array => (array) $row)
+            ->all();
 
         return array_map(static fn (array $row): array => [
             'date' => (string) $row['fechasig'],
