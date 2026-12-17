@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\MovimientosPeriodo;
 
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCalculator;
 use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCriteria;
 use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoEntry;
@@ -117,7 +118,7 @@ final class MovimientosPeriodoCalculatorTest extends TestCase
     {
         $this->assertSame(
             [['code' => '6', 'name' => 'Egreso'], ['code' => '05', 'name' => 'Recibo']],
-            (new MovimientosPeriodoCalculator($this->database()))->voucherTypes(),
+            $this->movimientos($this->database())->voucherTypes(),
         );
     }
 
@@ -151,7 +152,12 @@ final class MovimientosPeriodoCalculatorTest extends TestCase
 
     private function calculate(MovimientosPeriodoCriteria $criteria, ?mysqli $con = null): MovimientosPeriodoResult
     {
-        return (new MovimientosPeriodoCalculator($con ?? $this->database()))->calculate($criteria);
+        return $this->movimientos($con ?? $this->database())->calculate($criteria);
+    }
+
+    private function movimientos(mysqli $con): MovimientosPeriodoCalculator
+    {
+        return new MovimientosPeriodoCalculator($this->throwawayConnection(), new LegacyNames($con));
     }
 
     /**
