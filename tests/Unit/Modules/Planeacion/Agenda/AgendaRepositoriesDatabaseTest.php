@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Planeacion\Agenda;
 
+use App\Providers\DatabaseServiceProvider;
+use Illuminate\Container\Container;
+use Illuminate\Database\Capsule\Manager as Capsule;
+use Illuminate\Database\Connection;
 use Modules\Planeacion\Agenda\AgendaCatalog;
 use Modules\Planeacion\Agenda\Evento;
 use Modules\Planeacion\Agenda\EventoRepository;
@@ -71,6 +75,25 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
         $this->database = null;
     }
 
+    /**
+     * The test database through illuminate/database, configured as the
+     * tenant connection is.
+     */
+    private function db(): Connection
+    {
+        DatabaseServiceProvider::bindParametersAsStrings();
+        $capsule = new Capsule(new Container());
+        $capsule->addConnection(DatabaseServiceProvider::connectionConfig([
+            'host' => (string) getenv('TEST_DB_HOST'),
+            'port' => (int) (getenv('TEST_DB_PORT') ?: 3306),
+            'database' => (string) $this->database,
+            'username' => (string) getenv('TEST_DB_USER'),
+            'password' => (string) getenv('TEST_DB_PASSWORD'),
+        ]), 'tenant');
+
+        return $capsule->getConnection('tenant');
+    }
+
     private static function event(string $date, string $start, string $end, string $description = 'Comité'): Evento
     {
         return new Evento($date, $start, $end, '2', '1', $description, 0, 5, '00:30');
@@ -78,7 +101,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
 
     public function test_events_are_created_found_listed_updated_and_deleted_per_user(): void
     {
-        $events = new EventoRepository($this->connection);
+        $events = new EventoRepository($this->db());
         $events->create('100', self::event('2026-11-17', '10:00:00', '11:00:00'));
         $events->create('100', self::event('2026-11-17', '08:00:00', '09:00:00'));
         $events->create('200', self::event('2026-11-17', '08:00:00', '09:00:00', 'Otro usuario'));
@@ -98,7 +121,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
 
     public function test_counts_upcoming_and_dates_with_events(): void
     {
-        $events = new EventoRepository($this->connection);
+        $events = new EventoRepository($this->db());
         $events->create('100', self::event('2026-11-10', '08:00:00', '09:00:00'));
         $events->create('100', self::event('2026-11-17', '09:00:00', '10:00:00'));
         $events->create('100', self::event('2026-11-20', '08:00:00', '09:00:00'));
@@ -119,7 +142,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
     public function test_reminders_get_the_next_code_and_show_up_while_active(): void
     {
         $this->connection->query("INSERT INTO alertasdiarias VALUES (41, '200', '2026-12-01', '2026-11-01 08:00:00', '01:00', 'Otro', '', 'A')");
-        $reminders = new RecordatorioRepository($this->connection);
+        $reminders = new RecordatorioRepository($this->db());
 
         $id = $reminders->create('100', new Recordatorio('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina'));
         $this->assertSame('42', $id);
@@ -141,7 +164,7 @@ final class AgendaRepositoriesDatabaseTest extends TestCase
                 ('TIPO_EVENTO_AG', '10', NULL, 'Capacitación'), ('TIPO_EVENTO_AG', '2', NULL, 'Reunión'),
                 ('PRIORIDAD_EVENTOS_AG', '1', '#dc3545', 'Alta'), ('OTRO', '1', NULL, 'Ignorado')"
         );
-        $catalog = new AgendaCatalog($this->connection);
+        $catalog = new AgendaCatalog($this->db());
 
         $this->assertSame(['2', '10'], array_map(strval(...), array_keys($catalog->eventTypes())));
         $this->assertSame('Reunión', $catalog->eventTypes()['2']->label);

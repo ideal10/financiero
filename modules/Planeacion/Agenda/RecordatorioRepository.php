@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\Agenda;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Reads and writes the daily reminders of the legacy `alertasdiarias`
@@ -13,19 +13,15 @@ use mysqli;
  */
 final class RecordatorioRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
     public function find(string $user, string $id): ?Recordatorio
     {
-        $row = Query::select(
-            $this->connection,
-            'SELECT * FROM alertasdiarias WHERE codigo = ? AND usuario = ? LIMIT 1',
-            [$id, $user],
-        )[0] ?? null;
+        $row = $this->reminder($user, $id)->limit(1)->first();
 
-        return $row === null ? null : Recordatorio::fromRow($row);
+        return $row === null ? null : Recordatorio::fromRow((array) $row);
     }
 
     /**
@@ -36,15 +32,15 @@ final class RecordatorioRepository
      */
     public function activeOn(string $user, string $date): array
     {
-        $rows = Query::select(
-            $this->connection,
-            "SELECT * FROM alertasdiarias
-             WHERE usuario = ? AND estado = 'A' AND DATE(fechainicio) <= ? AND fechaevento >= ?
-             ORDER BY fechainicio",
-            [$user, $date, $date],
-        );
-
-        return array_map(Recordatorio::fromRow(...), $rows);
+        return $this->db->table('alertasdiarias')
+            ->where('usuario', $user)
+            ->where('estado', 'A')
+            ->whereDate('fechainicio', '<=', $date)
+            ->where('fechaevento', '>=', $date)
+            ->orderBy('fechainicio')
+            ->get()
+            ->map(fn (object $row): Recordatorio => Recordatorio::fromRow((array) $row))
+            ->all();
     }
 
     /**
@@ -52,24 +48,37 @@ final class RecordatorioRepository
      */
     public function create(string $user, Recordatorio $reminder): string
     {
-        $id = (string) ((int) (Query::select($this->connection, 'SELECT MAX(codigo) AS codigo FROM alertasdiarias')[0]['codigo'] ?? 0) + 1);
+        $id = (string) ((int) ($this->db->table('alertasdiarias')->max('codigo') ?? 0) + 1);
 
-        Query::execute(
-            $this->connection,
-            "INSERT INTO alertasdiarias (codigo, usuario, fechaevento, fechainicio, frecuencia, descripcion, fechaverificacion, estado)
-             VALUES (?, ?, ?, ?, ?, ?, '', 'A')",
-            [$id, $user, $reminder->eventDate, $reminder->remindFrom(), $reminder->frequency, $reminder->description],
-        );
+        $this->db->table('alertasdiarias')->insert([
+            'codigo' => $id,
+            'usuario' => $user,
+            'fechaevento' => $reminder->eventDate,
+            'fechainicio' => $reminder->remindFrom(),
+            'frecuencia' => $reminder->frequency,
+            'descripcion' => $reminder->description,
+            'fechaverificacion' => '',
+            'estado' => 'A',
+        ]);
 
         return $id;
     }
 
     public function update(string $user, string $id, Recordatorio $reminder): void
     {
-        Query::execute(
-            $this->connection,
-            'UPDATE alertasdiarias SET fechaevento = ?, fechainicio = ?, frecuencia = ?, descripcion = ? WHERE codigo = ? AND usuario = ?',
-            [$reminder->eventDate, $reminder->remindFrom(), $reminder->frequency, $reminder->description, $id, $user],
-        );
+        $this->reminder($user, $id)->update([
+            'fechaevento' => $reminder->eventDate,
+            'fechainicio' => $reminder->remindFrom(),
+            'frecuencia' => $reminder->frequency,
+            'descripcion' => $reminder->description,
+        ]);
+    }
+
+    /**
+     * A reminder, by its code and user.
+     */
+    private function reminder(string $user, string $id): Builder
+    {
+        return $this->db->table('alertasdiarias')->where('codigo', $id)->where('usuario', $user);
     }
 }

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\Agenda;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Reads and writes the events of the legacy `agenda` table. Every method is
@@ -14,19 +14,15 @@ use mysqli;
  */
 final class EventoRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
     public function find(string $user, string $date, string $startTime): ?Evento
     {
-        $row = Query::select(
-            $this->connection,
-            'SELECT * FROM agenda WHERE usrecibe = ? AND fechaevento = ? AND horainicial = ? LIMIT 1',
-            [$user, $date, $startTime],
-        )[0] ?? null;
+        $row = $this->event($user, $date, $startTime)->limit(1)->first();
 
-        return $row === null ? null : Evento::fromRow($row);
+        return $row === null ? null : Evento::fromRow((array) $row);
     }
 
     /**
@@ -34,10 +30,7 @@ final class EventoRepository
      */
     public function on(string $user, string $date): array
     {
-        return $this->events(
-            'SELECT * FROM agenda WHERE usrecibe = ? AND fechaevento = ? ORDER BY horainicial, horafinal',
-            [$user, $date],
-        );
+        return $this->events($this->agenda($user)->where('fechaevento', $date)->orderBy('horainicial')->orderBy('horafinal'));
     }
 
     /**
@@ -47,10 +40,7 @@ final class EventoRepository
      */
     public function upcoming(string $user, string $today): array
     {
-        return $this->events(
-            "SELECT * FROM agenda WHERE usrecibe = ? AND estado = 'A' AND fechaevento >= ? ORDER BY fechaevento, horainicial",
-            [$user, $today],
-        );
+        return $this->events($this->agenda($user)->where('estado', 'A')->where('fechaevento', '>=', $today)->orderBy('fechaevento')->orderBy('horainicial'));
     }
 
     /**
@@ -60,13 +50,12 @@ final class EventoRepository
      */
     public function datesWithEvents(string $user, string $from, string $to): array
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT DISTINCT fechaevento FROM agenda WHERE usrecibe = ? AND fechaevento BETWEEN ? AND ?',
-            [$user, $from, $to],
-        );
-
-        return array_map(fn (array $row): string => (string) $row['fechaevento'], $rows);
+        return $this->agenda($user)
+            ->distinct()
+            ->whereBetween('fechaevento', [$from, $to])
+            ->pluck('fechaevento')
+            ->map(fn (mixed $date): string => (string) $date)
+            ->all();
     }
 
     /**
@@ -75,14 +64,14 @@ final class EventoRepository
      */
     public function counts(string $user, string $today): array
     {
-        $row = Query::select(
-            $this->connection,
-            "SELECT COUNT(*) AS total,
-                    COALESCE(SUM(estado = 'A' AND fechaevento < ?), 0) AS overdue,
-                    COALESCE(SUM(estado = 'A' AND fechaevento >= ?), 0) AS pending
-             FROM agenda WHERE usrecibe = ?",
-            [$today, $today, $user],
-        )[0] ?? [];
+        $row = (array) $this->agenda($user)
+            ->selectRaw(
+                "COUNT(*) AS total,
+                 COALESCE(SUM(estado = 'A' AND fechaevento < ?), 0) AS overdue,
+                 COALESCE(SUM(estado = 'A' AND fechaevento >= ?), 0) AS pending",
+                [$today, $today],
+            )
+            ->first();
 
         return [
             'total' => (int) ($row['total'] ?? 0),
@@ -93,15 +82,20 @@ final class EventoRepository
 
     public function create(string $user, Evento $event): void
     {
-        Query::execute(
-            $this->connection,
-            "INSERT INTO agenda (usremitente, usrecibe, fechaevento, horainicial, horafinal, evento, descripcion, prioridad, tiempoalerta, frecuencia, fechaverificacion, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', 'A')",
-            [
-                $user, $user, $event->date, $event->startTime, $event->endTime, $event->typeCode,
-                $event->description, $event->priorityCode, $event->alertLead(), $event->reminderFrequency,
-            ],
-        );
+        $this->db->table('agenda')->insert([
+            'usremitente' => $user,
+            'usrecibe' => $user,
+            'fechaevento' => $event->date,
+            'horainicial' => $event->startTime,
+            'horafinal' => $event->endTime,
+            'evento' => $event->typeCode,
+            'descripcion' => $event->description,
+            'prioridad' => $event->priorityCode,
+            'tiempoalerta' => $event->alertLead(),
+            'frecuencia' => $event->reminderFrequency,
+            'fechaverificacion' => '',
+            'estado' => 'A',
+        ]);
     }
 
     /**
@@ -109,32 +103,44 @@ final class EventoRepository
      */
     public function update(string $user, string $date, string $startTime, Evento $event): void
     {
-        Query::execute(
-            $this->connection,
-            'UPDATE agenda SET fechaevento = ?, horainicial = ?, horafinal = ?, evento = ?, descripcion = ?, prioridad = ?, tiempoalerta = ?, frecuencia = ?
-             WHERE usrecibe = ? AND fechaevento = ? AND horainicial = ?',
-            [
-                $event->date, $event->startTime, $event->endTime, $event->typeCode, $event->description,
-                $event->priorityCode, $event->alertLead(), $event->reminderFrequency, $user, $date, $startTime,
-            ],
-        );
+        $this->event($user, $date, $startTime)->update([
+            'fechaevento' => $event->date,
+            'horainicial' => $event->startTime,
+            'horafinal' => $event->endTime,
+            'evento' => $event->typeCode,
+            'descripcion' => $event->description,
+            'prioridad' => $event->priorityCode,
+            'tiempoalerta' => $event->alertLead(),
+            'frecuencia' => $event->reminderFrequency,
+        ]);
     }
 
     public function delete(string $user, string $date, string $startTime): void
     {
-        Query::execute(
-            $this->connection,
-            'DELETE FROM agenda WHERE usrecibe = ? AND fechaevento = ? AND horainicial = ?',
-            [$user, $date, $startTime],
-        );
+        $this->event($user, $date, $startTime)->delete();
     }
 
     /**
-     * @param  list<scalar>  $parameters
+     * The user's agenda (events they receive).
+     */
+    private function agenda(string $user): Builder
+    {
+        return $this->db->table('agenda')->where('usrecibe', $user);
+    }
+
+    /**
+     * An event, by its user, date and start time.
+     */
+    private function event(string $user, string $date, string $startTime): Builder
+    {
+        return $this->agenda($user)->where('fechaevento', $date)->where('horainicial', $startTime);
+    }
+
+    /**
      * @return list<Evento>
      */
-    private function events(string $sql, array $parameters): array
+    private function events(Builder $query): array
     {
-        return array_map(Evento::fromRow(...), Query::select($this->connection, $sql, $parameters));
+        return $query->get()->map(fn (object $row): Evento => Evento::fromRow((array) $row))->all();
     }
 }

@@ -28,7 +28,7 @@ if (session_status() === PHP_SESSION_NONE) {
 cargarcodigopag($_GET['codpag'] ?? '', $_SESSION['nivel'] ?? '');
 date_default_timezone_set('America/Bogota');
 
-$connection = Database::mysqli();
+$connection = Database::connection();
 $events = new EventoRepository($connection);
 $catalog = new AgendaCatalog($connection);
 $user = (string) ($_SESSION['cedulausu'] ?? '');

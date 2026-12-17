@@ -27,7 +27,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 date_default_timezone_set('America/Bogota');
 
-$reminders = new RecordatorioRepository(Database::mysqli());
+$reminders = new RecordatorioRepository(Database::connection());
 $user = (string) ($_SESSION['cedulausu'] ?? '');
 $frequencies = AgendaTime::reminderFrequencies();
 $today = date('Y-m-d');

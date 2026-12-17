@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Planeacion\Agenda;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * The event types and priorities the agenda offers, from `dominios`.
@@ -16,7 +15,7 @@ final class AgendaCatalog
 
     private const string PRIORITIES = 'PRIORIDAD_EVENTOS_AG';
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -41,11 +40,12 @@ final class AgendaCatalog
      */
     private function domain(string $name): array
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio = ? ORDER BY valor_inicial + 0',
-            [$name],
-        );
+        $rows = $this->db->table('dominios')
+            ->select('valor_inicial', 'valor_final', 'descripcion_valor')
+            ->where('nombre_dominio', $name)
+            ->orderByRaw('valor_inicial + 0')
+            ->get()
+            ->map(fn (object $row): array => (array) $row);
 
         $values = [];
         foreach ($rows as $row) {
