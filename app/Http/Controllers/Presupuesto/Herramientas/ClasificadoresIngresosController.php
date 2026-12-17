@@ -42,9 +42,9 @@ use Rubros;
             }
         }
 
-        public function ver($params){
+        public function ver(string $identificador = ''){
             if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
-                $arrParams = explode(",",$params);
+                $arrParams = explode(",",$identificador);
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [

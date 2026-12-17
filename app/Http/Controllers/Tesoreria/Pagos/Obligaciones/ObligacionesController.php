@@ -58,9 +58,9 @@ use HelperVarios;
             }
         }
 
-        public function ver($params = ""){
+        public function ver(string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
-                $arrParams = explode(",", (string) $params);
+                $arrParams = explode(",", (string) $id);
                 $intId = intval($arrParams[0] ?? 0);
                 $orden = $intId > 0 ? $this->model->selectOrden($intId) : [];
 
@@ -671,9 +671,9 @@ use HelperVarios;
             }
         }
 
-        public function pdf($params = ""){
+        public function pdf(string $id = ''){
             if(checkPermiso("r","tesoreria/pagos/obligaciones/buscar")){
-                $arrParams = explode(",", (string) $params);
+                $arrParams = explode(",", (string) $id);
                 $intId = intval($arrParams[0] ?? 0);
                 $request = $intId > 0 ? $this->model->selectDatosPdf($intId) : [];
 

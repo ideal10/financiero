@@ -74,9 +74,8 @@ namespace App\Http\Controllers;
         financiero/ModuloPlantilla/ver/1, en caso de requerir más parámetros entonces: financiero/ModuloPlantilla/ver/1/2/prueba/etc
 
         ¿Cómo manipulo los parámetros dentro mi método vista?
-        El método vista debe recibir un argumento que por nomenclatura se llama $params,
-        para este caso seria public function ver($params), esta variable va tener los parámetros de tipo cadena y separados
-        por comas, con el ejemplo anterior, recibiria la siguiente cadena: "1,2,prueba,etc"
+        Cada segmento llega como un argumento del método, en orden: para financiero/ModuloPlantilla/ver/1/2
+        el método seria public function ver(string $id = '', string $otro = '') y recibe "1" y "2".
          */
         public function crear(){
             if(!empty($_SESSION)){
@@ -98,21 +97,21 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/crear"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/trans-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/ModuloPlantilla/pdf/".$params."','','');mypop.focus();"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/ModuloPlantilla/pdf/".$consecutivo."','','');mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ModuloPlantilla/buscar"],
                 ];
                 $data['titulo_pagina'] = "modulo plantilla";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "trans";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "modulo_plantilla.js";
                 $this->view->getView($this,"modulo-plantilla-ver",$data);
             }else{
@@ -140,12 +139,12 @@ namespace App\Http\Controllers;
                 die();
             }
         }
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(!empty($_SESSION)){
                 $data['titulo_pagina'] = "RECIBO LIQUIDACIÓN DE TRÁMITE";
                 $data['modulo'] = "ÁREA DE MOVILIDAD";
                 $data['nombre_archivo'] ="recibo_liquidacion_recaudo_".random_int(0, mt_getrandmax())*1000;
-                $data['data'] = $this->model->selectEdit($params);
+                $data['data'] = $this->model->selectEdit($id);
                 $this->view->getView($this,"modulo-plantilla-pdf-ver",$data);
             }else{
                 header("location: ".URL);

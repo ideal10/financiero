@@ -38,9 +38,9 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $identificador = ''){
             if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
-                $arrParams = explode(",",$params);
+                $arrParams = explode(",",$identificador);
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [

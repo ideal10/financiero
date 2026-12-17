@@ -30,6 +30,16 @@ abstract class MakeModuleClassCommand extends Command
         return '';
     }
 
+    /**
+     * Placeholders of the role's own stub.
+     *
+     * @return array<string, string>
+     */
+    protected function replacements(string $entity): array
+    {
+        return [];
+    }
+
     public function handle(): int
     {
         $module = (string) $this->argument('module');
@@ -47,6 +57,7 @@ abstract class MakeModuleClassCommand extends Command
             'testNamespace' => "Tests\\Unit\\Modules\\{$module}\\{$feature}",
             'class' => $class,
             'entity' => $entity,
+            ...$this->replacements($entity),
         ];
 
         $created = $this->writeFromStub("modules/{$module}/{$feature}/{$class}.php", $this->stub(), $replacements);

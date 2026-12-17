@@ -66,7 +66,7 @@ class ArticuloController extends Controller
         }
     }
 
-    public function ver(string $params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("u", "almacen/recursos/articulo/buscar")) {
             $data['botones'] = [
@@ -79,7 +79,7 @@ class ArticuloController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "inve";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/Almacen/Recursos/articulo.js";
             $this->view->getView($this, "Almacen/Recursos/Articulo/articulo-ver", $data, true);
         } else {

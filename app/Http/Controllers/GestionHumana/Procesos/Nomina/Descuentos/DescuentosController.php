@@ -60,9 +60,9 @@ use DateTime;
             }
         }
 
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $intId = $params;
+                $intId = $id;
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/nomina/menu"),"url"=>URL."/gestion-humana/procesos/nomina/descuentos/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u","gestion-humana/procesos/nomina/menu"),"funcion"=>"save()"],

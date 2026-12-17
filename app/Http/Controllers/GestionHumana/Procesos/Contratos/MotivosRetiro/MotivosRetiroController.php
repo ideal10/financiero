@@ -49,9 +49,9 @@ use App\Http\Controllers\Controller;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $id = ''){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                $intId = $params;
+                $intId = $id;
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/motivos-retiro/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u","gestion-humana/procesos/contratos/menu"),"funcion"=>"save()"],

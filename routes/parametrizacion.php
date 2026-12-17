@@ -25,110 +25,110 @@ use Illuminate\Support\Facades\Route;
 
 /* MIPG */
 //Caracterización de cargos
-Route::any('parametrizacion/mipg/caracterizacion/menu/{params?}', [CaracterizacionMenuController::class, 'menu'])->where('params', '.*');
+Route::any('parametrizacion/mipg/caracterizacion/menu', [CaracterizacionMenuController::class, 'menu']);
 
-Route::any('parametrizacion/mipg/caracterizacion/funciones/buscar/{params?}', [CaracterizacionFuncionesController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/mipg/caracterizacion/funciones/ver/{params?}', [CaracterizacionFuncionesController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/mipg/caracterizacion/funciones/crear/{params?}', [CaracterizacionFuncionesController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/mipg/caracterizacion/funciones/buscar', [CaracterizacionFuncionesController::class, 'buscar']);
+Route::any('parametrizacion/mipg/caracterizacion/funciones/ver/{consecutivo?}', [CaracterizacionFuncionesController::class, 'ver']);
+Route::any('parametrizacion/mipg/caracterizacion/funciones/crear', [CaracterizacionFuncionesController::class, 'crear']);
 
-Route::any('parametrizacion/mipg/caracterizacion/requisitos/buscar/{params?}', [CaracterizacionRequisitosController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/mipg/caracterizacion/requisitos/ver/{params?}', [CaracterizacionRequisitosController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/mipg/caracterizacion/requisitos/crear/{params?}', [CaracterizacionRequisitosController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/mipg/caracterizacion/requisitos/buscar', [CaracterizacionRequisitosController::class, 'buscar']);
+Route::any('parametrizacion/mipg/caracterizacion/requisitos/ver/{consecutivo?}', [CaracterizacionRequisitosController::class, 'ver']);
+Route::any('parametrizacion/mipg/caracterizacion/requisitos/crear', [CaracterizacionRequisitosController::class, 'crear']);
 
-Route::any('parametrizacion/mipg/caracterizacion/tipos/buscar/{params?}', [CaracterizacionTiposController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/mipg/caracterizacion/tipos/ver/{params?}', [CaracterizacionTiposController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/mipg/caracterizacion/tipos/crear/{params?}', [CaracterizacionTiposController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/mipg/caracterizacion/tipos/buscar', [CaracterizacionTiposController::class, 'buscar']);
+Route::any('parametrizacion/mipg/caracterizacion/tipos/ver/{consecutivo?}', [CaracterizacionTiposController::class, 'ver']);
+Route::any('parametrizacion/mipg/caracterizacion/tipos/crear', [CaracterizacionTiposController::class, 'crear']);
 
 /* NOMINA */
 
 //Variables generales
-Route::any('parametrizacion/nomina/generales/buscar/{params?}', [GeneralesController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/nomina/generales/ver/{params?}', [GeneralesController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/nomina/generales/crear/{params?}', [GeneralesController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/nomina/generales/buscar', [GeneralesController::class, 'buscar']);
+Route::any('parametrizacion/nomina/generales/ver/{consecutivo?}', [GeneralesController::class, 'ver']);
+Route::any('parametrizacion/nomina/generales/crear', [GeneralesController::class, 'crear']);
 
 //Parafiscales
-Route::any('parametrizacion/nomina/parafiscales/buscar/{params?}', [ParafiscalesController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/nomina/parafiscales/ver/{params?}', [ParafiscalesController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/nomina/parafiscales/crear/{params?}', [ParafiscalesController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/nomina/parafiscales/buscar', [ParafiscalesController::class, 'buscar']);
+Route::any('parametrizacion/nomina/parafiscales/ver/{consecutivo?}', [ParafiscalesController::class, 'ver']);
+Route::any('parametrizacion/nomina/parafiscales/crear', [ParafiscalesController::class, 'crear']);
 
 //Variables de pago
-Route::any('parametrizacion/nomina/pagos/buscar/{params?}', [PagosController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/nomina/pagos/ver/{params?}', [PagosController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/nomina/pagos/crear/{params?}', [PagosController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/nomina/pagos/buscar', [PagosController::class, 'buscar']);
+Route::any('parametrizacion/nomina/pagos/ver/{consecutivo?}', [PagosController::class, 'ver']);
+Route::any('parametrizacion/nomina/pagos/crear', [PagosController::class, 'crear']);
 
 //Parámetros
-Route::any('parametrizacion/nomina/parametros/{params?}', [ParametrosController::class, 'parametros'])->where('params', '.*');
+Route::any('parametrizacion/nomina/parametros', [ParametrosController::class, 'parametros']);
 
 //Periodos
-Route::any('parametrizacion/nomina/periodos/buscar/{params?}', [PeriodosController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/nomina/periodos/ver/{params?}', [PeriodosController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/nomina/periodos/crear/{params?}', [PeriodosController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/nomina/periodos/buscar', [PeriodosController::class, 'buscar']);
+Route::any('parametrizacion/nomina/periodos/ver/{consecutivo?}', [PeriodosController::class, 'ver']);
+Route::any('parametrizacion/nomina/periodos/crear', [PeriodosController::class, 'crear']);
 
 //Nivel salarial
-Route::any('parametrizacion/nomina/nivel-salarial/buscar/{params?}', [NivelSalarialController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/nomina/nivel-salarial/ver/{params?}', [NivelSalarialController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/nomina/nivel-salarial/crear/{params?}', [NivelSalarialController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/nomina/nivel-salarial/buscar', [NivelSalarialController::class, 'buscar']);
+Route::any('parametrizacion/nomina/nivel-salarial/ver/{consecutivo?}', [NivelSalarialController::class, 'ver']);
+Route::any('parametrizacion/nomina/nivel-salarial/crear', [NivelSalarialController::class, 'crear']);
 
 //Horas mensuales
-Route::any('parametrizacion/nomina/horas-mensuales/buscar/{params?}', [HorasMensualesController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/nomina/horas-mensuales/ver/{params?}', [HorasMensualesController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/nomina/horas-mensuales/crear/{params?}', [HorasMensualesController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/nomina/horas-mensuales/buscar', [HorasMensualesController::class, 'buscar']);
+Route::any('parametrizacion/nomina/horas-mensuales/ver/{consecutivo?}', [HorasMensualesController::class, 'ver']);
+Route::any('parametrizacion/nomina/horas-mensuales/crear', [HorasMensualesController::class, 'crear']);
 
 /* ALMACEN */
 
 /* Tipo Movimiento */
-Route::any('parametrizacion/almacen/tipo-movimiento/buscar/{params?}', [TipoMovimientoController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/almacen/tipo-movimiento/crear/{params?}', [TipoMovimientoController::class, 'crear'])->where('params', '.*');
-Route::any('parametrizacion/almacen/tipo-movimiento/ver/{params?}', [TipoMovimientoController::class, 'ver'])->where('params', '.*');
+Route::any('parametrizacion/almacen/tipo-movimiento/buscar', [TipoMovimientoController::class, 'buscar']);
+Route::any('parametrizacion/almacen/tipo-movimiento/crear', [TipoMovimientoController::class, 'crear']);
+Route::any('parametrizacion/almacen/tipo-movimiento/ver/{consecutivo?}', [TipoMovimientoController::class, 'ver']);
 
 /* Bodega */
-Route::any('parametrizacion/almacen/bodega/buscar/{params?}', [BodegaController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/almacen/bodega/crear/{params?}', [BodegaController::class, 'crear'])->where('params', '.*');
-Route::any('parametrizacion/almacen/bodega/ver/{params?}', [BodegaController::class, 'ver'])->where('params', '.*');
+Route::any('parametrizacion/almacen/bodega/buscar', [BodegaController::class, 'buscar']);
+Route::any('parametrizacion/almacen/bodega/crear', [BodegaController::class, 'crear']);
+Route::any('parametrizacion/almacen/bodega/ver/{consecutivo?}', [BodegaController::class, 'ver']);
 
 /* Grupo de inventario */
-Route::any('parametrizacion/almacen/grupo-inventario/crear/{params?}', [GrupoInventarioController::class, 'crear'])->where('params', '.*');
-Route::any('parametrizacion/almacen/grupo-inventario/buscar/{params?}', [GrupoInventarioController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/almacen/grupo-inventario/ver/{params?}', [GrupoInventarioController::class, 'ver'])->where('params', '.*');
+Route::any('parametrizacion/almacen/grupo-inventario/crear', [GrupoInventarioController::class, 'crear']);
+Route::any('parametrizacion/almacen/grupo-inventario/buscar', [GrupoInventarioController::class, 'buscar']);
+Route::any('parametrizacion/almacen/grupo-inventario/ver/{consecutivo?}', [GrupoInventarioController::class, 'ver']);
 
 /* ACTIVOS FIJOS */
 
 /* CONTABILIDAD */
 
 //Parametrización de estados financieros
-Route::any('parametrizacion/contabilidad/estados-financieros/menu/{params?}', [EstadosFinancierosController::class, 'menu'])->where('params', '.*');
-Route::any('parametrizacion/contabilidad/estados-financieros/situacion-financiera/{params?}', [EstadosFinancierosController::class, 'situacionFinanciera'])->where('params', '.*');
-Route::any('parametrizacion/contabilidad/estados-financieros/resultados/{params?}', [EstadosFinancierosController::class, 'resultados'])->where('params', '.*');
+Route::any('parametrizacion/contabilidad/estados-financieros/menu', [EstadosFinancierosController::class, 'menu']);
+Route::any('parametrizacion/contabilidad/estados-financieros/situacion-financiera', [EstadosFinancierosController::class, 'situacionFinanciera']);
+Route::any('parametrizacion/contabilidad/estados-financieros/resultados', [EstadosFinancierosController::class, 'resultados']);
 
 /* PRESUPUESTO */
 
 //Dependencias
-Route::any('parametrizacion/presupuesto/dependencias/buscar/{params?}', [DependenciasController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/dependencias/ver/{params?}', [DependenciasController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/dependencias/crear/{params?}', [DependenciasController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/presupuesto/dependencias/buscar', [DependenciasController::class, 'buscar']);
+Route::any('parametrizacion/presupuesto/dependencias/ver/{consecutivo?}', [DependenciasController::class, 'ver']);
+Route::any('parametrizacion/presupuesto/dependencias/crear', [DependenciasController::class, 'crear']);
 
 //Secciones presupuestales
-Route::any('parametrizacion/presupuesto/secciones-presupuestales/buscar/{params?}', [SeccionesPresupuestalesController::class, 'buscar'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/secciones-presupuestales/ver/{params?}', [SeccionesPresupuestalesController::class, 'ver'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/secciones-presupuestales/crear/{params?}', [SeccionesPresupuestalesController::class, 'crear'])->where('params', '.*');
+Route::any('parametrizacion/presupuesto/secciones-presupuestales/buscar', [SeccionesPresupuestalesController::class, 'buscar']);
+Route::any('parametrizacion/presupuesto/secciones-presupuestales/ver/{consecutivo?}', [SeccionesPresupuestalesController::class, 'ver']);
+Route::any('parametrizacion/presupuesto/secciones-presupuestales/crear', [SeccionesPresupuestalesController::class, 'crear']);
 
 //Parámetros
-Route::any('parametrizacion/presupuesto/formatos-fut/menu/{params?}', [FormatosFutController::class, 'menu'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/formatos-fut/codigos/crear/{params?}', [FormatosFutController::class, 'crearCodigo'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/formatos-fut/codigos/ver/{params?}', [FormatosFutController::class, 'verCodigo'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/formatos-fut/codigos/buscar/{params?}', [FormatosFutController::class, 'buscarCodigo'])->where('params', '.*');
+Route::any('parametrizacion/presupuesto/formatos-fut/menu', [FormatosFutController::class, 'menu']);
+Route::any('parametrizacion/presupuesto/formatos-fut/codigos/crear', [FormatosFutController::class, 'crearCodigo']);
+Route::any('parametrizacion/presupuesto/formatos-fut/codigos/ver/{consecutivo?}', [FormatosFutController::class, 'verCodigo']);
+Route::any('parametrizacion/presupuesto/formatos-fut/codigos/buscar', [FormatosFutController::class, 'buscarCodigo']);
 
-Route::any('parametrizacion/presupuesto/formatos-fut/fuentes/crear/{params?}', [FormatosFutController::class, 'crearFuente'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/formatos-fut/fuentes/ver/{params?}', [FormatosFutController::class, 'verFuente'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/formatos-fut/fuentes/buscar/{params?}', [FormatosFutController::class, 'buscarFuente'])->where('params', '.*');
+Route::any('parametrizacion/presupuesto/formatos-fut/fuentes/crear', [FormatosFutController::class, 'crearFuente']);
+Route::any('parametrizacion/presupuesto/formatos-fut/fuentes/ver/{consecutivo?}', [FormatosFutController::class, 'verFuente']);
+Route::any('parametrizacion/presupuesto/formatos-fut/fuentes/buscar', [FormatosFutController::class, 'buscarFuente']);
 
-Route::any('parametrizacion/presupuesto/formatos-fut/formatos/crear/{params?}', [FormatosFutController::class, 'crearFormato'])->where('params', '.*'); // @storage-path not-storage: route URL, not a file path
-Route::any('parametrizacion/presupuesto/formatos-fut/formatos/ver/{params?}', [FormatosFutController::class, 'verFormato'])->where('params', '.*'); // @storage-path not-storage: route URL, not a file path
-Route::any('parametrizacion/presupuesto/formatos-fut/formatos/buscar/{params?}', [FormatosFutController::class, 'buscarFormato'])->where('params', '.*'); // @storage-path not-storage: route URL, not a file path
+Route::any('parametrizacion/presupuesto/formatos-fut/formatos/crear', [FormatosFutController::class, 'crearFormato']); // @storage-path not-storage: route URL, not a file path
+Route::any('parametrizacion/presupuesto/formatos-fut/formatos/ver/{consecutivo?}', [FormatosFutController::class, 'verFormato']); // @storage-path not-storage: route URL, not a file path
+Route::any('parametrizacion/presupuesto/formatos-fut/formatos/buscar', [FormatosFutController::class, 'buscarFormato']); // @storage-path not-storage: route URL, not a file path
 
-Route::any('parametrizacion/presupuesto/parametros/menu/{params?}', [PresupuestoParametrosController::class, 'menu'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/parametros/rubro/{params?}', [PresupuestoParametrosController::class, 'rubro'])->where('params', '.*');
-Route::any('parametrizacion/presupuesto/plantillas-contrato/{params?}', [PlantillasContratoController::class, 'plantillas'])->where('params', '.*');
+Route::any('parametrizacion/presupuesto/parametros/menu', [PresupuestoParametrosController::class, 'menu']);
+Route::any('parametrizacion/presupuesto/parametros/rubro', [PresupuestoParametrosController::class, 'rubro']);
+Route::any('parametrizacion/presupuesto/plantillas-contrato', [PlantillasContratoController::class, 'plantillas']);
 
 /* Tesorería */
-Route::any('parametrizacion/tesoreria/parametros/{params?}', [ParametrosTesoreriaController::class, 'editar'])->where('params', '.*');
+Route::any('parametrizacion/tesoreria/parametros', [ParametrosTesoreriaController::class, 'editar']);

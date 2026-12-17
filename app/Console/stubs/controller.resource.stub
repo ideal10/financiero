@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\{{ module }};
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+{{ modelImport }}
+/**
+ * {{ module }} > TODO menu path, as a resource controller: registered with
+ * Route::resource() in routes/{{ routes }}.php. Thin: validates the request,
+ * calls the Modules\{{ module }} classes and answers. Dependencies (a
+ * repository, a recorder) are injected into the constructor or the action.
+ */
+final class {{ class }} extends Controller
+{
+    public function index(): void
+    {
+        $data['titulo_pagina'] = 'TODO título';
+        $data['nombre_tipo_pagina'] = 'Buscar';
+        $data['tipo_pagina'] = 2;
+        $data['vue'] = true;
+        $data['js'] = '{{ module }}/TODO/archivo.js';
+        $this->view->getView($this, '{{ module }}/TODO/buscar', $data, true);
+    }
+
+    public function create(): void
+    {
+        $data['titulo_pagina'] = 'TODO título';
+        $data['nombre_tipo_pagina'] = 'Crear';
+        $data['tipo_pagina'] = 1;
+        $data['vue'] = true;
+        $data['js'] = '{{ module }}/TODO/archivo.js';
+        $this->view->getView($this, '{{ module }}/TODO/crear', $data, true);
+    }
+
+    public function store(Request $request): JsonResponse
+    {
+        $values = $this->validate($request, [
+            // 'nombre' => 'required|string|max:255',
+        ]);
+
+        return new JsonResponse(['status' => true, 'msg' => 'Guardado.', 'data' => $values]);
+    }
+
+    public function show({{ modelParam }}): JsonResponse
+    {
+        return new JsonResponse(['status' => true, 'data' => {{ modelVariable }}]);
+    }
+
+    public function edit({{ modelParam }}): void
+    {
+        $data['titulo_pagina'] = 'TODO título';
+        $data['nombre_tipo_pagina'] = 'Editar';
+        $data['registro'] = {{ modelVariable }};
+        $data['tipo_pagina'] = 3;
+        $data['vue'] = true;
+        $data['js'] = '{{ module }}/TODO/archivo.js';
+        $this->view->getView($this, '{{ module }}/TODO/editar', $data, true);
+    }
+
+    public function update(Request $request, {{ modelParam }}): JsonResponse
+    {
+        $values = $this->validate($request, [
+            // 'nombre' => 'required|string|max:255',
+        ]);
+
+        return new JsonResponse(['status' => true, 'msg' => 'Actualizado.', 'data' => $values]);
+    }
+
+    public function destroy({{ modelParam }}): JsonResponse
+    {
+        return new JsonResponse(['status' => true, 'msg' => 'Eliminado.']);
+    }
+}

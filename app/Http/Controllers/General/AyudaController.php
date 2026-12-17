@@ -26,8 +26,8 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function index($params){
-            $slug = $params != "" ? strClean((string) $params) : "";
+        public function index(string $slugUrl = ''){
+            $slug = $slugUrl != "" ? strClean((string) $slugUrl) : "";
             $term = isset($_GET['buscar']) ? (string) $_GET['buscar'] : null;
             $helpModuleId = isset($_GET['modulo']) && ctype_digit((string) $_GET['modulo']) ? (int) $_GET['modulo'] : null;
 

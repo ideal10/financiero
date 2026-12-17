@@ -37,10 +37,10 @@ use LiquidacionModel;
             }
         }
 
-        public function excel($params){
+        public function excel(string $id = ''){
             if(checkPermiso("r","gestion-humana/reportes/reportes-nomina")){
                 $intTipo = intval($_POST['tipo']);
-                $intId = intval($params);
+                $intId = intval($id);
 
                 $request = $this->liquidacion->selectLiquidacion($intId);
                 $liquidacion = $this->liquidacion->ordenarLiquidacion($request);
@@ -62,10 +62,10 @@ use LiquidacionModel;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $id = ''){
             if(checkPermiso("r","gestion-humana/reportes/reportes-nomina")){
                 $intTipo = intval($_POST['tipo']);
-                $intId = intval($params);
+                $intId = intval($id);
 
                 $request = $this->liquidacion->selectLiquidacion($intId);
                 $liquidacion = $this->liquidacion->ordenarLiquidacion($request);

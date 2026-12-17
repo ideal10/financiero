@@ -37,22 +37,22 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(checkPermiso("r","planeacion/procesos/inscripcion-proyecto/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/inscripcion-proyecto/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/ver/$params"],
-                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/inscripcion-proyecto/pdf/'.$params."','',''); mypop.focus();"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/ver/$consecutivo"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/planeacion/procesos/inscripcion-proyecto/pdf/'.$consecutivo."','',''); mypop.focus();"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/inscripcion-proyecto/buscar"],
                 ];
                 $data['titulo_pagina'] = "Inscripción de proyecto";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Planeacion/Procesos/inscripcion_proyecto.js";
                 $this->view->getView($this,"Planeacion/Procesos/InscripcionProyecto/inscripcion-proyecto-ver",$data,true);
             }else{
@@ -61,9 +61,9 @@ use HelperVarios;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $id = ''){
            if(checkPermiso("r","planeacion/procesos/inscripcion-proyecto/buscar")){
-                $intId = intval($params);
+                $intId = intval($id);
                 $request = $this->model->selectDatos($intId);
                 if(!empty($request)){
                     $data['titulo_pagina'] = "INSCRIPCIÓN DE PROYECTO BPIN";

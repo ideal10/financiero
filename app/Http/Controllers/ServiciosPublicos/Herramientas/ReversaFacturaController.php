@@ -39,7 +39,7 @@ use Exception;
                 die();
             }
         }
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(!empty($_SESSION)){  
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/herramientas/reversa-factura/crear"],
@@ -54,7 +54,7 @@ use Exception;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['modulo'] = "serv";
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/ServiciosPublicos/Herramientas/reversa_factura.js";
                 $this->view->getView($this,"ServiciosPublicos/Herramientas/ReversaFactura/reversa-factura-ver",$data,true);
             }else{

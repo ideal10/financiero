@@ -49,13 +49,13 @@ class ReflejarReciboCajaController extends Controller
     }
 
     /**
-     * @param  string  $params  the receipt number; blank opens the last one
+     * @param  string  $id  the receipt number; blank opens the last one
      */
-    public function ver($params = ''): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission();
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $data['botones'] = [
             'reflejar' => ['mostrar' => true, 'funcion' => 'reflejar()'],
             'pdf' => ['mostrar' => true, 'funcion' => 'pdf()'],

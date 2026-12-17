@@ -38,21 +38,21 @@ use HelperVarios;
             }
         }
 
-        public function ver($params){
+        public function ver(string $consecutivo = ''){
             if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
                     "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/buscar"],
                     "ventana" => ["mostrar"=>true],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/ver/$consecutivo"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/buscar"],
                 ];
                 $data['titulo_pagina'] = "Banco de proyectos";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Planeacion/Procesos/banco_proyectos.js";
                 $this->view->getView($this,"Planeacion/Procesos/BancoProyectos/banco-proyectos-ver",$data,true);
             }else{

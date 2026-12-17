@@ -11,36 +11,36 @@ use Illuminate\Support\Facades\Route;
 /* RECURSOS */
 
 /* Unidad de medida */
-Route::any('almacen/recursos/unidad/buscar/{params?}', [UnidadController::class, 'buscar'])->where('params', '.*');
-Route::any('almacen/recursos/unidad/crear/{params?}', [UnidadController::class, 'crear'])->where('params', '.*');
-Route::any('almacen/recursos/unidad/ver/{params?}', [UnidadController::class, 'ver'])->where('params', '.*');
+Route::any('almacen/recursos/unidad/buscar', [UnidadController::class, 'buscar']);
+Route::any('almacen/recursos/unidad/crear', [UnidadController::class, 'crear']);
+Route::any('almacen/recursos/unidad/ver/{consecutivo?}', [UnidadController::class, 'ver']);
 
 /* articulos */
-Route::any('almacen/recursos/articulo/buscar/{params?}', [ArticuloController::class, 'buscar'])->where('params', '.*');
-Route::any('almacen/recursos/articulo/crear/{params?}', [ArticuloController::class, 'crear'])->where('params', '.*');
-Route::any('almacen/recursos/articulo/ver/{params?}', [ArticuloController::class, 'ver'])->where('params', '.*');
+Route::any('almacen/recursos/articulo/buscar', [ArticuloController::class, 'buscar']);
+Route::any('almacen/recursos/articulo/crear', [ArticuloController::class, 'crear']);
+Route::any('almacen/recursos/articulo/ver/{consecutivo?}', [ArticuloController::class, 'ver']);
 
 /* MOVIMIENTOS */
 
 /* SCAFFOLD:EntradaNoContable — Entrada no contable */
-Route::any('almacen/movimientos/entrada-no-contable/crear/{params?}', [EntradaNoContableController::class, 'crear'])->where('params', '.*');
-Route::any('almacen/movimientos/entrada-no-contable/buscar/{params?}', [EntradaNoContableController::class, 'buscar'])->where('params', '.*');
-Route::any('almacen/movimientos/entrada-no-contable/ver/{params?}', [EntradaNoContableController::class, 'ver'])->where('params', '.*');
-Route::any('almacen/movimientos/entrada-no-contable/pdf/{params?}', [EntradaNoContableController::class, 'pdf'])->where('params', '.*');
+Route::any('almacen/movimientos/entrada-no-contable/crear', [EntradaNoContableController::class, 'crear']);
+Route::any('almacen/movimientos/entrada-no-contable/buscar', [EntradaNoContableController::class, 'buscar']);
+Route::any('almacen/movimientos/entrada-no-contable/ver/{consecutivo?}', [EntradaNoContableController::class, 'ver']);
+Route::any('almacen/movimientos/entrada-no-contable/pdf/{identificador?}', [EntradaNoContableController::class, 'pdf']);
 
 /* SCAFFOLD:SalidaNoContable — Salida no contable */
-Route::any('almacen/movimientos/salida-no-contable/crear/{params?}', [SalidaNoContableController::class, 'crear'])->where('params', '.*');
-Route::any('almacen/movimientos/salida-no-contable/buscar/{params?}', [SalidaNoContableController::class, 'buscar'])->where('params', '.*');
-Route::any('almacen/movimientos/salida-no-contable/ver/{params?}', [SalidaNoContableController::class, 'ver'])->where('params', '.*');
-Route::any('almacen/movimientos/salida-no-contable/pdf/{params?}', [SalidaNoContableController::class, 'pdf'])->where('params', '.*');
+Route::any('almacen/movimientos/salida-no-contable/crear', [SalidaNoContableController::class, 'crear']);
+Route::any('almacen/movimientos/salida-no-contable/buscar', [SalidaNoContableController::class, 'buscar']);
+Route::any('almacen/movimientos/salida-no-contable/ver/{consecutivo?}', [SalidaNoContableController::class, 'ver']);
+Route::any('almacen/movimientos/salida-no-contable/pdf/{identificador?}', [SalidaNoContableController::class, 'pdf']);
 /* /SCAFFOLD:SalidaNoContable */
 
 /* certificado de paa */
-Route::any('almacen/movimientos/certificado-paa/buscar/{params?}', [CertificadoPaaController::class, 'buscar'])->where('params', '.*');
-Route::any('almacen/movimientos/certificado-paa/crear/{params?}', [CertificadoPaaController::class, 'crear'])->where('params', '.*');
-Route::any('almacen/movimientos/certificado-paa/ver/{params?}', [CertificadoPaaController::class, 'ver'])->where('params', '.*');
+Route::any('almacen/movimientos/certificado-paa/buscar', [CertificadoPaaController::class, 'buscar']);
+Route::any('almacen/movimientos/certificado-paa/crear', [CertificadoPaaController::class, 'crear']);
+Route::any('almacen/movimientos/certificado-paa/ver/{consecutivo?}', [CertificadoPaaController::class, 'ver']);
 
 /* INFORMES */
 
 /* Seguimiento de plan anual de adquisiciones */
-Route::any('almacen/informes/seguimiento/paa/{params?}', [SeguimientoPaaController::class, 'buscar'])->where('params', '.*');
+Route::any('almacen/informes/seguimiento/paa', [SeguimientoPaaController::class, 'buscar']);

@@ -71,13 +71,13 @@ class CambioBancoEgresoController extends Controller
     }
 
     /**
-     * @param  string  $params  the disbursement number
+     * @param  string  $id  the disbursement number
      */
-    public function ver($params): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission('r');
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $disbursement = $this->repository()->disbursement($number);
         $canSave = $disbursement !== null && $disbursement->changeBlocker() === null && checkPermiso('u', static::OPTION);
         $data['botones'] = [

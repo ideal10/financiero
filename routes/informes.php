@@ -12,15 +12,15 @@ use Illuminate\Support\Facades\Route;
 
 /* Presupuesto */
 
-Route::any('informes/presupuesto/parametrizacion-de-ingresos-fondos-especiales/{params?}', [AsignacionParametrosIngresoController::class, 'index'])->where('params', '.*');
-Route::any('informes/presupuesto/fut/registro-presupuestal/{params?}', [InformesFutController::class, 'registroPresupuestal'])->where('params', '.*');
-Route::any('informes/presupuesto/fut/formato-05/{params?}', [FormatoFutController::class, 'formato5'])->where('params', '.*');
-Route::any('informes/presupuesto/fut/exportar-formato-05/{params?}', [FormatoFutController::class, 'exportarFormato5'])->where('params', '.*');
+Route::any('informes/presupuesto/parametrizacion-de-ingresos-fondos-especiales', [AsignacionParametrosIngresoController::class, 'index']);
+Route::any('informes/presupuesto/fut/registro-presupuestal', [InformesFutController::class, 'registroPresupuestal']);
+Route::any('informes/presupuesto/fut/formato-05', [FormatoFutController::class, 'formato5']);
+Route::any('informes/presupuesto/fut/exportar-formato-05', [FormatoFutController::class, 'exportarFormato5']);
 
 /* Tesoreria */
 
-Route::any('informes/tesoreria/egresos/{params?}', [InformeEgresosController::class, 'informe'])->where('params', '.*');
-Route::any('informes/tesoreria/pagos-por-rubro/{params?}', [InformePagoRubrosController::class, 'informe'])->where('params', '.*');
-Route::any('informes/tesoreria/informe-cargue-contratos/reporte/{params?}', [InformeCargueContratosController::class, 'InformeCargueContratos'])->where('params', '.*');
-Route::any('informes/tesoreria/informe-cargue-adic/reporte/{params?}', [InformeCargueAdicController::class, 'InformeCargueAdic'])->where('params', '.*');
-Route::any('informes/tesoreria/informe-liquidacion-contratos/reporte/{params?}', [InformeLiquidacionContratosController::class, 'InformeLiquidacionContratos'])->where('params', '.*');
+Route::any('informes/tesoreria/egresos', [InformeEgresosController::class, 'informe']);
+Route::any('informes/tesoreria/pagos-por-rubro', [InformePagoRubrosController::class, 'informe']);
+Route::any('informes/tesoreria/informe-cargue-contratos/reporte', [InformeCargueContratosController::class, 'InformeCargueContratos']);
+Route::any('informes/tesoreria/informe-cargue-adic/reporte', [InformeCargueAdicController::class, 'InformeCargueAdic']);
+Route::any('informes/tesoreria/informe-liquidacion-contratos/reporte', [InformeLiquidacionContratosController::class, 'InformeLiquidacionContratos']);

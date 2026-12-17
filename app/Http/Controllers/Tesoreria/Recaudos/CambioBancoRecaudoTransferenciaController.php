@@ -70,13 +70,13 @@ class CambioBancoRecaudoTransferenciaController extends Controller
     }
 
     /**
-     * @param  string  $params  the collection number
+     * @param  string  $id  the collection number
      */
-    public function ver($params): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission('r');
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $collection = $this->repository()->collection($number);
         $data['botones'] = [
             'guardar' => ['mostrar' => $collection !== null && $this->canSave($collection->changeBlocker()), 'funcion' => 'save()'],

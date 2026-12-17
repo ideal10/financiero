@@ -69,7 +69,7 @@ class CargosAdicionalesController extends Controller
         }
     }
 
-    public function ver($params)
+    public function ver(string $consecutivo = '')
     {
         if (checkPermiso("u", "servicios-publicos/procesos/cargo-adicional/buscar")) {
             $data['botones'] = [
@@ -83,7 +83,7 @@ class CargosAdicionalesController extends Controller
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";
             $data['vue'] = true;
-            $data['consecutivo'] = $params;
+            $data['consecutivo'] = $consecutivo;
             $data['js'] = "/ServiciosPublicos/Procesos/cargos_adicionales.js";
             $this->view->getView($this, "ServiciosPublicos/Procesos/CargosAdicionales/cargos-adicionales-ver", $data, true);
         } else {

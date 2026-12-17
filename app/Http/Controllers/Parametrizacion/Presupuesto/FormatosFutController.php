@@ -53,13 +53,13 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function verCodigo($params){
+        public function verCodigo(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/ver/$consecutivo"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
@@ -67,7 +67,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Presupuesto/codigos_fut.js";
 
                 $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/codigos-ver",$data,true);
@@ -120,13 +120,13 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function verFuente($params){
+        public function verFuente(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/ver/$params"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/ver/$consecutivo"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
@@ -134,7 +134,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Presupuesto/fuentes_fut.js";
 
                 $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/fuentes-ver",$data,true);
@@ -187,13 +187,13 @@ use App\Http\Controllers\Controller;
             }
         }
 
-        public function verFormato($params){
+        public function verFormato(string $consecutivo = ''){
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"], // @storage-path not-storage: route URL, not a file path
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"], // @storage-path not-storage: route URL, not a file path
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/ver/$params"], // @storage-path not-storage: route URL, not a file path
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/ver/$consecutivo"], // @storage-path not-storage: route URL, not a file path
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
@@ -201,7 +201,7 @@ use App\Http\Controllers\Controller;
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
-                $data['consecutivo'] = $params;
+                $data['consecutivo'] = $consecutivo;
                 $data['js'] = "/Parametrizacion/Presupuesto/formatos_fut.js";
 
                 $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/formatos-ver",$data,true);

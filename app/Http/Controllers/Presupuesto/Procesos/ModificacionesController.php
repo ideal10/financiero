@@ -25,11 +25,11 @@ use HelperVarios;
             }
         }
 
-        public function crear($params){
+        public function crear(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = ''){
             if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
+                if(!empty($modificacionUrl))[$modificacion, $acto] = [$modificacionUrl, $actoUrl];
                 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
@@ -52,12 +52,12 @@ use HelperVarios;
             }
         } 
 
-        public function buscar($params){
+        public function buscar(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = ''){
             if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
 
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
+                if(!empty($modificacionUrl))[$modificacion, $acto] = [$modificacionUrl, $actoUrl];
 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
@@ -80,11 +80,11 @@ use HelperVarios;
             }
         }
 
-        public function crearModificacion($params){
+        public function crearModificacion(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = ''){
             if(checkPermiso("w","planeacion/procesos/modificacion-proyecto/crear")){
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
+                if(!empty($modificacionUrl))[$modificacion, $acto] = [$modificacionUrl, $actoUrl];
                 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
@@ -108,12 +108,12 @@ use HelperVarios;
             }
         }
 
-        public function buscarModificacion($params){
+        public function buscarModificacion(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = ''){
             if(checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
 
                 $modificacion ="";
                 $acto ="";
-                if(!empty($params))[$modificacion, $acto] = explode(",",$params);
+                if(!empty($modificacionUrl))[$modificacion, $acto] = [$modificacionUrl, $actoUrl];
 
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
@@ -136,9 +136,9 @@ use HelperVarios;
             }
         }
 
-        public function pdf($params){
+        public function pdf(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = ''){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                [$modificacion, $acto, $tipoModificacion] = explode(",",$params);
+                [$modificacion, $acto, $tipoModificacion] = [$modificacionUrl, $actoUrl, $tipoModificacionUrl];
                 $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
@@ -166,9 +166,9 @@ use HelperVarios;
             } 
         }
 
-        public function excel($params){
+        public function excel(string $modificacionUrl = '', string $actoUrl = '', string $tipoModificacionUrl = ''){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                [$modificacion, $acto, $tipoModificacion] = explode(",",$params);
+                [$modificacion, $acto, $tipoModificacion] = [$modificacionUrl, $actoUrl, $tipoModificacionUrl];
                 $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){

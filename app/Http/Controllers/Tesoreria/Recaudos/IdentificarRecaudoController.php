@@ -101,13 +101,13 @@ class IdentificarRecaudoController extends Controller
     }
 
     /**
-     * @param  string  $params  the identification number
+     * @param  string  $id  the identification number
      */
-    public function ver($params): void
+    public function ver(string $id = ''): void
     {
         $this->requirePermission('r');
 
-        $number = (int) explode(',', (string) $params)[0];
+        $number = (int) $id;
         $data['botones'] = [
             'nuevo' => ['mostrar' => checkPermiso('w', $this->option()), 'url' => URL.self::CREATE_URL],
             'buscar' => ['mostrar' => true, 'url' => URL.self::SEARCH_URL],
