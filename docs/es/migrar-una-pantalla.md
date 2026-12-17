@@ -64,13 +64,16 @@ Antes de que exista el controlador, compare lo viejo y lo nuevo con datos reales
 Solo registro y presentación; la lógica ya está en `modules/`.
 
 - **Controlador**: `app/Http/Controllers/<Modulo>/<Pantalla>Controller.php`
-  (`App\Http\Controllers\<Modulo>\…`), estilo Laravel: revisión de sesión,
+  (`App\Http\Controllers\<Modulo>\…`), estilo Laravel: revisión de sesión y
+  `$this->middleware('menu:<opción de menú>')` en el constructor,
   `requirePermission()` en cada método (`checkPermiso('r', '<opción de menú>')`; la
-  variante JSON responde `{status: false, msg}`), leer la petición → clase de
-  `Modules\` → responder. Sin SQL. **No** cree un archivo en `Modelos/`: es legacy.
+  variante JSON responde `{status: false, msg}`), dependencias inyectadas,
+  `$this->validate()` sobre la entrada, clase de `Modules\` → responder. Sin SQL.
+  **No** cree un archivo en `Modelos/`: es legacy.
 - **Ruta**: `routes/<modulo>.php`, URL en kebab-case que refleja la ruta del menú,
   una ruta por página **y por endpoint al que envía Vue**
-  (`Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`).
+  (`Route::get('<url>', [XController::class, 'index'])`, `Route::post('<url>/ver/{consecutivo}', …)`;
+  los valores son parámetros con nombre que la acción recibe por nombre).
 - **Vista**: `Vistas/<Modulo>/…` (transitoria): `headerAdmin($data)` …
   `footerAdmin($data)`, directivas Vue, rótulos en español. El estado vacío y el de
   carga son obligatorios. Se muestra con `getView(..., manual: true)`.

@@ -62,15 +62,19 @@ Controller::getReporte() ── Modules\Tesoreria\RecaudoPorClasificar\ReporteRe
 JSON {status, data, total}  (o {status: false, msg: "…"}, que se muestra con Swal)
 ```
 
-- **Rutas:** se registran en `routes/<modulo>.php` como
-  `Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`
-  (`make:controller --route=` la escribe). Cada endpoint, incluidos los que llama
-  Vue, tiene su propia ruta explícita. Vea [Enrutamiento](#enrutamiento) para
-  saber cómo se resuelve una URL.
+- **Rutas:** se registran en `routes/<modulo>.php` con su verbo y parámetros
+  con nombre: `Route::get('<url>', [XController::class, 'index'])`,
+  `Route::post('<url>/ver/{consecutivo}', …)`, o `Route::resource()` para un CRUD
+  (`make:controller --route=` / `--resource` la escribe). Cada endpoint, incluidos
+  los que llama Vue, tiene su propia ruta explícita. Vea
+  [Enrutamiento](#enrutamiento).
 - **Controlador:** delgado, en `App\Http\Controllers\<Modulo>\`, llamado
-  `<Pantalla>Controller`. Sesión, revisión del permiso (`checkPermiso()` de la
-  **opción de menú** de la que cuelga la pantalla) y respuesta. Sin SQL ni reglas de
-  negocio.
+  `<Pantalla>Controller`. Sus dependencias (repositorios, recorders) se inyectan
+  en el constructor o en la acción; el constructor declara la **opción de menú**
+  de la que cuelga la pantalla (`$this->middleware('menu:<opción>')`) y las
+  acciones la siguen revisando (`checkPermiso('r', self::OPTION)`). Valida la
+  petición (`$this->validate()`), llama a `modules/` y responde. Sin SQL ni
+  reglas de negocio.
 - **Claves de `$data` de la vista:** `titulo_pagina`, `nombre_tipo_pagina`,
   `tipo_pagina`, `modulo` (`teso`, `cont`, …), `botones` (barra de herramientas),
   `vue` (`true`), `js` (ruta dentro de `assets/js/`). Se muestra con
@@ -88,39 +92,73 @@ crece lógica.
 
 ## Enrutamiento
 
-`index.php` entrega el valor de `?url=` (lo fijan las reescrituras de `.htaccess`
-y `docker/Caddyfile`) a `App\Http\Kernel::handle()`: illuminate/routing sobre los
-archivos de `routes/`, más una ruta de respaldo (fallback). Reproduce exactamente
-el viejo `Librerias/core/Router.php`, manías incluidas, porque los menús, los
-archivos Vue y los marcadores de los usuarios dependen de él:
+financiero corre una aplicación pequeña al estilo Laravel sobre los componentes
+sueltos de Illuminate. `index.php` entrega el valor de `?url=` (lo fijan las
+reescrituras de `.htaccess` y `docker/Caddyfile`) a
+`App\Http\Kernel::handleLegacyUrl()`:
 
-- **Rutas con nombre** (`App\Http\Routing\LegacyRoute`). La URL se pasa a
-  minúsculas y se le quita `.php`; debe empezar con el nombre de la ruta. Una ruta
-  con `{params?}` entrega el resto de la URL original a la acción como `$params`,
-  unido por comas (`…/crear/15/abc` → `'15,abc'`); una ruta sin él solo coincide
-  con su nombre y entrega `[]`. Manías que se conservan: parámetros con mayúsculas
-  o comas, una barra final sola (`…/crear/`) y un `$params` que `empty()` rechaza
-  (`0`) no coinciden con la ruta y van al fallback.
-- **Fallback** (`App\Http\Routing\LegacyFallback`). Recorre la URL segmento por
+- **Contenedor.** `App\Foundation\Application` es el contenedor de servicios y
+  la instancia global (`app()`, facades). Registra y arranca los providers de
+  `app/Providers/`: `RouteServiceProvider` (router, generador de URLs, cada
+  archivo `routes/*.php` dentro del grupo de middleware `web` y después el
+  fallback), `DatabaseServiceProvider` (vea
+  [Componentes del framework](#componentes-del-framework)) y
+  `ValidationServiceProvider` (mensajes en español en `lang/es/validation.php`).
+  `artisan` usa el mismo contenedor.
+- **Kernel.** `App\Http\Kernel` corre el middleware global y el router. Los
+  grupos y alias están en sus constantes: `web` = `SubstituteBindings` (route
+  model binding), `menu` = `App\Http\Middleware\MenuOption`. Convierte las
+  excepciones en respuestas: una `ValidationException` responde 422
+  `{status: false, msg, errors}` (la forma que el código Vue muestra con Swal);
+  un modelo inexistente o un 404 redirige a `principal/inicio`, o responde 404
+  para un recurso estático; otro `abort()` responde su estado y su mensaje.
+- **Rutas.** Rutas con nombre en `routes/<modulo>.php`. Los segmentos fijos
+  coinciden sin importar mayúsculas (`App\Http\Routing\Route`: las opciones de
+  menú guardadas en cada inquilino y los enlaces viejos escriben la misma URL con
+  distinta caja); los valores de los parámetros conservan la suya. Se quita
+  `.php` al final de un segmento. Una barra final se ignora. Los valores llegan a
+  la acción como parámetros con nombre (`ver/{consecutivo?}` →
+  `ver(string $consecutivo = '')`). Las rutas legacy usan `Route::any`; las
+  nuevas usan su verbo, y `Route::resource` para un CRUD.
+- **Inyección de dependencias.** El `ControllerDispatcher` de Illuminate
+  construye el controlador con el contenedor (inyección por constructor) y
+  resuelve los parámetros con tipo de clase de la acción (inyección por método,
+  por ejemplo `Request`).
+- **Route model binding.** Un parámetro tipado con un modelo Eloquent
+  (`show(Bodega $bodega)` para `{bodega}`) se busca por su llave; si la fila no
+  existe, redirige a inicio. `Route::bind()` y `Route::model()` funcionan en los
+  archivos de rutas.
+- **Opción de menú.** Cada controlador nombra la opción con cuyos permisos
+  corren sus acciones: `$this->middleware('menu:<opción>')`, con `only()` cuando
+  sirve a varias. `MenuOption` deja esa opción en `$_SESSION['permisos']`, que
+  leen `checkPermiso()` sin ruta, la auditoría y el token del PDF firmado. Aplica
+  a las rutas con nombre del controlador y a sus URLs automáticas.
+- **Fallback.** Una URL que no coincide con ninguna ruta se resuelve segmento por
   segmento bajo `app/Http/Controllers/`: el primer `<Segmento>Controller.php` es
-  el controlador, el siguiente segmento el método y el resto los `$params`. Así
-  siguen funcionando las URLs automáticas `/<Carpeta>/<Clase>/<método>`. Si no
-  encuentra nada: 404 para un recurso estático; si no, redirige a
-  `principal/inicio`.
-- **La llamada** (`App\Http\Controllers\Controller::dispatchLegacy()`). load()
-  fija `$this->view` y `$this->model` a partir de la ruta vieja
-  (`Controladores/A/B/X.php` → `Vistas/A/B`, `Modelos/A/B/XModel.php`). Si falta
-  el método, redirige a `<método>.php` cuando esa página existe; si no,
-  getError(3). En otro caso `App\Http\Routing\MenuPermission` deja la opción de
-  menú en `$_SESSION['permisos']` y la acción se ejecuta.
-- **Salida.** Las acciones hacen `echo` y `die`; el `LegacyOutputResponse` que
-  devuelven no envía nada más.
+  el controlador, el siguiente segmento el método y cada segmento posterior un
+  argumento, en orden (los parámetros con tipo de clase se inyectan). Así siguen
+  funcionando las URLs automáticas `/<Carpeta>/<Clase>/<método>/<arg>` de los
+  archivos Vue y JS. Solo se pueden llamar los métodos públicos, no estáticos,
+  que declara el controlador concreto; corre el middleware del controlador. Si
+  no encuentra nada: inicio (404 para un recurso).
+- **Controlador base.** `App\Http\Controllers\Controller` extiende el de
+  Illuminate. Para los controladores legacy movidos conserva `$this->view` y
+  `$this->model`, que load() fija a partir de la ruta vieja
+  (`Controladores/A/B/X.php` → `Vistas/A/B`, `Modelos/A/B/XModel.php`) cuando el
+  constructor llama a `parent::__construct()`. Una acción puede devolver una
+  respuesta, un arreglo o un modelo (JSON); una que hace `echo` y `die` no
+  devuelve nada, y su `LegacyOutputResponse` no envía nada más.
+- **Funciones globales.** `app()`, `base_path()`, `route()`, `url()` y `abort()`
+  están en `app/Helpers.php`. `view()`, `validator()` y `redirect()` no: hay
+  archivos legacy que definen funciones con esos nombres.
 
-`tests/Unit/Http/Routing/LegacyParityTest.php` revisa cada URL registrada del
-router viejo (`tests/fixtures/routing/legacy-resolution.php`): rutas con nombre,
-cada método de controlador, las opciones de menú y las URLs de `assets/js`.
-Comprueba el resultado, el controlador, el método, `$params`, la ruta del permiso
-y la opción de menú. Un cambio de rutas que altere alguno de ellos lo hace fallar.
+`tests/Unit/Http/Routing/RoutingTest.php` revisa cada URL registrada del router
+viejo (`tests/fixtures/routing/legacy-resolution.php`: rutas con nombre, cada
+método de controlador, las opciones de menú y las URLs de `assets/js`). Donde una
+URL llegaba a una acción antes y llega ahora, el controlador, el método, los
+argumentos y la opción de menú deben coincidir. Toda otra diferencia debe ser una
+de las manías que el router nuevo corrigió a propósito (listadas en el test);
+cualquier otra lo hace fallar.
 
 Los controladores movidos están en `notPath` de `pint.json`, así que
 `composer lint` no los reformatea. Quite un controlador de la lista cuando lo
@@ -147,16 +185,18 @@ conexión (o un repositorio) por el constructor; nunca abren la suya ni leen
 ## Componentes del framework
 
 El código de framework hecho a mano (router, modelos, paginación, migraciones) se
-reemplazará por paquetes de Illuminate, **un componente a la vez**. El router ya
-está reemplazado; el componente de base de datos está decidido.
+reemplazará por paquetes de Illuminate, **un componente a la vez**. El router, el
+contenedor y la validación ya están reemplazados; el componente de base de datos
+está instalado y conectado, y las consultas pasan a él con las reglas de
+persistencia del ADR 0001.
 
 | Hecho a mano hoy | Componente de Illuminate | Estado |
 |---|---|---|
-| `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` en los módulos nuevos | `illuminate/database` (constructor de consultas, migraciones) con `support`, `collections` | **Decidido, no instalado.** Modelos Eloquent: abierto. |
+| `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` en los módulos nuevos | `illuminate/database` (constructor de consultas, Eloquent, migraciones) con `support`, `collections` | **Instalado y conectado** (`DatabaseServiceProvider`: conexiones `tenant`, por defecto, y `central`, abiertas al primer uso, con las opciones PDO legacy). Eloquent para CRUD simple y route model binding (`make:model`); las consultas existentes todavía no se han movido |
 | `Librerias/core/Paginacion.php`, `App\Pagination` | `illuminate/pagination` | Se decide junto con el de base de datos |
-| `Librerias/core/Router.php`, `Controllers.php`, `Rutas/` (eliminados) | `illuminate/routing`, `http`, `container` | **Hecho** (vea [Enrutamiento](#enrutamiento)) |
+| `Librerias/core/Router.php`, `Controllers.php`, `Rutas/` (eliminados) | `illuminate/routing`, `http`, `container`, `events` | **Hecho** (vea [Enrutamiento](#enrutamiento)) |
 | `Librerias/core/Views.php` | `illuminate/view` (Blade) | Después, sin decidir |
-| validación ad hoc | `illuminate/validation` | Después, sin decidir |
+| validación ad hoc | `illuminate/validation`, `translation` | **Instalado** para el código nuevo: `Controller::validate()`, 422 con mensajes en español |
 | `$_SESSION` nativo | `illuminate/session` | **No**: 2.447 archivos legacy leen `$_SESSION`; sigue nativo |
 
 Restricciones que condicionan el despliegue:
@@ -177,15 +217,13 @@ Restricciones que condicionan el despliegue:
 - **Funciones globales.** `illuminate/support` define funciones globales (`env`,
   `collect`, `value`, `tap`, `with`…). financiero ya no define `env`:
   `app/Helpers.php` carga `.env` en el repositorio `Env` de Illuminate y todo lee
-  con el `env()` de Illuminate. `view()` en `comun.inc` y `validator()` en
-  `Librerias/core/Helpers.php` solo chocarían con las funciones del framework
-  completo, que los componentes sueltos no definen. Vuelva a revisarlo al instalar.
+  con el `env()` de Illuminate. También define `app()`, `base_path()`, `route()`,
+  `url()` y `abort()`, pero no `view()` (`comun.inc`), `validator()`
+  (`Librerias/core/Helpers.php`) ni `redirect()` (una función anidada en
+  `cont-buscacomprobantes.php`), que el código legacy ya define.
 - **Versiones en bloque.** Todos los paquetes `illuminate/*` se mantienen en la misma
   versión mayor (`^13.0`).
 
-Los metadatos de Packagist indican que estos paquetes encajan con PHP `^8.5` y con
-Symfony 8, que ya está en `composer.lock`, pero todavía no se ha corrido
-`composer require --dry-run`.
 
 ## Código `App\<Modulo>` existente
 
@@ -224,12 +262,12 @@ conectado lo demás:
 | Código de dominio `App\<Modulo>` (en inglés) | Existe: ≈560 archivos, importados por ≈1.277 archivos legacy |
 | Controladores movidos + `Vistas/` + Vue | Existen y así se construyeron las pantallas recientes; ahora son legacy (controladores, cuerpo sin cambios) / transitorios (vistas) |
 | Carpeta `modules/` y entrada PSR-4 `"Modules\\": "modules/"` | **Hecho.** En `composer.json`, `lint`, `lint:check` y `rector.php`; la carpeta solo tiene un `.gitkeep` hasta que llegue el primer módulo |
-| Router y controladores | **Hecho.** `illuminate/routing` reemplazó a `Librerias/core/Router.php`; las 216 clases de `Controladores/` están en `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, sin cambiar su cuerpo); las rutas están en `routes/<modulo>.php`; las URLs automáticas `/<Carpeta>/<Clase>/<método>` siguen funcionando con la ruta de respaldo. `tests/Unit/Http/Routing/LegacyParityTest.php` obliga a cada URL conocida a dar lo mismo que daba el router viejo |
-| `illuminate/database` y compañía | **No instalados**, compatibilidad sin verificar |
-| `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). `make:controller --route=` también registra la ruta |
+| Router, contenedor y controladores | **Hecho.** `App\Foundation\Application` con providers, `App\Http\Kernel` con middleware, illuminate/routing con parámetros con nombre, inyección de dependencias, route model binding y `Route::resource`; las 216 clases de `Controladores/` están en `app/Http/Controllers/`, cada una con su opción de menú en un middleware; las URLs automáticas `/<Carpeta>/<Clase>/<método>` funcionan con el fallback. `tests/Unit/Http/Routing/RoutingTest.php` obliga a cada URL conocida a dar lo mismo que el router viejo o una corrección deliberada |
+| `illuminate/database`, `validation` | **Instalados y conectados**; las consultas existentes siguen en mysqli/`App\Query` |
+| `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). `make:controller --route=` registra la ruta, `--resource [--model=]` un `Route::resource`; `make:model` escribe un modelo Eloquent en la carpeta de una funcionalidad |
 | Paso de `App\<Modulo>` → `Modules\<Modulo>` | Decidido, no iniciado: módulo por módulo con comandos de artisan (mapa del glosario, `RenameClassRector` de Rector, verificación por tokens); ver [Código `App\<Modulo>` existente](#código-appmodulo-existente) |
 
-Orden: ahora los traslados de módulos (la entrada PSR-4, `modules/`, `artisan` y
-el router ya están), luego `illuminate/database` con las reglas de persistencia
-del ADR 0001. Hasta que un módulo se haya movido, corrija las funcionalidades
+Orden: ahora los traslados de módulos (la entrada PSR-4, `modules/`, `artisan`, el
+router e `illuminate/database` ya están), luego el paso de las consultas al
+constructor de consultas con las reglas de persistencia del ADR 0001. Hasta que un módulo se haya movido, corrija las funcionalidades
 existentes donde están y pregunte antes de empezar un módulo nuevo.
