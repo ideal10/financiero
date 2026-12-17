@@ -159,8 +159,10 @@ without `user_document`, the endpoint answers 422 with the reason. Electronic
 payments (`electronic-payment-voucher.php`, `ica-electronic-payment-voucher.php`)
 are the one exception: nobody in AMS makes them, so they skip the
 closed-period check (`WriteGuard::amsElectronicPayment()`). Their reversal
-(`electronic-payment-voucher-reversal.php`) skips it too when AMS sends no
-`user_document`; when it sends one, that user's period must be open (422).
+(`electronic-payment-voucher-reversal.php`) changes an older voucher, so it is
+checked (422): with `user_document` (staff retrying it), that user's period must
+be open; without it (AMS reversing by itself), the period must be open for at
+least one active user with a lock date (`WriteGuard::forAnyUser()`).
 
 | Endpoint | AMS caller | Does | Writes |
 |---|---|---|---|
