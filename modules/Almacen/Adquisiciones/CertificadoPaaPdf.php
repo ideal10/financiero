@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Almacen\Adquisiciones;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;

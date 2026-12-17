@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Accounting\BankReconciliation;
 
 use App\Accounting\BankReconciliation\ReconciliationPdf;
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Pdf\Issuer;
 use PHPUnit\Framework\TestCase;
 

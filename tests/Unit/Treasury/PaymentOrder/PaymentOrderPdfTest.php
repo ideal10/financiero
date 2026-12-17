@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\PaymentOrder;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Pdf\Issuer;
 use App\Treasury\PaymentOrder\PaymentOrder;
 use App\Treasury\PaymentOrder\PaymentOrderPdf;

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use Modules\Almacen\Adquisiciones\CertificadoPaaPdf;
 use App\Pdf\Issuer;
 use PHPUnit\Framework\TestCase;

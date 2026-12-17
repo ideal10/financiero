@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\Rp\RpCertificatePdf;
-use App\Budget\Rp\RpCertificateRepository;
-use App\Budget\Rp\RpPrintRequest;
+use Modules\Presupuesto\Rp\CertificadoRpPdf;
+use Modules\Presupuesto\Rp\CertificadoRpRepository;
+use Modules\Presupuesto\Rp\RpPrintRequest;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 
@@ -25,9 +25,9 @@ if ($print->isVoided()) {
     $watermarks[] = 'assets/img/anulado.png';
 }
 
-$pdf = new RpCertificatePdf(
+$pdf = new CertificadoRpPdf(
     Issuer::current($linkbd),
-    (new RpCertificateRepository($linkbd))->certificate($print),
+    (new CertificadoRpRepository($linkbd))->certificate($print),
     Branding::logoPath(),
     (string) ($_SESSION['nickusu'] ?? ''),
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),

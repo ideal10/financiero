@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\RegistroContrato;
 
-use App\Budget\BudgetBreakdownTables;
+use Modules\Presupuesto\DiscriminacionPresupuestalTables;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\Palette;
@@ -20,7 +20,7 @@ use App\Pdf\Palette;
  */
 final class RegistroContratoPdf extends DocumentPdf
 {
-    use BudgetBreakdownTables;
+    use DiscriminacionPresupuestalTables;
 
     private const string COMPLIANCE = 'SE CERTIFICA QUE CUMPLE CON LOS REQUISITOS PRECONTRACTUALES Y CONTRACTUALES EXIGIDOS PARA ESTE REGISTRO';
 
