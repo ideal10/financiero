@@ -2,7 +2,7 @@
 /**
  * Agenda reminder modal (`alertasdiarias`): create, view and edit one
  * reminder of the logged-in user. Opened in an iframe by plan-agenda.php and
- * the reminder search pages. The logic lives in App\Planning\Agenda; this
+ * the reminder search pages. The logic lives in Modules\Planeacion\Agenda; this
  * page only renders it.
  *
  * GET: fecha (Y-m-d, for a new reminder), id (codigo), modo (nuevo|ver|editar).
@@ -10,13 +10,13 @@
 
 use App\Database;
 use App\Html;
-use App\Planning\Agenda\AgendaFormat;
-use App\Planning\Agenda\AgendaTime;
-use App\Planning\Agenda\InvalidAgendaInput;
-use App\Planning\Agenda\ModalResponse;
-use App\Planning\Agenda\Reminder;
-use App\Planning\Agenda\ReminderInput;
-use App\Planning\Agenda\ReminderRepository;
+use Modules\Planeacion\Agenda\AgendaFormat;
+use Modules\Planeacion\Agenda\AgendaTime;
+use Modules\Planeacion\Agenda\InvalidAgendaInput;
+use Modules\Planeacion\Agenda\ModalResponse;
+use Modules\Planeacion\Agenda\Reminder;
+use Modules\Planeacion\Agenda\ReminderInput;
+use Modules\Planeacion\Agenda\ReminderRepository;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');

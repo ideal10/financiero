@@ -2,7 +2,7 @@
 /**
  * Agenda event modal: create, view, edit and delete one event of the
  * logged-in user. Opened in an iframe by plan-agenda.php and the agenda
- * search pages. The logic lives in App\Planning\Agenda; this page only
+ * search pages. The logic lives in Modules\Planeacion\Agenda; this page only
  * renders it.
  *
  * GET: fecha (Y-m-d), horaini (H:i[:s]), modo (nuevo|ver|editar).
@@ -10,14 +10,14 @@
 
 use App\Database;
 use App\Html;
-use App\Planning\Agenda\AgendaCatalog;
-use App\Planning\Agenda\AgendaFormat;
-use App\Planning\Agenda\AgendaTime;
-use App\Planning\Agenda\DomainValue;
-use App\Planning\Agenda\EventInput;
-use App\Planning\Agenda\EventRepository;
-use App\Planning\Agenda\InvalidAgendaInput;
-use App\Planning\Agenda\ModalResponse;
+use Modules\Planeacion\Agenda\AgendaCatalog;
+use Modules\Planeacion\Agenda\AgendaFormat;
+use Modules\Planeacion\Agenda\AgendaTime;
+use Modules\Planeacion\Agenda\DomainValue;
+use Modules\Planeacion\Agenda\EventInput;
+use Modules\Planeacion\Agenda\EventRepository;
+use Modules\Planeacion\Agenda\InvalidAgendaInput;
+use Modules\Planeacion\Agenda\ModalResponse;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');

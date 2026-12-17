@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\InvalidAgendaInput;
-use App\Planning\Agenda\Reminder;
-use App\Planning\Agenda\ReminderInput;
+use Modules\Planeacion\Agenda\InvalidAgendaInput;
+use Modules\Planeacion\Agenda\Reminder;
+use Modules\Planeacion\Agenda\ReminderInput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

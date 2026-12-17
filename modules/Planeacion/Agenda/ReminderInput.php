@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
 /**
  * Validates the reminder form of plan-agendarecordatorio.php.

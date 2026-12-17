@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
 /**
  * One event of a user's agenda (legacy table `agenda`).

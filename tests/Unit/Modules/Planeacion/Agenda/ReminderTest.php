@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\Reminder;
+use Modules\Planeacion\Agenda\Reminder;
 use PHPUnit\Framework\TestCase;
 
 final class ReminderTest extends TestCase

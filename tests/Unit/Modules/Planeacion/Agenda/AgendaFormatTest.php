@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\AgendaFormat;
+use Modules\Planeacion\Agenda\AgendaFormat;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 

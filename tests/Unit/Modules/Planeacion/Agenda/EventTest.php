@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\Event;
+use Modules\Planeacion\Agenda\Event;
 use PHPUnit\Framework\TestCase;
 
 final class EventTest extends TestCase

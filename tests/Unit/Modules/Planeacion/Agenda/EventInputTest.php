@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\DomainValue;
-use App\Planning\Agenda\Event;
-use App\Planning\Agenda\EventInput;
-use App\Planning\Agenda\InvalidAgendaInput;
+use Modules\Planeacion\Agenda\DomainValue;
+use Modules\Planeacion\Agenda\Event;
+use Modules\Planeacion\Agenda\EventInput;
+use Modules\Planeacion\Agenda\InvalidAgendaInput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

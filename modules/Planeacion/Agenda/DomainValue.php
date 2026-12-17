@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
 /**
  * One value of a `dominios` catalog: its label and, for priorities, the

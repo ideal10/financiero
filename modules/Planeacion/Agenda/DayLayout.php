@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
 /**
  * The day view of the agenda: the visible hours and where each event goes.

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\AgendaCatalog;
-use App\Planning\Agenda\Event;
-use App\Planning\Agenda\EventRepository;
-use App\Planning\Agenda\Reminder;
-use App\Planning\Agenda\ReminderRepository;
+use Modules\Planeacion\Agenda\AgendaCatalog;
+use Modules\Planeacion\Agenda\Event;
+use Modules\Planeacion\Agenda\EventRepository;
+use Modules\Planeacion\Agenda\Reminder;
+use Modules\Planeacion\Agenda\ReminderRepository;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 

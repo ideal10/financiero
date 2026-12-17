@@ -4,19 +4,19 @@
  * of `agenda` and the reminders of `alertasdiarias` that are active that day.
  * Events and reminders are created and edited in plan-agendaevento.php and
  * plan-agendarecordatorio.php, opened in a modal. The logic lives in
- * App\Planning\Agenda; this page only renders it.
+ * Modules\Planeacion\Agenda; this page only renders it.
  */
 
 use App\Database;
 use App\Html;
-use App\Planning\Agenda\AgendaCatalog;
-use App\Planning\Agenda\AgendaFormat;
-use App\Planning\Agenda\AgendaTime;
-use App\Planning\Agenda\DayLayout;
-use App\Planning\Agenda\DomainValue;
-use App\Planning\Agenda\EventRepository;
-use App\Planning\Agenda\MonthGrid;
-use App\Planning\Agenda\ReminderRepository;
+use Modules\Planeacion\Agenda\AgendaCatalog;
+use Modules\Planeacion\Agenda\AgendaFormat;
+use Modules\Planeacion\Agenda\AgendaTime;
+use Modules\Planeacion\Agenda\DayLayout;
+use Modules\Planeacion\Agenda\DomainValue;
+use Modules\Planeacion\Agenda\EventRepository;
+use Modules\Planeacion\Agenda\MonthGrid;
+use Modules\Planeacion\Agenda\ReminderRepository;
 
 header('Cache-control: no-cache, no-store, must-revalidate');
 header('Content-Type: text/html;charset=utf8');
