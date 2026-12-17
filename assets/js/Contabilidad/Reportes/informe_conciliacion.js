@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Reportes > Informe Conciliación. The report comes from
- * Controladores/Contabilidad/Reportes/InformeConciliacion.php, which computes
+ * app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php, which computes
  * it through App\Accounting\BankReconciliation like the legacy
  * cont-buscaconciliacion.php. Opened with ?fechai=&fechaf= (as the screen
  * leaves its URL after Buscar) it searches right away. The screen keeps the

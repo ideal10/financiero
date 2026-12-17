@@ -115,8 +115,8 @@ auditaban.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/CashReceipt/`: `CashReceipt` (lo que se guarda), `CashReceiptRecorder` (guardar), `PropertyTaxPosting`, `IndustryAndCommercePosting`, `OtherCollectionPosting`, `CashReceiptLedger` (consultas y estado compartido), `PostingContext`, `CashReceiptCatalog` (consecutivo, liquidación, cuentas, cobro por recibo), `CashReceiptSettlement`, `CashReceiptLine`, `ReceiptFee`, `CashReceiptRepository` (buscar, ver, nota), `CashReceiptSearch`, `CashReceiptDetail`, `CashReceiptSpreadsheet` (Excel), `CashReceiptAudit`, `InvalidCashReceipt` |
-| Controlador | `Controladores/Tesoreria/Recaudos/ReciboCaja.php` |
-| Rutas | `Rutas/tesoreria.php`: `tesoreria/recaudos/recibos-caja/crear`, `.../buscar` y `.../ver` |
+| Controlador | `app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/recibos-caja/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/ReciboCaja/` |
 | Vue | `assets/js/Tesoreria/Recaudos/recibo_caja.js` |
 | Pruebas | `tests/Unit/Treasury/CashReceipt/` |

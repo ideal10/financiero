@@ -81,8 +81,8 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 |---|---|
 | Dominio | `app/Treasury/BankChange/`: `ReceiptBankChangeRepository`, `ReceiptBankChangeRecorder`, `ReceiptBankChangeRequest`, `ReceiptBankDetails`, `ReceiptSummary`, `ReceiptBankChangeRecord`, `ReceiptType`, `ReceiptBankChangeAudit` |
 | Compartido | `BankChangeQueries` (búsqueda, también de recaudos por transferencia), `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `App\Accounting\ClosedPeriod`, `App\Audit` |
-| Controlador | `Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php` |
-| Rutas | `Rutas/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
+| Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoReciboController.php` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecibo/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_recibo.js` |
 | Tests | `tests/Unit/Treasury/BankChange/ReceiptBankChangeRepositoryTest.php`, `ReceiptBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |

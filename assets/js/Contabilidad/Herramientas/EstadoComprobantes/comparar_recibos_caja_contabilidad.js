@@ -4,7 +4,7 @@
  * servicios públicos - contabilidad: one script for the two screens, told
  * apart by the source (`fuente`) the view leaves in #fuente-comparacion. The
  * report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php,
  * which computes it through App\Accounting\CashReceiptVoucherComparison like
  * the legacy adm-reciboscaja-cont.php and cont-recibocajasp-cont.php, and
  * exports it to Excel with the filters of the last Comparar. Opened with

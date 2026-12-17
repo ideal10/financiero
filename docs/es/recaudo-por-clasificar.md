@@ -108,8 +108,8 @@ Excel; `w` para crear, anular y la identificación manual. No usa `d`.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/UnclassifiedCollection/`: `Collection` (lo que se guarda), `CollectionLine`, `CollectionRecorder` (guardar), `CollectionAnnulment` (anular), `ManualIdentification`, `CollectionCatalog` (consecutivo, ingreso fijo, centros de costo, fecha de bloqueo, cuentas bancarias), `CollectionRepository` (buscar, ver, vecinos), `CollectionSearch`, `CollectionDetail`, `CollectionPdf`, `CollectionSpreadsheet`, `InvalidCollection` |
-| Controlador | `Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php` |
-| Rutas | `Rutas/tesoreria.php`: `tesoreria/recaudos/por-clasificar/crear`, `.../buscar` y `.../ver` |
+| Controlador | `app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/por-clasificar/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/RecaudoPorClasificar/` |
 | Vue | `assets/js/Tesoreria/Recaudos/recaudo_por_clasificar.js` |
 | Pruebas | `tests/Unit/Treasury/UnclassifiedCollection/` |

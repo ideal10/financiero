@@ -2,7 +2,7 @@
 /**
  * RETIRED: Tesorería > Cambio de banco > Modificar banco recibo de caja
  * (editar) now lives at tesoreria/cambio-banco/recibos-caja/ver/{recibo}
- * (Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/CambioBancoReciboController.php,
  * App\Treasury\BankChange). This page only forwards old links and bookmarks
  * there: ?id= is the receipt. See docs/es/cambio-banco-recibos-caja.md.
  */

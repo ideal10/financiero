@@ -3,7 +3,7 @@
  * Trazabilidad documentos radicados stock de almacén and Trazabilidad
  * entradas almacén: one script for the two screens, told apart by the report
  * (`reporte`) the view leaves in #reporte-trazabilidad. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php,
  * which computes it through App\Accounting\WarehouseTraceability like the
  * legacy cont-trazabilidadRadicados.php and
  * cont-trazabilidadEntradasAlmacen.php, and exports it to Excel with the

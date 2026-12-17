@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Reportes > Libros oficiales now lives at
  * contabilidad/reportes/libros-oficiales/menu
- * (Controladores/Contabilidad/Reportes/LibrosOficiales.php). This page stays
+ * (app/Http/Controllers/Contabilidad/Reportes/LibrosOficialesController.php). This page stays
  * as a redirect because it is the route of the menu option that carries the
  * permissions of both books. The code below is kept only as a record. See
  * docs/es/libros-oficiales.md.

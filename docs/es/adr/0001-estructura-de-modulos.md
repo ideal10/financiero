@@ -2,7 +2,7 @@
 
 La versión en inglés está en [../../adr/0001-module-structure.md](../../adr/0001-module-structure.md).
 
-- **Estado:** Aceptado (2026-12-17; propuesto el 2026-12-16). La parte de herramientas (artisan, reglas de Rector movidas) está hecha. Decidido el 2026-12-17: `illuminate/routing` reemplaza por completo al router legacy, todas las clases de `Controladores/` pasan a `app/Http/Controllers/`, las URLs automáticas viejas siguen funcionando con un `Route::fallback`, y `App\<Modulo>` se mueve módulo por módulo. El avance está en el [estado de adopción](../arquitectura.md).
+- **Estado:** Aceptado (2026-12-17; propuesto el 2026-12-16). La parte de herramientas (artisan, reglas de Rector movidas) está hecha. Decidido el 2026-12-17: `illuminate/routing` reemplaza por completo al router legacy, todas las clases de `Controladores/` pasan a `app/Http/Controllers/`, las URLs automáticas viejas siguen funcionando con un `Route::fallback`, y `App\<Modulo>` se mueve módulo por módulo. El reemplazo del router está hecho (2026-12-17). El avance está en el [estado de adopción](../arquitectura.md).
 - **Quién decide:** quienes mantienen financiero.
 - **Reemplaza:** los puntos abiertos "Eloquent models: open" y "las plantillas de `tools/scaffold` deben actualizarse" de [arquitectura.md](../arquitectura.md).
 
@@ -26,7 +26,7 @@ dónde vive la capa HTTP y qué herramienta genera el código nuevo.
 | Entidades | Viven en la carpeta de la funcionalidad, junto a las clases que las usan. |
 | Persistencia | **Query builder por defecto** (repositorios, reportes). **Eloquent solo para un CRUD simple de una tabla.** Lo que escribe comprobantes sigue en mysqli con `VoucherStore`. Una escritura nunca mezcla mysqli y PDO. |
 | Acceso entre módulos | Por el lector o servicio del módulo dueño. Nunca las tablas ni los modelos de otro módulo. |
-| Capa HTTP | `illuminate/routing`; controladores en `app/Http/Controllers/<Modulo>/`; rutas en `routes/<modulo>.php` en la raíz. Mientras no se cambie el router, rigen `Rutas/` y la limitación de controladores con namespace descrita en el estado de adopción. |
+| Capa HTTP | `illuminate/routing`; controladores en `app/Http/Controllers/<Modulo>/`; rutas en `routes/<modulo>.php` en la raíz. |
 | Presentación | `Vistas/` y `assets/js/` se quedan donde están. |
 | `App\<Modulo>` existente | Pasa a `Modules\<Modulo>` módulo por módulo, cada movimiento en un commit propio de `git mv` y cambio de namespace. |
 | MVC legacy | Congelado. Primero se migran las pantallas de `Controladores/` + `Modelos/` + `Vistas/`, y después las de la raíz. |
@@ -103,7 +103,7 @@ de arriba y nada más:
 |---|---|
 | `make:feature <Modulo> <Funcionalidad> <Nombre> [--recorder] [--report]` | entidad, filtros, repositorio, excepción (y recorder, reporte) con sus pruebas |
 | `make:entity`, `make:filters`, `make:repository`, `make:recorder`, `make:report`, `make:exception` | una clase de ese rol y su prueba |
-| `make:controller <Modulo> <Pantalla> [--option=<opción de menú>]` | `app/Http/Controllers/<Modulo>/<Pantalla>Controller.php` |
+| `make:controller <Modulo> <Pantalla> [--option=<opción de menú>] [--route=<url>]` | `app/Http/Controllers/<Modulo>/<Pantalla>Controller.php` y su ruta en `routes/<modulo>.php` |
 
 Los nombres van en PascalCase sin tildes; nada se sobrescribe sin `--force`. Las
 plantillas están en `app/Console/stubs/`. El `tools/scaffold` anterior generaba
@@ -116,12 +116,13 @@ scripts de mantenimiento puntuales y `phpspreadsheet-migrate.sh` se borraron
 ## Consecuencias
 
 - `illuminate/console` (y sus dependencias) es ahora una dependencia de
-  producción. `illuminate/database` e `illuminate/routing` siguen por instalar y
-  verificar con `composer require --dry-run`.
+  producción. `illuminate/routing` está instalado y reemplazó al router legacy;
+  `illuminate/database` sigue por instalar y verificar con
+  `composer require --dry-run`.
 - `modules/` contiene carpetas de funcionalidad; nada crea una carpeta
   `Models/`, `Repositories/` o `Services/` a nivel de módulo.
-- El controlador generado extiende la clase base legacy `Controllers` y necesita
-  el cambio del router para poder alcanzarse.
+- El controlador generado extiende `App\Http\Controllers\Controller`, la base
+  de los controladores movidos.
 - `CLAUDE.md` y las guías describen la misma estructura; reciben un enlace a
   esta decisión y a artisan, y el resto se actualiza cuando la primera pantalla
   confirme la estructura.
@@ -138,5 +139,7 @@ scripts de mantenimiento puntuales y `phpspreadsheet-migrate.sh` se borraron
    probablemente un `Modules\Comun` compartido.
 3. **Dos renombres.** Nombres en español ahora y en inglés en AMS implican un
    codemod después; el glosario de `nombres-e-idioma.md` debe mantenerse completo.
-4. **Clase base del controlador.** La plantilla extiende la clase legacy
-   `Controllers` porque es lo que el router acepta hoy; cambia con el router.
+4. **Clase base del controlador.** Resuelto: `App\Http\Controllers\Controller`
+   (extiende `Illuminate\Routing\Controller`) conserva lo que hacía la clase legacy
+   `Controllers` (`$this->view`, `$this->model`, load()) para los controladores
+   movidos; los nuevos también la extienden.

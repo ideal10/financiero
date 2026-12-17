@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin contabilización now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacion.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacionController.php,
  * App\Accounting\UnpostedVouchers), which lists the same rows. Only this page
  * and presu-compsincontabilizacion.php (which fails on PHP 8) post here, so
  * this page only forwards. The code below is kept only as a record. See

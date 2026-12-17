@@ -3,7 +3,7 @@
  * RETIRED: Estado comprobantes > Comparación >
  * Comparar ingresos internos - contabilidad now lives at
  * contabilidad/herramientas/estado-comprobantes/comparar-ingresos-internos
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php,
  * App\Accounting\IncomeVoucherComparison), which lists the same rows and
  * exports them to Excel. Only this page and the legacy comparison menus
  * (which forward to the new one) link here, so this page only forwards.

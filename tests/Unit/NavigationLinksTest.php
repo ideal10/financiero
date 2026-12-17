@@ -32,7 +32,7 @@ final class NavigationLinksTest extends TestCase
 
     public function test_the_home_page_rebuilds_module_links_outside_the_app_root(): void
     {
-        $body = $this->functionBody('Controladores/General/Inicio.php', 'inicio');
+        $body = $this->functionBody('app/Http/Controllers/General/InicioController.php', 'inicio');
 
         $this->assertMatchesRegularExpression(
             '~if \(empty\(\$navegacion\) \|\| !str_starts_with\(\(string\) \(\$primerModulo\[\'full_ruta\'\] \?\? \'\'\), URL\."/principal/modulo/"\)\) \{\s*getPermisos\(\);~',
@@ -42,7 +42,7 @@ final class NavigationLinksTest extends TestCase
 
     public function test_the_home_page_syncs_the_menus_once_when_module_covers_are_retired_pngs(): void
     {
-        $body = $this->functionBody('Controladores/General/Inicio.php', 'inicio');
+        $body = $this->functionBody('app/Http/Controllers/General/InicioController.php', 'inicio');
 
         $this->assertMatchesRegularExpression(
             '~if \(\\\\App\\\\Navigation\\\\ModuleImages::hasRetired\(\$navegacion\) && empty\(\$_SESSION\[\'module_images_synced\'\]\)\) \{\s*'

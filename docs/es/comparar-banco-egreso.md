@@ -130,8 +130,8 @@ montos formateados, color y doble clic. Salieron filas de todos los colores.
 |---|---|
 | Cálculo | `app/Accounting/DisbursementComparison/`: `DisbursementComparisonCalculator`, `DisbursementComparisonCriteria`, `DisbursementComparisonEntry`, `DisbursementComparisonStatus` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend` y `.status-orange`, `.status-amber`, `.status-teal`, `.status-red` |

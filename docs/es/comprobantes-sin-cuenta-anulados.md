@@ -137,8 +137,8 @@ sin cuenta; sus reglas están cubiertas además por los tests.
 |---|---|
 | Cálculo | `app/Accounting/VoucherLineIssues/`: `VoucherLineIssuesCalculator`, `VoucherLineIssuesEntry`, `VoucherLineIssuesResult` |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controladores | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta.php`, `ComprobantesAnulados.php` |
-| Rutas | `Rutas/contabilidad.php`: `.../comprobantes-sin-cuenta` y `.../comprobantes-anulados` |
+| Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuentaController.php`, `ComprobantesAnuladosController.php` |
+| Rutas | `routes/contabilidad.php`: `.../comprobantes-sin-cuenta` y `.../comprobantes-anulados` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuenta/reporte.php`, `ComprobantesAnulados/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_cuenta.js`, `comprobantes_anulados.js` y `reporte_comprobantes.js` |
 | Tests | `tests/Unit/Accounting/VoucherLineIssues/` |

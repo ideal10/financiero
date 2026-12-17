@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Procesos > Radicar destino de compra > Buscar.
  *
- * The data comes from Controladores/Contabilidad/Procesos/RadicarDestino.php,
+ * The data comes from app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php,
  * which searches through App\Accounting\PurchaseDestination. The screen opens
  * on the current year up to today; every filter change searches again from
  * the first page, and double clic or Editar open Ver. The filters fold away

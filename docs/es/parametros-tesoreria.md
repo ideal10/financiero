@@ -70,8 +70,8 @@ la cuenta de la caja principal.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/Settings/`: `TreasurySettings`, `CashBox`, `TreasurySettingsRepository`, `CashBoxRepository`, `TreasurySettingsAudit`, `InvalidTreasurySettings` |
-| Controlador | `Controladores/Parametrizacion/Tesoreria/ParametrosTesoreria.php` |
-| Ruta | `Rutas/parametrizacion.php`: `parametrizacion/tesoreria/parametros` |
+| Controlador | `app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php` |
+| Ruta | `routes/parametrizacion.php`: `parametrizacion/tesoreria/parametros` |
 | Vista | `Vistas/Parametrizacion/Tesoreria/ParametrosTesoreria/editar.php` |
 | Vue | `assets/js/Parametrizacion/Tesoreria/parametros_tesoreria.js` |
 | Pruebas | `tests/Unit/Treasury/Settings/` |

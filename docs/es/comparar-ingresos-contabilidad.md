@@ -225,8 +225,8 @@ internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 | Cálculo | `app/Accounting/IncomeVoucherComparison/`: `IncomeVoucherComparisonCalculator`, `IncomeVoucherComparisonEntry`, `IncomeVoucherComparisonStatus`, `IncomeVoucherSource` |
 | Excel | `app/Accounting/IncomeVoucherComparison/IncomeVoucherComparisonSpreadsheet.php` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
-| Rutas | `Rutas/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos`, `comparar-retenciones-ica`, `comparar-liquidacion-ingresos-internos` y `comparar-liquidacion-recaudo-transferencia` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
+| Rutas | `routes/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos`, `comparar-retenciones-ica`, `comparar-liquidacion-ingresos-internos` y `comparar-liquidacion-recaudo-transferencia` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_ingresos_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |

@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Libros oficiales > Libro mayor y balances. The numbers come
- * from Controladores/Contabilidad/Reportes/LibroMayor.php, which computes them
+ * from app/Http/Controllers/Contabilidad/Reportes/LibroMayorController.php, which computes them
  * through App\Accounting\GeneralLedger like the legacy cont-mayorybalance.php.
  * Opened with ?nivel=&periodo1=&anio= (as the screen leaves its URL after
  * Generar) it generates right away. A double click on an account at the

@@ -86,7 +86,7 @@ pantalla al elegir una cuenta. El permiso sigue siendo `u` sobre la opción
 
 | Pieza | Archivo |
 |---|---|
-| Controlador | `Controladores/Contabilidad/Procesos/ConciliacionBancaria.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php` |
 | Vista | `Vistas/Contabilidad/Procesos/ConciliacionBancaria/` |
 | JS (Vue 3) | `assets/js/Contabilidad/Procesos/conciliacion_bancaria.js` |
 | Cálculo | `App\Accounting\BankReconciliation\ReconciliationCalculator` |

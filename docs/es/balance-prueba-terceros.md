@@ -178,8 +178,8 @@ cuentas y totales.
 | Cálculo | `app/Accounting/TrialBalanceByThirdParty/`: `TrialBalanceByThirdPartyCalculator`, `TrialBalanceByThirdPartyResult`, `TrialBalanceByThirdPartyEntry` |
 | Filtros, Excel y PDF | `TrialBalanceByThirdPartyRequest`, `TrialBalanceByThirdPartySpreadsheet`, `TrialBalanceByThirdPartyPdf` |
 | Compartido | `App\Accounting\TrialBalance\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `App\Accounting\LegacyNames`, `App\Accounting\AccountSearch`, `App\Accounting\CostCenterRepository` |
-| Controlador | `Controladores/Contabilidad/Reportes/BalancePruebaTerceros.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
+| Controlador | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
 | Vista | `Vistas/Contabilidad/Reportes/BalancePruebaTerceros/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/balance_prueba_terceros.js` |
 | Tests | `tests/Unit/Accounting/TrialBalanceByThirdParty/` |

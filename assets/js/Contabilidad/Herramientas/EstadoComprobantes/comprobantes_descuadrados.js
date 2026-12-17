@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes descuadrados. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosController.php,
  * which computes it through App\Accounting\UnbalancedVouchers like the legacy
  * cont-compdescuadrados.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Buscar) it searches right away.

@@ -1,7 +1,7 @@
 /**
  * Tesorería > Cambio de banco > Modificar banco recibo de caja: the search
  * (tipo_pagina 3) and the view (tipo_pagina 2). The data comes from
- * Controladores/Tesoreria/Recaudos/CambioBancoRecibo.php, which reads it
+ * app/Http/Controllers/Tesoreria/Recaudos/CambioBancoReciboController.php, which reads it
  * through App\Treasury\BankChange.
  */
 import { exportarPost, formatNumber } from "../../utils/generales.js";

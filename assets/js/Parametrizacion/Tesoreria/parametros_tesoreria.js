@@ -1,6 +1,6 @@
 /**
  * Parametrización > Parámetros Tesorería. The data comes from
- * Controladores/Parametrizacion/Tesoreria/ParametrosTesoreria.php, which reads and
+ * app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php, which reads and
  * saves it through App\Treasury\Settings. Saving sends the whole list of
  * cash boxes; a saved box cannot be removed, only deactivated.
  */

@@ -125,8 +125,8 @@ chequeo.
 |---|---|
 | Cálculo | `app/Accounting/VoucherIntegrityChecks/`: `VoucherIntegrityChecksCalculator`, `VoucherIntegrityEntry`, `VoucherIntegrityResult` |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controladores | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliares.php`, `CuentasNoExistentes.php`, `CabecerasRepetidas.php`, `ComprobantesNegativos.php` |
-| Rutas | `Rutas/contabilidad.php` |
+| Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliaresController.php`, `CuentasNoExistentesController.php`, `CabecerasRepetidasController.php`, `ComprobantesNegativosController.php` |
+| Rutas | `routes/contabilidad.php` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/{Pantalla}/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/cuentas_no_auxiliares.js`, `cuentas_no_existentes.js`, `cabeceras_repetidas.js`, `comprobantes_negativos.js` y `reporte_comprobantes.js` |
 | Tests | `tests/Unit/Accounting/VoucherIntegrityChecks/` |

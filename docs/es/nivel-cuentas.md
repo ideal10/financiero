@@ -42,7 +42,7 @@ agregar, quitar y guardar piden el de escritura.
 
 | Pieza | Dónde |
 |---|---|
-| Controlador | `Controladores/Contabilidad/Herramientas/NivelCuentas.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/NivelCuentasController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/NivelCuentas/editar.php`, `assets/js/Contabilidad/Herramientas/nivel_cuentas.js` |
 | Niveles y validación | `App\Accounting\ChartOfAccounts\AccountLevels` |
 | Lectura y guardado | `App\Accounting\ChartOfAccounts\AccountLevelRepository` |

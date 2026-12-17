@@ -2,7 +2,7 @@
 /**
  * RETIRED: a goods and services receipt now opens at
  * tesoreria/recaudos/bienes-servicios/ver/{number}
- * (Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php,
  * App\Treasury\GoodsAndServices\Receipt*), which does the same. This page
  * only forwards old links (the search, the budget income ledger) and
  * bookmarks there, keeping ?pos=; the code below is kept only as a record.

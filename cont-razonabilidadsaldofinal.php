@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Razonabilidad saldos finales now lives at
  * contabilidad/herramientas/estado-comprobantes/razonabilidad-saldos-finales
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinales.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php,
  * App\Accounting\BalanceReasonableness), which lists the same rows this page
  * gave on PHP 7 (on PHP 8 it stopped with a TypeError halfway through). No
  * screen links here with parameters, so this page only forwards. The code

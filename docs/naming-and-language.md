@@ -27,7 +27,7 @@ identifiers with AMS nomenclature for new code.
 
 1. **PascalCase, no accents, no `ñ`.** `Planeacion`, `Contratacion`, `Ano`
    not `Año`; `Tesoreria`, `Conciliacion`. Spell like the menu and the legacy
-   `Controladores/` folders (`Controladores/Almacen`, `Controladores/Tesoreria`).
+   controller folders (`app/Http/Controllers/Almacen`, `app/Http/Controllers/Tesoreria`).
 2. **A class is a Spanish concept plus an English role.** `Recaudo`,
    `RecaudoRepository`, `RecaudoRecorder`, `RecaudoPdf`, `RecaudoSpreadsheet`,
    `RecaudoSearch`, `ReporteFilters`, `InvalidRecaudo`. The role names are the
@@ -65,7 +65,7 @@ module they move to (see
 | `Budget` | `Presupuesto` | |
 | `Planning` | `Planeacion` | |
 | `Contracting` | `Contratacion` | |
-| `Inventory` | `Almacen` | The legacy menu and `Controladores/Almacen` say *Almacén*; the stock and purchasing flows live there. `Inventario` is not used. |
+| `Inventory` | `Almacen` | The legacy menu and `app/Http/Controllers/Almacen` say *Almacén*; the stock and purchasing flows live there. `Inventario` is not used. |
 | `Inventory\Procurement` | `Almacen\Adquisiciones` | Purchase plan and its certificates |
 | `Home` | *open* | Home page and publications: business or kernel? |
 | `Users` | *open* | |

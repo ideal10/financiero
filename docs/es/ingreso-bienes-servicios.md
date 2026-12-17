@@ -92,8 +92,8 @@ guardaron. Las páginas legacy no auditaban.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/GoodsAndServices/`: `Receipt` (lo que se guarda), `ReceiptLine`, `ReceiptWithholding`, `ReceiptRecorder` (guardar), `ReceiptAudit` (auditoría), `ReceiptCatalog` (consecutivo, liquidaciones pendientes, cuentas bancarias, IVA), `ReceiptRepository` (buscar, ver), `ReceiptSearch`, `ReceiptDetail`, `ReceiptPdf`, `ReceiptSpreadsheet` (Excel de Buscar), `InvalidReceipt` |
-| Controlador | `Controladores/Tesoreria/Recaudos/IngresoBienesServicios.php` |
-| Rutas | `Rutas/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
+| Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IngresoBienesServicios/` |
 | Vue | `assets/js/Tesoreria/Recaudos/ingreso_bienes_servicios.js` |
 | Pruebas | `tests/Unit/Treasury/GoodsAndServices/Receipt*` |

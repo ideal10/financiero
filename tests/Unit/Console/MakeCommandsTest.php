@@ -174,5 +174,36 @@ final class MakeCommandsTest extends TestCase
         $this->assertStringContainsString('namespace App\Http\Controllers\Tesoreria;', $controller);
         $this->assertStringContainsString('final class ReporteRecaudosController', $controller);
         $this->assertStringContainsString("'teso-reporte\\'recaudos'", $controller);
+        $this->assertStringContainsString('final class ReporteRecaudosController extends Controller', $controller);
+        $this->assertStringContainsString('use App\Http\Controllers\Controller;', $controller);
+        $this->assertFileDoesNotExist($this->path('routes/tesoreria.php'));
+    }
+
+    public function test_make_controller_registers_its_route_in_the_module_route_file(): void
+    {
+        $this->artisan('make:controller', [
+            'module' => 'GestionHumana',
+            'name' => 'ReporteNomina',
+            '--route' => '/GestionHumana/Reportes/Nomina/',
+        ]);
+
+        $routes = (string) file_get_contents($this->path('routes/gestion_humana.php'));
+        $this->assertStringStartsWith("<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n", $routes);
+        $this->assertStringContainsString(
+            "Route::any('gestionhumana/reportes/nomina/{params?}', [\\App\\Http\\Controllers\\GestionHumana\\ReporteNominaController::class, 'index'])->where('params', '.*');",
+            $routes,
+        );
+        $this->assertStringContainsString('routes/gestion_humana.php', (string) file_get_contents($this->path('app/Http/Controllers/GestionHumana/ReporteNominaController.php')));
+    }
+
+    public function test_make_controller_appends_to_an_existing_lower_case_route_file(): void
+    {
+        mkdir($this->path('routes'), 0777, true);
+        file_put_contents($this->path('routes/serviciospublicos.php'), "<?php\n\nuse Illuminate\\Support\\Facades\\Route;\n");
+
+        $this->artisan('make:controller', ['module' => 'ServiciosPublicos', 'name' => 'Lecturas', '--route' => 'serviciospublicos/lecturas']);
+
+        $this->assertStringContainsString('serviciospublicos/lecturas/{params?}', (string) file_get_contents($this->path('routes/serviciospublicos.php')));
+        $this->assertFileDoesNotExist($this->path('routes/servicios_publicos.php'));
     }
 }

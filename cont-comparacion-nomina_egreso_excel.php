@@ -5,7 +5,7 @@
  * (`$_SESSION['datos_nomia_egreso_excel']`). The screens now live at
  * contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos-hasta-2025
  * and contabilidad/herramientas/estado-comprobantes/comparar-nomina-egresos
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigenController.php,
  * App\Accounting\SourceDocumentComparison), and export their own Excel from
  * the filters of the last comparison, with the same columns, a status column
  * and totals. Nothing links here any more, so this page only forwards.

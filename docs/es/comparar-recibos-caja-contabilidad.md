@@ -194,8 +194,8 @@ contabilidad y comprobante que abre.
 | Cálculo | `app/Accounting/CashReceiptVoucherComparison/`: `CashReceiptVoucherComparisonCalculator`, `CashReceiptVoucherComparisonEntry`, `CashReceiptVoucherComparisonStatus`, `CashReceiptVoucherSource` |
 | Excel | `app/Accounting/CashReceiptVoucherComparison/CashReceiptVoucherComparisonSpreadsheet.php` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
-| Rutas | `Rutas/contabilidad.php`: `comparar-recibos-caja` y `comparar-recaudo-servicios-publicos` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
+| Rutas | `routes/contabilidad.php`: `comparar-recibos-caja` y `comparar-recaudo-servicios-publicos` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_recibos_caja_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple`, `.status-red` y `.badge` |

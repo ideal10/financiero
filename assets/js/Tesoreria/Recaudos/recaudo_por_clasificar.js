@@ -1,7 +1,7 @@
 /**
  * Tesorería > Recaudo por clasificar: crear (tipo_pagina 1), ver
  * (tipo_pagina 2) and buscar (tipo_pagina 3). The data comes from
- * Controladores/Tesoreria/Recaudos/RecaudoPorClasificar.php, which reads and
+ * app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php, which reads and
  * saves it through App\Treasury\UnclassifiedCollection like the legacy
  * teso-sinidentificar.php pages. The screen keeps the legacy rules on
  * purpose (see docs/es/recaudo-por-clasificar.md): the income of every line

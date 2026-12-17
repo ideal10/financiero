@@ -1,7 +1,7 @@
 /**
  * Tesorería > Identificar recaudo por clasificar: crear (tipo_pagina 1), ver
  * (tipo_pagina 2) and buscar (tipo_pagina 3). The data comes from
- * Controladores/Tesoreria/Recaudos/IdentificarRecaudo.php, which reads and
+ * app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php, which reads and
  * saves it through App\Treasury\UnclassifiedCollection\Identification like
  * the legacy teso-identificar.php pages. The screen keeps the legacy rules on
  * purpose (see docs/es/identificar-recaudo.md): the lines, the taxpayer, the

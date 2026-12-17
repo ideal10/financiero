@@ -2,7 +2,7 @@
 /**
  * RETIRED: the identification search now lives at
  * tesoreria/recaudos/identificar/buscar
- * (Controladores/Tesoreria/Recaudos/IdentificarRecaudo.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php,
  * App\Treasury\UnclassifiedCollection\Identification), which does the same
  * and annuls from the list. This page only forwards old links and bookmarks
  * there, keeping ?idcta= (the identification the search highlighted) as

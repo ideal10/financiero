@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes negativos. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativos.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesNegativosController.php,
  * which computes it through App\Accounting\VoucherIntegrityChecks like the
  * legacy cont-comprobantesnegativos.php. Opened with ?fecha=&fecha2= (as the screen
  * leaves its URL after Buscar) it searches right away.

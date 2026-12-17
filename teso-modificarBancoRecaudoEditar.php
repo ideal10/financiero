@@ -3,7 +3,7 @@
  * RETIRED: Tesorería > Cambio de banco > Modificar banco recaudo
  * transferencia (editar) now lives at
  * tesoreria/cambio-banco/recaudos-transferencia/ver/{recaudo}
- * (Controladores/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/CambioBancoRecaudoTransferenciaController.php,
  * App\Treasury\BankChange). This page only forwards old links and bookmarks
  * there: ?id= is the collection. See
  * docs/es/cambio-banco-recaudos-transferencia.md.

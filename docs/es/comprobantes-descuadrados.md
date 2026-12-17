@@ -163,8 +163,8 @@ reflejar.
 | Cálculo | `app/Accounting/UnbalancedVouchers/`: `UnbalancedVouchersCalculator`, `UnbalancedVouchersCriteria`, `UnbalancedVouchersEntry`, `UnbalancedVoucherIssue`, `UnbalancedVouchersResult` |
 | Filtros | `UnbalancedVouchersRequest` |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_descuadrados.js` |
 | Tests | `tests/Unit/Accounting/UnbalancedVouchers/` |

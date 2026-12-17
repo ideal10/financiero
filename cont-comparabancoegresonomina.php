@@ -3,7 +3,7 @@
  * RETIRED: Estado comprobantes > Comparación > Comparar valor banco - egreso
  * nómina neto now lives at
  * contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php,
  * App\Accounting\PayrollDisbursementComparison), which lists the same rows
  * and exports them to Excel. Only this page and the legacy comparison menu
  * (which forwards to the new one) link here, so this page only forwards.

@@ -3,7 +3,7 @@
  * RETIRED: an older copy of teso-parametrosteso.php, which is not in the
  * menu. Parametrización > Parámetros Tesorería now lives at
  * parametrizacion/tesoreria/parametros
- * (Controladores/Parametrizacion/Tesoreria/ParametrosTesoreria.php,
+ * (app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php,
  * App\Treasury\Settings). This page deleted and inserted the whole
  * tesoparametros row, which would now overwrite the primary cash box's
  * account, so it only forwards old links and bookmarks there; the code below

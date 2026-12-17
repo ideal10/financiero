@@ -5,7 +5,7 @@
  * obligación, nómina - egresos hasta 2025 y nómina - egresos 2026: one script
  * for the six screens, told apart by the source (`fuente`) the view leaves in
  * #fuente-comparacion. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigen.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararDocumentoOrigenController.php,
  * which computes it through App\Accounting\SourceDocumentComparison like the
  * legacy cont-comparacion-*.php pages, and exports it to Excel with the
  * filters of the last Comparar. Opened with ?fecha=&fecha2=&cuenta= (as the

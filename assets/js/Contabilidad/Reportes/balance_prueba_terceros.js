@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Auxiliares > Balance de prueba por tercero. The numbers come
- * from Controladores/Contabilidad/Reportes/BalancePruebaTerceros.php, which
+ * from app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php, which
  * computes them through App\Accounting\TrialBalanceByThirdParty like the
  * legacy cont-balanceportercero.php. Under each account at the report's level
  * go its third parties. A double click on an auxiliary account opens its

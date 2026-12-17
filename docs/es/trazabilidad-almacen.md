@@ -171,8 +171,8 @@ entradas, rubros, totales y repeticiones.
 | Cálculo | `app/Accounting/WarehouseTraceability/`: `StockPurchaseTraceCalculator`, `StockPurchaseTrace`, `TracedDocument`, `WarehouseEntryTraceCalculator`, `WarehouseEntryTrace`, `WarehouseEntryDestination`, `TraceFormat` |
 | Reportes y filtros | `WarehouseTraceabilityReport` (las dos pantallas), `WarehouseTraceabilityCriteria` y `App\Accounting\VoucherReportRequest::dateRange()` |
 | Excel | `StockPurchaseTraceSpreadsheet` y `WarehouseEntryTraceSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen.php` (una acción por pantalla; `getReporte` y `exportar` reciben `reporte`) |
-| Rutas | `Rutas/contabilidad.php`: `trazabilidad-radicados` y `trazabilidad-entradas-almacen` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `reporte`) |
+| Rutas | `routes/contabilidad.php`: `trazabilidad-radicados` y `trazabilidad-entradas-almacen` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacen/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/trazabilidad_almacen.js` |
 | Tests | `tests/Unit/Accounting/WarehouseTraceability/` |

@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Auxiliar por tercero y cuenta now lives at
  * contabilidad/reportes/auxiliar-tercero-cuenta
- * (Controladores/Contabilidad/Reportes/AuxiliarTerceroCuenta.php,
+ * (app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php,
  * App\Accounting\ThirdPartyLedger), which gives the same numbers. Links
  * with ?cuenta=&tercero=&fini=&ffin= are forwarded with the same filters.
  * The code below is kept only as a record. See

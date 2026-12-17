@@ -1,7 +1,7 @@
 /**
  * Tesorería > Anular recibo de caja: buscar (tipo_pagina 3), with the Anular
  * button of each active receipt, and ver (tipo_pagina 2). The data comes from
- * Controladores/Tesoreria/Recaudos/AnularReciboCaja.php, which reads and
+ * app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php, which reads and
  * annuls through App\Treasury\CashReceipt\Annulment like the legacy
  * teso-anularecibocaja.php and teso-anularrecibover.php. The screens keep the
  * legacy rules on purpose: Buscar needs a filter, a single date asks for the

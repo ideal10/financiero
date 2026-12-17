@@ -273,8 +273,8 @@ san_juan, santa_rosalia y financiero):
 | Cálculo del libro diario | `app/Accounting/GeneralJournal/`: `GeneralJournalCalculator`, `GeneralJournalCriteria`, `GeneralJournalOrder`, `GeneralJournalEntry`, `GeneralJournalResult` |
 | Filtros y exportaciones del libro diario | `GeneralJournalRequest`, `GeneralJournalSpreadsheet`, `GeneralJournalPdf`, `GeneralJournalCsv` |
 | Compartido | `App\Accounting\TrialBalance\Amount`, `App\Accounting\LegacyNames`, `App\Accounting\MonthRepository`, `App\Accounting\UnlockedYearRepository`, `App\Accounting\CostCenterRepository` |
-| Controladores | `Controladores/Contabilidad/Reportes/LibrosOficiales.php`, `LibroMayor.php`, `LibroDiario.php` |
-| Rutas | `Rutas/contabilidad.php`: `contabilidad/reportes/libros-oficiales/menu`, `libro-mayor`, `libro-diario` |
+| Controladores | `app/Http/Controllers/Contabilidad/Reportes/LibrosOficialesController.php`, `LibroMayorController.php`, `LibroDiarioController.php` |
+| Rutas | `routes/contabilidad.php`: `contabilidad/reportes/libros-oficiales/menu`, `libro-mayor`, `libro-diario` |
 | Vistas | `Vistas/Contabilidad/Reportes/LibrosOficiales/menu.php`, `LibroMayor/reporte.php`, `LibroDiario/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/libro_mayor.js` y `libro_diario.js` |
 | Tests | `tests/Unit/Accounting/GeneralLedger/`, `tests/Unit/Accounting/GeneralJournal/`, `tests/Unit/Accounting/UnlockedYearRepositoryTest.php` |

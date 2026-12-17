@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Herramientas > Reflejar documentos > Recibos de caja
  * now lives at contabilidad/herramientas/reflejar/recibo-caja/ver
- * (Controladores/Contabilidad/Herramientas/Reflejar/ReflejarReciboCaja.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarReciboCajaController.php,
  * App\Accounting\Reflection\CashReceipt), which reflects the receipt the same
  * way. The menus and the estado comprobantes reports still link here, with
  * ?consecutivo= or ?idrecibo= (cont-buscarecibocaja-reflejar.php), and

@@ -190,8 +190,8 @@ clic, con comparación estricta; todo igual.
 | Excel | `app/Accounting/WithholdingComparison/WithholdingComparisonSpreadsheet.php` |
 | Modo | `App\Treasury\TreasuryParameters::paysThroughPayables()` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad.php` |
-| Ruta | `Rutas/contabilidad.php`: `comparar-retenciones` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php` |
+| Ruta | `routes/contabilidad.php`: `comparar-retenciones` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_retenciones_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-orange`, `.status-amber` y `.status-teal` |

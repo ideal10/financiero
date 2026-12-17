@@ -187,8 +187,8 @@ la clase nueva.
 | Cálculo | `app/Accounting/TreasuryVoucherComparison/`: `TreasuryVoucherComparisonCalculator`, `TreasuryVoucherComparisonEntry`, `TreasuryVoucherComparisonStatus`, `TreasuryVoucherSource` |
 | Excel | `app/Accounting/TreasuryVoucherComparison/TreasuryVoucherComparisonSpreadsheet.php` |
 | Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
-| Rutas | `Rutas/contabilidad.php`: `comparar-traslados-bancarios`, `comparar-recaudo-terceros` y `comparar-otros-egresos` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
+| Rutas | `routes/contabilidad.php`: `comparar-traslados-bancarios`, `comparar-recaudo-terceros` y `comparar-otros-egresos` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_tesoreria_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber`, `.status-purple` y `.status-red` |

@@ -23,18 +23,19 @@ technical code, or legacy.
 | HTTP shell | `app/Http/Controllers/<Modulo>/` | `App\Http\Controllers\<Modulo>\` | Laravel-style controllers: read the request, check the permission, call `Modules\` classes, answer | Yes, thin |
 | AMS bridge | `ams/` | `AMS\` | The AMS client, embed login, module hosting | Yes |
 | JSON API | `api/` | — | Endpoints AMS calls (`api/cash-receipt.php`…) | Yes, thin |
-| Transitional | `Rutas/`, `Vistas/`, `assets/js/`, the menu file `Librerias/services/Navegacion/Utiles/Variables.php` | — | Route registration, views, Vue files, menu entries of new screens | Yes, for now; registration and presentation only |
+| Routes | `routes/<modulo>.php` | — | illuminate/routing route files (`App\Http\Kernel`) | Yes |
+| Transitional | `Vistas/`, `assets/js/`, the menu file `Librerias/services/Navegacion/Utiles/Variables.php` | — | Views, Vue files, menu entries of new screens | Yes, for now; presentation only |
 | Tests | `tests/` | `Tests\` | PHPUnit tests of everything above | Yes |
-| Legacy | `Controladores/`, `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, root `*.php` screens, `*.inc`, per-screen folders (`tesoreria/`, `presupuesto_ccpet/`…) | — | The old application | **No**: it may call `modules/` and `app/`, it must not grow |
+| Legacy | the moved controllers in `app/Http/Controllers/` (in `pint.json` `notPath`), `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, root `*.php` screens, `*.inc`, per-screen folders (`tesoreria/`, `presupuesto_ccpet/`…) | — | The old application | **No**: it may call `modules/` and `app/`, it must not grow |
 
 Two things to keep straight:
 
-- **`Rutas/` and `Vistas/` are transitional, `Controladores/` is legacy.**
-  Routes and views of new screens still live in `Rutas/` and `Vistas/` for the
-  time being, until a Laravel-style `routes/` and `resources/views` replace them.
-  `Controladores/` (global classes, SQL in the controller, model files in
-  `Modelos/`) is the old pattern and is not extended: new controllers go to
-  `app/Http/Controllers/`.
+- **`Vistas/` is transitional; the moved controllers are legacy.** Views of new
+  screens still live in `Vistas/` until `resources/views` replaces it. The
+  controllers that were in `Controladores/` now live in `app/Http/Controllers/`
+  with their bodies unchanged (SQL in the controller, model files in
+  `Modelos/`): that is the old pattern and is not extended. A new controller is
+  thin and calls `Modules\` classes.
 - **`app/` is not the home of business logic any more.** It was, before
   `modules/`. The existing `App\Accounting`, `App\Treasury`, `App\Budget`,
   `App\Planning`, `App\Contracting`, `App\Inventory`, `App\Home`… folders hold
@@ -45,10 +46,10 @@ Two things to keep straight:
 
 ```
 browser ── GET /tesoreria/informes/recaudos-por-clasificar
-   │        Rutas/tesoreria.php  registers the URL for
+   │        routes/tesoreria.php  registers the URL for
    │        App\Http\Controllers\Tesoreria\ReporteRecaudosPorClasificarController::reporte
    ▼
-Router ── instantiates the namespaced controller, calls reporte()
+Router ── App\Http\Kernel (illuminate/routing) instantiates the controller, calls reporte()
    │        checkPermiso('r', '<menu option>'), builds $data, renders the view
    ▼
 Vistas/Tesoreria/…/reporte.php ── headerAdmin($data) … HTML + Vue directives … footerAdmin($data)
@@ -61,10 +62,11 @@ Controller::getReporte() ── Modules\Tesoreria\RecaudoPorClasificar\ReporteRe
 JSON {status, data, total}  (or {status: false, msg: "…"} shown with Swal)
 ```
 
-- **Routes:** registered in `Rutas/<modulo>.php`. Registering a *namespaced*
-  controller needs a router change that does not exist yet (see
-  [Adoption status](#adoption-status)); every endpoint, including the ones Vue
-  posts to, gets its own explicit route.
+- **Routes:** registered in `routes/<modulo>.php` as
+  `Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`
+  (`make:controller --route=` writes it). Every endpoint, including the ones Vue
+  posts to, gets its own explicit route. See [Routing](#routing) for how a URL
+  is matched.
 - **Controller:** thin, in `App\Http\Controllers\<Modulo>\`, named
   `<Pantalla>Controller`. Starts nothing of its own: session, permission check
   (`checkPermiso()` of the **menu option** the screen hangs from) and response.
@@ -82,6 +84,44 @@ JSON {status, data, total}  (or {status: false, msg: "…"} shown with Swal)
 Pages that stay in the root as thin views (they read the request, call
 `modules/` classes, render HTML) are fine; they are the legacy pattern only if
 they grow logic.
+
+## Routing
+
+`index.php` hands the `?url=` value (set by the rewrites in `.htaccess` and
+`docker/Caddyfile`) to `App\Http\Kernel::handle()`: illuminate/routing over the
+files in `routes/`, plus a fallback route. It reproduces the old
+`Librerias/core/Router.php` exactly, quirks included, because menus, Vue files
+and bookmarks depend on it:
+
+- **Named routes** (`App\Http\Routing\LegacyRoute`). The URL is lower-cased
+  and `.php` is dropped; it must start with the route name. A route with
+  `{params?}` passes the rest of the original URL to the action as `$params`,
+  joined by commas (`…/crear/15/abc` → `'15,abc'`); a route without it matches
+  only its name and passes `[]`. Kept quirks: params with capitals or commas,
+  a bare trailing slash (`…/crear/`) and a `$params` that `empty()` rejects
+  (`0`) do not match the route and go to the fallback.
+- **Fallback** (`App\Http\Routing\LegacyFallback`). Walks the URL segment by
+  segment under `app/Http/Controllers/`: the first `<Segment>Controller.php`
+  is the controller, the next segment the method, the rest the `$params`. This
+  keeps the automatic `/<Folder>/<Class>/<method>` URLs working. Nothing found:
+  404 for a static asset, else a redirect to `principal/inicio`.
+- **The call** (`App\Http\Controllers\Controller::dispatchLegacy()`). load()
+  sets `$this->view` and `$this->model` from the old path
+  (`Controladores/A/B/X.php` → `Vistas/A/B`, `Modelos/A/B/XModel.php`). A
+  missing method redirects to `<method>.php` when that page exists, else
+  getError(3). Otherwise `App\Http\Routing\MenuPermission` leaves the menu
+  option in `$_SESSION['permisos']` and the action runs.
+- **Output.** Actions echo and die; the returned `LegacyOutputResponse` sends
+  nothing more.
+
+`tests/Unit/Http/Routing/LegacyParityTest.php` checks every URL recorded from
+the old router (`tests/fixtures/routing/legacy-resolution.php`): named routes,
+every controller method, the menu options and the URLs in `assets/js`. It
+checks the outcome, controller, method, `$params`, permission route and menu
+option. A route change that alters one of them fails it.
+
+The moved controllers are listed in `pint.json` `notPath`, so `composer lint`
+does not reformat them. Take a controller off the list when it is rewritten.
 
 ## JSON endpoints for AMS (`api/`)
 
@@ -104,14 +144,14 @@ a repository) in their constructor; they never open their own and never read
 ## Framework components
 
 The hand-rolled framework code (router, models, pagination, migrations) is to be
-replaced by Illuminate packages, **one component at a time**. Only the database
-component is decided; nothing below is installed yet.
+replaced by Illuminate packages, **one component at a time**. The router is
+replaced; the database component is decided.
 
 | Hand-rolled today | Illuminate component | Status |
 |---|---|---|
 | `Librerias/core/Mysql.php`, `Conexion.php`, `Migrator.php`, `Migration.php`, `app/CentralMigrator.php`; `App\Query` in new modules | `illuminate/database` (query builder, migrations) with `support`, `collections` | **Decided, not installed.** Eloquent models: open. |
 | `Librerias/core/Paginacion.php`, `App\Pagination` | `illuminate/pagination` | Decided together with the database component |
-| `Librerias/core/Router.php` | `illuminate/routing`, `http`, `container` | Later, not decided; for now a minimal change to the hand-rolled router |
+| `Librerias/core/Router.php`, `Controllers.php`, `Rutas/` (removed) | `illuminate/routing`, `http`, `container` | **Done** (see [Routing](#routing)) |
 | `Librerias/core/Views.php` | `illuminate/view` (Blade) | Later, not decided |
 | ad-hoc validation | `illuminate/validation` | Later, not decided |
 | native `$_SESSION` | `illuminate/session` | **No**: 2,447 legacy files read `$_SESSION`; it stays native |
@@ -127,9 +167,10 @@ Constraints that shape the rollout:
 - **Tenancy.** The PDO connection of a module is built from
   `App\Database::configFor()`; tenant resolution stays in `App\Database`.
 - **Controllers that echo and die.** The legacy controllers write output and
-  call `die()`; Illuminate's router expects response objects. The router
-  replacement keeps them working unchanged (a method that returns nothing gives
-  an empty response after its own output) and checks it in the browser.
+  call `die()`; Illuminate's router expects response objects. The base
+  `App\Http\Controllers\Controller` returns a `LegacyOutputResponse` whose
+  send() does nothing, so the headers, status and body the action wrote are
+  left as they are.
 - **Global helpers.** `illuminate/support` defines global functions (`env`,
   `collect`, `value`, `tap`, `with`…). financiero no longer defines `env`:
   `app/Helpers.php` loads `.env` into Illuminate's `Env` repository and
@@ -176,14 +217,14 @@ is wired:
 |---|---|
 | `app/` kernel, `ams/`, `api/` | Exist and work |
 | `App\<Modulo>` domain code (English) | Exists: ≈560 files, imported by ≈1,277 legacy files |
-| `Controladores/` + `Rutas/` + `Vistas/` + Vue thin controllers | Exist and are how recent screens were built; now legacy (controllers) / transitional (routes, views) |
+| Moved controllers + `Vistas/` + Vue | Exist and are how recent screens were built; now legacy (controllers, bodies unchanged) / transitional (views) |
 | `modules/` folder and `"Modules\\": "modules/"` PSR-4 entry | **Done.** In `composer.json`, `lint`, `lint:check` and `rector.php`; the folder only holds a `.gitkeep` until the first module lands |
-| Router and controllers | **Planned next.** `illuminate/routing` replaces `Librerias/core/Router.php` completely; all `Controladores/` classes move to `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, bodies unchanged); routes move from `Rutas/` to `routes/<modulo>.php`; the old automatic `/<Namespace>/<Class>/<method>` URLs keep working through a `Route::fallback` with the same resolution, so no Vue file or menu entry changes |
+| Router and controllers | **Done.** `illuminate/routing` replaced `Librerias/core/Router.php`; the 216 `Controladores/` classes are in `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, bodies unchanged); routes are in `routes/<modulo>.php`; the automatic `/<Folder>/<Class>/<method>` URLs keep working through the fallback route. `tests/Unit/Http/Routing/LegacyParityTest.php` holds every known URL to what the old router did |
 | `illuminate/database` and friends | **Not installed**, compatibility unverified |
-| `artisan` (`App\Console`) | **Done.** `./sail php artisan list`; generators for the `modules/` layout, replacing the removed `tools/scaffold` ([ADR 0001](adr/0001-module-structure.md)). The generated controller needs the router change |
+| `artisan` (`App\Console`) | **Done.** `./sail php artisan list`; generators for the `modules/` layout, replacing the removed `tools/scaffold` ([ADR 0001](adr/0001-module-structure.md)). `make:controller --route=` also registers the route |
 | Move of `App\<Modulo>` → `Modules\<Modulo>` | Decided, not started: module by module with artisan commands (glossary map, Rector `RenameClassRector`, token verification), see [Existing `App\<Modulo>` code](#existing-appmodulo-code) |
 
-Order: the router replacement next (the autoload entry, `modules/` and `artisan`
-are in), then the module moves, then `illuminate/database` with the persistence
-rules of ADR 0001. Until the router is replaced, fix existing features in place
-and ask before starting a new module.
+Order: the module moves next (the autoload entry, `modules/`, `artisan` and
+the router are in), then `illuminate/database` with the persistence rules of
+ADR 0001. Until a module has moved, fix existing features in place and ask
+before starting a new module.

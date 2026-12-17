@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes descuadrados por centros de costo. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCostoController.php,
  * which computes it through App\Accounting\UnbalancedVouchersByCostCenter like
  * the legacy cont-compdescuadradoscc.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Buscar) it searches right away.

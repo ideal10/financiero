@@ -248,7 +248,7 @@ mirror is dropped.
 ### Accrual (causación / reconocimiento)
 
 - **Reconocimiento de Liquidaciones** (menu `tesoreria/predial/reconocimiento`,
-  `Rutas/tesoreria.php` → `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php`):
+  `routes/tesoreria.php` → `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php`):
   reads paid mirror rows and books type 1 vouchers.
 - **Reconocimiento predial** (`tesoreria/reconocimiento_predial/…`) and
   **causación** (`teso-causacionpredial.php`): read AMS `bulkAssessments`
@@ -472,7 +472,7 @@ inactive menu option or as a helper; **moved** now lives under `app/`.
 | `Modelos/Tesoreria/Predial/ContabilidadPredialSaldada.php` | moved | `ams_settlement_vouchers` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
 | `Modelos/Tesoreria/Predial/ContabilidadPredialShared.php` | moved | `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `Modelos/Tesoreria/Predial/ReconocimientoLiquidacionModel.php` | no active menu | `tesoliquidapredial`, `tesoliquidapredial_det` | `comprobante_cab`, `comprobante_det` |
-| `Rutas/tesoreria.php` | live | — | — |
+| `routes/tesoreria.php` | live | — | — |
 | `ccp-informescgr.php` | no active menu | `tesoliquidapredial`, `tesopredios` | — |
 | `ccp-recibocaja-reflejarppto.php` | live | `tesoingresos_predial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesopredios` | `pptorecibocajappto` |
 | `cont-buscarecibocaja-reflejar.php` | live | `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoliquidapredial`, `tesoprediosavaluos`, `tesoreciboscaja` |

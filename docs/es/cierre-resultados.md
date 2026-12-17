@@ -174,8 +174,8 @@ comprobante, en el mismo orden.
 | Cálculo | `app/Accounting/ResultsClosing/`: `ResultsClosingCalculator`, `ResultsClosingCriteria`, `ResultsClosingResult`, `ResultsClosingBalance`, `ResultsClosingLine`, `ResultsClosingSettings` |
 | Formulario | `ResultsClosingRequest` |
 | Grabación | `ResultsClosingRecorder`, `ResultsClosingVoucher` |
-| Controlador | `Controladores/Contabilidad/Procesos/CierreResultados.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/procesos/cierre-resultados` |
+| Controlador | `app/Http/Controllers/Contabilidad/Procesos/CierreResultadosController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/procesos/cierre-resultados` |
 | Vista | `Vistas/Contabilidad/Procesos/CierreResultados/crear.php` |
 | Vue | `assets/js/Contabilidad/Procesos/cierre_resultados.js` |
 | Tests | `tests/Unit/Accounting/ResultsClosing/` |

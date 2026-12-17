@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Herramientas > Reflejar documentos > Traslados
  * bancarios now lives at contabilidad/herramientas/reflejar/traslados-bancarios/ver
- * (Controladores/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancarios.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarTrasladosBancariosController.php,
  * App\Accounting\Reflection\BankTransfer), which reflects the transfer the
  * same way. Old links and bookmarks may still open it (?idr=), so this page
  * only forwards to the transfer asked for. The code below is kept only as a

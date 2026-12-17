@@ -5,7 +5,7 @@
  * valor egreso contabilidad - egreso tesorería (retenciones) now live at
  * contabilidad/herramientas/estado-comprobantes/comparar-retenciones, one
  * screen that takes the CxP or the egreso mode from the treasury parameters
- * (Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad.php,
+ * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php,
  * App\Accounting\WithholdingComparison), which lists the same rows and
  * exports them to Excel. Only this page, its sibling and the legacy comparison
  * menu (which forwards to the new one) link here, so this page only forwards.

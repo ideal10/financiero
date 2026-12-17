@@ -165,8 +165,8 @@ cada caso: **cero diferencias**.
 | Notas | `app/Accounting/RelativeVariations/AccountNoteRepository.php` |
 | Filtros | `app/Accounting/RelativeVariations/RelativeVariationsRequest.php` |
 | Excel | `app/Accounting/RelativeVariations/RelativeVariationsSpreadsheet.php` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas.php` |
-| Ruta | `Rutas/contabilidad.php`: `.../variaciones-relativas` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativasController.php` |
+| Ruta | `routes/contabilidad.php`: `.../variaciones-relativas` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/variaciones_relativas.js` y `reporte_comprobantes.js` |
 | Tests | `tests/Unit/Accounting/RelativeVariations/` |

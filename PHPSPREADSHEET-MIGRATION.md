@@ -35,8 +35,8 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 
 5 files. Review notes: fully automatic; the two base-gravable importers only use `columnIndexFromString()`, which was already 1-based.
 
-- [x] `Controladores/TransBaseGravable.php`
-- [x] `Controladores/TransLiquidacionTramiteExport.php`
+- [x] `app/Http/Controllers/TransBaseGravableController.php`
+- [x] `app/Http/Controllers/TransLiquidacionTramiteExportController.php`
 - [x] `transporte/controllers/BaseCarteraController.php`
 - [x] `transporte/controllers/BaseGravableController.php`
 - [x] `Vistas/TransBaseGravable/trans-base-gravable-excel-plantilla.php`
@@ -59,7 +59,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 
 11 files. Review notes: removed the `require_once` of `PHPExcel/Classes/PHPExcel.php` from `hum-buscadescuentosnomexcel.php` (`comun.inc` loads the autoloader).
 
-- [x] `Controladores/GestionHumana/Procesos/Nomina/Descuentos/Descuentos.php`
+- [x] `app/Http/Controllers/GestionHumana/Procesos/Nomina/Descuentos/DescuentosController.php`
 - [x] `hum-buscadescuentosnomexcel.php`
 - [x] `hum-desprendible2excel.php`
 - [x] `hum-liquidarnominaexcel.php`
@@ -139,7 +139,7 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 - [x] `cont-generarExogenaExcel.php`
 - [x] `cont-importarchip.php`
 - [x] `cont-reportepersonalizadosexcel.php`
-- [x] `Controladores/Contabilidad/Procesos/Comprobante.php`
+- [x] `app/Http/Controllers/Contabilidad/Procesos/ComprobanteController.php`
 - [x] `cont-saldobancosexcel.php`
 - [x] `cont-var_trimestra_excel.php`
 - [x] `cont-var_trimestra_relativas_excel.php`
@@ -153,8 +153,8 @@ read the diff: the `*ByColumnAndRow` column shifts, the `require` of
 
 41 files. Review notes: fully automatic.
 
-- [x] `Controladores/ServiciosPublicos/Procesos/CargueLecturas.php`
-- [x] `Controladores/ServiciosPublicos/Procesos/OrdenEntregaRuta.php`
+- [x] `app/Http/Controllers/ServiciosPublicos/Procesos/CargueLecturasController.php`
+- [x] `app/Http/Controllers/ServiciosPublicos/Procesos/OrdenEntregaRutaController.php`
 - [x] `serv-buscarAcuerdoPagoExcel.php`
 - [x] `serv-buscaRadicadosPqrExcel.php`
 - [x] `serv-buscaRespuestasPqrExcel.php`

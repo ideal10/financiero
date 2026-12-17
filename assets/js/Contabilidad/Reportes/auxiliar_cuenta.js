@@ -1,6 +1,6 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar por cuenta. The ledger comes from
- * Controladores/Contabilidad/Reportes/AuxiliarCuenta.php, which computes it
+ * app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaController.php, which computes it
  * through App\Accounting\AccountLedger like the legacy cont-auxiliarcuenta.php.
  * Opened with ?cuenta=&fecha=&fecha2= (as the trial balance and the legacy
  * links do, through cont-auxiliarcuenta.php) it generates right away.

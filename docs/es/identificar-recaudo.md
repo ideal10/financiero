@@ -87,8 +87,8 @@ Excel; `w` para crear y anular. No usa `d`.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/UnclassifiedCollection/Identification/`: `Identification` (lo que se digita), `IdentificationLine`, `CollectionToIdentify` (el recaudo elegido), `IdentificationRecorder` (guardar), `IdentificationAnnulment` (anular), `IdentificationRepository` (recaudos pendientes, recaudo elegido, buscar, ver, vecinos), `IdentificationSearch`, `IdentificationDetail`, `IdentificationPdf`, `IdentificationSpreadsheet`, `InvalidIdentification` |
-| Controlador | `Controladores/Tesoreria/Recaudos/IdentificarRecaudo.php` |
-| Rutas | `Rutas/tesoreria.php`: `tesoreria/recaudos/identificar/crear`, `.../buscar` y `.../ver` |
+| Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php` |
+| Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/identificar/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IdentificarRecaudo/` |
 | Vue | `assets/js/Tesoreria/Recaudos/identificar_recaudo.js` |
 | Pruebas | `tests/Unit/Treasury/UnclassifiedCollection/Identification/` |

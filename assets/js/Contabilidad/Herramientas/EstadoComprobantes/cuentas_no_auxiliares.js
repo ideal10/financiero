@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Cuentas no auxiliares. The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliares.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CuentasNoAuxiliaresController.php,
  * which computes it through App\Accounting\VoucherIntegrityChecks like the
  * legacy cont-cuentasdiferentesvig.php. Opened with ?fecha=&fecha2= (as the screen
  * leaves its URL after Buscar) it searches right away.

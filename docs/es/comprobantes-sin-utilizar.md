@@ -99,8 +99,8 @@ unas 650.000 consultas; la pantalla nueva hace una por tipo.
 |---|---|
 | Cálculo | `app/Accounting/VoucherNumberGaps/`: `VoucherNumberGapsCalculator`, `VoucherNumberGaps` |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar.php` |
-| Ruta | `Rutas/contabilidad.php`: `.../comprobantes-sin-utilizar` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizarController.php` |
+| Ruta | `routes/contabilidad.php`: `.../comprobantes-sin-utilizar` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinUtilizar/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_sin_utilizar.js` y `reporte_comprobantes.js` |
 | Tests | `tests/Unit/Accounting/VoucherNumberGaps/` |

@@ -4,7 +4,7 @@
  * egreso contabilidad - egreso tesorería (retenciones): one script for the two
  * modes, which the entity's treasury parameters pick on the server (the view
  * draws the columns of its mode). The report comes from
- * Controladores/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad.php,
+ * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php,
  * which computes it through App\Accounting\WithholdingComparison like the
  * legacy cont-comparacxp.php and cont-comparaegresocxp.php, and exports it to
  * Excel with the filters of the last Comparar. Opened with ?fecha=&fecha2= (as

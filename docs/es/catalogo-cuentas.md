@@ -170,7 +170,7 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 | Catálogo con auxiliares | `app/Accounting/ChartOfAccounts/ChartOfAccountsSelection.php` |
 | Filtros | `app/Accounting/ChartOfAccounts/ChartOfAccountsFilters.php` |
 | Excel | `app/Accounting/ChartOfAccounts/ChartOfAccountsSpreadsheet.php` |
-| Controlador | `Controladores/Contabilidad/Recursos/CatalogoCuentas.php` |
+| Controlador | `app/Http/Controllers/Contabilidad/Recursos/CatalogoCuentasController.php` |
 | Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php` |
 | Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver) |
 | Tests | `tests/Unit/Accounting/ChartOfAccounts/` |

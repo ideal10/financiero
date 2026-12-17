@@ -3,7 +3,7 @@
  * RETIRED: Tesorería > Cambio de banco > Modificar banco recaudo
  * transferencia (buscar) now lives at
  * tesoreria/cambio-banco/recaudos-transferencia/buscar
- * (Controladores/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia.php,
+ * (app/Http/Controllers/Tesoreria/Recaudos/CambioBancoRecaudoTransferenciaController.php,
  * App\Treasury\BankChange). This page only forwards old links and bookmarks
  * there. See docs/es/cambio-banco-recaudos-transferencia.md.
  */

@@ -190,8 +190,8 @@ esquema aparte.
 | Cálculo | `app/Accounting/UnbalancedVouchersByCostCenter/`: `UnbalancedVouchersByCostCenterCalculator`, `UnbalancedVouchersByCostCenterEntry`, `UnbalancedCostCenterIssue`, `UnbalancedVouchersByCostCenterResult` |
 | Filtros | `App\Accounting\UnbalancedVouchers\UnbalancedVouchersRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
 | Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
-| Controlador | `Controladores/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto.php` |
-| Ruta | `Rutas/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo` |
+| Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCostoController.php` |
+| Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCosto/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_descuadrados_centro_costo.js` |
 | Tests | `tests/Unit/Accounting/UnbalancedVouchersByCostCenter/` |

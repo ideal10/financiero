@@ -101,7 +101,7 @@ dead entries, and the "Predial" settings they stood for now live under
 
 ## 3. Derived code that is not an embed
 
-- `Controladores/Administracion/Sistema/AmsBridge.php`
+- `app/Http/Controllers/Administracion/Sistema/AmsBridgeController.php`
   (`administracion/sistema/ams-bridge/{estado,comprobar,guardar}`): the
   settings and health page for the AMS connection (only user id 1). Native
   financiero page, no iframe. This is the closest thing to an "Administración"

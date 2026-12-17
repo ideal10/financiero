@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Auxiliar por cuenta y tercero now lives at
  * contabilidad/reportes/auxiliar-cuenta-tercero
- * (Controladores/Contabilidad/Reportes/AuxiliarCuentaTercero.php,
+ * (app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php,
  * App\Accounting\ThirdPartyBalance), which gives the same numbers. The menu
  * and cont-auxiliarcuentas.php link here, some with ?cod=&fec=&fec1=; this
  * page forwards them with the same filters. The code below is kept only as a

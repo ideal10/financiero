@@ -2,7 +2,7 @@
 /**
  * RETIRED: Contabilidad > Reportes > Informe Conciliación now lives at
  * contabilidad/reportes/informe-conciliacion
- * (Controladores/Contabilidad/Reportes/InformeConciliacion.php,
+ * (app/Http/Controllers/Contabilidad/Reportes/InformeConciliacionController.php,
  * App\Accounting\BankReconciliation), which lists the same rows. This page
  * only forwards the menu option, old links and bookmarks there; it stays
  * because it is the route of the menu option that carries the screen's
