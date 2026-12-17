@@ -200,6 +200,8 @@
     $codigoCdp = $_POST["idcomp"];
     $vigencia = $_POST["vigencia"];
     $fechaCdp = $_POST["fecha"];
+    $tipoMov = mysqli_real_escape_string($linkbd, $_POST["tipomov"] ?? '201');
+    $esReversion = ($tipoMov === "401" || $tipoMov === "402");
     
     $fechaCdp = date("d/m/Y", strtotime($fechaCdp));
     $date = DateTime::createFromFormat('d/m/Y', $fechaCdp);
@@ -234,11 +236,16 @@
     $paaId = $row_solicitud_cdp["id_paa"];
     $tipoPresupuesto = $row_solicitud_cdp["tipo_presupuesto"];
     $tipoDocumento = $row_solicitud_cdp["tipo_contrato_o_acto"];
-    $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId";
-    $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
-    if (!$row_sum_det) {
-        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[tipomov]'";
+    if ($esReversion) {
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov'";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
+    } else {
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId";
+        $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
+        if (!$row_sum_det || $row_sum_det["valor_total"] === null) {
+            $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov'";
+            $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
+        }
     }
 
     $sql_vigencias_futuras = "SELECT id, num_acuerdo, objeto FROM ccpetcdp_vigencias_futuras WHERE vigencia = '$vigencia' AND consvigencia = $codigoCdp";
@@ -259,7 +266,9 @@
     $vigenciasFuturas = mysqli_fetch_assoc(mysqli_query($linkbd, "SELECT * FROM plan_solicitud_cdp WHERE id = $solicitudCdpId"));
     $vigenciasFuturas["detalle"] = mysqli_fetch_all(mysqli_query($linkbd, "SELECT * FROM plan_solicitud_cdp_vigencias_futuras WHERE solicitud_id = $solicitudCdpId"), MYSQLI_ASSOC);
     
-    $valorTotal = $row_sum_det["valor_total"] + $vigenciasFuturas["total_vigencia_futura"];
+    $valorTotal = $esReversion
+        ? (double)($row_sum_det["valor_total"] ?? 0)
+        : ((double)($row_sum_det["valor_total"] ?? 0) + (double)($vigenciasFuturas["total_vigencia_futura"] ?? 0));
     $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
     if ($tipoPresupuesto == 1) {
         $fun = "X";
@@ -300,8 +309,13 @@
 
 
     //imputacion presupuestal
-    $sql_det = "SELECT s.cuenta, s.fuente AS codFuente, s.indicador AS codIndicador, b.codigo AS bpin, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId ORDER BY s.cuenta";
-    $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
+    if ($esReversion) {
+        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor, meta, seccion_presupuestal, codigo_vigenciag, medio_pago FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov' ORDER BY cuenta";
+        $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
+    } else {
+        $sql_det = "SELECT s.cuenta, s.fuente AS codFuente, s.indicador AS codIndicador, b.codigo AS bpin, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId ORDER BY s.cuenta";
+        $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
+    }
     $data = $row_det;
 
     //version cuentas
@@ -328,30 +342,32 @@
     $row_dependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_dependencia));
     $nomDependencia = $row_dependencia["nombre_dependencia"];
 
-    $sql_cuentas_fun = "SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId AND indicador = ''";
-    $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
-    if(empty($row_cuentas_fun)) {
-        $sql_cuentas_fun = "SELECT cuenta, productoservicio as cpc, fuente, valor FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[tipomov]'";
+    if ($esReversion) {
+        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov' AND COALESCE(indicador_producto, '') = '' ORDER BY cuenta";
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
+
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, meta FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov' AND COALESCE(indicador_producto, '') != '' ORDER BY cuenta";
+        $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+    } else {
+        $sql_cuentas_fun = "SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId AND indicador = ''";
+        $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
+        if (empty($row_cuentas_fun)) {
+            $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov' AND COALESCE(indicador_producto, '') = '' ORDER BY cuenta";
+            $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
+        }
+
+        $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
+        $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+        if (empty($row_cuentas_inv)) {
+            $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, meta FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov' AND COALESCE(indicador_producto, '') != '' ORDER BY cuenta";
+            $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+        }
     }
     $cuentasFun = $row_cuentas_fun;
-
-
-    $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
-    $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
-
-    if(empty($row_cuentas_inv)) {
-        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, meta FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[tipomov]' AND indicador_producto != ''";
-        $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
-    }
-
     $cuentasInv = $row_cuentas_inv;
 
-
-
-    if(count($data) == 0) {
-
-        $sqlrCpdDet = "SELECT cuenta, fuente as codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor, meta FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[tipomov]'";
+    if (count($data) == 0) {
+        $sqlrCpdDet = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor, meta, seccion_presupuestal, codigo_vigenciag, medio_pago FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$tipoMov' ORDER BY cuenta";
         $rowCdepDet = mysqli_fetch_all(mysqli_query($linkbd, $sqlrCpdDet), MYSQLI_ASSOC);
         $data = $rowCdepDet;
     }
@@ -497,11 +513,44 @@
 
     $nombres = [];
 
-    if (!empty($cuentasFun)) {
-        $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
-        $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
-        $versionCuentas = $row_version_cuentas["version"];
+    $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
+    $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
+    $versionCuentas = $row_version_cuentas["version"];
 
+    function search_name_cuenta($version, $cuenta){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+
+        $partsCuenta = explode("-", $cuenta);
+        $cuenta = $partsCuenta[0];
+
+        $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
+        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+
+        if(isset($partsCuenta[1]) && $partsCuenta[1] != ''){
+            $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$cuenta' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
+            $rowAux = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAux));
+            return $row["nombre"] . " " . $rowAux["nombre_auxiliar"];
+        }
+
+        return $row["nombre"];
+    }
+
+    function search_name_cpc($cpc){
+        $linkbd = conectar_v7();
+        $linkbd -> set_charset("utf8");
+        $primerDigito = substr($cpc, 0, 1);
+        if($primerDigito < 5){
+            $sql = "SELECT titulo AS nombre FROM ccpetbienestransportables WHERE grupo LIKE '$cpc%' LIMIT 1";
+        }else{
+            $sql = "SELECT titulo AS nombre FROM ccpetservicios WHERE grupo LIKE '$cpc%' LIMIT 1";
+        }
+
+        $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+        return $row["nombre"];
+    }
+
+    if (!empty($cuentasFun)) {
         $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(153,221,255);
         $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -519,41 +568,6 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','',7);
         $fill = true;
-
-        function search_name_cuenta($version, $cuenta){
-            $linkbd = conectar_v7();
-            $linkbd -> set_charset("utf8");
-
-            $partsCuenta = explode("-", $cuenta);
-            $cuenta = $partsCuenta[0];
-
-            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
-            $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
-
-            if($partsCuenta[1] != ''){
-                $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$cuenta' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
-                $rowAux = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAux));
-                return $row["nombre"] . " " . $rowAux["nombre_auxiliar"];
-            }
-
-            $sqlAux = "SELECT ";
-            return $row["nombre"];
-        }
-
-        function search_name_cpc($cpc){
-            $linkbd = conectar_v7();
-            $linkbd -> set_charset("utf8");
-            $primerDigito = substr($cpc, 0, 1);
-            if($primerDigito < 5){
-                $sql = "SELECT titulo AS nombre FROM ccpetbienestransportables WHERE grupo LIKE '$cpc%' LIMIT 1";
-            }else{
-                $sql = "SELECT titulo AS nombre FROM ccpetservicios WHERE grupo LIKE '$cpc%' LIMIT 1";
-            }
-
-            $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
-            return $row["nombre"];
-            
-        }
 
         foreach ($cuentasFun as $key => $fun) {
             $codTipoPresu = substr($fun["cuenta"], 0, 3);
@@ -594,11 +608,7 @@
             $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(15,18,"$fun[cpc] - $nameCuentaCpc","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402") {
-                $pdf->MultiCell(25,18,"$".number_format($_POST["dvalor"][$key], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            } else {
-                $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            }
+            $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
 
@@ -708,11 +718,7 @@
             $pdf->MultiCell(19,20,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->SetFont('helvetica','',6);
             $pdf->MultiCell(15,20,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402") {
-                $pdf->MultiCell(20,20,"$".number_format($_POST["dvalor"][$key], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            } else {
-                $pdf->MultiCell(20,20,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            }
+            $pdf->MultiCell(20,20,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
             $pdf->ln();
             $fill = !$fill;
@@ -805,7 +811,16 @@
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
             if($formato_rubro == 2){
-                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
+                $secPresup = isset($d['seccion_presupuestal'])
+                    ? trim(substr((string)$d['seccion_presupuestal'], 0, 2))
+                    : substr((string)($_POST['dsecPresupuestal'][$key] ?? ''), 0, 2);
+                $vigGasto = isset($d['codigo_vigenciag'])
+                    ? trim(substr((string)$d['codigo_vigenciag'], 0, 1))
+                    : substr((string)($_POST['dvigGasto'][$key] ?? ''), 0, 1);
+                $medioPago = isset($d['medio_pago'])
+                    ? $d['medio_pago']
+                    : ($_POST['dmedioPago'][$key] ?? '');
+                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-{$secPresup}-{$vigGasto}-{$medioPago}";
                 $nombreRubro = $nombres[$d['bpin']];
             }else{
                 $sector = substr($codIndicador, 0, 2);
@@ -867,7 +882,7 @@
         $resultado[$codigo]['total'] += $valor;
     }
 
-    $i = $valorTotal = 0;
+    $valorTotal = 0;
     foreach ($resultado as $codigo => $valor) {
         $armadoNumero = $codigo;
         $nombreRubro = $valor['descripcion'];
@@ -875,20 +890,14 @@
 
         $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402") {
-            $pdf->MultiCell(25,10,"$".number_format($_POST["dvalor"][$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            $valorTotal += $_POST['dvalor'][$i];
-        } else {
-            $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            $valorTotal += $valorTotalRubro;
-        }
+        $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $valorTotal += $valorTotalRubro;
         $pdf->ln();
 
         $getY = $pdf->getY();
         if ($getY > 240) {
             $pdf->AddPage();
         }
-        $i++;
     }
 
     $pdf->MultiCell(165,5,"VALOR TOTAL:","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
