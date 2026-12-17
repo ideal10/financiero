@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Ideal10;
 
-use App\Env;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\ResponseException;
@@ -32,10 +31,10 @@ final readonly class Ideal10Api
      */
     public static function fromEnv(): self
     {
-        $baseUrl = Env::get('IDEAL10_API_URL');
-        $token = Env::get('IDEAL10_API_TOKEN');
+        $baseUrl = env('IDEAL10_API_URL');
+        $token = env('IDEAL10_API_TOKEN');
 
-        if ($baseUrl === null || $token === null) {
+        if (! is_string($baseUrl) || $baseUrl === '' || ! is_string($token) || $token === '') {
             throw new Ideal10ApiUnavailable('IDEAL10_API_URL and IDEAL10_API_TOKEN are not configured.');
         }
 

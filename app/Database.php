@@ -64,10 +64,11 @@ final class Database
     {
         $env = [];
         foreach ([...self::REQUIRED_ENV, 'DB_PORT'] as $key) {
-            $value = $key === 'DB_PASSWORD' ? Env::getAllowingEmpty($key) : Env::get($key);
-            if ($value !== null) {
-                $env[$key] = $value;
+            $value = env($key);
+            if ($value === null || ($value === '' && $key !== 'DB_PASSWORD')) {
+                continue;
             }
+            $env[$key] = (string) $value;
         }
 
         return $env;

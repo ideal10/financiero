@@ -210,13 +210,13 @@ final class Storage
      */
     private static function disk(Zone $zone, string $owner, ?string $prefix): Disk
     {
-        $driver = $prefix === null ? 'local' : env('STORAGE_DRIVER', 'local');
+        $driver = $prefix === null ? 'local' : (env('STORAGE_DRIVER') ?: 'local');
 
         if (self::$fakeRoot !== null) {
             $driver = 'local';
             $root = $prefix === null ? self::$fakeRoot : self::$fakeRoot.'/'.$prefix;
         } else {
-            $root = $prefix === null ? self::appRoot() : rtrim(env('STORAGE_PATH', self::appRoot().'/storage'), '/').'/'.$prefix;
+            $root = $prefix === null ? self::appRoot() : rtrim(env('STORAGE_PATH') ?: self::appRoot().'/storage', '/').'/'.$prefix;
         }
 
         $adapter = self::adapter($driver, $root);

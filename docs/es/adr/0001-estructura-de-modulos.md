@@ -2,7 +2,7 @@
 
 La versión en inglés está en [../../adr/0001-module-structure.md](../../adr/0001-module-structure.md).
 
-- **Estado:** Propuesto (2026-12-16). La parte de herramientas (artisan, reglas de Rector movidas) está hecha; el resto es el objetivo y espera el trabajo del router y de la base de datos descrito en el [estado de adopción](../arquitectura.md).
+- **Estado:** Aceptado (2026-12-17; propuesto el 2026-12-16). La parte de herramientas (artisan, reglas de Rector movidas) está hecha. Decidido el 2026-12-17: `illuminate/routing` reemplaza por completo al router legacy, todas las clases de `Controladores/` pasan a `app/Http/Controllers/`, las URLs automáticas viejas siguen funcionando con un `Route::fallback`, y `App\<Modulo>` se mueve módulo por módulo. El avance está en el [estado de adopción](../arquitectura.md).
 - **Quién decide:** quienes mantienen financiero.
 - **Reemplaza:** los puntos abiertos "Eloquent models: open" y "las plantillas de `tools/scaffold` deben actualizarse" de [arquitectura.md](../arquitectura.md).
 

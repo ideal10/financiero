@@ -67,10 +67,12 @@ otherwise works through `conectar_v7()` stays as it is.
 ### Existing `App\<Modulo>` code
 
 `app/Accounting`, `app/Treasury`, `app/Budget`, … hold business logic written
-before `modules/` existed (English names). It is transitional: it is not renamed
-in bulk. New business code goes in `modules/`; a feature never straddles both;
-a feature that is substantially reworked moves whole (`git mv` and the
-namespace change in a commit of their own, first).
+before `modules/` existed (English names). It is transitional: it moves to
+`Modules\<Modulo>` module by module, with the Spanish names of the glossary
+([ADR 0001](docs/adr/0001-module-structure.md)); each move is a commit of its
+own with only the `git mv` and the name changes. Until a module has moved, new
+business code goes in `modules/`, a feature never straddles both, and a small
+fix stays where the feature is.
 
 ## Commands
 
