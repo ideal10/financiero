@@ -15,7 +15,8 @@ final class FavoriteOptionRepositoryTest extends TestCase
 
     public function test_a_user_without_favourites_gets_an_empty_list(): void
     {
-        $repository = new FavoriteOptionRepository($this->databaseWithFavourites());
+        $this->databaseWithFavourites();
+        $repository = new FavoriteOptionRepository($this->throwawayConnection());
 
         $this->assertSame([], $repository->forUser(7));
     }
@@ -24,7 +25,7 @@ final class FavoriteOptionRepositoryTest extends TestCase
     {
         $con = $this->databaseWithFavourites();
         $con->query("INSERT INTO opciones_favoritas (id_usuario, id_opcion, creado) VALUES (7, 30, '2026-12-01 08:00:00'), (7, 10, '2026-12-02 08:00:00')");
-        $repository = new FavoriteOptionRepository($con);
+        $repository = new FavoriteOptionRepository($this->throwawayConnection());
 
         $repository->add(7, 20);
 
@@ -35,7 +36,7 @@ final class FavoriteOptionRepositoryTest extends TestCase
     {
         $con = $this->databaseWithFavourites();
         $con->query("INSERT INTO opciones_favoritas (id_usuario, id_opcion, creado) VALUES (7, 30, '2026-12-01 08:00:00'), (7, 10, '2026-12-02 08:00:00')");
-        $repository = new FavoriteOptionRepository($con);
+        $repository = new FavoriteOptionRepository($this->throwawayConnection());
 
         $repository->add(7, 30);
 
@@ -45,7 +46,7 @@ final class FavoriteOptionRepositoryTest extends TestCase
     public function test_it_unpins_only_that_users_option(): void
     {
         $con = $this->databaseWithFavourites();
-        $repository = new FavoriteOptionRepository($con);
+        $repository = new FavoriteOptionRepository($this->throwawayConnection());
         $repository->add(7, 10);
         $repository->add(8, 10);
 

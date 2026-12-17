@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Home\Publications;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * The urgent publications each user acknowledged in the home page's
@@ -13,7 +12,7 @@ use mysqli;
  */
 final class AcknowledgedPublicationRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -24,11 +23,12 @@ final class AcknowledgedPublicationRepository
      */
     public function keysFor(int $userId): array
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT origen, id_publicacion FROM publicaciones_entendidas WHERE id_usuario = ?',
-            [$userId]
-        );
+        $rows = $this->db->table('publicaciones_entendidas')
+            ->select('origen', 'id_publicacion')
+            ->where('id_usuario', $userId)
+            ->get()
+            ->map(static fn (object $row): array => (array) $row)
+            ->all();
 
         return array_map(static fn (array $row): string => $row['origen'].':'.$row['id_publicacion'], $rows);
     }
@@ -46,11 +46,11 @@ final class AcknowledgedPublicationRepository
             if ($publication === null) {
                 continue;
             }
-            Query::execute(
-                $this->connection,
-                'INSERT IGNORE INTO publicaciones_entendidas (id_usuario, origen, id_publicacion) VALUES (?, ?, ?)',
-                [$userId, $publication['source']->value, $publication['id']]
-            );
+            $this->db->table('publicaciones_entendidas')->insertOrIgnore([
+                'id_usuario' => $userId,
+                'origen' => $publication['source']->value,
+                'id_publicacion' => $publication['id'],
+            ]);
         }
     }
 

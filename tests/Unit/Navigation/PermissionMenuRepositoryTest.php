@@ -18,7 +18,7 @@ final class PermissionMenuRepositoryTest extends TestCase
         $con = $this->throwawayDatabase();
         $this->createMenuTables($con);
 
-        $rows = (new PermissionMenuRepository($con))->rows('3');
+        $rows = (new PermissionMenuRepository($this->throwawayConnection()))->rows('3');
 
         $this->assertSame(
             [['id' => '2', 'nombre' => 'Contabilidad', 'img' => null, 'descripcion' => '', 'ruta_temp' => 'cont-principal.php'],

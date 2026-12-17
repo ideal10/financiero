@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Home\Publications;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * The entity's own publications (`publicaciones`), written at Herramientas
@@ -13,9 +13,9 @@ use mysqli;
  */
 final class EntityPublicationRepository
 {
-    private const string COLUMNS = 'id, titulo, contenido, imagen, enlace, fecha_publicacion, fecha_fin, importancia, estado, creado_por';
+    private const array COLUMNS = ['id', 'titulo', 'contenido', 'imagen', 'enlace', 'fecha_publicacion', 'fecha_fin', 'importancia', 'estado', 'creado_por'];
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -26,13 +26,12 @@ final class EntityPublicationRepository
      */
     public function active(string $today): array
     {
-        return $this->map(Query::select(
-            $this->connection,
-            'SELECT '.self::COLUMNS.' FROM publicaciones
-              WHERE estado = \'S\' AND fecha_publicacion <= ? AND (fecha_fin IS NULL OR fecha_fin >= ?)
-              ORDER BY fecha_publicacion DESC, id DESC',
-            [$today, $today]
-        ));
+        return $this->map($this->publications()
+            ->where('estado', 'S')
+            ->where('fecha_publicacion', '<=', $today)
+            ->where(static fn (Builder $query): Builder => $query->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $today))
+            ->orderByDesc('fecha_publicacion')
+            ->orderByDesc('id'));
     }
 
     /**
@@ -42,15 +41,12 @@ final class EntityPublicationRepository
      */
     public function all(): array
     {
-        return $this->map(Query::select(
-            $this->connection,
-            'SELECT '.self::COLUMNS.' FROM publicaciones ORDER BY fecha_publicacion DESC, id DESC'
-        ));
+        return $this->map($this->publications()->orderByDesc('fecha_publicacion')->orderByDesc('id'));
     }
 
     public function find(int $id): ?EntityPublication
     {
-        $rows = $this->map(Query::select($this->connection, 'SELECT '.self::COLUMNS.' FROM publicaciones WHERE id = ?', [$id]));
+        $rows = $this->map($this->publications()->where('id', $id));
 
         return $rows[0] ?? null;
     }
@@ -61,30 +57,20 @@ final class EntityPublicationRepository
      */
     public function create(PublicationDraft $draft, ?string $imagePath, string $userDocument): int
     {
-        Query::execute(
-            $this->connection,
-            'INSERT INTO publicaciones (titulo, contenido, imagen, enlace, fecha_publicacion, fecha_fin, importancia, estado, creado_por)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-            [...$this->values($draft, $imagePath), $userDocument]
-        );
-
-        return (int) $this->connection->insert_id;
+        return (int) $this->db->table('publicaciones')->insertGetId([
+            ...$this->values($draft, $imagePath),
+            'creado_por' => $userDocument,
+        ]);
     }
 
     public function update(int $id, PublicationDraft $draft, ?string $imagePath): void
     {
-        Query::execute(
-            $this->connection,
-            'UPDATE publicaciones SET titulo = ?, contenido = ?, imagen = ?, enlace = ?, fecha_publicacion = ?, fecha_fin = ?,
-                    importancia = ?, estado = ?
-              WHERE id = ?',
-            [...$this->values($draft, $imagePath), $id]
-        );
+        $this->db->table('publicaciones')->where('id', $id)->update($this->values($draft, $imagePath));
     }
 
     public function delete(int $id): void
     {
-        Query::execute($this->connection, 'DELETE FROM publicaciones WHERE id = ?', [$id]);
+        $this->db->table('publicaciones')->where('id', $id)->delete();
     }
 
     /**
@@ -93,38 +79,41 @@ final class EntityPublicationRepository
      */
     public function countUsingImage(string $needle, int $exceptId): int
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT COUNT(*) AS total FROM publicaciones WHERE id <> ? AND contenido LIKE ?',
-            [$exceptId, '%'.addcslashes($needle, '%_\\').'%']
-        );
+        return $this->db->table('publicaciones')
+            ->where('id', '<>', $exceptId)
+            ->where('contenido', 'like', '%'.addcslashes($needle, '%_\\').'%')
+            ->count();
+    }
 
-        return (int) ($rows[0]['total'] ?? 0);
+    private function publications(): Builder
+    {
+        return $this->db->table('publicaciones')->select(self::COLUMNS);
     }
 
     /**
-     * @return list<scalar|null>
+     * @return array<string, scalar|null>
      */
     private function values(PublicationDraft $draft, ?string $imagePath): array
     {
         return [
-            $draft->title,
-            $draft->content,
-            $imagePath,
-            $draft->link,
-            $draft->startsOn,
-            $draft->endsOn,
-            $draft->importance->value,
-            $draft->published ? 'S' : 'N',
+            'titulo' => $draft->title,
+            'contenido' => $draft->content,
+            'imagen' => $imagePath,
+            'enlace' => $draft->link,
+            'fecha_publicacion' => $draft->startsOn,
+            'fecha_fin' => $draft->endsOn,
+            'importancia' => $draft->importance->value,
+            'estado' => $draft->published ? 'S' : 'N',
         ];
     }
 
     /**
-     * @param  list<array<string, mixed>>  $rows
      * @return list<EntityPublication>
      */
-    private function map(array $rows): array
+    private function map(Builder $query): array
     {
-        return array_map(EntityPublication::fromRow(...), $rows);
+        return $query->get()
+            ->map(static fn (object $row): EntityPublication => EntityPublication::fromRow((array) $row))
+            ->all();
     }
 }

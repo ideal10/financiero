@@ -8,7 +8,7 @@
  * redraws the favourites list).
  */
 $shortcutOptions = \App\Home\OptionSearch::visible($_SESSION['opciones'] ?? [], $_SESSION['navegacion'] ?? []);
-$pinnedOptionIds = \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository(\App\Database::mysqli()));
+$pinnedOptionIds = \App\Home\PinnedOptionCache::ids($_SESSION, static fn (): \App\Home\FavoriteOptionRepository => new \App\Home\FavoriteOptionRepository(\App\Database::connection()));
 $favoriteOptions = \App\Home\FavoriteOptions::shown($pinnedOptionIds, $shortcutOptions);
 $starIcon = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m233-120 65-281L80-590l288-25 112-265 112 265 288 25-218 189 65 281-247-149-247 149Z"/></svg>';
 $escape = \App\Html::escape(...);

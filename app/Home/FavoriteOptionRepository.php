@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Home;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
 
 /**
  * The menu options a user pinned on the home page (`opciones_favoritas`).
  */
 final class FavoriteOptionRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -23,13 +22,13 @@ final class FavoriteOptionRepository
      */
     public function forUser(int $userId): array
     {
-        $rows = Query::select(
-            $this->connection,
-            'SELECT id_opcion FROM opciones_favoritas WHERE id_usuario = ? ORDER BY creado, id_opcion',
-            [$userId]
-        );
-
-        return array_map(static fn (array $row): int => (int) $row['id_opcion'], $rows);
+        return $this->db->table('opciones_favoritas')
+            ->where('id_usuario', $userId)
+            ->orderBy('creado')
+            ->orderBy('id_opcion')
+            ->pluck('id_opcion')
+            ->map(static fn (mixed $optionId): int => (int) $optionId)
+            ->all();
     }
 
     /**
@@ -37,19 +36,17 @@ final class FavoriteOptionRepository
      */
     public function add(int $userId, int $optionId): void
     {
-        Query::execute(
-            $this->connection,
-            'INSERT IGNORE INTO opciones_favoritas (id_usuario, id_opcion) VALUES (?, ?)',
-            [$userId, $optionId]
-        );
+        $this->db->table('opciones_favoritas')->insertOrIgnore([
+            'id_usuario' => $userId,
+            'id_opcion' => $optionId,
+        ]);
     }
 
     public function remove(int $userId, int $optionId): void
     {
-        Query::execute(
-            $this->connection,
-            'DELETE FROM opciones_favoritas WHERE id_usuario = ? AND id_opcion = ?',
-            [$userId, $optionId]
-        );
+        $this->db->table('opciones_favoritas')
+            ->where('id_usuario', $userId)
+            ->where('id_opcion', $optionId)
+            ->delete();
     }
 }

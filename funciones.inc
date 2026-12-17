@@ -6201,7 +6201,7 @@
 		$url = \App\Request::appBaseUrl(BASE_URL_LEGACY);
 		if(isset($_SESSION['info'])){
 			$menu = \App\Navigation\PermissionMenu::forLegacyPages()->build(
-				(new \App\Navigation\PermissionMenuRepository(conectar_v7()))->rows((string) $_SESSION['info']['id_rol']),
+				(new \App\Navigation\PermissionMenuRepository(\App\Database::connection()))->rows((string) $_SESSION['info']['id_rol']),
 				$_SESSION['id'],
 				$_SESSION['id'] == 1,
 				$url

@@ -31,7 +31,8 @@ final class EntityPublicationRepositoryTest extends TestCase
 
     public function test_it_creates_reads_updates_and_deletes_a_publication(): void
     {
-        $repository = new EntityPublicationRepository($this->databaseWithPublications());
+        $this->databaseWithPublications();
+        $repository = new EntityPublicationRepository($this->throwawayConnection());
 
         $id = $repository->create(self::draft(), 'informacion/publicaciones/portadas/a.jpg', '1121');
         $stored = $repository->find($id);
@@ -59,7 +60,8 @@ final class EntityPublicationRepositoryTest extends TestCase
 
     public function test_only_published_ones_within_their_dates_are_active_newest_first(): void
     {
-        $repository = new EntityPublicationRepository($this->databaseWithPublications());
+        $this->databaseWithPublications();
+        $repository = new EntityPublicationRepository($this->throwawayConnection());
         $old = $repository->create(self::draft(['title' => 'Antigua', 'startsOn' => '2026-12-01']), null, '1');
         $endsToday = $repository->create(self::draft(['title' => 'Termina hoy', 'startsOn' => '2026-12-10', 'endsOn' => '2026-12-15']), null, '1');
         $repository->create(self::draft(['title' => 'Vencida', 'startsOn' => '2026-12-01', 'endsOn' => '2026-12-14']), null, '1');
@@ -74,7 +76,8 @@ final class EntityPublicationRepositoryTest extends TestCase
 
     public function test_it_counts_who_else_shows_an_editor_image(): void
     {
-        $repository = new EntityPublicationRepository($this->databaseWithPublications());
+        $this->databaseWithPublications();
+        $repository = new EntityPublicationRepository($this->throwawayConnection());
         $image = '![x](/file.php?z=uploads&p=informacion%2Fpublicaciones%2Fcontenido%2Fa_1.png)';
         $first = $repository->create(self::draft(['content' => $image]), null, '1');
         $repository->create(self::draft(['content' => 'Sin imagen']), null, '1');

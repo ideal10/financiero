@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Navigation;
 
-use App\Query;
-use mysqli;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
 
 /**
  * Reads in a few queries every row getPermisos() and getPermisosLegacy()
@@ -18,7 +18,7 @@ use mysqli;
  */
 final class PermissionMenuRepository
 {
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -38,56 +38,78 @@ final class PermissionMenuRepository
      */
     public function rows(string $roleId): array
     {
-        $modules = $this->select(
-            'SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre'
+        $modules = $this->strings(
+            $this->db->table('modulos')
+                ->select('id_modulo as id', 'nombre', 'img', 'descripcion', 'libre as ruta_temp')
+                ->where('estado', 1)
+                ->orderBy('nombre')
         );
 
         return [
             'modules' => $modules,
             'modulesWithRole' => array_column(
-                $this->select('SELECT DISTINCT id_modulo FROM modulo_rol WHERE id_rol = ?', [$roleId]),
+                $this->strings($this->db->table('modulo_rol')->select('id_modulo')->distinct()->where('id_rol', $roleId)),
                 'id_modulo'
             ),
             'levels' => array_merge([], ...array_map(
-                fn (array $module): array => $this->select(
-                    "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = ? AND (estado = 1 OR estado = 'S') ORDER BY orden",
-                    [(string) $module['id']]
+                fn (array $module): array => $this->strings(
+                    $this->db->table('niveles')
+                        ->select('id_nivel as id', 'id_modulo', 'nombre', 'orden')
+                        ->where('id_modulo', (string) $module['id'])
+                        ->where(static fn (Builder $query): Builder => $query->where('estado', 1)->orWhere('estado', 'S'))
+                        ->orderBy('orden')
                 ),
                 $modules
             )),
-            'levelPermissions' => $this->select(
-                'SELECT nivel_id, usuario_id, r, w, u, d FROM modulos_niveles_permisos WHERE rol_id = ? ORDER BY id',
-                [$roleId]
+            'levelPermissions' => $this->strings(
+                $this->db->table('modulos_niveles_permisos')
+                    ->select('nivel_id', 'usuario_id', 'r', 'w', 'u', 'd')
+                    ->where('rol_id', $roleId)
+                    ->orderBy('id')
             ),
-            'sections' => $this->select(
-                'SELECT id_opcion as id, nom_opcion as nombre, menu_principal, modulo FROM opciones WHERE estado = 1 AND tipo = 2 ORDER BY menu_principal, modulo, nom_opcion, id_opcion'
+            'sections' => $this->strings(
+                $this->db->table('opciones')
+                    ->select('id_opcion as id', 'nom_opcion as nombre', 'menu_principal', 'modulo')
+                    ->where('estado', 1)
+                    ->where('tipo', 2)
+                    ->orderBy('menu_principal')
+                    ->orderBy('modulo')
+                    ->orderBy('nom_opcion')
+                    ->orderBy('id_opcion')
             ),
-            'sectionPermissions' => $this->select(
-                'SELECT seccion_id, usuario_id, r, w, u, d FROM modulos_secciones_permisos WHERE rol_id = ? ORDER BY id',
-                [$roleId]
+            'sectionPermissions' => $this->strings(
+                $this->db->table('modulos_secciones_permisos')
+                    ->select('seccion_id', 'usuario_id', 'r', 'w', 'u', 'd')
+                    ->where('rol_id', $roleId)
+                    ->orderBy('id')
             ),
-            'options' => $this->select(
-                'SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id FROM opciones WHERE estado = 1 AND tipo = 1 ORDER BY nom_opcion, id_opcion'
+            'options' => $this->strings(
+                $this->db->table('opciones')
+                    ->select('*', 'nom_opcion as nombre', 'ruta_opcion as ruta', 'id_opcion as id')
+                    ->where('estado', 1)
+                    ->where('tipo', 1)
+                    ->orderBy('nom_opcion')
+                    ->orderBy('id_opcion')
             ),
-            'optionPermissions' => $this->select(
-                'SELECT id_opcion, usuario_id, r, w, u, d FROM rol_priv WHERE id_rol = ? ORDER BY id_rolpriv',
-                [$roleId]
+            'optionPermissions' => $this->strings(
+                $this->db->table('rol_priv')
+                    ->select('id_opcion', 'usuario_id', 'r', 'w', 'u', 'd')
+                    ->where('id_rol', $roleId)
+                    ->orderBy('id_rolpriv')
             ),
         ];
     }
 
     /**
-     * @param  list<string>  $parameters
      * @return list<array<string, ?string>>
      */
-    private function select(string $sql, array $parameters = []): array
+    private function strings(Builder $query): array
     {
-        return array_map(
-            static fn (array $row): array => array_map(
+        return $query->get()
+            ->map(static fn (object $row): array => array_map(
                 static fn (mixed $value): ?string => $value === null ? null : (string) $value,
-                $row
-            ),
-            Query::select($this->connection, $sql, $parameters)
-        );
+                (array) $row
+            ))
+            ->all();
     }
 }

@@ -33,7 +33,7 @@ final class PublicationFeedTest extends TestCase
         $migration = (string) file_get_contents(dirname(__DIR__, 4).'/Database/Migraciones/2026_12_14_000075_create_publicaciones.php');
         preg_match('/"(CREATE TABLE.+?)",/s', $migration, $match);
         $con->query($match[1]);
-        $repository = new EntityPublicationRepository($con);
+        $repository = new EntityPublicationRepository($this->throwawayConnection());
         $form = ['content' => '**Hola**', 'link' => '', 'endsOn' => '', 'importance' => 'urgent', 'published' => '1'];
         $entityId = $repository->create(PublicationDraft::fromForm(['title' => 'Propia', 'startsOn' => '2026-12-10', ...$form]), 'informacion/publicaciones/portadas/p.jpg', '1');
         $hidden = $repository->create(PublicationDraft::fromForm(['title' => 'Oculta', 'startsOn' => '2026-12-10', ...$form, 'published' => '0']), null, '1');
@@ -56,8 +56,8 @@ final class PublicationFeedTest extends TestCase
     public function test_entity_publications_that_cannot_be_read_leave_the_general_ones(): void
     {
         Storage::fake();
-        $con = $this->throwawayDatabase();
-        $feed = new PublicationFeed(new EntityPublicationRepository($con), new MarkdownRenderer(), new PublicationImages(Storage::uploads()));
+        $this->throwawayDatabase();
+        $feed = new PublicationFeed(new EntityPublicationRepository($this->throwawayConnection()), new MarkdownRenderer(), new PublicationImages(Storage::uploads()));
 
         $this->assertSame([1], array_map(fn (Publication $p) => $p->id, $feed->active([self::general(1, '2026-12-10')], '2026-12-15')));
     }

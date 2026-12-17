@@ -168,7 +168,7 @@ class PublicacionesController extends Controller
 
     private function repository(): EntityPublicationRepository
     {
-        return new EntityPublicationRepository(\App\Database::mysqli());
+        return new EntityPublicationRepository(\App\Database::connection());
     }
 
     private function images(): PublicationImages

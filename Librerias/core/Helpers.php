@@ -1732,7 +1732,7 @@
         $appUrl = \App\Request::appBaseUrl(BASE_URL);
         if(isset($_SESSION['info'])){
             $menu = \App\Navigation\PermissionMenu::forMvcScreens()->build(
-                (new \App\Navigation\PermissionMenuRepository(\App\Database::mysqli()))->rows((string) $_SESSION['info']['id_rol']),
+                (new \App\Navigation\PermissionMenuRepository(\App\Database::connection()))->rows((string) $_SESSION['info']['id_rol']),
                 $_SESSION['id'],
                 $_SESSION['id'] == 1,
                 $appUrl
