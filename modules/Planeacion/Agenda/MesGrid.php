@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
 use DateTimeImmutable;
 
@@ -10,7 +10,7 @@ use DateTimeImmutable;
  * The month calendar of the agenda sidebar: whole weeks, Monday first, that
  * cover the month of the selected date.
  */
-final readonly class MonthGrid
+final readonly class MesGrid
 {
     public DateTimeImmutable $firstOfMonth;
 

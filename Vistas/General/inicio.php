@@ -62,7 +62,7 @@
                 <li><a href="<?=$e($task['url'])?>" target="_blank"><span class="home-panel-date"><?=$e($shortDate($task['date']))?></span><span class="home-panel-text"><?=$e($task['description'])?></span></a></li>
                 <?php } } elseif ($index === 1) { foreach (array_slice($events, 0, $panelLimit) as $event) { ?>
                 <li><a href="<?=URL?>/plan-agenda.php?fecha=<?=urlencode($event->date)?>" target="_blank">
-                    <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\App\Planning\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
+                    <span class="home-panel-date"><?=$e($shortDate($event->date).' '.\Modules\Planeacion\Agenda\AgendaFormat::twelveHour($event->startTime))?></span>
                     <span class="home-panel-dot" style="background:<?=$e($eventPriorities[$event->priorityCode]->color ?? 'transparent')?>"></span>
                     <span class="home-panel-text"><?=$e(($eventTypes[$event->typeCode]->label ?? 'Evento').' - '.$event->description)?></span>
                 </a></li>

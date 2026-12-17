@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Planning\Agenda;
+namespace Tests\Unit\Modules\Planeacion\Agenda;
 
-use App\Planning\Agenda\InvalidAgendaInput;
-use App\Planning\Agenda\Reminder;
-use App\Planning\Agenda\ReminderInput;
+use Modules\Planeacion\Agenda\InvalidAgendaInput;
+use Modules\Planeacion\Agenda\Recordatorio;
+use Modules\Planeacion\Agenda\RecordatorioInput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class ReminderInputTest extends TestCase
+final class RecordatorioInputTest extends TestCase
 {
     /**
      * @param  array<string, mixed>  $overrides
      */
-    private static function parse(array $overrides = []): Reminder
+    private static function parse(array $overrides = []): Recordatorio
     {
-        return ReminderInput::parse([
+        return RecordatorioInput::parse([
             'event_date' => '2026-11-30',
             'remind_from_date' => '2026-11-20',
             'remind_from_hour' => '9',
@@ -31,7 +31,7 @@ final class ReminderInputTest extends TestCase
     {
         $reminder = self::parse();
 
-        $this->assertEquals(new Reminder('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina'), $reminder);
+        $this->assertEquals(new Recordatorio('2026-11-30', '2026-11-20', 9, '01:00', 'Pagar la nómina'), $reminder);
         $this->assertNull($reminder->id);
         $this->assertSame('2026-11-20 09:00:00', $reminder->remindFrom());
     }

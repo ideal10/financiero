@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Planning\Agenda;
+namespace Modules\Planeacion\Agenda;
 
 /**
  * Validates the reminder form of plan-agendarecordatorio.php.
  */
-final class ReminderInput
+final class RecordatorioInput
 {
     public const int MAX_DESCRIPTION_LENGTH = 200;
 
@@ -17,7 +17,7 @@ final class ReminderInput
      *
      * @throws InvalidAgendaInput
      */
-    public static function parse(array $input): Reminder
+    public static function parse(array $input): Recordatorio
     {
         $eventDate = AgendaTime::date($input['event_date'] ?? null);
         $remindFromDate = AgendaTime::date($input['remind_from_date'] ?? null);
@@ -26,7 +26,7 @@ final class ReminderInput
         $description = trim((string) ($input['description'] ?? ''));
 
         if ($eventDate === null || $remindFromDate === null
-            || $remindFromHour < Reminder::FIRST_HOUR || $remindFromHour > Reminder::LAST_HOUR
+            || $remindFromHour < Recordatorio::FIRST_HOUR || $remindFromHour > Recordatorio::LAST_HOUR
             || ! in_array($frequency, AgendaTime::reminderFrequencies(), true) || $description === '') {
             throw new InvalidAgendaInput('Todos los campos son obligatorios.');
         }
@@ -39,7 +39,7 @@ final class ReminderInput
             throw new InvalidAgendaInput('La descripción admite máximo '.self::MAX_DESCRIPTION_LENGTH.' caracteres.');
         }
 
-        return new Reminder(
+        return new Recordatorio(
             eventDate: $eventDate,
             remindFromDate: $remindFromDate,
             remindFromHour: $remindFromHour,
