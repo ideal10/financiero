@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
-use Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonCalculator;
-use Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonEntry;
-use Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonSpreadsheet;
-use Modules\Contabilidad\ComparacionNomina\PayrollVoucherSource;
-use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
+use Modules\Contabilidad\ComparacionNomina\ComparacionNominaCalculator;
+use Modules\Contabilidad\ComparacionNomina\ComparacionNominaEntry;
+use Modules\Contabilidad\ComparacionNomina\ComparacionNominaSpreadsheet;
+use Modules\Contabilidad\ComparacionNomina\ComparacionNominaSource;
+use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -22,7 +22,7 @@ use App\Storage\Branding;
  * contabilidad. Replaces cont-comparacion-liquidacionNomina.php,
  * cont-comparacion-liquidacionNomina2026.php and
  * cont-comparacion-egresoNomina2026.php, which now forward here; the three
- * screens are one, told apart by the source (PayrollVoucherSource) their route
+ * screens are one, told apart by the source (ComparacionNominaSource) their route
  * renders and their requests post as `fuente`. The rows come from
  * Modules\Contabilidad\ComparacionNomina, which reproduces the legacy pages.
  * This controller only reads the request and answers.
@@ -49,17 +49,17 @@ class CompararNominaContabilidadController extends Controller
 
     public function liquidacionNomina(): void
     {
-        $this->reporte(PayrollVoucherSource::PayrollSettlement);
+        $this->reporte(ComparacionNominaSource::PayrollSettlement);
     }
 
     public function liquidacionNomina2026(): void
     {
-        $this->reporte(PayrollVoucherSource::PayrollSettlement2026);
+        $this->reporte(ComparacionNominaSource::PayrollSettlement2026);
     }
 
     public function egresoNomina2026(): void
     {
-        $this->reporte(PayrollVoucherSource::PayrollDisbursement2026);
+        $this->reporte(ComparacionNominaSource::PayrollDisbursement2026);
     }
 
     /**
@@ -78,7 +78,7 @@ class CompararNominaContabilidadController extends Controller
     }
 
     /**
-     * POST fuente (a PayrollVoucherSource), fecha and fecha2 (Y-m-d; blank
+     * POST fuente (a ComparacionNominaSource), fecha and fecha2 (Y-m-d; blank
      * takes the legacy default) and, in the 2026 sources, estado (1 Todos,
      * 2 Con diferencias).
      */
@@ -86,7 +86,7 @@ class CompararNominaContabilidadController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $source = PayrollVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionNominaSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             $this->respond(['status' => false, 'msg' => 'La fuente de la comparación no es válida.']);
         }
@@ -97,19 +97,19 @@ class CompararNominaContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new PayrollVoucherComparisonCalculator(Database::mysqli()))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo), $this->onlyDifferences());
-        $this->respond(['status' => true, 'data' => array_map(fn (PayrollVoucherComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $entries = (new ComparacionNominaCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $this->onlyDifferences());
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionNominaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     /**
      * POST the filters of the last Comparar, fuente and estado included: the
-     * Excel of the whole report (see PayrollVoucherComparisonSpreadsheet).
+     * Excel of the whole report (see ComparacionNominaSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
-        $source = PayrollVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionNominaSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             http_response_code(422);
             echo 'La fuente de la comparación no es válida.';
@@ -125,18 +125,18 @@ class CompararNominaContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        (new PayrollVoucherComparisonSpreadsheet(
+        (new ComparacionNominaSpreadsheet(
             Issuer::current($connection),
             $source,
             $dateFrom,
             $dateTo,
-            (new PayrollVoucherComparisonCalculator($connection))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo), $this->onlyDifferences()),
+            (new ComparacionNominaCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $this->onlyDifferences()),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
     }
 
-    private function reporte(PayrollVoucherSource $source): void
+    private function reporte(ComparacionNominaSource $source): void
     {
         $this->requirePermission();
 
@@ -178,7 +178,7 @@ class CompararNominaContabilidadController extends Controller
      */
     private function dateRange(): array
     {
-        [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+        [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         if ($dateFrom > $dateTo) {
             throw new InvalidArgumentException('La Fecha Inicial no puede ser mayor a la Fecha Final');
         }

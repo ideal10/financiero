@@ -167,7 +167,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasRequest). */
         filtros() {
             const bandera = (valor) => (valor ? "1" : "0");
             return {

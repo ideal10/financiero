@@ -71,7 +71,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComparacionBancoEgresoNomina\PayrollDisbursementComparisonCalculator`,
+`Modules\Contabilidad\ComparacionBancoEgresoNomina\ComparacionBancoEgresoNominaCalculator`,
 con las consultas legacy:
 
 - egresos de nómina con fecha entre las dos del filtro, de cualquier
@@ -157,8 +157,8 @@ egresos de nómina reversados, que quedan cubiertos por los tests.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionBancoEgresoNomina/`: `PayrollDisbursementComparisonCalculator`, `PayrollDisbursementComparisonEntry`, `PayrollDisbursementComparisonStatus` |
-| Excel | `modules/Contabilidad/ComparacionBancoEgresoNomina/PayrollDisbursementComparisonSpreadsheet.php` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
+| Excel | `modules/Contabilidad/ComparacionBancoEgresoNomina/ComparacionBancoEgresoNominaSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNominaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso-nomina` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoNomina/reporte.php` |

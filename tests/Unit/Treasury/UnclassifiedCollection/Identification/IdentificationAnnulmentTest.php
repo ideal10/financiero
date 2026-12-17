@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\UnclassifiedCollection\Identification;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\UnclassifiedCollection\Identification\Identification;
 use App\Treasury\UnclassifiedCollection\Identification\IdentificationAnnulment;
@@ -110,8 +110,8 @@ final class IdentificationAnnulmentTest extends TestCase
         try {
             $this->annul($con, '1');
             $this->fail('It annulled a voucher in a closed reconciliation.');
-        } catch (InvalidVoucherWrite $e) {
-            $this->assertSame(VoucherStore::IN_CLOSED_RECONCILIATION, $e->getMessage());
+        } catch (InvalidComprobanteWrite $e) {
+            $this->assertSame(ComprobanteStore::IN_CLOSED_RECONCILIATION, $e->getMessage());
         }
 
         $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesoidentificar WHERE id = 1'));
@@ -141,14 +141,14 @@ final class IdentificationAnnulmentTest extends TestCase
         $this->numericConcept($con);
         $this->savedCollection($con, 6, '2026-02-01');
         $this->savedCollection($con, 7, '2026-02-02', 'I');
-        (new IdentificationRecorder($con, new IdentificationRepository($con)))->record(new Identification(6, '2026-04-01', 'IDENTIFICADO'), WriteGuard::forUser(new ClosedPeriod($con), 'jdoe'));
+        (new IdentificationRecorder($con, new IdentificationRepository($con)))->record(new Identification(6, '2026-04-01', 'IDENTIFICADO'), WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'));
 
         return $con;
     }
 
     private function annul(mysqli $con, string $number): void
     {
-        (new IdentificationAnnulment($con))->annul($number, WriteGuard::forUser(new ClosedPeriod($con), 'jdoe'));
+        (new IdentificationAnnulment($con))->annul($number, WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'));
     }
 
     private function assertRefused(mysqli $con, string $number, string $message): void

@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCalculator;
-use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
-use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonEntry;
-use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCalculator;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoEntry;
+use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 
 /**
@@ -80,13 +80,13 @@ class CompararBancoEgresoController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new DisbursementComparisonCalculator(Database::mysqli()))->calculate(new DisbursementComparisonCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (DisbursementComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $entries = (new ComparacionBancoEgresoCalculator(Database::mysqli()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionBancoEgresoEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     private function today(): DateTimeImmutable

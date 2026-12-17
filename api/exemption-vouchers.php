@@ -6,7 +6,7 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Http\JsonResponse;
 use App\Treasury\PropertyTax\Accounting\AmsUser;
 use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
@@ -43,7 +43,7 @@ try {
     $con->set_charset('utf8');
 
     JsonResponse::send(200, SettlementVoucherAccounting::book($con, $input, 'exemption_consecutive', $voucherType, $label, AmsUser::guard($con, $input)));
-} catch (InvalidPayloadException|InvalidVoucherWrite $e) {
+} catch (InvalidPayloadException|InvalidComprobanteWrite $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {
     JsonResponse::send(500, ['error' => $e->getMessage()]);

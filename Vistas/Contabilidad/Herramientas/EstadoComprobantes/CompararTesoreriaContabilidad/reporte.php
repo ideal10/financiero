@@ -1,5 +1,5 @@
 <?php headerAdmin($data); ?>
-    <?php $isTransfer = $data['fuente'] === Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherSource::BankTransfer; ?>
+    <?php $isTransfer = $data['fuente'] === Modules\Contabilidad\ComparacionTesoreria\ComparacionTesoreriaSource::BankTransfer; ?>
     <input type="hidden" id="fuente-comparacion" value="<?= htmlspecialchars($data['fuente']->value, ENT_QUOTES, 'UTF-8') ?>" data-url="<?= htmlspecialchars($data['url_reporte'], ENT_QUOTES, 'UTF-8') ?>">
     <div v-show="!isFiltrosOcultos">
         <div class="d-flex flex-wrap">

@@ -41,8 +41,8 @@
          * guardarComprobante().
          */
         public static function setComprobanteCab($data){
-            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
-                new \Modules\Contabilidad\Comprobante\VoucherKey((int) $data["comprobante"], (int) $data["consecutivo"]),
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+                new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $data["comprobante"], (int) $data["consecutivo"]),
                 (string) $data["fecha"],
                 (string) $data["concepto"],
                 (bool) ($data["reflejar"] ?? false)
@@ -64,7 +64,7 @@
             $orden = $data['orden'] ?? "";
             $empleado = $data['empleado'] ?? "";
 
-            $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $data['comprobante'], (int) $data['consecutivo']));
+            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $data['comprobante'], (int) $data['consecutivo']));
             $strDescripcion = (string) $data['descripcion'];
             $lineas = 0;
             foreach($arrConcepto as $concepto){

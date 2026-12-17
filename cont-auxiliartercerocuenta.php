@@ -9,7 +9,7 @@
  * docs/es/auxiliar-tercero-cuenta.md.
  */
 require __DIR__.'/vendor/autoload.php';
-$filters = Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerRequest::fromLegacyLink($_GET);
+$filters = Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaRequest::fromLegacyLink($_GET);
 header('Location: contabilidad/reportes/auxiliar-tercero-cuenta'.($filters === [] ? '' : '?'.http_build_query($filters)));
 exit;
 ?>

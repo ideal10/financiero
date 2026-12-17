@@ -917,7 +917,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 				/* The transfer's voucher (type 10, number $consec) is written through VoucherStore, in the transfer's transaction. */
 				$linkbd->begin_transaction();
 				$lineasComprobante = [];
-				$guardComprobante = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+				$guardComprobante = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']);
 
 				$idcomp = selconsecutivo('tesotraslados_cab', 'id_comp');
 				$idtraslados = selconsecutivo('tesotraslados_cab', 'id_consignacion');
@@ -932,25 +932,25 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						//**** consignacion  BANCARIA*****
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos'][$x]);
-						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", 0.0, round((float) $_POST['dvalores'][$x], 2));
+						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", 0.0, round((float) $_POST['dvalores'][$x], 2));
 						//*** Cuenta CAJA **
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos2'][$x]);
-						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaAux, (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}", round((float) $_POST['dvalores'][$x], 2), 0.0);
+						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaAux, (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}", round((float) $_POST['dvalores'][$x], 2), 0.0);
 						if ($_POST['dccs'][$x] != $_POST['dccs2'][$x]) {
 							//**** consignacion  BANCARIA*****
 							
 							$cuentapatrimonio1 = trim(buscarcuentapatrimonio($_POST['dccs'][$x]));
-							$lineasComprobante[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentapatrimonio1, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $_POST['dvalores'][$x], 2), 0.0);
+							$lineasComprobante[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentapatrimonio1, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $_POST['dvalores'][$x], 2), 0.0);
 							//*** Cuenta CAJA **
 							$cuentapatrimonio2 = trim(buscarcuentapatrimonio($_POST['dccs2'][$x]));
-							$lineasComprobante[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentapatrimonio2, (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}", 0.0, round((float) $_POST['dvalores'][$x], 2));
+							$lineasComprobante[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentapatrimonio2, (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}", 0.0, round((float) $_POST['dvalores'][$x], 2));
 						}
 					}
 					$errorComprobante = '';
 					try {
-						(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->create(10, (int) $consec, $fechaf, (string) $_POST['concepto'], $lineasComprobante, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, $guardComprobante);
-					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+						(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->create(10, (int) $consec, $fechaf, (string) $_POST['concepto'], $lineasComprobante, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, $guardComprobante);
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$errorComprobante = $e->getMessage();
 					}
 					if ($errorComprobante !== '') {
@@ -1023,27 +1023,27 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 						$credito = $_POST['dvalores'][$x];
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos'][$x]);
-						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $debito, 2), round((float) $credito, 2));
+						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $debito, 2), round((float) $credito, 2));
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['cuentatraslado']);
-						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $credito, 2), round((float) $debito, 2));
+						$lineasComprobante[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $credito, 2), round((float) $debito, 2));
 						$debito = $_POST['dvalores'][$x];
 						$credito = 0;
 						$cuentaAux = '';
 						$cuentaAux = trim($_POST['dbancos2'][$x]);
-						$lineasSalida[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $debito, 2), round((float) $credito, 2));
+						$lineasSalida[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $debito, 2), round((float) $credito, 2));
 						$sqlct = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 						$resct = mysqli_query($linkmulti, $sqlct);
 						$rowct = ($resct ? mysqli_fetch_row($resct) : null);
 						$cuentaAux = '';
 						$cuentaAux = trim($rowct[0]);
-						$lineasSalida[] = \Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $credito, 2), round((float) $debito, 2));
+						$lineasSalida[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaAux, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], "Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}", round((float) $credito, 2), round((float) $debito, 2));
 					}
 					$errorComprobante = '';
 					try {
-						(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->create(10, (int) $consec, $fechaf, (string) $_POST['concepto'], $lineasComprobante, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, $guardComprobante);
-						(new \Modules\Contabilidad\Comprobante\VoucherStore($linkmulti))->create(10, (int) $consecsal, $fechaf, (string) $_POST['concepto'], $lineasSalida, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, $guardComprobante);
-					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+						(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->create(10, (int) $consec, $fechaf, (string) $_POST['concepto'], $lineasComprobante, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, $guardComprobante);
+						(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkmulti))->create(10, (int) $consecsal, $fechaf, (string) $_POST['concepto'], $lineasSalida, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, $guardComprobante);
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$errorComprobante = $e->getMessage();
 					}
 					if ($errorComprobante !== '') {
@@ -1121,10 +1121,10 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 			$sqlr = "INSERT INTO tesotraslados_cab(id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$vid', '$vidAux', '$fechaf', '$vigendAux', 'R','$vconcepto','$vorigenAux', '401', 0, '', '$vusurio')";
 			mysqli_query($linkbd, $sqlr);
 			try {
-				(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->addReversal(new \Modules\Contabilidad\Comprobante\VoucherKey(10, (int) $vid), $fechaf, (string) $vconcepto, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+				(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->addReversal(new \Modules\Contabilidad\Comprobante\ComprobanteKey(10, (int) $vid), $fechaf, (string) $vconcepto, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 				$linkbd->commit();
 				cargartrazas('conta', 'comprobante_cab', 'insert', $vid, '2010', $vid, '', $vconcepto, 'VoucherStore::addReversal 10 ' . $vid);
-			} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+			} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 				$linkbd->rollback();
 				echo "
 					<script>

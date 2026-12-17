@@ -61,7 +61,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessCalculator`, con las
+`Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosCalculator`, con las
 consultas legacy tal cual, sobre los comprobantes activos (`estado = 1`) y las
 cuentas de `1` a `9999999999999`, cortadas al largo del quinto nivel activo de
 `nivelesctas` (9 dígitos en todas las entidades):

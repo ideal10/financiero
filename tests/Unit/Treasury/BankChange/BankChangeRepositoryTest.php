@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\BankChange;
 
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankChangeRecorder;
 use App\Treasury\BankChange\BankChangeRepository;
@@ -320,7 +320,7 @@ final class BankChangeRepositoryTest extends TestCase
 
     private function recorder(mysqli $con): BankChangeRecorder
     {
-        return new BankChangeRecorder(new BankChangeRepository($con), new ClosedPeriod($con));
+        return new BankChangeRecorder(new BankChangeRepository($con), new PeriodoCerrado($con));
     }
 
     private function audit(): AuditContext
@@ -335,7 +335,7 @@ final class BankChangeRepositoryTest extends TestCase
 
     private function payrollRecorder(mysqli $con): BankChangeRecorder
     {
-        return new BankChangeRecorder($this->payroll($con), new ClosedPeriod($con));
+        return new BankChangeRecorder($this->payroll($con), new PeriodoCerrado($con));
     }
 
     /**

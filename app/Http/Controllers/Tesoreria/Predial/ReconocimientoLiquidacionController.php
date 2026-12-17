@@ -79,7 +79,7 @@ class ReconocimientoLiquidacionController extends Controller
                     $arrResponse = ["status" => true,"msg" => "Datos restaurados correctamente."];
 
                     $this->model->commit();
-                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $this->model->rollback();
                     $arrResponse = ["status" => false,"msg" => "No se restauró el reconocimiento: ".$e->getMessage()];
                 } catch (Exception $e) {
@@ -111,7 +111,7 @@ class ReconocimientoLiquidacionController extends Controller
                     $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente."];
 
                     $this->model->commit();
-                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $this->model->rollback();
                     $arrResponse = ["status" => false,"msg" => "No se guardó el reconocimiento: ".$e->getMessage()];
                 } catch (Exception $e) {

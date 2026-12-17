@@ -56,7 +56,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\InconsistenciasDetalle\VoucherLineIssuesCalculator`
+Lo calcula `Modules\Contabilidad\InconsistenciasDetalle\InconsistenciasDetalleCalculator`
 (`withoutAccount()` y `annulled()`), con las consultas legacy:
 
 - `SELECT *` de las líneas unidas con su comprobante por tipo y número, con

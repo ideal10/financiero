@@ -56,9 +56,9 @@ Sin concepto de IVA la tasa es 0.
 
 ### Al guardar
 
-1. Revisa el periodo cerrado del usuario (`bloqueos()`, `Modules\Contabilidad\ClosedPeriod`).
+1. Revisa el periodo cerrado del usuario (`bloqueos()`, `Modules\Contabilidad\PeriodoCerrado`).
 2. Toma el número siguiente: `MAX(id_recaudo) + 1`.
-3. Escribe el comprobante tipo **41** con `Modules\Contabilidad\Comprobante\VoucherStore`:
+3. Escribe el comprobante tipo **41** con `Modules\Contabilidad\Comprobante\ComprobanteStore`:
    débitos y créditos del encabezado iguales a la suma de sus líneas. Si las
    líneas no cuadran no se guarda nada ("La diferencia del comprobante debe
    ser siempre 0…"). Sin líneas (sin causación, o ingresos sin concepto

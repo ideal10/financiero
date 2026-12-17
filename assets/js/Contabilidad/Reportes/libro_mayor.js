@@ -74,7 +74,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see Modules\Contabilidad\LibroMayor\GeneralLedgerRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\LibroMayor\LibroMayorRequest). */
         filtros() {
             return {
                 nivel: this.objFiltros.nivel,

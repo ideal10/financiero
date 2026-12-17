@@ -158,8 +158,8 @@ date_default_timezone_set("America/Bogota");
 							 * VoucherStore: its lines are written again with these two added. An invoice
 							 * without an active voucher is reported instead of getting lines with no header.
 							 */
-							$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $tipoComp, (int) $factura);
-							$voucherStore = new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $tipoComp, (int) $factura);
+							$voucherStore = new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd);
 							$cabecera = $voucherStore->reader()->activeHeader($voucherKey);
 							if ($cabecera === null) {
 								$erroresReflejo[] = "$factura: La factura no tiene un comprobante activo";
@@ -167,10 +167,10 @@ date_default_timezone_set("America/Bogota");
 								try {
 									$voucherStore->update($voucherKey, $cabecera->date, $cabecera->concept, [
 										...$voucherStore->reader()->lines($voucherKey),
-										\Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaDeb, (string) $documento, '02', 'Pago por anticipo', (float) $valor, 0.0),
-										\Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaCred, (string) $documento, '02', 'Pago por anticipo', 0.0, (float) $valor),
-									], \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
-								} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+										\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaDeb, (string) $documento, '02', 'Pago por anticipo', (float) $valor, 0.0),
+										\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaCred, (string) $documento, '02', 'Pago por anticipo', 0.0, (float) $valor),
+									], \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) ($_SESSION['cedulausu'] ?? '')));
+								} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 									$erroresReflejo[] = "$factura: " . $e->getMessage();
 								}
 							}

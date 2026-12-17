@@ -94,7 +94,7 @@ no revisaban permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComparacionRecibosCaja\CashReceiptVoucherComparisonCalculator`,
+`Modules\Contabilidad\ComparacionRecibosCaja\ComparacionRecibosCajaCalculator`,
 con las consultas legacy: una para los recibos y, por cada uno, una para las
 sumas del comprobante unido a su encabezado y el estado de este. Los ids de
 tesorería son `FLOAT` (o `DOUBLE`) y los del comprobante `DOUBLE`: se comparan
@@ -192,8 +192,8 @@ contabilidad y comprobante que abre.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionRecibosCaja/`: `CashReceiptVoucherComparisonCalculator`, `CashReceiptVoucherComparisonEntry`, `CashReceiptVoucherComparisonStatus`, `CashReceiptVoucherSource` |
-| Excel | `modules/Contabilidad/ComparacionRecibosCaja/CashReceiptVoucherComparisonSpreadsheet.php` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
+| Excel | `modules/Contabilidad/ComparacionRecibosCaja/ComparacionRecibosCajaSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-recibos-caja` y `comparar-recaudo-servicios-publicos` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidad/reporte.php` |

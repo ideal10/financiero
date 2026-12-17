@@ -409,7 +409,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$sqlAnulaAcuerdo = "UPDATE srvacuerdos_pago SET estado = 'N' WHERE id = $consecutivoAcuerdo";
 						mysqli_query($linkbd, $sqlAnulaAcuerdo);
 
-						$voucherAnnul = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(39, (int) $consecutivoAcuerdo), $linkbd, (string) $_SESSION['cedulausu']);
+						$voucherAnnul = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(39, (int) $consecutivoAcuerdo), $linkbd, (string) $_SESSION['cedulausu']);
 
 						if ($voucherAnnul['status']) {
 							$sqlEstadoFactura = "UPDATE srvcortes_detalle SET estado_pago = 'S' WHERE numero_facturacion = $numeroFactura";

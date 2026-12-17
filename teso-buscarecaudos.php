@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				/* The voucher (type 2) is annulled through VoucherStore, header and lines keeping their amounts, in one transaction with the settlement. */
 				$linkbd->begin_transaction();
-				$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(2, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(2, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
 				if (!$resultado['status']) {
 					$linkbd->rollback();
 					echo "<script>Swal.fire({icon: 'error', title: 'Error', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";

@@ -460,9 +460,9 @@ date_default_timezone_set("America/Bogota");
 				$esta = 0;
 			}
 			//***cabecera comprobante
-			$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(14, (int) $consec);
-			\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
-			$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+			$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(14, (int) $consec);
+			\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+			$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 			$linkbd->begin_transaction();
 			//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 			if (\App\LegacyNumber::of($_POST['medioDePago']) != 2) {
@@ -486,10 +486,10 @@ date_default_timezone_set("America/Bogota");
 							if ($rowc[6] == "S") {
 								$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valordeb = 0;
-								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 								$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valorcred = 0;
-								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 							}
 						}
 					}
@@ -519,14 +519,14 @@ date_default_timezone_set("America/Bogota");
 								if ($rowc[6] == 'S') {
 									$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valordeb = 0;
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 									//echo "<br>".$sqlr;
 									$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									$valorcred = 0;
 									$sqlrMedioPago = "SELECT cuentacontable FROM tesomediodepago WHERE id='$_POST[medioDePagosgr]' AND estado='S'";
 									$resMedioPago = mysqli_query($linkbd, $sqlrMedioPago);
 									$rowMedioPago = $resMedioPago instanceof \mysqli_result ? mysqli_fetch_row($resMedioPago) : null;
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) ($rowMedioPago[0] ?? ''), (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 
 									$sqlrBanco = "select tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.cuenta='$rowMedioPago[0]' and tesobancosctas.estado='S' ";
 									$resBanco = mysqli_query($linkbd, $sqlrBanco);
@@ -545,16 +545,16 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 			}
 			if ($draft->lines() !== []) {
-				$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $esta == 1);
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $esta == 1);
 			} else {
 				/* Without lines (e.g. payment by SGR without a payment method) there is no voucher: the stored one is deleted. */
-				\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+				\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 				$resultado = ['status' => true, 'msg' => ''];
 				try {
-					if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-						(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+						(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 					}
-				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 					$resultado = ['status' => false, 'msg' => $e->getMessage()];
 				}
 			}

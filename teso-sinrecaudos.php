@@ -664,9 +664,9 @@ titlepag();
 				}
 
 				/* The voucher (type 26, the settlement's number) is written through VoucherStore, in one transaction with the settlement: closed period, balance, unique number. */
-				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(26, (int) $consec);
-				\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $conceptoCont));
-				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(26, (int) $consec);
+				\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $conceptoCont));
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
@@ -695,7 +695,7 @@ titlepag();
 									$valordeb = 0;
 								}
 
-								$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Causacion " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Causacion " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 								//echo "Conc: $sqlr <br>";
 							}
 						}
@@ -705,14 +705,14 @@ titlepag();
 				$linkbd->begin_transaction();
 				/* A settlement that does not require accounting causation has no lines and gets no voucher (id_comp 0). */
 				if ($draft->lines() === []) {
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					$idcomp = 0;
 					$voucherError = null;
 				} else {
 					try {
-						$idcomp = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']))->headerId;
+						$idcomp = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']))->headerId;
 						$voucherError = null;
-					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$linkbd->rollback();
 						$voucherError = $e->getMessage();
 					}

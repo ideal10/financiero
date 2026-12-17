@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Contabilidad\Herramientas;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\CatalogoCuentas\AccountLevel;
-use Modules\Contabilidad\CatalogoCuentas\AccountLevelRepository;
-use Modules\Contabilidad\CatalogoCuentas\AccountLevels;
-use Modules\Contabilidad\CatalogoCuentas\InvalidAccountLevels;
+use Modules\Contabilidad\CatalogoCuentas\NivelCuenta;
+use Modules\Contabilidad\CatalogoCuentas\NivelCuentaRepository;
+use Modules\Contabilidad\CatalogoCuentas\NivelesCuenta;
+use Modules\Contabilidad\CatalogoCuentas\InvalidNivelesCuenta;
 use App\Audit\AuditContext;
 use App\Database;
 
@@ -71,18 +71,18 @@ class NivelCuentasController extends Controller
     }
 
     /**
-     * POST niveles (see Modules\Contabilidad\CatalogoCuentas\AccountLevels::fromInput()).
+     * POST niveles (see Modules\Contabilidad\CatalogoCuentas\NivelesCuenta::fromInput()).
      */
     public function guardar(): void
     {
         $this->requirePermission('w', json: true);
 
         try {
-            $levels = AccountLevels::fromInput($_POST);
-        } catch (InvalidAccountLevels $e) {
+            $levels = NivelesCuenta::fromInput($_POST);
+        } catch (InvalidNivelesCuenta $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
-        (new AccountLevelRepository(Database::mysqli()))->save($levels, $this->auditContext());
+        (new NivelCuentaRepository(Database::mysqli()))->save($levels, $this->auditContext());
 
         $this->respond(['status' => true, 'msg' => 'Se han actualizado los niveles de cuentas.', 'niveles' => $this->storedLevels()]);
     }
@@ -93,8 +93,8 @@ class NivelCuentasController extends Controller
     private function storedLevels(): array
     {
         return array_map(
-            fn (AccountLevel $level): array => ['level' => $level->level, 'digits' => $level->digits, 'positions' => $level->positions],
-            (new AccountLevelRepository(Database::mysqli()))->all(),
+            fn (NivelCuenta $level): array => ['level' => $level->level, 'digits' => $level->digits, 'positions' => $level->positions],
+            (new NivelCuentaRepository(Database::mysqli()))->all(),
         );
     }
 

@@ -111,8 +111,8 @@
 			$this->intTipoComp = $intTipoComp;
 			$this->intValor = (float)($intValor ?? 0);
 
-			\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
-				new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intTipoComp, (int) $this->strLiquidacion),
+			\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+				new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->intTipoComp, (int) $this->strLiquidacion),
 				$this->strFecha,
 				$this->strDescripcion
 			);
@@ -124,7 +124,7 @@
 		 * insertComprobanteCab() or updateComprobanteCab() and writes it
 		 * through VoucherStore for $strUsuario.
 		 *
-		 * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
+		 * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher is refused
 		 */
 		public function insertComprobanteDet(int $strLiquidacion, array $arrData, array $detalles, string $strUsuario = ""){
 			$this->strLiquidacion = $strLiquidacion;
@@ -143,8 +143,8 @@
 			$this->strCuentaContableBanco = $reBanco['cuenta'] ?? '';
 			
 
-			$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(43, (int) $this->strLiquidacion);
-			$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+			$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(43, (int) $this->strLiquidacion);
+			$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 
 			//********Comprobante contable sanciones
 			if((float)$this->intValorSanciones > 0){
@@ -159,7 +159,7 @@
 					}
 				}
 				
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 					(string) $this->strCuentaContableBanco,
 					(string) $this->strTerceroRecaudo,
 					'01',
@@ -168,7 +168,7 @@
 					0.0
 				));
 
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 					(string) $this->strCuentaContable,
 					(string) $this->strTerceroRecaudo,
 					'01',
@@ -191,7 +191,7 @@
 					}
 				}
 
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 					(string) $this->strCuentaContableBanco,
 					(string) $this->strTerceroRecaudo,
 					'01',
@@ -200,7 +200,7 @@
 					0.0
 				));
 
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 					(string) $this->strCuentaContable,
 					(string) $this->strTerceroRecaudo,
 					'01',
@@ -228,7 +228,7 @@
 				$this->intValor = (float)($det['valor'] ?? 0);
 				$this->strTerceroRecaudo = $det['documento'];
 
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 					(string) $this->strCuentaContableBanco,
 					(string) $this->strTerceroRecaudo,
 					'01',
@@ -237,7 +237,7 @@
 					0.0
 				));
 
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 					(string) $this->strCuentaContable,
 					(string) $this->strTerceroRecaudo,
 					'01',
@@ -248,10 +248,10 @@
 			}
 
 			$con = \App\Database::mysqli();
-			\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save(
+			\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save(
 				$voucherKey,
 				$con,
-				\Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
+				\Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
 			);
 		}
 
@@ -330,8 +330,8 @@
 			$this->strObjeto = $data['objeto'];
 			
 
-			\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
-				new \Modules\Contabilidad\Comprobante\VoucherKey(43, (int) $this->intIdEditar),
+			\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+				new \Modules\Contabilidad\Comprobante\ComprobanteKey(43, (int) $this->intIdEditar),
 				$this->strFecha,
 				$this->strObjeto,
 				replaces: true
@@ -437,18 +437,18 @@
 		 * Annuls the withholding and its type 43 voucher (header and lines,
 		 * through VoucherStore, for $strUsuario).
 		 *
-		 * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
+		 * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher is refused
 		 */
 		public function updateAnular(int $intConsecutivo, string $strUsuario = ""){
 			$this->intConsecutivo = $intConsecutivo;
 			$request = $this->update("UPDATE tesoindustriaretenciones_cab SET estado = ? WHERE id = ?", ['N', $this->intConsecutivo]);
 			$request = $this->update("UPDATE tesoindustriaretenciones_det SET estado = ? WHERE id_cab = ?", ['N', $this->intConsecutivo]);
 			$con = \App\Database::mysqli();
-			$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(43, (int) $this->intConsecutivo);
-			if((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($voucherKey)){
-				(new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul(
+			$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(43, (int) $this->intConsecutivo);
+			if((new \Modules\Contabilidad\Comprobante\ComprobanteReader($con))->activeHeaderExists($voucherKey)){
+				(new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))->annul(
 					$voucherKey,
-					\Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
+					\Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
 				);
 			}
 			$request = $this->delete("DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = ?", [$this->intConsecutivo]);

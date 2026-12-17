@@ -169,7 +169,7 @@ entradas, rubros, totales y repeticiones.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/TrazabilidadAlmacen/`: `StockPurchaseTraceCalculator`, `StockPurchaseTrace`, `TracedDocument`, `WarehouseEntryTraceCalculator`, `WarehouseEntryTrace`, `WarehouseEntryDestination`, `TraceFormat` |
-| Reportes y filtros | `WarehouseTraceabilityReport` (las dos pantallas), `WarehouseTraceabilityCriteria` y `Modules\Contabilidad\VoucherReportRequest::dateRange()` |
+| Reportes y filtros | `WarehouseTraceabilityReport` (las dos pantallas), `WarehouseTraceabilityCriteria` y `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
 | Excel | `StockPurchaseTraceSpreadsheet` y `WarehouseEntryTraceSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `reporte`) |
 | Rutas | `routes/contabilidad.php`: `trazabilidad-radicados` y `trazabilidad-entradas-almacen` |

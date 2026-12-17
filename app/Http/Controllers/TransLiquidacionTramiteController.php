@@ -124,7 +124,7 @@ class TransLiquidacionTramiteController extends Controller
                                 $arrGuardado = $request > 0 ? $this->model->saveComprobanteLiquidacion($intConsecutivo, $intIdRecaudo, $_SESSION['cedulausu']) : ["status" => false,"msg" => ""];
                                 if (!$arrGuardado['status']) {
                                     $this->model->rollBack();
-                                    \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget(new \Modules\Contabilidad\Comprobante\VoucherKey(86, $intConsecutivo));
+                                    \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget(new \Modules\Contabilidad\Comprobante\ComprobanteKey(86, $intConsecutivo));
                                     $arrResponse = ["status" => false,"msg" => $request > 0 ? "No se guardó la liquidación: ".$arrGuardado['msg'] : "Error en el detalle"];
                                 } else {
                                     $this->model->commit();

@@ -144,7 +144,7 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
   (user, tenant, fiscal year), never read from globals inside the class. The
   controller or page passes `$_SESSION` / `$_POST` values in.
 - Write `comprobante_cab` / `comprobante_det` **only** through
-  `Modules\Contabilidad\Comprobante\VoucherStore` (legacy screens: `setComprobanteCab()` /
+  `Modules\Contabilidad\Comprobante\ComprobanteStore` (legacy screens: `setComprobanteCab()` /
   `setComprobanteDet()` then `guardarComprobante()`). A test fails if anything
   else writes them. See [docs/es/comprobantes.md](docs/es/comprobantes.md).
 

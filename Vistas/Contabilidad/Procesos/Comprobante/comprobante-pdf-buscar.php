@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the PDF of the voucher search screen is now
- * Modules\Contabilidad\Comprobante\VoucherPdf, built from the stored voucher instead of
+ * Modules\Contabilidad\Comprobante\ComprobantePdf, built from the stored voucher instead of
  * the lines the browser posted; Comprobante::pdfBuscar() no longer renders
  * this view.
  */

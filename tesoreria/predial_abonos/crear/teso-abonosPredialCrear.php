@@ -69,7 +69,7 @@
                             try {
                                 $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$request);
-                            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                                 $arrResponse = array("status"=>false,"msg"=>"No se guardó el abono: ".$e->getMessage());
                             } catch (\Throwable $e) {
                                 $arrResponse = array("status"=>false,"msg"=>$this->errorMessage($e));
@@ -85,7 +85,7 @@
                             try {
                                 $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
                                 $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$request);
-                            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                                 $arrResponse = array("status"=>false,"msg"=>"No se reversó el abono: ".$e->getMessage());
                             } catch (\Throwable $e) {
                                 $arrResponse = array("status"=>false,"msg"=>$this->errorMessage($e));

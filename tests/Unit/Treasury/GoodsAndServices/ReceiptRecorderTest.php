@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\GoodsAndServices\Receipt;
@@ -147,7 +147,7 @@ final class ReceiptRecorderTest extends TestCase
         try {
             $this->record($con, $this->receipt([$this->line('01', 1000.0)]));
             $this->fail('It saved in a closed period.');
-        } catch (InvalidVoucherWrite $e) {
+        } catch (InvalidComprobanteWrite $e) {
             $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
         }
 
@@ -213,7 +213,7 @@ final class ReceiptRecorderTest extends TestCase
 
     private function guard(mysqli $con): WriteGuard
     {
-        return WriteGuard::forUser(new ClosedPeriod($con), 'jdoe');
+        return WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe');
     }
 
     /**

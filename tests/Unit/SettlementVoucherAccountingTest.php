@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
@@ -204,7 +204,7 @@ final class SettlementVoucherAccountingTest extends TestCase
         try {
             SettlementVoucherAccounting::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
             $this->fail('A voucher was booked in a closed period.');
-        } catch (InvalidVoucherWrite $e) {
+        } catch (InvalidComprobanteWrite $e) {
             $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
         }
 
@@ -263,7 +263,7 @@ final class SettlementVoucherAccountingTest extends TestCase
             $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1001', '2020-01-01')");
         }
 
-        return WriteGuard::forUser(new ClosedPeriod($con), '1001');
+        return WriteGuard::forUser(new PeriodoCerrado($con), '1001');
     }
 
     /**

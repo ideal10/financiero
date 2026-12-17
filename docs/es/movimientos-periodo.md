@@ -65,7 +65,7 @@ apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCalculator`, con la
+Lo calcula `Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCalculator`, con la
 consulta legacy tal cual (`SELECT DISTINCT *` sobre `comprobante_cab` y
 `comprobante_det`):
 

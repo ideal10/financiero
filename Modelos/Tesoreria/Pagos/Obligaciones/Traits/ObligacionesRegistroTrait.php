@@ -261,15 +261,15 @@ trait ObligacionesRegistroTrait
      * Writes the voucher opened for the obligation and keeps its header row
      * id in tesoordenpago.id_comp, as the legacy order screen does.
      *
-     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite
+     * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite
      */
     private function guardarComprobante(string $strUsuario): void
     {
         $con = \App\Database::mysqli();
-        $stored = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save(
-            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->tipoComprobante, (int) $this->idOrden),
+        $stored = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->tipoComprobante, (int) $this->idOrden),
             $con,
-            \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
+            \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
         );
         $this->comprobante = $stored->headerId;
         $this->update(

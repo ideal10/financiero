@@ -147,7 +147,7 @@ class OtrosRecaudosModel extends Mysql{
                     $porcentaje = $ingreso['porcentaje'] / 100;
                     $valorPorcentuado = round(($item['valor'] * $porcentaje), 2);
 
-                    $lineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of(
+                    $lineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
                         (string) $cuentaDebito,
                         (string) $cabecera['documento_tercero'],
                         (string) $centroCosto,
@@ -156,7 +156,7 @@ class OtrosRecaudosModel extends Mysql{
                         0.0
                     );
 
-                    $lineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of(
+                    $lineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
                         (string) $cuentaCredito,
                         (string) $cabecera['documento_tercero'],
                         (string) $centroCosto,
@@ -169,14 +169,14 @@ class OtrosRecaudosModel extends Mysql{
 
             // The voucher is written through the store before the collection commits.
             $conexion = \App\Database::mysqli();
-            (new \Modules\Contabilidad\Comprobante\VoucherStore($conexion))->create(
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($conexion))->create(
                 $this->tipoComprobante,
                 (int) $id,
                 $cabecera['fecha'],
                 replaceChar(strClean($cabecera['concepto'])),
                 $lineas,
-                \Modules\Contabilidad\Comprobante\HeaderTotals::Full,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conexion), $usuario)
+                \Modules\Contabilidad\Comprobante\CabeceraTotals::Full,
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conexion), $usuario)
             );
 
             $idFuncion = getIdFuncionAuditoria('teso_funciones', 'Otros Recaudos');
@@ -185,7 +185,7 @@ class OtrosRecaudosModel extends Mysql{
             $this->commit();
             return ["status" => true, "msg" => "Otro cobro guardado con exito", "id" => $id];
 
-        } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+        } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
             $this->rollBack();
             return ["status" => false, "msg" => "No se guardó el recaudo: " . $e->getMessage()];
         } catch (Exception $e) {
@@ -321,8 +321,8 @@ class OtrosRecaudosModel extends Mysql{
             $sqlRecaudo = "UPDATE tesorecaudos SET estado = ? WHERE id_recaudo = $id";
             $this->update($sqlRecaudo, ['N']);
 
-            $anulado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
-                new \Modules\Contabilidad\Comprobante\VoucherKey($this->tipoComprobante, (int) $id),
+            $anulado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+                new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->tipoComprobante, (int) $id),
                 \App\Database::mysqli(),
                 $usuario
             );

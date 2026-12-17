@@ -57,7 +57,7 @@ página legacy.
 
 ### Cómo calcula
 
-Lo calcula `Modules\Contabilidad\LibroMayor\GeneralLedgerCalculator` sobre los
+Lo calcula `Modules\Contabilidad\LibroMayor\LibroMayorCalculator` sobre los
 comprobantes activos (`estado = 1`) y solo con las líneas que tienen débito o
 crédito mayor que cero. Las cuentas se cortan a los dígitos del nivel. Para el
 mes escogido suma:
@@ -169,7 +169,7 @@ La página legacy no tenía esta opción.
 
 ### Cómo calcula
 
-Lo calcula `Modules\Contabilidad\LibroDiario\GeneralJournalCalculator` con la
+Lo calcula `Modules\Contabilidad\LibroDiario\LibroDiarioCalculator` con la
 consulta legacy del orden por fecha:
 
 - comprobantes activos (`estado = 1`) con fecha en el mes, sin los tipos 7,
@@ -272,9 +272,9 @@ san_juan, santa_rosalia y financiero):
 | Filtros y exportaciones del libro mayor | `GeneralLedgerRequest`, `GeneralLedgerSpreadsheet`, `GeneralLedgerPdf`, `GeneralLedgerCsv` |
 | Cálculo del libro diario | `modules/Contabilidad/LibroDiario/`: `GeneralJournalCalculator`, `GeneralJournalCriteria`, `GeneralJournalOrder`, `GeneralJournalEntry`, `GeneralJournalResult` |
 | Filtros y exportaciones del libro diario | `GeneralJournalRequest`, `GeneralJournalSpreadsheet`, `GeneralJournalPdf`, `GeneralJournalCsv` |
-| Compartido | `Modules\Contabilidad\BalancePrueba\Amount`, `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\MonthRepository`, `Modules\Contabilidad\UnlockedYearRepository`, `Modules\Contabilidad\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\BalancePrueba\Valor`, `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\MesRepository`, `Modules\Contabilidad\VigenciaDesbloqueadaRepository`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/LibrosOficialesController.php`, `LibroMayorController.php`, `LibroDiarioController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/libros-oficiales/menu`, `libro-mayor`, `libro-diario` |
 | Vistas | `Vistas/Contabilidad/Reportes/LibrosOficiales/menu.php`, `LibroMayor/reporte.php`, `LibroDiario/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/libro_mayor.js` y `libro_diario.js` |
-| Tests | `tests/Unit/Modules/Contabilidad/LibroMayor/`, `tests/Unit/Modules/Contabilidad/LibroDiario/`, `tests/Unit/Modules/Contabilidad/UnlockedYearRepositoryTest.php` |
+| Tests | `tests/Unit/Modules/Contabilidad/LibroMayor/`, `tests/Unit/Modules/Contabilidad/LibroDiario/`, `tests/Unit/Modules/Contabilidad/VigenciaDesbloqueadaRepositoryTest.php` |

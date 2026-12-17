@@ -162,7 +162,7 @@ class RetencionesController extends Controller
                         }
                     }
                     $this->model->commit();
-                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $this->model->rollBack();
                     $arrResponse = ["status" => false,"msg" => "No se guardó la retención: ".$e->getMessage()];
                 } catch (\Throwable $th) {
@@ -219,7 +219,7 @@ class RetencionesController extends Controller
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         }
                         $this->model->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $this->model->rollBack();
                         $arrResponse = ["status" => false,"msg" => "No se guardó la retención: ".$e->getMessage()];
                     } catch (\Throwable $th) {
@@ -296,7 +296,7 @@ class RetencionesController extends Controller
                         } else {
                             $arrResponse = ["status" => true,"msg" => "El egreso se anuló correctamente."];
                         }
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $this->model->rollBack();
                         $arrResponse = ["status" => false,"msg" => "No se anuló la retención: ".$e->getMessage()];
                     } catch (\Throwable $th) {

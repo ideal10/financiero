@@ -162,7 +162,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosRequest). */
         filtros() {
             return {
                 ...this.objFiltros,

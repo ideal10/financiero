@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\AccountSearch;
-use Modules\Contabilidad\CostCenterRepository;
-use Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerCalculator;
-use Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerRequest;
-use Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerResult;
-use Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerSpreadsheet;
-use Modules\Contabilidad\ThirdPartySearch;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaCalculator;
+use Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaRequest;
+use Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaResult;
+use Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaSpreadsheet;
+use Modules\Contabilidad\TerceroSearch;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -76,11 +76,11 @@ class AuxiliarTerceroCuentaController extends Controller
         $this->requirePermission(json: true);
 
         $connection = Database::mysqli();
-        $calculator = new ThirdPartyLedgerCalculator($connection);
+        $calculator = new AuxiliarTerceroCuentaCalculator($connection);
         $name = fn (string $key, callable $lookup): string => ($value = trim((string) ($_POST[$key] ?? ''))) === '' ? '' : $lookup($value);
         $this->respond([
             'status' => true,
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository($connection))->active(),
             'nombre_tercero' => $name('tercero', $calculator->thirdPartyName(...)),
             'nombre_cuenta' => $name('cuenta', $calculator->accountName(...)),
             'nombre_cuenta2' => $name('cuenta2', $calculator->accountName(...)),
@@ -88,7 +88,7 @@ class AuxiliarTerceroCuentaController extends Controller
     }
 
     /**
-     * POST the filters (see ThirdPartyLedgerRequest).
+     * POST the filters (see AuxiliarTerceroCuentaRequest).
      */
     public function getReporte(): void
     {
@@ -114,20 +114,20 @@ class AuxiliarTerceroCuentaController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = ThirdPartyLedgerRequest::criteria($_POST);
+            $criteria = AuxiliarTerceroCuentaRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
         $connection = Database::mysqli();
-        $result = (new ThirdPartyLedgerCalculator($connection))->calculate($criteria);
+        $result = (new AuxiliarTerceroCuentaCalculator($connection))->calculate($criteria);
 
         if (($_POST['formato'] ?? '') === 'csv') {
             $this->csv($result);
         }
 
-        $spreadsheet = (new ThirdPartyLedgerSpreadsheet(
+        $spreadsheet = (new AuxiliarTerceroCuentaSpreadsheet(
             Issuer::current($connection),
             $criteria,
             $result,
@@ -135,7 +135,7 @@ class AuxiliarTerceroCuentaController extends Controller
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.ThirdPartyLedgerSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.AuxiliarTerceroCuentaSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -143,13 +143,13 @@ class AuxiliarTerceroCuentaController extends Controller
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose name
-     * has it, each under the Mayor accounts above it (AccountSearch).
+     * has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
@@ -159,15 +159,15 @@ class AuxiliarTerceroCuentaController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): ThirdPartyLedgerResult
+    private function calculate(array $input): AuxiliarTerceroCuentaResult
     {
-        return (new ThirdPartyLedgerCalculator(Database::mysqli()))->calculate(ThirdPartyLedgerRequest::criteria($input));
+        return (new AuxiliarTerceroCuentaCalculator(Database::mysqli()))->calculate(AuxiliarTerceroCuentaRequest::criteria($input));
     }
 
     /**
@@ -175,7 +175,7 @@ class AuxiliarTerceroCuentaController extends Controller
      * semicolons, two decimals with a comma. As there, the TERCERO column
      * holds the third party's name and SALDO ANT holds the new balance.
      */
-    private function csv(ThirdPartyLedgerResult $result): never
+    private function csv(AuxiliarTerceroCuentaResult $result): never
     {
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment;filename="tercerocuenta.csv"');

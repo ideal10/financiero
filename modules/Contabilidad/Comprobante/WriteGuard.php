@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\Comprobante;
 
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 
 /**
  * Who writes a voucher, for the closed-period check every write passes
- * (`bloqueos()` in funciones.inc, Modules\Contabilidad\ClosedPeriod): the user
+ * (`bloqueos()` in funciones.inc, Modules\Contabilidad\PeriodoCerrado): the user
  * must be allowed to change documents of every date the write touches.
  *
  * The only writes without the check are the electronic payments AMS posts
@@ -22,7 +22,7 @@ final readonly class WriteGuard
     public const string USER_REQUIRED = 'No se identificó el usuario que registra el comprobante.';
 
     private function __construct(
-        private ?ClosedPeriod $closedPeriod,
+        private ?PeriodoCerrado $closedPeriod,
         public string $userDocument,
     ) {
     }
@@ -30,7 +30,7 @@ final readonly class WriteGuard
     /**
      * The user's document (`usuarios.cc_usu`, the session's `cedulausu`).
      */
-    public static function forUser(ClosedPeriod $closedPeriod, string $userDocument): self
+    public static function forUser(PeriodoCerrado $closedPeriod, string $userDocument): self
     {
         return new self($closedPeriod, trim($userDocument));
     }
@@ -46,7 +46,7 @@ final readonly class WriteGuard
     /**
      * @param  list<string>  $dates  Y-m-d
      *
-     * @throws InvalidVoucherWrite when the user is missing or may not change one of the dates
+     * @throws InvalidComprobanteWrite when the user is missing or may not change one of the dates
      */
     public function assertOpen(array $dates): void
     {
@@ -54,11 +54,11 @@ final readonly class WriteGuard
             return;
         }
         if ($this->userDocument === '') {
-            throw new InvalidVoucherWrite(self::USER_REQUIRED);
+            throw new InvalidComprobanteWrite(self::USER_REQUIRED);
         }
         foreach (array_unique($dates) as $date) {
             if (! $this->closedPeriod->isOpenFor($this->userDocument, $date)) {
-                throw new InvalidVoucherWrite(self::CLOSED_PERIOD);
+                throw new InvalidComprobanteWrite(self::CLOSED_PERIOD);
             }
         }
     }

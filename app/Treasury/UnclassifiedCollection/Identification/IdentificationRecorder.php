@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Treasury\UnclassifiedCollection\Identification;
 
-use Modules\Contabilidad\UserFiscalYear;
-use Modules\Contabilidad\Comprobante\HeaderTotals;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherLine;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\LegacyNumber;
 use App\Query;
@@ -78,7 +78,7 @@ final class IdentificationRecorder
      * @return array{id: int, voucher: int} the identification's number and its voucher's
      *
      * @throws InvalidIdentification when the collection does not exist or has no bank to show
-     * @throws InvalidVoucherWrite when the voucher store refuses the voucher
+     * @throws InvalidComprobanteWrite when the voucher store refuses the voucher
      */
     public function record(Identification $identification, WriteGuard $guard): array
     {
@@ -109,19 +109,19 @@ final class IdentificationRecorder
     }
 
     /**
-     * @param  list<VoucherLine>  $voucherLines
+     * @param  list<ComprobanteLine>  $voucherLines
      * @return array{id: int, voucher: int}
      */
     private function save(Identification $identification, CollectionToIdentify $collection, array $voucherLines, WriteGuard $guard): array
     {
         $voucher = $this->repository->nextNumber();
-        (new VoucherStore($this->connection))->create(
+        (new ComprobanteStore($this->connection))->create(
             self::VOUCHER_TYPE,
             $voucher,
             $identification->date,
             strtoupper($identification->concept),
             $voucherLines,
-            HeaderTotals::DebitCredit,
+            CabeceraTotals::DebitCredit,
             $guard,
         );
 
@@ -133,7 +133,7 @@ final class IdentificationRecorder
             [
                 $identification->collectionNumber,
                 $identification->date,
-                (new UserFiscalYear($this->connection))->of($guard->userDocument),
+                (new VigenciaUsuario($this->connection))->of($guard->userDocument),
                 $collection->bankHolder,
                 $collection->bankAccountNumber,
                 strtoupper($identification->concept),
@@ -167,7 +167,7 @@ final class IdentificationRecorder
      * its lines).
      *
      * @param  list<IdentificationLine>  $lines
-     * @return list<VoucherLine>
+     * @return list<ComprobanteLine>
      */
     private function voucherLines(int $collectionNumber, string $date, string $concept, string $costCenter, array $lines): array
     {
@@ -207,8 +207,8 @@ final class IdentificationRecorder
                     // The legacy screen compared the cost centers with ==, so "01" and "1" are the same one.
                     if ($costCenter == $account['cc'] && $account['debito'] == 'N') {
                         $value = (float) ($line->amount() * (LegacyNumber::of($income['porcentaje']) / 100));
-                        $voucherLines[] = VoucherLine::of((string) $account['cuenta'], $collection->thirdParty, $costCenter, $detail, $value, 0.0);
-                        $voucherLines[] = VoucherLine::of($collection->bankAccount, $collection->thirdParty, $costCenter, $detail, 0.0, $value);
+                        $voucherLines[] = ComprobanteLine::of((string) $account['cuenta'], $collection->thirdParty, $costCenter, $detail, $value, 0.0);
+                        $voucherLines[] = ComprobanteLine::of($collection->bankAccount, $collection->thirdParty, $costCenter, $detail, 0.0, $value);
                     }
                 }
             }

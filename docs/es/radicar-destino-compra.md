@@ -164,14 +164,14 @@ páginas en todos los casos.
 
 | Pieza | Archivo |
 |---|---|
-| Radicados (búsqueda, lectura y escritura) | `modules/Contabilidad/DestinoCompra/PurchaseDestinationRepository.php` |
-| RPs | `modules/Contabilidad/DestinoCompra/BudgetCommitmentRepository.php` |
-| Reglas de Crear, Actualizar y Anular | `modules/Contabilidad/DestinoCompra/PurchaseDestinationEditor.php` |
-| Destinos, retenciones y cuentas débito | `modules/Contabilidad/DestinoCompra/PurchaseDestinationCatalog.php`, `DebitAccounts.php` |
-| Auditoría | `modules/Contabilidad/DestinoCompra/PurchaseDestinationAudit.php` |
-| JSON de la pantalla | `modules/Contabilidad/DestinoCompra/PurchaseDestinationScreen.php` |
-| Filtros | `modules/Contabilidad/DestinoCompra/PurchaseDestinationSearch.php` |
-| Excel | `modules/Contabilidad/DestinoCompra/PurchaseDestinationSpreadsheet.php` |
+| Radicados (búsqueda, lectura y escritura) | `modules/Contabilidad/DestinoCompra/DestinoCompraRepository.php` |
+| RPs | `modules/Contabilidad/DestinoCompra/RpRepository.php` |
+| Reglas de Crear, Actualizar y Anular | `modules/Contabilidad/DestinoCompra/DestinoCompraEditor.php` |
+| Destinos, retenciones y cuentas débito | `modules/Contabilidad/DestinoCompra/DestinoCompraCatalog.php`, `DebitAccounts.php` |
+| Auditoría | `modules/Contabilidad/DestinoCompra/DestinoCompraAudit.php` |
+| JSON de la pantalla | `modules/Contabilidad/DestinoCompra/DestinoCompraScreen.php` |
+| Filtros | `modules/Contabilidad/DestinoCompra/DestinoCompraSearch.php` |
+| Excel | `modules/Contabilidad/DestinoCompra/DestinoCompraSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Procesos/RadicarDestinoController.php` |
 | Vistas | `Vistas/Contabilidad/Procesos/RadicarDestino/` |
 | Vue | `assets/js/Contabilidad/Procesos/radicar_destino_buscar.js` (Buscar) y `radicar_destino.js` (Crear y Ver) |

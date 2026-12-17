@@ -6,11 +6,11 @@ ini_set('display_errors', '0');
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\HeaderTotals;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherLine;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
 use App\Treasury\PropertyTax\Accounting\AmsUser;
@@ -38,7 +38,7 @@ ams_require_inbound_token();
  * The receipt is dated when it is booked (CashReceiptAccounting::recordReceipt()
  * uses today), exactly as for electronic payments.
  *
- * Both vouchers go through VoucherStore: they must balance, and the AMS user
+ * Both vouchers go through ComprobanteStore: they must balance, and the AMS user
  * who registered the payment (`user_document`, see AmsUser) must have both
  * dates open in financiero.
  */
@@ -158,22 +158,22 @@ try {
         CashReceiptAccounting::assertBalanced($entries['lines']);
     }
 
-    $guard = WriteGuard::forUser(new ClosedPeriod($con), $userDocument);
+    $guard = WriteGuard::forUser(new PeriodoCerrado($con), $userDocument);
 
     $con->begin_transaction();
 
     // Stage 1: the collected money enters the bridge account. The bridge line
     // used to be written with an undefined credit, so the voucher never balanced.
-    (new VoucherStore($con))->create(
+    (new ComprobanteStore($con))->create(
         AgreementPaymentService::VOUCHER_TYPE,
         $paymentConsecutive,
         $paidOnDate,
         $concept,
         [
-            VoucherLine::of($debitAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, $amount, 0.0),
-            VoucherLine::of($bridgeAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, 0.0, $amount),
+            ComprobanteLine::of($debitAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, $amount, 0.0),
+            ComprobanteLine::of($bridgeAccount, $payerIdentification, CashReceiptAccounting::COST_CENTER, $concept, 0.0, $amount),
         ],
-        HeaderTotals::Full,
+        CabeceraTotals::Full,
         $guard
     );
 
@@ -211,7 +211,7 @@ try {
     }
 
     JsonResponse::send(500, ['error' => 'Database error: ' . $e->getMessage()]);
-} catch (InvalidVoucherWrite $e) {
+} catch (InvalidComprobanteWrite $e) {
     if ($con) {
         $con->rollback();
     }

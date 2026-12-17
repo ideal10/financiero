@@ -38,7 +38,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\ComprobantesSinUtilizar\VoucherNumberGapsCalculator`.
+Lo calcula `Modules\Contabilidad\ComprobantesSinUtilizar\ComprobantesSinUtilizarCalculator`.
 
 La página legacy preguntaba a la base de datos **una vez por cada número**:
 del 1 al más alto de cada tipo. En las entidades grandes eso son cientos de

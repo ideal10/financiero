@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\VariacionesRelativas\AccountNoteRepository;
-use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsCalculator;
-use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsCriteria;
-use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsRequest;
-use Modules\Contabilidad\VariacionesRelativas\RelativeVariationsSpreadsheet;
-use Modules\Contabilidad\VariacionesRelativas\ReportingPeriod;
-use Modules\Contabilidad\UserFiscalYear;
+use Modules\Contabilidad\VariacionesRelativas\NotaCuentaRepository;
+use Modules\Contabilidad\VariacionesRelativas\VariacionesRelativasCalculator;
+use Modules\Contabilidad\VariacionesRelativas\VariacionesRelativasCriteria;
+use Modules\Contabilidad\VariacionesRelativas\VariacionesRelativasRequest;
+use Modules\Contabilidad\VariacionesRelativas\VariacionesRelativasSpreadsheet;
+use Modules\Contabilidad\VariacionesRelativas\PeriodoChip;
+use Modules\Contabilidad\VigenciaUsuario;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -76,23 +76,23 @@ class VariacionesRelativasController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'vigencias' => RelativeVariationsRequest::fiscalYears(
-                (new UserFiscalYear($connection))->of((string) ($_SESSION['cedulausu'] ?? '')),
+            'vigencias' => VariacionesRelativasRequest::fiscalYears(
+                (new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? '')),
                 new DateTimeImmutable('today', new DateTimeZone('America/Bogota')),
             ),
-            'periodos' => array_map(fn (ReportingPeriod $period): array => $period->toArray(), ReportingPeriod::active($connection)),
+            'periodos' => array_map(fn (PeriodoChip $period): array => $period->toArray(), PeriodoChip::active($connection)),
         ]);
     }
 
     /**
-     * POST vigencias and periodos (see RelativeVariationsRequest).
+     * POST vigencias and periodos (see VariacionesRelativasRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         $criteria = $this->criteria(json: true);
-        $result = (new RelativeVariationsCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new VariacionesRelativasCalculator(Database::mysqli()))->calculate($criteria);
         $this->respond(['status' => true, 'data' => [
             ...$result->toArray(),
             'fecha' => $criteria->dateFrom(),
@@ -109,8 +109,8 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: false);
         $connection = Database::mysqli();
-        $result = (new RelativeVariationsCalculator($connection))->calculate($criteria);
-        $spreadsheet = (new RelativeVariationsSpreadsheet(
+        $result = (new VariacionesRelativasCalculator($connection))->calculate($criteria);
+        $spreadsheet = (new VariacionesRelativasSpreadsheet(
             Issuer::current($connection),
             $criteria,
             $result,
@@ -118,7 +118,7 @@ class VariacionesRelativasController extends Controller
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.RelativeVariationsSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.VariacionesRelativasSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -133,7 +133,7 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $note = $this->note();
-        $text = (new AccountNoteRepository(Database::mysqli()))->find($criteria->fiscalYear, $criteria->period->code, $note['account']);
+        $text = (new NotaCuentaRepository(Database::mysqli()))->find($criteria->fiscalYear, $criteria->period->code, $note['account']);
         $this->respond(['status' => true, 'nota' => $text ?? '']);
     }
 
@@ -147,7 +147,7 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $note = $this->note();
-        $notes = new AccountNoteRepository(Database::mysqli());
+        $notes = new NotaCuentaRepository(Database::mysqli());
         $notes->save(
             $criteria->fiscalYear,
             $criteria->period->code,
@@ -169,15 +169,15 @@ class VariacionesRelativasController extends Controller
 
         $criteria = $this->criteria(json: true);
         $note = $this->note();
-        $notes = new AccountNoteRepository(Database::mysqli());
+        $notes = new NotaCuentaRepository(Database::mysqli());
         $notes->clear($criteria->fiscalYear, $criteria->period->code, $note['account']);
         $this->respond(['status' => true, 'tiene_nota' => $notes->find($criteria->fiscalYear, $criteria->period->code, $note['account']) !== null]);
     }
 
-    private function criteria(bool $json): RelativeVariationsCriteria
+    private function criteria(bool $json): VariacionesRelativasCriteria
     {
         try {
-            return RelativeVariationsRequest::criteria($_POST, ReportingPeriod::active(Database::mysqli()));
+            return VariacionesRelativasRequest::criteria($_POST, PeriodoChip::active(Database::mysqli()));
         } catch (InvalidArgumentException $e) {
             if ($json) {
                 $this->respond(['status' => false, 'msg' => $e->getMessage()]);
@@ -194,7 +194,7 @@ class VariacionesRelativasController extends Controller
     private function note(): array
     {
         try {
-            return RelativeVariationsRequest::note([...$_POST, 'saldo' => $_POST['saldo'] ?? '0']);
+            return VariacionesRelativasRequest::note([...$_POST, 'saldo' => $_POST['saldo'] ?? '0']);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }

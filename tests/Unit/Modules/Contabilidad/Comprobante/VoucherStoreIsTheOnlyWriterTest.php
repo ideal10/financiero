@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\Comprobante;
 
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use ReflectionClass;
 use RecursiveIteratorIterator;
 
 /**
- * Only VoucherStore writes the voucher tables from the autoloaded code
+ * Only ComprobanteStore writes the voucher tables from the autoloaded code
  * (app/ and modules/) and the AMS endpoints, so every write gets the same rules (closed period,
  * balance, unique active number, complete lines).
  */
@@ -22,7 +22,7 @@ final class VoucherStoreIsTheOnlyWriterTest extends TestCase
     public function test_no_other_file_in_app_modules_or_api_writes_the_voucher_tables(): void
     {
         $root = dirname(__DIR__, 5);
-        $store = substr((string) (new ReflectionClass(VoucherStore::class))->getFileName(), strlen($root) + 1);
+        $store = substr((string) (new ReflectionClass(ComprobanteStore::class))->getFileName(), strlen($root) + 1);
         $writers = [];
         foreach (['app', 'modules', 'api'] as $folder) {
             $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$folder}", RecursiveDirectoryIterator::SKIP_DOTS));
@@ -37,6 +37,6 @@ final class VoucherStoreIsTheOnlyWriterTest extends TestCase
             }
         }
 
-        $this->assertSame([], $writers, 'Write comprobante_cab / comprobante_det through Modules\Contabilidad\Comprobante\VoucherStore.');
+        $this->assertSame([], $writers, 'Write comprobante_cab / comprobante_det through Modules\Contabilidad\Comprobante\ComprobanteStore.');
     }
 }

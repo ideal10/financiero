@@ -158,7 +158,7 @@ class ConsignacionesController extends Controller
                         "id" => $idconsignacion
                     ];
                     $this->model->commit();
-                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $this->model->rollback();
                     $arrResponse = [
                         "status" => false,
@@ -243,7 +243,7 @@ class ConsignacionesController extends Controller
 
                         $this->model->commit();
 
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $this->model->rollback();
                         $arrResponse =  [
                             "status" => false,
@@ -328,7 +328,7 @@ class ConsignacionesController extends Controller
 
                     $this->model->commit();
 
-                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $this->model->rollback();
                     $arrResponse =  [
                         "status" => false,

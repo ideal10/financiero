@@ -68,10 +68,10 @@ apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyCalculator`:
+Lo calcula `Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosCalculator`:
 
 1. **Las cuentas** son las del balance de prueba
-   (`Modules\Contabilidad\BalancePrueba\TrialBalanceCalculator`, ver
+   (`Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator`, ver
    `balance-prueba.md`), con las mismas consultas, siempre **sin** los
    comprobantes de cierre (tipo 13) y **sin** quitar reversiones: la página legacy
    no tenía Cierre ni Sin reversión. Se lee la base de la entidad.
@@ -177,7 +177,7 @@ cuentas y totales.
 |---|---|
 | Cálculo | `modules/Contabilidad/BalancePruebaTerceros/`: `TrialBalanceByThirdPartyCalculator`, `TrialBalanceByThirdPartyResult`, `TrialBalanceByThirdPartyEntry` |
 | Filtros, Excel y PDF | `TrialBalanceByThirdPartyRequest`, `TrialBalanceByThirdPartySpreadsheet`, `TrialBalanceByThirdPartyPdf` |
-| Compartido | `Modules\Contabilidad\BalancePrueba\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\AccountSearch`, `Modules\Contabilidad\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\BalancePrueba\` (`TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceRequest`, `TrialBalancePdf`), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba-terceros` |
 | Vista | `Vistas/Contabilidad/Reportes/BalancePruebaTerceros/reporte.php` |

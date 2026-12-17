@@ -2,9 +2,9 @@
 
 namespace App\Treasury\PropertyTax\Accounting;
 
-use Modules\Contabilidad\Comprobante\HeaderTotals;
-use Modules\Contabilidad\Comprobante\VoucherLine;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use InvalidArgumentException;
 use mysqli;
@@ -681,7 +681,7 @@ final class CashReceiptAccounting
      * AMS invoice or payment consecutive. Every NOT NULL column is given a
      * value, so the inserts do not depend on the server running without strict
      * SQL mode. The type 5 voucher, numbered as the receipt and dated today,
-     * is written through VoucherStore, and the receipt keeps its id
+     * is written through ComprobanteStore, and the receipt keeps its id
      * (`id_comp`).
      *
      * @param array{
@@ -713,7 +713,7 @@ final class CashReceiptAccounting
         $receiptId = (int) $con->insert_id;
 
         $voucherLines = array_map(
-            fn (array $line): VoucherLine => VoucherLine::of(
+            fn (array $line): ComprobanteLine => ComprobanteLine::of(
                 $line['account'],
                 $payerIdentification,
                 self::COST_CENTER,
@@ -723,8 +723,8 @@ final class CashReceiptAccounting
             ),
             $entries['lines']
         );
-        $voucherId = (new VoucherStore($con))
-            ->create(self::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $voucherLines, HeaderTotals::Full, $guard)
+        $voucherId = (new ComprobanteStore($con))
+            ->create(self::VOUCHER_TYPE, $receiptId, date('Y-m-d'), $concept, $voucherLines, CabeceraTotals::Full, $guard)
             ->headerId;
         $stmt = $con->prepare('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?');
         $stmt->bind_param('ii', $voucherId, $receiptId);

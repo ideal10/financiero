@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\UserFiscalYear;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 use App\Pdf\Issuer;
@@ -136,7 +136,7 @@ class IdentificarRecaudoController extends Controller
         $this->respond([
             'status' => true,
             'consecutivo' => (new IdentificationRepository($connection))->nextNumber(),
-            'vigencia' => (new UserFiscalYear($connection))->of($this->userDocument()),
+            'vigencia' => (new VigenciaUsuario($connection))->of($this->userDocument()),
         ]);
     }
 
@@ -176,9 +176,9 @@ class IdentificarRecaudoController extends Controller
         try {
             $saved = (new IdentificationRecorder($connection, new IdentificationRepository($connection)))->record(
                 Identification::fromInput($_POST),
-                WriteGuard::forUser(new ClosedPeriod($connection), $this->userDocument()),
+                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
             );
-        } catch (InvalidIdentification|InvalidVoucherWrite $e) {
+        } catch (InvalidIdentification|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -215,9 +215,9 @@ class IdentificarRecaudoController extends Controller
         try {
             (new IdentificationAnnulment($connection))->annul(
                 $this->input('ingreso'),
-                WriteGuard::forUser(new ClosedPeriod($connection), $this->userDocument()),
+                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
             );
-        } catch (InvalidIdentification|InvalidVoucherWrite $e) {
+        } catch (InvalidIdentification|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 

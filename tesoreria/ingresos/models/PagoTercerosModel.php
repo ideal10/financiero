@@ -27,8 +27,8 @@ class PagoTercerosModel extends Mysql{
      * @return array{status: bool, msg: string}
      */
     public function anularComprobanteCab($id, string $strCedula){
-        return \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
-            new \Modules\Contabilidad\Comprobante\VoucherKey(12, (int) $id),
+        return \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey(12, (int) $id),
             \App\Database::mysqli(),
             $strCedula
         );

@@ -78,7 +78,7 @@ pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaCalculator`.
 
 **Líneas del periodo.** Cada línea de comprobante activo (`estado = '1'`) del
 rango de cuentas cuyo tercero **contiene** el filtro:
@@ -185,7 +185,7 @@ totales.
 |---|---|
 | Cálculo | `modules/Contabilidad/AuxiliarTerceroCuenta/`: `ThirdPartyLedgerCalculator`, `ThirdPartyLedgerCriteria`, `ThirdPartyLedgerEntry`, `ThirdPartyLedgerResult` |
 | Filtros y Excel | `ThirdPartyLedgerRequest`, `ThirdPartyLedgerSpreadsheet` |
-| Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\ThirdPartySearch`, `Modules\Contabilidad\AccountSearch`, `Modules\Contabilidad\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroCuentaController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero-cuenta` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarTerceroCuenta/reporte.php` |

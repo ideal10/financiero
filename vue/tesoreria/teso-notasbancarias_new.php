@@ -134,7 +134,7 @@
 			case 'guardar':{
 				$idnota = $_POST['idnota'];
 				/* The note and its voucher (type 9, written through VoucherStore) are saved together or not at all. */
-				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(9, (int) $idnota);
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(9, (int) $idnota);
 				$linkbd->begin_transaction();
 				try {
 
@@ -158,7 +158,7 @@
 					$sql = "INSERT INTO tesonotasbancarias_cab (id_comp, fecha, vigencia, estado, concepto, tipo_mov, user) VALUES ('$idnota', '$fechaf', '$vigencia', 'S', '$concepto', '$tipomov','$user')";
 					mysqli_query($linkbd, $sql);
 
-					$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $concepto, replaces: true);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $concepto, replaces: true);
 
 					for($x=0;$x < count(is_countable($listanotas) ? $listanotas : (array) $listanotas);$x++){
 						$notaindividual = explode(",", $listanotas[$x]);
@@ -188,22 +188,22 @@
 							$credito1 = $debito2 = $notaindividual[8];
 							$credito2 = $debito1 = 0;
 						}
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $notaindividual[5], (string) $notaindividual[6], (string) $notaindividual[0], "Nota bancaria $notaindividual[7]", (float) $credito1, (float) $debito1));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $notaindividual[5], (string) $notaindividual[6], (string) $notaindividual[0], "Nota bancaria $notaindividual[7]", (float) $credito1, (float) $debito1));
 
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $notaindividual[9], (string) $notaindividual[6], (string) $notaindividual[0], "Nota bancaria $notaindividual[7]", (float) $credito2, (float) $debito2));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $notaindividual[9], (string) $notaindividual[6], (string) $notaindividual[0], "Nota bancaria $notaindividual[7]", (float) $credito2, (float) $debito2));
 					}
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 					$linkbd->commit();
 					$out['status'] = true;
 					$out['msg'] = '';
-				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 					$linkbd->rollback();
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					$out['status'] = false;
 					$out['msg'] = 'No se guardó la nota bancaria: ' . $e->getMessage();
 				} catch (\Throwable $e) {
 					$linkbd->rollback();
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					throw $e;
 				}
 			}break;
@@ -249,7 +249,7 @@
 					$linkbd->rollback();
 					$valida = 0;
 				}else{
-					$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(9, (int) $_POST['id_nota']), $linkbd, (string) $_SESSION['cedulausu']);
+					$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(9, (int) $_POST['id_nota']), $linkbd, (string) $_SESSION['cedulausu']);
 					if(!$resultado['status']){
 						$linkbd->rollback();
 						$valida = 0;

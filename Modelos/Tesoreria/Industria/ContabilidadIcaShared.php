@@ -363,7 +363,7 @@ function ica_verificar_balance(array $lineas): void
  * liquidation (`pagos`, and `estado` P on the last installment). The caller owns
  * the transaction and must have locked the liquidation (ica_cargar_liquidacion
  * with $paraActualizar). Returns the new receipt id (`id_recibos`). The type 5
- * voucher is written through Modules\Contabilidad\Comprobante\VoucherStore with the
+ * voucher is written through Modules\Contabilidad\Comprobante\ComprobanteStore with the
  * caller's guard.
  *
  * @param  array<string, mixed>  $liq
@@ -384,7 +384,7 @@ function ica_registrar_recibo_caja(mysqli $con, array $liq, array $asientos, int
     $idRecibo = $con->insert_id;
 
     $lineas = array_map(
-        fn (array $linea): \Modules\Contabilidad\Comprobante\VoucherLine => \Modules\Contabilidad\Comprobante\VoucherLine::of(
+        fn (array $linea): \Modules\Contabilidad\Comprobante\ComprobanteLine => \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
             (string) $linea['cuenta'],
             $tercero,
             ICA_CENTRO_COSTO,
@@ -394,8 +394,8 @@ function ica_registrar_recibo_caja(mysqli $con, array $liq, array $asientos, int
         ),
         $asientos['lineas']
     );
-    $idComprobante = (new \Modules\Contabilidad\Comprobante\VoucherStore($con))
-        ->create(ICA_TIPO_COMP_RECIBO_CAJA, $idRecibo, $fecha, $concepto, $lineas, \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit, $guard)
+    $idComprobante = (new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))
+        ->create(ICA_TIPO_COMP_RECIBO_CAJA, $idRecibo, $fecha, $concepto, $lineas, \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit, $guard)
         ->headerId;
 
     $stmt = $con->prepare('UPDATE tesoreciboscaja SET id_comp = ? WHERE id_recibos = ?');

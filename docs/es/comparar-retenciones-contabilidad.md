@@ -187,9 +187,9 @@ clic, con comparación estricta; todo igual.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionRetenciones/`: `WithholdingComparisonCalculator`, `WithholdingComparisonEntry`, `WithholdingComparisonMode`, `WithholdingComparisonStatus`, `WithholdingComparisonCriteria` |
-| Excel | `modules/Contabilidad/ComparacionRetenciones/WithholdingComparisonSpreadsheet.php` |
+| Excel | `modules/Contabilidad/ComparacionRetenciones/ComparacionRetencionesSpreadsheet.php` |
 | Modo | `App\Treasury\TreasuryParameters::paysThroughPayables()` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php` |
 | Ruta | `routes/contabilidad.php`: `comparar-retenciones` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte.php` |

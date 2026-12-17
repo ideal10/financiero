@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\AccountSearch;
+use Modules\Contabilidad\CuentaSearch;
 use Modules\Contabilidad\LegacyNames;
-use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonCalculator;
-use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonEntry;
-use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonRequest;
-use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonSpreadsheet;
-use Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentSource;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenCalculator;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenEntry;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenRequest;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenSpreadsheet;
+use Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenSource;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -29,7 +29,7 @@ use App\Storage\Branding;
  * cont-comparacion-nomina_egreso_Old.php and
  * cont-comparacion-nomina_egreso.php (with its Excel
  * cont-comparacion-nomina_egreso_excel.php), which now forward here; the six
- * screens are one, told apart by the source (SourceDocumentSource) their
+ * screens are one, told apart by the source (ComparacionDocumentoOrigenSource) their
  * route renders and their requests post as `fuente`. The rows come from
  * Modules\Contabilidad\ComparacionDocumentoOrigen, which reproduces the legacy pages.
  * This controller only reads the request and answers.
@@ -56,32 +56,32 @@ class CompararDocumentoOrigenController extends Controller
 
     public function liquidacionIngresos(): void
     {
-        $this->reporte(SourceDocumentSource::IncomeSettlement);
+        $this->reporte(ComparacionDocumentoOrigenSource::IncomeSettlement);
     }
 
     public function liquidacionIngresosRecibos(): void
     {
-        $this->reporte(SourceDocumentSource::IncomeSettlementReceipt);
+        $this->reporte(ComparacionDocumentoOrigenSource::IncomeSettlementReceipt);
     }
 
     public function obligacionEgresos(): void
     {
-        $this->reporte(SourceDocumentSource::PayableDisbursement);
+        $this->reporte(ComparacionDocumentoOrigenSource::PayableDisbursement);
     }
 
     public function egresosObligacion(): void
     {
-        $this->reporte(SourceDocumentSource::DisbursementPayable);
+        $this->reporte(ComparacionDocumentoOrigenSource::DisbursementPayable);
     }
 
     public function nominaEgresosHasta2025(): void
     {
-        $this->reporte(SourceDocumentSource::PayrollDisbursementUntil2025);
+        $this->reporte(ComparacionDocumentoOrigenSource::PayrollDisbursementUntil2025);
     }
 
     public function nominaEgresos(): void
     {
-        $this->reporte(SourceDocumentSource::PayrollDisbursement);
+        $this->reporte(ComparacionDocumentoOrigenSource::PayrollDisbursement);
     }
 
     /**
@@ -104,52 +104,52 @@ class CompararDocumentoOrigenController extends Controller
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose
-     * name has it, each under the Mayor accounts above it (AccountSearch).
+     * name has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
-     * POST fuente (a SourceDocumentSource) and the filters (see
-     * SourceDocumentComparisonRequest).
+     * POST fuente (a ComparacionDocumentoOrigenSource) and the filters (see
+     * ComparacionDocumentoOrigenRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
-        $source = SourceDocumentSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionDocumentoOrigenSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             $this->respond(['status' => false, 'msg' => 'La fuente de la comparación no es válida.']);
         }
 
         try {
-            $criteria = SourceDocumentComparisonRequest::criteria($_POST, $source, $this->today());
+            $criteria = ComparacionDocumentoOrigenRequest::criteria($_POST, $source, $this->today());
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $connection = Database::mysqli();
-        $entries = (new SourceDocumentComparisonCalculator($connection))->calculate($source, $criteria);
+        $entries = (new ComparacionDocumentoOrigenCalculator($connection))->calculate($source, $criteria);
         $this->respond([
             'status' => true,
             'account_name' => $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
-            'data' => array_map(fn (SourceDocumentComparisonEntry $entry): array => $entry->toArray(), $entries),
+            'data' => array_map(fn (ComparacionDocumentoOrigenEntry $entry): array => $entry->toArray(), $entries),
         ]);
     }
 
     /**
      * POST the filters of the last Comparar, fuente included: the Excel of
-     * the whole report (see SourceDocumentComparisonSpreadsheet).
+     * the whole report (see ComparacionDocumentoOrigenSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
-        $source = SourceDocumentSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionDocumentoOrigenSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             http_response_code(422);
             echo 'La fuente de la comparación no es válida.';
@@ -157,7 +157,7 @@ class CompararDocumentoOrigenController extends Controller
         }
 
         try {
-            $criteria = SourceDocumentComparisonRequest::criteria($_POST, $source, $this->today());
+            $criteria = ComparacionDocumentoOrigenRequest::criteria($_POST, $source, $this->today());
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -165,18 +165,18 @@ class CompararDocumentoOrigenController extends Controller
         }
 
         $connection = Database::mysqli();
-        (new SourceDocumentComparisonSpreadsheet(
+        (new ComparacionDocumentoOrigenSpreadsheet(
             Issuer::current($connection),
             $source,
             $criteria,
             $criteria->account === '' ? '' : (new LegacyNames($connection))->account($criteria->account),
-            (new SourceDocumentComparisonCalculator($connection))->calculate($source, $criteria),
+            (new ComparacionDocumentoOrigenCalculator($connection))->calculate($source, $criteria),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
     }
 
-    private function reporte(SourceDocumentSource $source): void
+    private function reporte(ComparacionDocumentoOrigenSource $source): void
     {
         $this->requirePermission();
 

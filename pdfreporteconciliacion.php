@@ -2,7 +2,7 @@
 /**
  * RETIRED: the PDF of the retired cont-buscaconciliacion.php. The Informe
  * Conciliación screen (contabilidad/reportes/informe-conciliacion) now builds
- * it with Modules\Contabilidad\ConciliacionBancaria\BankReconciliationPdf; nothing posts here
+ * it with Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaPdf; nothing posts here
  * anymore. See docs/es/informe-conciliacion.md.
  */
 ?>

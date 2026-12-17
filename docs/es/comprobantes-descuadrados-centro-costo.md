@@ -64,7 +64,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComprobantesDescuadradosCentroCosto\UnbalancedVouchersByCostCenterCalculator`,
+`Modules\Contabilidad\ComprobantesDescuadradosCentroCosto\ComprobantesDescuadradosCentroCostoCalculator`,
 con las tres consultas legacy tal cual, sobre `comprobante_cab` y
 `comprobante_det`:
 
@@ -188,7 +188,7 @@ esquema aparte.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComprobantesDescuadradosCentroCosto/`: `UnbalancedVouchersByCostCenterCalculator`, `UnbalancedVouchersByCostCenterEntry`, `UnbalancedCostCenterIssue`, `UnbalancedVouchersByCostCenterResult` |
-| Filtros | `Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
+| Filtros | `Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosRequest` y `UnbalancedVouchersCriteria`, compartidos con Comprobantes descuadrados |
 | Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosCentroCostoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados-centro-costo` |

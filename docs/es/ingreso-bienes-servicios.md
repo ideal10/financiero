@@ -59,7 +59,7 @@ ningún recibo.
    la fecha.
 2. Escribe el recibo (`teso_ingreso_bienes_servicios`, movimiento `201`), con
    la cuenta de caja (la de `tesoparametros`) o la del banco elegido.
-3. Escribe el comprobante tipo 42 con `Modules\Contabilidad\Comprobante\VoucherStore`, con
+3. Escribe el comprobante tipo 42 con `Modules\Contabilidad\Comprobante\ComprobanteStore`, con
    totales en 0. Si sus líneas no cuadran no se guarda nada; sin líneas no se
    escribe comprobante.
 4. Por cada línea de la liquidación escribe la línea `D` del recibo y, en

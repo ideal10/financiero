@@ -107,7 +107,7 @@ no revisaban permisos.
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\ComparacionDocumentoOrigen\SourceDocumentComparisonCalculator`
+Lo calcula `Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenCalculator`
 con las consultas legacy, preparadas, con la cuenta y las fechas como
 parámetros. La consulta de movimientos es:
 

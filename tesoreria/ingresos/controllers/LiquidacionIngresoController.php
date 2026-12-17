@@ -49,7 +49,7 @@
                                         $request = $this->insertLiquidacionDet($request,$arrData,$intCausacion,$intConsecutivo,$strTercero);
                                         $arrGuardado = $request > 0 ? $this->saveComprobante($intConsecutivo,(string) $_SESSION['cedulausu']) : null;
                                         if($arrGuardado === null){
-                                            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget(new \Modules\Contabilidad\Comprobante\VoucherKey(26,$intConsecutivo));
+                                            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget(new \Modules\Contabilidad\Comprobante\ComprobanteKey(26,$intConsecutivo));
                                         }
                                         if($arrGuardado !== null && $arrGuardado['status']){
                                             $this->commit();

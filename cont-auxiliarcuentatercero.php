@@ -9,7 +9,7 @@
  * record. See docs/es/auxiliar-cuenta-tercero.md.
  */
 require __DIR__.'/vendor/autoload.php';
-$filters = Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceRequest::fromLegacyLink($_GET);
+$filters = Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroRequest::fromLegacyLink($_GET);
 header('Location: contabilidad/reportes/auxiliar-cuenta-tercero'.($filters === [] ? '' : '?'.http_build_query($filters)));
 exit;
 ?>

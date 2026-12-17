@@ -40,8 +40,8 @@ class LiquidacionesModel extends Mysql {
     public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$tipoLiquidacion,$estado = 1){
         $this->intComp = $this->arrTipoComprobante[$tipoLiquidacion]["comprobante"];
 
-        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
-            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intComp, $intConsecutivo),
+        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->intComp, $intConsecutivo),
             $strFecha,
             $strConcepto
         );
@@ -77,7 +77,7 @@ class LiquidacionesModel extends Mysql {
      * $strUsuario. A settlement without accounting lines (no causation)
      * has no voucher: on an update the stored one is deleted.
      *
-     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
+     * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher is refused
      */
     public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero,$tipoLiquidacion,string $strUsuario = ""){
         $this->strTercero = $strTercero;
@@ -88,8 +88,8 @@ class LiquidacionesModel extends Mysql {
         $vigencia = date("Y");
         $request = 0;
 
-        $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intComp, $intConsecutivo);
-        $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+        $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->intComp, $intConsecutivo);
+        $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 
         $this->delete("DELETE FROM $tabla WHERE id_recaudo = ?",[$intConsecutivo]);
         foreach ($arrData as $data) {
@@ -110,7 +110,7 @@ class LiquidacionesModel extends Mysql {
                             }else{
                                 $credito=$data['valor']*($intPorcentaje/100);
                             }
-                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+                            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
                                 (string) $concepto['cuenta'],
                                 (string) $this->strTercero,
                                 (string) $centroCosto,
@@ -138,15 +138,15 @@ class LiquidacionesModel extends Mysql {
         }
 
         $con = \App\Database::mysqli();
-        $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario);
+        $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario);
         $intIdComprobante = 0;
         if($draft->lines() === []){
-            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
-            if($draft->replaces && (new \Modules\Contabilidad\Comprobante\VoucherReader($con))->headerDates($voucherKey) !== []){
-                (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->delete($voucherKey, $guard);
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
+            if($draft->replaces && (new \Modules\Contabilidad\Comprobante\ComprobanteReader($con))->headerDates($voucherKey) !== []){
+                (new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))->delete($voucherKey, $guard);
             }
         }else{
-            $intIdComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $con, $guard)->headerId;
+            $intIdComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $con, $guard)->headerId;
         }
         $this->update(
             "UPDATE {$arrComprobante['cabecera']} SET {$arrComprobante['columna_comp']} = ? WHERE id_recaudo = ?",
@@ -160,15 +160,15 @@ class LiquidacionesModel extends Mysql {
      * Updates the settlement and writes its voucher again, replacing the
      * stored one (see insertLiquidacionDet()).
      *
-     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
+     * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher is refused
      */
     public function updateDatos($data, string $strUsuario = ""){
         $arrFecha = explode("-",$data["fecha"]);
         $this->arrComprobante = $this->arrTipoComprobante[$data["tipo_liquidacion"]];
         $this->intComp = $this->arrComprobante["comprobante"];
 
-        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
-            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intComp, (int) $data["consecutivo"]),
+        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->intComp, (int) $data["consecutivo"]),
             $data["fecha"],
             $data["concepto"],
             replaces: true
@@ -335,7 +335,7 @@ class LiquidacionesModel extends Mysql {
      * Annuls the settlement and its voucher (header and lines, through
      * VoucherStore, for $strUsuario).
      *
-     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
+     * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher is refused
      */
     public function deleteDatos(int $id,$tipoLiquidacion,string $strUsuario = ""){
         $this->arrComprobante = $this->arrTipoComprobante[$tipoLiquidacion];
@@ -344,11 +344,11 @@ class LiquidacionesModel extends Mysql {
         $this->update($sql,["N",$id]);
 
         $con = \App\Database::mysqli();
-        $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->arrComprobante["comprobante"], $id);
-        if((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($voucherKey)){
-            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul(
+        $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->arrComprobante["comprobante"], $id);
+        if((new \Modules\Contabilidad\Comprobante\ComprobanteReader($con))->activeHeaderExists($voucherKey)){
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))->annul(
                 $voucherKey,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
             );
         }
     }

@@ -6,14 +6,14 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerCalculator;
-use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerCriteria;
-use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerPdf;
-use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerRequest;
-use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerResult;
-use Modules\Contabilidad\AuxiliarCuenta\AccountLedgerSpreadsheet;
-use Modules\Contabilidad\AccountSearch;
-use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaCalculator;
+use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaCriteria;
+use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaPdf;
+use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaRequest;
+use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaResult;
+use Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaSpreadsheet;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\CentroCostoRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -82,13 +82,13 @@ class AuxiliarCuentaController extends Controller
         $account = trim((string) ($_POST['cuenta'] ?? ''));
         $this->respond([
             'status' => true,
-            'centros' => (new CostCenterRepository($connection))->active(),
-            'nombre_cuenta' => $account === '' ? '' : (new AccountLedgerCalculator($connection))->accountName($account),
+            'centros' => (new CentroCostoRepository($connection))->active(),
+            'nombre_cuenta' => $account === '' ? '' : (new AuxiliarCuentaCalculator($connection))->accountName($account),
         ]);
     }
 
     /**
-     * POST the filters (see AccountLedgerRequest).
+     * POST the filters (see AuxiliarCuentaRequest).
      */
     public function getReporte(): void
     {
@@ -118,7 +118,7 @@ class AuxiliarCuentaController extends Controller
 
         [$criteria, $ledger] = $this->exportedLedger();
         $connection = Database::mysqli();
-        $spreadsheet = new AccountLedgerSpreadsheet(
+        $spreadsheet = new AuxiliarCuentaSpreadsheet(
             Issuer::current($connection),
             $criteria,
             $ledger,
@@ -127,14 +127,14 @@ class AuxiliarCuentaController extends Controller
         );
         $detailed = (string) ($_POST['formato'] ?? '') === 'excel_detallado';
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.($detailed ? AccountLedgerSpreadsheet::DETAILED_FILE_NAME : AccountLedgerSpreadsheet::FILE_NAME).'"');
+        header('Content-Disposition: attachment;filename="'.($detailed ? AuxiliarCuentaSpreadsheet::DETAILED_FILE_NAME : AuxiliarCuentaSpreadsheet::FILE_NAME).'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($detailed ? $spreadsheet->buildDetailed() : $spreadsheet->build(), 'Xlsx')->save('php://output');
         die();
     }
 
     /**
-     * POST the filters: the PDF of the ledger (AccountLedgerPdf), which
+     * POST the filters: the PDF of the ledger (AuxiliarCuentaPdf), which
      * replaces the legacy pdfauxiliarcuentacon.php for this screen.
      */
     public function pdf(): void
@@ -142,7 +142,7 @@ class AuxiliarCuentaController extends Controller
         $this->requirePermission();
 
         [$criteria, $ledger] = $this->exportedLedger();
-        $pdf = (new AccountLedgerPdf(
+        $pdf = (new AuxiliarCuentaPdf(
             Issuer::current(Database::mysqli()),
             $criteria,
             $ledger,
@@ -151,7 +151,7 @@ class AuxiliarCuentaController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
         ))->build();
-        $pdf->render()->Output(AccountLedgerPdf::FILE_NAME, 'I');
+        $pdf->render()->Output(AuxiliarCuentaPdf::FILE_NAME, 'I');
         die();
     }
 
@@ -159,38 +159,38 @@ class AuxiliarCuentaController extends Controller
      * The criteria and the ledger of the posted filters, or a 422 with the
      * message when they are wrong.
      *
-     * @return array{AccountLedgerCriteria, AccountLedgerResult}
+     * @return array{AuxiliarCuentaCriteria, AuxiliarCuentaResult}
      */
     private function exportedLedger(): array
     {
         try {
-            $criteria = AccountLedgerRequest::criteria($_POST);
+            $criteria = AuxiliarCuentaRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
 
-        return [$criteria, (new AccountLedgerCalculator(Database::mysqli()))->calculate($criteria)];
+        return [$criteria, (new AuxiliarCuentaCalculator(Database::mysqli()))->calculate($criteria)];
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): AccountLedgerResult
+    private function calculate(array $input): AuxiliarCuentaResult
     {
-        return (new AccountLedgerCalculator(Database::mysqli()))->calculate(AccountLedgerRequest::criteria($input));
+        return (new AuxiliarCuentaCalculator(Database::mysqli()))->calculate(AuxiliarCuentaRequest::criteria($input));
     }
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose name
-     * has it, each under the Mayor accounts above it (AccountSearch).
+     * has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

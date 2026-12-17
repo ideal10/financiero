@@ -1,14 +1,14 @@
 <?php
-    use Modules\Contabilidad\ClosedPeriod;
-    use Modules\Contabilidad\Comprobante\HeaderTotals;
-    use Modules\Contabilidad\Comprobante\VoucherKey;
-    use Modules\Contabilidad\Comprobante\VoucherLine;
-    use Modules\Contabilidad\Comprobante\VoucherStore;
+    use Modules\Contabilidad\PeriodoCerrado;
+    use Modules\Contabilidad\Comprobante\CabeceraTotals;
+    use Modules\Contabilidad\Comprobante\ComprobanteKey;
+    use Modules\Contabilidad\Comprobante\ComprobanteLine;
+    use Modules\Contabilidad\Comprobante\ComprobanteStore;
     use Modules\Contabilidad\Comprobante\WriteGuard;
 
     /**
      * The vouchers of an agreement payment ("abono"), written through
-     * VoucherStore for the user in $strVoucherUser (the session's cedulausu,
+     * ComprobanteStore for the user in $strVoucherUser (the session's cedulausu,
      * set by the page): a refusal throws InvalidVoucherWrite, so the page
      * rolls the payment back.
      */
@@ -16,7 +16,7 @@
         private $intTipoComprobanteCaja = 5;
         private $intVigenciaActual;
         private string $strVoucherUser = '';
-        /** @var list<VoucherLine> the cash receipt voucher's lines being built */
+        /** @var list<ComprobanteLine> the cash receipt voucher's lines being built */
         private array $arrCajaLines = [];
         /**
          * The payment's voucher (type 34, its number), or the reversal's
@@ -36,10 +36,10 @@
                 $this->inserContabilidadAbonoDet($con,$data,"debito",$numerotipo,$flag),
                 $this->inserContabilidadAbonoDet($con,$data,"credito",$numerotipo,$flag),
             ];
-            (new VoucherStore($con))->create((int) $data['tipo_comp'], (int) $numerotipo, (string) $strFecha, (string) $data['concepto'], $arrLineas, HeaderTotals::Full, $this->voucherGuard($con));
+            (new ComprobanteStore($con))->create((int) $data['tipo_comp'], (int) $numerotipo, (string) $strFecha, (string) $data['concepto'], $arrLineas, CabeceraTotals::Full, $this->voucherGuard($con));
             return 1;
         }
-        public function inserContabilidadAbonoDet($con,$data,$type,$numerotipo,$flag=true): VoucherLine{
+        public function inserContabilidadAbonoDet($con,$data,$type,$numerotipo,$flag=true): ComprobanteLine{
             $cuenta = $type=="debito" ? $data['cuenta'] : $data['cuenta_puente'];
             if($flag){
                 $debito = $type=="debito" ? $data['abono'] : 0;
@@ -48,10 +48,10 @@
                 $debito = $type=="debito" ? 0 : $data['abono'];
                 $credito = $type=="debito" ? $data['abono'] : 0;
             }
-            return VoucherLine::of((string) $cuenta, (string) $data['tercero'], (string) $data['centro_costo'], (string) $data['concepto'], (float) $debito, (float) $credito);
+            return ComprobanteLine::of((string) $cuenta, (string) $data['tercero'], (string) $data['centro_costo'], (string) $data['concepto'], (float) $debito, (float) $credito);
         }
         private function voucherGuard($con): WriteGuard{
-            return WriteGuard::forUser(new ClosedPeriod($con), $this->strVoucherUser);
+            return WriteGuard::forUser(new PeriodoCerrado($con), $this->strVoucherUser);
         }
         public function insertContabilidadCaja($con,$idRecibo,$concepto,$total,$idLiquidacion,$cedulaCatastral,
             $arrTesoParametros,$strCuenta,$strTercero,$arrPredialDet,$flag=true){
@@ -391,14 +391,14 @@
             ($flag false) is type 2005 with the receipt's number; it used to be a second type 5
             header with the same number. A receipt without lines gets no voucher. */
             if(!empty($this->arrCajaLines)){
-                $intTipo = $flag ? $this->intTipoComprobanteCaja : (new VoucherKey($this->intTipoComprobanteCaja, (int) $idRecibo))->reversal()->type;
-                (new VoucherStore($con))->create($intTipo, (int) $idRecibo, date("Y-m-d"), (string) $concepto, $this->arrCajaLines, HeaderTotals::DebitCredit, $this->voucherGuard($con));
+                $intTipo = $flag ? $this->intTipoComprobanteCaja : (new ComprobanteKey($this->intTipoComprobanteCaja, (int) $idRecibo))->reversal()->type;
+                (new ComprobanteStore($con))->create($intTipo, (int) $idRecibo, date("Y-m-d"), (string) $concepto, $this->arrCajaLines, CabeceraTotals::DebitCredit, $this->voucherGuard($con));
             }
             $this->arrCajaLines = [];
             return $request;
         }
         public function insertContabilidadCajaDet($con,$idRecibo,$cuenta,$tercero,$detalle,$debito,$credito){
-            $this->arrCajaLines[] = VoucherLine::of((string) $cuenta, (string) $tercero, '01', (string) $detalle, (float) $debito, (float) $credito);
+            $this->arrCajaLines[] = ComprobanteLine::of((string) $cuenta, (string) $tercero, '01', (string) $detalle, (float) $debito, (float) $credito);
         }
         public function insertPresupuesto($con,$cuenta,$idRecibo,$valor,$vigencia,$ingreso,$fuente,$flag){
             if($flag){

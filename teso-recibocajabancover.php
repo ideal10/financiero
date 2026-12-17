@@ -919,7 +919,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 				if ($bloq >= 1) {
-					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(5, (int) $_POST['idcomp']);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $_POST['idcomp']);
 					$voucherDraft = null;
 					//************VALIDAR SI YA FUE GUARDADO ************************
 					switch ($_POST['tiporec']) {
@@ -966,7 +966,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								</script>
 			<?php
 								//**********************CREANDO COMPROBANTE CONTABLE ********************************
-								$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
+								$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
 
 								//******parte para el recaudo del cobro por recibo de caja
 
@@ -1006,7 +1006,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														mysqli_query($linkbd, $sqlr);
 														//************ FIN MODIFICACION PPTAL
 
-														$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 														//***cuenta caja o banco
 														if ($_POST['modorec'] == 'caja') {
 															$cuentacb = $_POST['cuentacaja'];
@@ -1018,7 +1018,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$cajas = "";
 															$cbancos = $_POST['banco'];
 														}
-														$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
+														$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 													}
 												}
 											}
@@ -1066,9 +1066,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Vigente $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Vigente $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = round($valorcred - $descpredial, 2);
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Vigente $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Vigente $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1097,9 +1097,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1137,9 +1137,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred - $descpredial;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1169,7 +1169,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valorcred = 0;
 															if ($rowc[3] == 'N') {
 																if ($valordeb > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago Bomberil $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1198,7 +1198,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valorcred = 0;
 															if ($rowc[3] == 'N') {
 																if ($valordeb > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago Predial $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago Predial $vig", (float) $valordeb, (float) $valorcred));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1227,9 +1227,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1259,9 +1259,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1292,9 +1292,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1325,9 +1325,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1362,7 +1362,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 														}
 														if ($rowc[3] == 'N') {
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1407,9 +1407,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred - $tasadesc * $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Otras Vigencias $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Impuesto Predial Otras Vigencias $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1438,9 +1438,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1472,9 +1472,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred - $tasadesc * $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 																	$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1502,7 +1502,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valorcred = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Descuento Pronto Pago $vig", (float) $valordeb, (float) $valorcred));
 																}
 															}
 														}
@@ -1518,9 +1518,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Predial $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1551,9 +1551,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobretasa Bomberil $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1584,9 +1584,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso Sobtretasa Bomberil Otras Vigencias $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1617,9 +1617,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 															if ($rowc[3] == 'N') {
 																if ($valorcred > 0) {
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 																	$valordeb = $valorcred;
-																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, 0.0));
+																	$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Intereses Sobtretasa Ambiental $vig", (float) $valordeb, 0.0));
 
 																	//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 																	$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
@@ -1654,7 +1654,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															$valordeb = 0;
 														}
 														if ($rowc[3] == 'N') {
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Sobtretasa Ambiental $vig", (float) $valordeb, (float) $valorcred));
 															//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 															$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='" . $rowi[6] . "' and vigencia=$vigusu";
 															$respto = mysqli_query($linkbd, $sqlrpto);
@@ -1716,7 +1716,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recibo de Caja con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
 									$concecc = $_POST['idcomp'];
 									//*************COMPROBANTE CONTABLE INDUSTRIA
-									$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
+									$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
 									$sqlr = "update tesoindustria set estado='P' WHERE id_industria=$_POST[idrecaudo]";
 									mysqli_query($linkbd, $sqlr);
 									if ($_POST['modorec'] == 'caja') {
@@ -1764,7 +1764,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															mysqli_query($linkbd, $sqlr);
 															//************ FIN MODIFICACION PPTAL
 
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 															//***cuenta caja o banco
 															if ($_POST['modorec'] == 'caja') {
 																$cuentacb = $_POST['cuentacaja'];
@@ -1776,7 +1776,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																$cajas = "";
 																$cbancos = $_POST['banco'];
 															}
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 														}
 													}
 												}
@@ -1809,7 +1809,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
 															$valorcred = $industria + $sanciones + $intereses;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio $_POST[ageliquida]", 0.0, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio $_POST[ageliquida]", 0.0, (float) $valorcred));
 															//********** CAJA O BANCO
 															//*** retencion ica
 															$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='P11' and tipo='C'";
@@ -1818,7 +1818,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																if ($rowcr[3] == 'N') {
 																	if ($rowcr[6] == 'S') {
 																		$cuentaretencion = $rowcr[4];
-																		$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaretencion, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $retenciones, 0.0));
+																		$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaretencion, (string) $_POST['tercero'], (string) $row2[5], "Retenciones Industria y Comercio", (float) $retenciones, 0.0));
 																	}
 																}
 															}
@@ -1840,7 +1840,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 															} else {
 																$cuentacbr = $cuentacb;
 															}
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacbr, (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio $_POST[modorec]", (float) ($valordeb), (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacbr, (string) $_POST['tercero'], (string) $row2[5], "Industria y Comercio $_POST[modorec]", (float) ($valordeb), (float) $valorcred));
 
 															$sqlr = "UPDATE pptocuentaspptoinicial set ingresos=ingresos+$industria  WHERE cuenta='$row[6]'   and vigencia=" . $vigusu;
 															mysqli_query($linkbd, $sqlr);
@@ -1859,11 +1859,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
 															$valorcred = $avisos;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros $_POST[ageliquida]", 0.0, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros $_POST[ageliquida]", 0.0, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $avisos;
 															$valorcred = 0;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros $_POST[modorec]", (float) $valordeb, 0.0));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "Avisos y Tableros $_POST[modorec]", (float) $valordeb, 0.0));
 															$sqlr = "UPDATE pptocuentaspptoinicial set ingresos=ingresos+$avisos  WHERE cuenta='$row[6]'   and vigencia=" . $vigusu;
 															mysqli_query($linkbd, $sqlr);
 															$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$row[6]',$concecc,$avisos,'" . $vigusu . "')";
@@ -1881,11 +1881,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[7] == 'S') {
 															$valordeb = 0;
 															$valorcred = $antivigact;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ACTUAL $_POST[ageliquida]", 0.0, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ACTUAL $_POST[ageliquida]", 0.0, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $antivigact;
 															$valorcred = 0;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ACTUAL $_POST[modorec]", (float) $valordeb, 0.0));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ACTUAL $_POST[modorec]", (float) $valordeb, 0.0));
 														}
 													}
 												}
@@ -1900,7 +1900,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[7] == 'S') {
 															$valorcred = 0;
 															$valordeb = $antivigant;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ANTERIOR $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "ANTICIPO VIGENCIA ANTERIOR $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $industria - $retenciones - $antivigant;
 															$valorcred = 0;
@@ -1920,11 +1920,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 														if ($row2[6] == 'S') {
 															$valordeb = 0;
 															$valorcred = $bomberil;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Bomberil $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'], (string) $row2[5], "Bomberil $_POST[ageliquida]", (float) $valordeb, (float) $valorcred));
 															//********** CAJA O BANCO
 															$valordeb = $bomberil;
 															$valorcred = 0;
-															$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "Bomberil $_POST[modorec]", (float) $valordeb, 0.0));
+															$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $row2[5], "Bomberil $_POST[modorec]", (float) $valordeb, 0.0));
 															//***MODIFICAR PRESUPUESTO
 															$sqlr = "UPDATE pptocuentaspptoinicial set ingresos=ingresos+$bomberil  WHERE cuenta=$row[6]   and vigencia=" . $vigusu;
 															mysqli_query($linkbd, $sqlr);
@@ -1953,7 +1953,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							//***busca el consecutivo del comprobante contable
 							$consec = $_POST['idcomp'];
 							//***cabecera comprobante
-							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
+							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $descrip, replaces: true);
 
 							$sqlr = "delete from pptorecibocajappto where idrecibo=$consec ";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -1992,7 +1992,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												mysqli_query($linkbd, $sqlr);
 												//************ FIN MODIFICACION PPTAL
 
-												$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuenta, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
 													$cuentacb = $_POST['cuentacaja'];
@@ -2004,7 +2004,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 											}
 										}
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo'] and $rowc[7] == 'S') {
@@ -2028,7 +2028,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												$sqlr = "insert into pptorecibocajappto (cuenta,idrecibo,valor,vigencia) values('$rowi[6]',$consec,$vi,'" . $vigusu . "')";
 												mysqli_query($linkbd, $sqlr);
 												//************ FIN MODIFICACION PPTAL
-												$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuenta, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 												//echo $sqlr."<br>";
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
@@ -2041,7 +2041,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
+												$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacb, (string) $_POST['tercero'], (string) $rowc[5], "Ingreso " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, 0.0));
 											}
 										}
 									}
@@ -2060,16 +2060,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$voucherError = null;
 					if ($voucherDraft !== null) {
 						try {
-							$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
-							$storedVoucher = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, $voucherGuard);
+							$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']);
+							$storedVoucher = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd, $voucherGuard);
 							if (in_array((string) $_POST['estadoc'], ['0', 'N', 'ANULADO'], true)) {
-								(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->annul($voucherKey, $voucherGuard);
+								(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->annul($voucherKey, $voucherGuard);
 							}
 							if ($_POST['tiporec'] == 2) {
 								$sqlr = "update tesoreciboscaja set id_comp=$storedVoucher->headerId WHERE id_recaudo=$_POST[idrecaudo] and tipo='2'";
 								mysqli_query($linkbd, $sqlr);
 							}
-						} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+						} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 							$voucherError = $e->getMessage();
 						}
 					}

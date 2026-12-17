@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\IntegridadComprobantes\VoucherIntegrityChecksCalculator;
-use Modules\Contabilidad\VoucherReportRequest;
-use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
-use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\IntegridadComprobantes\IntegridadComprobantesCalculator;
+use Modules\Contabilidad\ComprobanteReportRequest;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -70,32 +70,32 @@ class CabecerasRepetidasController extends Controller
     }
 
     /**
-     * POST fecha and fecha2 (see VoucherReportRequest::dateRange()).
+     * POST fecha and fecha2 (see ComprobanteReportRequest::dateRange()).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new VoucherIntegrityChecksCalculator(Database::mysqli()))->repeatedHeaders($dateFrom, $dateTo);
+        $result = (new IntegridadComprobantesCalculator(Database::mysqli()))->repeatedHeaders($dateFrom, $dateTo);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
     /**
      * POST the filters of the last Buscar: the Excel of the whole report
-     * (see VoucherStatusSpreadsheet).
+     * (see ComprobanteStatusSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -103,11 +103,11 @@ class CabecerasRepetidasController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new VoucherIntegrityChecksCalculator($connection);
-        (new VoucherStatusSpreadsheet(
+        $calculator = new IntegridadComprobantesCalculator($connection);
+        (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
-            VoucherStatusReport::RepeatedHeaders,
-            VoucherStatusSpreadsheet::filterLabel($dateFrom, $dateTo, null),
+            ComprobanteStatusReport::RepeatedHeaders,
+            ComprobanteStatusSpreadsheet::filterLabel($dateFrom, $dateTo, null),
             $calculator->repeatedHeaders($dateFrom, $dateTo)->toArray(),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),

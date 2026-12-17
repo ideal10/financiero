@@ -112,7 +112,7 @@
 				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
 				$linkbd->begin_transaction();
 				//********Comprobante contable (tipo 5) anulado por VoucherStore: periodo cerrado, conciliacion cerrada
-				$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(5, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+				$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
 				if (! $resultadoComprobante['status']) {
 					$linkbd->rollback();
 					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>" . htmlspecialchars($resultadoComprobante['msg'], ENT_QUOTES, 'UTF-8') . "</div>";

@@ -440,7 +440,7 @@ class LiquidacionesController extends Controller
                         }
 
                         $this->model->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $this->model->rollBack();
                         $arrResponse = ["status" => false, "msg" => "No se guardó la liquidación: ".$e->getMessage()];
                     } catch (\Throwable $th) {
@@ -526,7 +526,7 @@ class LiquidacionesController extends Controller
                         $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
                     }
                     $this->model->commit();
-                } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                     $this->model->rollback();
                     $arrResponse = ["status" => false,"msg" => "No se reflejó la liquidación: ".$e->getMessage()];
                 } catch (Exception $e) {
@@ -662,7 +662,7 @@ class LiquidacionesController extends Controller
                         }
 
                         $this->model->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $this->model->rollback();
                         $arrResponse = ["status" => false,"msg" => "No se anuló la liquidación: ".$e->getMessage()];
                     } catch (Exception $e) {

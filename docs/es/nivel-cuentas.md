@@ -44,11 +44,11 @@ agregar, quitar y guardar piden el de escritura.
 |---|---|
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/NivelCuentasController.php` |
 | Vista y JS | `Vistas/Contabilidad/Herramientas/NivelCuentas/editar.php`, `assets/js/Contabilidad/Herramientas/nivel_cuentas.js` |
-| Niveles y validación | `Modules\Contabilidad\CatalogoCuentas\AccountLevels` |
-| Lectura y guardado | `Modules\Contabilidad\CatalogoCuentas\AccountLevelRepository` |
-| Auditoría | `Modules\Contabilidad\CatalogoCuentas\AccountLevelsAudit` |
+| Niveles y validación | `Modules\Contabilidad\CatalogoCuentas\NivelesCuenta` |
+| Lectura y guardado | `Modules\Contabilidad\CatalogoCuentas\NivelCuentaRepository` |
+| Auditoría | `Modules\Contabilidad\CatalogoCuentas\NivelesCuentaAudit` |
 
-Las pruebas están en `tests/Unit/Modules/Contabilidad/CatalogoCuentas/AccountLevelsTest.php`
+Las pruebas están en `tests/Unit/Modules/Contabilidad/CatalogoCuentas/NivelesCuentaTest.php`
 y `AccountLevelRepositoryTest.php`; esta última usa una base de datos
 desechable y se salta si no están las variables `PROPERTY_TAX_TEST_DB_HOST`,
 `_PORT`, `_USER` y `_PASSWORD`.

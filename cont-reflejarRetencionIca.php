@@ -187,9 +187,9 @@ date_default_timezone_set("America/Bogota");
 
 					//********Comprobante contable cabecera
 
-					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(43, (int) $consec);
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) ($row->fecha ?? ''), strtoupper((string) ($row->concepto ?? '')), replaces: true);
-					$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(43, (int) $consec);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, (string) ($row->fecha ?? ''), strtoupper((string) ($row->concepto ?? '')), replaces: true);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 
 					$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
 					$resbanco = mysqli_query($linkbd, $sqlbanco);
@@ -207,13 +207,13 @@ date_default_timezone_set("America/Bogota");
 									$valordeb = $row->sanciones;
 									$valorcred = 0;
 
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacbr, (string) $row->tercero, (string) $row2[5], 'Sancion Industria y Comercio Banco', (float) $valordeb, (float) $valorcred));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacbr, (string) $row->tercero, (string) $row2[5], 'Sancion Industria y Comercio Banco', (float) $valordeb, (float) $valorcred));
 
 								} else {
 									$valordeb = 0;
 									$valorcred = $row->sanciones;
 									$cuenta_retencionica = $row2[4];
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $row->tercero, (string) $row2[5], 'Sancion Industria y Comercio', (float) $valordeb, (float) $valorcred));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $row->tercero, (string) $row2[5], 'Sancion Industria y Comercio', (float) $valordeb, (float) $valorcred));
 								}
 							}
 						}
@@ -230,13 +230,13 @@ date_default_timezone_set("America/Bogota");
 									$valordeb = $row->intereses;
 									$valorcred = 0;
 
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacbr, (string) $row->tercero, (string) $row2[5], 'Intereses Industria y Comercio Banco', (float) $valordeb, (float) $valorcred));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacbr, (string) $row->tercero, (string) $row2[5], 'Intereses Industria y Comercio Banco', (float) $valordeb, (float) $valorcred));
 
 								} else {
 									$valordeb = 0;
 									$valorcred = $row->intereses;
 									$cuenta_retencionica = $row2[4];
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $row->tercero, (string) $row2[5], 'intereses Industria y Comercio', (float) $valordeb, (float) $valorcred));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $row->tercero, (string) $row2[5], 'intereses Industria y Comercio', (float) $valordeb, (float) $valorcred));
 								}
 							}
 						}
@@ -256,14 +256,14 @@ date_default_timezone_set("America/Bogota");
 										$valordeb = $rowdet->valor;
 										$valorcred = 0;
 
-										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacbr, (string) $rowdet->tercero, (string) $row2[5], 'Retenciones Industria y Comercio Banco', (float) $rowdet->valor, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacbr, (string) $rowdet->tercero, (string) $row2[5], 'Retenciones Industria y Comercio Banco', (float) $rowdet->valor, 0.0));
 
 
 									} else {
 										$valordeb = 0;
 										$valorcred = $rowdet->valor;
 										$cuenta_retencionica = $row2[4];
-										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $rowdet->tercero, (string) $row2[5], 'Retenciones Industria y Comercio', (float) $valordeb, (float) $valorcred));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $rowdet->tercero, (string) $row2[5], 'Retenciones Industria y Comercio', (float) $valordeb, (float) $valorcred));
 									}
 								}
 							}
@@ -271,17 +271,17 @@ date_default_timezone_set("America/Bogota");
 					}
 					if ($draft->lines() === []) {
 						// No lines: no voucher; the stored one, if any, is removed through the store.
-						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+						\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 						$resultado = ['status' => true, 'msg' => ''];
-						if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+						if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
 							try {
-								(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-							} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+								(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
+							} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 								$resultado = ['status' => false, 'msg' => $e->getMessage()];
 							}
 						}
 					} else {
-						$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $varEstado === 1);
+						$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $varEstado === 1);
 					}
 					if (! $resultado['status']) {
 						echo "

@@ -1144,14 +1144,14 @@
     /**
      * Opens a voucher: its lines are added with setComprobanteDet() and the
      * whole voucher is written by guardarComprobante(), through
-     * Modules\Contabilidad\Comprobante\VoucherStore. With $reflejar it replaces the
+     * Modules\Contabilidad\Comprobante\ComprobanteStore. With $reflejar it replaces the
      * stored voucher of the same type and number. $intTotal, $estado and $con
      * are kept for the callers' signature: the header totals are the sums of
      * the lines and the voucher is always active.
      */
     function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false,$con=""){
-        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open(
-            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $intIdComp, (int) $intConsecutivo),
+        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $intIdComp, (int) $intConsecutivo),
             (string) $strFecha,
             (string) $strConcepto,
             (bool) $reflejar
@@ -1168,7 +1168,7 @@
     function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[],$con=""){
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         $arrConcepto = is_array($arrConcepto) ? $arrConcepto : [];
-        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $intIdComp, (int) $intConsecutivo))
+        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $intIdComp, (int) $intConsecutivo))
             ->addByConcept($arrConcepto, (string) $strCentroCosto, (float) $intValor, (string) $strTercero, (string) $strConcepto);
         return count($arrConcepto);
     }
@@ -1180,21 +1180,21 @@
      * @return array{status: bool, msg: string}
      */
     function guardarComprobante($intIdComp,$intConsecutivo){
-        return \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser(
-            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $intIdComp, (int) $intConsecutivo),
+        return \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $intIdComp, (int) $intConsecutivo),
             \App\Database::mysqli(),
             (string) ($_SESSION['cedulausu'] ?? '')
         );
     }
     /**
      * Annuls the document's active voucher (header and lines) for the
-     * session's user, through Modules\Contabilidad\Comprobante\VoucherStore.
+     * session's user, through Modules\Contabilidad\Comprobante\ComprobanteStore.
      *
      * @return array{status: bool, msg: string}
      */
     function anularComprobante($intIdComp,$intConsecutivo){
-        return \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
-            new \Modules\Contabilidad\Comprobante\VoucherKey((int) $intIdComp, (int) $intConsecutivo),
+        return \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+            new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $intIdComp, (int) $intConsecutivo),
             \App\Database::mysqli(),
             (string) ($_SESSION['cedulausu'] ?? '')
         );

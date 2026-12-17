@@ -83,7 +83,7 @@ no revisaban permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonCalculator`,
+`Modules\Contabilidad\ComparacionTesoreria\ComparacionTesoreriaCalculator`,
 con las consultas legacy, que son una para los documentos y, por cada uno, una
 para el estado de su comprobante y otra para sus sumas:
 
@@ -185,8 +185,8 @@ la clase nueva.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionTesoreria/`: `TreasuryVoucherComparisonCalculator`, `TreasuryVoucherComparisonEntry`, `TreasuryVoucherComparisonStatus`, `TreasuryVoucherSource` |
-| Excel | `modules/Contabilidad/ComparacionTesoreria/TreasuryVoucherComparisonSpreadsheet.php` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
+| Excel | `modules/Contabilidad/ComparacionTesoreria/ComparacionTesoreriaSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-traslados-bancarios`, `comparar-recaudo-terceros` y `comparar-otros-egresos` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidad/reporte.php` |

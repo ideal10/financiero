@@ -2,7 +2,7 @@
 /**
  * RETIRED: nothing links or posts here; cont-auxiliartercerocuenta.php used
  * cont-auxiliartercerocuentaexcel_new.php, and both are now replaced by
- * Modules\Contabilidad\AuxiliarTerceroCuenta\ThirdPartyLedgerSpreadsheet.
+ * Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaSpreadsheet.
  */
 ?>
 <?php 

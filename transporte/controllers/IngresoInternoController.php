@@ -52,7 +52,7 @@
                                             $arrGuardado = is_numeric($requestDet) && $requestDet > 0 ? $this->saveComprobanteIngreso($requestRecibo,$_SESSION['cedulausu']) : ["status"=>false,"msg"=>""];
                                             if(!$arrGuardado['status']){
                                                 $this->rollBack();
-                                                \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget(new \Modules\Contabilidad\Comprobante\VoucherKey(85, $requestRecibo));
+                                                \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget(new \Modules\Contabilidad\Comprobante\ComprobanteKey(85, $requestRecibo));
                                             }
                                             if($arrGuardado['status']){
                                                 $this->updateRecaudo($arrData['codigo']);

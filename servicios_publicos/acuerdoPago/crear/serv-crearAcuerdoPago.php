@@ -477,18 +477,18 @@
                     try {
                         /* An agreement without accounting lines gets no voucher, as the store refuses an empty one. */
                         if ($voucherLines !== []) {
-                            (new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->create(
+                            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->create(
                                 (int) $tipoComprobante,
                                 (int) $consecutivo,
                                 $fechaAcuerdo,
                                 $voucherConcept,
-                                array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\VoucherLine => \Modules\Contabilidad\Comprobante\VoucherLine::of(...$line), $voucherLines),
-                                \Modules\Contabilidad\Comprobante\HeaderTotals::Zero,
-                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $cedula),
+                                array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\ComprobanteLine => \Modules\Contabilidad\Comprobante\ComprobanteLine::of(...$line), $voucherLines),
+                                \Modules\Contabilidad\Comprobante\CabeceraTotals::Zero,
+                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $cedula),
                             );
                         }
                         $linkbd->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $linkbd->rollback();
                         $out["error"] = true;
                         $out["msgError"] = $e->getMessage();
@@ -583,7 +583,7 @@
                 /* The voucher is annulled (header and lines) through VoucherStore, in one transaction with the agreement's reversal. */
                 $linkbd->begin_transaction();
                 mysqli_query($linkbd, $updateAcuerdo);
-                $annulment = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey($tipoComp, (int) $codAcuerdo), $linkbd, (string) $cedula);
+                $annulment = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey($tipoComp, (int) $codAcuerdo), $linkbd, (string) $cedula);
                 if ($annulment['status']) {
                     mysqli_query($linkbd, $updateStatus);
                     mysqli_query($linkbd, $sqlAuditoria);

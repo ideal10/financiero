@@ -51,7 +51,7 @@
                                             $this->InsertEditRegistroAutomotor($arrAuto);
                                         }else{
                                             $this->rollBack();
-                                            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget(new \Modules\Contabilidad\Comprobante\VoucherKey(86, $intConsecutivo));
+                                            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget(new \Modules\Contabilidad\Comprobante\ComprobanteKey(86, $intConsecutivo));
                                             $arrResponse = ["status"=>false,"msg"=>$request > 0 ? "No se guardó la liquidación: ".$arrGuardado['msg'] : "Error en el detalle"];
                                         }
                                     }else{

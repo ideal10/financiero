@@ -2,7 +2,7 @@
 /**
  * RETIRED: the Excel of the retired cont-balancepruebanicsp.php. The trial
  * balance screen now builds it with
- * Modules\Contabilidad\BalancePrueba\TrialBalanceSpreadsheet; nothing posts here
+ * Modules\Contabilidad\BalancePrueba\BalancePruebaSpreadsheet; nothing posts here
  * anymore.
  */
 use PhpOffice\PhpSpreadsheet\Cell\DataType;

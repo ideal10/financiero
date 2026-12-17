@@ -680,9 +680,9 @@ date_default_timezone_set("America/Bogota");
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					/* The voucher (type 27) is written through VoucherStore, in one transaction with the collection: closed period, balance, closed bank reconciliation. */
 					$consec = $_POST['idcomp'];
-					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(27, (int) $consec);
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
-					$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(27, (int) $consec);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -705,22 +705,22 @@ date_default_timezone_set("America/Bogota");
 									if ($rowc[7] == 'S') {
 										$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valordeb = 0;
-										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 										$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										$valorcred = 0;
-										$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Recaudo Transferencia" . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 										$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 									}
 								}
 							}
 						}
 					}
-					$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']);
+					$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']);
 					$linkbd->begin_transaction();
 					try {
-						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($voucherKey, $linkbd, $voucherGuard);
+						\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $linkbd, $voucherGuard);
 						$voucherError = null;
-					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$linkbd->rollback();
 						$voucherError = $e->getMessage();
 					}

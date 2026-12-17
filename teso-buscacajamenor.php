@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 						/* The petty cash accounting and its voucher (type 38, annulled through VoucherStore, amounts kept) are annulled together or not at all. */
 						if ($row) {
 							$linkbd->begin_transaction();
-							$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(38, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
+							$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(38, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);
 							if ($resultado['status']) {
 								//***anular ppto 
 								$sqlr = "update tesocontabilizacajamenor  set estado='0' where id_cajamenor=$_POST[var1] and estado='1' ";

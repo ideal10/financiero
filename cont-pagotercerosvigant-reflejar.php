@@ -814,18 +814,18 @@
 								$estado = 0;
 
 							/* The voucher (type 15) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-							$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(15, (int) $n_comprovante);
-							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $v_concepto, replaces: true);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(15, (int) $n_comprovante);
+							$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $v_concepto, replaces: true);
 
 							$cuentaDebRete = '';
 							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 
 								$valorEgreso = (\App\LegacyNumber::of($_POST['totalDescuentos']) > 0) ? round(\App\LegacyNumber::of($_POST['dvalores'][$x]) - ((\App\LegacyNumber::divide($_POST['dvalores'][$x], $_POST['totalpago2'])) * \App\LegacyNumber::of($_POST['totalDescuentos'])), 2) : round(\App\LegacyNumber::of($_POST['dvalores'][$x]), 2);
 
-								$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['dcon'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", (float) $valorEgreso, 0.0, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
+								$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['dcon'][$x], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", (float) $valorEgreso, 0.0, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
 
 								//*** Cuenta BANCO **
-								$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", 0.0, (float) $valorEgreso, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
+								$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}", 0.0, (float) $valorEgreso, ['cheque' => "{$_POST['ncheque']}{$_POST['ntransfe']}"]));
 								$cuentaDebRete = $_POST['dcon'][$x];	
 							}
 
@@ -879,9 +879,9 @@
 
 									if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 										if ($valorProcentaje <= 100) {
-											$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, 0.0, (float) $valordes));
 
-											$voucherDraft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
+											$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebRete, (string) $_POST['tercero'], (string) $cc, "Descuento " . $nomDescuento, (float) $valordes, 0.0));
 										}
 									}
 								}
@@ -889,17 +889,17 @@
 
 							if ($voucherDraft->lines() === []) {
 								/* Without lines there is no voucher to keep (the store writes no empty voucher): the stored one is removed. */
-								\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+								\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 								$resultado = ['status' => true, 'msg' => ''];
 								try {
-									if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-										(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+									if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+										(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 									}
-								} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+								} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 									$resultado = ['status' => false, 'msg' => $e->getMessage()];
 								}
 							} else {
-								$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estado == 1);
+								$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estado == 1);
 							}
 							if (!$resultado['status']) {
 								echo "

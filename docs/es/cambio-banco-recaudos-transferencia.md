@@ -59,7 +59,7 @@ Tiene dos pantallas:
 | El comprobante debe tener líneas en **una sola** cuenta bancaria (`1110…`). Si no tiene ninguna, el recaudo no entró a un banco (pasa con recaudos CSF de giros como los de ADRES); si tiene varias, no se sabe cuál cambiar. | `TransferCollectionBankDetails::changeBlocker()` |
 | La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `TransferCollectionBankChangeRequest::fromInput()` |
 | La **causa** del cambio es obligatoria. | `TransferCollectionBankChangeRequest::fromInput()` |
-| El **periodo** del recaudo debe estar abierto para el usuario. | `Modules\Contabilidad\ClosedPeriod` |
+| El **periodo** del recaudo debe estar abierto para el usuario. | `Modules\Contabilidad\PeriodoCerrado` |
 | Si el número de cuenta y la cuenta del comprobante ya son los de la cuenta elegida, no se guarda nada. | `TransferCollectionBankChangeRequest::changes()` |
 | Un recaudo se puede cambiar **varias veces**, como en la página legacy. | — |
 | Si otra persona cambió el banco o el comprobante mientras tanto, no se guarda y se pide recargar. | `TransferCollectionBankChangeRepository::record()` |
@@ -79,7 +79,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recaudo se puede cambiar.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/BankChange/`: `TransferCollectionBankChangeRepository`, `TransferCollectionBankChangeRecorder`, `TransferCollectionBankChangeRequest`, `TransferCollectionBankDetails`, `TransferCollectionSummary`, `TransferCollectionBankChangeRecord`, `TransferCollectionBankChangeAudit` |
-| Compartido | `BankChangeQueries` (filtros, conteo, página y nombre del tercero, también de recibos), `BankChangeSearch`, `BankAccountDirectory` (`active()`, `findByNumber()`), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\ClosedPeriod`, `App\Audit` |
+| Compartido | `BankChangeQueries` (filtros, conteo, página y nombre del tercero, también de recibos), `BankChangeSearch`, `BankAccountDirectory` (`active()`, `findByNumber()`), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoRecaudoTransferenciaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recaudos-transferencia/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/buscar.php` y `ver.php` |
@@ -143,7 +143,7 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   banco que mover. Ahora se bloquean y la pantalla explica por qué.
 - **Periodo cerrado:** la página legacy no lo revisaba.
 - **Comprobante:** las líneas se mueven con
-  `Modules\Contabilidad\Comprobante\VoucherStore::reassignLines()`, que exige un
+  `Modules\Contabilidad\Comprobante\ComprobanteStore::reassignLines()`, que exige un
   comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
   y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.

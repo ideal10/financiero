@@ -49,7 +49,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\VariacionesRelativas\RelativeVariationsCalculator`,
+Lo calcula `Modules\Contabilidad\VariacionesRelativas\VariacionesRelativasCalculator`,
 sobre los comprobantes activos (`estado = 1`). Toma las cuentas de 1 a
 9999999999999, cortadas a los dígitos del quinto nivel activo de
 `nivelesctas`. Para cada vigencia (la escogida y la anterior) suma:
@@ -162,9 +162,9 @@ cada caso: **cero diferencias**.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/VariacionesRelativas/`: `RelativeVariationsCalculator`, `RelativeVariationsCriteria`, `RelativeVariationsLine`, `RelativeVariationsResult`, `ReportingPeriod` |
-| Notas | `modules/Contabilidad/VariacionesRelativas/AccountNoteRepository.php` |
-| Filtros | `modules/Contabilidad/VariacionesRelativas/RelativeVariationsRequest.php` |
-| Excel | `modules/Contabilidad/VariacionesRelativas/RelativeVariationsSpreadsheet.php` |
+| Notas | `modules/Contabilidad/VariacionesRelativas/NotaCuentaRepository.php` |
+| Filtros | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasRequest.php` |
+| Excel | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativasController.php` |
 | Ruta | `routes/contabilidad.php`: `.../variaciones-relativas` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte.php` |

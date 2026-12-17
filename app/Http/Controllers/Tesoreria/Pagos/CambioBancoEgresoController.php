@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Pagos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -175,7 +175,7 @@ class CambioBancoEgresoController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new BankChangeRecorder(new BankChangeRepository($connection, static::BOOK), new ClosedPeriod($connection));
+        $recorder = new BankChangeRecorder(new BankChangeRepository($connection, static::BOOK), new PeriodoCerrado($connection));
         $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
         $option = $_SESSION['opciones_permisos'][static::OPTION] ?? [];
         $audit = new AuditContext(

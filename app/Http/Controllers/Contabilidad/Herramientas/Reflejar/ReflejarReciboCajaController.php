@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\Reflejo\ReciboCaja\CashReceiptReflector;
-use Modules\Contabilidad\Reflejo\ReciboCaja\ReflectedReceiptPdf;
-use Modules\Contabilidad\Reflejo\ReciboCaja\ReflectedReceiptRepository;
-use Modules\Contabilidad\UserFiscalYear;
+use Modules\Contabilidad\Reflejo\ReciboCaja\ReciboCajaReflector;
+use Modules\Contabilidad\Reflejo\ReciboCaja\ReciboReflejadoPdf;
+use Modules\Contabilidad\Reflejo\ReciboCaja\ReciboReflejadoRepository;
+use Modules\Contabilidad\VigenciaUsuario;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -19,7 +19,7 @@ use App\Storage\Branding;
  * writes the voucher (type 5) of a cash receipt again from the receipt.
  * Replaces cont-recibocaja-reflejar.php, which now forwards here; the
  * receipt is read by Modules\Contabilidad\Reflejo\ReciboCaja\
- * ReflectedReceiptRepository and booked by CashReceiptReflector as the
+ * ReciboReflejadoRepository and booked by ReciboCajaReflector as the
  * legacy page booked it. This controller only reads the request and
  * answers.
  */
@@ -82,7 +82,7 @@ class ReflejarReciboCajaController extends Controller
         $this->requirePermission(json: true);
 
         $connection = Database::mysqli();
-        $repository = new ReflectedReceiptRepository($connection);
+        $repository = new ReciboReflejadoRepository($connection);
         $latest = $repository->latestNumber();
         $number = (int) ($_POST['recibo'] ?? 0);
         $number = $number > 0 ? $number : (int) $latest;
@@ -109,7 +109,7 @@ class ReflejarReciboCajaController extends Controller
         $connection = Database::mysqli();
         $number = (int) ($_POST['recibo'] ?? 0);
         $userFiscalYear = $this->userFiscalYear();
-        $receipt = (new ReflectedReceiptRepository($connection))->find($number, $userFiscalYear);
+        $receipt = (new ReciboReflejadoRepository($connection))->find($number, $userFiscalYear);
         if ($receipt === null) {
             $this->respond(['status' => false, 'msg' => "El recibo {$number} no existe."]);
         }
@@ -122,7 +122,7 @@ class ReflejarReciboCajaController extends Controller
             (string) getRealIP(),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('Y-m-d H:i:s'),
         );
-        $this->respond((new CashReceiptReflector($connection))->reflect($receipt, (string) ($_SESSION['cedulausu'] ?? ''), $userFiscalYear, $audit));
+        $this->respond((new ReciboCajaReflector($connection))->reflect($receipt, (string) ($_SESSION['cedulausu'] ?? ''), $userFiscalYear, $audit));
     }
 
     /**
@@ -134,14 +134,14 @@ class ReflejarReciboCajaController extends Controller
         $this->requirePermission();
 
         $connection = Database::mysqli();
-        $receipt = (new ReflectedReceiptRepository($connection))->find((int) ($_POST['recibo'] ?? 0), $this->userFiscalYear());
+        $receipt = (new ReciboReflejadoRepository($connection))->find((int) ($_POST['recibo'] ?? 0), $this->userFiscalYear());
         if ($receipt === null) {
             http_response_code(404);
             die();
         }
 
         date_default_timezone_set('America/Bogota');
-        $pdf = new ReflectedReceiptPdf(
+        $pdf = new ReciboReflejadoPdf(
             Issuer::current($connection),
             $receipt,
             convertir($receipt->total()).' PESOS M/CTE',
@@ -156,7 +156,7 @@ class ReflejarReciboCajaController extends Controller
 
     private function userFiscalYear(): string
     {
-        return (new UserFiscalYear(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
+        return (new VigenciaUsuario(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
     }
 
     private function requirePermission(bool $json = false): void

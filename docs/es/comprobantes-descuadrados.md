@@ -58,7 +58,7 @@ revisaba permisos.
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersCalculator`,
+Lo calcula `Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosCalculator`,
 con las tres consultas legacy tal cual, sobre `comprobante_cab` y
 `comprobante_det`:
 

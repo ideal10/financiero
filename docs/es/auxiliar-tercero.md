@@ -69,7 +69,7 @@ pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroCalculator`.
 
 **Líneas del periodo.** Cada línea de comprobante activo (`estado = '1'`) del
 tercero **exacto**, en cualquier cuenta:
@@ -152,7 +152,7 @@ Los números son los mismos. Cambió lo siguiente:
 ## Cómo se comprobó
 
 Los tests (`tests/Unit/Modules/Contabilidad/AuxiliarTercero/` y
-`tests/Unit/Modules/Contabilidad/UserFiscalYearTest.php`) cubren cada regla y cada
+`tests/Unit/Modules/Contabilidad/VigenciaUsuarioTest.php`) cubren cada regla y cada
 rareza sobre una base desechable.
 
 Además se comparó la lógica legacy (sus consultas y su ciclo, copiados tal
@@ -170,8 +170,8 @@ los 14 dígitos que iban a las exportaciones y totales.
 |---|---|
 | Cálculo | `modules/Contabilidad/AuxiliarTercero/`: `ThirdPartyMovementsCalculator`, `ThirdPartyMovementsCriteria`, `ThirdPartyMovementsEntry`, `ThirdPartyMovementsResult` |
 | Filtros y exportaciones | `ThirdPartyMovementsRequest`, `ThirdPartyMovementsSpreadsheet`, `ThirdPartyMovementsPdf` |
-| Vigencia del usuario | `Modules\Contabilidad\UserFiscalYear` |
-| Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\ThirdPartySearch`, `Modules\Contabilidad\CostCenterRepository` |
+| Vigencia del usuario | `Modules\Contabilidad\VigenciaUsuario` |
+| Compartido | `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-tercero` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarTercero/reporte.php` |

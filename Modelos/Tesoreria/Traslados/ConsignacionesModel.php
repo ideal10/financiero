@@ -8,7 +8,7 @@
          * Saves the consignment and its type 8 voucher, written through
          * VoucherStore for $usuario inside the caller's transaction.
          *
-         * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher is refused
+         * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher is refused
          */
         public function insertDatos(array $data, string $usuario = ""){
             $vigencia = getVigenciaActual();
@@ -63,20 +63,20 @@
                                 
                 
                 //Cuenta banco(debito)
-                $lineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentabanco, (string) $tercero, (string) $cc, (string) $detalle, (float) $valor, 0.0, ['warehouse_location' => '']);
+                $lineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentabanco, (string) $tercero, (string) $cc, (string) $detalle, (float) $valor, 0.0, ['warehouse_location' => '']);
                 //Cuenta caja(credito)
-                $lineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentacaja, (string) $tercero, (string) $cc, (string) $detalle, 0.0, (float) $valor, ['warehouse_location' => '']);
+                $lineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentacaja, (string) $tercero, (string) $cc, (string) $detalle, 0.0, (float) $valor, ['warehouse_location' => '']);
             }
 
             $conexion = \App\Database::mysqli();
-            (new \Modules\Contabilidad\Comprobante\VoucherStore($conexion))->create(
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($conexion))->create(
                 8,
                 (int) $idconsignacion,
                 $fecha,
                 $concepto,
                 $lineas,
-                \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conexion), $usuario)
+                \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit,
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conexion), $usuario)
             );
             return $idconsignacion;
             
@@ -87,7 +87,7 @@
          * Annuls the consignment and its type 8 voucher (header and lines)
          * through VoucherStore for $usuario, inside the caller's transaction.
          *
-         * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the annulment is refused
+         * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the annulment is refused
          */
         public function deleteDatos($id, string $usuario = ""){
 
@@ -109,13 +109,13 @@
             WHERE id_consignacioncab = $id_consignacioncab";
             $this -> update($sqltesodet, []);
 
-            $anulado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(
-                new \Modules\Contabilidad\Comprobante\VoucherKey(8, (int) $id_consignacioncab),
+            $anulado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+                new \Modules\Contabilidad\Comprobante\ComprobanteKey(8, (int) $id_consignacioncab),
                 \App\Database::mysqli(),
                 $usuario
             );
             if(!$anulado['status']){
-                throw new \Modules\Contabilidad\Comprobante\InvalidVoucherWrite($anulado['msg']);
+                throw new \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite($anulado['msg']);
             }
         
         }
@@ -216,7 +216,7 @@
          * voucher's (header date and concept, every line's detail) through
          * VoucherStore for $usuario, inside the caller's transaction.
          *
-         * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when the voucher change is refused
+         * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when the voucher change is refused
          */
         public function updateCabecera(array $arrData, string $usuario = ""){
             $id=$arrData['id'];
@@ -237,13 +237,13 @@
             $this->update($sqltesodet,[$fecha,$id_consignacioncab]);
 
             $conexion = \App\Database::mysqli();
-            $store = new \Modules\Contabilidad\Comprobante\VoucherStore($conexion);
-            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(8, (int) $id_consignacioncab);
+            $store = new \Modules\Contabilidad\Comprobante\ComprobanteStore($conexion);
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(8, (int) $id_consignacioncab);
             if(!$store->reader()->activeHeaderExists($voucherKey)){
                 return 0;
             }
             $lineas = array_map(
-                fn (\Modules\Contabilidad\Comprobante\VoucherLine $linea): \Modules\Contabilidad\Comprobante\VoucherLine => new \Modules\Contabilidad\Comprobante\VoucherLine(
+                fn (\Modules\Contabilidad\Comprobante\ComprobanteLine $linea): \Modules\Contabilidad\Comprobante\ComprobanteLine => new \Modules\Contabilidad\Comprobante\ComprobanteLine(
                     $linea->account,
                     $linea->thirdParty,
                     $linea->costCenter,
@@ -263,7 +263,7 @@
                 $fecha,
                 $concepto,
                 $lineas,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conexion), $usuario)
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conexion), $usuario)
             );
             return count($lineas);
         }

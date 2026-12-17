@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\BankChange;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankAccountDirectory;
@@ -192,7 +192,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
             $this->recorder($con)->record($this->form(), '1098', $this->audit());
             $this->fail('The bank of a receipt without an active voucher was changed.');
         } catch (InvalidBankChange $e) {
-            $this->assertSame(VoucherStore::NOT_FOUND, $e->getMessage());
+            $this->assertSame(ComprobanteStore::NOT_FOUND, $e->getMessage());
         }
 
         $this->assertSame('111001', $con->query('SELECT cuentabanco FROM tesoreciboscaja WHERE id_recibos = 700')->fetch_row()[0]);
@@ -274,7 +274,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
         $con->query("UPDATE tesoreciboscaja SET cuentabanco = '111005' WHERE id_recibos = 700");
 
         try {
-            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new ClosedPeriod($con), '1098'));
+            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new PeriodoCerrado($con), '1098'));
             $this->fail('A stale change was saved.');
         } catch (InvalidBankChange $e) {
             $this->assertStringContainsString('cambió mientras lo editaba', $e->getMessage());
@@ -336,7 +336,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
 
     private function recorder(mysqli $con): ReceiptBankChangeRecorder
     {
-        return new ReceiptBankChangeRecorder(new ReceiptBankChangeRepository($con), new ClosedPeriod($con), new BankAccountDirectory($con));
+        return new ReceiptBankChangeRecorder(new ReceiptBankChangeRepository($con), new PeriodoCerrado($con), new BankAccountDirectory($con));
     }
 
     private function audit(): AuditContext
@@ -406,7 +406,7 @@ final class ReceiptBankChangeRepositoryTest extends TestCase
             ('110505', 'Ingreso costo impresión', 5, 703),
             ('410507', 'Certificados', 5, 703),
             ('111001', 'Pago Banco egreso 700', 6, 700)");
-        // The active header of every voucher, which VoucherStore checks before moving its lines.
+        // The active header of every voucher, which ComprobanteStore checks before moving its lines.
         $con->query('CREATE TABLE comprobante_cab (id_comp INT AUTO_INCREMENT PRIMARY KEY, numerotipo DOUBLE, tipo_comp INT, fecha DATE, concepto VARCHAR(300), estado VARCHAR(1)) ENGINE=InnoDB');
         $con->query("INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) SELECT DISTINCT numerotipo, tipo_comp, '2026-12-01', '', '1' FROM comprobante_det");
 

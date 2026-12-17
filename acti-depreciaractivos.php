@@ -642,8 +642,8 @@ date_default_timezone_set("America/Bogota");
 				$linkbd->begin_transaction();
 				$sq = "insert into actidepactivo_cab (id_dep,mes,vigencia,fecha,estado,tipo_mov) values ($consec,$_POST[periodo],$_POST[vigdep],'$fechaf','S',201)";
 				mysqli_query($linkbd, $sq);
-				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(78, (int) $consec);
-				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, 'DEPRECIACION ACTIVOS MES ' . strtoupper(strftime("%B", $lastday)));
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(78, (int) $consec);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, 'DEPRECIACION ACTIVOS MES ' . strtoupper(strftime("%B", $lastday)));
 				$total = 0;
 
 				for ($x = 0; $x < count((array) $_POST['dplaca']); $x++) {
@@ -655,15 +655,15 @@ date_default_timezone_set("America/Bogota");
 						$sql = "update acticrearact_det set fechact='$ultdiadep' where placa = '" . $_POST['dplaca'][$x] . "'";
 						mysqli_query($linkbd, $sql);
 						$extra = ['asset_number' => (float) $_POST['dplaca'][$x]];
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row['cuenta_debito'], (string) $tercero, (string) $_POST['dcc'][$x], $_POST['dplaca'][$x] . $_POST['dnombre'][$x], (float) $_POST['dvalmen'][$x], 0.0, $extra));
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row['cuenta_credito'], (string) $tercero, (string) $_POST['dcc'][$x], $_POST['dplaca'][$x] . "-" . $_POST['dnombre'][$x], 0.0, (float) $_POST['dvalmen'][$x], $extra));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row['cuenta_debito'], (string) $tercero, (string) $_POST['dcc'][$x], $_POST['dplaca'][$x] . $_POST['dnombre'][$x], (float) $_POST['dvalmen'][$x], 0.0, $extra));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row['cuenta_credito'], (string) $tercero, (string) $_POST['dcc'][$x], $_POST['dplaca'][$x] . "-" . $_POST['dnombre'][$x], 0.0, (float) $_POST['dvalmen'][$x], $extra));
 					}
 					$sq = "insert into actidepactivo_det (id_dep,vigencia,mes,placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep, estado,tipo_mov) values ('$consec','$_POST[vigdep]','$_POST[periodo]','" . $_POST['dplaca'][$x] . "','" . $_POST['dfecact'][$x] . "','" . $_POST['dnombre'][$x] . "','" . $_POST['dclase'][$x] . "','" . $_POST['dgrupo'][$x] . "','" . $_POST['dtipop'][$x] . "','" . $_POST['dvalact'][$x] . "','" . $_POST['dvaldep'][$x] . "','" . $_POST['dvalx'][$x] . "','" . $_POST['dvalmen'][$x] . "','S',201)";
 					if (!mysqli_query($linkbd, $sq)) {
 						$cuentanp[] = $_POST['dplaca'][$x];
 					}
 				}
-				$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 				if (! $resultadoComprobante['status']) {
 					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible', '2', " . json_encode($resultadoComprobante['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

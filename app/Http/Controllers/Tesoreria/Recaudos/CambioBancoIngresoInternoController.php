@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -171,7 +171,7 @@ class CambioBancoIngresoInternoController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new InternalIncomeBankChangeRecorder(new InternalIncomeBankChangeRepository($connection), new ClosedPeriod($connection), new BankAccountDirectory($connection));
+        $recorder = new InternalIncomeBankChangeRecorder(new InternalIncomeBankChangeRepository($connection), new PeriodoCerrado($connection), new BankAccountDirectory($connection));
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         $audit = new AuditContext(
             (int) ($option['modulo'] ?? 0),

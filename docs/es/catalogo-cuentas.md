@@ -164,12 +164,12 @@ consulta (dos por búsqueda) a 0,03–0,05 s.
 
 | Pieza | Archivo |
 |---|---|
-| Búsqueda, acciones y lectura/escritura | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsRepository.php` |
-| Crear, actualizar, Anular y Eliminar | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
-| Auditoría | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsAudit.php` |
-| Catálogo con auxiliares | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsSelection.php` |
-| Filtros | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsFilters.php` |
-| Excel | `modules/Contabilidad/CatalogoCuentas/ChartOfAccountsSpreadsheet.php` |
+| Búsqueda, acciones y lectura/escritura | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasRepository.php` |
+| Crear, actualizar, Anular y Eliminar | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasEditor.php`, `NewAccountRules.php`, `AccountLevel.php`, `InvalidAccount.php` |
+| Auditoría | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasAudit.php` |
+| Catálogo con auxiliares | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasSelection.php` |
+| Filtros | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasFilters.php` |
+| Excel | `modules/Contabilidad/CatalogoCuentas/CatalogoCuentasSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Recursos/CatalogoCuentasController.php` |
 | Vistas | `Vistas/Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar.php`, `-crear.php`, `-ver.php` |
 | Vue | `assets/js/Contabilidad/Recursos/catalogo_cuentas_buscar.js` (Buscar) y `catalogo_cuentas.js` (Crear y Ver) |

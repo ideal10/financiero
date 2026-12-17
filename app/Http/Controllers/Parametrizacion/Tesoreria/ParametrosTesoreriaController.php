@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Parametrizacion\Tesoreria;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\AccountSearch;
-use Modules\Contabilidad\ThirdPartySearch;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\TerceroSearch;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Treasury\Settings\InvalidTreasurySettings;
@@ -78,7 +78,7 @@ class ParametrosTesoreriaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->search($this->input('buscar'), auxiliaryOnly: true)]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->search($this->input('buscar'), auxiliaryOnly: true)]);
     }
 
     /**
@@ -88,7 +88,7 @@ class ParametrosTesoreriaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search($this->input('buscar'))]);
     }
 
     /**

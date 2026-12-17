@@ -342,23 +342,23 @@ class EgresoNominaController extends Controller
                         if (!($request > 0)) {
                             $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
                         } else {
-                            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveAll(
+                            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveAll(
                                 $conComprobantes,
-                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conComprobantes), (string) $_SESSION['cedulausu'])
+                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conComprobantes), (string) $_SESSION['cedulausu'])
                             );
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         }
                         $this->model->commit();
                         $conComprobantes->commit();
-                    } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $this->model->rollback();
                         $conComprobantes->rollback();
-                        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reset();
+                        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reset();
                         $arrResponse = ["status" => false,"msg" => "No se guardó el egreso: ".$e->getMessage()];
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $conComprobantes->rollback();
-                        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reset();
+                        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reset();
                         error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
                         $arrResponse = [
                             "status" => false,

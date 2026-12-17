@@ -82,11 +82,11 @@ class AcuerdoDoceModel extends Mysql
 
             $lineas = [
                 /* Reclasificar cuenta 13 de facturacion a cuenta 13 de acuerdo de pago */
-                \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaServicio, $tercero, '02', "Reclasificacion a cuenta de acuerdo", 0.0, $this->valorFactura),
-                \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaAcuerdo, $tercero, '02', "Reclasificacion a cuenta de acuerdo", $this->valorFactura, 0.0),
+                \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaServicio, $tercero, '02', "Reclasificacion a cuenta de acuerdo", 0.0, $this->valorFactura),
+                \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaAcuerdo, $tercero, '02', "Reclasificacion a cuenta de acuerdo", $this->valorFactura, 0.0),
                 /* Ingreso de abono a la cuenta de banco o caja */
-                \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaAcuerdo, $tercero, '02', "Abono de acuerdo de pago", 0.0, $this->valorAbono),
-                \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $this->cuentaIngreso, $tercero, '02', "Abono de acuerdo de pago", $this->valorAbono, 0.0),
+                \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaAcuerdo, $tercero, '02', "Abono de acuerdo de pago", 0.0, $this->valorAbono),
+                \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $this->cuentaIngreso, $tercero, '02', "Abono de acuerdo de pago", $this->valorAbono, 0.0),
             ];
 
             $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $this->numeroFactura";
@@ -94,14 +94,14 @@ class AcuerdoDoceModel extends Mysql
 
             /* The type 39 voucher goes through VoucherStore last: a refusal (InvalidVoucherWrite) rolls the agreement back. */
             $con = \App\Database::mysqli();
-            (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->create(
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))->create(
                 $this->tipoComprobante,
                 (int) $requestId,
                 $this->fechaAcuerdo,
                 "Acuerdo de pago de la factura $this->numeroFactura",
                 $lineas,
-                \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario)
+                \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit,
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario)
             );
 
             $this->commit();
@@ -199,9 +199,9 @@ class AcuerdoDoceModel extends Mysql
             $this->update($sqlFactura, ["S"]);
 
             $con = \App\Database::mysqli();
-            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey($this->tipoComprobante, $consecutivo);
-            if ((new \Modules\Contabilidad\Comprobante\VoucherReader($con))->activeHeaderExists($voucherKey)) {
-                (new \Modules\Contabilidad\Comprobante\VoucherStore($con))->annul($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario));
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->tipoComprobante, $consecutivo);
+            if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($con))->activeHeaderExists($voucherKey)) {
+                (new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))->annul($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario));
             }
 
             $this->commit();

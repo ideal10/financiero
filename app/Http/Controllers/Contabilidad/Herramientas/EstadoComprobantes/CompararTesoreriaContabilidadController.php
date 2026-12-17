@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria;
-use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonCalculator;
-use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonEntry;
-use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherComparisonSpreadsheet;
-use Modules\Contabilidad\ComparacionTesoreria\TreasuryVoucherSource;
-use Modules\Contabilidad\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
+use Modules\Contabilidad\ComparacionTesoreria\ComparacionTesoreriaCalculator;
+use Modules\Contabilidad\ComparacionTesoreria\ComparacionTesoreriaEntry;
+use Modules\Contabilidad\ComparacionTesoreria\ComparacionTesoreriaSpreadsheet;
+use Modules\Contabilidad\ComparacionTesoreria\ComparacionTesoreriaSource;
+use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -22,7 +22,7 @@ use App\Storage\Branding;
  * contabilidad. Replaces cont-comparartrasladosbancos.php,
  * cont-compararrecaudoterceros.php and cont-compararotrosegresos.php, which
  * now forward here; the three screens are one, told apart by the source
- * (TreasuryVoucherSource) their route renders and their requests post as
+ * (ComparacionTesoreriaSource) their route renders and their requests post as
  * `fuente`. The rows come from Modules\Contabilidad\ComparacionTesoreria,
  * which reproduces the legacy endpoint. This controller only reads the
  * request and answers.
@@ -49,17 +49,17 @@ class CompararTesoreriaContabilidadController extends Controller
 
     public function trasladosBancarios(): void
     {
-        $this->reporte(TreasuryVoucherSource::BankTransfer);
+        $this->reporte(ComparacionTesoreriaSource::BankTransfer);
     }
 
     public function recaudoTerceros(): void
     {
-        $this->reporte(TreasuryVoucherSource::ThirdPartyPayment);
+        $this->reporte(ComparacionTesoreriaSource::ThirdPartyPayment);
     }
 
     public function otrosEgresos(): void
     {
-        $this->reporte(TreasuryVoucherSource::OtherDisbursement);
+        $this->reporte(ComparacionTesoreriaSource::OtherDisbursement);
     }
 
     /**
@@ -78,14 +78,14 @@ class CompararTesoreriaContabilidadController extends Controller
     }
 
     /**
-     * POST fuente (a TreasuryVoucherSource), fecha and fecha2 (Y-m-d; blank
+     * POST fuente (a ComparacionTesoreriaSource), fecha and fecha2 (Y-m-d; blank
      * takes the legacy default).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
-        $source = TreasuryVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionTesoreriaSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             $this->respond(['status' => false, 'msg' => 'La fuente de la comparación no es válida.']);
         }
@@ -96,19 +96,19 @@ class CompararTesoreriaContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new TreasuryVoucherComparisonCalculator(Database::mysqli()))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (TreasuryVoucherComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $entries = (new ComparacionTesoreriaCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionTesoreriaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     /**
      * POST the filters of the last Comparar, fuente included: the Excel of
-     * the whole report (see TreasuryVoucherComparisonSpreadsheet).
+     * the whole report (see ComparacionTesoreriaSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
-        $source = TreasuryVoucherSource::tryFrom((string) ($_POST['fuente'] ?? ''));
+        $source = ComparacionTesoreriaSource::tryFrom((string) ($_POST['fuente'] ?? ''));
         if ($source === null) {
             http_response_code(422);
             echo 'La fuente de la comparación no es válida.';
@@ -124,18 +124,18 @@ class CompararTesoreriaContabilidadController extends Controller
         }
 
         $connection = Database::mysqli();
-        (new TreasuryVoucherComparisonSpreadsheet(
+        (new ComparacionTesoreriaSpreadsheet(
             Issuer::current($connection),
             $source,
             $dateFrom,
             $dateTo,
-            (new TreasuryVoucherComparisonCalculator($connection))->calculate($source, new DisbursementComparisonCriteria($dateFrom, $dateTo)),
+            (new ComparacionTesoreriaCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
     }
 
-    private function reporte(TreasuryVoucherSource $source): void
+    private function reporte(ComparacionTesoreriaSource $source): void
     {
         $this->requirePermission();
 
@@ -167,7 +167,7 @@ class CompararTesoreriaContabilidadController extends Controller
      */
     private function dateRange(): array
     {
-        [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+        [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         if ($dateFrom > $dateTo) {
             throw new InvalidArgumentException('La Fecha Inicial no puede ser mayor a la Fecha Final');
         }

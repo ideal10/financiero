@@ -141,7 +141,7 @@ Los permisos son los de las opciones legacy (permiso `w`):
 
 ## Cómo calcula el balance
 
-Lo calcula `Modules\Contabilidad\BalancePrueba\TrialBalanceCalculator`.
+Lo calcula `Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator`.
 
 **Saldo anterior.** Es la suma de dos partes:
 
@@ -164,7 +164,7 @@ En las dos partes se excluyen los centros de costo de otras entidades
 
 ## Cómo calcula el auxiliar
 
-Lo calcula `Modules\Contabilidad\AuxiliarCuenta\AccountLedgerCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaCalculator`.
 
 **Saldo anterior.** Toma **toda la historia** antes del periodo, sin los tipos
 100 a 104. Incluye el 7 y el 13. Si la cuenta tiene **más de 8 dígitos**, suma
@@ -241,7 +241,7 @@ tests.
 | Exportaciones del balance | `TrialBalanceReport`, `TrialBalancePdf`, `TrialBalanceSpreadsheet` |
 | Cálculo del auxiliar | `modules/Contabilidad/AuxiliarCuenta/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
 | Filtros y exportaciones del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet`, `AccountLedgerPdf` |
-| Compartido | `Modules\Contabilidad\AccountSearch` (buscador de cuentas), `Modules\Contabilidad\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\CuentaSearch` (buscador de cuentas), `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php` y `AuxiliarCuentaController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
 | Vistas | `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` y `AuxiliarCuenta/reporte.php` |

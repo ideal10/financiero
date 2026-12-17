@@ -52,7 +52,7 @@ Estados que muestra: `S` y `P` Activo, `R` Reversado, `N` Anulado.
    de costo, el banco y todas las líneas (`tesosinidentificar_det`, con el
    nombre del ingreso de `tesoingresos` activo).
 2. En una sola transacción escribe el comprobante tipo 35 con
-   `Modules\Contabilidad\Comprobante\VoucherStore` (totales del encabezado = suma de
+   `Modules\Contabilidad\Comprobante\ComprobanteStore` (totales del encabezado = suma de
    débitos y de créditos). Por cada línea y por cada fila de `tesoingresos_det`
    de la vigencia más reciente del ingreso, toma la parametrización del
    concepto contable (`conceptoscontables_det`, módulo 4, tipo `C`) más reciente

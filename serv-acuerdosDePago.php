@@ -414,8 +414,8 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 			if (!isset($rowvalidar[0])) {
 				/* The agreement, its ledger movements and its voucher (type 39, numbered as the agreement) are saved together through VoucherStore. */
-				$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(39, (int) $_POST['codban']);
-				$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaAcuerdo, "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]");
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(39, (int) $_POST['codban']);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaAcuerdo, "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]");
 				$linkbd->begin_transaction();
 				$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE id_corte = '$_POST[corte]' AND numero_facturacion = '$_POST[numeroFactura]' ";
 				mysqli_query($linkbd, $sqlCorteDetalles);
@@ -530,10 +530,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", (float) $cargoFijo, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", (float) $cargoFijo, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", 0.0, (float) $cargoFijo));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Cargo Fijo", 0.0, (float) $cargoFijo));
 							break;
 
 						case 2: //comprobante det consumo basico
@@ -554,9 +554,9 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'CB', 10, $rowServicio[1], $fechaAcuerdo);
 
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", (float) $consumoBasico, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", (float) $consumoBasico, 0.0));
 
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", 0.0, (float) $consumoBasico));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico", 0.0, (float) $consumoBasico));
 							break;
 
 						case 3: //comprobante det consumo con lectura
@@ -576,9 +576,9 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $fechaAcuerdo);
 
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
 
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", 0.0, (float) $consumoConLectura));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", 0.0, (float) $consumoConLectura));
 							break;
 
 						case 4: //comprobante det otros cobros
@@ -607,10 +607,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
 							break;
 
 						case 5: //comprobante det subsidio
@@ -636,10 +636,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$concepto = concepto_cuentasn2($rowSubsidio[0], 'SB', 10, $rowServicio[0], $fechaAcuerdo);
 
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio", 0.0, (float) $subsidio));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Subsidio", 0.0, (float) $subsidio));
 
 							//aqui va le cuenta 13
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[1][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Subsidio", (float) $subsidio, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[1][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago $_POST[numeroFactura] del corte $_POST[corte] Subsidio", (float) $subsidio, 0.0));
 							break;
 
 						case 7: //comprobante det contribución
@@ -664,10 +664,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowContribuciones[0], 'SC', 10, $rowServicio[0], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", (float) $contribucion, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", (float) $contribucion, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", 0.0, (float) $contribucion));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Contribucion", 0.0, (float) $contribucion));
 							break;
 
 						case 10:
@@ -688,10 +688,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaAcuerdo);
 
 							//credito la cuenta credito va contra la caja o banco depende que elija la persona
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $cargoFijo, 0.0));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", (float) $cargoFijo, 0.0));
 
 							//debito va con la cuenta que trae de la parametrización
-							$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", 0.0, (float) $cargoFijo));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Saldo Inicial", 0.0, (float) $cargoFijo));
 
 						default:
 
@@ -724,14 +724,14 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 						$concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaAcuerdo);
 
 						//credito la cuenta credito va contra la caja o banco depende que elija la persona	
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", (float) $otroCobro, 0.0));
 
 						//debito va con la cuenta que trae de la parametrización
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $concepto[0][0], (string) $rowTerceros[0], (string) $rowServicio[0], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Otro Cobro", 0.0, (float) $otroCobro));
 					}
 				}
 
-				$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura", (float) $consumoConLectura, 0.0));
 
 				$sqlDetallesFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
 				$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
@@ -746,18 +746,18 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 				}
 
 				if ($_POST['abono'] > 0) {
-					$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCaja, (string) $rowTerceros[0], (string) $rowServicio[1], "Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]", (float) $_POST['abono'], 0.0));
+					$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaCaja, (string) $rowTerceros[0], (string) $rowServicio[1], "Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]", (float) $_POST['abono'], 0.0));
 
-					$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]", 0.0, (float) $_POST['abono']));
+					$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaPuente, (string) $rowTerceros[0], (string) $rowServicio[1], "Abono de Acuerdo de Pago de la factura $_POST[numeroFactura] del corte $_POST[corte]", 0.0, (float) $_POST['abono']));
 				}
 
 				$sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, estado, tipo_movimiento, valor_abono, valor_acuerdo, medio_pago, cuenta) VALUES ('$_POST[cliente]', '$_POST[numeroFactura]', '$fechaAcuerdo', '$_POST[cuotas]', '$_POST[valor]', 'S', '202', '$_POST[abono]', '$_POST[valorAcuerdo]', '$_POST[modoRecaudo]', '$cuentaCaja')";
 				if (!mysqli_query($linkbd, $sqlAcuerdo)) {
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 				} else {
-					$voucherResult = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+					$voucherResult = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 					if ($voucherResult['status']) {
 						$linkbd->commit();
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";

@@ -79,7 +79,7 @@ pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroCalculator`.
 
 **Líneas.** Una por cuenta y tercero con movimientos en el periodo, en orden de
 cuenta. En el periodo:
@@ -179,7 +179,7 @@ los valores que iban al PDF.
 |---|---|
 | Cálculo | `modules/Contabilidad/AuxiliarCuentaTercero/`: `ThirdPartyBalanceCalculator`, `ThirdPartyBalanceCriteria`, `ThirdPartyBalanceLine`, `ThirdPartyBalanceResult` |
 | Filtros y exportaciones | `ThirdPartyBalanceRequest`, `ThirdPartyBalanceSpreadsheet`, `ThirdPartyBalancePdf` |
-| Compartido | `Modules\Contabilidad\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `Modules\Contabilidad\ThirdPartySearch`, `Modules\Contabilidad\AccountSearch`, `Modules\Contabilidad\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\LegacyNames` (nombres de cuenta y tercero como `buscacuenta()` y `buscatercero()`), `Modules\Contabilidad\TerceroSearch`, `Modules\Contabilidad\CuentaSearch`, `Modules\Contabilidad\CentroCostoRepository` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaTerceroController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuenta-tercero` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentaTercero/reporte.php` |

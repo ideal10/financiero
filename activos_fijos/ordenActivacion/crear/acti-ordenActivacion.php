@@ -321,8 +321,8 @@
             //Contabilidad
             $tipoComprobante = "70";
 
-            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $tipoComprobante, (int) $codigoOrden);
-            $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, (string) $fechaRegistro, "Orden de activacion numero $codigoOrden");
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $tipoComprobante, (int) $codigoOrden);
+            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, (string) $fechaRegistro, "Orden de activacion numero $codigoOrden");
 
             if ($_POST['origen'] == 1) {
 
@@ -422,13 +422,13 @@
                 $cuentaDebito = $rowDebito['cuenta_activo'];
 
                 //Debito
-                $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaDebito, (string) $nit, (string) $centroCosto, (string) $nombre, (float) $valor, 0.0, ['asset_number' => (float) $placa]));
+                $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $nit, (string) $centroCosto, (string) $nombre, (float) $valor, 0.0, ['asset_number' => (float) $placa]));
 
                 //Credito
-                $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $cuentaCredito, (string) $nit, (string) $centroCosto, (string) $nombre, 0.0, (float) $valor, ['asset_number' => (float) $placa]));
+                $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaCredito, (string) $nit, (string) $centroCosto, (string) $nombre, 0.0, (float) $valor, ['asset_number' => (float) $placa]));
             }
 
-            $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+            $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
             if ($resultadoComprobante['status']) {
                 $linkbd->commit();
                 $out['insertaBien'] = true;
@@ -601,7 +601,7 @@
         $sqlActivosDet = "UPDATE acticrearact_det SET estado = 'R' WHERE codigo = '$orden'";
         mysqli_query($linkbd, $sqlActivosDet);
 
-        $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $tipoComprobante, (int) $orden), $linkbd, (string) $_SESSION['cedulausu']);
+        $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $tipoComprobante, (int) $orden), $linkbd, (string) $_SESSION['cedulausu']);
         if ($resultadoComprobante['status']) {
             $linkbd->commit();
             $out['insertaBien'] = true;

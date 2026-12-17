@@ -2,7 +2,7 @@
 /**
  * RETIRED: only cont-auxiliartercero.php posted here, and it now forwards to
  * contabilidad/reportes/auxiliar-tercero, whose Excel is
- * Modules\Contabilidad\AuxiliarTercero\ThirdPartyMovementsSpreadsheet.
+ * Modules\Contabilidad\AuxiliarTercero\AuxiliarTerceroSpreadsheet.
  */
 ?>
 <?php 

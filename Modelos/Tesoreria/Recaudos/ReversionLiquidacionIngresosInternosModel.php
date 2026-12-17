@@ -144,7 +144,7 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
                     $cuenta = $cuentaDeficit;
                 }
 
-                $lineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of(
+                $lineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
                     (string) $cuenta,
                     (string) $comprobante['tercero'],
                     (string) $comprobante['centrocosto'],
@@ -157,14 +157,14 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
             // The reversal voucher is written through the store before the document commits;
             // a refusal (InvalidVoucherWrite) rolls the reversal back below.
             $conexion = \App\Database::mysqli();
-            (new \Modules\Contabilidad\Comprobante\VoucherStore($conexion))->create(
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($conexion))->create(
                 $this->tipoComprobanteRev,
                 $this->liquidacionId,
                 $this->fechaReversion,
                 replaceChar(strClean($this->conceptoReversion)),
                 $lineas,
-                \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conexion), $usuario)
+                \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit,
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conexion), $usuario)
             );
 
             HelperVarios::auditoria($this->liquidacionId, "reversar");

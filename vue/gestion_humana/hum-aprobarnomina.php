@@ -623,12 +623,12 @@
 						}
 					}
 					$descripgen = "CAUSACION $id MES $meslnomina";
-					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(4, (int) $id);
-					$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(4, (int) $id);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, $descripgen);
 					for ($x=0; $x<count($listacuentas); $x++){
-						$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
+						$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
 					}
-					$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+					$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 					if ($resultadoComprobante['status']) {
 						$linkbd->commit();
 					} else {
@@ -790,13 +790,13 @@
 					mysqli_query($linkbd,$sqlr);
 					$sqlr="UPDATE humnom_presupuestal SET estado = 'S' WHERE id_nom = '".$_POST['idnomi']."'";
 					mysqli_query($linkbd,$sqlr);
-					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(4, (int) $_POST['idnomi']);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(4, (int) $_POST['idnomi']);
 					try {
-						if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-							(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+						if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+							(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 						}
 						$linkbd->commit();
-					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$linkbd->rollback();
 						$errorlt = 1;
 						$out['msg'] = $e->getMessage();

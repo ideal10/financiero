@@ -110,7 +110,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComparacionNomina\PayrollVoucherComparisonCalculator`,
+`Modules\Contabilidad\ComparacionNomina\ComparacionNominaCalculator`,
 con las consultas legacy: una para los documentos y, por cada uno, una para el
 valor del detalle, una para el concepto del comprobante y una para sus sumas
 (más el nombre del tercero, que se lee una vez por tercero). Los números de
@@ -202,8 +202,8 @@ impresos), estado y comprobante que abre.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionNomina/`: `PayrollVoucherComparisonCalculator`, `PayrollVoucherComparisonEntry`, `PayrollVoucherComparisonStatus`, `PayrollVoucherSource` |
-| Excel | `modules/Contabilidad/ComparacionNomina/PayrollVoucherComparisonSpreadsheet.php` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
+| Excel | `modules/Contabilidad/ComparacionNomina/ComparacionNominaSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente` y `estado`) |
 | Rutas | `routes/contabilidad.php`: `comparar-liquidacion-nomina-hasta-2025`, `comparar-liquidacion-nomina-2026` y `comparar-egreso-nomina-2026` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/reporte.php` |

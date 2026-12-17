@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Treasury\UnclassifiedCollection;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherKey;
-use Modules\Contabilidad\Comprobante\VoucherReader;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Query;
 use mysqli;
@@ -48,14 +48,14 @@ final class CollectionAnnulment
             return false;
         }
         $key = $userDocument.'|'.$date;
-        $this->openDates[$key] ??= (new ClosedPeriod($this->connection))->isOpenFor($userDocument, $date);
+        $this->openDates[$key] ??= (new PeriodoCerrado($this->connection))->isOpenFor($userDocument, $date);
 
         return $this->openDates[$key];
     }
 
     /**
      * @throws InvalidCollection when the collection does not exist, is not active or the user may not change its date
-     * @throws InvalidVoucherWrite when the voucher store refuses to annul the voucher
+     * @throws InvalidComprobanteWrite when the voucher store refuses to annul the voucher
      */
     public function annul(string $number, WriteGuard $guard): void
     {
@@ -66,16 +66,16 @@ final class CollectionAnnulment
         if ($row['estado'] !== 'S') {
             throw new InvalidCollection(self::NOT_ACTIVE);
         }
-        if (! (new ClosedPeriod($this->connection))->isOpenFor($guard->userDocument, (string) $row['fecha'])) {
+        if (! (new PeriodoCerrado($this->connection))->isOpenFor($guard->userDocument, (string) $row['fecha'])) {
             throw new InvalidCollection(self::NOT_ALLOWED);
         }
 
-        $key = new VoucherKey(CollectionRecorder::VOUCHER_TYPE, (int) $number);
+        $key = new ComprobanteKey(CollectionRecorder::VOUCHER_TYPE, (int) $number);
         $this->connection->begin_transaction();
         try {
             // A collection without an active voucher has nothing to annul there.
-            if ((new VoucherReader($this->connection))->activeHeaderExists($key)) {
-                (new VoucherStore($this->connection))->annul($key, $guard);
+            if ((new ComprobanteReader($this->connection))->activeHeaderExists($key)) {
+                (new ComprobanteStore($this->connection))->annul($key, $guard);
             }
             Query::execute($this->connection, "UPDATE tesosinidentificar SET estado = 'N' WHERE id_recaudo = ?", [$number]);
             $this->connection->commit();

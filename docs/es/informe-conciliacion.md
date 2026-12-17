@@ -29,7 +29,7 @@ Para cada cuenta auxiliar del plan (`cuentasnicsp`) que empieza por **1110**
 Solo se listan las cuentas con **saldo en libros** o con **movimiento** en el
 periodo (débitos + créditos de los comprobantes activos del periodo).
 
-**Estado** (`Modules\Contabilidad\ConciliacionBancaria\BankReconciliationLine::compute()`):
+**Estado** (`Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaLine::compute()`):
 
 - **Sin Conciliar** (blanco): no hay conciliación guardada para exactamente
   ese periodo.

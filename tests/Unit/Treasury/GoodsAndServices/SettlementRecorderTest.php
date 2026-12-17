@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\GoodsAndServices;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherChangeRules;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
 use App\Audit\AuditContext;
 use App\Query;
 use App\Treasury\GoodsAndServices\InvalidSettlement;
@@ -64,8 +64,8 @@ final class SettlementRecorderTest extends TestCase
         try {
             $this->record($con, $this->settlement([$this->line('1000')]));
             $this->fail('An unbalanced voucher was saved.');
-        } catch (InvalidVoucherWrite $e) {
-            $this->assertSame(VoucherChangeRules::UNBALANCED, $e->getMessage());
+        } catch (InvalidComprobanteWrite $e) {
+            $this->assertSame(ComprobanteChangeRules::UNBALANCED, $e->getMessage());
         }
 
         $this->assertSame([['0'], ['0']], [$this->rows($con, 'SELECT COUNT(*) FROM comprobante_cab')[0], $this->rows($con, 'SELECT COUNT(*) FROM tesobienesservicios WHERE id_recaudo = 8')[0]]);
@@ -159,7 +159,7 @@ final class SettlementRecorderTest extends TestCase
     {
         $con = $this->database();
 
-        (new SettlementRecorder($con, new ClosedPeriod($con), new SettlementCatalog($con)))
+        (new SettlementRecorder($con, new PeriodoCerrado($con), new SettlementCatalog($con)))
             ->record($this->settlement([$this->line('1000')]), 'jdoe', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-10 09:30:00'));
 
         $this->assertSame([['4', '1922', '1', 'crear', '10.0.0.1', 'Liquidación bienes y servicios', '2026-03-10 09:30:00', '8']], $this->rows($con, 'SELECT modulo_id, opcion_id, usuario_id, accion, ip, nombre_funcion, fecha, consecutivo FROM auditoria'));
@@ -172,7 +172,7 @@ final class SettlementRecorderTest extends TestCase
         $con->query("UPDATE dominios SET valor_final = '2026-04-01'");
 
         try {
-            (new SettlementRecorder($con, new ClosedPeriod($con), new SettlementCatalog($con)))
+            (new SettlementRecorder($con, new PeriodoCerrado($con), new SettlementCatalog($con)))
                 ->record($this->settlement([$this->line('1000')]), 'jdoe', new AuditContext(4, 1922, 1, '10.0.0.1', '2026-03-10 09:30:00'));
         } catch (InvalidSettlement) {
         }
@@ -212,7 +212,7 @@ final class SettlementRecorderTest extends TestCase
 
     private function record(mysqli $con, Settlement $settlement): int
     {
-        return (new SettlementRecorder($con, new ClosedPeriod($con), new SettlementCatalog($con)))->record($settlement, 'jdoe');
+        return (new SettlementRecorder($con, new PeriodoCerrado($con), new SettlementCatalog($con)))->record($settlement, 'jdoe');
     }
 
     /**

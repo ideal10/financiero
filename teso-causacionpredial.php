@@ -400,8 +400,8 @@ date_default_timezone_set("America/Bogota");
 			$numecomp = $numecomp + 1;
 			$np1 = 0;
 			/* Each block of 40 properties is a type 1 voucher, numbered by VoucherStore and written in one transaction: closed period, balance. */
-			$voucherStore = new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd_v7);
-			$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd_v7), (string) $_SESSION['cedulausu']);
+			$voucherStore = new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd_v7);
+			$voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd_v7), (string) $_SESSION['cedulausu']);
 			$errorCausacion = null;
 			$linkbd_v7->begin_transaction();
 			for ($x = 0; $x < $numecomp; $x++) {
@@ -427,10 +427,10 @@ date_default_timezone_set("America/Bogota");
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
-										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['bomberil'][$xy], 0.0);
+										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['bomberil'][$xy], 0.0);
 									}
 									if ($row2[6] == 'N') {
-										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['bomberil'][$xy]);
+										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION BOMBERIL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['bomberil'][$xy]);
 									}
 								}
 							}
@@ -444,10 +444,10 @@ date_default_timezone_set("America/Bogota");
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
-										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['ambiental'][$xy], 0.0);
+										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['ambiental'][$xy], 0.0);
 									}
 									if ($row2[6] == 'N') {
-										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['ambiental'][$xy]);
+										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION AMBIENTAL CUENTAS DE ORDEN COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['ambiental'][$xy]);
 									}
 
 									//echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$ambiental</td></tr>";
@@ -463,10 +463,10 @@ date_default_timezone_set("America/Bogota");
 							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
-										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION PREDIAL COD CAT $" . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['predial'][$xy], 0.0);
+										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION PREDIAL COD CAT $" . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], (float) $_POST['predial'][$xy], 0.0);
 									}
 									if ($row2[6] == 'N') {
-										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION PREDIAL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['predial'][$xy]);
+										$lineasCausacion[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2[4], (string) $_POST['tercero'][$xy], (string) $row2[5], "CAUSACION PREDIAL COD CAT " . $_POST['codcatastral'][$xy] . " - " . $_POST['vigencias'], 0.0, (float) $_POST['predial'][$xy]);
 									}
 									//	echo "<tr class='saludo3'><td>$row[0]</td><td>$row[2]</td><td>$row[3]</td><td>$nter</td><td>$row[4]</td><td>$row[1]</td><td>$predial</td><td>$bomberil</td></tr>";
 								}
@@ -477,8 +477,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($lineasCausacion !== []) {
 					try {
-						$voucherStore->create(1, null, $fechaf, "CAUSACION PREDIAL VIGENCIA " . $_POST['vigencias'], $lineasCausacion, \Modules\Contabilidad\Comprobante\HeaderTotals::Zero, $voucherGuard);
-					} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+						$voucherStore->create(1, null, $fechaf, "CAUSACION PREDIAL VIGENCIA " . $_POST['vigencias'], $lineasCausacion, \Modules\Contabilidad\Comprobante\CabeceraTotals::Zero, $voucherGuard);
+					} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 						$errorCausacion = $e->getMessage();
 						break;
 					}

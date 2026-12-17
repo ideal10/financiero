@@ -6,16 +6,16 @@ use App\Http\Controllers\Controller;
 use Closure;
 use InvalidArgumentException;
 use Throwable;
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\CierreCostos\CostClosingCalculator;
-use Modules\Contabilidad\CierreCostos\CostClosingCriteria;
-use Modules\Contabilidad\CierreCostos\CostClosingRecorder;
-use Modules\Contabilidad\CierreCostos\CostClosingRequest;
-use Modules\Contabilidad\CierreCostos\CostClosingResult;
-use Modules\Contabilidad\CierreCostos\CostClosingVoucher;
-use Modules\Contabilidad\MonthRepository;
-use Modules\Contabilidad\UserFiscalYear;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\CierreCostos\CierreCostosCalculator;
+use Modules\Contabilidad\CierreCostos\CierreCostosCriteria;
+use Modules\Contabilidad\CierreCostos\CierreCostosRecorder;
+use Modules\Contabilidad\CierreCostos\CierreCostosRequest;
+use Modules\Contabilidad\CierreCostos\CierreCostosResult;
+use Modules\Contabilidad\CierreCostos\ComprobanteCierreCostos;
+use Modules\Contabilidad\MesRepository;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 
@@ -74,8 +74,8 @@ class CierreCostosController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'vigencias' => CostClosingRequest::fiscalYears((new UserFiscalYear($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'meses' => (new MonthRepository($connection))->active(),
+            'vigencias' => CierreCostosRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
+            'meses' => (new MesRepository($connection))->active(),
         ]);
     }
 
@@ -86,7 +86,7 @@ class CierreCostosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->closing($criteria));
+        $this->respondStep(fn (CierreCostosCalculator $calculator, CierreCostosCriteria $criteria): CierreCostosResult => $calculator->closing($criteria));
     }
 
     /**
@@ -97,7 +97,7 @@ class CierreCostosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->closing($criteria), CostClosingVoucher::Closing);
+        $this->respondStep(fn (CierreCostosCalculator $calculator, CierreCostosCriteria $criteria): CierreCostosResult => $calculator->closing($criteria), ComprobanteCierreCostos::Closing);
     }
 
     /**
@@ -108,7 +108,7 @@ class CierreCostosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->transfer($criteria));
+        $this->respondStep(fn (CierreCostosCalculator $calculator, CierreCostosCriteria $criteria): CierreCostosResult => $calculator->transfer($criteria));
     }
 
     /**
@@ -119,7 +119,7 @@ class CierreCostosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respondStep(fn (CostClosingCalculator $calculator, CostClosingCriteria $criteria): CostClosingResult => $calculator->transfer($criteria), CostClosingVoucher::Transfer);
+        $this->respondStep(fn (CierreCostosCalculator $calculator, CierreCostosCriteria $criteria): CierreCostosResult => $calculator->transfer($criteria), ComprobanteCierreCostos::Transfer);
     }
 
     /**
@@ -127,24 +127,24 @@ class CierreCostosController extends Controller
      * saves its lines; answers with the balances, formatted as the screen
      * shows them, and the voucher number.
      *
-     * @param  Closure(CostClosingCalculator, CostClosingCriteria): CostClosingResult  $step
+     * @param  Closure(CierreCostosCalculator, CierreCostosCriteria): CierreCostosResult  $step
      */
-    private function respondStep(Closure $step, ?CostClosingVoucher $voucher = null): never
+    private function respondStep(Closure $step, ?ComprobanteCierreCostos $voucher = null): never
     {
         try {
-            $criteria = CostClosingRequest::criteria($_POST);
+            $criteria = CierreCostosRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $connection = Database::mysqli();
-        $result = $step(new CostClosingCalculator($connection), $criteria);
+        $result = $step(new CierreCostosCalculator($connection), $criteria);
 
         $number = null;
         if ($voucher !== null) {
             try {
-                $number = (new CostClosingRecorder($connection))->record($voucher, $criteria, $result->lines, WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')));
-            } catch (InvalidVoucherWrite $e) {
+                $number = (new CierreCostosRecorder($connection))->record($voucher, $criteria, $result->lines, WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')));
+            } catch (InvalidComprobanteWrite $e) {
                 $this->respond(['status' => false, 'msg' => $e->getMessage()]);
             } catch (Throwable $e) {
                 error_log('Cierre de costos: '.$e->getMessage());

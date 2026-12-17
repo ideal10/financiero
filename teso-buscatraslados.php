@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
             $row = ($resp ? mysqli_fetch_row($resp) : null);
             //********Comprobante contable: annulled through VoucherStore (header and lines estado 0, amounts kept) with the transfer, in one transaction
             $linkbd->begin_transaction();
-            $resultadoAnulacion = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(10, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
+            $resultadoAnulacion = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(10, (int) ($row[0] ?? 0)), $linkbd, (string) $_SESSION['cedulausu']);
             if ($resultadoAnulacion['status']) {
                 $sqlr = "update tesotraslados_cab set estado='N' where id_consignacion=$row[0]";
                 mysqli_query($linkbd, $sqlr);

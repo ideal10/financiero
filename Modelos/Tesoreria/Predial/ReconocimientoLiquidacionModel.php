@@ -5,7 +5,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
     private $strFecha;
     private $strVigencia;
     private $strTercero;
-    /** @var list<\Modules\Contabilidad\Comprobante\VoucherLine> */
+    /** @var list<\Modules\Contabilidad\Comprobante\ComprobanteLine> */
     private $arrLineas = [];
 
     public function __construct(){
@@ -57,15 +57,15 @@ class ReconocimientoLiquidacionModel extends Mysql {
      * with the next number, through VoucherStore for $strUsuario, all of
      * them in one transaction.
      *
-     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when a voucher is refused (none is written)
+     * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when a voucher is refused (none is written)
      */
     public function insertDatos($data, string $strUsuario = ""){
         $nit = configBasica()['nit'];
         $request = $this->selectData($data);
 
         $con = \App\Database::mysqli();
-        $store = new \Modules\Contabilidad\Comprobante\VoucherStore($con);
-        $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario);
+        $store = new \Modules\Contabilidad\Comprobante\ComprobanteStore($con);
+        $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario);
         $con->begin_transaction();
         try {
         foreach ($request as $det) {
@@ -135,7 +135,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
                 $this->strFecha,
                 "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia,
                 $this->arrLineas,
-                \Modules\Contabilidad\Comprobante\HeaderTotals::DebitCredit,
+                \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit,
                 $guard
             );
         }
@@ -171,7 +171,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
 
     private function insertCompDetalleDeb($cedula,$cuenta,$valor,$detalle){
         $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-        $this->arrLineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of(
+        $this->arrLineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
             (string) $cuenta,
             (string) $this->strTercero,
             '01',
@@ -184,7 +184,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
 
     private function insertCompDetalleCred($cedula,$cuenta,$valor,$detalle){
         $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-        $this->arrLineas[] = \Modules\Contabilidad\Comprobante\VoucherLine::of(
+        $this->arrLineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
             (string) $cuenta,
             (string) $this->strTercero,
             '01',
@@ -199,7 +199,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
      * Deletes the type 1 recognition vouchers of the date range through
      * VoucherStore for $strUsuario, all of them in one transaction.
      *
-     * @throws \Modules\Contabilidad\Comprobante\InvalidVoucherWrite when a voucher is refused (none is deleted)
+     * @throws \Modules\Contabilidad\Comprobante\InvalidComprobanteWrite when a voucher is refused (none is deleted)
      */
     public function deleteDatos($data, string $strUsuario = ""){
         $strFechaInicial = $data['fecha_inicial'];
@@ -216,12 +216,12 @@ class ReconocimientoLiquidacionModel extends Mysql {
         $comprobantes = array_column($this->select_all($sql),'numerotipo');
         
         $con = \App\Database::mysqli();
-        $store = new \Modules\Contabilidad\Comprobante\VoucherStore($con);
-        $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($con), $strUsuario);
+        $store = new \Modules\Contabilidad\Comprobante\ComprobanteStore($con);
+        $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario);
         $con->begin_transaction();
         try {
             foreach ($comprobantes as $intNumero) {
-                $store->delete(new \Modules\Contabilidad\Comprobante\VoucherKey($this->intComp, (int) $intNumero), $guard);
+                $store->delete(new \Modules\Contabilidad\Comprobante\ComprobanteKey($this->intComp, (int) $intNumero), $guard);
             }
             $con->commit();
         } catch (\Throwable $e) {

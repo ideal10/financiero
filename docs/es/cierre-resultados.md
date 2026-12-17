@@ -64,7 +64,7 @@ guarda comprobantes.
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\CierreResultados\ResultsClosingCalculator`.
+Lo calcula `Modules\Contabilidad\CierreResultados\CierreResultadosCalculator`.
 
 ### Cierre de cuentas (Generar y Cerrar cuentas)
 
@@ -98,7 +98,7 @@ Todas las líneas del traslado llevan el NIT de la entidad.
 
 ### Cómo se guarda
 
-`Modules\Contabilidad\CierreResultados\ResultsClosingRecorder`: número siguiente al
+`Modules\Contabilidad\CierreResultados\CierreResultadosRecorder`: número siguiente al
 mayor comprobante tipo 13, fecha 31/12 de la vigencia, totales en cero y
 líneas en estado 1 con la vigencia. Las líneas llevan los montos con 14 dígitos
 significativos y el tercero cortado a 30 caracteres, como los dejaba la tabla
@@ -113,7 +113,7 @@ temporal legacy.
 2. **Se puede trasladar dos veces** sin volver a cerrar. El segundo traslado
    encuentra la cuenta de cierre en cero y, sin líneas, ya no guarda nada.
 3. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
-4. Basta el permiso de **lectura** de la opción para guardar. **Corregido:** el comprobante se escribe con `Modules\Contabilidad\Comprobante\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
+4. Basta el permiso de **lectura** de la opción para guardar. **Corregido:** el comprobante se escribe con `Modules\Contabilidad\Comprobante\ComprobanteStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 5. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
 6. **Tercero vacío** en el crédito de las cuentas con saldo débito (gastos y

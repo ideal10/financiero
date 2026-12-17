@@ -43,7 +43,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::natures() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasRepository::natures() instead.
      */
     public function getNaturalezas()
     {
@@ -53,7 +53,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::statuses() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasRepository::statuses() instead.
      */
     public function getEstados()
     {
@@ -67,7 +67,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::search(), which gives the same rows without the quadratic self-join instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasRepository::search(), which gives the same rows without the quadratic self-join instead.
      */
     public function getAllCuentas($cuenta, $descripcion, $naturaleza, $estado, $tipoCatalogo, $limitePagina, $paginaActual)
     {
@@ -156,7 +156,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::deactivate() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasRepository::deactivate() instead.
      */
     public function cambiarEstado($cuenta)
     {
@@ -166,7 +166,7 @@ class CatalogoCuentasModel extends Mysql
     }
 
     /**
-     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\ChartOfAccountsRepository::delete() instead.
+     * RETIRED: Catálogo de cuentas › Buscar uses Modules\Contabilidad\CatalogoCuentas\CatalogoCuentasRepository::delete() instead.
      */
     public function eliminarCuenta($cuenta)
     {

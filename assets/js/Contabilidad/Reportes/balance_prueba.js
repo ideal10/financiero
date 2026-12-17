@@ -86,7 +86,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see Modules\Contabilidad\BalancePrueba\TrialBalanceRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\BalancePrueba\BalancePruebaRequest). */
         filtros() {
             return {
                 ...this.objFiltros,

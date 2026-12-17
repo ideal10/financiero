@@ -583,14 +583,14 @@ date_default_timezone_set("America/Bogota");
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					//***busca el consecutivo del comprobante contable
 					$consec = $_POST['idcomp'];
-					$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(28, (int) $consec);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(28, (int) $consec);
 					//echo  "Ca:".$_POST[causacion];
 					if ($_POST['causacion'] == '2') {
 						$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - " . $_POST['concepto'];
 					}
 					//***cabecera comprobante
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
-					$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 					if ($_POST['causacion'] != '2') {
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
@@ -624,23 +624,23 @@ date_default_timezone_set("America/Bogota");
 												$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 												$valordeb = 0;
 											}
-											$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $seccionP['id_cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 										}
 									}
 									//echo "Conc: $sqlr <br>";
 								}
 							}
 						}
-						$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+						$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 					} else {
 						/* A document that does not require accounting causation has no voucher: the stored one is deleted. */
-						\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+						\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 						$resultado = ['status' => true, 'msg' => ''];
 						try {
-							if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-								(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+							if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+								(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
 							}
-						} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+						} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 							$resultado = ['status' => false, 'msg' => $e->getMessage()];
 						}
 					}

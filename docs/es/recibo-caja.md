@@ -93,7 +93,7 @@ Comunes a los tres tipos:
 Al final escribe el detalle (`tesoreciboscaja_det`) y la nota.
 
 Todo se guarda en una transacción. El comprobante tipo 5 se escribe con
-`Modules\Contabilidad\Comprobante\VoucherStore` cuando ya están todas sus líneas: los
+`Modules\Contabilidad\Comprobante\ComprobanteStore` cuando ya están todas sus líneas: los
 débitos y créditos del encabezado son la suma de sus líneas, y se rechaza
 (sin guardar nada) un comprobante sin líneas (falta parametrización), uno
 cuyas líneas no cuadran, o un número que ya tiene un comprobante tipo 5

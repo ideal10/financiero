@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Treasury\CashReceipt;
 
 use AMS\ApiException;
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\HeaderTotals;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
@@ -41,7 +41,7 @@ use Throwable;
  * number shown on the screen must still be free (the legacy screen silently
  * refused to save until it was reloaded); a failed insert stops the save
  * instead of being skipped. Everything is saved in one transaction, and the
- * voucher goes through VoucherStore once its lines are posted: its header
+ * voucher goes through ComprobanteStore once its lines are posted: its header
  * totals are the sums of its lines, a voucher without lines or whose lines do
  * not balance is refused, a type 5 number that already has an active voucher
  * is refused, and every receipt (property tax included) keeps the id of its
@@ -57,7 +57,7 @@ final class CashReceiptRecorder
     public function __construct(
         private readonly mysqli $connection,
         private readonly CashReceiptCatalog $catalog,
-        private readonly ClosedPeriod $closedPeriod,
+        private readonly PeriodoCerrado $closedPeriod,
         private readonly Closure $recordPropertyTaxPayment,
     ) {
     }
@@ -248,16 +248,16 @@ final class CashReceiptRecorder
     private function writeVoucher(CashReceiptLedger $ledger, PostingContext $context, string $concept, WriteGuard $guard): int
     {
         try {
-            return (new VoucherStore($this->connection))->create(
+            return (new ComprobanteStore($this->connection))->create(
                 PostingContext::VOUCHER_TYPE,
                 (int) $context->number,
                 $context->date,
                 $concept,
                 $ledger->voucherLines(),
-                HeaderTotals::DebitCredit,
+                CabeceraTotals::DebitCredit,
                 $guard,
             )->headerId;
-        } catch (InvalidVoucherWrite $e) {
+        } catch (InvalidComprobanteWrite $e) {
             throw new InvalidCashReceipt($e->getMessage());
         }
     }

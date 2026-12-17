@@ -233,7 +233,7 @@ $_POST['oculto'] = "2";
 					if ($bloq >= 1) {
 						/* The voucher (type 35) is annulled through VoucherStore, header and lines, in one transaction with the identification. */
 						$linkbd->begin_transaction();
-						$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(35, (int) $_POST['var1']), $linkbd, (string) $_SESSION['cedulausu']);
+						$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(35, (int) $_POST['var1']), $linkbd, (string) $_SESSION['cedulausu']);
 						if (!$resultado['status']) {
 							$linkbd->rollback();
 							echo "<script>Swal.fire({icon: 'error', title: 'Error', text: " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ", confirmButtonText: 'Continuar', confirmButtonColor: '#FF121A'});</script>";

@@ -17,7 +17,7 @@
 		private $arrData;
 		private $strMes;
 		private $ordenar;
-		/** @var list<\Modules\Contabilidad\Comprobante\VoucherKey> the vouchers insertData() writes */
+		/** @var list<\Modules\Contabilidad\Comprobante\ComprobanteKey> the vouchers insertData() writes */
 		private $arrComprobantes = [];
 
 		public function __construct(){
@@ -215,9 +215,9 @@
 				}else{
 					$return = $this->insertEmpleados();
 				}
-				$guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conComprobantes), $strUsuario);
+				$guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conComprobantes), $strUsuario);
 				foreach ($this->arrComprobantes as $key) {
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::save($key, $conComprobantes, $guard);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($key, $conComprobantes, $guard);
 				}
 				$this->commit();
 				$conComprobantes->commit();
@@ -225,7 +225,7 @@
 				$this->rollback();
 				$conComprobantes->rollback();
 				foreach ($this->arrComprobantes as $key) {
-					\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($key);
+					\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($key);
 				}
 				$return = $e->getMessage();
 			}
@@ -240,8 +240,8 @@
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strDescripcion = $strDescripcion;
 			$this->intValor = $intValor;
-			$key = new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intTipoComp, (int) $this->strLiquidacion);
-			\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($key, (string) $this->strFecha, $this->strDescripcion);
+			$key = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->intTipoComp, (int) $this->strLiquidacion);
+			\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($key, (string) $this->strFecha, $this->strDescripcion);
 			$this->arrComprobantes[] = $key;
 			return 1;
 		}
@@ -251,7 +251,7 @@
 			$arrCuentasSectores = HelperPresupuesto::getCuentasSectores();
 
 			$this->strLiquidacion = $strLiquidacion;
-			$comprobante = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get(new \Modules\Contabilidad\Comprobante\VoucherKey((int) $this->intTipoComp, (int) $this->strLiquidacion));
+			$comprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get(new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $this->intTipoComp, (int) $this->strLiquidacion));
 
 			foreach ($arrData as $det) {
 				//Cuenta sector
@@ -329,7 +329,7 @@
 						continue;
 					}
 					if (!($det['valor_neto'] <= 0 && $det['tipo_pago'] == '01')) {
-						$comprobante->add(\Modules\Contabilidad\Comprobante\VoucherLine::of(
+						$comprobante->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of(
 							(string) $concepto['cuenta'],
 							(string) (($concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento']),
 							(string) ($det['centro_costo'] ?? ''),
@@ -364,15 +364,15 @@
 			if(empty($request)){
 				$sql = "UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
 				$conComprobantes = \App\Database::mysqli();
-				$key = new \Modules\Contabilidad\Comprobante\VoucherKey(4, $this->intConsecutivo);
+				$key = new \Modules\Contabilidad\Comprobante\ComprobanteKey(4, $this->intConsecutivo);
 				try {
-					if((new \Modules\Contabilidad\Comprobante\VoucherReader($conComprobantes))->activeHeaderExists($key)){
-						(new \Modules\Contabilidad\Comprobante\VoucherStore($conComprobantes))->annul(
+					if((new \Modules\Contabilidad\Comprobante\ComprobanteReader($conComprobantes))->activeHeaderExists($key)){
+						(new \Modules\Contabilidad\Comprobante\ComprobanteStore($conComprobantes))->annul(
 							$key,
-							\Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($conComprobantes), $strUsuario)
+							\Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conComprobantes), $strUsuario)
 						);
 					}
-				} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+				} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 					return $e->getMessage();
 				}
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\UnclassifiedCollection;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\UnclassifiedCollection\Collection;
 use App\Treasury\UnclassifiedCollection\CollectionAnnulment;
@@ -91,8 +91,8 @@ final class CollectionAnnulmentTest extends TestCase
         try {
             $this->annul($con, '7');
             $this->fail('It annulled a voucher in a closed reconciliation.');
-        } catch (InvalidVoucherWrite $e) {
-            $this->assertSame(VoucherStore::IN_CLOSED_RECONCILIATION, $e->getMessage());
+        } catch (InvalidComprobanteWrite $e) {
+            $this->assertSame(ComprobanteStore::IN_CLOSED_RECONCILIATION, $e->getMessage());
         }
 
         $this->assertSame([['S']], $this->rows($con, 'SELECT estado FROM tesosinidentificar WHERE id_recaudo = 7'));
@@ -132,7 +132,7 @@ final class CollectionAnnulmentTest extends TestCase
 
     private function guard(mysqli $con): WriteGuard
     {
-        return WriteGuard::forUser(new ClosedPeriod($con), 'jdoe');
+        return WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe');
     }
 
     private function annul(mysqli $con, string $number): void

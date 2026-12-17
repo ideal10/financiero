@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\LegacyNames;
-use Modules\Contabilidad\ThirdPartySearch;
-use Modules\Contabilidad\UserFiscalYear;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 use App\Pdf\Issuer;
@@ -144,7 +144,7 @@ class RecaudoPorClasificarController extends Controller
             'ingreso' => $catalog->income(),
             'centros' => $catalog->costCenters(),
             'fecha_bloqueo' => $catalog->lockDate($user),
-            'vigencia' => (new UserFiscalYear($connection))->of($user),
+            'vigencia' => (new VigenciaUsuario($connection))->of($user),
             'letras' => $this->inWords(0),
         ]);
     }
@@ -166,7 +166,7 @@ class RecaudoPorClasificarController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search($this->input('buscar'))]);
     }
 
     /**
@@ -210,10 +210,10 @@ class RecaudoPorClasificarController extends Controller
             }
             $number = (new CollectionRecorder($connection, $catalog))->record(
                 $collection,
-                WriteGuard::forUser(new ClosedPeriod($connection), $this->userDocument()),
+                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
                 (string) ($_SESSION['usuario'] ?? ''),
             );
-        } catch (InvalidCollection|InvalidVoucherWrite $e) {
+        } catch (InvalidCollection|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -250,9 +250,9 @@ class RecaudoPorClasificarController extends Controller
         try {
             (new CollectionAnnulment($connection))->annul(
                 $this->input('recaudo'),
-                WriteGuard::forUser(new ClosedPeriod($connection), $this->userDocument()),
+                WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
             );
-        } catch (InvalidCollection|InvalidVoucherWrite $e) {
+        } catch (InvalidCollection|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 

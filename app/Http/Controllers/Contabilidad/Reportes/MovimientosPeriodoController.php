@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCalculator;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCriteria;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsCsv;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsPdf;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsRequest;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsResult;
-use Modules\Contabilidad\MovimientosPeriodo\PeriodMovementsSpreadsheet;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCalculator;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCriteria;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoCsv;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoPdf;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoRequest;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoResult;
+use Modules\Contabilidad\MovimientosPeriodo\MovimientosPeriodoSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -76,11 +76,11 @@ class MovimientosPeriodoController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'tipos' => (new PeriodMovementsCalculator(Database::mysqli()))->voucherTypes()]);
+        $this->respond(['status' => true, 'tipos' => (new MovimientosPeriodoCalculator(Database::mysqli()))->voucherTypes()]);
     }
 
     /**
-     * POST the filters (see PeriodMovementsRequest).
+     * POST the filters (see MovimientosPeriodoRequest).
      */
     public function getReporte(): void
     {
@@ -106,21 +106,21 @@ class MovimientosPeriodoController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = PeriodMovementsRequest::criteria($_POST);
+            $criteria = MovimientosPeriodoRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
         $connection = Database::mysqli();
-        $calculator = new PeriodMovementsCalculator($connection);
+        $calculator = new MovimientosPeriodoCalculator($connection);
         $result = $calculator->calculate($criteria);
         $format = (string) ($_POST['formato'] ?? '');
 
         if ($format === 'csv') {
             header('Content-Type: text/csv; charset=utf-8');
-            header('Content-Disposition: attachment;filename="'.PeriodMovementsCsv::FILE_NAME.'"');
-            echo (new PeriodMovementsCsv($result))->build();
+            header('Content-Disposition: attachment;filename="'.MovimientosPeriodoCsv::FILE_NAME.'"');
+            echo (new MovimientosPeriodoCsv($result))->build();
             die();
         }
 
@@ -128,7 +128,7 @@ class MovimientosPeriodoController extends Controller
         $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
 
         if ($format === 'pdf') {
-            $pdf = (new PeriodMovementsPdf(
+            $pdf = (new MovimientosPeriodoPdf(
                 Issuer::current($connection),
                 $result,
                 $criteria,
@@ -138,11 +138,11 @@ class MovimientosPeriodoController extends Controller
                 (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
                 $now->format('d/m/Y H:i'),
             ))->build();
-            $pdf->render()->Output(PeriodMovementsPdf::FILE_NAME, 'I');
+            $pdf->render()->Output(MovimientosPeriodoPdf::FILE_NAME, 'I');
             die();
         }
 
-        $spreadsheet = (new PeriodMovementsSpreadsheet(
+        $spreadsheet = (new MovimientosPeriodoSpreadsheet(
             Issuer::current($connection),
             $result,
             $criteria,
@@ -151,7 +151,7 @@ class MovimientosPeriodoController extends Controller
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.PeriodMovementsSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.MovimientosPeriodoSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -161,7 +161,7 @@ class MovimientosPeriodoController extends Controller
      * The name of the filtered voucher type, compared as a number as the
      * report does; blank when the report covers every type.
      */
-    private function voucherTypeName(PeriodMovementsCalculator $calculator, PeriodMovementsCriteria $criteria): string
+    private function voucherTypeName(MovimientosPeriodoCalculator $calculator, MovimientosPeriodoCriteria $criteria): string
     {
         if ($criteria->voucherType === '') {
             return '';
@@ -178,9 +178,9 @@ class MovimientosPeriodoController extends Controller
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): PeriodMovementsResult
+    private function calculate(array $input): MovimientosPeriodoResult
     {
-        return (new PeriodMovementsCalculator(Database::mysqli()))->calculate(PeriodMovementsRequest::criteria($input));
+        return (new MovimientosPeriodoCalculator(Database::mysqli()))->calculate(MovimientosPeriodoRequest::criteria($input));
     }
 
     /**

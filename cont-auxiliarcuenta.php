@@ -9,7 +9,7 @@
  * record. See docs/es/balance-prueba.md.
  */
 require __DIR__.'/vendor/autoload.php';
-$filters = Modules\Contabilidad\AuxiliarCuenta\AccountLedgerRequest::fromLegacyLink($_GET);
+$filters = Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaRequest::fromLegacyLink($_GET);
 header('Location: contabilidad/reportes/auxiliar-cuenta'.($filters === [] ? '' : '?'.http_build_query($filters)));
 exit;
 ?>

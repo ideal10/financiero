@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\PropertyTax\Accounting;
 
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use mysqli;
 
@@ -41,6 +41,6 @@ final class AmsUser
      */
     public static function guard(mysqli $connection, array $input): WriteGuard
     {
-        return WriteGuard::forUser(new ClosedPeriod($connection), self::document($input));
+        return WriteGuard::forUser(new PeriodoCerrado($connection), self::document($input));
     }
 }

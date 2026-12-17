@@ -59,7 +59,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCalculator`, con
+`Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCalculator`, con
 las consultas legacy tal cual:
 
 - egresos con `tipo_mov = '201'` y fecha entre las dos del filtro, en el orden
@@ -129,7 +129,7 @@ montos formateados, color y doble clic. Salieron filas de todos los colores.
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionBancoEgreso/`: `DisbursementComparisonCalculator`, `DisbursementComparisonCriteria`, `DisbursementComparisonEntry`, `DisbursementComparisonStatus` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte.php` |

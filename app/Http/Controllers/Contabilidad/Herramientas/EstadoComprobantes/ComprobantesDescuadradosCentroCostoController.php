@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersCalculator;
-use Modules\Contabilidad\ComprobantesDescuadrados\UnbalancedVouchersRequest;
-use Modules\Contabilidad\ComprobantesDescuadradosCentroCosto\UnbalancedVouchersByCostCenterCalculator;
-use Modules\Contabilidad\EstadoComprobantes\VoucherStatusReport;
-use Modules\Contabilidad\EstadoComprobantes\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosCalculator;
+use Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosRequest;
+use Modules\Contabilidad\ComprobantesDescuadradosCentroCosto\ComprobantesDescuadradosCentroCostoCalculator;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -77,14 +77,14 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new UnbalancedVouchersCalculator(Database::mysqli()))->voucherTypes(),
+            'tipos' => (new ComprobantesDescuadradosCalculator(Database::mysqli()))->voucherTypes(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
     }
 
     /**
-     * POST the filters (see UnbalancedVouchersRequest).
+     * POST the filters (see ComprobantesDescuadradosRequest).
      */
     public function getReporte(): void
     {
@@ -92,12 +92,12 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
 
         try {
             $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
-            $criteria = UnbalancedVouchersRequest::criteria($_POST, $today);
+            $criteria = ComprobantesDescuadradosRequest::criteria($_POST, $today);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new UnbalancedVouchersByCostCenterCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new ComprobantesDescuadradosCentroCostoCalculator(Database::mysqli()))->calculate($criteria);
         $report = $this->withFormatted($result->toArray(), self::TOTALS);
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $this->respond(['status' => true, 'data' => $report]);
@@ -105,14 +105,14 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
 
     /**
      * POST the filters of the last Buscar: the Excel of the whole report
-     * (see VoucherStatusSpreadsheet).
+     * (see ComprobanteStatusSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $criteria = UnbalancedVouchersRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            $criteria = ComprobantesDescuadradosRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -120,11 +120,11 @@ class ComprobantesDescuadradosCentroCostoController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new UnbalancedVouchersByCostCenterCalculator($connection);
-        (new VoucherStatusSpreadsheet(
+        $calculator = new ComprobantesDescuadradosCentroCostoCalculator($connection);
+        (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
-            VoucherStatusReport::UnbalancedByCostCenter,
-            VoucherStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, (new UnbalancedVouchersCalculator($connection))->voucherTypes()),
+            ComprobanteStatusReport::UnbalancedByCostCenter,
+            ComprobanteStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, (new ComprobantesDescuadradosCalculator($connection))->voucherTypes()),
             $calculator->calculate($criteria)->toArray(),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),

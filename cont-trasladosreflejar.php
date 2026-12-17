@@ -488,20 +488,20 @@ date_default_timezone_set("America/Bogota");
             /* The voucher (type 10) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
             $fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-            $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(10, (int) $_POST['idcomp']);
-            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
-            $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(10, (int) $_POST['idcomp']);
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
             for ($x = 0; $x < count((array) $_POST['dbancos']); $x++) {
                 $valor = (float) $_POST['dvalores'][$x];
                 $detalle = "Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x];
                 if ($tipotraslado == 'Interno') {
                     //**** consignacion  BANCARIA*****
-                    $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['dbancos'][$x], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, 0.0, $valor));
+                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['dbancos'][$x], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, 0.0, $valor));
                     //*** Cuenta CAJA **
-                    $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['dbancos2'][$x], (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x], $valor, 0.0));
+                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['dbancos2'][$x], (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x], $valor, 0.0));
                     if ($_POST['dccs'][$x] != $_POST['dccs2'][$x]) {
-                        $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) buscarcuentapatrimonio($_POST['dccs'][$x]), (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, $valor, 0.0));
-                        $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) buscarcuentapatrimonio($_POST['dccs2'][$x]), (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x], 0.0, $valor));
+                        $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) buscarcuentapatrimonio($_POST['dccs'][$x]), (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, $valor, 0.0));
+                        $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) buscarcuentapatrimonio($_POST['dccs2'][$x]), (string) $_POST['dcts2'][$x], (string) $_POST['dccs2'][$x], "Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x], 0.0, $valor));
                     }
                 } else {
                     if ($_POST['unilocal'] == $_POST['dorigent']) {
@@ -519,11 +519,11 @@ date_default_timezone_set("America/Bogota");
                         $rowcuentab = $rescuentab instanceof \mysqli_result ? mysqli_fetch_row($rescuentab) : null;
                         $cuentaBanco = (string) ($rowcuentab[0] ?? '');
                     }
-                    $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of($cuentaBanco, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, $debito1, $credito1));
-                    $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['cuentatraslado'], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, $debito2, $credito2));
+                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of($cuentaBanco, (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, $debito1, $credito1));
+                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentatraslado'], (string) $_POST['dcts'][$x], (string) $_POST['dccs'][$x], $detalle, $debito2, $credito2));
                 }
             }
-            $resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadonew'] != '0');
+            $resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadonew'] != '0');
             if ($resultado['status']) {
                 echo "
 						<script>

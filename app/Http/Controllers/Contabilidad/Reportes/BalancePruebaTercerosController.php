@@ -7,14 +7,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use Modules\Contabilidad\AccountSearch;
-use Modules\Contabilidad\CostCenterRepository;
-use Modules\Contabilidad\BalancePrueba\TrialBalanceCriteria;
-use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyCalculator;
-use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyPdf;
-use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyRequest;
-use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartyResult;
-use Modules\Contabilidad\BalancePruebaTerceros\TrialBalanceByThirdPartySpreadsheet;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaCriteria;
+use Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosCalculator;
+use Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosPdf;
+use Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosRequest;
+use Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosResult;
+use Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -80,13 +80,13 @@ class BalancePruebaTercerosController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'niveles' => array_keys((new TrialBalanceByThirdPartyCalculator($connection))->levels()),
-            'centros' => (new CostCenterRepository($connection))->active(ownEntityOnly: true),
+            'niveles' => array_keys((new BalancePruebaTercerosCalculator($connection))->levels()),
+            'centros' => (new CentroCostoRepository($connection))->active(ownEntityOnly: true),
         ]);
     }
 
     /**
-     * POST the filters (see TrialBalanceByThirdPartyRequest).
+     * POST the filters (see BalancePruebaTercerosRequest).
      */
     public function getReporte(): void
     {
@@ -118,7 +118,7 @@ class BalancePruebaTercerosController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = TrialBalanceByThirdPartyRequest::criteria($_POST);
+            $criteria = BalancePruebaTercerosRequest::criteria($_POST);
             $result = $this->calculate($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
@@ -137,14 +137,14 @@ class BalancePruebaTercerosController extends Controller
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): TrialBalanceByThirdPartyResult
+    private function calculate(array $input): BalancePruebaTercerosResult
     {
-        return (new TrialBalanceByThirdPartyCalculator(Database::mysqli()))->calculate(TrialBalanceByThirdPartyRequest::criteria($input));
+        return (new BalancePruebaTercerosCalculator(Database::mysqli()))->calculate(BalancePruebaTercerosRequest::criteria($input));
     }
 
-    private function pdf(TrialBalanceByThirdPartyResult $result, TrialBalanceCriteria $criteria, mysqli $connection): never
+    private function pdf(BalancePruebaTercerosResult $result, BalancePruebaCriteria $criteria, mysqli $connection): never
     {
-        $pdf = (new TrialBalanceByThirdPartyPdf(
+        $pdf = (new BalancePruebaTercerosPdf(
             Issuer::current($connection),
             $result,
             $criteria,
@@ -153,15 +153,15 @@ class BalancePruebaTercerosController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             $this->now(),
         ))->build();
-        $pdf->render()->Output(TrialBalanceByThirdPartyPdf::FILE_NAME, 'I');
+        $pdf->render()->Output(BalancePruebaTercerosPdf::FILE_NAME, 'I');
         die();
     }
 
-    private function excel(TrialBalanceByThirdPartyResult $result, TrialBalanceCriteria $criteria, mysqli $connection): never
+    private function excel(BalancePruebaTercerosResult $result, BalancePruebaCriteria $criteria, mysqli $connection): never
     {
-        $spreadsheet = (new TrialBalanceByThirdPartySpreadsheet(Issuer::current($connection), $result, $criteria, $this->now(), Branding::logoPath()))->build();
+        $spreadsheet = (new BalancePruebaTercerosSpreadsheet(Issuer::current($connection), $result, $criteria, $this->now(), Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.TrialBalanceByThirdPartySpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.BalancePruebaTercerosSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -177,9 +177,9 @@ class BalancePruebaTercerosController extends Controller
 
     /**
      * The CSV the legacy screen wrote on every query: semicolons, three
-     * decimals with a comma, and the rows of TrialBalanceByThirdPartyResult::csvRows().
+     * decimals with a comma, and the rows of BalancePruebaTercerosResult::csvRows().
      */
-    private function csv(TrialBalanceByThirdPartyResult $result, int $level): never
+    private function csv(BalancePruebaTercerosResult $result, int $level): never
     {
         header('Content-Type: text/csv; charset=utf-8');
         header("Content-Disposition: attachment;filename=\"balanceprueba-nivel{$level}.csv\"");
@@ -193,13 +193,13 @@ class BalancePruebaTercerosController extends Controller
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose name
-     * has it, each under the Mayor accounts above it (AccountSearch).
+     * has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**

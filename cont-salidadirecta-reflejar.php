@@ -536,14 +536,14 @@
 							//***busca el consecutivo del comprobante contable
 							if ($_POST['estadoc'] == 'ANULADO') {
 								/* The voucher (type 65) is annulled through VoucherStore, header and lines. */
-								$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(65, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
+								$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(65, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
 								if (! $resultado['status']) {
 									echo "<script>despliegamodalm('visible', '2', " . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
 								}
 							} else {
 								/* The inventory concepts and the voucher (type 65, through VoucherStore) are written in one transaction. */
-								$voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(65, (int) $_POST['idcomp']);
-								$draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+								$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(65, (int) $_POST['idcomp']);
+								$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 								$linkbd->begin_transaction();
 
 								//***cabecera comprobante
@@ -561,27 +561,27 @@
 									$sql = "SELECT T3.fechainicial,T3.cuenta,T3.cc FROM conceptoscontables T2 INNER JOIN conceptoscontables_det T3 ON T3.codigo = T2.codigo WHERE T2.almacen='S' AND T3.tipo='C' AND T3.cuenta<>'' AND T3.modulo='3' AND T3.cc='" . $_POST['ccd'][$x] . "' AND T3.fechainicial<'" . $fechaf . "' AND T2.codigo='" . $_POST['agcuen'][$x] . "' ORDER BY T3.fechainicial DESC LIMIT 1";
 									$row = view($sql);
 									$extra = ['asset_number' => (float) $_POST['codart'][$x], 'quantity' => (float) $_POST['cantidad'][$x]];
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['cuentaCredito'], (string) $_POST['tercero'], (string) $_POST['ccd'][$x], (string) $_POST['concepto'], (float) $_POST['valtotal'][$x], 0.0, $extra));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentaCredito'], (string) $_POST['tercero'], (string) $_POST['ccd'][$x], (string) $_POST['concepto'], (float) $_POST['valtotal'][$x], 0.0, $extra));
 
 									//COMPROBANTE CREDITO
 									$ginv = substr($_POST['codart'][$x], 0, 4);
 									$sql = "SELECT T2.fechainicial,T2.cuenta,T2.cc FROM almgrupoinv T1 INNER JOIN conceptoscontables_det T2 ON T2.codigo = T1.concepent WHERE T2.modulo='5' AND T2.tipo='AE' AND T2.cuenta<>'' AND T1.codigo='" . $ginv . "' AND T2.fechainicial<'" . $fechaf . "' ORDER BY T2.fechainicial DESC LIMIT 1";
 									$row = view($sql);
-									$draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['agcuen'][$x], (string) $_POST['tercero'], (string) ($row[0]['cc'] ?? ''), (string) $_POST['concepto'], 0.0, (float) $_POST['valtotal'][$x], $extra));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['agcuen'][$x], (string) $_POST['tercero'], (string) ($row[0]['cc'] ?? ''), (string) $_POST['concepto'], 0.0, (float) $_POST['valtotal'][$x], $extra));
 								}
 								if ($draft->lines() === []) {
 									/* No lines: no voucher is written, the stored one is deleted. */
-									\Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+									\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 									$resultado = ['status' => true, 'msg' => ''];
-									if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+									if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
 										try {
-											(new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-										} catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+											(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
+										} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 											$resultado = ['status' => false, 'msg' => $e->getMessage()];
 										}
 									}
 								} else {
-									$resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+									$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 								}
 								if (! $resultado['status']) {
 									$linkbd->rollback();

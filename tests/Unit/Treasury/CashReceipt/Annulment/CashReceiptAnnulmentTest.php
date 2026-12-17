@@ -6,7 +6,7 @@ namespace Tests\Unit\Treasury\CashReceipt\Annulment;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
-use Modules\Contabilidad\ClosedPeriod;
+use Modules\Contabilidad\PeriodoCerrado;
 use App\Treasury\CashReceipt\Annulment\AnnulmentRepository;
 use App\Treasury\CashReceipt\Annulment\CashReceiptAnnulment;
 use App\Treasury\CashReceipt\InvalidCashReceipt;
@@ -165,7 +165,7 @@ final class CashReceiptAnnulmentTest extends TestCase
             }
         };
 
-        return new CashReceiptAnnulment($con, new ClosedPeriod($con), new ReceiptAnnulment($con, $ams), new AnnulmentRepository($con));
+        return new CashReceiptAnnulment($con, new PeriodoCerrado($con), new ReceiptAnnulment($con, $ams), new AnnulmentRepository($con));
     }
 
     /**

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherKey;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
@@ -163,8 +163,8 @@ final class BankChangeRepository
                 [$request->account->account, $request->reference, $request->account->number, $request->method->value, $current->number, self::MOVEMENT],
             );
             try {
-                (new VoucherStore($this->connection))->reassignLines(new VoucherKey((int) $this->book->voucherType(), (int) $current->number), null, $request->account->account, $guard, cheque: $request->reference, detailLike: '%banco%');
-            } catch (InvalidVoucherWrite $e) {
+                (new ComprobanteStore($this->connection))->reassignLines(new ComprobanteKey((int) $this->book->voucherType(), (int) $current->number), null, $request->account->account, $guard, cheque: $request->reference, detailLike: '%banco%');
+            } catch (InvalidComprobanteWrite $e) {
                 throw new InvalidBankChange($e->getMessage());
             }
             Query::execute(

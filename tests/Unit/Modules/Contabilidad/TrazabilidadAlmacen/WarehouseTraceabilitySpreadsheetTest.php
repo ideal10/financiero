@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Modules\Contabilidad\TrazabilidadAlmacen;
 
-use Modules\Contabilidad\TrazabilidadAlmacen\StockPurchaseTrace;
-use Modules\Contabilidad\TrazabilidadAlmacen\StockPurchaseTraceSpreadsheet;
-use Modules\Contabilidad\TrazabilidadAlmacen\TracedDocument;
-use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseEntryDestination;
-use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseEntryTrace;
-use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseEntryTraceSpreadsheet;
-use Modules\Contabilidad\TrazabilidadAlmacen\WarehouseTraceabilityCriteria;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicado;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaRadicadoSpreadsheet;
+use Modules\Contabilidad\TrazabilidadAlmacen\DocumentoTrazado;
+use Modules\Contabilidad\TrazabilidadAlmacen\DestinoEntradaAlmacen;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaEntradaAlmacen;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazaEntradaAlmacenSpreadsheet;
+use Modules\Contabilidad\TrazabilidadAlmacen\TrazabilidadAlmacenCriteria;
 use App\Pdf\Issuer;
 use PHPUnit\Framework\TestCase;
 
@@ -18,18 +18,18 @@ final class WarehouseTraceabilitySpreadsheetTest extends TestCase
 {
     public function test_the_stock_excel_puts_the_orders_and_entries_side_by_side_under_their_filing_with_their_totals(): void
     {
-        $trace = new StockPurchaseTrace(
+        $trace = new TrazaRadicado(
             '3',
             '2026-03-02',
             '30',
             1500.0,
-            [new TracedDocument('8', '2026-03-05', 200.0), new TracedDocument('9', '2026-03-06', 300.0)],
+            [new DocumentoTrazado('8', '2026-03-05', 200.0), new DocumentoTrazado('9', '2026-03-06', 300.0)],
             500.0,
-            [new TracedDocument('11', '2026-03-10', 400.0)],
+            [new DocumentoTrazado('11', '2026-03-10', 400.0)],
             400.0,
         );
 
-        $sheet = (new StockPurchaseTraceSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), [$trace], '12/12/2026 09:00'))->build()->getActiveSheet();
+        $sheet = (new TrazaRadicadoSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), [$trace], '12/12/2026 09:00'))->build()->getActiveSheet();
 
         $this->assertSame('TRAZABILIDAD DOCUMENTOS RADICADOS STOCK DE ALMACÉN', $sheet->getCell('B3')->getValue());
         $this->assertSame('Del 01/01/2026 al 31/03/2026   ·   Generado el 12/12/2026 09:00', $sheet->getCell('B4')->getValue());
@@ -42,9 +42,9 @@ final class WarehouseTraceabilitySpreadsheetTest extends TestCase
 
     public function test_the_stock_excel_repeats_the_lists_as_the_screen_does(): void
     {
-        $trace = new StockPurchaseTrace('3', '2026-03-02', '30', 100.0, [new TracedDocument('8', '2026-03-05', 200.0)], 200.0, [], 0.0, repetitions: 2);
+        $trace = new TrazaRadicado('3', '2026-03-02', '30', 100.0, [new DocumentoTrazado('8', '2026-03-05', 200.0)], 200.0, [], 0.0, repetitions: 2);
 
-        $sheet = (new StockPurchaseTraceSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), [$trace], '12/12/2026 09:00'))->build()->getActiveSheet();
+        $sheet = (new TrazaRadicadoSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), [$trace], '12/12/2026 09:00'))->build()->getActiveSheet();
 
         $this->assertSame(['8', 'TOTAL', '8', 'TOTAL', 'TOTAL'], [$sheet->getCell('E7')->getValue(), $sheet->getCell('E8')->getValue(), $sheet->getCell('E9')->getValue(), $sheet->getCell('E10')->getValue(), $sheet->getCell('A11')->getValue()]);
     }
@@ -52,11 +52,11 @@ final class WarehouseTraceabilitySpreadsheetTest extends TestCase
     public function test_the_entries_excel_lists_each_entry_with_its_destinations_below_it(): void
     {
         $traces = [
-            new WarehouseEntryTrace('11', '01', '2026-03-02', 150.5, '20', [new WarehouseEntryDestination('5', '2101', 'STOCK DE ALMACEN'), new WarehouseEntryDestination('5', '2102', 'CONSUMO')]),
-            new WarehouseEntryTrace('12', '04', '2026-03-03', 10.0, null, []),
+            new TrazaEntradaAlmacen('11', '01', '2026-03-02', 150.5, '20', [new DestinoEntradaAlmacen('5', '2101', 'STOCK DE ALMACEN'), new DestinoEntradaAlmacen('5', '2102', 'CONSUMO')]),
+            new TrazaEntradaAlmacen('12', '04', '2026-03-03', 10.0, null, []),
         ];
 
-        $sheet = (new WarehouseEntryTraceSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), $traces, '12/12/2026 09:00'))->build()->getActiveSheet();
+        $sheet = (new TrazaEntradaAlmacenSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), $traces, '12/12/2026 09:00'))->build()->getActiveSheet();
 
         $this->assertSame('TRAZABILIDAD ENTRADAS ALMACÉN', $sheet->getCell('B3')->getValue());
         $this->assertSame(['Entrada', 'Tipo entrada', 'Fecha', 'RP', 'Valor entrada', 'Radicado', 'Cuenta', 'Destino compra'], $sheet->rangeToArray('A6:H6', null, false, false)[0]);
@@ -68,14 +68,14 @@ final class WarehouseTraceabilitySpreadsheetTest extends TestCase
 
     public function test_an_empty_report_keeps_its_heading_and_total(): void
     {
-        $sheet = (new WarehouseEntryTraceSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), [], '12/12/2026 09:00'))->build()->getActiveSheet();
+        $sheet = (new TrazaEntradaAlmacenSpreadsheet(new Issuer('MUNICIPIO', '800123-1'), $this->criteria(), [], '12/12/2026 09:00'))->build()->getActiveSheet();
 
         $this->assertSame('TOTAL', $sheet->getCell('A7')->getValue());
     }
 
-    private function criteria(): WarehouseTraceabilityCriteria
+    private function criteria(): TrazabilidadAlmacenCriteria
     {
-        return new WarehouseTraceabilityCriteria('2026-01-01', '2026-03-31');
+        return new TrazabilidadAlmacenCriteria('2026-01-01', '2026-03-31');
     }
 
     /**

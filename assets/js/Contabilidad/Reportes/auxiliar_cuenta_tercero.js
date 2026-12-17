@@ -176,7 +176,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuentaTercero\ThirdPartyBalanceRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuentaTercero\AuxiliarCuentaTerceroRequest). */
         filtros() {
             return { ...this.objFiltros, consolidado: this.objFiltros.consolidado ? "1" : "0" };
         },

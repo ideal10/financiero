@@ -7,10 +7,10 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessCalculator;
-use Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessRequest;
-use Modules\Contabilidad\RazonabilidadSaldos\BalanceReasonablenessSpreadsheet;
-use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosCalculator;
+use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosRequest;
+use Modules\Contabilidad\RazonabilidadSaldos\RazonabilidadSaldosSpreadsheet;
+use Modules\Contabilidad\CentroCostoRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -73,26 +73,26 @@ class RazonabilidadSaldosFinalesController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'centros' => (new CostCenterRepository(Database::mysqli()))->active(),
+            'centros' => (new CentroCostoRepository(Database::mysqli()))->active(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
     }
 
     /**
-     * POST the filters (see BalanceReasonablenessRequest).
+     * POST the filters (see RazonabilidadSaldosRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         try {
-            $criteria = BalanceReasonablenessRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            $criteria = RazonabilidadSaldosRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new BalanceReasonablenessCalculator(Database::mysqli()))->calculate($criteria);
+        $result = (new RazonabilidadSaldosCalculator(Database::mysqli()))->calculate($criteria);
         $lines = array_map(
             /* As the legacy screen showed it: number_format, two decimals, comma thousands. */
             fn (array $line): array => [...$line, 'closing_balance_formato' => number_format($line['closing_balance'], 2)],
@@ -103,14 +103,14 @@ class RazonabilidadSaldosFinalesController extends Controller
 
     /**
      * POST the filters of the last Generar: the Excel of the whole report
-     * (see BalanceReasonablenessSpreadsheet).
+     * (see RazonabilidadSaldosSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $criteria = BalanceReasonablenessRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            $criteria = RazonabilidadSaldosRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -118,8 +118,8 @@ class RazonabilidadSaldosFinalesController extends Controller
         }
 
         $connection = Database::mysqli();
-        $result = (new BalanceReasonablenessCalculator($connection))->calculate($criteria);
-        $spreadsheet = (new BalanceReasonablenessSpreadsheet(
+        $result = (new RazonabilidadSaldosCalculator($connection))->calculate($criteria);
+        $spreadsheet = (new RazonabilidadSaldosSpreadsheet(
             Issuer::current($connection),
             $result,
             $criteria,
@@ -128,7 +128,7 @@ class RazonabilidadSaldosFinalesController extends Controller
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.BalanceReasonablenessSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.RazonabilidadSaldosSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -143,7 +143,7 @@ class RazonabilidadSaldosFinalesController extends Controller
         if ($costCenter === '') {
             return '';
         }
-        foreach ((new CostCenterRepository($connection))->active() as $center) {
+        foreach ((new CentroCostoRepository($connection))->active() as $center) {
             if ($center['code'] === $costCenter) {
                 return $center['code'].' - '.$center['name'];
             }

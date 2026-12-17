@@ -69,7 +69,7 @@ apunta a la pantalla nueva. El permiso es el de esa opción (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerCalculator`,
+Lo calcula `Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasCalculator`,
 con las consultas legacy:
 
 1. **Las cuentas:** las de 9 o 10 dígitos entre la inicial y la final
@@ -190,7 +190,7 @@ Las líneas de un mismo día se compararon sin su orden (ver "Qué cambió").
 |---|---|
 | Cálculo | `modules/Contabilidad/AuxiliarCuentas/`: `AccountRangeLedgerCalculator`, `AccountRangeLedgerCriteria`, `AccountRangeLedgerAccount`, `AccountRangeLedgerResult` |
 | Filtros y Excel | `AccountRangeLedgerRequest`, `AccountRangeLedgerSpreadsheet` |
-| Compartido | `Modules\Contabilidad\AuxiliarCuenta\AccountLedgerEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\AccountSearch` |
+| Compartido | `Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaEntry` (cada línea), `AccountLedgerSpreadsheet` (sus columnas detalladas), `Modules\Contabilidad\LegacyNames`, `Modules\Contabilidad\CuentaSearch` |
 | Controlador | `app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/reportes/auxiliar-cuentas` |
 | Vista | `Vistas/Contabilidad/Reportes/AuxiliarCuentas/reporte.php` |

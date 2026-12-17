@@ -52,7 +52,7 @@ mismas por POST), y el menú Estructura apunta a ellas.
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\IntegridadComprobantes\VoucherIntegrityChecksCalculator`
+Lo calcula `Modules\Contabilidad\IntegridadComprobantes\IntegridadComprobantesCalculator`
 (`nonAuxiliaryAccounts()`, `unknownAccounts()`, `repeatedHeaders()` y
 `negativeLines()`). Las consultas conservan las columnas, el agrupamiento y el
 orden legacy, para que MariaDB escoja las mismas filas y las devuelva en el

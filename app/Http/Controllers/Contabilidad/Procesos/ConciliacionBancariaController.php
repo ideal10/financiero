@@ -8,16 +8,16 @@ use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
 use mysqli_sql_exception;
-use Modules\Contabilidad\ConciliacionBancaria\ClosedReconciliation;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationCalculator;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationClosing;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationCriteria;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationEntry;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationExport;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationPdf;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationRecorder;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationRepository;
-use Modules\Contabilidad\ConciliacionBancaria\ReconciliationSpreadsheet;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionCerrada;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionCalculator;
+use Modules\Contabilidad\ConciliacionBancaria\CierreConciliacion;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionCriteria;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionEntry;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionExport;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionPdf;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionRecorder;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionRepository;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionSpreadsheet;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -96,16 +96,16 @@ class ConciliacionBancariaController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            $criteria = ReconciliationCriteria::fromInput($_POST);
+            $criteria = ConciliacionCriteria::fromInput($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $connection = Database::mysqli();
-        $closure = (new ReconciliationClosing($connection))->closureCovering($criteria->account, $criteria->dateFrom, $criteria->dateTo);
+        $closure = (new CierreConciliacion($connection))->closureCovering($criteria->account, $criteria->dateFrom, $criteria->dateTo);
 
         $this->respond(['status' => true, 'data' => [
-            ...(new ReconciliationCalculator($connection))->calculate($criteria)->toArray(),
+            ...(new ConciliacionCalculator($connection))->calculate($criteria)->toArray(),
             'closure' => $closure?->toArray(),
         ]]);
     }
@@ -120,14 +120,14 @@ class ConciliacionBancariaController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            $criteria = ReconciliationCriteria::fromInput($_POST);
+            $criteria = ConciliacionCriteria::fromInput($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         try {
-            $closure = (new ReconciliationClosing(Database::mysqli()))->close(
+            $closure = (new CierreConciliacion(Database::mysqli()))->close(
                 $criteria,
                 $this->now()->format('Y-m-d H:i:s'),
                 ($option['modulo'] ?? '') !== '' ? $this->auditContext($option) : null,
@@ -136,7 +136,7 @@ class ConciliacionBancariaController extends Controller
                 (string) ($_SESSION['usuario'] ?? ''),
                 (string) getRealIP(),
             );
-        } catch (ClosedReconciliation $e) {
+        } catch (ConciliacionCerrada $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         } catch (mysqli_sql_exception) {
             $this->respond(['status' => false, 'msg' => 'Error al cerrar la conciliación']);
@@ -155,7 +155,7 @@ class ConciliacionBancariaController extends Controller
 
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         try {
-            (new ReconciliationClosing(Database::mysqli()))->reopen(
+            (new CierreConciliacion(Database::mysqli()))->reopen(
                 $this->input('cuenta'),
                 $this->input('fecha_inicial'),
                 $this->input('fecha_final'),
@@ -167,7 +167,7 @@ class ConciliacionBancariaController extends Controller
                 (string) ($_SESSION['usuario'] ?? ''),
                 (string) getRealIP(),
             );
-        } catch (ClosedReconciliation $e) {
+        } catch (ConciliacionCerrada $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         } catch (mysqli_sql_exception) {
             $this->respond(['status' => false, 'msg' => 'Error al reabrir la conciliación']);
@@ -185,7 +185,7 @@ class ConciliacionBancariaController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            $criteria = ReconciliationCriteria::fromInput($_POST);
+            $criteria = ConciliacionCriteria::fromInput($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
@@ -200,12 +200,12 @@ class ConciliacionBancariaController extends Controller
 
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         try {
-            $headerId = (new ReconciliationRecorder($connection))->record(
+            $headerId = (new ConciliacionRecorder($connection))->record(
                 $criteria,
                 (float) $this->input('extracto_banco'),
                 (float) $this->input('extracto_calculado'),
                 (float) $this->input('diferencia'),
-                array_map(ReconciliationEntry::fromInput(...), array_values(array_filter($rows, 'is_array'))),
+                array_map(ConciliacionEntry::fromInput(...), array_values(array_filter($rows, 'is_array'))),
                 $this->now()->format('Y-m-d'),
                 ($option['modulo'] ?? '') !== '' ? $this->auditContext($option) : null,
                 ucfirst(strtolower((string) ($option['nombre'] ?? ''))),
@@ -355,18 +355,18 @@ class ConciliacionBancariaController extends Controller
     }
 
     /**
-     * POST the screen's state (see ReconciliationExport::fromInput()).
+     * POST the screen's state (see ConciliacionExport::fromInput()).
      */
     public function pdf(): void
     {
         $this->requirePermission();
 
         $connection = Database::mysqli();
-        $export = ReconciliationExport::fromInput($_POST);
-        $repository = new ReconciliationRepository($connection);
+        $export = ConciliacionExport::fromInput($_POST);
+        $repository = new ConciliacionRepository($connection);
 
         date_default_timezone_set('America/Bogota');
-        $pdf = new ReconciliationPdf(
+        $pdf = new ConciliacionPdf(
             Issuer::current($connection),
             $export,
             $repository->allNotes($export->account),
@@ -382,26 +382,26 @@ class ConciliacionBancariaController extends Controller
     }
 
     /**
-     * POST the screen's state (see ReconciliationExport::fromInput()). As
+     * POST the screen's state (see ConciliacionExport::fromInput()). As
      * on the legacy screen, without rows it answers nothing.
      */
     public function excel(): void
     {
         $this->requirePermission();
 
-        $export = ReconciliationExport::fromInput($_POST);
+        $export = ConciliacionExport::fromInput($_POST);
         if ($export->entries === []) {
             die();
         }
 
-        $spreadsheet = (new ReconciliationSpreadsheet(
+        $spreadsheet = (new ConciliacionSpreadsheet(
             Issuer::current(Database::mysqli()),
             $export,
             $this->now()->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.ReconciliationSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.ConciliacionSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -426,15 +426,15 @@ class ConciliacionBancariaController extends Controller
     private function refuseWhenClosed(mysqli $connection, string $account, string $dateFrom, string $dateTo): void
     {
         try {
-            (new ReconciliationClosing($connection))->assertOpen($account, $dateFrom, $dateTo);
-        } catch (ClosedReconciliation $e) {
+            (new CierreConciliacion($connection))->assertOpen($account, $dateFrom, $dateTo);
+        } catch (ConciliacionCerrada $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
     }
 
-    private function repository(): ReconciliationRepository
+    private function repository(): ConciliacionRepository
     {
-        return new ReconciliationRepository(Database::mysqli());
+        return new ConciliacionRepository(Database::mysqli());
     }
 
     private function now(): DateTimeImmutable

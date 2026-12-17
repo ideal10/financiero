@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use AMS\PropertyTax;
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\UserFiscalYear;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\VigenciaUsuario;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -205,7 +205,7 @@ class ReciboCajaController extends Controller
             $recorder = new CashReceiptRecorder(
                 $connection,
                 $catalog,
-                new ClosedPeriod($connection),
+                new PeriodoCerrado($connection),
                 fn (string $amount, int $settlement): array => (new PropertyTax())->recordPaymentReceipt($amount, $settlement),
             );
             $number = $recorder->record(
@@ -272,7 +272,7 @@ class ReciboCajaController extends Controller
         $this->requirePermission('r', json: true);
 
         $number = $this->input('recibo');
-        $userYear = (new UserFiscalYear(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
+        $userYear = (new VigenciaUsuario(Database::mysqli()))->of((string) ($_SESSION['cedulausu'] ?? ''));
         $repository = $this->repository();
         $receipt = $repository->find($number, $userYear, $this->catalog()->receiptFee($userYear));
         if ($receipt === null) {

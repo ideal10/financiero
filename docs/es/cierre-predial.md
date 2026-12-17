@@ -54,7 +54,7 @@ El permiso es el de la opción **Cierre Predial y Bomberil** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\CierrePredial\PropertyTaxTransferCalculator`.
+Lo calcula `Modules\Contabilidad\CierrePredial\CierrePredialCalculator`.
 Para cada cuenta emisora, en el orden urbano, rural, bomberil:
 
 - Comprobantes activos con fecha dentro de la vigencia (1 de enero a 31 de
@@ -73,7 +73,7 @@ tercero del grupo y el centro de costo **01**:
 
 ### Cómo se guarda
 
-`Modules\Contabilidad\CierrePredial\PropertyTaxTransferRecorder`: número
+`Modules\Contabilidad\CierrePredial\CierrePredialRecorder`: número
 siguiente al mayor comprobante tipo 13, fecha 31/12 de la vigencia, totales en
 cero, líneas en estado 1 con la vigencia y el detalle "TRASLADO SALDO VIGENCIA
 {año}". Las líneas llevan los montos con 14 dígitos significativos y el tercero
@@ -105,7 +105,7 @@ cortado a 30 caracteres, como los dejaba la tabla temporal legacy.
    la consulta, el segundo traslado encuentra los saldos en cero y no tiene
    líneas, así que ya no guarda nada.
 6. **Corregido:** ya no se guarda un comprobante sin líneas; la pantalla responde que no hay detalle que guardar.
-7. **Corregido:** el comprobante se escribe con `Modules\Contabilidad\Comprobante\VoucherStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
+7. **Corregido:** el comprobante se escribe con `Modules\Contabilidad\Comprobante\ComprobanteStore`, que exige que la fecha esté abierta para el usuario (`bloqueos()`), y que débitos y créditos cuadren.
 8. **Totales del encabezado en cero** (`total`, `total_debito`,
    `total_credito`).
 9. **El tipo 13 es compartido con el Cierre de Resultados.** **Corregido:** la numeración se toma con bloqueo (`FOR UPDATE`), así que dos cierres simultáneos no repiten número.

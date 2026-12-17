@@ -101,7 +101,7 @@ no revisaban permisos.
 ## Cómo calcula
 
 Lo calcula
-`Modules\Contabilidad\ComparacionIngresos\IncomeVoucherComparisonCalculator`, con
+`Modules\Contabilidad\ComparacionIngresos\ComparacionIngresosCalculator`, con
 las consultas legacy, que son una para los documentos y, por cada uno, una
 para el total del detalle, una para el concepto del comprobante (donde aplica)
 y una para sus sumas. Los ids de tesorería son `FLOAT` y los del comprobante
@@ -223,8 +223,8 @@ internos de 1 a 5.389 por base; recaudo transferencia de 0 a 1.983).
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionIngresos/`: `IncomeVoucherComparisonCalculator`, `IncomeVoucherComparisonEntry`, `IncomeVoucherComparisonStatus`, `IncomeVoucherSource` |
-| Excel | `modules/Contabilidad/ComparacionIngresos/IncomeVoucherComparisonSpreadsheet.php` |
-| Filtros | `Modules\Contabilidad\VoucherReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\DisbursementComparisonCriteria` |
+| Excel | `modules/Contabilidad/ComparacionIngresos/ComparacionIngresosSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente`) |
 | Rutas | `routes/contabilidad.php`: `comparar-ingresos-internos`, `comparar-recaudo-por-clasificar`, `comparar-recaudo-transferencias`, `comparar-otros-recaudos`, `comparar-retenciones-ica`, `comparar-liquidacion-ingresos-internos` y `comparar-liquidacion-recaudo-transferencia` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidad/reporte.php` |

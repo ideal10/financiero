@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerCalculator;
-use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerRequest;
-use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerResult;
-use Modules\Contabilidad\AuxiliarCuentas\AccountRangeLedgerSpreadsheet;
-use Modules\Contabilidad\AccountSearch;
-use Modules\Contabilidad\CostCenterRepository;
+use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasCalculator;
+use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasRequest;
+use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasResult;
+use Modules\Contabilidad\AuxiliarCuentas\AuxiliarCuentasSpreadsheet;
+use Modules\Contabilidad\CuentaSearch;
+use Modules\Contabilidad\CentroCostoRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -74,18 +74,18 @@ class AuxiliarCuentasController extends Controller
         $this->requirePermission(json: true);
 
         $connection = Database::mysqli();
-        $calculator = new AccountRangeLedgerCalculator($connection);
+        $calculator = new AuxiliarCuentasCalculator($connection);
         $name = fn (string $key): string => ($account = trim((string) ($_POST[$key] ?? ''))) === '' ? '' : $calculator->accountName($account);
         $this->respond([
             'status' => true,
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository($connection))->active(),
             'nombre_cuenta' => $name('cuenta'),
             'nombre_cuenta2' => $name('cuenta2'),
         ]);
     }
 
     /**
-     * POST the filters (see AccountRangeLedgerRequest).
+     * POST the filters (see AuxiliarCuentasRequest).
      */
     public function getReporte(): void
     {
@@ -106,7 +106,7 @@ class AuxiliarCuentasController extends Controller
     }
 
     /**
-     * POST the filters: the Excel of the report (AccountRangeLedgerSpreadsheet),
+     * POST the filters: the Excel of the report (AuxiliarCuentasSpreadsheet),
      * with the columns the legacy screen got from cont-auxiliarcuentaexcel.php
      * and every entry of every account. The legacy screen had no PDF button.
      */
@@ -115,7 +115,7 @@ class AuxiliarCuentasController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = AccountRangeLedgerRequest::criteria($_POST);
+            $criteria = AuxiliarCuentasRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -123,15 +123,15 @@ class AuxiliarCuentasController extends Controller
         }
 
         $connection = Database::mysqli();
-        $spreadsheet = (new AccountRangeLedgerSpreadsheet(
+        $spreadsheet = (new AuxiliarCuentasSpreadsheet(
             Issuer::current($connection),
             $criteria,
-            (new AccountRangeLedgerCalculator($connection))->calculate($criteria),
+            (new AuxiliarCuentasCalculator($connection))->calculate($criteria),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.AccountRangeLedgerSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.AuxiliarCuentasSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -139,21 +139,21 @@ class AuxiliarCuentasController extends Controller
 
     /**
      * POST buscar: the auxiliary accounts whose code starts with it or whose name
-     * has it, each under the Mayor accounts above it (AccountSearch).
+     * has it, each under the Mayor accounts above it (CuentaSearch).
      */
     public function getCuentas(): void
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'data' => (new AccountSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
+        $this->respond(['status' => true, 'data' => (new CuentaSearch(Database::mysqli()))->searchAuxiliaryWithParents((string) ($_POST['buscar'] ?? ''))]);
     }
 
     /**
      * @param  array<string, mixed>  $input
      */
-    private function calculate(array $input): AccountRangeLedgerResult
+    private function calculate(array $input): AuxiliarCuentasResult
     {
-        return (new AccountRangeLedgerCalculator(Database::mysqli()))->calculate(AccountRangeLedgerRequest::criteria($input));
+        return (new AuxiliarCuentasCalculator(Database::mysqli()))->calculate(AuxiliarCuentasRequest::criteria($input));
     }
 
     /**

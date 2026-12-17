@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationCalculator;
-use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationCriteria;
-use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationLine;
-use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationPdf;
-use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationRequest;
-use Modules\Contabilidad\ConciliacionBancaria\BankReconciliationSpreadsheet;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCalculator;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaCriteria;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaLine;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaPdf;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaRequest;
+use Modules\Contabilidad\ConciliacionBancaria\ConciliacionBancariaSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage;
@@ -89,19 +89,19 @@ class InformeConciliacionController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            $criteria = BankReconciliationRequest::criteria($_POST);
+            $criteria = ConciliacionBancariaRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $lines = (new BankReconciliationCalculator(Database::mysqli()))->calculate($criteria);
-        $this->respond(['status' => true, 'data' => array_map(fn (BankReconciliationLine $line): array => [
+        $lines = (new ConciliacionBancariaCalculator(Database::mysqli()))->calculate($criteria);
+        $this->respond(['status' => true, 'data' => array_map(fn (ConciliacionBancariaLine $line): array => [
             ...$line->toArray(),
             /* As the legacy screen showed them: "$1.234,56". */
-            'statement_balance_formato' => BankReconciliationLine::money($line->statementBalance),
-            'calculated_balance_formato' => BankReconciliationLine::money($line->calculatedBalance),
-            'difference_formato' => BankReconciliationLine::money($line->difference),
-            'book_balance_formato' => BankReconciliationLine::money($line->bookBalance),
+            'statement_balance_formato' => ConciliacionBancariaLine::money($line->statementBalance),
+            'calculated_balance_formato' => ConciliacionBancariaLine::money($line->calculatedBalance),
+            'difference_formato' => ConciliacionBancariaLine::money($line->difference),
+            'book_balance_formato' => ConciliacionBancariaLine::money($line->bookBalance),
             'statement_url' => $line->statementFile !== '' ? $this->statementUrl($line->statementFile) : '',
         ], $lines)]);
     }
@@ -115,7 +115,7 @@ class InformeConciliacionController extends Controller
         $this->requirePermission();
 
         [$connection, $criteria, $lines] = $this->exportedReport();
-        $pdf = (new BankReconciliationPdf(
+        $pdf = (new ConciliacionBancariaPdf(
             Issuer::current($connection),
             $lines,
             $criteria,
@@ -124,7 +124,7 @@ class InformeConciliacionController extends Controller
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             $this->now(),
         ))->build();
-        $pdf->render()->Output(BankReconciliationPdf::FILE_NAME, 'I');
+        $pdf->render()->Output(ConciliacionBancariaPdf::FILE_NAME, 'I');
         die();
     }
 
@@ -137,7 +137,7 @@ class InformeConciliacionController extends Controller
         $this->requirePermission();
 
         [$connection, $criteria, $lines] = $this->exportedReport();
-        $spreadsheet = (new BankReconciliationSpreadsheet(
+        $spreadsheet = (new ConciliacionBancariaSpreadsheet(
             Issuer::current($connection),
             $lines,
             $criteria,
@@ -145,7 +145,7 @@ class InformeConciliacionController extends Controller
             Branding::logoPath(),
         ))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.BankReconciliationSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.ConciliacionBancariaSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -155,12 +155,12 @@ class InformeConciliacionController extends Controller
      * The report of the posted filters, for the exports; invalid filters
      * answer 422 with the reason.
      *
-     * @return array{mysqli, BankReconciliationCriteria, list<BankReconciliationLine>}
+     * @return array{mysqli, ConciliacionBancariaCriteria, list<ConciliacionBancariaLine>}
      */
     private function exportedReport(): array
     {
         try {
-            $criteria = BankReconciliationRequest::criteria($_POST);
+            $criteria = ConciliacionBancariaRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -168,7 +168,7 @@ class InformeConciliacionController extends Controller
         }
         $connection = Database::mysqli();
 
-        return [$connection, $criteria, (new BankReconciliationCalculator($connection))->calculate($criteria)];
+        return [$connection, $criteria, (new ConciliacionBancariaCalculator($connection))->calculate($criteria)];
     }
 
     private function now(): string

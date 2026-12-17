@@ -60,7 +60,7 @@ revisaba permisos.
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\ComprobantesSinContabilizacion\UnpostedVouchersCalculator`, con
+Lo calcula `Modules\Contabilidad\ComprobantesSinContabilizacion\ComprobantesSinContabilizacionCalculator`, con
 las dos consultas legacy tal cual, sobre `comprobante_cab` y
 `comprobante_det`:
 

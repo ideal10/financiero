@@ -68,7 +68,7 @@ legacy no revisaban permisos.
 
 ## Cómo calcula
 
-Lo calcula `Modules\Contabilidad\TotalesComprobantes\VoucherTotalsCalculator`
+Lo calcula `Modules\Contabilidad\TotalesComprobantes\ComprobanteTotalsCalculator`
 (`incomplete()` y `complete()`), con las consultas legacy:
 
 - comprobantes activos (`estado = '1'`) con fecha entre las dos del filtro,
@@ -176,8 +176,8 @@ repetirlos dieron cero diferencias:
 | Pieza | Archivo |
 |---|---|
 | Cálculo | `modules/Contabilidad/TotalesComprobantes/`: `VoucherTotalsCalculator`, `VoucherTotalsEntry`, `VoucherTotalsResult` |
-| Tipos de comprobante | `modules/Contabilidad/VoucherTypeCatalog.php` |
-| Filtros | `modules/Contabilidad/VoucherReportRequest.php`, `VoucherReportCriteria.php` |
+| Tipos de comprobante | `modules/Contabilidad/TipoComprobanteCatalog.php` |
+| Filtros | `modules/Contabilidad/ComprobanteReportRequest.php`, `VoucherReportCriteria.php` |
 | Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletosController.php`, `ComprobantesCompletosController.php` |
 | Rutas | `routes/contabilidad.php`: `.../comprobantes-incompletos` y `.../comprobantes-completos` |

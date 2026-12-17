@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Treasury\GoodsAndServices;
 
-use Modules\Contabilidad\ClosedPeriod;
-use Modules\Contabilidad\Comprobante\HeaderTotals;
-use Modules\Contabilidad\Comprobante\InvalidVoucherWrite;
-use Modules\Contabilidad\Comprobante\VoucherLine;
-use Modules\Contabilidad\Comprobante\VoucherStore;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
@@ -30,7 +30,7 @@ use Throwable;
  * withholdings to the debit account of the causation.
  *
  * Unlike the legacy screen, everything is saved in one transaction and the
- * voucher goes through VoucherStore: its header totals are the sums of its
+ * voucher goes through ComprobanteStore: its header totals are the sums of its
  * lines, a settlement whose lines do not balance (e.g. a concept with two
  * debit parametrizations) is refused, and a settlement without voucher lines
  * (no causation, no accounting concept) saves no empty voucher.
@@ -41,7 +41,7 @@ final class SettlementRecorder
 
     public function __construct(
         private readonly mysqli $connection,
-        private readonly ClosedPeriod $closedPeriod,
+        private readonly PeriodoCerrado $closedPeriod,
         private readonly SettlementCatalog $catalog,
     ) {
     }
@@ -50,7 +50,7 @@ final class SettlementRecorder
      * @return int the settlement's number
      *
      * @throws InvalidSettlement when the date is in a period closed to the user
-     * @throws InvalidVoucherWrite when the voucher store refuses the voucher
+     * @throws InvalidComprobanteWrite when the voucher store refuses the voucher
      */
     public function record(Settlement $settlement, string $user, ?AuditContext $audit = null): int
     {
@@ -84,13 +84,13 @@ final class SettlementRecorder
             }
         }
         if ($voucherLines !== []) {
-            (new VoucherStore($this->connection))->create(
+            (new ComprobanteStore($this->connection))->create(
                 self::VOUCHER_TYPE,
                 $number,
                 $settlement->date,
                 $concept,
                 $voucherLines,
-                HeaderTotals::DebitCredit,
+                CabeceraTotals::DebitCredit,
                 WriteGuard::forUser($this->closedPeriod, $user),
             );
         }
@@ -125,7 +125,7 @@ final class SettlementRecorder
     }
 
     /**
-     * @return list<VoucherLine>
+     * @return list<ComprobanteLine>
      */
     private function bookLine(Settlement $settlement, SettlementLine $line): array
     {
@@ -187,8 +187,8 @@ final class SettlementRecorder
         return $lines;
     }
 
-    private function voucherLine(Settlement $settlement, string $account, string $costCenter, string $detail, float $debit, float $credit): VoucherLine
+    private function voucherLine(Settlement $settlement, string $account, string $costCenter, string $detail, float $debit, float $credit): ComprobanteLine
     {
-        return VoucherLine::of($account, $settlement->thirdParty, $costCenter, $detail, $debit, $credit);
+        return ComprobanteLine::of($account, $settlement->thirdParty, $costCenter, $detail, $debit, $credit);
     }
 }

@@ -767,9 +767,9 @@ date_default_timezone_set("America/Bogota");
                             $esta = 0;
                         }
                         //***cabecera comprobante
-                        $voucherKey = new \Modules\Contabilidad\Comprobante\VoucherKey(46, (int) $consec);
-                        \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
-                        $draft = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::get($voucherKey);
+                        $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(46, (int) $consec);
+                        \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']), replaces: true);
+                        $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
                         $linkbd->begin_transaction();
 
                         for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
@@ -778,10 +778,10 @@ date_default_timezone_set("America/Bogota");
                             $rowCuenta = $resCuenta instanceof \mysqli_result ? mysqli_fetch_row($resCuenta) : null;
                             $valorcred = $_POST['dvalores'][$x];
                             $valordeb = 0;
-                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) ($rowCuenta[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+                            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) ($rowCuenta[0] ?? ''), (string) $_POST['tercero'], (string) $_POST['cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
                             $valordeb = $_POST['dvalores'][$x];
                             $valorcred = 0;
-                            $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+                            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], 'Recaudo Transferencia' . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
                         }
                         $sqlr = "DELETE FROM pptoingtranpptosgr WHERE idrecibo = '$consec' AND vigencia='$_POST[vigencia]'";
                         mysqli_query($linkbd, $sqlr);
@@ -806,7 +806,7 @@ date_default_timezone_set("America/Bogota");
                                 $row1 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row1['cuenta'] != '' && $valordes > 0) {
-                                    $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $_POST['cc'], "Descuento $nomDescuento ", 0.0, (float) $valordes));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1['cuenta'], (string) $_POST['tercero'], (string) $_POST['cc'], "Descuento $nomDescuento ", 0.0, (float) $valordes));
                                 }
 
                                 $sq = "SELECT fechainicial from conceptoscontables_det where codigo='$rowdes[9]' and modulo='$rowdes[5]' and tipo='SR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -819,7 +819,7 @@ date_default_timezone_set("America/Bogota");
                                 $row2 = $rst instanceof \mysqli_result ? mysqli_fetch_assoc($rst) : null;
                                 //TERMINA BUSQUEDA CUENTA CONTABLE////////////////////////
                                 if ($row2['cuenta'] != '' && $valordes > 0) {
-                                    $draft->add(\Modules\Contabilidad\Comprobante\VoucherLine::of((string) $row2['cuenta'], (string) $_POST['tercero'], (string) $_POST['cc'], "Descuento $nomDescuento", (float) $valordes, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row2['cuenta'], (string) $_POST['tercero'], (string) $_POST['cc'], "Descuento $nomDescuento", (float) $valordes, 0.0));
                                 }
 
 
@@ -833,16 +833,16 @@ date_default_timezone_set("America/Bogota");
                             }
                         }
                         if ($draft->lines() !== []) {
-                            $resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $esta == 1);
+                            $resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $esta == 1);
                         } else {
                             /* Without lines there is no voucher: the stored one is deleted. */
-                            \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::forget($voucherKey);
+                            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
                             $resultado = ['status' => true, 'msg' => ''];
                             try {
-                                if ((new \Modules\Contabilidad\Comprobante\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-                                    (new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                                if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+                                    (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
                                 }
-                            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+                            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                                 $resultado = ['status' => false, 'msg' => $e->getMessage()];
                             }
                         }
@@ -931,7 +931,7 @@ date_default_timezone_set("America/Bogota");
                         }
                     } else {
                         /* The voucher (type 46) is annulled through VoucherStore, header and lines. */
-                        $resultado = \Modules\Contabilidad\Comprobante\LegacyVoucherDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\VoucherKey(46, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
+                        $resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(46, (int) $_POST['idcomp']), $linkbd, (string) $_SESSION['cedulausu']);
                     }
 
                     if ($resultado['status']) {

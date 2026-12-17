@@ -23,9 +23,9 @@
          */
         private function writeVoucher(int $type, int $number, string $date, string $concept): array {
             $connection = \App\Database::mysqli();
-            $store = new \Modules\Contabilidad\Comprobante\VoucherStore($connection);
-            $key = new \Modules\Contabilidad\Comprobante\VoucherKey($type, $number);
-            $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? ''));
+            $store = new \Modules\Contabilidad\Comprobante\ComprobanteStore($connection);
+            $key = new \Modules\Contabilidad\Comprobante\ComprobanteKey($type, $number);
+            $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? ''));
             try {
                 if ($this->voucherLines === []) {
                     if ($store->reader()->headerDates($key) !== []) {
@@ -36,14 +36,14 @@
                         $key,
                         $date,
                         $concept,
-                        array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\VoucherLine => \Modules\Contabilidad\Comprobante\VoucherLine::of(...$line), $this->voucherLines),
-                        \Modules\Contabilidad\Comprobante\HeaderTotals::Zero,
+                        array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\ComprobanteLine => \Modules\Contabilidad\Comprobante\ComprobanteLine::of(...$line), $this->voucherLines),
+                        \Modules\Contabilidad\Comprobante\CabeceraTotals::Zero,
                         $guard,
                     );
                 }
 
                 return ['status' => true, 'msg' => ''];
-            } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 return ['status' => false, 'msg' => $e->getMessage()];
             } finally {
                 $this->voucherLines = [];

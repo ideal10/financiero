@@ -335,18 +335,18 @@
             return ['status' => true, 'msg' => ''];
         }
         try {
-            (new \Modules\Contabilidad\Comprobante\VoucherStore($linkbd))->create(
+            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->create(
                 (int) $tipoComprobante,
                 (int) $consecutivo,
                 $fecha,
                 $voucherConcept,
-                array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\VoucherLine => \Modules\Contabilidad\Comprobante\VoucherLine::of(...$line), $voucherLines),
-                \Modules\Contabilidad\Comprobante\HeaderTotals::Zero,
-                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']),
+                array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\ComprobanteLine => \Modules\Contabilidad\Comprobante\ComprobanteLine::of(...$line), $voucherLines),
+                \Modules\Contabilidad\Comprobante\CabeceraTotals::Zero,
+                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']),
             );
 
             return ['status' => true, 'msg' => ''];
-        } catch (\Modules\Contabilidad\Comprobante\InvalidVoucherWrite $e) {
+        } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
             return ['status' => false, 'msg' => $e->getMessage()];
         }
     }
