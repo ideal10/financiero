@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the model of the retired RecaudoIdentificadoController.php, replaced by
- * App\Treasury\UnclassifiedCollection\Identification (see docs/es/identificar-recaudo.md). Nothing includes it anymore.
+ * Modules\Tesoreria\RecaudoPorClasificar\Identificacion (see docs/es/identificar-recaudo.md). Nothing includes it anymore.
  */
 require_once '../../../Librerias/core/Helpers.php';
 require_once '../../../Librerias/core/Mysql.php';

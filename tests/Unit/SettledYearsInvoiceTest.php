@@ -6,7 +6,7 @@ namespace Tests\Unit;
 
 use AMS\Client;
 use AMS\PropertyTax;
-use App\Treasury\PropertyTax\Agreements\SettledYearsInvoice;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\SettledYearsInvoice;
 use Exception;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;

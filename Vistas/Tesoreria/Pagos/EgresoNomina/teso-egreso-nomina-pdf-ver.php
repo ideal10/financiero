@@ -4,8 +4,8 @@ use App\Pdf\Signatory;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\Payroll\PayrollDisbursement;
-use App\Treasury\Payroll\PayrollDisbursementPdf;
+use Modules\Tesoreria\Nomina\PayrollDisbursement;
+use Modules\Tesoreria\Nomina\PayrollDisbursementPdf;
 use App\Users\UserRepository;
 
 $arrData = $data['data'];

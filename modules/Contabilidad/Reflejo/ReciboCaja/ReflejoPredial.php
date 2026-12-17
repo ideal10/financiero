@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use App\Treasury\CashReceipt\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
 
 /**
  * The voucher lines of a property tax receipt, as
@@ -16,7 +16,7 @@ use App\Treasury\CashReceipt\CashReceiptLedger;
  *
  * Kept from the legacy page, on purpose:
  * - the reflect page booked its own copy of the receipt's accounting, which
- *   differs from the Recibo de Caja screen's (App\Treasury\CashReceipt\
+ *   differs from the Recibo de Caja screen's (Modules\Tesoreria\ReciboCaja\
  *   PropertyTaxPosting): the charge per receipt takes its accounts from
  *   `tesoingresos_det`, the year is compared with the user's year, and the
  *   descriptions are its own ("Sobtretasa", "Alumbrado Público");

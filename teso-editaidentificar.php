@@ -3,7 +3,7 @@
  * RETIRED: an identification now opens at
  * tesoreria/recaudos/identificar/ver/{number}
  * (app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php,
- * App\Treasury\UnclassifiedCollection\Identification), which does the same.
+ * Modules\Tesoreria\RecaudoPorClasificar\Identificacion), which does the same.
  * The re-save of the identification and its voucher (oculto=2), which nothing
  * on the screen reached, was not ported. This page only forwards old links
  * (the search, the other identified collection searches) and bookmarks there,

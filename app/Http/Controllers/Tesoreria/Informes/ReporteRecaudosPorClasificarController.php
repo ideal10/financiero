@@ -8,16 +8,16 @@ use DateTimeZone;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\UnclassifiedCollection\IdentificationReport;
-use App\Treasury\UnclassifiedCollection\IdentificationReportFilters;
-use App\Treasury\UnclassifiedCollection\IdentificationReportSpreadsheet;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificationReport;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificationReportFilters;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificationReportSpreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Informes > Reporte de recaudos por clasificar. Replaces
  * teso-reporteidentificados.php and teso-reporteidentificadosexcel.php; the
  * query and the status text live in
- * App\Treasury\UnclassifiedCollection\IdentificationReport, which reproduces
+ * Modules\Tesoreria\RecaudoPorClasificar\IdentificationReport, which reproduces
  * the legacy report. This controller only reads the request and answers.
  */
 class ReporteRecaudosPorClasificarController extends Controller

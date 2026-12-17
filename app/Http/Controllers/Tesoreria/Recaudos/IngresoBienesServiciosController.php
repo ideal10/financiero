@@ -12,17 +12,17 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\GoodsAndServices\InvalidReceipt;
-use App\Treasury\GoodsAndServices\Receipt;
-use App\Treasury\GoodsAndServices\ReceiptCatalog;
-use App\Treasury\GoodsAndServices\ReceiptLine;
-use App\Treasury\GoodsAndServices\ReceiptPdf;
-use App\Treasury\GoodsAndServices\ReceiptRecorder;
-use App\Treasury\GoodsAndServices\ReceiptRepository;
-use App\Treasury\GoodsAndServices\ReceiptSearch;
-use App\Treasury\GoodsAndServices\ReceiptSpreadsheet;
-use App\Treasury\GoodsAndServices\ReceiptWithholding;
-use App\Treasury\GoodsAndServices\SettlementCatalog;
+use Modules\Tesoreria\BienesServicios\InvalidReceipt;
+use Modules\Tesoreria\BienesServicios\Receipt;
+use Modules\Tesoreria\BienesServicios\ReceiptCatalog;
+use Modules\Tesoreria\BienesServicios\ReceiptLine;
+use Modules\Tesoreria\BienesServicios\ReceiptPdf;
+use Modules\Tesoreria\BienesServicios\ReceiptRecorder;
+use Modules\Tesoreria\BienesServicios\ReceiptRepository;
+use Modules\Tesoreria\BienesServicios\ReceiptSearch;
+use Modules\Tesoreria\BienesServicios\ReceiptSpreadsheet;
+use Modules\Tesoreria\BienesServicios\ReceiptWithholding;
+use Modules\Tesoreria\BienesServicios\SettlementCatalog;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * teso-ingresoBienesServicios.php, teso-buscarIngresosBienesServicios.php,
  * teso-visualizarIngresosBienesServicios.php and
  * teso-pdfIngresoBienesServicios.php; the logic lives in
- * App\Treasury\GoodsAndServices (Receipt*), which reproduces the legacy pages.
+ * Modules\Tesoreria\BienesServicios (Receipt*), which reproduces the legacy pages.
  * This controller only reads the request and answers.
  */
 class IngresoBienesServiciosController extends Controller
@@ -175,7 +175,7 @@ class IngresoBienesServiciosController extends Controller
     }
 
     /**
-     * POST the receipt (see App\Treasury\GoodsAndServices\Receipt).
+     * POST the receipt (see Modules\Tesoreria\BienesServicios\Receipt).
      */
     public function guardar(): void
     {

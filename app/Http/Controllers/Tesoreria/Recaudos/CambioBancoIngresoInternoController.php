@@ -10,12 +10,12 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\BankChange\BankAccountDirectory;
-use App\Treasury\BankChange\BankChangeSearch;
-use App\Treasury\BankChange\BankChangeSpreadsheet;
-use App\Treasury\BankChange\InvalidBankChange;
-use App\Treasury\BankChange\InternalIncomeBankChangeRecorder;
-use App\Treasury\BankChange\InternalIncomeBankChangeRepository;
+use Modules\Tesoreria\CambioBanco\BankAccountDirectory;
+use Modules\Tesoreria\CambioBanco\BankChangeSearch;
+use Modules\Tesoreria\CambioBanco\BankChangeSpreadsheet;
+use Modules\Tesoreria\CambioBanco\InvalidBankChange;
+use Modules\Tesoreria\CambioBanco\InternalIncomeBankChangeRecorder;
+use Modules\Tesoreria\CambioBanco\InternalIncomeBankChangeRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * internal income receipt to another bank account and keeps the history of
  * those changes. Replaces teso-modificarBancoIngresosBuscar.php and
  * teso-modificarBancoIngresoEditar.php. The logic lives in
- * App\Treasury\BankChange; this controller only reads the request and
+ * Modules\Tesoreria\CambioBanco; this controller only reads the request and
  * answers.
  */
 class CambioBancoIngresoInternoController extends Controller

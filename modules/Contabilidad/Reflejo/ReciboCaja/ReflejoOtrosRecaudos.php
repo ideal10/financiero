@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use App\Treasury\CashReceipt\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
 
 /**
  * The voucher lines of an other collections receipt, as

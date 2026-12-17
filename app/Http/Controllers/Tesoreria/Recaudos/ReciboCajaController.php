@@ -12,23 +12,23 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\BankChange\ReceiptType;
-use App\Treasury\CashReceipt\CashReceipt;
-use App\Treasury\CashReceipt\CashReceiptCatalog;
-use App\Treasury\CashReceipt\CashReceiptRecorder;
-use App\Treasury\CashReceipt\CashReceiptRepository;
-use App\Treasury\CashReceipt\CashReceiptSearch;
-use App\Treasury\CashReceipt\CashReceiptSpreadsheet;
-use App\Treasury\CashReceipt\InvalidCashReceipt;
-use App\Treasury\CashReceipt\PendingSettlements;
-use App\Treasury\Settings\CashBox;
+use Modules\Tesoreria\CambioBanco\ReceiptType;
+use Modules\Tesoreria\ReciboCaja\CashReceipt;
+use Modules\Tesoreria\ReciboCaja\CashReceiptCatalog;
+use Modules\Tesoreria\ReciboCaja\CashReceiptRecorder;
+use Modules\Tesoreria\ReciboCaja\CashReceiptRepository;
+use Modules\Tesoreria\ReciboCaja\CashReceiptSearch;
+use Modules\Tesoreria\ReciboCaja\CashReceiptSpreadsheet;
+use Modules\Tesoreria\ReciboCaja\InvalidCashReceipt;
+use Modules\Tesoreria\ReciboCaja\PendingSettlements;
+use Modules\Tesoreria\Parametros\CashBox;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Recibo de caja: crear, buscar and ver. Replaces
  * teso-recibocaja.php, teso-buscarecibocaja.php and teso-recibocajaver.php
  * (with its notes window, notaspararevelacioneditar.php); the logic lives in
- * App\Treasury\CashReceipt, which reproduces the legacy pages. This
+ * Modules\Tesoreria\ReciboCaja, which reproduces the legacy pages. This
  * controller only reads the request and answers. The receipt PDF is still
  * teso-pdfrecaja01.php.
  */
@@ -166,7 +166,7 @@ class ReciboCajaController extends Controller
 
     /**
      * POST tipo, buscar, pagina: the settlements of that type a receipt can
-     * still collect (see App\Treasury\CashReceipt\PendingSettlements).
+     * still collect (see Modules\Tesoreria\ReciboCaja\PendingSettlements).
      */
     public function getLiquidaciones(): void
     {
@@ -191,7 +191,7 @@ class ReciboCajaController extends Controller
     }
 
     /**
-     * POST the receipt (see App\Treasury\CashReceipt\CashReceipt). On an
+     * POST the receipt (see Modules\Tesoreria\ReciboCaja\CashReceipt). On an
      * error the screen gets the next free number, as the legacy screen
      * replaced it when the shown one was taken.
      */

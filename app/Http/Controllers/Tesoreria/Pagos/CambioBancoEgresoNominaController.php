@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Tesoreria\Pagos;
 
-use App\Treasury\BankChange\DisbursementBook;
+use Modules\Tesoreria\CambioBanco\DisbursementBook;
 
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso nómina: the same

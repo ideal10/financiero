@@ -15,7 +15,7 @@ use Modules\Contabilidad\ComparacionRetenciones\ComparacionRetencionesSpreadshee
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\TreasuryParameters;
+use Modules\Tesoreria\TreasuryParameters;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Comparación > Comparar

@@ -2,7 +2,7 @@
 /**
  * RETIRED: the identified income receipt is now printed from
  * tesoreria/recaudos/identificar/ver/{number}
- * (App\Treasury\UnclassifiedCollection\Identification\IdentificationPdf),
+ * (Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationPdf),
  * with every line of the identification. Nothing links to this page any more,
  * so it answers 410 Gone; the code below is kept only as a record.
  */

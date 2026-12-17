@@ -8,9 +8,9 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\AmsUser;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
-use App\Treasury\PropertyTax\Accounting\SettlementVoucherAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmsUser;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\SettlementVoucherAccounting;
 
 header('Content-Type: application/json;charset=utf8');
 

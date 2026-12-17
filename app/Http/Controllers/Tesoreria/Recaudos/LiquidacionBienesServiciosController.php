@@ -14,23 +14,23 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\GoodsAndServices\InvalidSettlement;
-use App\Treasury\GoodsAndServices\Settlement;
-use App\Treasury\GoodsAndServices\SettlementCatalog;
-use App\Treasury\GoodsAndServices\SettlementLine;
-use App\Treasury\GoodsAndServices\SettlementPdf;
-use App\Treasury\GoodsAndServices\SettlementRecorder;
-use App\Treasury\GoodsAndServices\SettlementRepository;
-use App\Treasury\GoodsAndServices\SettlementSearch;
-use App\Treasury\GoodsAndServices\SettlementSpreadsheet;
-use App\Treasury\GoodsAndServices\SettlementWithholding;
+use Modules\Tesoreria\BienesServicios\InvalidSettlement;
+use Modules\Tesoreria\BienesServicios\Settlement;
+use Modules\Tesoreria\BienesServicios\SettlementCatalog;
+use Modules\Tesoreria\BienesServicios\SettlementLine;
+use Modules\Tesoreria\BienesServicios\SettlementPdf;
+use Modules\Tesoreria\BienesServicios\SettlementRecorder;
+use Modules\Tesoreria\BienesServicios\SettlementRepository;
+use Modules\Tesoreria\BienesServicios\SettlementSearch;
+use Modules\Tesoreria\BienesServicios\SettlementSpreadsheet;
+use Modules\Tesoreria\BienesServicios\SettlementWithholding;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Liquidación bienes y servicios: crear, buscar and ver. Replaces
  * teso-liquidabienesservicios.php, teso-liquidabienesserviciosbuscar.php,
  * teso-liquidabienesserviciosver.php and teso-liquidabienesserviciosverPdf.php;
- * the logic lives in App\Treasury\GoodsAndServices, which reproduces the
+ * the logic lives in Modules\Tesoreria\BienesServicios, which reproduces the
  * legacy pages. This controller only reads the request and answers.
  */
 class LiquidacionBienesServiciosController extends Controller
@@ -226,7 +226,7 @@ class LiquidacionBienesServiciosController extends Controller
     }
 
     /**
-     * POST the settlement (see App\Treasury\GoodsAndServices\Settlement).
+     * POST the settlement (see Modules\Tesoreria\BienesServicios\Settlement).
      */
     public function guardar(): void
     {

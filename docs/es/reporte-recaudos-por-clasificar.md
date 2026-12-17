@@ -60,7 +60,7 @@ El texto del estado:
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/UnclassifiedCollection/`: `IdentificationReport` (la consulta y el estado), `IdentificationReportFilters` (fechas y estado), `IdentificationReportRow` (una fila y su texto de estado), `IdentificationReportSpreadsheet` (el Excel) |
+| Dominio | `modules/Tesoreria/RecaudoPorClasificar/`: `IdentificationReport` (la consulta y el estado), `IdentificationReportFilters` (fechas y estado), `IdentificationReportRow` (una fila y su texto de estado), `IdentificationReportSpreadsheet` (el Excel) |
 | Controlador | `app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php` |
 | Ruta | `routes/tesoreria.php`: `tesoreria/informes/recaudos-por-clasificar` |
 | Vista | `Vistas/Tesoreria/Informes/ReporteRecaudosPorClasificar/reporte.php` |

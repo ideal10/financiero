@@ -2,9 +2,9 @@
 
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\PaymentOrder\PaymentOrder;
-use App\Treasury\PaymentOrder\PaymentOrderPdf;
-use App\Treasury\PaymentOrder\PaymentOrderRepository;
+use Modules\Tesoreria\OrdenPago\PaymentOrder;
+use Modules\Tesoreria\OrdenPago\PaymentOrderPdf;
+use Modules\Tesoreria\OrdenPago\PaymentOrderRepository;
 
 require_once 'comun.inc';
 date_default_timezone_set('America/Bogota');

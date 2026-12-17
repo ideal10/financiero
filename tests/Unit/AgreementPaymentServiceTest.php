@@ -20,8 +20,8 @@ namespace Tests\Unit {
     use Modules\Contabilidad\PeriodoCerrado;
     use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
     use Modules\Contabilidad\Comprobante\WriteGuard;
-    use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
-    use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
+    use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
+    use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AgreementPaymentService;
     use PHPUnit\Framework\TestCase;
 
     require_once __DIR__ . '/ThrowawayDatabase.php';

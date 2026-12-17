@@ -6,7 +6,7 @@ namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use App\Treasury\CashReceipt\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
 
 /**
  * The voucher lines of an industry and commerce receipt, as

@@ -3,7 +3,7 @@
  * RETIRED: Parametrización > Parámetros Tesorería now lives at
  * parametrizacion/tesoreria/parametros
  * (app/Http/Controllers/Parametrizacion/Tesoreria/ParametrosTesoreriaController.php,
- * App\Treasury\Settings), without the Predial and Industria y Comercio tabs
+ * Modules\Tesoreria\Parametros), without the Predial and Industria y Comercio tabs
  * and with a list of cash boxes (teso_cajas) instead of one cash account.
  * This page deleted and inserted the whole tesoparametros row, which would
  * now overwrite the primary cash box's account, so it only forwards the menu

@@ -21,7 +21,7 @@ cambio deliberado.
 ## Qué modo se ve
 
 Es una sola ruta. El modo lo decide el parámetro de tesorería "pagos por CxP"
-(`tesoparametros.conta_pago = 1`, `App\Treasury\TreasuryParameters::paysThroughPayables()`),
+(`tesoparametros.conta_pago = 1`, `Modules\Tesoreria\TreasuryParameters::paysThroughPayables()`),
 igual que lo leía el menú Comparación para escoger entre las dos páginas:
 
 - **CxP** si la entidad paga por cuentas por pagar.
@@ -188,7 +188,7 @@ clic, con comparación estricta; todo igual.
 |---|---|
 | Cálculo | `modules/Contabilidad/ComparacionRetenciones/`: `WithholdingComparisonCalculator`, `WithholdingComparisonEntry`, `WithholdingComparisonMode`, `WithholdingComparisonStatus`, `WithholdingComparisonCriteria` |
 | Excel | `modules/Contabilidad/ComparacionRetenciones/ComparacionRetencionesSpreadsheet.php` |
-| Modo | `App\Treasury\TreasuryParameters::paysThroughPayables()` |
+| Modo | `Modules\Tesoreria\TreasuryParameters::paysThroughPayables()` |
 | Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php` |
 | Ruta | `routes/contabilidad.php`: `comparar-retenciones` |

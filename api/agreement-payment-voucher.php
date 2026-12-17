@@ -13,11 +13,11 @@ use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use Modules\Contabilidad\Comprobante\ComprobanteStore;
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\AmsUser;
-use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
-use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
-use App\Treasury\TreasuryParameters;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmsUser;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AgreementPaymentService;
+use Modules\Tesoreria\TreasuryParameters;
 
 header('Content-Type: application/json;charset=utf8');
 

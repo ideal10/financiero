@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use App\Database;
-use App\Treasury\TreasuryParameters;
+use Modules\Tesoreria\TreasuryParameters;
 
 /**
  * Contabilidad > Herramientas > Estado comprobantes: the menu and its three

@@ -3,7 +3,7 @@
  * RETIRED: the report of unclassified collections now lives at
  * tesoreria/informes/recaudos-por-clasificar
  * (app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php,
- * App\Treasury\UnclassifiedCollection\IdentificationReport), with the same
+ * Modules\Tesoreria\RecaudoPorClasificar\IdentificationReport), with the same
  * rows, order and status text and an Excel built on the server. This page only
  * forwards old links and bookmarks there; the code below is kept only as a
  * record.

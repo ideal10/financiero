@@ -3,7 +3,7 @@
  * RETIRED: Tesorería > Recaudo por clasificar (crear) now lives at
  * tesoreria/recaudos/por-clasificar/crear
  * (app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php,
- * App\Treasury\UnclassifiedCollection\Collection*), which does the same
+ * Modules\Tesoreria\RecaudoPorClasificar\Collection*), which does the same
  * for movement 201. The reversal branch (movement 401), which no screen
  * reached, was not ported. This page
  * only forwards the menu option, old links and bookmarks there; the code

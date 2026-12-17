@@ -2,7 +2,7 @@
  * Tesorería > Ingresos bienes y servicios: crear (tipo_pagina 1), ver
  * (tipo_pagina 2) and buscar (tipo_pagina 3). The data comes from
  * app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php, which reads
- * and saves it through App\Treasury\GoodsAndServices (Receipt*) like the
+ * and saves it through Modules\Tesoreria\BienesServicios (Receipt*) like the
  * legacy teso-ingresoBienesServicios.php. The screen keeps the legacy rules
  * on purpose: Vigencia does not follow the date typed (the receipt is saved
  * with the date's year), choosing a settlement replaces the date, the concept

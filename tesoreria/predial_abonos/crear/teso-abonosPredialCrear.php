@@ -15,7 +15,7 @@
     require_once 'ReciboTrait.php';
 
     use AMS\ApiException;
-    use App\Treasury\PropertyTax\Agreements\SettledYearsInvoice;
+    use Modules\Tesoreria\ImpuestoPredial\Acuerdos\SettledYearsInvoice;
 
     class Plantilla{
         use ContabilidadTrait,LiquidacionTrait,ReciboTrait;

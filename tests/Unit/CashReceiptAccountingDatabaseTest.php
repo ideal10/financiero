@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

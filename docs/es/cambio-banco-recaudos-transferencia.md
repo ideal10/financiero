@@ -78,13 +78,13 @@ Guardar solo aparece cuando el usuario tiene `u` y el recaudo se puede cambiar.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/BankChange/`: `TransferCollectionBankChangeRepository`, `TransferCollectionBankChangeRecorder`, `TransferCollectionBankChangeRequest`, `TransferCollectionBankDetails`, `TransferCollectionSummary`, `TransferCollectionBankChangeRecord`, `TransferCollectionBankChangeAudit` |
+| Dominio | `modules/Tesoreria/CambioBanco/`: `TransferCollectionBankChangeRepository`, `TransferCollectionBankChangeRecorder`, `TransferCollectionBankChangeRequest`, `TransferCollectionBankDetails`, `TransferCollectionSummary`, `TransferCollectionBankChangeRecord`, `TransferCollectionBankChangeAudit` |
 | Compartido | `BankChangeQueries` (filtros, conteo, página y nombre del tercero, también de recibos), `BankChangeSearch`, `BankAccountDirectory` (`active()`, `findByNumber()`), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoRecaudoTransferenciaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recaudos-transferencia/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_recaudo_transferencia.js` |
-| Tests | `tests/Unit/Treasury/BankChange/TransferCollectionBankChangeRepositoryTest.php`, `TransferCollectionBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
+| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/TransferCollectionBankChangeRepositoryTest.php`, `TransferCollectionBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 

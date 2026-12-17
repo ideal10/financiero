@@ -14,16 +14,16 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\UnclassifiedCollection\Collection;
-use App\Treasury\UnclassifiedCollection\CollectionAnnulment;
-use App\Treasury\UnclassifiedCollection\CollectionCatalog;
-use App\Treasury\UnclassifiedCollection\CollectionPdf;
-use App\Treasury\UnclassifiedCollection\CollectionRecorder;
-use App\Treasury\UnclassifiedCollection\CollectionRepository;
-use App\Treasury\UnclassifiedCollection\CollectionSearch;
-use App\Treasury\UnclassifiedCollection\CollectionSpreadsheet;
-use App\Treasury\UnclassifiedCollection\InvalidCollection;
-use App\Treasury\UnclassifiedCollection\ManualIdentification;
+use Modules\Tesoreria\RecaudoPorClasificar\Collection;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionAnnulment;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionCatalog;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionPdf;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionRecorder;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionRepository;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionSearch;
+use Modules\Tesoreria\RecaudoPorClasificar\CollectionSpreadsheet;
+use Modules\Tesoreria\RecaudoPorClasificar\InvalidCollection;
+use Modules\Tesoreria\RecaudoPorClasificar\ManualIdentification;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -31,7 +31,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * teso-sinidentificar.php, teso-buscasinidentificar.php,
  * teso-editasinidentificar.php, teso-pdfsinidentificar.php,
  * teso-sinidentificarpdf.php and teso-ingresossinidentificarexcel.php; the
- * logic lives in App\Treasury\UnclassifiedCollection, which reproduces the
+ * logic lives in Modules\Tesoreria\RecaudoPorClasificar, which reproduces the
  * legacy pages. This controller only reads the request and answers.
  */
 class RecaudoPorClasificarController extends Controller
@@ -195,7 +195,7 @@ class RecaudoPorClasificarController extends Controller
     }
 
     /**
-     * POST the collection (see App\Treasury\UnclassifiedCollection\Collection).
+     * POST the collection (see Modules\Tesoreria\RecaudoPorClasificar\Collection).
      */
     public function guardar(): void
     {

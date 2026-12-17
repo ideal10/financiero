@@ -2,7 +2,7 @@
 /**
  * RETIRED: the identified income list Excel is now built on the server from
  * the last search at tesoreria/recaudos/identificar/buscar
- * (App\Treasury\UnclassifiedCollection\Identification\IdentificationSpreadsheet).
+ * (Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSpreadsheet).
  * Nothing posts to this page any more, so it answers 410 Gone; the code below
  * is kept only as a record.
  */

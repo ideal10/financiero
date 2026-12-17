@@ -10,12 +10,12 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\BankChange\BankAccountDirectory;
-use App\Treasury\BankChange\BankChangeSearch;
-use App\Treasury\BankChange\BankChangeSpreadsheet;
-use App\Treasury\BankChange\InvalidBankChange;
-use App\Treasury\BankChange\ReceiptBankChangeRecorder;
-use App\Treasury\BankChange\ReceiptBankChangeRepository;
+use Modules\Tesoreria\CambioBanco\BankAccountDirectory;
+use Modules\Tesoreria\CambioBanco\BankChangeSearch;
+use Modules\Tesoreria\CambioBanco\BankChangeSpreadsheet;
+use Modules\Tesoreria\CambioBanco\InvalidBankChange;
+use Modules\Tesoreria\CambioBanco\ReceiptBankChangeRecorder;
+use Modules\Tesoreria\CambioBanco\ReceiptBankChangeRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * cash receipt to another bank account and keeps the history of those
  * changes. Replaces teso-modificarBancoReciboCajaBuscar.php and
  * teso-modificarBancoReciboCajaEditar.php. The logic lives in
- * App\Treasury\BankChange; this controller only reads the request and
+ * Modules\Tesoreria\CambioBanco; this controller only reads the request and
  * answers.
  */
 class CambioBancoReciboController extends Controller

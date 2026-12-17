@@ -6,7 +6,7 @@ namespace Tests\Unit;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
-use App\Treasury\PropertyTax\ReceiptAnnulment;
+use Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/ThrowawayDatabase.php';

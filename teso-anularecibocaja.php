@@ -3,7 +3,7 @@
  * RETIRED: Tesorería > Anular recibo de caja now lives at
  * tesoreria/recaudos/anular-recibos-caja/buscar
  * (app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php,
- * App\Treasury\CashReceipt\Annulment), which lists and annuls the same
+ * Modules\Tesoreria\ReciboCaja\Anulacion), which lists and annuls the same
  * receipts. This page only forwards the menu option, old links and bookmarks
  * there, keeping ?idcta= as the receipt to highlight; the code below is kept
  * only as a record.
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 
 					// AMS is told first; nothing local changes unless it agrees.
-					$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
+					$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment($linkbd);
 					$errorAms = $anulacion->reverseInAms($row);
 
 					if ($errorAms !== null) {

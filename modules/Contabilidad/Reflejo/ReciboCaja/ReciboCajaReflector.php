@@ -15,7 +15,7 @@ use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Query;
-use App\Treasury\CashReceipt\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
 use mysqli;
 
 /**

@@ -12,14 +12,14 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\UnclassifiedCollection\Identification\Identification;
-use App\Treasury\UnclassifiedCollection\Identification\IdentificationAnnulment;
-use App\Treasury\UnclassifiedCollection\Identification\IdentificationPdf;
-use App\Treasury\UnclassifiedCollection\Identification\IdentificationRecorder;
-use App\Treasury\UnclassifiedCollection\Identification\IdentificationRepository;
-use App\Treasury\UnclassifiedCollection\Identification\IdentificationSearch;
-use App\Treasury\UnclassifiedCollection\Identification\IdentificationSpreadsheet;
-use App\Treasury\UnclassifiedCollection\Identification\InvalidIdentification;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identification;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationAnnulment;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationPdf;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationRecorder;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationRepository;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSearch;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSpreadsheet;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\InvalidIdentification;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -28,7 +28,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
  * teso-buscaidentificar.php, teso-editaidentificar.php,
  * teso-pdfidentificar.php, teso-ingresosidentificarexcel.php and
  * reversar-identificar.php; the logic lives in
- * App\Treasury\UnclassifiedCollection\Identification, which reproduces the
+ * Modules\Tesoreria\RecaudoPorClasificar\Identificacion, which reproduces the
  * legacy pages. This controller only reads the request and answers.
  */
 class IdentificarRecaudoController extends Controller
@@ -166,7 +166,7 @@ class IdentificarRecaudoController extends Controller
     }
 
     /**
-     * POST recaudo, fecha and concepto (see App\Treasury\UnclassifiedCollection\Identification\Identification).
+     * POST recaudo, fecha and concepto (see Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identification).
      */
     public function guardar(): void
     {

@@ -2,7 +2,7 @@
 /**
  * RETIRED: Tesorería > Recibo de caja (buscar) now lives at
  * tesoreria/recaudos/recibos-caja/buscar
- * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, App\Treasury\CashReceipt),
+ * (app/Http/Controllers/Tesoreria/Recaudos/ReciboCajaController.php, Modules\Tesoreria\ReciboCaja),
  * which lists the same receipts. This page only forwards old links and
  * bookmarks there, keeping ?idcta= as the receipt to highlight; the code
  * below is kept only as a record.
@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				// AMS is told first; nothing local changes unless it agrees.
-				$anulacion = new \App\Treasury\PropertyTax\ReceiptAnnulment($linkbd);
+				$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment($linkbd);
 				$errorAms = $anulacion->reverseInAms($row);
 				if ($errorAms !== null) {
 					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";

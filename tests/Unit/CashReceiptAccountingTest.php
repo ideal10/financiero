@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

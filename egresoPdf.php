@@ -2,9 +2,9 @@
 
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\Disbursement\Disbursement;
-use App\Treasury\Disbursement\DisbursementPdf;
-use App\Treasury\Disbursement\DisbursementRepository;
+use Modules\Tesoreria\Egreso\Disbursement;
+use Modules\Tesoreria\Egreso\DisbursementPdf;
+use Modules\Tesoreria\Egreso\DisbursementRepository;
 
 require_once 'comun.inc';
 date_default_timezone_set('America/Bogota');

@@ -8,8 +8,8 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
-use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
-use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 header('Content-Type: application/json;charset=utf8');
 

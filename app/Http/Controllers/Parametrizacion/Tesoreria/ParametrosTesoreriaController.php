@@ -9,15 +9,15 @@ use Modules\Contabilidad\CuentaSearch;
 use Modules\Contabilidad\TerceroSearch;
 use App\Audit\AuditContext;
 use App\Database;
-use App\Treasury\Settings\InvalidTreasurySettings;
-use App\Treasury\Settings\TreasurySettings;
-use App\Treasury\Settings\TreasurySettingsRepository;
+use Modules\Tesoreria\Parametros\InvalidTreasurySettings;
+use Modules\Tesoreria\Parametros\TreasurySettings;
+use Modules\Tesoreria\Parametros\TreasurySettingsRepository;
 
 /**
  * Parametrización > Parámetros Tesorería: the treasurer, where withholdings are posted, the
  * transfer, thousands-rounding and bridge accounts, and the cash boxes.
  * Replaces teso-parametrosteso.php, without its property tax and industry
- * and commerce tabs; the logic lives in App\Treasury\Settings. This
+ * and commerce tabs; the logic lives in Modules\Tesoreria\Parametros. This
  * controller only reads the request and answers.
  */
 class ParametrosTesoreriaController extends Controller
@@ -92,7 +92,7 @@ class ParametrosTesoreriaController extends Controller
     }
 
     /**
-     * POST the settings (see App\Treasury\Settings\TreasurySettings::fromInput()).
+     * POST the settings (see Modules\Tesoreria\Parametros\TreasurySettings::fromInput()).
      */
     public function guardar(): void
     {

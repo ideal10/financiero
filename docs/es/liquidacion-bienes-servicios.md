@@ -30,7 +30,7 @@ Tiene tres pantallas:
 - **Buscar** (`/tesoreria/liquidaciones/bienes-servicios/buscar`): por código,
   por concepto o por fechas, con el número de recaudo de cada una; doble clic
   abre la liquidación. El botón **Excel** descarga lo que encuentran los
-  filtros (`App\Treasury\GoodsAndServices\SettlementSpreadsheet`): la
+  filtros (`Modules\Tesoreria\BienesServicios\SettlementSpreadsheet`): la
   entidad, el título y el filtro arriba; por liquidación el código, la fecha,
   el contribuyente, el concepto, el valor, el IVA, el total, las retenciones,
   el recaudo y el estado; y al final los totales de las activas (las anuladas
@@ -97,12 +97,12 @@ Las páginas legacy no auditaban.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/GoodsAndServices/`: `SettlementLine` (cálculo del IVA), `Settlement` (lo que se guarda), `SettlementWithholding`, `SettlementRecorder` (guardar), `SettlementAudit` (auditoría), `SettlementCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `SettlementRepository` (buscar, ver, anular), `SettlementSearch`, `SettlementDetail`, `SettlementPdf`, `InvalidSettlement` |
+| Dominio | `modules/Tesoreria/BienesServicios/`: `SettlementLine` (cálculo del IVA), `Settlement` (lo que se guarda), `SettlementWithholding`, `SettlementRecorder` (guardar), `SettlementAudit` (auditoría), `SettlementCatalog` (consecutivo, ingresos, fuentes, IVA, retenciones), `SettlementRepository` (buscar, ver, anular), `SettlementSearch`, `SettlementDetail`, `SettlementPdf`, `InvalidSettlement` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/liquidaciones/bienes-servicios/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/LiquidacionBienesServicios/` |
 | Vue | `assets/js/Tesoreria/Recaudos/liquidacion_bienes_servicios.js` |
-| Pruebas | `tests/Unit/Treasury/GoodsAndServices/` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/BienesServicios/` |
 
 ## Endpoints
 

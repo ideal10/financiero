@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the Excel of Anular recibo de caja is now built by
- * AnularReciboCaja::excel() (App\Treasury\CashReceipt\CashReceiptSpreadsheet)
+ * AnularReciboCaja::excel() (Modules\Tesoreria\ReciboCaja\CashReceiptSpreadsheet)
  * with every receipt of the search, not only the page on screen. Nothing
  * posts here any more; a stray request opens the search. The code below is
  * kept only as a record.

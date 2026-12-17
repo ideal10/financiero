@@ -7,20 +7,20 @@ use Modules\Contabilidad\PeriodoCerrado;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\CashReceipt\Annulment\AnnulmentRepository;
-use App\Treasury\CashReceipt\Annulment\AnnulmentSearch;
-use App\Treasury\CashReceipt\Annulment\CashReceiptAnnulment;
-use App\Treasury\CashReceipt\CashReceiptRepository;
-use App\Treasury\CashReceipt\CashReceiptSpreadsheet;
-use App\Treasury\CashReceipt\InvalidCashReceipt;
-use App\Treasury\PropertyTax\ReceiptAnnulment;
+use Modules\Tesoreria\ReciboCaja\Anulacion\AnnulmentRepository;
+use Modules\Tesoreria\ReciboCaja\Anulacion\AnnulmentSearch;
+use Modules\Tesoreria\ReciboCaja\Anulacion\CashReceiptAnnulment;
+use Modules\Tesoreria\ReciboCaja\CashReceiptRepository;
+use Modules\Tesoreria\ReciboCaja\CashReceiptSpreadsheet;
+use Modules\Tesoreria\ReciboCaja\InvalidCashReceipt;
+use Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Anular recibo de caja: buscar (with the Anular button) and
  * ver. Replaces teso-anularecibocaja.php, teso-anularrecibover.php and
  * teso-anularrecibodecajaexcel.php; the logic lives in
- * App\Treasury\CashReceipt\Annulment, which reproduces the legacy pages. This
+ * Modules\Tesoreria\ReciboCaja\Anulacion, which reproduces the legacy pages. This
  * controller only reads the request and answers. The receipt PDF is still
  * teso-pdfrecaja01.php.
  */

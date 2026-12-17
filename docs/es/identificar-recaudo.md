@@ -35,7 +35,7 @@ Tiene tres pantallas:
   usuario puede modificar documentos de esa fecha); doble clic abre el ingreso.
   Una columna muestra el recaudo que identificó. El botón **Excel** repite en
   el servidor la última búsqueda
-  (`App\Treasury\UnclassifiedCollection\Identification\IdentificationSpreadsheet`,
+  (`Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSpreadsheet`,
   sobre el Excel de listados común): los anulados y reversados salen en gris y
   no suman.
 - **Ver** (`/tesoreria/recaudos/identificar/ver/{número}`): el ingreso
@@ -86,12 +86,12 @@ Excel; `w` para crear y anular. No usa `d`.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `app/Treasury/UnclassifiedCollection/Identification/`: `Identification` (lo que se digita), `IdentificationLine`, `CollectionToIdentify` (el recaudo elegido), `IdentificationRecorder` (guardar), `IdentificationAnnulment` (anular), `IdentificationRepository` (recaudos pendientes, recaudo elegido, buscar, ver, vecinos), `IdentificationSearch`, `IdentificationDetail`, `IdentificationPdf`, `IdentificationSpreadsheet`, `InvalidIdentification` |
+| Dominio | `modules/Tesoreria/RecaudoPorClasificar/Identificacion/`: `Identification` (lo que se digita), `IdentificationLine`, `CollectionToIdentify` (el recaudo elegido), `IdentificationRecorder` (guardar), `IdentificationAnnulment` (anular), `IdentificationRepository` (recaudos pendientes, recaudo elegido, buscar, ver, vecinos), `IdentificationSearch`, `IdentificationDetail`, `IdentificationPdf`, `IdentificationSpreadsheet`, `InvalidIdentification` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/IdentificarRecaudoController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/identificar/crear`, `.../buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/IdentificarRecaudo/` |
 | Vue | `assets/js/Tesoreria/Recaudos/identificar_recaudo.js` |
-| Pruebas | `tests/Unit/Treasury/UnclassifiedCollection/Identification/` |
+| Pruebas | `tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/Identificacion/` |
 
 ## Endpoints
 

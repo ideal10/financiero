@@ -10,19 +10,19 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use App\Treasury\BankChange\BankChangeRecorder;
-use App\Treasury\BankChange\BankChangeRepository;
-use App\Treasury\BankChange\DisbursementBook;
-use App\Treasury\BankChange\BankChangeSearch;
-use App\Treasury\BankChange\BankChangeSpreadsheet;
-use App\Treasury\BankChange\InvalidBankChange;
+use Modules\Tesoreria\CambioBanco\BankChangeRecorder;
+use Modules\Tesoreria\CambioBanco\BankChangeRepository;
+use Modules\Tesoreria\CambioBanco\DisbursementBook;
+use Modules\Tesoreria\CambioBanco\BankChangeSearch;
+use Modules\Tesoreria\CambioBanco\BankChangeSpreadsheet;
+use Modules\Tesoreria\CambioBanco\InvalidBankChange;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso: moves a
  * disbursement to another bank account, reference or payment method and
  * keeps the history of those changes. Replaces teso-buscaegresobanco.php
- * and teso-egresobancover.php. The logic lives in App\Treasury\BankChange;
+ * and teso-egresobancover.php. The logic lives in Modules\Tesoreria\CambioBanco;
  * this controller only reads the request and answers. CambioBancoEgresoNomina
  * extends it for payroll disbursements, overriding the constants below.
  */

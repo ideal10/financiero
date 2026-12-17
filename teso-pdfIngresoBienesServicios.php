@@ -2,7 +2,7 @@
 /**
  * RETIRED: the goods and services receipt PDF is now printed from
  * tesoreria/recaudos/bienes-servicios/ver/{number}
- * (App\Treasury\GoodsAndServices\ReceiptPdf), which prints the same data.
+ * (Modules\Tesoreria\BienesServicios\ReceiptPdf), which prints the same data.
  * This page only forwards the pages that still post to it there; the code
  * below is kept only as a record.
  */
