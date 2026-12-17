@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Modules\Almacen\Adquisiciones;
 
-use App\Query;
-use mysqli;
-use mysqli_sql_exception;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 
 /**
  * Reads a procurement plan certificate (`inve_certificado_paa`) with its
- * plan entry (`contraplancompras`) and products. Every query is a prepared
- * statement; a query that fails reads as no rows.
+ * plan entry (`contraplancompras`) and products, through the query builder.
+ * A query that fails reads as no rows.
  */
 final class CertificadoPaaRepository
 {
@@ -21,7 +20,7 @@ final class CertificadoPaaRepository
         7 => 'Julio', 8 => 'Agosto', 9 => 'Septiembre', 10 => 'Octubre', 11 => 'Noviembre', 12 => 'Diciembre',
     ];
 
-    public function __construct(private readonly mysqli $connection)
+    public function __construct(private readonly Connection $db)
     {
     }
 
@@ -31,15 +30,27 @@ final class CertificadoPaaRepository
     public function certificate(int $id): ?CertificadoPaa
     {
         $row = $this->first(
-            'SELECT c.codigo, c.vigencia, c.fecha, c.estado, c.codigo_paa, c.valor_solicitado,
-                    p.descripcion, p.valorestvigactual, p.fechaestinicio, p.duracionest, p.dias, p.contacto_respon,
-                    m.nombre AS modalidad, f.nombre AS fuente
-               FROM inve_certificado_paa AS c
-               LEFT JOIN contraplancompras AS p ON p.codplan = c.codigo_paa AND p.vigencia = c.vigencia
-               LEFT JOIN plan_modalidad_seleccion AS m ON m.codigo = p.modalidad
-               LEFT JOIN plan_fuentes_paa AS f ON f.codigo = p.fuente
-              WHERE c.id = ?',
-            [$id],
+            $this->db->table('inve_certificado_paa as c')
+                ->select(
+                    'c.codigo',
+                    'c.vigencia',
+                    'c.fecha',
+                    'c.estado',
+                    'c.codigo_paa',
+                    'c.valor_solicitado',
+                    'p.descripcion',
+                    'p.valorestvigactual',
+                    'p.fechaestinicio',
+                    'p.duracionest',
+                    'p.dias',
+                    'p.contacto_respon',
+                    'm.nombre as modalidad',
+                    'f.nombre as fuente',
+                )
+                ->leftJoin('contraplancompras as p', fn ($join) => $join->on('p.codplan', '=', 'c.codigo_paa')->on('p.vigencia', '=', 'c.vigencia'))
+                ->leftJoin('plan_modalidad_seleccion as m', 'm.codigo', '=', 'p.modalidad')
+                ->leftJoin('plan_fuentes_paa as f', 'f.codigo', '=', 'p.fuente')
+                ->where('c.id', $id),
         );
         if ($row === []) {
             return null;
@@ -74,8 +85,7 @@ final class CertificadoPaaRepository
             'name' => (string) $row['nombre'],
             'entersWarehouse' => (int) $row['ingresa_almacen'] === 1,
         ], $this->rows(
-            'SELECT codigo_aprobado, nombre, ingresa_almacen FROM inve_certificado_paa_det WHERE certificado_id = ? ORDER BY id',
-            [$id],
+            $this->db->table('inve_certificado_paa_det')->select('codigo_aprobado', 'nombre', 'ingresa_almacen')->where('certificado_id', $id)->orderBy('id'),
         ));
     }
 
@@ -100,23 +110,23 @@ final class CertificadoPaaRepository
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
+     * The first row of the whole result (no LIMIT the legacy query did not have).
+     *
      * @return array<string, mixed>
      */
-    private function first(string $sql, array $parameters): array
+    private function first(Builder $query): array
     {
-        return $this->rows($sql, $parameters)[0] ?? [];
+        return $this->rows($query)[0] ?? [];
     }
 
     /**
-     * @param  list<scalar|null>  $parameters
      * @return list<array<string, mixed>>
      */
-    private function rows(string $sql, array $parameters): array
+    private function rows(Builder $query): array
     {
         try {
-            return Query::select($this->connection, $sql, $parameters);
-        } catch (RuntimeException|mysqli_sql_exception) {
+            return $query->get()->map(fn (object $row): array => (array) $row)->all();
+        } catch (QueryException) {
             return [];
         }
     }
