@@ -7,6 +7,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
+use Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\LibroMayor\LibroMayorCalculator;
 use Modules\Contabilidad\LibroMayor\LibroMayorCriteria;
@@ -80,7 +81,7 @@ class LibroMayorController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'niveles' => array_keys((new LibroMayorCalculator($connection))->levels()),
+            'niveles' => array_keys((new LibroMayorCalculator(Database::connection(), new BalancePruebaCalculator($connection)))->levels()),
             'meses' => (new MesRepository($connection))->active(),
             'anios' => (new VigenciaDesbloqueadaRepository($connection))->unlocked(),
             'centros' => (new CentroCostoRepository($connection))->active(),
@@ -163,7 +164,7 @@ class LibroMayorController extends Controller
 
     private function calculate(LibroMayorCriteria $criteria): LibroMayorResult
     {
-        return (new LibroMayorCalculator(Database::mysqli()))->calculate($criteria);
+        return (new LibroMayorCalculator(Database::connection(), new BalancePruebaCalculator(Database::mysqli())))->calculate($criteria);
     }
 
     /**
