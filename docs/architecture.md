@@ -127,11 +127,13 @@ Constraints that shape the rollout:
 - **Tenancy.** The PDO connection of a module is built from
   `App\Database::configFor()`; tenant resolution stays in `App\Database`.
 - **Controllers that echo and die.** The legacy controllers write output and
-  call `die()`; Illuminate's router expects response objects. This is one reason
-  the router is not replaced yet.
+  call `die()`; Illuminate's router expects response objects. The router
+  replacement keeps them working unchanged (a method that returns nothing gives
+  an empty response after its own output) and checks it in the browser.
 - **Global helpers.** `illuminate/support` defines global functions (`env`,
-  `collect`, `value`, `tap`, `with`…). `env` in `app/Helpers.php` is already
-  guarded by `function_exists`. `view()` in `comun.inc` and `validator()` in
+  `collect`, `value`, `tap`, `with`…). financiero no longer defines `env`:
+  `app/Helpers.php` loads `.env` into Illuminate's `Env` repository and
+  everything reads Illuminate's `env()`. `view()` in `comun.inc` and `validator()` in
   `Librerias/core/Helpers.php` would only clash with full-framework helpers,
   which the standalone components do not define. Check again when installing.
 - **Lockstep versions.** Every `illuminate/*` package stays on the same major
@@ -143,15 +145,21 @@ in `composer.lock`, but no `composer require --dry-run` has been run yet.
 ## Existing `App\<Modulo>` code
 
 `App\Accounting`, `App\Treasury`, `App\Budget`, … are the business logic that was
-written when `app/` was the home of the domain layer. They keep working and keep
-their names (English): they are **not** renamed in bulk. The rule:
+written when `app/` was the home of the domain layer. As
+[ADR 0001](adr/0001-module-structure.md) decides, they move to
+`Modules\<Modulo>` **module by module**, with the Spanish names of the
+[glossary](naming-and-language.md):
 
-- new business code goes in `modules/`;
-- a feature never straddles `App\<Modulo>` and `Modules\<Modulo>`;
-- a feature that is substantially reworked moves whole to `modules/`, with a
-  Spanish name from the [glossary](naming-and-language.md), in a commit of its
-  own that contains only the `git mv` and the namespace change;
-- a small fix stays where the feature is.
+- each module (or batch of a large one) moves in two commits of its own: first
+  the `git mv` and the namespace change, then the class names; neither changes
+  anything else, and a token comparison proves it;
+- order: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad (in
+  batches, `Comprobante` first), Tesoreria;
+- `Audit`, `Home`, `Help`, `Users`, `Navigation`, `Ideal10` and the technical
+  folders stay in `app/` as the kernel, in English;
+- until a module has moved: new business code goes in `modules/`, a feature
+  never straddles `App\<Modulo>` and `Modules\<Modulo>`, and a small fix stays
+  where the feature is.
 
 ## Retiring legacy
 
@@ -170,13 +178,12 @@ is wired:
 | `App\<Modulo>` domain code (English) | Exists: ≈560 files, imported by ≈1,277 legacy files |
 | `Controladores/` + `Rutas/` + `Vistas/` + Vue thin controllers | Exist and are how recent screens were built; now legacy (controllers) / transitional (routes, views) |
 | `modules/` folder and `"Modules\\": "modules/"` PSR-4 entry | **Done.** In `composer.json`, `lint`, `lint:check` and `rector.php`; the folder only holds a `.gitkeep` until the first module lands |
-| Namespaced controllers in `app/Http/Controllers/` | **Not supported by the router.** `Librerias/core/Router.php` requires a file under `Controladores/` and instantiates a global class; it must accept a class name, and `Controllers::load()` must stop deriving the view path |
-| Explicit routes for Vue endpoints | Today Vue posts to the automatic `/<Namespace>/<Class>/<method>` URL, which does not exist for namespaced controllers |
+| Router and controllers | **Planned next.** `illuminate/routing` replaces `Librerias/core/Router.php` completely; all `Controladores/` classes move to `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, bodies unchanged); routes move from `Rutas/` to `routes/<modulo>.php`; the old automatic `/<Namespace>/<Class>/<method>` URLs keep working through a `Route::fallback` with the same resolution, so no Vue file or menu entry changes |
 | `illuminate/database` and friends | **Not installed**, compatibility unverified |
 | `artisan` (`App\Console`) | **Done.** `./sail php artisan list`; generators for the `modules/` layout, replacing the removed `tools/scaffold` ([ADR 0001](adr/0001-module-structure.md)). The generated controller needs the router change |
-| Move of `App\<Modulo>` → `Modules\<Modulo>` | Not started; a namespace codemod (Rector is in the repo; its rules are in `app/Console/Rector/`) and a test run per module |
+| Move of `App\<Modulo>` → `Modules\<Modulo>` | Decided, not started: module by module with artisan commands (glossary map, Rector `RenameClassRector`, token verification), see [Existing `App\<Modulo>` code](#existing-appmodulo-code) |
 
-Order: the router change next (the autoload entry, `modules/` and `artisan` are in), then the
-database component, then the moves. Until the router accepts
-namespaced controllers, fix existing features in place and ask before starting a
-new module.
+Order: the router replacement next (the autoload entry, `modules/` and `artisan`
+are in), then the module moves, then `illuminate/database` with the persistence
+rules of ADR 0001. Until the router is replaced, fix existing features in place
+and ask before starting a new module.

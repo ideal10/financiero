@@ -14,7 +14,12 @@ if (! function_exists('ams_env')) {
      */
     function ams_env(string $key): string
     {
-        return env($key) ?? throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
+        $value = env($key);
+        if ($value === null || $value === '') {
+            throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
+        }
+
+        return (string) $value;
     }
 }
 
