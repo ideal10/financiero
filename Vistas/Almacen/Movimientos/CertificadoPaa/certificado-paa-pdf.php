@@ -1,8 +1,8 @@
 <?php
 
 use App\Budget\Signatory;
-use App\Inventory\Procurement\ProcurementPlanCertificatePdf;
-use App\Inventory\Procurement\ProcurementPlanCertificateRepository;
+use Modules\Almacen\Adquisiciones\ProcurementPlanCertificatePdf;
+use Modules\Almacen\Adquisiciones\ProcurementPlanCertificateRepository;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use App\Users\UserRepository;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Inventory\Procurement;
+namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
-use App\Inventory\Procurement\ProcurementPlanList;
+use Modules\Almacen\Adquisiciones\ProcurementPlanList;
 use PHPUnit\Framework\TestCase;
 
 final class ProcurementPlanListTest extends TestCase

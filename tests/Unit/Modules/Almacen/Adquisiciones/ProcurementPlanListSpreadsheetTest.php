@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Inventory\Procurement;
+namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
-use App\Inventory\Procurement\ProcurementPlanList;
-use App\Inventory\Procurement\ProcurementPlanListSpreadsheet;
+use Modules\Almacen\Adquisiciones\ProcurementPlanList;
+use Modules\Almacen\Adquisiciones\ProcurementPlanListSpreadsheet;
 use App\Pdf\Issuer;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PHPUnit\Framework\TestCase;

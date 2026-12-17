@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Inventory\Procurement;
+namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
 use App\Budget\Signatory;
-use App\Inventory\Procurement\ProcurementPlanCertificatePdf;
+use Modules\Almacen\Adquisiciones\ProcurementPlanCertificatePdf;
 use App\Pdf\Issuer;
 use PHPUnit\Framework\TestCase;
 
@@ -44,7 +44,7 @@ final class ProcurementPlanCertificatePdfTest extends TestCase
 
     public function test_it_renders_a_voided_certificate_without_products(): void
     {
-        $pdf = new ProcurementPlanCertificatePdf(new Issuer('', ''), ProcurementPlanCertificateTest::certificate('N'), '/nonexistent/logo.jpg', voidedStamp: dirname(__DIR__, 4).'/assets/img/anulado.png');
+        $pdf = new ProcurementPlanCertificatePdf(new Issuer('', ''), ProcurementPlanCertificateTest::certificate('N'), '/nonexistent/logo.jpg', voidedStamp: dirname(__DIR__, 5).'/assets/img/anulado.png');
 
         $pdf->render();
 

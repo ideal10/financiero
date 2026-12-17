@@ -1,7 +1,7 @@
 <?php
 
-use App\Inventory\Procurement\ProcurementPlanList;
-use App\Inventory\Procurement\ProcurementPlanListSpreadsheet;
+use Modules\Almacen\Adquisiciones\ProcurementPlanList;
+use Modules\Almacen\Adquisiciones\ProcurementPlanListSpreadsheet;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use PhpOffice\PhpSpreadsheet\IOFactory;

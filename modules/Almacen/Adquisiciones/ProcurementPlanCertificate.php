@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Inventory\Procurement;
+namespace Modules\Almacen\Adquisiciones;
 
 /**
  * A certificate that an annual procurement plan entry (PAA) includes the

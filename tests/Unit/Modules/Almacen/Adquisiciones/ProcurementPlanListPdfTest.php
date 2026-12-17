@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Inventory\Procurement;
+namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
 use App\Pdf\Issuer;
-use App\Inventory\Procurement\ProcurementPlanList;
-use App\Inventory\Procurement\ProcurementPlanListPdf;
+use Modules\Almacen\Adquisiciones\ProcurementPlanList;
+use Modules\Almacen\Adquisiciones\ProcurementPlanListPdf;
 use PHPUnit\Framework\TestCase;
 
 final class ProcurementPlanListPdfTest extends TestCase

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Inventory\Procurement;
+namespace Modules\Almacen\Adquisiciones;
 
 /**
  * The printable name of a procurement method (`plan_modalidad_seleccion.nombre`),

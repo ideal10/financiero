@@ -1,7 +1,7 @@
 <?php
 
-use App\Inventory\Procurement\ProcurementPlanList;
-use App\Inventory\Procurement\ProcurementPlanListPdf;
+use Modules\Almacen\Adquisiciones\ProcurementPlanList;
+use Modules\Almacen\Adquisiciones\ProcurementPlanListPdf;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 
