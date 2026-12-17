@@ -22,7 +22,7 @@ final class FirmanteRepositoryTest extends TestCase
         $con->query("INSERT INTO planestructura_terceros VALUES ('5', '111', 'N'), ('5', '222', 'S')");
         $con->query("INSERT INTO terceros VALUES ('222', 'ANA', '', 'PÉREZ', 'GÓMEZ', ''), ('900', '', '', '', '', 'CONSTRUCTORA SAS')");
 
-        $signatories = (new FirmanteRepository($con))->forDocument(FirmanteRepository::TRANSFER, '2026', '900');
+        $signatories = (new FirmanteRepository($this->throwawayConnection()))->forDocument(FirmanteRepository::TRANSFER, '2026', '900');
 
         $this->assertEqualsCanonicalizing([
             new Signatory('ANA PÉREZ GÓMEZ', 'SECRETARIO DE HACIENDA'),
@@ -35,7 +35,7 @@ final class FirmanteRepositoryTest extends TestCase
         $con = $this->database();
         $con->query("INSERT INTO pptofirmas VALUES (6, 5, 2026), (6, 0, 2026)");
 
-        $signatories = (new FirmanteRepository($con))->forDocument(FirmanteRepository::TRANSFER, '2026');
+        $signatories = (new FirmanteRepository($this->throwawayConnection()))->forDocument(FirmanteRepository::TRANSFER, '2026');
 
         $this->assertEqualsCanonicalizing([new Signatory('', ''), new Signatory('', 'BENEFICIARIO')], $signatories);
     }

@@ -15,7 +15,7 @@ if (session_status() === PHP_SESSION_NONE) {
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 
-$signatories = (new FirmanteRepository($linkbd))->forDocument(
+$signatories = (new FirmanteRepository(App\Database::connection()))->forDocument(
     FirmanteRepository::TRANSFER,
     (string) ($_POST['vigencia'] ?? ''),
     (string) ($_POST['tercero'] ?? ''),

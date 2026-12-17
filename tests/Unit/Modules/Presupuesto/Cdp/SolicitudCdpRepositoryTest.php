@@ -21,7 +21,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1, order: 'Mnpal');
         $this->seedRequest($con);
 
-        $request = (new SolicitudCdpRepository($con))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT), 'Admin Sistema', '/firmas/alcalde.png');
+        $request = (new SolicitudCdpRepository($this->throwawayConnection()))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT), 'Admin Sistema', '/firmas/alcalde.png');
 
         $this->assertSame(['371', '12/11/2026', '12/03/2027', '2026'], [$request->number, $request->requestDate, $request->expiryDate, $request->fiscalYear]);
         $this->assertSame('SECRETARÍA DE SALUD', $request->requester);
@@ -88,7 +88,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 2, order: 'Mnpal');
         $this->seedRequest($con);
 
-        $request = (new SolicitudCdpRepository($con))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT));
+        $request = (new SolicitudCdpRepository($this->throwawayConnection()))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT));
 
         $this->assertSame(['2.1.1.01.01.001-01-1.2.1.0.00', '190503001-2025000038879-1.2.4.3.03-16-1-CSF'], array_column($request->items, 'code'));
         $this->assertSame([500.0, 1200.0], array_column($request->items, 'value'));
@@ -99,7 +99,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
     {
         $con = $this->database();
         $this->seedCatalogs($con, itemFormat: 1, order: 'Dptal');
-        $repository = new SolicitudCdpRepository($con);
+        $repository = new SolicitudCdpRepository($this->throwawayConnection());
 
         $investment = $repository->request($this->print(SolicitudCdpPrintRequest::INVESTMENT));
         $operating = $repository->request($this->print(SolicitudCdpPrintRequest::OPERATING));
@@ -116,7 +116,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $con = $this->database();
         $this->seedCatalogs($con, itemFormat: 1, order: 'Dptal', entityType: 'RG');
 
-        $request = (new SolicitudCdpRepository($con))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT));
+        $request = (new SolicitudCdpRepository($this->throwawayConnection()))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT));
 
         $this->assertEquals(new Signatory('', 'SECRETARIO DE DESPACHO'), $request->authorizer);
     }
@@ -126,7 +126,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $con = $this->database();
         $this->seedCatalogs($con, itemFormat: 1, order: 'Mnpal');
 
-        $request = (new SolicitudCdpRepository($con))->request($this->print(SolicitudCdpPrintRequest::OPERATING), 'Admin Sistema');
+        $request = (new SolicitudCdpRepository($this->throwawayConnection()))->request($this->print(SolicitudCdpPrintRequest::OPERATING), 'Admin Sistema');
 
         $this->assertSame('Admin Sistema', $request->madeBy);
         $this->assertNull($request->futureYears);
@@ -139,7 +139,7 @@ final class SolicitudCdpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1, order: 'Dptal');
         $this->seedRequest($con);
 
-        $request = (new SolicitudCdpRepository($con))->request(new SolicitudCdpPrintRequest(0, "x' OR '1'='1", '2026-11-12', budgetType: 2, requestingAreaCode: "x' OR '1'='1"));
+        $request = (new SolicitudCdpRepository($this->throwawayConnection()))->request(new SolicitudCdpPrintRequest(0, "x' OR '1'='1", '2026-11-12', budgetType: 2, requestingAreaCode: "x' OR '1'='1"));
 
         $this->assertSame([[], [], []], [$request->operatingLines, $request->investmentLines, $request->items]);
         $this->assertEquals(new Signatory('', ''), $request->authorizer);
@@ -148,7 +148,8 @@ final class SolicitudCdpRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $request = (new SolicitudCdpRepository($this->throwawayDatabase()))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT), 'Admin');
+        $this->throwawayDatabase();
+        $request = (new SolicitudCdpRepository($this->throwawayConnection()))->request($this->print(SolicitudCdpPrintRequest::INVESTMENT), 'Admin');
 
         $this->assertSame([[], [], []], [$request->operatingLines, $request->investmentLines, $request->items]);
         $this->assertNull($request->futureYears);

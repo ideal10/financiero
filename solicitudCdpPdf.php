@@ -20,7 +20,7 @@ $print = SolicitudCdpPrintRequest::fromForm($_POST);
 
 $pdf = new SolicitudCdpPdf(
     Issuer::current($linkbd),
-    (new SolicitudCdpRepository($linkbd))->request(
+    (new SolicitudCdpRepository(App\Database::connection()))->request(
         $print,
         (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? '')),
         Branding::path('imagenes/Firma_Fabian.png'),
