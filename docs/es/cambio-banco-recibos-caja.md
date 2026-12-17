@@ -65,7 +65,7 @@ El tercero y el detalle dependen del tipo de recibo, como en la página legacy:
 | Un recibo **recaudado por banco** necesita su cuenta bancaria, y uno **recaudado por caja**, su cuenta de caja: sin ella no se sabe qué líneas del comprobante mover. | `ReceiptBankDetails::changeBlocker()` |
 | La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), de cualquier tipo. | `ReceiptBankChangeRequest::fromInput()` |
 | La **causa** del cambio es obligatoria. | `ReceiptBankChangeRequest::fromInput()` |
-| El **periodo** del recibo debe estar abierto para el usuario. | `App\Accounting\ClosedPeriod` |
+| El **periodo** del recibo debe estar abierto para el usuario. | `Modules\Contabilidad\PeriodoCerrado` |
 | Si la cuenta es la misma, no se guarda nada. Un recibo de caja siempre cambia, porque pasa a banco. | `ReceiptBankChangeRequest::changes()` |
 | Un recibo se puede cambiar **varias veces**, como en la página legacy. | — |
 | Si otra persona cambió el banco mientras tanto, no se guarda y se pide recargar. | `ReceiptBankChangeRepository::record()` |
@@ -80,7 +80,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 | Pieza | Archivo |
 |---|---|
 | Dominio | `app/Treasury/BankChange/`: `ReceiptBankChangeRepository`, `ReceiptBankChangeRecorder`, `ReceiptBankChangeRequest`, `ReceiptBankDetails`, `ReceiptSummary`, `ReceiptBankChangeRecord`, `ReceiptType`, `ReceiptBankChangeAudit` |
-| Compartido | `BankChangeQueries` (búsqueda, también de recaudos por transferencia), `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `App\Accounting\ClosedPeriod`, `App\Audit` |
+| Compartido | `BankChangeQueries` (búsqueda, también de recaudos por transferencia), `BankChangeSearch` (filtros), `BankAccountDirectory` (cuentas bancarias), `BankAccount`, `InvalidBankChange`, `App\Pagination`, `Modules\Contabilidad\PeriodoCerrado`, `App\Audit` |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/CambioBancoReciboController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecibo/buscar.php` y `ver.php` |
@@ -148,7 +148,7 @@ La funcionalidad es la misma. Estos cambios son correcciones:
   revisar, porque la consignación no dice qué recibos incluye.
 - **Periodo cerrado:** la página legacy no lo revisaba.
 - **Comprobante:** las líneas se mueven con
-  `App\Accounting\Voucher\VoucherStore::reassignLines()`, que exige un
+  `Modules\Contabilidad\Comprobante\ComprobanteStore::reassignLines()`, que exige un
   comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
   y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Misma cuenta:** antes se guardaba un "cambio" sin cambio.

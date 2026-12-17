@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherNumberGaps\VoucherNumberGaps;
-use App\Accounting\VoucherNumberGaps\VoucherNumberGapsCalculator;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\ComprobantesSinUtilizar\ComprobantesSinUtilizar;
+use Modules\Contabilidad\ComprobantesSinUtilizar\ComprobantesSinUtilizarCalculator;
+use Modules\Contabilidad\ComprobanteReportRequest;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -18,7 +18,7 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin utilizar. Replaces cont-compsinutilizar.php, which now
- * forwards here; the gaps come from App\Accounting\VoucherNumberGaps, which
+ * forwards here; the gaps come from Modules\Contabilidad\ComprobantesSinUtilizar, which
  * reproduces the legacy screen. This controller only reads the request and
  * answers.
  */
@@ -67,7 +67,7 @@ class ComprobantesSinUtilizarController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $this->respond(['status' => true, 'tipos' => (new VoucherNumberGapsCalculator(Database::mysqli()))->voucherTypes()]);
+        $this->respond(['status' => true, 'tipos' => (new ComprobantesSinUtilizarCalculator(Database::mysqli()))->voucherTypes()]);
     }
 
     /**
@@ -79,25 +79,25 @@ class ComprobantesSinUtilizarController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            $voucherType = VoucherReportRequest::voucherType($_POST);
+            $voucherType = ComprobanteReportRequest::voucherType($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $gaps = (new VoucherNumberGapsCalculator(Database::mysqli()))->calculate($voucherType);
-        $this->respond(['status' => true, 'data' => ['types' => array_map(fn (VoucherNumberGaps $type): array => $type->toArray(), $gaps)]]);
+        $gaps = (new ComprobantesSinUtilizarCalculator(Database::mysqli()))->calculate($voucherType);
+        $this->respond(['status' => true, 'data' => ['types' => array_map(fn (ComprobantesSinUtilizar $type): array => $type->toArray(), $gaps)]]);
     }
 
     /**
      * POST the filters of the last Buscar: the Excel of the whole report
-     * (see VoucherStatusSpreadsheet).
+     * (see ComprobanteStatusSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $voucherType = VoucherReportRequest::voucherType($_POST);
+            $voucherType = ComprobanteReportRequest::voucherType($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -105,12 +105,12 @@ class ComprobantesSinUtilizarController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new VoucherNumberGapsCalculator($connection);
-        (new VoucherStatusSpreadsheet(
+        $calculator = new ComprobantesSinUtilizarCalculator($connection);
+        (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
-            VoucherStatusReport::UnusedNumbers,
-            VoucherStatusSpreadsheet::filterLabel('', '', $voucherType, $calculator->voucherTypes()),
-            VoucherStatusSpreadsheet::unusedNumbers($calculator->calculate($voucherType)),
+            ComprobanteStatusReport::UnusedNumbers,
+            ComprobanteStatusSpreadsheet::filterLabel('', '', $voucherType, $calculator->voucherTypes()),
+            ComprobanteStatusSpreadsheet::unusedNumbers($calculator->calculate($voucherType)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();

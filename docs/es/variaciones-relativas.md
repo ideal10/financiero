@@ -49,7 +49,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\RelativeVariations\RelativeVariationsCalculator`,
+Lo calcula `Modules\Contabilidad\VariacionesRelativas\VariacionesRelativasCalculator`,
 sobre los comprobantes activos (`estado = 1`). Toma las cuentas de 1 a
 9999999999999, cortadas a los dígitos del quinto nivel activo de
 `nivelesctas`. Para cada vigencia (la escogida y la anterior) suma:
@@ -141,7 +141,7 @@ mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/RelativeVariations/`) cubren cada regla y
+Los tests (`tests/Unit/Modules/Contabilidad/VariacionesRelativas/`) cubren cada regla y
 cada error sobre una base desechable, más las notas, los filtros y el Excel.
 
 Además, se ejecutó la lógica de la página legacy, con sus consultas tal cual
@@ -161,12 +161,12 @@ cada caso: **cero diferencias**.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/RelativeVariations/`: `RelativeVariationsCalculator`, `RelativeVariationsCriteria`, `RelativeVariationsLine`, `RelativeVariationsResult`, `ReportingPeriod` |
-| Notas | `app/Accounting/RelativeVariations/AccountNoteRepository.php` |
-| Filtros | `app/Accounting/RelativeVariations/RelativeVariationsRequest.php` |
-| Excel | `app/Accounting/RelativeVariations/RelativeVariationsSpreadsheet.php` |
+| Cálculo | `modules/Contabilidad/VariacionesRelativas/`: `RelativeVariationsCalculator`, `RelativeVariationsCriteria`, `RelativeVariationsLine`, `RelativeVariationsResult`, `ReportingPeriod` |
+| Notas | `modules/Contabilidad/VariacionesRelativas/NotaCuentaRepository.php` |
+| Filtros | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasRequest.php` |
+| Excel | `modules/Contabilidad/VariacionesRelativas/VariacionesRelativasSpreadsheet.php` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativasController.php` |
 | Ruta | `routes/contabilidad.php`: `.../variaciones-relativas` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/VariacionesRelativas/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/variaciones_relativas.js` y `reporte_comprobantes.js` |
-| Tests | `tests/Unit/Accounting/RelativeVariations/` |
+| Tests | `tests/Unit/Modules/Contabilidad/VariacionesRelativas/` |

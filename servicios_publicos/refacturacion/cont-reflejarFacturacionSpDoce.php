@@ -297,8 +297,8 @@
         /* Each invoice's voucher (type 29, the invoice number) is written again through VoucherStore, all in one
            transaction: a refused voucher (closed period, unbalanced, closed bank reconciliation) leaves every stored
            voucher as it was. An invoice without accounting lines keeps no voucher. */
-        $voucherStore = new \App\Accounting\Voucher\VoucherStore($linkbd);
-        $voucherGuard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
+        $voucherStore = new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd);
+        $voucherGuard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) ($_SESSION['cedulausu'] ?? ''));
         $invoiceNumbers = array_values(array_unique(array_merge(
             array_map(static fn (array $factura): string => (string) $factura[0], $facturas),
             array_map('strval', array_keys($voucherLinesByInvoice)),
@@ -307,7 +307,7 @@
         $linkbd->begin_transaction();
         try {
             foreach ($invoiceNumbers as $currentInvoice) {
-                $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $currentInvoice);
+                $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $codigoComprobante, (int) $currentInvoice);
                 if (empty($voucherLinesByInvoice[$currentInvoice])) {
                     if ($voucherStore->reader()->headerDates($voucherKey) !== []) {
                         $voucherStore->delete($voucherKey, $voucherGuard);
@@ -318,14 +318,14 @@
                     $voucherKey,
                     (string) $fechaCorte,
                     "Facturacion numero $currentInvoice",
-                    array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $voucherLinesByInvoice[$currentInvoice]),
-                    \App\Accounting\Voucher\HeaderTotals::Zero,
+                    array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\ComprobanteLine => \Modules\Contabilidad\Comprobante\ComprobanteLine::of(...$line), $voucherLinesByInvoice[$currentInvoice]),
+                    \Modules\Contabilidad\Comprobante\CabeceraTotals::Zero,
                     $voucherGuard,
                 );
             }
             $linkbd->commit();
             $out['guardado'] = true;
-        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+        } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
             $linkbd->rollback();
             $out['guardado'] = false;
             $out['msg'] = "Factura $currentInvoice: " . $e->getMessage();

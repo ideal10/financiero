@@ -501,17 +501,17 @@ date_default_timezone_set("America/Bogota");
 			mysqli_begin_transaction($linkbd);
 			if (mysqli_query($linkbd, $sqlRecaudoAnticipo)) {
 				$numeroAnticipo = (int) mysqli_insert_id($linkbd);
-				$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, $numeroAnticipo);
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaAnticipo, 'Pago por Anticipo');
+				$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $codigoComprobante, $numeroAnticipo);
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaAnticipo, 'Pago por Anticipo');
 				$detalleAnticipo = "Pago por Anticipo del cliente $_POST[cliente]";
 				if ($_POST['modoRecaudo'] == 'caja') {
-					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowCuentaCaja[0], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, (float) $_POST['valorTotal'], 0.0));
+					$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowCuentaCaja[0], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, (float) $_POST['valorTotal'], 0.0));
 				} elseif ($_POST['modoRecaudo'] == 'banco') {
-					$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentaBancaria'], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, (float) $_POST['valorTotal'], 0.0));
+					$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentaBancaria'], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, (float) $_POST['valorTotal'], 0.0));
 				}
 				//debito va con la cuenta que trae de la parametrización
-				$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowConceptoContable['cuenta'], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, 0.0, (float) $_POST['valorTotal']));
-				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
+				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowConceptoContable['cuenta'], (string) $documentoTercero, (string) $rowConceptoContable['cc'], $detalleAnticipo, 0.0, (float) $_POST['valorTotal']));
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? ''));
 				if ($resultado['status']) {
 					mysqli_commit($linkbd);
 					echo "<script>despliegamodalm('visible','1','Se ha almacenado el pago con exito');</script>";

@@ -2,13 +2,13 @@
 
 namespace App\Treasury\PropertyTax\Accounting;
 
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherReader;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteReader;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use DateTime;
 use InvalidArgumentException;
 use mysqli;
@@ -21,7 +21,7 @@ use Throwable;
  * and exemption (exento, 33). Used by api/forgiveness-vouchers.php and
  * api/exemption-vouchers.php and their reversals.
  *
- * The voucher is written and voided through VoucherStore, with the AMS
+ * The voucher is written and voided through ComprobanteStore, with the AMS
  * user's closed period (AmsUser).
  *
  * The rules are AMS v0.1's (`PrescripcionController::store`), themselves the
@@ -249,14 +249,14 @@ final class SettlementVoucherAccounting
     }
 
     /**
-     * Writes the voucher (VoucherStore, the next number of its type) and
+     * Writes the voucher (ComprobanteStore, the next number of its type) and
      * records it. The caller owns the transaction.
      *
      * @param array<int, array{account: string, cost_center: string, description: string, debit: float, credit: float}> $lines
      *
      * @return int the voucher number (`numerotipo`)
      *
-     * @throws InvalidVoucherWrite when the period is closed to the user or the voucher does not balance
+     * @throws InvalidComprobanteWrite when the period is closed to the user or the voucher does not balance
      */
     public static function record(
         mysqli $con,
@@ -270,7 +270,7 @@ final class SettlementVoucherAccounting
         WriteGuard $guard
     ): int {
         $voucherLines = array_map(
-            fn (array $line): VoucherLine => VoucherLine::of(
+            fn (array $line): ComprobanteLine => ComprobanteLine::of(
                 $line['account'],
                 $thirdParty,
                 $line['cost_center'],
@@ -281,8 +281,8 @@ final class SettlementVoucherAccounting
             ),
             $lines
         );
-        $voucherNumber = (new VoucherStore($con))
-            ->create($voucherType, null, $date, $concept, $voucherLines, HeaderTotals::Full, $guard)
+        $voucherNumber = (new ComprobanteStore($con))
+            ->create($voucherType, null, $date, $concept, $voucherLines, CabeceraTotals::Full, $guard)
             ->key->number;
 
         $stmt = $con->prepare(
@@ -362,13 +362,13 @@ final class SettlementVoucherAccounting
     }
 
     /**
-     * Voids (estado 0, header and lines, through VoucherStore) the voucher
+     * Voids (estado 0, header and lines, through ComprobanteStore) the voucher
      * booked for an AMS document. Never touches tesoprediosavaluos: AMS owns
      * which years are outstanding. Idempotent. Returns the response body.
      *
      * @return array<string, mixed>
      *
-     * @throws InvalidVoucherWrite when the voucher's period is closed to the user
+     * @throws InvalidComprobanteWrite when the voucher's period is closed to the user
      */
     public static function reverse(mysqli $con, int $voucherType, int $amsConsecutive, WriteGuard $guard): array
     {
@@ -387,13 +387,13 @@ final class SettlementVoucherAccounting
         }
 
         $voucherNumber = $entry['voucher_number'];
-        $key = new VoucherKey($voucherType, $voucherNumber);
+        $key = new ComprobanteKey($voucherType, $voucherNumber);
 
         $con->begin_transaction();
 
         try {
-            if ((new VoucherReader($con))->activeHeaderExists($key)) {
-                (new VoucherStore($con))->annul($key, $guard);
+            if ((new ComprobanteReader($con))->activeHeaderExists($key)) {
+                (new ComprobanteStore($con))->annul($key, $guard);
             }
 
             $stmt = $con->prepare(

@@ -306,21 +306,21 @@ date_default_timezone_set("America/Bogota");
         $sqlReversarFactura = "INSERT INTO srvreversion_factura (corte, factura_origen, motivo, fecha) VALUES ('$rowCorte[id_corte]', '$_POST[numeroFactura]', '$_POST[concepto]', '$fecha')";
         if (mysqli_query($linkbd, $sqlReversarFactura)) {
             $consecutivoReversion = (int) mysqli_insert_id($linkbd);
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey(2029, $consecutivoReversion);
-            $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, 'Reversado Facturacion corte ' . ($corte ?? '') . " de la factura numero $_POST[numeroFactura]");
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(2029, $consecutivoReversion);
+            $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fecha, 'Reversado Facturacion corte ' . ($corte ?? '') . " de la factura numero $_POST[numeroFactura]");
             for ($i = 0; $i < count($cuenta); $i++) {
                 if ($valdebito[$i] != 0) {
-                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta[$i], (string) $tercero, (string) $cc[$i], "Reversado de la factura $_POST[numeroFactura]", 0.0, (float) $valdebito[$i]));
+                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta[$i], (string) $tercero, (string) $cc[$i], "Reversado de la factura $_POST[numeroFactura]", 0.0, (float) $valdebito[$i]));
                 } elseif ($valcredito[$i] != 0) {
-                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta[$i], (string) $tercero, (string) $cc[$i], "Reversado de la factura $_POST[numeroFactura]", (float) $valcredito[$i], 0.0));
+                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta[$i], (string) $tercero, (string) $cc[$i], "Reversado de la factura $_POST[numeroFactura]", (float) $valcredito[$i], 0.0));
                 }
             }
             if ($draft->lines() === []) {
                 /* The original has no lines: no reversal voucher is written (the store refuses an empty one). */
-                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
                 mysqli_commit($linkbd);
                 echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-            } elseif (($resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? '')))['status']) {
+            } elseif (($resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) ($_SESSION['cedulausu'] ?? '')))['status']) {
                 $sqlReversar = "INSERT INTO comprobante_rev (tipo_comprobante_origen, num_comprobante_origen, tipo_comprobante_rev, num_comprobante_rev) VALUES ('29', '$_POST[numeroFactura]', '2029', '$consecutivoReversion')";
                 mysqli_query($linkbd, $sqlReversar);
                 mysqli_commit($linkbd);

@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Auxiliar de varias cuentas now lives at
  * contabilidad/reportes/auxiliar-cuentas
  * (app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentasController.php,
- * App\Accounting\AccountRangeLedger), which gives the same numbers. No
+ * Modules\Contabilidad\AuxiliarCuentas), which gives the same numbers. No
  * screen links here with parameters (its ?cod=&fec=&fec1= left the final
  * account blank and found nothing), so this page only forwards. The code
  * below is kept only as a record. See docs/es/auxiliar-cuentas.md.

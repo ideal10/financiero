@@ -23,9 +23,9 @@
          */
         private function writeVoucher(int $type, int $number, string $date, string $concept): array {
             $connection = \App\Database::mysqli();
-            $store = new \App\Accounting\Voucher\VoucherStore($connection);
-            $key = new \App\Accounting\Voucher\VoucherKey($type, $number);
-            $guard = \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? ''));
+            $store = new \Modules\Contabilidad\Comprobante\ComprobanteStore($connection);
+            $key = new \Modules\Contabilidad\Comprobante\ComprobanteKey($type, $number);
+            $guard = \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? ''));
             try {
                 if ($this->voucherLines === []) {
                     if ($store->reader()->headerDates($key) !== []) {
@@ -36,14 +36,14 @@
                         $key,
                         $date,
                         $concept,
-                        array_map(static fn (array $line): \App\Accounting\Voucher\VoucherLine => \App\Accounting\Voucher\VoucherLine::of(...$line), $this->voucherLines),
-                        \App\Accounting\Voucher\HeaderTotals::Zero,
+                        array_map(static fn (array $line): \Modules\Contabilidad\Comprobante\ComprobanteLine => \Modules\Contabilidad\Comprobante\ComprobanteLine::of(...$line), $this->voucherLines),
+                        \Modules\Contabilidad\Comprobante\CabeceraTotals::Zero,
                         $guard,
                     );
                 }
 
                 return ['status' => true, 'msg' => ''];
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 return ['status' => false, 'msg' => $e->getMessage()];
             } finally {
                 $this->voucherLines = [];

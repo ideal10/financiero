@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Libros oficiales > Libro mayor y balances. The numbers come
  * from app/Http/Controllers/Contabilidad/Reportes/LibroMayorController.php, which computes them
- * through App\Accounting\GeneralLedger like the legacy cont-mayorybalance.php.
+ * through Modules\Contabilidad\LibroMayor like the legacy cont-mayorybalance.php.
  * Opened with ?nivel=&periodo1=&anio= (as the screen leaves its URL after
  * Generar) it generates right away. A double click on an account at the
  * chosen level opens its ledger for the month, as the legacy screen did.
@@ -74,7 +74,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see App\Accounting\GeneralLedger\GeneralLedgerRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\LibroMayor\LibroMayorRequest). */
         filtros() {
             return {
                 nivel: this.objFiltros.nivel,

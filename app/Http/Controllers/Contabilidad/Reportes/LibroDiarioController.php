@@ -7,14 +7,14 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-use App\Accounting\GeneralJournal\GeneralJournalCalculator;
-use App\Accounting\GeneralJournal\GeneralJournalCriteria;
-use App\Accounting\GeneralJournal\GeneralJournalCsv;
-use App\Accounting\GeneralJournal\GeneralJournalPdf;
-use App\Accounting\GeneralJournal\GeneralJournalRequest;
-use App\Accounting\GeneralJournal\GeneralJournalSpreadsheet;
-use App\Accounting\MonthRepository;
-use App\Accounting\UnlockedYearRepository;
+use Modules\Contabilidad\LibroDiario\LibroDiarioCalculator;
+use Modules\Contabilidad\LibroDiario\LibroDiarioCriteria;
+use Modules\Contabilidad\LibroDiario\LibroDiarioCsv;
+use Modules\Contabilidad\LibroDiario\LibroDiarioPdf;
+use Modules\Contabilidad\LibroDiario\LibroDiarioRequest;
+use Modules\Contabilidad\LibroDiario\LibroDiarioSpreadsheet;
+use Modules\Contabilidad\MesRepository;
+use Modules\Contabilidad\VigenciaDesbloqueadaRepository;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -23,7 +23,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 /**
  * Contabilidad > Reportes > Libros oficiales > Libro diario. Replaces
  * cont-librodiario.php, which now forwards here; the lines come from
- * App\Accounting\GeneralJournal, which reproduces the legacy screen. This
+ * Modules\Contabilidad\LibroDiario, which reproduces the legacy screen. This
  * controller only reads the request and answers.
  */
 class LibroDiarioController extends Controller
@@ -80,26 +80,26 @@ class LibroDiarioController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'meses' => (new MonthRepository($connection))->active(),
-            'anios' => (new UnlockedYearRepository($connection))->unlocked(),
-            'ordenes' => (new GeneralJournalCalculator($connection))->orders(),
+            'meses' => (new MesRepository($connection))->active(),
+            'anios' => (new VigenciaDesbloqueadaRepository($connection))->unlocked(),
+            'ordenes' => (new LibroDiarioCalculator($connection))->orders(),
         ]);
     }
 
     /**
-     * POST the filters (see GeneralJournalRequest).
+     * POST the filters (see LibroDiarioRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         try {
-            $criteria = GeneralJournalRequest::criteria($_POST);
+            $criteria = LibroDiarioRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $report = (new GeneralJournalCalculator(Database::mysqli()))->calculate($criteria)->toArray();
+        $report = (new LibroDiarioCalculator(Database::mysqli()))->calculate($criteria)->toArray();
         $report['entries'] = array_map(fn (array $entry): array => $this->withFormatted($entry, self::ENTRY_AMOUNTS), $report['entries']);
         $report = $this->withFormatted($report, ['total_debits', 'total_credits']);
         $this->respond(['status' => true, 'data' => $report]);
@@ -113,21 +113,21 @@ class LibroDiarioController extends Controller
         $this->requirePermission();
 
         try {
-            $criteria = GeneralJournalRequest::criteria($_POST);
+            $criteria = LibroDiarioRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
             die();
         }
         $connection = Database::mysqli();
-        $calculator = new GeneralJournalCalculator($connection);
+        $calculator = new LibroDiarioCalculator($connection);
         $result = $calculator->calculate($criteria);
         $format = (string) ($_POST['formato'] ?? '');
 
         if ($format === 'csv') {
             header('Content-Type: text/csv; charset=utf-8');
-            header('Content-Disposition: attachment;filename="'.GeneralJournalCsv::FILE_NAME.'"');
-            echo (new GeneralJournalCsv($result))->build();
+            header('Content-Disposition: attachment;filename="'.LibroDiarioCsv::FILE_NAME.'"');
+            echo (new LibroDiarioCsv($result))->build();
             die();
         }
 
@@ -136,7 +136,7 @@ class LibroDiarioController extends Controller
         $now = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
 
         if ($format === 'pdf') {
-            $pdf = (new GeneralJournalPdf(
+            $pdf = (new LibroDiarioPdf(
                 Issuer::current($connection),
                 $result,
                 $criteria,
@@ -147,13 +147,13 @@ class LibroDiarioController extends Controller
                 (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
                 $now,
             ))->build();
-            $pdf->render()->Output(GeneralJournalPdf::FILE_NAME, 'I');
+            $pdf->render()->Output(LibroDiarioPdf::FILE_NAME, 'I');
             die();
         }
 
-        $spreadsheet = (new GeneralJournalSpreadsheet(Issuer::current($connection), $result, $criteria, $monthName, $orderName, $now, Branding::logoPath()))->build();
+        $spreadsheet = (new LibroDiarioSpreadsheet(Issuer::current($connection), $result, $criteria, $monthName, $orderName, $now, Branding::logoPath()))->build();
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.GeneralJournalSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.LibroDiarioSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -164,7 +164,7 @@ class LibroDiarioController extends Controller
      */
     private function monthName(mysqli $connection, int $month): string
     {
-        foreach ((new MonthRepository($connection))->active() as $row) {
+        foreach ((new MesRepository($connection))->active() as $row) {
             if ($row['number'] === $month) {
                 return $row['name'];
             }
@@ -176,7 +176,7 @@ class LibroDiarioController extends Controller
     /**
      * The order's name as the ORDENA_LIBROS domain has it.
      */
-    private function orderName(GeneralJournalCalculator $calculator, GeneralJournalCriteria $criteria): string
+    private function orderName(LibroDiarioCalculator $calculator, LibroDiarioCriteria $criteria): string
     {
         foreach ($calculator->orders() as $order) {
             if ((int) $order['code'] === $criteria->order->value) {

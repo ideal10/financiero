@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Treasury\CashReceipt;
 
 use AMS\ApiException;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\VoucherChangeRules;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
 use App\Audit\AuditContext;
 use App\Treasury\CashReceipt\CashReceipt;
 use App\Treasury\CashReceipt\CashReceiptCatalog;
@@ -199,7 +199,7 @@ final class CashReceiptRecorderTest extends TestCase
     {
         $con = $this->database();
         $this->propertyTax($con);
-        $recorder = new CashReceiptRecorder($con, new CashReceiptCatalog($con), new ClosedPeriod($con), function (): never {
+        $recorder = new CashReceiptRecorder($con, new CashReceiptCatalog($con), new PeriodoCerrado($con), function (): never {
             throw new ApiException('down', 503);
         });
 
@@ -223,7 +223,7 @@ final class CashReceiptRecorderTest extends TestCase
             $this->record($con, $this->receipt('1', '31'));
             $this->fail('A receipt without voucher lines was saved.');
         } catch (InvalidCashReceipt $e) {
-            $this->assertSame(VoucherChangeRules::NO_LINES, $e->getMessage());
+            $this->assertSame(ComprobanteChangeRules::NO_LINES, $e->getMessage());
         }
 
         $this->assertSame([], $this->amsPayments);
@@ -347,7 +347,7 @@ final class CashReceiptRecorderTest extends TestCase
 
     private function record(mysqli $con, CashReceipt $receipt, ?ReceiptFee $fee = null, ?AuditContext $audit = null): int
     {
-        $recorder = new CashReceiptRecorder($con, new CashReceiptCatalog($con), new ClosedPeriod($con), function (string $amount, int $settlement): array {
+        $recorder = new CashReceiptRecorder($con, new CashReceiptCatalog($con), new PeriodoCerrado($con), function (string $amount, int $settlement): array {
             $this->amsPayments[] = [$amount, $settlement];
 
             return [];

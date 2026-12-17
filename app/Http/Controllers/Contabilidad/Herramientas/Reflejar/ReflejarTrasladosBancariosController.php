@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
 use App\Http\Controllers\Controller;
-use App\Accounting\Reflection\BankTransfer\BankTransferPdf;
-use App\Accounting\Reflection\BankTransfer\BankTransferPosting;
-use App\Accounting\Reflection\BankTransfer\BankTransferRepository;
-use App\Accounting\Reflection\VoucherReflector;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherDraft;
-use App\Accounting\Voucher\VoucherKey;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\TrasladoBancarioPdf;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\ContabilizacionTrasladoBancario;
+use Modules\Contabilidad\Reflejo\TrasladoBancario\TrasladoBancarioRepository;
+use Modules\Contabilidad\Reflejo\ComprobanteReflector;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteDraft;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -18,8 +18,8 @@ use App\Storage\Branding;
  * Contabilidad > Herramientas > Reflejar documentos > Traslados bancarios:
  * writes the voucher (type 10) of a bank transfer again from the transfer.
  * Replaces cont-trasladosreflejar.php, which now forwards here; the transfer
- * is read by App\Accounting\Reflection\BankTransfer\BankTransferRepository
- * and booked by BankTransferPosting as the legacy page booked it. This
+ * is read by Modules\Contabilidad\Reflejo\TrasladoBancario\TrasladoBancarioRepository
+ * and booked by ContabilizacionTrasladoBancario as the legacy page booked it. This
  * controller only reads the request and answers.
  */
 class ReflejarTrasladosBancariosController extends Controller
@@ -76,7 +76,7 @@ class ReflejarTrasladosBancariosController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $repository = new BankTransferRepository(Database::mysqli());
+        $repository = new TrasladoBancarioRepository(Database::mysqli());
         $range = $repository->range();
         $number = (int) ($_POST['traslado'] ?? 0);
         $number = $number > 0 ? $number : (int) $range['max'];
@@ -102,18 +102,18 @@ class ReflejarTrasladosBancariosController extends Controller
 
         $connection = Database::mysqli();
         $number = (int) ($_POST['traslado'] ?? 0);
-        $transfer = (new BankTransferRepository($connection))->find($number);
+        $transfer = (new TrasladoBancarioRepository($connection))->find($number);
         if ($transfer === null) {
             $this->respond(['status' => false, 'msg' => "El traslado {$number} no existe."]);
         }
 
-        $draft = new VoucherDraft(new VoucherKey(BankTransferPosting::VOUCHER_TYPE, $transfer->number), $transfer->date, $transfer->concept, replaces: true);
-        foreach (BankTransferPosting::lines($transfer) as $line) {
+        $draft = new ComprobanteDraft(new ComprobanteKey(ContabilizacionTrasladoBancario::VOUCHER_TYPE, $transfer->number), $transfer->date, $transfer->concept, replaces: true);
+        foreach (ContabilizacionTrasladoBancario::lines($transfer) as $line) {
             $draft->add($line);
         }
         try {
-            (new VoucherReflector($connection))->reflect($draft, (string) ($_SESSION['cedulausu'] ?? ''), $transfer->isActive());
-        } catch (InvalidVoucherWrite $e) {
+            (new ComprobanteReflector($connection))->reflect($draft, (string) ($_SESSION['cedulausu'] ?? ''), $transfer->isActive());
+        } catch (InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -129,7 +129,7 @@ class ReflejarTrasladosBancariosController extends Controller
         $this->requirePermission();
 
         $connection = Database::mysqli();
-        $transfer = (new BankTransferRepository($connection))->find((int) ($_POST['traslado'] ?? 0));
+        $transfer = (new TrasladoBancarioRepository($connection))->find((int) ($_POST['traslado'] ?? 0));
         if ($transfer === null) {
             http_response_code(404);
             die();
@@ -141,7 +141,7 @@ class ReflejarTrasladosBancariosController extends Controller
             default => [],
         };
         date_default_timezone_set('America/Bogota');
-        $pdf = new BankTransferPdf(
+        $pdf = new TrasladoBancarioPdf(
             Issuer::current($connection),
             $transfer,
             convertir($transfer->total()).' Pesos',

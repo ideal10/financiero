@@ -198,8 +198,8 @@
             
             $tipoComprobante = $rowComprobante["tipo_comp"];
 
-            $voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $tipoComprobante, (int) $consecutivo);
-            $comprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaIngreso, "Ingreso por compra de bienes numero $consecutivo del rp $rp de la vigencia $vigencia");
+            $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $tipoComprobante, (int) $consecutivo);
+            $comprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, (string) $fechaIngreso, "Ingreso por compra de bienes numero $consecutivo del rp $rp de la vigencia $vigencia");
             
             $sqlItems = "SELECT grupo.concepto_entrada, bodega.cc_id, kardex.cod_articulo, kardex.valor_total_entrada, kardex.cantidad_entrada, kardex.bodega_id
             FROM alm_kardex_det kardex 
@@ -210,7 +210,7 @@
 
             // Validar que hay items para procesar
             if (empty($rowItems)) {
-                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
                 throw new Exception("No se encontraron artículos para el kardex con ID: $id");
             }
 
@@ -219,7 +219,7 @@
 
             // Validar que se encontró la cuenta de crédito
             if (empty($rowCredito)) {
-                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
                 throw new Exception("No se encontró la cuenta de crédito para el RP $rp de la vigencia $vigenciaRp");
             }
 
@@ -231,19 +231,19 @@
                 $rowDebito = $this->select($sqlDebito);
                 // Validar que se encontró la cuenta de débito
                 if (empty($rowDebito)) {
-                    \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                    \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
                     throw new Exception("No se encontró la cuenta de débito para el concepto $item[concepto_entrada]");
                 }
 
                 $cuentaDebito = $rowDebito["cuenta"];
 
                 $extra = ['asset_number' => (float) $item["cod_articulo"], 'quantity' => (float) $item["cantidad_entrada"], 'warehouse_location' => (string) $item["bodega_id"]];
-                $comprobante->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $tercero, (string) $item["cc_id"], "Ingreso del articulo $item[cod_articulo]", (float) $item["valor_total_entrada"], 0.0, $extra));
-                $comprobante->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaCredito, (string) $tercero, (string) $item["cc_id"], "Ingreso del articulo $item[cod_articulo]", 0.0, (float) $item["valor_total_entrada"], $extra));
+                $comprobante->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $tercero, (string) $item["cc_id"], "Ingreso del articulo $item[cod_articulo]", (float) $item["valor_total_entrada"], 0.0, $extra));
+                $comprobante->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaCredito, (string) $tercero, (string) $item["cc_id"], "Ingreso del articulo $item[cod_articulo]", 0.0, (float) $item["valor_total_entrada"], $extra));
             }                
 
             $con = \App\Database::mysqli();
-            \App\Accounting\Voucher\LegacyVoucherDrafts::save($voucherKey, $con, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strUsuario));
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save($voucherKey, $con, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strUsuario));
 
             return true;
         }

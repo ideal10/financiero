@@ -7,7 +7,7 @@
  * contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados and
  * trazabilidad-entradas-almacen
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php,
- * App\Accounting\WarehouseTraceability). Nothing else calls it. The code
+ * Modules\Contabilidad\TrazabilidadAlmacen). Nothing else calls it. The code
  * below is kept only as a record.
  * See docs/es/trazabilidad-almacen.md.
  */

@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Auxiliares > Balance de prueba por tercero. The numbers come
  * from app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php, which
- * computes them through App\Accounting\TrialBalanceByThirdParty like the
+ * computes them through Modules\Contabilidad\BalancePruebaTerceros like the
  * legacy cont-balanceportercero.php. Under each account at the report's level
  * go its third parties. A double click on an auxiliary account opens its
  * ledger with the same period. Opened with ?nivel=&fecha=&fecha2=... it
@@ -162,7 +162,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see App\Accounting\TrialBalanceByThirdParty\TrialBalanceByThirdPartyRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\BalancePruebaTerceros\BalancePruebaTercerosRequest). */
         filtros() {
             return {
                 ...this.objFiltros,

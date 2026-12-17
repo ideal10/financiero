@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Herramientas > Reflejar documentos > Recibos de caja
  * now lives at contabilidad/herramientas/reflejar/recibo-caja/ver
  * (app/Http/Controllers/Contabilidad/Herramientas/Reflejar/ReflejarReciboCajaController.php,
- * App\Accounting\Reflection\CashReceipt), which reflects the receipt the same
+ * Modules\Contabilidad\Reflejo\ReciboCaja), which reflects the receipt the same
  * way. The menus and the estado comprobantes reports still link here, with
  * ?consecutivo= or ?idrecibo= (cont-buscarecibocaja-reflejar.php), and
  * cont-recibocaja-reflejar_bloque.php posts its arrows here, so this page only
@@ -863,8 +863,8 @@ date_default_timezone_set("America/Bogota");
 									$estado = 0;
 								}
 								/* The voucher (type 5) is written through VoucherStore together with the receipt's id_comp update: closed period, balance, closed bank reconciliation. */
-								$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $concecc);
-								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+								$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $concecc);
+								$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 								$linkbd->begin_transaction();
 								//******parte para el recaudo del cobro por recibo de caja
 								for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
@@ -895,7 +895,7 @@ date_default_timezone_set("America/Bogota");
 														$rowpto = $respto instanceof \mysqli_result ? mysqli_fetch_row($respto) : null;
 														$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 														//************ FIN MODIFICACION PPTAL
-														$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 0), (float) round($valorcred, 0)));
+														$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) round($valordeb, 0), (float) round($valorcred, 0)));
 														//***cuenta caja o banco
 														if ($_POST['modorec'] == 'caja') {
 															$cuentacb = $_POST['cuentacaja'];
@@ -907,7 +907,7 @@ date_default_timezone_set("America/Bogota");
 															$cajas = "";
 															$cbancos = $_POST['banco'];
 														}
-														$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) round($valorcred, 0), 0.0));
+														$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) round($valorcred, 0), 0.0));
 													}
 												}
 											}
@@ -994,10 +994,10 @@ date_default_timezone_set("America/Bogota");
 																$valordeb = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto Predial Vigente $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto Predial Vigente $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																		//$valordeb=round($valorcred,0)-round($vlrdesc,0);
 																		$valordeb = round($row[4], 0);
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto Predial Vigente $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto Predial Vigente $vig", (float) round($valordeb, 0), 0.0));
 																		//******MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO ******
 																		//****creacion documento presupuesto ingresos
 																		//************ FIN MODIFICACION PPTAL
@@ -1034,11 +1034,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1048,7 +1048,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Ambiental $vig", 0.0, (float) round($row[8], 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Ambiental $vig", 0.0, (float) round($row[8], 0)));
 																		}
 																	}
 																}
@@ -1064,11 +1064,11 @@ date_default_timezone_set("America/Bogota");
 																				$cuentaBanco = $cuentacb;
 																			}
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Ambiental $vig", (float) round($row[8], 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Ambiental $vig", (float) round($row[8], 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1097,7 +1097,7 @@ date_default_timezone_set("America/Bogota");
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Bomberil $vig", 0.0, (float) round($row[6], 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Bomberil $vig", 0.0, (float) round($row[6], 0)));
 																	}
 																}
 															}
@@ -1107,11 +1107,11 @@ date_default_timezone_set("America/Bogota");
 																$valordeb = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Bomberil $vig", (float) round($row[6], 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Sobretasa Bomberil $vig", (float) round($row[6], 0), 0.0));
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																		$valordeb = $valorcred;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 																}
 															}
@@ -1139,7 +1139,7 @@ date_default_timezone_set("America/Bogota");
 																$valorcred = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valordeb > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Descuento Pronto Pago Predial $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Descuento Pronto Pago Predial $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																	}
 																}
 															}
@@ -1169,7 +1169,7 @@ date_default_timezone_set("America/Bogota");
 																case 'S':
 
 																	if ($valorcred > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1178,11 +1178,11 @@ date_default_timezone_set("America/Bogota");
 																	$valordeb = 0;
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", (float) round($valorcred, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", (float) round($valorcred, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 2), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 2), 0.0));
 																		}
 																	}
 																	break;
@@ -1220,11 +1220,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1235,7 +1235,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1245,11 +1245,11 @@ date_default_timezone_set("America/Bogota");
 																		if ($rowc[3] == 'N') {
 																			if ($valorcred > 0) {
 
-																				$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
+																				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
 
-																				$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																				$valordeb = $valorcred;
-																				$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																				$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																			}
 																		}
 																		break;
@@ -1282,19 +1282,19 @@ date_default_timezone_set("America/Bogota");
 																case 'S':
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 																	break;
 																default:
 
 																	if ($valorcred > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1335,7 +1335,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig", 0.0, (float) round($valorAlumbrado, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig", 0.0, (float) round($valorAlumbrado, 0)));
 																		}
 																	}
 																}
@@ -1346,11 +1346,11 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valorAlumbrado, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valorAlumbrado, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1386,7 +1386,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig", 0.0, (float) round($cobroPapeleria, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig", 0.0, (float) round($cobroPapeleria, 0)));
 																		}
 																	}
 																}
@@ -1397,11 +1397,11 @@ date_default_timezone_set("America/Bogota");
 																	if ($rowc[3] == 'N') {
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($cobroPapeleria, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Reconocimiento Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($cobroPapeleria, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1453,9 +1453,9 @@ date_default_timezone_set("America/Bogota");
 																$valordeb = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valorcred > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto Predial Otras Vigencias $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto Predial Otras Vigencias $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																		$valordeb = $row[4];
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto Predial Otras Vigencias $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto Predial Otras Vigencias $vig", (float) round($valordeb, 0), 0.0));
 																	}
 																}
 															} else {
@@ -1492,11 +1492,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1507,7 +1507,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1516,13 +1516,13 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1554,7 +1554,7 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1563,13 +1563,13 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1595,7 +1595,7 @@ date_default_timezone_set("America/Bogota");
 																$valorcred = 0;
 																if ($rowc[3] == 'N') {
 																	if ($valordeb > 0) {
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Descuento Pronto Pago $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Descuento Pronto Pago $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																	}
 																}
 															}
@@ -1631,7 +1631,7 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1640,13 +1640,13 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", (float) round($valorcred, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Predial $vig", (float) round($valorcred, 0), 0.0));
 
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Predial $vig", 0.0, (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Predial $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1686,11 +1686,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 																	}
 																}
@@ -1702,7 +1702,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 
@@ -1712,11 +1712,11 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobtretasa Ambiental $vig", (float) round($valorcred, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 																			$valordeb = $valorcred;
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobtretasa Ambiental $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1752,7 +1752,7 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", 0.0, (float) round($valorcred, 0)));
 																	}
 
 																	break;
@@ -1761,12 +1761,12 @@ date_default_timezone_set("America/Bogota");
 
 																	if ($valorcred > 0) {
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Intereses Sobretasa Bomberil $vig", (float) round($valorcred, 0), 0.0));
 
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																		$valordeb = $valorcred;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Intereses Sobretasa Bomberil $vig", (float) round($valordeb, 0), 0.0));
 																	}
 
 																	break;
@@ -1811,7 +1811,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1820,13 +1820,13 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valorcred, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valorcred, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de Alumbrado Público $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1865,7 +1865,7 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", 0.0, (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", 0.0, (float) round($valorcred, 0)));
 																		}
 
 																		break;
@@ -1874,13 +1874,13 @@ date_default_timezone_set("America/Bogota");
 
 																		if ($valorcred > 0) {
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valorcred, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Reconocimiento de Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valorcred, 0), 0.0));
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$rowc[4]", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), (float) round($valorcred, 0)));
 
 																			$valordeb = $valorcred;
 
-																			$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), 0.0));
+																			$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "$_POST[tercero]", "$centroCostosCeros", "Ingreso Impuesto sobre el Servicio de impresion de documentos $vig", (float) round($valordeb, 0), 0.0));
 																		}
 
 																		break;
@@ -1894,7 +1894,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 
-								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estado == 1);
+								$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $estado == 1);
 								if ($resultado['status']) {
 									$linkbd->commit();
 									echo "
@@ -1950,8 +1950,8 @@ date_default_timezone_set("America/Bogota");
 								{
 									//*************COMPROBANTE CONTABLE INDUSTRIA
 									/* The voucher (type 5) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-									$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $concecc);
-									$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+									$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $concecc);
+									$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 									$idcomp = $_POST['idcomp'];
 									if ($_POST['modorec'] == 'caja') {
 										$cuentacb = $_POST['cuentacaja'];
@@ -2076,7 +2076,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = 0;
 																		$valorcred = $totalsanciones;
 																		$valorcred_abs = abs($valorcred);
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Sanciones ICA {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Sanciones ICA {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																		if ($_POST['cuentabanco'] == $row2[4]) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 																		}
@@ -2084,7 +2084,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalsanciones;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Sanciones ICA {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Sanciones ICA {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		}
@@ -2109,7 +2109,7 @@ date_default_timezone_set("America/Bogota");
 															$valorcred_abs = abs($valorcred);
 															$cuentaica = $row2[4];
 															$cuentaindustria = $row2[4];
-															$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Industria y Comercio {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
+															$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Industria y Comercio {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 															if ($_POST['cuentabanco'] == $row2[4]) {
 																$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 															}
@@ -2117,7 +2117,7 @@ date_default_timezone_set("America/Bogota");
 															$valordeb = $totalica;
 															$valordeb_abs = abs($valordeb);
 															$cuentacbr = $cuentacb;
-															$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacbr", "{$_POST['tercero']}", "$row2[5]", "Industria y Comercio {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
+															$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacbr", "{$_POST['tercero']}", "$row2[5]", "Industria y Comercio {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 															if ($_POST['cuentabanco'] == $cuentacbr) {
 																$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 															}
@@ -2137,7 +2137,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = 0;
 																		$valorcred = $totalavisos;
 																		$valorcred_abs = abs($valorcred);
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Avisos y Tableros {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Avisos y Tableros {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																		if ($_POST['cuentabanco'] == $row2[4]) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 																		}
@@ -2145,7 +2145,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalavisos;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Avisos y Tableros {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Avisos y Tableros {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		}
@@ -2167,7 +2167,7 @@ date_default_timezone_set("America/Bogota");
 																	if ($row2[6] == 'S') {
 																		$valorcred = $totalbombe;
 																		$valorcred_abs = abs($valorcred);
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Bomberil {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Bomberil {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																		if ($_POST['cuentabanco'] == $row2[4]) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
 																		}
@@ -2175,7 +2175,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalbombe;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Bomberil {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Bomberil {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		}
@@ -2195,7 +2195,7 @@ date_default_timezone_set("America/Bogota");
 																		$valorcred = $totalantivigact;
 																		$valorcred_abs = abs($valorcred);
 																		$cuentaica = $row2[4];
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentaica", "{$_POST['tercero']}", "$row2[5]", "Anticipo vigencia Actual {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentaica", "{$_POST['tercero']}", "$row2[5]", "Anticipo vigencia Actual {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 
 																		if ($_POST['cuentabanco'] == $cuentaica) {
 																			$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
@@ -2204,7 +2204,7 @@ date_default_timezone_set("America/Bogota");
 																		$valordeb = $totalantivigact;
 																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Anticipo vigencia Actual {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
+																		$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$row2[5]", "Anticipo vigencia Actual {$_POST['modorec']}", (float) "$valordeb_abs", 0.0));
 
 																		if ($_POST['cuentabanco'] == $cuentacbr) {
 																			$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2224,10 +2224,10 @@ date_default_timezone_set("America/Bogota");
 																	$valorcred = $indinteres;
 																	$valorcred_abs = abs($valorcred);
 																	$cuentacbr = $cuentacb;
-																	$draft->add(\App\Accounting\Voucher\VoucherLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Intereses Industria y Comercio {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
+																	$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$row2[4]", "{$_POST['tercero']}", "$row2[5]", "Intereses Industria y Comercio {$_POST['ageliquida']}", 0.0, (float) "$valorcred_abs"));
 																	$valordeb = $indinteres;
 																	$valordeb_abs = abs($valordeb);
-																	$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacbr", "{$_POST['tercero']}", "$row2[5]", "Intereses Industria y Comercio {$_POST['ageliquida']}", (float) "$valordeb_abs", 0.0));
+																	$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacbr", "{$_POST['tercero']}", "$row2[5]", "Intereses Industria y Comercio {$_POST['ageliquida']}", (float) "$valordeb_abs", 0.0));
 																	if ($_POST['cuentabanco'] == $cuentacbr) {
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																	}
@@ -2249,14 +2249,14 @@ date_default_timezone_set("America/Bogota");
 											$cuentaredondeos = $row[0];
 										}
 										if ($diferenciatotal > 0) {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of("{$_POST['cuentabanco']}", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', (float) "$diferencia_abs", 0.0, ['cheque' => '0']));
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentaredondeos", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', 0.0, (float) "$diferencia_abs", ['cheque' => '0']));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("{$_POST['cuentabanco']}", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', (float) "$diferencia_abs", 0.0, ['cheque' => '0']));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentaredondeos", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', 0.0, (float) "$diferencia_abs", ['cheque' => '0']));
 										} else {
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of("{$_POST['cuentabanco']}", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', 0.0, (float) "$diferencia_abs", ['cheque' => '0']));
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentaredondeos", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', (float) "$diferencia_abs", 0.0, ['cheque' => '0']));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("{$_POST['cuentabanco']}", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', 0.0, (float) "$diferencia_abs", ['cheque' => '0']));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentaredondeos", "{$_POST['tercero']}", "$numcc", 'AJUSTE DE REDONDEO', (float) "$diferencia_abs", 0.0, ['cheque' => '0']));
 										}
 									}
-									$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
+									$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
 									if ($resultado['status']) {
 										echo "
 								<script>
@@ -2308,8 +2308,8 @@ date_default_timezone_set("America/Bogota");
 							$consec = $_POST['idcomp'];
 							//***cabecera comprobante
 							/* The voucher (type 5) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-							$voucherKey = new \App\Accounting\Voucher\VoucherKey(5, (int) $consec);
-							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $consec);
+							$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 							for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 								//***** BUSQUEDA INGRESO ********
@@ -2343,7 +2343,7 @@ date_default_timezone_set("America/Bogota");
 												$res = mysqli_query($linkbd, $sql);
 												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												//************ FIN MODIFICACION PPTAL
-												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuenta", "$_POST[tercero]", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valordeb.", (float) "$valorcred"));
+												$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuenta", "$_POST[tercero]", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valordeb.", (float) "$valorcred"));
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
 													$cuentacb = $_POST['cuentacaja'];
@@ -2355,7 +2355,7 @@ date_default_timezone_set("America/Bogota");
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valorcred", 0.0));
+												$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valorcred", 0.0));
 											}
 										}
 										if ($_POST['dcoding'][$x] == $_POST['cobrorecibo'] and $rowc[7] == 'S') {
@@ -2374,7 +2374,7 @@ date_default_timezone_set("America/Bogota");
 												$row = $res instanceof \mysqli_result ? mysqli_fetch_row($res) : null;
 												//****creacion documento presupuesto ingresos
 												//************ FIN MODIFICACION PPTAL
-												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuenta", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valordeb", (float) "$valorcred"));
+												$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuenta", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valordeb", (float) "$valorcred"));
 												//***cuenta caja o banco
 												if ($_POST['modorec'] == 'caja') {
 													$cuentacb = $_POST['cuentacaja'];
@@ -2386,13 +2386,13 @@ date_default_timezone_set("America/Bogota");
 													$cajas = "";
 													$cbancos = $_POST['banco'];
 												}
-												$draft->add(\App\Accounting\Voucher\VoucherLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valorcred", 0.0));
+												$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of("$cuentacb", "{$_POST['tercero']}", "$rowc[5]", 'Ingreso ' . strtoupper($_POST['dncoding'][$x]), (float) "$valorcred", 0.0));
 											}
 										}
 									}
 								}
 							}
-							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
+							$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
 							if ($resultado['status']) {
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se Reflejo de Manera Correcta el Recibo de Caja <img src='imagenes/confirm.png'></center></td></tr></table>";
 							} else {

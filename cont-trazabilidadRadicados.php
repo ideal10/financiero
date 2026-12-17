@@ -4,7 +4,7 @@
  * Trazabilidad documentos radicados stock de almacén now lives at
  * contabilidad/herramientas/estado-comprobantes/trazabilidad-radicados
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/TrazabilidadAlmacenController.php,
- * App\Accounting\WarehouseTraceability), which lists the same rows and
+ * Modules\Contabilidad\TrazabilidadAlmacen), which lists the same rows and
  * exports them to Excel. Only the legacy Trazabilidad menu (which forwards to
  * the new one) links here, so this page only forwards. The code below is
  * kept only as a record.

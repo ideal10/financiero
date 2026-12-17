@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Procesos > Cierre de costos. The balances and the vouchers
  * come from app/Http/Controllers/Contabilidad/Procesos/CierreCostosController.php, which
- * computes them through App\Accounting\CostClosing like the legacy
+ * computes them through Modules\Contabilidad\CierreCostos like the legacy
  * cont-cierrecostos.php.
  *
  * The buttons keep the rules of the legacy page: Generar shows the balances

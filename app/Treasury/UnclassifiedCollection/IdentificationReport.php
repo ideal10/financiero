@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\UnclassifiedCollection;
 
-use App\Accounting\LegacyNames;
+use Modules\Contabilidad\LegacyNames;
 use App\Query;
 use mysqli;
 use RuntimeException;

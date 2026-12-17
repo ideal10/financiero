@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Auxiliares > Balance de prueba por tercero now lives
  * at contabilidad/reportes/balance-prueba-terceros
  * (app/Http/Controllers/Contabilidad/Reportes/BalancePruebaTercerosController.php,
- * App\Accounting\TrialBalanceByThirdParty), which gives the same numbers.
+ * Modules\Contabilidad\BalancePruebaTerceros), which gives the same numbers.
  * No screen links here with parameters, so this page only forwards. The code
  * below is kept only as a record. See docs/es/balance-prueba-terceros.md.
  */

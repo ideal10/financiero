@@ -4,7 +4,7 @@
  * Comprobantes descuadrados now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosController.php,
- * App\Accounting\UnbalancedVouchers), which lists the same rows. No screen
+ * Modules\Contabilidad\ComprobantesDescuadrados), which lists the same rows. No screen
  * links here with parameters, so this page only forwards. The code below is
  * kept only as a record. See docs/es/comprobantes-descuadrados.md.
  */

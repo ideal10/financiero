@@ -1,7 +1,7 @@
 # Escritura de comprobantes
 
 Esta guía describe la única puerta de escritura a `comprobante_cab` y
-`comprobante_det`: `App\Accounting\Voucher\VoucherStore`. Cubre las reglas que
+`comprobante_det`: `Modules\Contabilidad\Comprobante\ComprobanteStore`. Cubre las reglas que
 impone, cómo usarla desde código nuevo y desde pantallas legacy, qué escritores
 quedan por migrar y cómo encontrar los datos malos que ya existen.
 

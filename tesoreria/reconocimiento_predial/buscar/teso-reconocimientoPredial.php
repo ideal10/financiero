@@ -6,12 +6,12 @@
     require '../../../vendor/autoload.php';
 
     use AMS\PropertyTax;
-    use App\Accounting\ClosedPeriod;
-    use App\Accounting\Voucher\HeaderTotals;
-    use App\Accounting\Voucher\InvalidVoucherWrite;
-    use App\Accounting\Voucher\VoucherLine;
-    use App\Accounting\Voucher\VoucherStore;
-    use App\Accounting\Voucher\WriteGuard;
+    use Modules\Contabilidad\PeriodoCerrado;
+    use Modules\Contabilidad\Comprobante\CabeceraTotals;
+    use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+    use Modules\Contabilidad\Comprobante\ComprobanteLine;
+    use Modules\Contabilidad\Comprobante\ComprobanteStore;
+    use Modules\Contabilidad\Comprobante\WriteGuard;
 
     if (session_status() === PHP_SESSION_NONE) {
         /*ini_set('display_errors', '1');
@@ -37,7 +37,7 @@
         private $intComp;
         private $strTercero;
         private $incremento;
-        /** @var list<VoucherLine> the lines of the voucher being built */
+        /** @var list<ComprobanteLine> the lines of the voucher being built */
         private array $arrLineas = [];
         private ?WriteGuard $guard = null;
         public function __construct() {
@@ -69,7 +69,7 @@
                     $total_comp = ceil($total/$grupos_det);
                     $index = 0;
                     // Every group's voucher is written in one transaction: all or none.
-                    $this->guard = WriteGuard::forUser(new ClosedPeriod($this->linkbd), (string) $_SESSION['cedulausu']);
+                    $this->guard = WriteGuard::forUser(new PeriodoCerrado($this->linkbd), (string) $_SESSION['cedulausu']);
                     $this->linkbd->begin_transaction();
                     try {
                     for ($i=0; $i < $total_comp ; $i++) {
@@ -127,7 +127,7 @@
                     }
                         $this->linkbd->commit();
                         $arrResponse = ["status"=>true,"msg"=>"Reconocimiento predial guardado"];
-                    } catch (InvalidVoucherWrite $e) {
+                    } catch (InvalidComprobanteWrite $e) {
                         $this->linkbd->rollback();
                         $arrResponse = ["status"=>false,"msg"=>"No se guardó el reconocimiento predial: ".$e->getMessage()];
                     } catch (\Throwable $e) {
@@ -223,23 +223,23 @@
          * Writes the group's voucher (type 1, the next number of the type, taken
          * by the store under a lock) dated January 15 of the fiscal year.
          *
-         * @throws InvalidVoucherWrite
+         * @throws InvalidComprobanteWrite
          */
         public function guardarComprobante(){
             $strDescripcion = "RECONOCIMIENTO PREDIAL VIGENCIA ".$this->strVigencia;
             $fecha = $this->strVigencia."-01-15";
-            $stored = (new VoucherStore($this->linkbd))->create($this->intComp, null, $fecha, $strDescripcion, $this->arrLineas, HeaderTotals::Zero, $this->guard);
+            $stored = (new ComprobanteStore($this->linkbd))->create($this->intComp, null, $fecha, $strDescripcion, $this->arrLineas, CabeceraTotals::Zero, $this->guard);
             $this->intConsecutivo = $stored->key->number;
             $this->arrLineas = [];
         }
         public function insertCompDetalleDeb($cedula,$cuenta,$valor,$detalle){
             $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-            $this->arrLineas[] = VoucherLine::of((string) $cuenta, (string) $this->strTercero, '01', $detalle, (float) $valor, 0.0, ['cadastral_code' => (string) $cedula]);
+            $this->arrLineas[] = ComprobanteLine::of((string) $cuenta, (string) $this->strTercero, '01', $detalle, (float) $valor, 0.0, ['cadastral_code' => (string) $cedula]);
             return true;
         }
         public function insertCompDetalleCred($cedula,$cuenta,$valor,$detalle){
             $detalle = "RECONOCIMIENTO PREDIAL ".$detalle." VIGENCIA ".$this->strVigencia;
-            $this->arrLineas[] = VoucherLine::of((string) $cuenta, (string) $this->strTercero, '01', $detalle, 0.0, (float) $valor, ['cadastral_code' => (string) $cedula]);
+            $this->arrLineas[] = ComprobanteLine::of((string) $cuenta, (string) $this->strTercero, '01', $detalle, 0.0, (float) $valor, ['cadastral_code' => (string) $cedula]);
             return true;
         }
     }

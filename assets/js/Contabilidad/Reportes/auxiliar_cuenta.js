@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar por cuenta. The ledger comes from
  * app/Http/Controllers/Contabilidad/Reportes/AuxiliarCuentaController.php, which computes it
- * through App\Accounting\AccountLedger like the legacy cont-auxiliarcuenta.php.
+ * through Modules\Contabilidad\AuxiliarCuenta like the legacy cont-auxiliarcuenta.php.
  * Opened with ?cuenta=&fecha=&fecha2= (as the trial balance and the legacy
  * links do, through cont-auxiliarcuenta.php) it generates right away.
  */
@@ -148,7 +148,7 @@ const app = {
             }
         },
 
-        /** The filters as the controller reads them (see App\Accounting\AccountLedger\AccountLedgerRequest). */
+        /** The filters as the controller reads them (see Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaRequest). */
         filtros() {
             const bandera = (valor) => (valor ? "1" : "0");
             return {

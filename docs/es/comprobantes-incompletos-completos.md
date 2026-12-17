@@ -68,7 +68,7 @@ legacy no revisaban permisos.
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\VoucherTotals\VoucherTotalsCalculator`
+Lo calcula `Modules\Contabilidad\TotalesComprobantes\ComprobanteTotalsCalculator`
 (`incomplete()` y `complete()`), con las consultas legacy:
 
 - comprobantes activos (`estado = '1'`) con fecha entre las dos del filtro,
@@ -138,7 +138,7 @@ los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/VoucherTotals/`) cubren cada regla y cada
+Los tests (`tests/Unit/Modules/Contabilidad/TotalesComprobantes/`) cubren cada regla y cada
 error sobre una base desechable.
 
 Además, se ejecutó la lógica de las páginas legacy, con sus consultas tal
@@ -175,12 +175,12 @@ repetirlos dieron cero diferencias:
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/VoucherTotals/`: `VoucherTotalsCalculator`, `VoucherTotalsEntry`, `VoucherTotalsResult` |
-| Tipos de comprobante | `app/Accounting/VoucherTypeCatalog.php` |
-| Filtros | `app/Accounting/VoucherReportRequest.php`, `VoucherReportCriteria.php` |
-| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Cálculo | `modules/Contabilidad/TotalesComprobantes/`: `VoucherTotalsCalculator`, `VoucherTotalsEntry`, `VoucherTotalsResult` |
+| Tipos de comprobante | `modules/Contabilidad/TipoComprobanteCatalog.php` |
+| Filtros | `modules/Contabilidad/ComprobanteReportRequest.php`, `VoucherReportCriteria.php` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controladores | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletosController.php`, `ComprobantesCompletosController.php` |
 | Rutas | `routes/contabilidad.php`: `.../comprobantes-incompletos` y `.../comprobantes-completos` |
 | Vistas | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesIncompletos/reporte.php`, `ComprobantesCompletos/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_incompletos.js`, `comprobantes_completos.js` y el módulo común `reporte_comprobantes.js` |
-| Tests | `tests/Unit/Accounting/VoucherTotals/` |
+| Tests | `tests/Unit/Modules/Contabilidad/TotalesComprobantes/` |

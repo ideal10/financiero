@@ -439,16 +439,16 @@ if (!checkPermisoLegacy("r", "contabilidad/herramientas/reflejar/menu")) {
 
 
 			/* The voucher (type 34) is written through VoucherStore: closed period, balance, closed bank reconciliation. */
-			$voucherKey = new \App\Accounting\Voucher\VoucherKey(34, (int) $numeroAbono);
-			$voucherDraft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaf, (string) $conceptoAbono, replaces: true);
+			$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(34, (int) $numeroAbono);
+			$voucherDraft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, (string) $fechaf, (string) $conceptoAbono, replaces: true);
 			//COMPROBANTE DEBITO
-			$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], '01', (string) $conceptoAbono, (float) $valorContrato, 0.0));
+			$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], '01', (string) $conceptoAbono, (float) $valorContrato, 0.0));
 
 			$sq = "select cuentapuente from tesoparametros";
 			$row = view($sq);
 			//COMPROBANTE CREDITO
-			$voucherDraft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[0]['cuentapuente'], (string) $_POST['tercero'], '01', (string) $conceptoAbono, 0.0, (float) $valorContrato));
-			$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+			$voucherDraft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row[0]['cuentapuente'], (string) $_POST['tercero'], '01', (string) $conceptoAbono, 0.0, (float) $valorContrato));
+			$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 			if (!$resultado['status']) {
 				echo "
 			<script>

@@ -4,7 +4,7 @@
  * Comparar recibo de ingreso (recibo de caja) - contabilidad now lives at
  * contabilidad/herramientas/estado-comprobantes/comparar-recibos-caja
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php,
- * App\Accounting\CashReceiptVoucherComparison), which lists the same rows and
+ * Modules\Contabilidad\ComparacionRecibosCaja), which lists the same rows and
  * exports them to Excel. Only this page and the legacy comparison menus
  * (which forward to the new one) link here, so this page only forwards.
  * The code below is kept only as a record.

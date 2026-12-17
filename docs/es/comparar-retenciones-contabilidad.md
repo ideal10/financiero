@@ -168,7 +168,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/WithholdingComparison/`) cubren cada regla,
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionRetenciones/`) cubren cada regla,
 cada error y cada modo sobre una base desechable, y el Excel.
 
 Además, se ejecutó el código de las dos páginas legacy tal cual (copiado a una
@@ -186,13 +186,13 @@ clic, con comparación estricta; todo igual.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/WithholdingComparison/`: `WithholdingComparisonCalculator`, `WithholdingComparisonEntry`, `WithholdingComparisonMode`, `WithholdingComparisonStatus`, `WithholdingComparisonCriteria` |
-| Excel | `app/Accounting/WithholdingComparison/WithholdingComparisonSpreadsheet.php` |
+| Cálculo | `modules/Contabilidad/ComparacionRetenciones/`: `WithholdingComparisonCalculator`, `WithholdingComparisonEntry`, `WithholdingComparisonMode`, `WithholdingComparisonStatus`, `WithholdingComparisonCriteria` |
+| Excel | `modules/Contabilidad/ComparacionRetenciones/ComparacionRetencionesSpreadsheet.php` |
 | Modo | `App\Treasury\TreasuryParameters::paysThroughPayables()` |
-| Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `WithholdingComparisonCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidadController.php` |
 | Ruta | `routes/contabilidad.php`: `comparar-retenciones` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararRetencionesContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_retenciones_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-orange`, `.status-amber` y `.status-teal` |
-| Tests | `tests/Unit/Accounting/WithholdingComparison/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComparacionRetenciones/` |

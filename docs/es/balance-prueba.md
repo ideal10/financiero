@@ -141,7 +141,7 @@ Los permisos son los de las opciones legacy (permiso `w`):
 
 ## Cómo calcula el balance
 
-Lo calcula `App\Accounting\TrialBalance\TrialBalanceCalculator`.
+Lo calcula `Modules\Contabilidad\BalancePrueba\BalancePruebaCalculator`.
 
 **Saldo anterior.** Es la suma de dos partes:
 
@@ -164,7 +164,7 @@ En las dos partes se excluyen los centros de costo de otras entidades
 
 ## Cómo calcula el auxiliar
 
-Lo calcula `App\Accounting\AccountLedger\AccountLedgerCalculator`.
+Lo calcula `Modules\Contabilidad\AuxiliarCuenta\AuxiliarCuentaCalculator`.
 
 **Saldo anterior.** Toma **toda la historia** antes del periodo, sin los tipos
 100 a 104. Incluye el 7 y el 13. Si la cuenta tiene **más de 8 dígitos**, suma
@@ -236,17 +236,17 @@ tests.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo del balance | `app/Accounting/TrialBalance/`: `TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceResult`, `AccountBalance`, `Amount` |
+| Cálculo del balance | `modules/Contabilidad/BalancePrueba/`: `TrialBalanceCalculator`, `TrialBalanceCriteria`, `TrialBalanceResult`, `AccountBalance`, `Amount` |
 | Filtros y origen del balance | `TrialBalanceRequest`, `TrialBalanceSource` |
 | Exportaciones del balance | `TrialBalanceReport`, `TrialBalancePdf`, `TrialBalanceSpreadsheet` |
-| Cálculo del auxiliar | `app/Accounting/AccountLedger/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
+| Cálculo del auxiliar | `modules/Contabilidad/AuxiliarCuenta/`: `AccountLedgerCalculator`, `AccountLedgerCriteria`, `AccountLedgerResult`, `AccountLedgerEntry` |
 | Filtros y exportaciones del auxiliar | `AccountLedgerRequest`, `AccountLedgerSpreadsheet`, `AccountLedgerPdf` |
-| Compartido | `App\Accounting\AccountSearch` (buscador de cuentas), `App\Accounting\CostCenterRepository` |
+| Compartido | `Modules\Contabilidad\CuentaSearch` (buscador de cuentas), `Modules\Contabilidad\CentroCostoRepository` |
 | Controladores | `app/Http/Controllers/Contabilidad/Reportes/BalancePruebaController.php` y `AuxiliarCuentaController.php` |
 | Rutas | `routes/contabilidad.php`: `contabilidad/reportes/balance-prueba` y `contabilidad/reportes/auxiliar-cuenta` |
 | Vistas | `Vistas/Contabilidad/Reportes/BalancePrueba/reporte.php` y `AuxiliarCuenta/reporte.php` |
 | Vue | `assets/js/Contabilidad/Reportes/balance_prueba.js` y `auxiliar_cuenta.js` |
-| Tests | `tests/Unit/Accounting/TrialBalance/` y `tests/Unit/Accounting/AccountLedger/` |
+| Tests | `tests/Unit/Modules/Contabilidad/BalancePrueba/` y `tests/Unit/Modules/Contabilidad/AuxiliarCuenta/` |
 
 **Montos en pantalla:** se formatean en el servidor con `number_format`. Así los
 medios centavos redondean igual que en la página legacy; en JavaScript a veces

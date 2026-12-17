@@ -58,7 +58,7 @@ revisaba permisos.
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\UnbalancedVouchers\UnbalancedVouchersCalculator`,
+Lo calcula `Modules\Contabilidad\ComprobantesDescuadrados\ComprobantesDescuadradosCalculator`,
 con las tres consultas legacy tal cual, sobre `comprobante_cab` y
 `comprobante_det`:
 
@@ -145,7 +145,7 @@ siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/UnbalancedVouchers/`) cubren cada regla y
+Los tests (`tests/Unit/Modules/Contabilidad/ComprobantesDescuadrados/`) cubren cada regla y
 cada rareza sobre una base desechable.
 
 Además se ejecutó la página legacy original, con su HTML, en el contenedor de
@@ -160,11 +160,11 @@ reflejar.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/UnbalancedVouchers/`: `UnbalancedVouchersCalculator`, `UnbalancedVouchersCriteria`, `UnbalancedVouchersEntry`, `UnbalancedVoucherIssue`, `UnbalancedVouchersResult` |
+| Cálculo | `modules/Contabilidad/ComprobantesDescuadrados/`: `UnbalancedVouchersCalculator`, `UnbalancedVouchersCriteria`, `UnbalancedVouchersEntry`, `UnbalancedVoucherIssue`, `UnbalancedVouchersResult` |
 | Filtros | `UnbalancedVouchersRequest` |
-| Excel | `app/Accounting/VoucherStatus/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
+| Excel | `modules/Contabilidad/EstadoComprobantes/`: `VoucherStatusReport`, `VoucherStatusSpreadsheet` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadradosController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comprobantes-descuadrados` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesDescuadrados/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comprobantes_descuadrados.js` |
-| Tests | `tests/Unit/Accounting/UnbalancedVouchers/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComprobantesDescuadrados/` |

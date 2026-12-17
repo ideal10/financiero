@@ -5,20 +5,20 @@ namespace App\Http\Controllers\Contabilidad\Procesos;
 use App\Http\Controllers\Controller;
 use InvalidArgumentException;
 use Throwable;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferCalculator;
-use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferRecorder;
-use App\Accounting\PropertyTaxTransfer\PropertyTaxTransferRequest;
-use App\Accounting\UserFiscalYear;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\CierrePredial\CierrePredialCalculator;
+use Modules\Contabilidad\CierrePredial\CierrePredialRecorder;
+use Modules\Contabilidad\CierrePredial\CierrePredialRequest;
+use Modules\Contabilidad\VigenciaUsuario;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 
 /**
  * Contabilidad > Procesos > Cierre Predial y Bomberil. Replaces
  * cont-cierrepredial.php; the balances and the voucher lines come from
- * App\Accounting\PropertyTaxTransfer, which reproduces the legacy page. This
+ * Modules\Contabilidad\CierrePredial, which reproduces the legacy page. This
  * controller only reads the request and answers. Like the legacy page,
  * saving recomputes the lines and needs the menu option's write permission.
  */
@@ -70,8 +70,8 @@ class CierrePredialController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'vigencias' => PropertyTaxTransferRequest::fiscalYears((new UserFiscalYear($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'vigencias' => CierrePredialRequest::fiscalYears((new VigenciaUsuario($connection))->of((string) ($_SESSION['cedulausu'] ?? ''))),
+            'centros' => (new CentroCostoRepository($connection))->active(),
         ]);
     }
 
@@ -104,19 +104,19 @@ class CierrePredialController extends Controller
     private function respondTransfer(bool $save): never
     {
         try {
-            $criteria = PropertyTaxTransferRequest::criteria($_POST);
+            $criteria = CierrePredialRequest::criteria($_POST);
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
         $connection = Database::mysqli();
-        $result = (new PropertyTaxTransferCalculator($connection))->transfer($criteria);
+        $result = (new CierrePredialCalculator($connection))->transfer($criteria);
 
         $number = null;
         if ($save) {
             try {
-                $number = (new PropertyTaxTransferRecorder($connection))->record($criteria, $result->lines, WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')));
-            } catch (InvalidVoucherWrite $e) {
+                $number = (new CierrePredialRecorder($connection))->record($criteria, $result->lines, WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')));
+            } catch (InvalidComprobanteWrite $e) {
                 $this->respond(['status' => false, 'msg' => $e->getMessage()]);
             } catch (Throwable $e) {
                 error_log('Cierre predial y bomberil: '.$e->getMessage());

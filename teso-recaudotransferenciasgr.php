@@ -771,9 +771,9 @@ date_default_timezone_set("America/Bogota");
 							$consec = 0;
 							$consec = $idrec;
 							/* The voucher (type 46, the collection's number) is written through VoucherStore, in one transaction with the collection: closed period, balance, unique number. */
-							$voucherKey = new \App\Accounting\Voucher\VoucherKey(46, (int) $consec);
-							\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
-							$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+							$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(46, (int) $consec);
+							\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+							$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 							// DETALLE DEL COMPROBANTE CONTABLE
 
 							//Banco $_POST['banco']
@@ -807,17 +807,17 @@ date_default_timezone_set("America/Bogota");
 								$valordes = $_POST['ddesvalores'][$x];
 
 								$detalleDescuento = "Descuento . $nomDescuento";
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $banco, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, (float) $valordes, 0.0));
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta01, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, 0.0, (float) $valordes));
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuenta03, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, (float) $valordes, 0.0));
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $fuenteRecurso, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, 0.0, (float) $valordes));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $banco, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, (float) $valordes, 0.0));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta01, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, 0.0, (float) $valordes));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuenta03, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, (float) $valordes, 0.0));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $fuenteRecurso, (string) $_POST['tercero'], (string) $_POST['cc'], $detalleDescuento, 0.0, (float) $valordes));
 							}
 							/* A collection without discounts has no accounting lines and gets no voucher. */
 							if ($draft->lines() === []) {
-								\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+								\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 								$resultado = ['status' => true, 'msg' => ''];
 							} else {
-								$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+								$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 							}
 							if (!$resultado['status']) {
 								$linkbd->rollback();
@@ -881,19 +881,19 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "insert into tesorecaudotransferenciasgr (id_recaudo,fecha,vigencia,banco,ncuentaban,concepto,detalleretencion,tercero,cc,valortotal,estado,tipo_mov) values('" . $_POST['ncomp'] . "','$fechaf','" . $vigencia . "','','','" . strtoupper($_POST['descripcion']) . "','','" . $_POST['terceroAReversar'] . "','','" . $_POST['totalc'] . "','R','" . $_POST['tipomovimiento'] . "')";
 						mysqli_query($linkbd, $sqlr);
 						/* The reversal is written through VoucherStore as its own voucher, type 46 + 2000 with the collection's number (it was lines only, without a header, under the original's id_comp). */
-						$voucherKey = (new \App\Accounting\Voucher\VoucherKey(46, (int) $_POST['ncomp']))->reversal();
-						\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['descripcion']));
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+						$voucherKey = (new \Modules\Contabilidad\Comprobante\ComprobanteKey(46, (int) $_POST['ncomp']))->reversal();
+						\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['descripcion']));
+						$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 						$sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp='46' AND numerotipo='" . $_POST['ncomp'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row[2], (string) $row[3], (string) $row[4], 'Reversion ' . $row[5], (float) $row[8], (float) $row[7]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row[2], (string) $row[3], (string) $row[4], 'Reversion ' . $row[5], (float) $row[8], (float) $row[7]));
 						}
 						if ($draft->lines() === []) {
-							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 							$resultado = ['status' => true, 'msg' => ''];
 						} else {
-							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						}
 						if (!$resultado['status']) {
 							$linkbd->rollback();

@@ -107,7 +107,7 @@ no revisaban permisos.
 
 ## Cómo calcula
 
-Lo calcula `App\Accounting\SourceDocumentComparison\SourceDocumentComparisonCalculator`
+Lo calcula `Modules\Contabilidad\ComparacionDocumentoOrigen\ComparacionDocumentoOrigenCalculator`
 con las consultas legacy, preparadas, con la cuenta y las fechas como
 parámetros. La consulta de movimientos es:
 
@@ -247,7 +247,7 @@ siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/SourceDocumentComparison/`) cubren cada
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionDocumentoOrigen/`) cubren cada
 pantalla, cada regla de cruce y cada error sobre una base desechable, y el
 Excel.
 

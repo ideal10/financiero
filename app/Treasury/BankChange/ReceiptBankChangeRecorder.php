@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 
 /**
@@ -20,7 +20,7 @@ final class ReceiptBankChangeRecorder
 {
     public function __construct(
         private readonly ReceiptBankChangeRepository $repository,
-        private readonly ClosedPeriod $closedPeriod,
+        private readonly PeriodoCerrado $closedPeriod,
         private readonly BankAccountDirectory $accounts,
     ) {
     }

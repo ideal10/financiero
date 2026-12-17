@@ -467,7 +467,7 @@ class ObligacionesController extends Controller
                     $this->model->commit();
                     $arrResponse = ["status" => true,"msg" => "Datos guardados.","id" => $id];
                 }
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 $this->model->rollback();
                 $arrResponse = ["status" => false,"msg" => "No se guardó la obligación: ".$e->getMessage()];
             } catch (\Throwable $th) {
@@ -514,7 +514,7 @@ class ObligacionesController extends Controller
                 HelperVarios::auditoria($id, "anular", "", $infoAuditoria);
                 $this->model->commit();
                 $this->response(["status" => true,"msg" => "Se anuló correctamente."]);
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 $this->model->rollback();
                 $this->response(["status" => false,"msg" => "No se anuló la obligación: ".$e->getMessage()]);
             } catch (\Throwable $th) {

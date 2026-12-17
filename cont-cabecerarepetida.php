@@ -4,7 +4,7 @@
  * Cabeceras repetidas now lives at
  * contabilidad/herramientas/estado-comprobantes/cabeceras-repetidas
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CabecerasRepetidasController.php,
- * App\Accounting\VoucherIntegrityChecks), which lists the same rows. No
+ * Modules\Contabilidad\IntegridadComprobantes), which lists the same rows. No
  * screen links here with parameters, so this page only forwards. The code
  * below is kept only as a record. See docs/es/chequeos-comprobantes.md.
  */

@@ -1151,12 +1151,12 @@ date_default_timezone_set("America/Bogota");
 							}
 						}
 						$descripgen = "CAUSACION $id MES $meslnomina";
-						$voucherKey = new \App\Accounting\Voucher\VoucherKey(4, (int) $id);
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, $descripgen);
+						$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(4, (int) $id);
+						$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, $descripgen);
 						for ($x = 0; $x < count($listacuentas); $x++) {
-							$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
+							$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $listacuentas[$x], (string) $listaterceros[$x], (string) $listaccs[$x], (string) $listadetalles[$x], (float) $listadebitos[$x], (float) $listacreditos[$x]));
 						}
-						$resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						if ($resultadoComprobante['status']) {
 							$linkbd->commit();
 							echo "<script>despliegamodalm('visible','3','Registros exitosos:$cex   -   Registros erroneos: $cerr');</script>";

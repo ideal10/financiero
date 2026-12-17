@@ -499,8 +499,8 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				if ($validacionGuardado1 == TRUE) {
-					$voucherKey = new \App\Accounting\Voucher\VoucherKey((int) $codigoComprobante, (int) $codRecaudo);
-					$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fecha, (string) $conceptoDePago);
+					$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey((int) $codigoComprobante, (int) $codRecaudo);
+					$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fecha, (string) $conceptoDePago);
 
 						$sqlServicios = "SELECT id FROM srvservicios ORDER BY id ASC";
 						$resServicios = mysqli_query($linkbd, $sqlServicios);
@@ -576,9 +576,9 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
 
-									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
 								}
 
 								if ($consumo > 0) {
@@ -597,9 +597,9 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
 
-									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
 								}
 
 								if ($contribucion > 0) {
@@ -616,9 +616,9 @@ date_default_timezone_set("America/Bogota");
 										}
 									}
 
-									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
 
-									$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
+									$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
 								}
 
 								if ($acuerdoPago > 0) {
@@ -741,9 +741,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
 									}
 
 									if ($consumo > 0) {
@@ -762,9 +762,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
 									}
 
 									if ($contribucion > 0) {
@@ -781,9 +781,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
 									}
 
 									if ($acuerdoPago > 0) {
@@ -812,9 +812,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo saldo inicial de $row[2] de la factura $numeroFactura", (float) $saldoInicial, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo saldo inicial de $row[2] de la factura $numeroFactura", (float) $saldoInicial, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo saldo inicial de $row[2] de la factura $numeroFactura", 0.0, (float) $saldoInicial));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo saldo inicial de $row[2] de la factura $numeroFactura", 0.0, (float) $saldoInicial));
 									}
 								} else {
 
@@ -918,9 +918,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", (float) $valorCF, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del cargo fijo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCF));
 									}
 
 									if ($consumo > 0) {
@@ -939,9 +939,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", (float) $valorCS, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del consumo de $row[2] de la factura $numeroFactura", 0.0, (float) $valorCS));
 									}
 
 									if ($contribucion > 0) {
@@ -958,9 +958,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", (float) $contribucion, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo de la contribucion de $row[2] de la factura $numeroFactura", 0.0, (float) $contribucion));
 									}
 
 									if ($acuerdoPago > 0) {
@@ -990,9 +990,9 @@ date_default_timezone_set("America/Bogota");
 											}
 										}
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del saldo inicial de $row[2] de la factura $numeroFactura", (float) $saldoInicial, 0.0));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $numeroCuenta, (string) $documento, (string) $row[1], "Pago completo del saldo inicial de $row[2] de la factura $numeroFactura", (float) $saldoInicial, 0.0));
 
-										$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del saldo inicial de $row[2] de la factura $numeroFactura", 0.0, (float) $saldoInicial));
+										$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentaDebito, (string) $documento, (string) $row[1], "Pago completo del saldo inicial de $row[2] de la factura $numeroFactura", 0.0, (float) $saldoInicial));
 									}
 								}
 							}
@@ -1003,10 +1003,10 @@ date_default_timezone_set("America/Bogota");
 
 						if ($draft->lines() === []) {
 							/* Nothing to account for: no voucher is written, as the store refuses an empty one. */
-							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 							$voucherResult = ['status' => true, 'msg' => ''];
 						} else {
-							$voucherResult = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+							$voucherResult = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						}
 
 						if ($voucherResult['status']) {

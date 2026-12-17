@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Procesos > Conciliación bancaria now lives at
  * contabilidad/procesos/conciliacion-bancaria
  * (app/Http/Controllers/Contabilidad/Procesos/ConciliacionBancariaController.php,
- * App\Accounting\BankReconciliation), which works the same way. This page
+ * Modules\Contabilidad\ConciliacionBancaria), which works the same way. This page
  * only forwards the menu option, old links and bookmarks there, with their
  * ?cod=&fec=&fec1= (account and Y-m-d dates). The code below is kept only as a
  * record. See docs/es/conciliacion-bancaria.md.

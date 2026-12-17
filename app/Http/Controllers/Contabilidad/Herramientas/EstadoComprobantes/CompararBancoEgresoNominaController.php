@@ -6,11 +6,11 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
-use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonCalculator;
-use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonEntry;
-use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonSpreadsheet;
-use App\Accounting\VoucherReportRequest;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
+use Modules\Contabilidad\ComparacionBancoEgresoNomina\ComparacionBancoEgresoNominaCalculator;
+use Modules\Contabilidad\ComparacionBancoEgresoNomina\ComparacionBancoEgresoNominaEntry;
+use Modules\Contabilidad\ComparacionBancoEgresoNomina\ComparacionBancoEgresoNominaSpreadsheet;
+use Modules\Contabilidad\ComprobanteReportRequest;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -19,7 +19,7 @@ use App\Storage\Branding;
  * Contabilidad > Herramientas > Estado comprobantes > Comparación >
  * Comparar valor banco - egreso nómina neto. Replaces
  * cont-comparabancoegresonomina.php, which now forwards here; the rows come
- * from App\Accounting\PayrollDisbursementComparison, which reproduces the
+ * from Modules\Contabilidad\ComparacionBancoEgresoNomina, which reproduces the
  * legacy screen. This controller only reads the request and answers.
  */
 class CompararBancoEgresoNominaController extends Controller
@@ -84,25 +84,25 @@ class CompararBancoEgresoNominaController extends Controller
         $this->requirePermission(json: true);
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new PayrollDisbursementComparisonCalculator(Database::mysqli()))->calculate(new DisbursementComparisonCriteria($dateFrom, $dateTo));
-        $this->respond(['status' => true, 'data' => array_map(fn (PayrollDisbursementComparisonEntry $entry): array => $entry->toArray(), $entries)]);
+        $entries = (new ComparacionBancoEgresoNominaCalculator(Database::mysqli()))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo));
+        $this->respond(['status' => true, 'data' => array_map(fn (ComparacionBancoEgresoNominaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
     /**
      * POST the filters of the last Comparar: the Excel of the whole report
-     * (see PayrollDisbursementComparisonSpreadsheet).
+     * (see ComparacionBancoEgresoNominaSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            [$dateFrom, $dateTo] = VoucherReportRequest::dateRange($_POST, $this->today());
+            [$dateFrom, $dateTo] = ComprobanteReportRequest::dateRange($_POST, $this->today());
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -110,11 +110,11 @@ class CompararBancoEgresoNominaController extends Controller
         }
 
         $connection = Database::mysqli();
-        (new PayrollDisbursementComparisonSpreadsheet(
+        (new ComparacionBancoEgresoNominaSpreadsheet(
             Issuer::current($connection),
             $dateFrom,
             $dateTo,
-            (new PayrollDisbursementComparisonCalculator($connection))->calculate(new DisbursementComparisonCriteria($dateFrom, $dateTo)),
+            (new ComparacionBancoEgresoNominaCalculator($connection))->calculate(new ComparacionBancoEgresoCriteria($dateFrom, $dateTo)),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();

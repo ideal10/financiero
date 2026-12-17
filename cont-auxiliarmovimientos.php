@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Movimientos por periodos now lives at
  * contabilidad/reportes/movimientos-periodo
  * (app/Http/Controllers/Contabilidad/Reportes/MovimientosPeriodoController.php,
- * App\Accounting\PeriodMovements), which gives the same lines. The code
+ * Modules\Contabilidad\MovimientosPeriodo), which gives the same lines. The code
  * below is kept only as a record. See docs/es/movimientos-periodo.md.
  */
 header('Location: contabilidad/reportes/movimientos-periodo');

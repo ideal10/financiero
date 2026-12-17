@@ -6,7 +6,7 @@
  * told apart by the source (`fuente`) the view leaves in
  * #fuente-comparacion. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararIngresosContabilidadController.php,
- * which computes it through App\Accounting\IncomeVoucherComparison like the
+ * which computes it through Modules\Contabilidad\ComparacionIngresos like the
  * legacy cont-comparacion-*-contabilidad.php pages, and exports it to Excel
  * with the filters of the last Comparar. Opened with ?fecha=&fecha2= (as the
  * screen leaves its URL after Comparar) it compares right away.

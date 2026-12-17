@@ -17,9 +17,9 @@ namespace {
 namespace Tests\Unit {
     use AMS\ApiException;
     use AMS\PropertyTax;
-    use App\Accounting\ClosedPeriod;
-    use App\Accounting\Voucher\InvalidVoucherWrite;
-    use App\Accounting\Voucher\WriteGuard;
+    use Modules\Contabilidad\PeriodoCerrado;
+    use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+    use Modules\Contabilidad\Comprobante\WriteGuard;
     use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
     use App\Treasury\PropertyTax\Agreements\AgreementPaymentService;
     use PHPUnit\Framework\TestCase;
@@ -278,7 +278,7 @@ namespace Tests\Unit {
             try {
                 $service->record('admin', $this->paymentRequest(391921.0), '2026-11-14', $this->guard());
                 $this->fail('The payment should have been refused.');
-            } catch (InvalidVoucherWrite $e) {
+            } catch (InvalidComprobanteWrite $e) {
                 $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
             }
 
@@ -409,7 +409,7 @@ namespace Tests\Unit {
          */
         private function guard(): WriteGuard
         {
-            return WriteGuard::forUser(new ClosedPeriod($this->con), '1001');
+            return WriteGuard::forUser(new PeriodoCerrado($this->con), '1001');
         }
 
         private function net(string $voucherId, ?string $account = null): float

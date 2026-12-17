@@ -30,14 +30,14 @@ Tiene dos pantallas:
 ### Al anular
 
 1. Pide confirmación ("Esta Seguro de Eliminar el Recibo de Caja No N").
-2. Revisa el periodo cerrado (`bloqueos()`, `App\Accounting\ClosedPeriod`): si
+2. Revisa el periodo cerrado (`bloqueos()`, `Modules\Contabilidad\PeriodoCerrado`): si
    el usuario no puede modificar documentos de la fecha del recibo, responde
    "No Tiene los Permisos para Modificar este Documento".
 3. Rechaza los recibos de abonos a acuerdos de pago y los recibos ya
    anulados ("El recibo N ya está anulado.").
 4. En una transacción:
    1. anula el comprobante tipo 5 del recibo con
-      `App\Accounting\Voucher\VoucherStore`: estado `0` en el encabezado y en
+      `Modules\Contabilidad\Comprobante\ComprobanteStore`: estado `0` en el encabezado y en
       todas sus líneas, **conservando los valores**. Si el recibo no tiene
       comprobante activo, sigue sin él;
    2. reabre lo que pagó: el espejo de predial o la cuota del acuerdo gen-1

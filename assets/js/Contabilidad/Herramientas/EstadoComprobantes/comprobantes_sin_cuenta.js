@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin cuenta contable. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinCuentaController.php,
- * which computes it through App\Accounting\VoucherLineIssues like the legacy
+ * which computes it through Modules\Contabilidad\InconsistenciasDetalle like the legacy
  * cont-compsincuenta.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Buscar) it searches right away.
  */

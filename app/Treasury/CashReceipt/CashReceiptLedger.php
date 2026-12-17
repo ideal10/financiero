@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\CashReceipt;
 
-use App\Accounting\Voucher\VoucherLine;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
 use App\Query;
 use mysqli;
 
@@ -23,7 +23,7 @@ final class CashReceiptLedger
 {
     private string $causationDate = '';
 
-    /** @var list<VoucherLine> */
+    /** @var list<ComprobanteLine> */
     private array $voucherLines = [];
 
     public function __construct(private readonly mysqli $connection)
@@ -100,11 +100,11 @@ final class CashReceiptLedger
      */
     public function voucherLine(PostingContext $context, string $account, string $costCenter, string $detail, int|float|string|null $debit, int|float|string|null $credit, string $cheque = ''): void
     {
-        $this->voucherLines[] = new VoucherLine($account, $context->thirdParty, $costCenter, $detail, self::text($debit), self::text($credit), cheque: $cheque);
+        $this->voucherLines[] = new ComprobanteLine($account, $context->thirdParty, $costCenter, $detail, self::text($debit), self::text($credit), cheque: $cheque);
     }
 
     /**
-     * @return list<VoucherLine> the voucher lines added so far
+     * @return list<ComprobanteLine> the voucher lines added so far
      */
     public function voucherLines(): array
     {

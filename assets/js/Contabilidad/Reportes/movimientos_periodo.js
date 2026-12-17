@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Auxiliares > Movimientos por periodo. The report comes from
  * app/Http/Controllers/Contabilidad/Reportes/MovimientosPeriodoController.php, which computes
- * it through App\Accounting\PeriodMovements like the legacy
+ * it through Modules\Contabilidad\MovimientosPeriodo like the legacy
  * cont-auxiliarmovimientos.php. Opened with ?fecha=&fecha2=&tipocomprobante=
  * (as the screen leaves its URL after Generar) it generates right away.
  */

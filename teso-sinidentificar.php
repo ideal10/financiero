@@ -578,9 +578,9 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						$idcomp = $consec = $_POST['idcomp'];
 						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						/* The voucher (type 27) is written through VoucherStore, in one transaction with the collection: closed period, balance, unique number. */
-						$voucherKey = new \App\Accounting\Voucher\VoucherKey(27, (int) $consec);
-						\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
-						$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+						$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(27, (int) $consec);
+						\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['concepto']));
+						$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							//***** BUSQUEDA INGRESO ********
@@ -596,10 +596,10 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 										if ($rowc[6] == 'N') {
 											$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valordeb = 0;
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 											$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 											$valorcred = 0;
-											$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
+											$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valordeb, (float) $valorcred));
 											$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 										}
 									}
@@ -608,7 +608,7 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 						}
 						$voucherError = null;
 						$linkbd->begin_transaction();
-						$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+						$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 						if (!$resultado['status']) {
 							$linkbd->rollback();
 							$voucherError = $resultado['msg'];
@@ -661,9 +661,9 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 				$sqlr = "UPDATE comrpobante_cab SET estado=0 WHERE numerotipo='$consec' AND tipo_comp='27'";
 				mysqli_query($linkbd, $sqlr);
 				/* The reversal is written through VoucherStore as its own voucher, type 27 + 2000 with the collection's number (it was a type 27 header with estado '2'). */
-				$voucherKey = (new \App\Accounting\Voucher\VoucherKey(27, (int) $consec))->reversal();
-				\App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['descripcion']));
-				$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+				$voucherKey = (new \Modules\Contabilidad\Comprobante\ComprobanteKey(27, (int) $consec))->reversal();
+				\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, strtoupper((string) $_POST['descripcion']));
+				$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
 				for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
@@ -677,17 +677,17 @@ if (!checkPermisoLegacy("w", "teso-sinidentificar")) {
 							if ($rowc[6] == 'N') {
 								$valorcred = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valordeb = 0;
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $rowc[4], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 								$valordeb = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 								$valorcred = 0;
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['cc'], "Reversion de Ingreso por Identificar " . strtoupper($_POST['dncoding'][$x]), (float) $valorcred, (float) $valordeb));
 								$vi = \App\LegacyNumber::of($_POST['dvalores'][$x]) * ($porce / 100);
 							}
 						}
 					}
 				}
 				$linkbd->begin_transaction();
-				$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
+				$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu']);
 				if (!$resultado['status']) {
 					$linkbd->rollback();
 					echo "<script>despliegamodalm('visible','2'," . json_encode($resultado['msg'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";

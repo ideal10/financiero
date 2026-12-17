@@ -279,9 +279,9 @@ date_default_timezone_set("America/Bogota");
                 $sqlr = "INSERT INTO tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('" . $_POST['ncheque'] . "','$ideg','S','')";
                 mysqli_query($linkbd, $sqlr);
                 //***********crear el contabilidad
-                $voucherKey = new \App\Accounting\Voucher\VoucherKey(17, (int) $ideg);
-                \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
-                $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::get($voucherKey);
+                $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(17, (int) $ideg);
+                \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $_POST['concepto'], replaces: true);
+                $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($voucherKey);
                 $estado_cuentas = 0;
                 for ($y = 0; $y < count((array) $_POST['tedet']); $y++) {
                     switch ($_POST['tedet'][$y]) {
@@ -294,13 +294,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], '');
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Empleador", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Salud Empleador", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Salud Empleador", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -314,13 +314,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['salud_empleado']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Funcionario", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Salud Funcionario", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Salud Funcionario", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Salud Funcionario", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -334,13 +334,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['pension_empleado']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo Solidaridad", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Fondo Solidaridad", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Fondo Solidaridad", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Fondo Solidaridad", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -354,13 +354,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['pension_empleado']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Funcionario", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Funcionario", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Pension Funcionario", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Pension Funcionario", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -375,13 +375,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], $_POST['pension_empleador']);
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Pension Empleador", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Pension Empleador", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Pension Empleador", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -396,13 +396,13 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], '');
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales $ncppto", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago parafiscales $ncppto", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     $valorp = $_POST['devalores'][$y];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Parafiscales $ncppto", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco Parafiscales $ncppto", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                     if (trim($_POST['banco']) == '') {
                                         $estado_cuentas++;
                                     }
@@ -443,9 +443,9 @@ date_default_timezone_set("America/Bogota");
                                     }
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = $rret[0];
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $ccosto, "Pago $rowdes[0] $nomdescu", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctaconcepto, (string) $_POST['tercero'], (string) $ccosto, "Pago $rowdes[0] $nomdescu", (float) $vnom, 0.0));
 
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctabanco, (string) $_POST['tercero'], (string) $ccosto, (string) $desdecuento, 0.0, (float) $vnom, ['cheque' => (string) $deschequetransfe]));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctabanco, (string) $_POST['tercero'], (string) $ccosto, (string) $desdecuento, 0.0, (float) $vnom, ['cheque' => (string) $deschequetransfe]));
                                     if (trim($ctaconcepto) == '') {
                                         $estado_cuentas++;
                                     }
@@ -461,19 +461,19 @@ date_default_timezone_set("America/Bogota");
                                     $ctacont1 = cuentascontablesccpet::cuentadebito_egreso($_POST['derecursos'][$y], $_POST['deccs'][$y], $_POST['fechafi'], '');
                                     $ccosto = $_POST['deccs'][$y];
                                     $ncppto = nombrevariblespagonomina($_POST['tedet'][$y]);
-                                    $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $rowdes[0] $ncppto", (float) $vnom, 0.0));
+                                    $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $ctacont1, (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago $rowdes[0] $ncppto", (float) $vnom, 0.0));
                                     if (trim($ctacont1) == '') {
                                         $estado_cuentas++;
                                     }
                                     //***************************
                                     if ($_POST['tipop'] != 'caja') {
                                         $valorp = $_POST['devalores'][$y];
-                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $rowdes[0] $ncppto", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
+                                        $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['banco'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Banco $rowdes[0] $ncppto", 0.0, (float) $vnom, ['cheque' => $_POST['cheque'] . " " . $_POST['ntransfe']]));
                                         if (trim($_POST['banco']) == '') {
                                             $estado_cuentas++;
                                         }
                                     } else {
-                                        $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cb'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Caja " . $_POST['tcta'], 0.0, (float) $vnom));
+                                        $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cb'], (string) $_POST['tercero'], (string) $_POST['deccs'][$y], "Pago Caja " . $_POST['tcta'], 0.0, (float) $vnom));
                                         if (trim($_POST['cb']) == '') {
                                             $estado_cuentas++;
                                         }
@@ -483,16 +483,16 @@ date_default_timezone_set("America/Bogota");
                     }
                 }
                 if ($draft->lines() !== []) {
-                    $resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
+                    $resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], $_POST['estadoc'] != '0');
                 } else {
                     /* Without lines there is no voucher (the store writes no empty voucher): the stored one is removed. */
-                    \App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+                    \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
                     $resultado = ['status' => true, 'msg' => ''];
                     try {
-                        if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
-                            (new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
+                        if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
+                            (new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
                         }
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                         $resultado = ['status' => false, 'msg' => $e->getMessage()];
                     }
                 }

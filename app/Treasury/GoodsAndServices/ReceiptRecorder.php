@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Treasury\GoodsAndServices;
 
-use App\Accounting\Voucher\HeaderTotals;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherLine;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\CabeceraTotals;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteLine;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Audit\AuditLog;
 use App\Query;
@@ -37,7 +37,7 @@ use Throwable;
  * (ReceiptAudit); the legacy screen did not.
  *
  * Unlike the legacy screen, the user's period must be open, everything is
- * saved in one transaction, and the voucher goes through VoucherStore: lines
+ * saved in one transaction, and the voucher goes through ComprobanteStore: lines
  * that do not balance are refused, and a receipt without voucher lines
  * saves no empty voucher.
  */
@@ -56,7 +56,7 @@ final class ReceiptRecorder
     /**
      * @return int the receipt's number
      *
-     * @throws InvalidVoucherWrite when the period is closed to the user or the voucher store refuses the voucher
+     * @throws InvalidComprobanteWrite when the period is closed to the user or the voucher store refuses the voucher
      */
     public function record(Receipt $receipt, WriteGuard $guard, ?AuditContext $audit = null): int
     {
@@ -146,7 +146,7 @@ final class ReceiptRecorder
         }
 
         if ($voucherLines !== []) {
-            (new VoucherStore($this->connection))->create(self::VOUCHER_TYPE, $number, $receipt->date, strtoupper($receipt->concept), $voucherLines, HeaderTotals::Zero, $guard);
+            (new ComprobanteStore($this->connection))->create(self::VOUCHER_TYPE, $number, $receipt->date, strtoupper($receipt->concept), $voucherLines, CabeceraTotals::Zero, $guard);
         }
 
         if ($audit !== null) {
@@ -182,8 +182,8 @@ final class ReceiptRecorder
         );
     }
 
-    private function voucherLine(Receipt $receipt, string $account, string $costCenter, string $detail, float $debit, float $credit): VoucherLine
+    private function voucherLine(Receipt $receipt, string $account, string $costCenter, string $detail, float $debit, float $credit): ComprobanteLine
     {
-        return VoucherLine::of($account, $receipt->thirdParty, $costCenter, $detail, $debit, $credit);
+        return ComprobanteLine::of($account, $receipt->thirdParty, $costCenter, $detail, $debit, $credit);
     }
 }

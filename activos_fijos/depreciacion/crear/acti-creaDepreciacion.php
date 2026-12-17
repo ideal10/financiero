@@ -156,8 +156,8 @@
                     $values_cab_depreciacion = [$consecutivo, $mes, "$vigencia", "$fechaDocumento", "S", "201"];
                     $this->insert($sql_cab_depreciacion, $values_cab_depreciacion);
 
-                    $voucherKey = new \App\Accounting\Voucher\VoucherKey(78, (int) $consecutivo);
-                    $draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, (string) $fechaDocumento, "DEPRECIACION DEL MES $mes del año $vigencia");
+                    $voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(78, (int) $consecutivo);
+                    $draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, (string) $fechaDocumento, "DEPRECIACION DEL MES $mes del año $vigencia");
 
                     //save detalles
                     foreach ($activos as $activo) {
@@ -173,15 +173,15 @@
                             $cuentas = $this->select($sql_cuentas);
                             
                             $extra = ['asset_number' => (float) $activo['placa']];
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas['cuenta_debito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion activo $activo[placa] $nombre", (float) $activo["valorDepreciarMensual"], 0.0, $extra));
-                            $draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $cuentas['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion activo $activo[placa] $nombre", 0.0, (float) $activo["valorDepreciarMensual"], $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentas['cuenta_debito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion activo $activo[placa] $nombre", (float) $activo["valorDepreciarMensual"], 0.0, $extra));
+                            $draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $cuentas['cuenta_credito'], (string) $entidad['nit'], (string) $cuentas['centro_costos'], "Depreciacion activo $activo[placa] $nombre", 0.0, (float) $activo["valorDepreciarMensual"], $extra));
 
                             $sql_update = "UPDATE acticrearact_det SET fechaultdep = ? WHERE placa = $activo[placa]";
                             $value_update = ["$fechaDepreciacion"];
                             $this->update($sql_update, $value_update);
                         }
                     }
-                    $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                    $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::saveForUser($voucherKey, \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
                     if ($resultadoComprobante['status']) {
                         $this->commit();
                         $arrResponse = ["status"=>true];

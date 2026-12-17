@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\UnclassifiedCollection;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherChangeRules;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Treasury\UnclassifiedCollection\Collection;
 use App\Treasury\UnclassifiedCollection\CollectionCatalog;
 use App\Treasury\UnclassifiedCollection\CollectionLine;
@@ -130,8 +130,8 @@ final class CollectionRecorderTest extends TestCase
         try {
             $this->record($con, $this->collection([]));
             $this->fail('It saved without voucher lines.');
-        } catch (InvalidVoucherWrite $e) {
-            $this->assertSame(VoucherChangeRules::NO_LINES, $e->getMessage());
+        } catch (InvalidComprobanteWrite $e) {
+            $this->assertSame(ComprobanteChangeRules::NO_LINES, $e->getMessage());
         }
 
         $this->assertNothingSaved($con);
@@ -178,8 +178,8 @@ final class CollectionRecorderTest extends TestCase
         try {
             $this->record($con, $this->collection(['1000']));
             $this->fail('It booked an older parametrization.');
-        } catch (InvalidVoucherWrite $e) {
-            $this->assertSame(VoucherChangeRules::NO_LINES, $e->getMessage());
+        } catch (InvalidComprobanteWrite $e) {
+            $this->assertSame(ComprobanteChangeRules::NO_LINES, $e->getMessage());
         }
 
         $this->assertNothingSaved($con);
@@ -231,7 +231,7 @@ final class CollectionRecorderTest extends TestCase
         try {
             $this->record($con, $this->collection(['1000']));
             $this->fail('It saved over an active voucher.');
-        } catch (InvalidVoucherWrite) {
+        } catch (InvalidComprobanteWrite) {
         }
 
         $this->assertSame([['0']], $this->rows($con, 'SELECT COUNT(*) FROM tesosinidentificar WHERE id_recaudo = 7'));
@@ -265,7 +265,7 @@ final class CollectionRecorderTest extends TestCase
 
     private function record(mysqli $con, Collection $collection): int
     {
-        return (new CollectionRecorder($con, new CollectionCatalog($con)))->record($collection, WriteGuard::forUser(new ClosedPeriod($con), 'jdoe'), 'Jane Doe');
+        return (new CollectionRecorder($con, new CollectionCatalog($con)))->record($collection, WriteGuard::forUser(new PeriodoCerrado($con), 'jdoe'), 'Jane Doe');
     }
 
     private function assertRefused(mysqli $con, Collection $collection, string $message): void

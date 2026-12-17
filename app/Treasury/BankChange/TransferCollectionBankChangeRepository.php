@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Treasury\BankChange;
 
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherKey;
-use App\Accounting\Voucher\VoucherStore;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteKey;
+use Modules\Contabilidad\Comprobante\ComprobanteStore;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Pagination;
@@ -181,8 +181,8 @@ final class TransferCollectionBankChangeRepository
                 [$request->account->number, $request->account->bankDocument, $current->number, self::MOVEMENT],
             );
             try {
-                (new VoucherStore($this->connection))->reassignLines(new VoucherKey((int) self::VOUCHER_TYPE, (int) $current->number), $voucherAccount, $request->account->account, $guard);
-            } catch (InvalidVoucherWrite $e) {
+                (new ComprobanteStore($this->connection))->reassignLines(new ComprobanteKey((int) self::VOUCHER_TYPE, (int) $current->number), $voucherAccount, $request->account->account, $guard);
+            } catch (InvalidComprobanteWrite $e) {
                 throw new InvalidBankChange($e->getMessage());
             }
             Query::execute(

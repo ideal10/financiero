@@ -5,7 +5,7 @@
  * apart by the source (`fuente`) the view leaves in #fuente-comparacion. The
  * report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararRecibosCajaContabilidadController.php,
- * which computes it through App\Accounting\CashReceiptVoucherComparison like
+ * which computes it through Modules\Contabilidad\ComparacionRecibosCaja like
  * the legacy adm-reciboscaja-cont.php and cont-recibocajasp-cont.php, and
  * exports it to Excel with the filters of the last Comparar. Opened with
  * ?fecha=&fecha2= (as the screen leaves its URL after Comparar) it compares

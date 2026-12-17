@@ -7,7 +7,7 @@ require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
 require __DIR__ . '/../Modelos/Tesoreria/Industria/ContabilidadIcaShared.php';
 
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 
 header('Content-Type: application/json;charset=utf8');
 

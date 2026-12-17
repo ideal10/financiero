@@ -7,7 +7,7 @@
  * contabilidad/herramientas/estado-comprobantes/comparar-traslados-bancarios,
  * comparar-recaudo-terceros and comparar-otros-egresos
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararTesoreriaContabilidadController.php,
- * App\Accounting\TreasuryVoucherComparison). Nothing else calls it. The code
+ * Modules\Contabilidad\ComparacionTesoreria). Nothing else calls it. The code
  * below is kept only as a record.
  * See docs/es/comparar-tesoreria-contabilidad.md.
  */

@@ -4,7 +4,7 @@
  * Comprobantes sin contabilización now lives at
  * contabilidad/herramientas/estado-comprobantes/comprobantes-sin-contabilizacion
  * (app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacionController.php,
- * App\Accounting\UnpostedVouchers), which lists the same rows. Only this page
+ * Modules\Contabilidad\ComprobantesSinContabilizacion), which lists the same rows. Only this page
  * and presu-compsincontabilizacion.php (which fails on PHP 8) post here, so
  * this page only forwards. The code below is kept only as a record. See
  * docs/es/comprobantes-sin-contabilizacion.md.

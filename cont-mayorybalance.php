@@ -3,7 +3,7 @@
  * RETIRED: Contabilidad > Libros oficiales > Libro mayor y balances now lives
  * at contabilidad/reportes/libro-mayor
  * (app/Http/Controllers/Contabilidad/Reportes/LibroMayorController.php,
- * App\Accounting\GeneralLedger), which gives the same accounts and amounts.
+ * Modules\Contabilidad\LibroMayor), which gives the same accounts and amounts.
  * Only the Libros oficiales menu linked here, without parameters, so this
  * page only forwards. The code below is kept only as a record. See
  * docs/es/libros-oficiales.md.

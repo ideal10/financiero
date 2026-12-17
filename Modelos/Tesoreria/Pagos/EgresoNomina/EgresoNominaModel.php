@@ -593,15 +593,15 @@
         public function updateAnular(int $intConsecutivo, string $strUsuario = ""){
             $this->intConsecutivo = $intConsecutivo;
             $conComprobantes = \App\Database::mysqli();
-            $key = new \App\Accounting\Voucher\VoucherKey(17, $this->intConsecutivo);
+            $key = new \Modules\Contabilidad\Comprobante\ComprobanteKey(17, $this->intConsecutivo);
             try {
-                if((new \App\Accounting\Voucher\VoucherReader($conComprobantes))->activeHeaderExists($key)){
-                    (new \App\Accounting\Voucher\VoucherStore($conComprobantes))->annul(
+                if((new \Modules\Contabilidad\Comprobante\ComprobanteReader($conComprobantes))->activeHeaderExists($key)){
+                    (new \Modules\Contabilidad\Comprobante\ComprobanteStore($conComprobantes))->annul(
                         $key,
-                        \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), $strUsuario)
+                        \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($conComprobantes), $strUsuario)
                     );
                 }
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 return $e->getMessage();
             }
             $this->update("UPDATE tesoegresosnomina SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);

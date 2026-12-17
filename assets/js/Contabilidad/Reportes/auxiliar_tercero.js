@@ -1,7 +1,7 @@
 /**
  * Contabilidad > Auxiliares > Auxiliar por tercero. The report comes from
  * app/Http/Controllers/Contabilidad/Reportes/AuxiliarTerceroController.php, which computes it
- * through App\Accounting\ThirdPartyMovements like the legacy
+ * through Modules\Contabilidad\AuxiliarTercero like the legacy
  * cont-auxiliartercero.php. Opened with ?tercero=&fecha=&fecha2=&cc= (as the
  * screen leaves its URL after Generar) it generates right away.
  */

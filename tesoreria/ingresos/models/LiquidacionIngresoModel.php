@@ -106,8 +106,8 @@
          * whose lines insertLiquidacionDet() adds and saveComprobante() writes.
          */
         public function openComprobante(int $intConsecutivo,string $strFecha,string $strConcepto){
-            \App\Accounting\Voucher\LegacyVoucherDrafts::open(
-                new \App\Accounting\Voucher\VoucherKey(26, $intConsecutivo),
+            \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open(
+                new \Modules\Contabilidad\Comprobante\ComprobanteKey(26, $intConsecutivo),
                 $strFecha,
                 $strConcepto
             );
@@ -121,19 +121,19 @@
          * @return array{status: bool, msg: string}
          */
         public function saveComprobante(int $intConsecutivo, string $strCedula){
-            $key = new \App\Accounting\Voucher\VoucherKey(26, $intConsecutivo);
-            if(\App\Accounting\Voucher\LegacyVoucherDrafts::get($key)->lines() === []){
-                \App\Accounting\Voucher\LegacyVoucherDrafts::forget($key);
+            $key = new \Modules\Contabilidad\Comprobante\ComprobanteKey(26, $intConsecutivo);
+            if(\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get($key)->lines() === []){
+                \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($key);
                 return ["status"=>true,"msg"=>""];
             }
             $con = \App\Database::mysqli();
             try {
-                $stored = \App\Accounting\Voucher\LegacyVoucherDrafts::save(
+                $stored = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::save(
                     $key,
                     $con,
-                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strCedula)
+                    \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strCedula)
                 );
-            } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+            } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                 return ["status"=>false,"msg"=>$e->getMessage()];
             }
             $this->update("UPDATE tesosinrecaudos SET id_comp=? WHERE id_recaudo=?",[$stored->headerId,$intConsecutivo]);
@@ -169,7 +169,7 @@
                     $indexConcepto = explode("-",$fuente['concepto'])[0];
                     $idConcepto = $indexConcepto!="" ? $indexConcepto : $ingreso['concepto'];
                     $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
-                    \App\Accounting\Voucher\LegacyVoucherDrafts::get(new \App\Accounting\Voucher\VoucherKey(26, $intConsecLiquid))->addByConcept(
+                    \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::get(new \Modules\Contabilidad\Comprobante\ComprobanteKey(26, $intConsecLiquid))->addByConcept(
                         is_array($arrConcepto) ? $arrConcepto : [],
                         (string) $centroCosto,
                         (float) $data['valor'],
@@ -230,7 +230,7 @@
                     $arrLineas = [];
                     foreach ((is_array($arrDetComp) ? $arrDetComp : []) as $det) {
                         $intNumeroComp = (int) $det['numerotipo'];
-                        $arrLineas[] = \App\Accounting\Voucher\VoucherLine::of(
+                        $arrLineas[] = \Modules\Contabilidad\Comprobante\ComprobanteLine::of(
                             (string) $det['cuenta'],
                             (string) $det['tercero'],
                             (string) $det['centrocosto'],
@@ -243,16 +243,16 @@
                     if($arrLineas !== []){
                         $con = \App\Database::mysqli();
                         try {
-                            $stored = (new \App\Accounting\Voucher\VoucherStore($con))->create(
-                                26 + \App\Accounting\Voucher\VoucherKey::REVERSAL_TYPE_OFFSET,
+                            $stored = (new \Modules\Contabilidad\Comprobante\ComprobanteStore($con))->create(
+                                26 + \Modules\Contabilidad\Comprobante\ComprobanteKey::REVERSAL_TYPE_OFFSET,
                                 $intNumeroComp,
                                 $this->strFecha,
                                 $this->strConcepto,
                                 $arrLineas,
-                                \App\Accounting\Voucher\HeaderTotals::DebitCredit,
-                                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($con), $strCedula)
+                                \Modules\Contabilidad\Comprobante\CabeceraTotals::DebitCredit,
+                                \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($con), $strCedula)
                             );
-                        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        } catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
                             $this->strMsgComprobante = $e->getMessage();
                             return "voucher";
                         }
@@ -299,8 +299,8 @@
          */
         public function anularComprobanteCab(int $intConsecutivo, int $tipoComp, string $strCedula){
             $this->intConsecutivo = $intConsecutivo;
-            return \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(
-                new \App\Accounting\Voucher\VoucherKey($tipoComp, $this->intConsecutivo),
+            return \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(
+                new \Modules\Contabilidad\Comprobante\ComprobanteKey($tipoComp, $this->intConsecutivo),
                 \App\Database::mysqli(),
                 $strCedula
             );

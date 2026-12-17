@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\CostCenterRepository;
-use App\Accounting\LegacyNames;
-use App\Accounting\ThirdPartySearch;
-use App\Accounting\Voucher\InvalidVoucherWrite;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\CentroCostoRepository;
+use Modules\Contabilidad\LegacyNames;
+use Modules\Contabilidad\TerceroSearch;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -134,7 +134,7 @@ class LiquidacionBienesServiciosController extends Controller
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
-            'centros' => (new CostCenterRepository($connection))->active(),
+            'centros' => (new CentroCostoRepository($connection))->active(),
             'retenciones' => $catalog->withholdings(),
             'retenciones_iniciales' => array_map(fn (SettlementWithholding $withholding): array => $withholding->toArray(), $catalog->defaultWithholdings()),
         ]);
@@ -182,7 +182,7 @@ class LiquidacionBienesServiciosController extends Controller
     {
         $this->requirePermission('w', json: true);
 
-        $this->respond(['status' => true, 'data' => (new ThirdPartySearch(Database::mysqli()))->search($this->input('buscar'))]);
+        $this->respond(['status' => true, 'data' => (new TerceroSearch(Database::mysqli()))->search($this->input('buscar'))]);
     }
 
     /**
@@ -234,9 +234,9 @@ class LiquidacionBienesServiciosController extends Controller
 
         $connection = Database::mysqli();
         try {
-            $number = (new SettlementRecorder($connection, new ClosedPeriod($connection), new SettlementCatalog($connection)))
+            $number = (new SettlementRecorder($connection, new PeriodoCerrado($connection), new SettlementCatalog($connection)))
                 ->record(Settlement::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
-        } catch (InvalidSettlement|InvalidVoucherWrite $e) {
+        } catch (InvalidSettlement|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 

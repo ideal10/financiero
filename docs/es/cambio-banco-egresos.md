@@ -58,7 +58,7 @@ Son las de la página legacy, ahora en `App\Treasury\BankChange`:
 | Solo se cambia un egreso **activo** (`estado = 'S'`). | `DisbursementBankDetails::changeBlocker()` |
 | La **causa** del cambio es obligatoria. | `BankChangeRequest::fromInput()` |
 | La cuenta debe ser una cuenta bancaria **activa** (`tesobancosctas.estado = 'S'`), y para **cheque**, una cuenta **corriente**. | `PaymentMethod::accepts()`, `BankChangeRequest::fromInput()` |
-| El **periodo** del egreso debe estar abierto para el usuario (la misma consulta de `bloqueos()`: `dominios` `PERMISO_MODIFICA_DOC`). | `App\Accounting\ClosedPeriod` |
+| El **periodo** del egreso debe estar abierto para el usuario (la misma consulta de `bloqueos()`: `dominios` `PERMISO_MODIFICA_DOC`). | `Modules\Contabilidad\PeriodoCerrado` |
 | Si no cambia ni la cuenta, ni la referencia, ni la forma de pago, no se guarda nada. | `BankChangeRequest::changes()` |
 | Las escrituras (egreso, comprobante, registro y auditoría) se hacen **todas o ninguna**. | `BankChangeRepository::record()` (transacción) |
 | Todo cambio queda en la **auditoría** (Administración › Reportes › Auditoría). | `BankChangeAudit`, `App\Audit\AuditLog` |
@@ -73,7 +73,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el egreso se puede cambiar.
 |---|---|---|
 | Dominio | `app/Treasury/BankChange/` | Reglas, validación, consultas y escritura. Sin `$_POST` ni `$_SESSION`. |
 | Paginación | `app/Pagination.php` | Calcula el `LIMIT` y los botones que dibuja el componente compartido `paginacion`. Sirve para cualquier búsqueda. |
-| Periodo cerrado | `app/Accounting/ClosedPeriod.php` | La versión con consulta preparada de `bloqueos()`. |
+| Periodo cerrado | `modules/Contabilidad/PeriodoCerrado.php` | La versión con consulta preparada de `bloqueos()`. |
 | Controladores | `app/Http/Controllers/Tesoreria/Pagos/CambioBancoEgresoController.php` y `CambioBancoEgresoNominaController.php` | Delgados: leen la petición, llaman a `App\` y responden HTML o JSON. El de nómina hereda del de egresos y solo cambia el libro, las URLs y el título. |
 | Rutas | `routes/tesoreria.php` | `tesoreria/cambio-banco/egresos/...` y `tesoreria/cambio-banco/egresos-nomina/...` (`buscar` y `ver`). |
 | Vistas | `Vistas/Tesoreria/Pagos/CambioBancoEgreso/` | `buscar.php` y `ver.php`, con `headerAdmin` y `footerAdmin`, para las dos pantallas (`$data['nomina']`). |
@@ -177,7 +177,7 @@ La funcionalidad es la misma. Estos cambios son correcciones:
 - **Periodo cerrado:** antes la página no decía nada y no guardaba. Ahora muestra
   el motivo.
 - **Comprobante:** las líneas se mueven con
-  `App\Accounting\Voucher\VoucherStore::reassignLines()`, que exige un
+  `Modules\Contabilidad\Comprobante\ComprobanteStore::reassignLines()`, que exige un
   comprobante activo ("El comprobante no existe" si no lo hay o está anulado)
   y revisa el periodo cerrado con la fecha guardada del comprobante.
 - **Egresos no activos:** antes se podía cambiar un egreso anulado navegando con

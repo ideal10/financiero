@@ -99,7 +99,7 @@
 
             if ($requestKardex > 0 && $requestActoAdministrativo) {
                 /* The voucher (type 51) is annulled through VoucherStore, header and lines, in the same transaction as the entry. */
-                $resultadoComprobante = \App\Accounting\Voucher\LegacyVoucherDrafts::annulForUser(new \App\Accounting\Voucher\VoucherKey(51, (int) $codigo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
+                $resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(51, (int) $codigo), \App\Database::mysqli(), (string) $_SESSION['cedulausu']);
                 if ($resultadoComprobante['status']) {
                     $this->commit();
                     $arrResponse = ["status" => true];

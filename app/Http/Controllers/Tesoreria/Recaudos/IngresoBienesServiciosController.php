@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Tesoreria\Recaudos;
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
@@ -185,10 +185,10 @@ class IngresoBienesServiciosController extends Controller
         try {
             $number = (new ReceiptRecorder($connection, new ReceiptCatalog($connection)))->record(
                 Receipt::fromInput($_POST),
-                WriteGuard::forUser(new ClosedPeriod($connection), (string) ($_SESSION['cedulausu'] ?? '')),
+                WriteGuard::forUser(new PeriodoCerrado($connection), (string) ($_SESSION['cedulausu'] ?? '')),
                 $this->auditContext(),
             );
-        } catch (InvalidReceipt|InvalidVoucherWrite $e) {
+        } catch (InvalidReceipt|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 

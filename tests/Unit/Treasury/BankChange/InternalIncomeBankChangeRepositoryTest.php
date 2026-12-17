@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\BankChange;
 
-use App\Accounting\ClosedPeriod;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\PeriodoCerrado;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Audit\AuditContext;
 use App\Treasury\BankChange\BankAccountDirectory;
 use App\Treasury\BankChange\BankChangeSearch;
@@ -173,7 +173,7 @@ final class InternalIncomeBankChangeRepositoryTest extends TestCase
         $con->query("UPDATE tesosinreciboscaja SET cuentabanco = '111009' WHERE id_recibos = 800");
 
         try {
-            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new ClosedPeriod($con), '1098'));
+            $repository->record($request, $current, '1098', '2026-12-10 09:30:00', WriteGuard::forUser(new PeriodoCerrado($con), '1098'));
             $this->fail('A stale change was saved.');
         } catch (InvalidBankChange $e) {
             $this->assertStringContainsString('cambió mientras lo editaba', $e->getMessage());
@@ -226,7 +226,7 @@ final class InternalIncomeBankChangeRepositoryTest extends TestCase
 
     private function recorder(mysqli $con): InternalIncomeBankChangeRecorder
     {
-        return new InternalIncomeBankChangeRecorder(new InternalIncomeBankChangeRepository($con), new ClosedPeriod($con), new BankAccountDirectory($con));
+        return new InternalIncomeBankChangeRecorder(new InternalIncomeBankChangeRepository($con), new PeriodoCerrado($con), new BankAccountDirectory($con));
     }
 
     private function audit(): AuditContext

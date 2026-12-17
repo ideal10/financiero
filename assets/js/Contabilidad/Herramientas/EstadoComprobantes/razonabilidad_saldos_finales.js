@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Razonabilidad saldos finales. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/RazonabilidadSaldosFinalesController.php,
- * which computes it through App\Accounting\BalanceReasonableness like the
+ * which computes it through Modules\Contabilidad\RazonabilidadSaldos like the
  * legacy cont-razonabilidadsaldofinal.php. Opened with ?fecha=&fecha2=&cc=
  * (as the screen leaves its URL after Generar) it generates right away.
  */

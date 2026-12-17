@@ -2,7 +2,7 @@
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes sin contabilización. The report comes from
  * app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/ComprobantesSinContabilizacionController.php,
- * which computes it through App\Accounting\UnpostedVouchers like the legacy
+ * which computes it through Modules\Contabilidad\ComprobantesSinContabilizacion like the legacy
  * cont-comprobantessincontabilizacion.php. Opened with
  * ?fecha=&fecha2=&tipocomprobante=&compcero= (as the screen leaves its URL
  * after Buscar) it searches right away.

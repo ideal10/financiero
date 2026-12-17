@@ -6,10 +6,10 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use App\Accounting\VoucherLineIssues\VoucherLineIssuesCalculator;
-use App\Accounting\VoucherReportRequest;
-use App\Accounting\VoucherStatus\VoucherStatusReport;
-use App\Accounting\VoucherStatus\VoucherStatusSpreadsheet;
+use Modules\Contabilidad\InconsistenciasDetalle\InconsistenciasDetalleCalculator;
+use Modules\Contabilidad\ComprobanteReportRequest;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusReport;
+use Modules\Contabilidad\EstadoComprobantes\ComprobanteStatusSpreadsheet;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -17,7 +17,7 @@ use App\Storage\Branding;
 /**
  * Contabilidad > Herramientas > Estado comprobantes > Estructura >
  * Comprobantes anulados. Replaces cont-companulados.php, which now forwards here; the rows
- * come from App\Accounting\VoucherLineIssues, which reproduces the legacy
+ * come from Modules\Contabilidad\InconsistenciasDetalle, which reproduces the legacy
  * screen. This controller only reads the request and answers.
  */
 class ComprobantesAnuladosController extends Controller
@@ -69,39 +69,39 @@ class ComprobantesAnuladosController extends Controller
         $today = new DateTimeImmutable('today', new DateTimeZone('America/Bogota'));
         $this->respond([
             'status' => true,
-            'tipos' => (new VoucherLineIssuesCalculator(Database::mysqli()))->voucherTypes(),
+            'tipos' => (new InconsistenciasDetalleCalculator(Database::mysqli()))->voucherTypes(),
             'fecha' => $today->format('Y').'-01-01',
             'fecha2' => $today->format('Y-m-d'),
         ]);
     }
 
     /**
-     * POST the filters (see VoucherReportRequest).
+     * POST the filters (see ComprobanteReportRequest).
      */
     public function getReporte(): void
     {
         $this->requirePermission(json: true);
 
         try {
-            $criteria = VoucherReportRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            $criteria = ComprobanteReportRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $result = (new VoucherLineIssuesCalculator(Database::mysqli()))->annulled($criteria);
+        $result = (new InconsistenciasDetalleCalculator(Database::mysqli()))->annulled($criteria);
         $this->respond(['status' => true, 'data' => $result->toArray()]);
     }
 
     /**
      * POST the filters of the last Buscar: the Excel of the whole report
-     * (see VoucherStatusSpreadsheet).
+     * (see ComprobanteStatusSpreadsheet).
      */
     public function exportar(): void
     {
         $this->requirePermission();
 
         try {
-            $criteria = VoucherReportRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
+            $criteria = ComprobanteReportRequest::criteria($_POST, new DateTimeImmutable('today', new DateTimeZone('America/Bogota')));
         } catch (InvalidArgumentException $e) {
             http_response_code(422);
             echo htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8');
@@ -109,11 +109,11 @@ class ComprobantesAnuladosController extends Controller
         }
 
         $connection = Database::mysqli();
-        $calculator = new VoucherLineIssuesCalculator($connection);
-        (new VoucherStatusSpreadsheet(
+        $calculator = new InconsistenciasDetalleCalculator($connection);
+        (new ComprobanteStatusSpreadsheet(
             Issuer::current($connection),
-            VoucherStatusReport::Annulled,
-            VoucherStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, $calculator->voucherTypes()),
+            ComprobanteStatusReport::Annulled,
+            ComprobanteStatusSpreadsheet::filterLabel($criteria->dateFrom, $criteria->dateTo, $criteria->voucherType, $calculator->voucherTypes()),
             $calculator->annulled($criteria)->toArray(),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),

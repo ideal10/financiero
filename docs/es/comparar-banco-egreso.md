@@ -59,7 +59,7 @@ revisaba permisos.
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\DisbursementComparison\DisbursementComparisonCalculator`, con
+`Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCalculator`, con
 las consultas legacy tal cual:
 
 - egresos con `tipo_mov = '201'` y fecha entre las dos del filtro, en el orden
@@ -113,7 +113,7 @@ los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/DisbursementComparison/`) cubren cada regla
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionBancoEgreso/`) cubren cada regla
 y cada error sobre una base desechable.
 
 Además, se ejecutó la lógica de la página legacy, con sus consultas tal cual,
@@ -128,11 +128,11 @@ montos formateados, color y doble clic. Salieron filas de todos los colores.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/DisbursementComparison/`: `DisbursementComparisonCalculator`, `DisbursementComparisonCriteria`, `DisbursementComparisonEntry`, `DisbursementComparisonStatus` |
-| Filtros | `App\Accounting\VoucherReportRequest::dateRange()` |
+| Cálculo | `modules/Contabilidad/ComparacionBancoEgreso/`: `DisbursementComparisonCalculator`, `DisbursementComparisonCriteria`, `DisbursementComparisonEntry`, `DisbursementComparisonStatus` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgresoController.php` |
 | Ruta | `routes/contabilidad.php`: `contabilidad/herramientas/estado-comprobantes/comparar-banco-egreso` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararBancoEgreso/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_banco_egreso.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend` y `.status-orange`, `.status-amber`, `.status-teal`, `.status-red` |
-| Tests | `tests/Unit/Accounting/DisbursementComparison/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComparacionBancoEgreso/` |

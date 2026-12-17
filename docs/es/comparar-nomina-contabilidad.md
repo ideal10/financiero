@@ -66,7 +66,7 @@ Id muestra el número del documento y entre paréntesis el otro: `id_nom
 (id_aprob)` hasta 2025, `id_aprob (id_nom)` en 2026 y `id_egreso (id_orden)` en
 el egreso. El concepto es el del comprobante (sin comprobante, vacío); en las
 dos pantallas 2026 va seguido de ` - ` y el nombre del tercero, tal como lo da
-`buscatercero()` (`App\Accounting\LegacyNames::thirdParty()`). No hay totales en
+`buscatercero()` (`Modules\Contabilidad\LegacyNames::thirdParty()`). No hay totales en
 pantalla, como en las páginas legacy; el Excel sí los lleva.
 
 **Convenciones:** Diferencias cuando `round(diferencia, 2) != 0`; si además el
@@ -110,7 +110,7 @@ El permiso es el de la opción de menú **Estado comprobantes** (`w` en
 ## Cómo calcula
 
 Lo calcula
-`App\Accounting\PayrollVoucherComparison\PayrollVoucherComparisonCalculator`,
+`Modules\Contabilidad\ComparacionNomina\ComparacionNominaCalculator`,
 con las consultas legacy: una para los documentos y, por cada uno, una para el
 valor del detalle, una para el concepto del comprobante y una para sus sumas
 (más el nombre del tercero, que se lee una vez por tercero). Los números de
@@ -183,7 +183,7 @@ que abren son los mismos. Cambió lo siguiente:
 
 ## Cómo se comprobó
 
-Los tests (`tests/Unit/Accounting/PayrollVoucherComparison/`) cubren cada
+Los tests (`tests/Unit/Modules/Contabilidad/ComparacionNomina/`) cubren cada
 fuente, cada fórmula del valor, cada regla de estado, el filtro Estado y cada
 error sobre una base desechable, y el Excel.
 
@@ -201,12 +201,12 @@ impresos), estado y comprobante que abre.
 
 | Pieza | Archivo |
 |---|---|
-| Cálculo | `app/Accounting/PayrollVoucherComparison/`: `PayrollVoucherComparisonCalculator`, `PayrollVoucherComparisonEntry`, `PayrollVoucherComparisonStatus`, `PayrollVoucherSource` |
-| Excel | `app/Accounting/PayrollVoucherComparison/PayrollVoucherComparisonSpreadsheet.php` |
-| Filtros | `App\Accounting\VoucherReportRequest::dateRange()` y `App\Accounting\DisbursementComparison\DisbursementComparisonCriteria` |
+| Cálculo | `modules/Contabilidad/ComparacionNomina/`: `PayrollVoucherComparisonCalculator`, `PayrollVoucherComparisonEntry`, `PayrollVoucherComparisonStatus`, `PayrollVoucherSource` |
+| Excel | `modules/Contabilidad/ComparacionNomina/ComparacionNominaSpreadsheet.php` |
+| Filtros | `Modules\Contabilidad\ComprobanteReportRequest::dateRange()` y `Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria` |
 | Controlador | `app/Http/Controllers/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidadController.php` (una acción por pantalla; `getReporte` y `exportar` reciben `fuente` y `estado`) |
 | Rutas | `routes/contabilidad.php`: `comparar-liquidacion-nomina-hasta-2025`, `comparar-liquidacion-nomina-2026` y `comparar-egreso-nomina-2026` |
 | Vista | `Vistas/Contabilidad/Herramientas/EstadoComprobantes/CompararNominaContabilidad/reporte.php` |
 | Vue | `assets/js/Contabilidad/Herramientas/EstadoComprobantes/comparar_nomina_contabilidad.js` |
 | Colores y leyenda | `css/style.css`: `.row-status`, `.status-legend`, `.status-amber` y `.status-teal` |
-| Tests | `tests/Unit/Accounting/PayrollVoucherComparison/` |
+| Tests | `tests/Unit/Modules/Contabilidad/ComparacionNomina/` |

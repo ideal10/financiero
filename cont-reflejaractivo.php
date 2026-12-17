@@ -267,8 +267,8 @@ date_default_timezone_set("America/Bogota");
 							$centrocosto = $row["cc"];
 							if ($nuevo != $actual) {
 								/* The order's voucher (type 70) is written through VoucherStore once its assets are read. */
-								$voucherKey = new \App\Accounting\Voucher\VoucherKey(70, (int) $rown[0]);
-								$draft = \App\Accounting\Voucher\LegacyVoucherDrafts::open($voucherKey, $fechaf, (string) $row['nombre'], replaces: true);
+								$voucherKey = new \Modules\Contabilidad\Comprobante\ComprobanteKey(70, (int) $rown[0]);
+								$draft = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::open($voucherKey, $fechaf, (string) $row['nombre'], replaces: true);
 								$nuevo = $actual;
 							}
 							$valor = $row['valor'] + $row['valorcorrec'];
@@ -278,8 +278,8 @@ date_default_timezone_set("America/Bogota");
 							$res1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = $res1 instanceof \mysqli_result ? mysqli_fetch_row($res1) : null;
 							if ($row1[0] != '') {
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $row1[0], (string) $_POST['tercero'], (string) $centrocosto, (string) $row['placa'], (float) $valor, 0.0, ['asset_number' => (float) $row['placa']]));
-								$draft->add(\App\Accounting\Voucher\VoucherLine::of((string) $_POST['cuentact'], (string) $_POST['tercero'], (string) $centrocosto, (string) $row['placa'], 0.0, (float) $valor, ['asset_number' => (float) $row['placa']]));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $row1[0], (string) $_POST['tercero'], (string) $centrocosto, (string) $row['placa'], (float) $valor, 0.0, ['asset_number' => (float) $row['placa']]));
+								$draft->add(\Modules\Contabilidad\Comprobante\ComprobanteLine::of((string) $_POST['cuentact'], (string) $_POST['tercero'], (string) $centrocosto, (string) $row['placa'], 0.0, (float) $valor, ['asset_number' => (float) $row['placa']]));
 							} else {
 								echo "<div class='saludo1'>No Parametrizada: " . $row['placa'] . " - " . $row['nombre'] . "</div>";
 							}
@@ -288,17 +288,17 @@ date_default_timezone_set("America/Bogota");
 					if ($voucherKey !== null) {
 						if ($draft->lines() === []) {
 							/* No lines: no voucher is written, the stored one is deleted. */
-							\App\Accounting\Voucher\LegacyVoucherDrafts::forget($voucherKey);
+							\Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::forget($voucherKey);
 							$resultado = ['status' => true, 'msg' => ''];
-							if ((new \App\Accounting\Voucher\VoucherReader($linkbd))->headerDates($voucherKey) !== []) {
+							if ((new \Modules\Contabilidad\Comprobante\ComprobanteReader($linkbd))->headerDates($voucherKey) !== []) {
 								try {
-									(new \App\Accounting\Voucher\VoucherStore($linkbd))->delete($voucherKey, \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($linkbd), (string) $_SESSION['cedulausu']));
-								} catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+									(new \Modules\Contabilidad\Comprobante\ComprobanteStore($linkbd))->delete($voucherKey, \Modules\Contabilidad\Comprobante\WriteGuard::forUser(new \Modules\Contabilidad\PeriodoCerrado($linkbd), (string) $_SESSION['cedulausu']));
+								} catch (\Modules\Contabilidad\Comprobante\InvalidComprobanteWrite $e) {
 									$resultado = ['status' => false, 'msg' => $e->getMessage()];
 								}
 							}
 						} else {
-							$resultado = \App\Accounting\Voucher\LegacyVoucherDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
+							$resultado = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::reflectForUser($voucherKey, $linkbd, (string) $_SESSION['cedulausu'], true);
 						}
 						if (! $resultado['status']) {
 							$erroresComprobante[] = "Orden $rown[0]: " . $resultado['msg'];

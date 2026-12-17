@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use App\Accounting\Voucher\InvalidVoucherWrite;
-use App\Accounting\Voucher\VoucherChangeRules;
-use App\Accounting\Voucher\WriteGuard;
+use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
+use Modules\Contabilidad\Comprobante\ComprobanteChangeRules;
+use Modules\Contabilidad\Comprobante\WriteGuard;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 
@@ -42,7 +42,7 @@ final class IcaElectronicReceiptTest extends TestCase
     {
         $con = $this->database();
 
-        $this->expectExceptionObject(new InvalidVoucherWrite(VoucherChangeRules::UNBALANCED));
+        $this->expectExceptionObject(new InvalidComprobanteWrite(ComprobanteChangeRules::UNBALANCED));
 
         ica_registrar_recibo_caja($con, $this->settlement(), $this->entries(500.0, 400.0), 1, 'Pago electronico ICA', 500.0, '111005', '2026-12-10', 2026, WriteGuard::amsElectronicPayment());
     }
