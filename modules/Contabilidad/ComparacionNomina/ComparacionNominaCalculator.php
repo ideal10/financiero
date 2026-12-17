@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionNomina;
 
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
 use Modules\Contabilidad\LegacyNames;
-use App\Query;
-use mysqli;
-use RuntimeException;
 
 /**
  * Builds the Comparar liquidación de nómina (hasta 2025 and 2026) and egreso
@@ -41,11 +41,8 @@ final class ComparacionNominaCalculator
     /** The value of any other payroll settlement: the employer's side. */
     private const string EMPLOYER_SIDE = 'SUM(CASE WHEN netopagar != 0 THEN totaldev ELSE 0 END + cajacf + sena + icbf + instecnicos + esap + arp + saludemp + pensionemp)';
 
-    private readonly LegacyNames $names;
-
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db, private readonly LegacyNames $names)
     {
-        $this->names = new LegacyNames($entity);
     }
 
     /**
@@ -79,12 +76,28 @@ final class ComparacionNominaCalculator
         $period = [$criteria->dateFrom, $criteria->dateTo];
 
         try {
-            return match ($source) {
-                ComparacionNominaSource::PayrollSettlement => Query::select($this->entity, "SELECT nom.id_nom, nom.tipo, nom.cc, apr.fecha, apr.id_aprob, apr.id_solicitud FROM humnomina AS nom INNER JOIN humnomina_aprobado as apr ON nom.id_nom = apr.id_nom WHERE apr.estado = 'S' AND apr.fecha BETWEEN ? AND ? ORDER BY nom.id_nom ASC", $period),
-                ComparacionNominaSource::PayrollSettlement2026 => Query::select($this->entity, "SELECT apr.fecha, apr.id_aprob, apr.id_solicitud, apr.tercero, apr.id_nom, hum.tipo, hum.cc FROM humnomina_aprobado AS apr INNER JOIN humnomina AS hum ON hum.id_nom = apr.id_nom WHERE apr.estado = 'S' AND apr.fecha BETWEEN ? AND ? ORDER BY apr.id_aprob DESC", $period),
-                ComparacionNominaSource::PayrollDisbursement2026 => Query::select($this->entity, "SELECT fecha, id_egreso, tercero, id_orden FROM tesoegresosnomina WHERE estado = 'S' AND fecha BETWEEN ? AND ? ORDER BY id_egreso DESC", $period),
+            $query = match ($source) {
+                ComparacionNominaSource::PayrollSettlement => $this->db->table('humnomina as nom')
+                    ->select('nom.id_nom', 'nom.tipo', 'nom.cc', 'apr.fecha', 'apr.id_aprob', 'apr.id_solicitud')
+                    ->join('humnomina_aprobado as apr', 'nom.id_nom', '=', 'apr.id_nom')
+                    ->where('apr.estado', 'S')
+                    ->whereBetween('apr.fecha', $period)
+                    ->orderBy('nom.id_nom'),
+                ComparacionNominaSource::PayrollSettlement2026 => $this->db->table('humnomina_aprobado as apr')
+                    ->select('apr.fecha', 'apr.id_aprob', 'apr.id_solicitud', 'apr.tercero', 'apr.id_nom', 'hum.tipo', 'hum.cc')
+                    ->join('humnomina as hum', 'hum.id_nom', '=', 'apr.id_nom')
+                    ->where('apr.estado', 'S')
+                    ->whereBetween('apr.fecha', $period)
+                    ->orderByDesc('apr.id_aprob'),
+                ComparacionNominaSource::PayrollDisbursement2026 => $this->db->table('tesoegresosnomina')
+                    ->select('fecha', 'id_egreso', 'tercero', 'id_orden')
+                    ->where('estado', 'S')
+                    ->whereBetween('fecha', $period)
+                    ->orderByDesc('id_egreso'),
             };
-        } catch (RuntimeException) {
+
+            return $query->get()->map(fn (object $row): array => (array) $row)->all();
+        } catch (QueryException) {
             return [];
         }
     }
@@ -160,9 +173,9 @@ final class ComparacionNominaCalculator
      */
     private function voucherCategory(ComparacionNominaSource $source): string
     {
-        $type = Query::select($this->entity, 'SELECT id_cat FROM tipo_comprobante WHERE codigo = ?', [$source->voucherType()])[0] ?? null;
+        $type = $this->db->table('tipo_comprobante')->select('id_cat')->where('codigo', $source->voucherType())->get()->first();
 
-        return (string) ($type['id_cat'] ?? '');
+        return (string) ($type->id_cat ?? '');
     }
 
     /**
@@ -170,9 +183,14 @@ final class ComparacionNominaCalculator
      */
     private function voucherConcept(ComparacionNominaSource $source, string $voucherNumber): string
     {
-        $header = Query::select($this->entity, 'SELECT concepto FROM comprobante_cab WHERE tipo_comp = ? AND numerotipo = ?', [$source->voucherType(), $voucherNumber])[0] ?? null;
+        $header = $this->db->table('comprobante_cab')
+            ->select('concepto')
+            ->where('tipo_comp', $source->voucherType())
+            ->where('numerotipo', $voucherNumber)
+            ->get()
+            ->first();
 
-        return (string) ($header['concepto'] ?? '');
+        return (string) ($header->concepto ?? '');
     }
 
     /**
@@ -185,10 +203,16 @@ final class ComparacionNominaCalculator
     {
         try {
             $total = match ($source) {
-                ComparacionNominaSource::PayrollDisbursement2026 => Query::select($this->entity, "SELECT SUM(valor) AS total FROM tesoegresosnomina_det WHERE id_egreso = ? AND estado != 'N'", [$document['id_egreso']])[0]['total'] ?? null,
+                ComparacionNominaSource::PayrollDisbursement2026 => $this->db->table('tesoegresosnomina_det')
+                    ->selectRaw('SUM(valor) AS total')
+                    ->where('id_egreso', $document['id_egreso'])
+                    ->where('estado', '!=', 'N')
+                    ->get()
+                    ->first()
+                    ?->total,
                 default => $this->settlementDetail($source, $document),
             };
-        } catch (RuntimeException) {
+        } catch (QueryException) {
             return 0.0;
         }
 
@@ -211,18 +235,34 @@ final class ComparacionNominaCalculator
                 $formula = self::EMPLOYER_SIDE;
             }
 
-            return Query::select($this->entity, "SELECT {$formula} AS total FROM humnomina_det WHERE id_nom = ? AND estado != 'N'", [$settlement])[0]['total'] ?? null;
+            return $this->settlementTotal($formula, $settlement);
         }
 
         if ($document['tipo'] == 1) {
             if ($document['cc'] == '-1' || $document['cc'] == '-2') {
-                return Query::select($this->entity, 'SELECT '.self::EMPLOYEE_SIDE." AS total FROM humnomina_det WHERE id_nom = ? AND estado != 'N'", [$settlement])[0]['total'] ?? null;
+                return $this->settlementTotal(self::EMPLOYEE_SIDE, $settlement);
             }
 
-            return Query::select($this->entity, 'SELECT '.self::EMPLOYEE_SIDE." AS total FROM humnomina_det WHERE id_nom = ? AND cedulanit = ? AND estado != 'N'", [$settlement, (string) $document['tercero']])[0]['total'] ?? null;
+            return $this->settlementTotal(self::EMPLOYEE_SIDE, $settlement, (string) $document['tercero']);
         }
 
-        return Query::select($this->entity, 'SELECT '.self::EMPLOYER_SIDE." AS total FROM humnomina_det WHERE id_nom = ? AND estado != 'N'", [$settlement])[0]['total'] ?? null;
+        return $this->settlementTotal(self::EMPLOYER_SIDE, $settlement);
+    }
+
+    /**
+     * The sum of the settlement's detail lines that are not annulled, by the
+     * formula, of one employee's lines when the document is given.
+     */
+    private function settlementTotal(string $formula, mixed $settlement, ?string $employeeDocument = null): mixed
+    {
+        return $this->db->table('humnomina_det')
+            ->selectRaw("{$formula} AS total")
+            ->where('id_nom', $settlement)
+            ->when($employeeDocument !== null, fn (Builder $query): Builder => $query->where('cedulanit', $employeeDocument))
+            ->where('estado', '!=', 'N')
+            ->get()
+            ->first()
+            ?->total;
     }
 
     /**
@@ -233,12 +273,14 @@ final class ComparacionNominaCalculator
      */
     private function voucherSums(ComparacionNominaSource $source, string $voucherNumber): array
     {
-        $sums = Query::select(
-            $this->entity,
-            'SELECT SUM(valdebito) AS debit, SUM(valcredito) AS credit FROM comprobante_det WHERE tipo_comp = ? AND numerotipo = ? AND valdebito > 0',
-            [$source->voucherType(), $voucherNumber],
-        )[0] ?? [];
+        $sums = $this->db->table('comprobante_det')
+            ->selectRaw('SUM(valdebito) AS debit, SUM(valcredito) AS credit')
+            ->where('tipo_comp', $source->voucherType())
+            ->where('numerotipo', $voucherNumber)
+            ->where('valdebito', '>', 0)
+            ->get()
+            ->first();
 
-        return [(float) ($sums['debit'] ?? 0), (float) ($sums['credit'] ?? 0)];
+        return [(float) ($sums->debit ?? 0), (float) ($sums->credit ?? 0)];
     }
 }

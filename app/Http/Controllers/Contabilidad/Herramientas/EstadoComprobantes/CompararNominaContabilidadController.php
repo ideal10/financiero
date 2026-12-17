@@ -12,6 +12,7 @@ use Modules\Contabilidad\ComparacionNomina\ComparacionNominaEntry;
 use Modules\Contabilidad\ComparacionNomina\ComparacionNominaSpreadsheet;
 use Modules\Contabilidad\ComparacionNomina\ComparacionNominaSource;
 use Modules\Contabilidad\ComprobanteReportRequest;
+use Modules\Contabilidad\LegacyNames;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
@@ -97,7 +98,7 @@ class CompararNominaContabilidadController extends Controller
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
-        $entries = (new ComparacionNominaCalculator(Database::mysqli()))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $this->onlyDifferences());
+        $entries = (new ComparacionNominaCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $this->onlyDifferences());
         $this->respond(['status' => true, 'data' => array_map(fn (ComparacionNominaEntry $entry): array => $entry->toArray(), $entries)]);
     }
 
@@ -130,7 +131,7 @@ class CompararNominaContabilidadController extends Controller
             $source,
             $dateFrom,
             $dateTo,
-            (new ComparacionNominaCalculator($connection))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $this->onlyDifferences()),
+            (new ComparacionNominaCalculator(Database::connection(), new LegacyNames($connection)))->calculate($source, new ComparacionBancoEgresoCriteria($dateFrom, $dateTo), $this->onlyDifferences()),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->download();
