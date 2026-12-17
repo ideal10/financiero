@@ -2,7 +2,7 @@
 
 The Spanish version is [../es/adr/0001-estructura-de-modulos.md](../es/adr/0001-estructura-de-modulos.md).
 
-- **Status:** Proposed (2026-12-16). The tooling part (artisan, Rector rules moved) is done; the rest is the target and waits for the router and database work in [Adoption status](../architecture.md#adoption-status).
+- **Status:** Accepted (2026-12-17; proposed 2026-12-16). The tooling part (artisan, Rector rules moved) is done. Decided on 2026-12-17: `illuminate/routing` replaces the legacy router completely, every `Controladores/` class moves to `app/Http/Controllers/`, the old automatic URLs keep working through a `Route::fallback`, and `App\<Modulo>` moves module by module. Progress is in [Adoption status](../architecture.md#adoption-status).
 - **Deciders:** financiero maintainers.
 - **Supersedes:** the open points "Eloquent models: open" and "`tools/scaffold` templates need updating" in [architecture.md](../architecture.md).
 

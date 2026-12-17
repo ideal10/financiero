@@ -128,11 +128,14 @@ Restricciones que condicionan el despliegue:
 - **Tenencia.** La conexión PDO de un módulo se construye con
   `App\Database::configFor()`; la resolución del inquilino sigue en `App\Database`.
 - **Controladores que hacen `echo` y `die`.** Los controladores legacy escriben la
-  salida y llaman `die()`; el router de Illuminate espera objetos de respuesta. Es
-  una razón por la que el router aún no se reemplaza.
+  salida y llaman `die()`; el router de Illuminate espera objetos de respuesta. El
+  reemplazo del router los mantiene funcionando sin cambios (un método que no
+  devuelve nada da una respuesta vacía después de su propia salida) y se verifica
+  en el navegador.
 - **Funciones globales.** `illuminate/support` define funciones globales (`env`,
-  `collect`, `value`, `tap`, `with`…). `env` en `app/Helpers.php` ya está protegida
-  con `function_exists`. `view()` en `comun.inc` y `validator()` en
+  `collect`, `value`, `tap`, `with`…). financiero ya no define `env`:
+  `app/Helpers.php` carga `.env` en el repositorio `Env` de Illuminate y todo lee
+  con el `env()` de Illuminate. `view()` en `comun.inc` y `validator()` en
   `Librerias/core/Helpers.php` solo chocarían con las funciones del framework
   completo, que los componentes sueltos no definen. Vuelva a revisarlo al instalar.
 - **Versiones en bloque.** Todos los paquetes `illuminate/*` se mantienen en la misma
@@ -145,15 +148,21 @@ Symfony 8, que ya está en `composer.lock`, pero todavía no se ha corrido
 ## Código `App\<Modulo>` existente
 
 `App\Accounting`, `App\Treasury`, `App\Budget`, … son la lógica de negocio escrita
-cuando `app/` era el hogar de la capa de dominio. Siguen funcionando y conservan sus
-nombres (en inglés): **no** se renombran en bloque. La regla:
+cuando `app/` era el hogar de la capa de dominio. Como decide el
+[ADR 0001](adr/0001-estructura-de-modulos.md), pasan a `Modules\<Modulo>`
+**módulo por módulo**, con los nombres en español del [glosario](nombres-e-idioma.md):
 
-- el código de negocio nuevo va en `modules/`;
-- una funcionalidad nunca queda repartida entre `App\<Modulo>` y `Modules\<Modulo>`;
-- una funcionalidad que se retoca a fondo pasa completa a `modules/`, con un nombre en
-  español del [glosario](nombres-e-idioma.md), en un commit aparte que solo contiene
-  el `git mv` y el cambio de namespace;
-- una corrección pequeña se queda donde está la funcionalidad.
+- cada módulo (o lote de uno grande) se mueve en dos commits propios: primero el
+  `git mv` y el cambio de namespace, luego los nombres de clase; ninguno cambia nada
+  más, y una comparación de tokens lo prueba;
+- orden: Contratacion, Almacen, Planeacion, Presupuesto, Contabilidad (por lotes,
+  primero `Comprobante`), Tesoreria;
+- `Audit`, `Home`, `Help`, `Users`, `Navigation`, `Ideal10` y las carpetas técnicas
+  se quedan en `app/` como núcleo, en inglés;
+- mientras un módulo no se haya movido: el código de negocio nuevo va en
+  `modules/`, una funcionalidad nunca queda repartida entre `App\<Modulo>` y
+  `Modules\<Modulo>`, y una corrección pequeña se queda donde está la
+  funcionalidad.
 
 ## Retirar lo legacy
 
@@ -173,13 +182,12 @@ conectado lo demás:
 | Código de dominio `App\<Modulo>` (en inglés) | Existe: ≈560 archivos, importados por ≈1.277 archivos legacy |
 | Controladores delgados en `Controladores/` + `Rutas/` + `Vistas/` + Vue | Existen y así se construyeron las pantallas recientes; ahora son legacy (controladores) / transitorios (rutas, vistas) |
 | Carpeta `modules/` y entrada PSR-4 `"Modules\\": "modules/"` | **Hecho.** En `composer.json`, `lint`, `lint:check` y `rector.php`; la carpeta solo tiene un `.gitkeep` hasta que llegue el primer módulo |
-| Controladores con namespace en `app/Http/Controllers/` | **El router no los soporta.** `Librerias/core/Router.php` exige un archivo bajo `Controladores/` e instancia una clase global; debe aceptar un nombre de clase, y `Controllers::load()` debe dejar de derivar la ruta de la vista |
-| Rutas explícitas para los endpoints de Vue | Hoy Vue envía a la URL automática `/<Namespace>/<Clase>/<método>`, que no existe para controladores con namespace |
+| Router y controladores | **Lo siguiente.** `illuminate/routing` reemplaza por completo a `Librerias/core/Router.php`; todas las clases de `Controladores/` pasan a `app/Http/Controllers/` (`App\Http\Controllers\…\XController`, sin cambiar su cuerpo); las rutas pasan de `Rutas/` a `routes/<modulo>.php`; las URLs automáticas viejas `/<Namespace>/<Clase>/<método>` siguen funcionando con un `Route::fallback` que resuelve igual, así que ningún archivo Vue ni entrada del menú cambia |
 | `illuminate/database` y compañía | **No instalados**, compatibilidad sin verificar |
 | `artisan` (`App\Console`) | **Hecho.** `./sail php artisan list`; generadores de la estructura de `modules/`, en lugar del `tools/scaffold` eliminado ([ADR 0001](adr/0001-estructura-de-modulos.md)). El controlador generado necesita el cambio del router |
-| Paso de `App\<Modulo>` → `Modules\<Modulo>` | No iniciado; requiere un cambio masivo de namespace (Rector está en el repositorio; sus reglas están en `app/Console/Rector/`) y una corrida de pruebas por módulo |
+| Paso de `App\<Modulo>` → `Modules\<Modulo>` | Decidido, no iniciado: módulo por módulo con comandos de artisan (mapa del glosario, `RenameClassRector` de Rector, verificación por tokens); ver [Código `App\<Modulo>` existente](#código-appmodulo-existente) |
 
-Orden: ahora el cambio del router (la entrada PSR-4, `modules/` y `artisan` ya están), luego el
-componente de base de datos y por último los traslados. Hasta que
-el router acepte controladores con namespace, corrija las funcionalidades existentes
-donde están y pregunte antes de empezar un módulo nuevo.
+Orden: ahora el reemplazo del router (la entrada PSR-4, `modules/` y `artisan` ya
+están), luego los traslados de módulos y después `illuminate/database` con las
+reglas de persistencia del ADR 0001. Hasta que se reemplace el router, corrija las
+funcionalidades existentes donde están y pregunte antes de empezar un módulo nuevo.
