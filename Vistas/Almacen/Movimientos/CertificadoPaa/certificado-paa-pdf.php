@@ -1,6 +1,6 @@
 <?php
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use Modules\Almacen\Adquisiciones\CertificadoPaaPdf;
 use Modules\Almacen\Adquisiciones\CertificadoPaaRepository;
 use App\Pdf\Issuer;

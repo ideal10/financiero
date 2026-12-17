@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\Disbursement;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Query;
 use mysqli;
 use mysqli_sql_exception;

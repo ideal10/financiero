@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\PaymentOrder;
 
-use App\Budget\BudgetBreakdownTables;
+use Modules\Presupuesto\DiscriminacionPresupuestalTables;
 use App\Pdf\DocumentPdf;
 use App\Pdf\Issuer;
 use App\Pdf\TitleCase;
@@ -20,7 +20,7 @@ use App\Pdf\TitleCase;
  */
 final class PaymentOrderPdf extends DocumentPdf
 {
-    use BudgetBreakdownTables;
+    use DiscriminacionPresupuestalTables;
 
     private const float AMOUNT_WIDTH = 28.0;
 

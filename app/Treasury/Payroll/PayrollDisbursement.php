@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Treasury\Payroll;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 
 /**
  * A payroll disbursement (egreso de nómina) as its voucher prints it: the

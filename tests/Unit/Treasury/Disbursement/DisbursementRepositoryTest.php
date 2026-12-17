@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Treasury\Disbursement;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Treasury\Disbursement\Disbursement;
 use App\Treasury\Disbursement\DisbursementRepository;
 use mysqli;

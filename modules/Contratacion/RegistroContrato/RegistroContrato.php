@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Contratacion\RegistroContrato;
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 
 /**
  * A contract registration (registro de contrato) as printed: its key data,

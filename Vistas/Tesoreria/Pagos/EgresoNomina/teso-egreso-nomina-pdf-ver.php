@@ -1,6 +1,6 @@
 <?php
 
-use App\Budget\Signatory;
+use App\Pdf\Signatory;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;

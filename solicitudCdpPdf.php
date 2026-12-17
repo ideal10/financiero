@@ -1,8 +1,8 @@
 <?php
 
-use App\Budget\Cdp\CdpRequestPdf;
-use App\Budget\Cdp\CdpRequestPrintRequest;
-use App\Budget\Cdp\CdpRequestRepository;
+use Modules\Presupuesto\Cdp\SolicitudCdpPdf;
+use Modules\Presupuesto\Cdp\SolicitudCdpPrintRequest;
+use Modules\Presupuesto\Cdp\SolicitudCdpRepository;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use App\Users\UserRepository;
@@ -16,11 +16,11 @@ if (session_status() === PHP_SESSION_NONE) {
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 
-$print = CdpRequestPrintRequest::fromForm($_POST);
+$print = SolicitudCdpPrintRequest::fromForm($_POST);
 
-$pdf = new CdpRequestPdf(
+$pdf = new SolicitudCdpPdf(
     Issuer::current($linkbd),
-    (new CdpRequestRepository($linkbd))->request(
+    (new SolicitudCdpRepository($linkbd))->request(
         $print,
         (new UserRepository($linkbd))->nameByDocument((string) ($_SESSION['cedulausu'] ?? '')),
         Branding::path('imagenes/Firma_Fabian.png'),
