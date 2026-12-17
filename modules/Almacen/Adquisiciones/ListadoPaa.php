@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Inventory\Procurement;
+namespace Modules\Almacen\Adquisiciones;
 
 /**
  * The annual procurement plan (plan anual de adquisiciones) entries listed
  * on its search screen, as exported to PDF and Excel.
  */
-final readonly class ProcurementPlanList
+final readonly class ListadoPaa
 {
     /**
      * @param  list<array{code: string, description: string, startDate: string, duration: string, procurementMethod: string, fundingSource: string, estimatedValue: float, currentYearValue: float, responsible: string, unspscCodes: string}>  $rows
@@ -37,7 +37,7 @@ final readonly class ProcurementPlanList
                 'description' => (string) ($row['descripcion'] ?? ''),
                 'startDate' => self::date((string) ($row['fecha'] ?? '')),
                 'duration' => self::duration((int) ($row['duracion_estimada'] ?? 0), (int) ($row['dias'] ?? 0)),
-                'procurementMethod' => ProcurementMethod::label((string) ($row['nombre_modalidad'] ?? '')),
+                'procurementMethod' => ModalidadSeleccion::label((string) ($row['nombre_modalidad'] ?? '')),
                 'fundingSource' => (string) ($row['nombre_fuente'] ?? ''),
                 'estimatedValue' => (float) ($row['valor_estimado'] ?? 0),
                 'currentYearValue' => (float) ($row['valor_vigencia'] ?? 0),

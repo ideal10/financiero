@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Inventory\Procurement;
+namespace Modules\Almacen\Adquisiciones;
 
 use App\Budget\Signatory;
 use App\Pdf\DocumentPdf;
@@ -16,10 +16,10 @@ use App\Pdf\Palette;
  * the usual ones and at the foot of the last page (one blank card when
  * nobody is set up to sign). A voided certificate carries the voided stamp.
  *
- *     $pdf = new ProcurementPlanCertificatePdf($issuer, $certificate, Branding::logoPath(), 'jdoe', '10.0.0.1', 'Carlos Vega', 'assets/img/anulado.png', [new Signatory('JOSE RICARDO MORALES', 'ALMACENISTA MUNICIPAL')]);
+ *     $pdf = new CertificadoPaaPdf($issuer, $certificate, Branding::logoPath(), 'jdoe', '10.0.0.1', 'Carlos Vega', 'assets/img/anulado.png', [new Signatory('JOSE RICARDO MORALES', 'ALMACENISTA MUNICIPAL')]);
  *     $pdf->render()->Output('certificado_plan_anual_adquisicion_12.pdf', 'I');
  */
-final class ProcurementPlanCertificatePdf extends DocumentPdf
+final class CertificadoPaaPdf extends DocumentPdf
 {
     protected const float SIGNATURE_HEIGHT = 32.0;
 
@@ -30,7 +30,7 @@ final class ProcurementPlanCertificatePdf extends DocumentPdf
      */
     public function __construct(
         Issuer $issuer,
-        private readonly ProcurementPlanCertificate $certificate,
+        private readonly CertificadoPaa $certificate,
         ?string $logoPath = null,
         string $printedBy = '',
         string $ipAddress = '',

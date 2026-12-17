@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Inventory\Procurement;
+namespace Modules\Almacen\Adquisiciones;
 
 /**
  * The printable name of a procurement method (`plan_modalidad_seleccion.nombre`),
  * which the table stores as SECOP-style codes such as CONTRATACION_DIRECTA.
  */
-final class ProcurementMethod
+final class ModalidadSeleccion
 {
     private const array LABELS = [
         'LICITACION' => 'Licitación pública',
