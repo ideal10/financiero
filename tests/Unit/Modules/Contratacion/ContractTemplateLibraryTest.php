@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting;
+namespace Tests\Unit\Modules\Contratacion;
 
-use App\Contracting\ContractTemplate;
-use App\Contracting\ContractTemplateLibrary;
-use App\Contracting\InvalidContractTemplate;
+use Modules\Contratacion\ContractTemplate;
+use Modules\Contratacion\ContractTemplateLibrary;
+use Modules\Contratacion\InvalidContractTemplate;
 use App\Storage;
 use App\Storage\Zone;
 use PHPUnit\Framework\Attributes\DataProvider;

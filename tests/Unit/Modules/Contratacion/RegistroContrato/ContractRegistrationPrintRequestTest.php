@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting\Registration;
+namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
-use App\Contracting\Registration\ContractRegistrationPrintRequest;
+use Modules\Contratacion\RegistroContrato\ContractRegistrationPrintRequest;
 use PHPUnit\Framework\TestCase;
 
 final class ContractRegistrationPrintRequestTest extends TestCase

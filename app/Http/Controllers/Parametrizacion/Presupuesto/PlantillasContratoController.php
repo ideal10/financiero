@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Parametrizacion\Presupuesto;
 
 use App\Http\Controllers\Controller;
-use App\Contracting\ContractTemplate;
-use App\Contracting\ContractTemplateLibrary;
-use App\Contracting\InvalidContractTemplate;
+use Modules\Contratacion\ContractTemplate;
+use Modules\Contratacion\ContractTemplateLibrary;
+use Modules\Contratacion\InvalidContractTemplate;
 
 /**
  * Parametrización > Presupuesto > Plantillas de contratos: each tenant

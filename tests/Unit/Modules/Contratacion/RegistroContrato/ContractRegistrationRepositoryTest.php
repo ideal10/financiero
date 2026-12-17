@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting\Registration;
+namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
-use App\Contracting\Registration\ContractRegistration;
-use App\Contracting\Registration\ContractRegistrationPrintRequest;
-use App\Contracting\Registration\ContractRegistrationRepository;
+use Modules\Contratacion\RegistroContrato\ContractRegistration;
+use Modules\Contratacion\RegistroContrato\ContractRegistrationPrintRequest;
+use Modules\Contratacion\RegistroContrato\ContractRegistrationRepository;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\ThrowawayDatabase;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting\Registration;
+namespace Modules\Contratacion\RegistroContrato;
 
 /**
  * What the contract registration screens (ccp-registroContrato*) post to

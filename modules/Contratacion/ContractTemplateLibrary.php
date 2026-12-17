@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting;
+namespace Modules\Contratacion;
 
 use App\Storage;
 use App\Storage\Disk;

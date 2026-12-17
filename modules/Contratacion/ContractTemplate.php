@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting;
+namespace Modules\Contratacion;
 
 /**
  * The Word templates the contract registration fills in. Each tenant keeps

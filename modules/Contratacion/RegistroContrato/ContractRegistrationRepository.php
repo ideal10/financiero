@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Contracting\Registration;
+namespace Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
 use App\Query;

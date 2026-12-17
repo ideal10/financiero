@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Contracting\Registration;
+namespace Tests\Unit\Modules\Contratacion\RegistroContrato;
 
 use App\Budget\Signatory;
-use App\Contracting\Registration\ContractRegistration;
+use Modules\Contratacion\RegistroContrato\ContractRegistration;
 use PHPUnit\Framework\TestCase;
 
 final class ContractRegistrationTest extends TestCase
