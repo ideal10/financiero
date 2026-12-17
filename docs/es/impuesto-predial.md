@@ -158,7 +158,9 @@ Todos exigen el token de entrada (`ams_require_inbound_token()`).
 
 | Endpoint | Quién llama en AMS | Qué hace | Escribe |
 |---|---|---|---|
-| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Contabiliza un pago eCollect/Wompi como recibo tipo 5; idempotente por `electronic_payment_id` | tablas de recibo, `ams_electronic_payment_vouchers` |
+| `electronic-payment-voucher.php` | `PostElectronicPaymentVoucher` | Contabiliza un pago eCollect/Wompi como recibo tipo 5; idempotente por `electronic_payment_id` y `booking_cycle` (ver abajo) | tablas de recibo, `ams_electronic_payment_vouchers` |
+| `ica-electronic-payment-voucher.php` | `FinancieroIcaLiquidation` | Contabiliza el pago electrónico de una cuota de ICA como recibo tipo 5 y avanza la liquidación (`tesoindustria.pagos`, `P` en la última); idempotente por el pago, `id_industria`, `installment` y `booking_cycle` | tablas de recibo, `tesoindustria`, `ams_ica_payment_vouchers` |
+| `electronic-payment-voucher-reversal.php` | la reversión de un pago electrónico | Deshace cualquiera de los dos: anula el comprobante y el recibo, borra su presupuesto y devuelve la cuota de ICA; `user_document` opcional | las de ambos |
 | `agreement-payment-voucher.php` | `PostAgreementPaymentVoucher` | Tipo 34 a la cuenta puente más un recibo tipo 5 para las vigencias saldadas; idempotente por `payment_consecutive` | comprobantes, tablas de recibo, `ams_agreement_payment_vouchers` |
 | `agreement-payment-voucher-reversal.php` | el mismo | Anula el tipo 34 y sus recibos | las mismas |
 | `forgiveness-vouchers.php` / `-voucher-reversal.php` | `PostSettlementVoucher` | Comprobante tipo 18 / anulación | comprobantes, `ams_settlement_vouchers` |
@@ -174,6 +176,24 @@ Todos exigen el token de entrada (`ams_require_inbound_token()`).
 La solicitud del espejo nombra los valores de cada vigencia como los tipos de
 detalle de AMS (`property`, `fire_department`, `environmental` y sus intereses);
 las claves antiguas `predial`/`bomberil`/`ambiental` se aceptan hasta el corte.
+
+**Ciclos.** AMS puede reversar un pago electrónico y volver a contabilizarlo.
+Numera cada vuelta desde 0 en `booking_cycle` (0 si la contabilización no lo
+trae; la reversión lo exige) y `Modules\Tesoreria\PagoElectronico\ContabilizacionRegistry`
+guarda el último de cada pago:
+
+- contabilizar un pago vigente responde `already_processed` y, si el ciclo es
+  mayor, el registro toma ese ciclo;
+- contabilizar uno reversado solo crea otro recibo con un ciclo mayor; si no,
+  responde `already_reversed`, así un reenvío tardío nunca contabiliza;
+- reversar el ciclo N deshace lo vigente de ese ciclo o de uno menor, nunca de
+  uno mayor. Responde `reversed`, `already_reversed` o `nothing_to_reverse`, o
+  422 con el motivo si se rechaza.
+
+`tesoindustria.pagos` solo cuenta las cuotas, así que una cuota de ICA se
+devuelve únicamente mientras sea la última pagada. Si hay cuotas posteriores
+pagadas, la reversión responde 422 hasta que se reversen, de la última hacia
+atrás.
 
 ### El cliente de AMS (`ams/`)
 
@@ -386,6 +406,8 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | — |
 | `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autocargado | — | — |
+| `modules/Tesoreria/PagoElectronico/ContabilizacionRegistry.php` | autocargado | `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers` | las mismas |
+| `modules/Tesoreria/PagoElectronico/PagoElectronicoReversal.php` | autocargado | `tesoindustria` | `tesoindustria`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `modules/Tesoreria/ParametrosContables.php` | autocargado | `tesoparametros` | — |
 
 ### Endpoints que llama AMS
@@ -397,6 +419,7 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | `api/barcode-configuration.php` | retirado | — | — |
 | `api/cash-receipt.php` | endpoint | — | — |
 | `api/electronic-payment-voucher.php` | endpoint | `ams_electronic_payment_vouchers` | `ams_electronic_payment_vouchers` |
+| `api/electronic-payment-voucher-reversal.php` | endpoint | `ams_electronic_payment_vouchers`, `ams_ica_payment_vouchers`, `tesoindustria` | las mismas, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
 | `api/exemption-voucher-reversal.php` | endpoint | — | — |
 | `api/exemption-vouchers.php` | endpoint | — | — |
 | `api/forgiveness-voucher-reversal.php` | endpoint | — | — |
