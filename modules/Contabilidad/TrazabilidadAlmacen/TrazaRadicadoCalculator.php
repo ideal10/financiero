@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\TrazabilidadAlmacen;
 
-use App\Query;
-use mysqli;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
 
 /**
  * Builds Trazabilidad documentos radicados stock de almacén with the queries
@@ -30,7 +30,7 @@ use RuntimeException;
  */
 final readonly class TrazaRadicadoCalculator
 {
-    public function __construct(private mysqli $entity)
+    public function __construct(private Connection $db)
     {
     }
 
@@ -40,8 +40,14 @@ final readonly class TrazaRadicadoCalculator
     public function calculate(TrazabilidadAlmacenCriteria $criteria): array
     {
         $filings = [];
-        foreach ($this->rows("SELECT id, fecha FROM ccpetdc WHERE fecha BETWEEN ? AND ? AND estado = 'S' ORDER BY id ASC", [$criteria->dateFrom, $criteria->dateTo]) as $filing) {
-            $lines = $this->rows("SELECT SUM(valor) AS total, idrp FROM ccpetdc_detalle WHERE consvigencia = ? AND destino_compra = '01'", [(string) $filing['id']])[0] ?? null;
+        foreach ($this->rows($this->db->table('ccpetdc')->select('id', 'fecha')->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])->where('estado', 'S')->orderBy('id')) as $filing) {
+            $lines = $this->rows(
+                $this->db->table('ccpetdc_detalle')
+                    ->selectRaw('SUM(valor) AS total')
+                    ->addSelect('idrp')
+                    ->where('consvigencia', (string) $filing['id'])
+                    ->where('destino_compra', '01'),
+            )[0] ?? null;
             if ($lines === null || $lines['total'] === null) {
                 continue;
             }
@@ -76,18 +82,25 @@ final readonly class TrazaRadicadoCalculator
     {
         $orders = [];
         $ordersTotal = 0.0;
-        foreach ($this->rows('SELECT id_orden, fecha, valorpagar FROM tesoordenpago WHERE id_rp = ? AND fecha BETWEEN ? AND ? ORDER BY fecha ASC', [$rp, $criteria->dateFrom, $criteria->dateTo]) as $order) {
+        foreach ($this->rows($this->db->table('tesoordenpago')->select('id_orden', 'fecha', 'valorpagar')->where('id_rp', $rp)->whereBetween('fecha', [$criteria->dateFrom, $criteria->dateTo])->orderBy('fecha')) as $order) {
             $ordersTotal += (float) $order['valorpagar'];
             $orders[] = new DocumentoTrazado(TrazaFormat::number($order['id_orden']), (string) $order['fecha'], (float) $order['valorpagar']);
         }
 
         $entries = [];
         $entriesTotal = 0.0;
-        $sql = "SELECT consec, fecha, valortotal FROM almginventario
-                 WHERE codmov = CAST(? AS SIGNED) AND vigenciadoc = ? AND tipomov = 1
-                   AND (tiporeg = '01' OR tiporeg = '02' OR tiporeg = '03' OR tiporeg = '04' OR tiporeg = '05' OR tiporeg = '06')
-                 ORDER BY consec ASC";
-        foreach ($this->rows($sql, [$rp, $criteria->fiscalYear()]) as $entry) {
+        $query = $this->db->table('almginventario')
+            ->select('consec', 'fecha', 'valortotal')
+            ->whereRaw('codmov = CAST(? AS SIGNED)', [$rp])
+            ->where('vigenciadoc', $criteria->fiscalYear())
+            ->where('tipomov', 1)
+            ->where(function (Builder $query): void {
+                foreach (['01', '02', '03', '04', '05', '06'] as $registerType) {
+                    $query->orWhere('tiporeg', $registerType);
+                }
+            })
+            ->orderBy('consec');
+        foreach ($this->rows($query) as $entry) {
             $entriesTotal += (float) $entry['valortotal'];
             $entries[] = new DocumentoTrazado(TrazaFormat::number($entry['consec']), (string) $entry['fecha'], (float) $entry['valortotal']);
         }
@@ -101,14 +114,13 @@ final readonly class TrazaRadicadoCalculator
      * on an entity without warehouse) and went on with no rows, and so does
      * this.
      *
-     * @param  list<string|null>  $parameters
      * @return list<array<string, mixed>>
      */
-    private function rows(string $sql, array $parameters): array
+    private function rows(Builder $query): array
     {
         try {
-            return Query::select($this->entity, $sql, $parameters);
-        } catch (RuntimeException) {
+            return $query->get()->map(fn (object $row): array => (array) $row)->all();
+        } catch (QueryException) {
             return [];
         }
     }
