@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\ComparacionRecibosCaja;
 
-use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
-use App\Query;
 use App\TenantNetwork;
 use Closure;
-use mysqli;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\QueryException;
+use Modules\Contabilidad\ComparacionBancoEgreso\ComparacionBancoEgresoCriteria;
 
 /**
  * Builds the Comparar recibo de ingreso (recibo de caja) and recaudo servicios
@@ -49,7 +49,7 @@ final class ComparacionRecibosCajaCalculator
     /**
      * @param  Closure(): bool|null  $exclusionResolver  whether the excluded receipts apply; by default, whether the tenant network has the entity's database, as the legacy page read it
      */
-    public function __construct(private readonly mysqli $entity, private readonly ?Closure $exclusionResolver = null)
+    public function __construct(private readonly Connection $db, private readonly ?Closure $exclusionResolver = null)
     {
     }
 
@@ -74,8 +74,18 @@ final class ComparacionRecibosCajaCalculator
     private function receipts(ComparacionRecibosCajaSource $source, ComparacionBancoEgresoCriteria $criteria): array
     {
         try {
-            return Query::select($this->entity, $this->receiptsSql($source), [$criteria->dateFrom, $criteria->dateTo]);
-        } catch (RuntimeException) {
+            return $this->receiptsQuery($source)
+                ->where('T.fecha', '>=', $criteria->dateFrom)
+                ->where('T.fecha', '<=', $criteria->dateTo)
+                ->when(
+                    $source === ComparacionRecibosCajaSource::CashReceipt && $this->isExclusionApplied(),
+                    fn (Builder $query): Builder => $query->whereNotIn('T.id_recibos', self::EXCLUDED_RECEIPTS),
+                )
+                ->groupBy('T.id_recibos')
+                ->get()
+                ->map(fn (object $row): array => (array) $row)
+                ->all();
+        } catch (QueryException) {
             return [];
         }
     }
@@ -85,15 +95,13 @@ final class ComparacionRecibosCajaCalculator
      * columns that are not in the group, which a server running
      * ONLY_FULL_GROUP_BY rejects (the production servers do not).
      */
-    private function receiptsSql(ComparacionRecibosCajaSource $source): string
+    private function receiptsQuery(ComparacionRecibosCajaSource $source): Builder
     {
         if ($source === ComparacionRecibosCajaSource::PublicServiceReceipt) {
-            return 'SELECT T.id_recibos, T.valor, T.estado, T.id_comp, T.recaudado FROM servreciboscaja T WHERE T.fecha >= ? AND T.fecha <= ? GROUP BY T.id_recibos';
+            return $this->db->table('servreciboscaja as T')->select('T.id_recibos', 'T.valor', 'T.estado', 'T.id_comp', 'T.recaudado');
         }
 
-        $exclusion = $this->isExclusionApplied() ? ' AND T.id_recibos NOT IN ('.implode(', ', self::EXCLUDED_RECEIPTS).')' : '';
-
-        return "SELECT T.id_recibos, T.valor, T.estado, T.id_comp, T.descripcion FROM tesoreciboscaja T WHERE T.fecha >= ? AND T.fecha <= ?{$exclusion} GROUP BY T.id_recibos";
+        return $this->db->table('tesoreciboscaja as T')->select('T.id_recibos', 'T.valor', 'T.estado', 'T.id_comp', 'T.descripcion');
     }
 
     /**
@@ -105,7 +113,7 @@ final class ComparacionRecibosCajaCalculator
         $isCashReceipt = $source === ComparacionRecibosCajaSource::CashReceipt;
         $treasuryStatus = (string) ($receipt['estado'] ?? '');
 
-        $sums = Query::select($this->entity, $this->voucherSql($isCashReceipt), [$documentId, $source->voucherType()])[0] ?? [];
+        $sums = (array) $this->voucherQuery($isCashReceipt, $documentId, $source->voucherType())->get()->first();
         $debit = (float) ($sums['debit'] ?? 0);
         $credit = (float) ($sums['credit'] ?? 0);
 
@@ -136,13 +144,19 @@ final class ComparacionRecibosCajaCalculator
      * their headers, with the status of whichever header the server reads
      * first (the public services one leaves the credit out).
      */
-    private function voucherSql(bool $isCashReceipt): string
+    private function voucherQuery(bool $isCashReceipt, string $documentId, string $voucherType): Builder
     {
-        $credit = $isCashReceipt ? ', SUM(C.valcredito) AS credit' : '';
-
-        return "SELECT C.numerotipo, SUM(C.valdebito) AS debit, C.cuenta, T.estado AS voucher_status{$credit}
-                  FROM comprobante_det C, comprobante_cab T
-                 WHERE T.numerotipo = C.numerotipo AND T.tipo_comp = C.tipo_comp AND C.numerotipo = ? AND C.tipo_comp = ? AND LEFT(cuenta, 2) = '11'";
+        return $this->db->query()
+            ->fromRaw('comprobante_det C, comprobante_cab T')
+            ->select('C.numerotipo')
+            ->selectRaw('SUM(C.valdebito) AS debit')
+            ->addSelect('C.cuenta', 'T.estado as voucher_status')
+            ->when($isCashReceipt, fn (Builder $query): Builder => $query->selectRaw('SUM(C.valcredito) AS credit'))
+            ->whereColumn('T.numerotipo', 'C.numerotipo')
+            ->whereColumn('T.tipo_comp', 'C.tipo_comp')
+            ->where('C.numerotipo', $documentId)
+            ->where('C.tipo_comp', $voucherType)
+            ->whereRaw("LEFT(cuenta, 2) = '11'");
     }
 
     /**
@@ -152,9 +166,9 @@ final class ComparacionRecibosCajaCalculator
      */
     private function voucherCategory(ComparacionRecibosCajaSource $source): string
     {
-        $type = Query::select($this->entity, 'SELECT id_cat FROM tipo_comprobante WHERE codigo = ?', [$source->openedVoucherType()])[0] ?? null;
+        $type = $this->db->table('tipo_comprobante')->select('id_cat')->where('codigo', $source->openedVoucherType())->get()->first();
 
-        return (string) ($type['id_cat'] ?? '');
+        return (string) ($type->id_cat ?? '');
     }
 
     private function isExclusionApplied(): bool
