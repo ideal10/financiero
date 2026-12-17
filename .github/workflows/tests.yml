@@ -20,7 +20,31 @@ jobs:
     name: PHPUnit
     runs-on: ubuntu-latest
 
+    # The database tests (Tests\Unit\ThrowawayDatabase) are skipped without these.
+    env:
+      PROPERTY_TAX_TEST_DB_HOST: 127.0.0.1
+      PROPERTY_TAX_TEST_DB_PORT: "3306"
+      PROPERTY_TAX_TEST_DB_USER: root
+      PROPERTY_TAX_TEST_DB_PASSWORD: testing
+
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: testing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
     steps:
+      # As compose.yaml and production: the legacy code relies on the non-strict mode.
+      - name: Turn off MariaDB's strict mode
+        run: docker exec "${{ job.services.mariadb.id }}" mariadb -uroot -ptesting -e "SET GLOBAL sql_mode = 'NO_ENGINE_SUBSTITUTION'"
+
       - name: Checkout
         uses: actions/checkout@v4
 
