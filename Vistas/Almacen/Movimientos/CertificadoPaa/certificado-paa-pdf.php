@@ -1,15 +1,15 @@
 <?php
 
 use App\Budget\Signatory;
-use App\Inventory\Procurement\ProcurementPlanCertificatePdf;
-use App\Inventory\Procurement\ProcurementPlanCertificateRepository;
+use Modules\Almacen\Adquisiciones\CertificadoPaaPdf;
+use Modules\Almacen\Adquisiciones\CertificadoPaaRepository;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 use App\Users\UserRepository;
 
 $linkbd = App\Database::mysqli();
 
-$certificate = (new ProcurementPlanCertificateRepository($linkbd))->certificate((int) ($data['id'] ?? 0));
+$certificate = (new CertificadoPaaRepository($linkbd))->certificate((int) ($data['id'] ?? 0));
 if ($certificate === null) {
     die();
 }
@@ -18,7 +18,7 @@ $signature = ['firma' => $certificate::SIGNATURE, 'consecutivo' => $certificate-
 setFirmaPdf($signature);
 $signatories = array_map(Signatory::fromSignedDocumentRow(...), getFirmaPdf($signature));
 
-$pdf = new ProcurementPlanCertificatePdf(
+$pdf = new CertificadoPaaPdf(
     Issuer::current($linkbd),
     $certificate,
     Branding::logoPath(),

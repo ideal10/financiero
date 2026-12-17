@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit\Inventory\Procurement;
+namespace Tests\Unit\Modules\Almacen\Adquisiciones;
 
-use App\Inventory\Procurement\ProcurementPlanCertificate;
+use Modules\Almacen\Adquisiciones\CertificadoPaa;
 use PHPUnit\Framework\TestCase;
 
-final class ProcurementPlanCertificateTest extends TestCase
+final class CertificadoPaaTest extends TestCase
 {
     public function test_it_states_what_it_certifies(): void
     {
@@ -26,9 +26,9 @@ final class ProcurementPlanCertificateTest extends TestCase
     /**
      * @param  list<array{code: string, name: string, entersWarehouse: bool}>  $products
      */
-    public static function certificate(string $status = 'S', array $products = []): ProcurementPlanCertificate
+    public static function certificate(string $status = 'S', array $products = []): CertificadoPaa
     {
-        return new ProcurementPlanCertificate(
+        return new CertificadoPaa(
             number: '12',
             fiscalYear: '2026',
             date: '14/01/2026',

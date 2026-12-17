@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Inventory\Procurement;
+namespace Modules\Almacen\Adquisiciones;
 
 use App\Pdf\Issuer;
 use App\Pdf\ListingPdf;
@@ -13,10 +13,10 @@ use App\Pdf\ListingPdf;
  * estimated duration, procurement method, funding source, estimated and
  * current-year values and responsible, and the totals.
  *
- *     $pdf = (new ProcurementPlanListPdf($issuer, $list, '05/12/2026', Branding::logoPath(), 'jdoe', '10.0.0.1', '05/12/2026 10:30'))->build();
- *     $pdf->render()->Output(ProcurementPlanListPdf::FILE_NAME, 'I');
+ *     $pdf = (new ListadoPaaPdf($issuer, $list, '05/12/2026', Branding::logoPath(), 'jdoe', '10.0.0.1', '05/12/2026 10:30'))->build();
+ *     $pdf->render()->Output(ListadoPaaPdf::FILE_NAME, 'I');
  */
-final readonly class ProcurementPlanListPdf
+final readonly class ListadoPaaPdf
 {
     public const string FILE_NAME = 'plan_anual_adquisiciones.pdf';
 
@@ -25,7 +25,7 @@ final readonly class ProcurementPlanListPdf
      */
     public function __construct(
         private Issuer $issuer,
-        private ProcurementPlanList $list,
+        private ListadoPaa $list,
         private string $date,
         private ?string $logoPath = null,
         private string $printedBy = '',

@@ -1,7 +1,7 @@
 <?php
 
-use App\Inventory\Procurement\ProcurementPlanList;
-use App\Inventory\Procurement\ProcurementPlanListPdf;
+use Modules\Almacen\Adquisiciones\ListadoPaa;
+use Modules\Almacen\Adquisiciones\ListadoPaaPdf;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
 
@@ -22,13 +22,13 @@ $data = json_decode((string) ($_POST['data'] ?? '[]'), true);
 
 $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
 
-$pdf = (new ProcurementPlanListPdf(
+$pdf = (new ListadoPaaPdf(
     Issuer::current($linkbd),
-    ProcurementPlanList::fromScreen(is_array($data) ? $data : []),
+    ListadoPaa::fromScreen(is_array($data) ? $data : []),
     $now->format('d/m/Y'),
     Branding::logoPath(),
     (string) ($_SESSION['nickusu'] ?? ''),
     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
     $now->format('d/m/Y H:i'),
 ))->build();
-$pdf->render()->Output(ProcurementPlanListPdf::FILE_NAME, 'I');
+$pdf->render()->Output(ListadoPaaPdf::FILE_NAME, 'I');
