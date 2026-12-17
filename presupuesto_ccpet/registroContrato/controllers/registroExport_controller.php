@@ -13,7 +13,7 @@
 
                 $pdf = new Modules\Contratacion\RegistroContrato\RegistroContratoPdf(
                     App\Pdf\Issuer::current($linkbd),
-                    (new Modules\Contratacion\RegistroContrato\RegistroContratoRepository($linkbd))->registration($print, $printedBy),
+                    (new Modules\Contratacion\RegistroContrato\RegistroContratoRepository(App\Database::connection()))->registration($print, $printedBy),
                     App\Storage\Branding::logoPath(),
                     (string) ($_SESSION['nickusu'] ?? ''),
                     (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
