@@ -19,6 +19,7 @@ final class SampleController extends Controller
     public function __construct(private readonly SampleGreeting $greeting)
     {
         $this->middleware(SampleMiddleware::class)->only('guarded');
+        $this->middleware('menu:demo/opcion')->only('inject');
     }
 
     /** @return array<string, mixed> */
@@ -30,7 +31,7 @@ final class SampleController extends Controller
     /** @return array<string, mixed> */
     public function inject(Request $request, string $id): array
     {
-        return ['id' => $id, 'method' => $request->getMethod()];
+        return ['id' => $id, 'method' => $request->getMethod(), 'permisos' => $_SESSION['permisos'] ?? null];
     }
 
     /** @return array<string, int> */

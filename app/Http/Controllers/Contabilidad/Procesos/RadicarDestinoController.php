@@ -37,6 +37,7 @@ class RadicarDestinoController extends Controller
     public function __construct()
     {
         parent::__construct();
+        $this->middleware('menu:contabilidad/procesos/radicar-destino/buscar');
         $input = !empty($_POST) ? $_POST : json_decode((string) file_get_contents('php://input'), true);
         $this->request = is_array($input) ? $input : [];
     }

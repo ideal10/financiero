@@ -11,6 +11,7 @@ use Exception;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:informes/tesoreria/informe-cargue-contratos/reporte');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

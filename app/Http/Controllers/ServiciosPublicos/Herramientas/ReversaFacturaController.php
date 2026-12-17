@@ -10,6 +10,7 @@ use Exception;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:servicios-publicos/herramientas/reversa-factura/buscar');
             if(empty($_SESSION)){
                 header("location: ".URL);
                 die();

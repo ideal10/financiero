@@ -12,6 +12,7 @@ class ReversionLiquidacionIcaController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/ica/reversion-liquidacion-ica/crear');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

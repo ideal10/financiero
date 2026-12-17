@@ -11,6 +11,7 @@ use HelperPaginacion;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:presupuesto/procesos/creacion-rubros/crear');
             if(empty($_SESSION)){
                 header("location: ".URL);
                 die();

@@ -10,6 +10,7 @@ use Exception;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:parametrizacion/contabilidad/estados-financieros/menu');
             if(empty($_SESSION)){
                 header("location: ".URL);
                 die();

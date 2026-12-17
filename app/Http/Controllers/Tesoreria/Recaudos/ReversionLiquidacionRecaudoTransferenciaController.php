@@ -12,6 +12,7 @@ class ReversionLiquidacionRecaudoTransferenciaController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/liquidaciones/reversion-liquidacion-recaudo-transferencia/crear');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

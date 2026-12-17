@@ -42,8 +42,8 @@ Route::any('presupuesto/procesos/acto-administrativo/buscar', [ActoAdministrativ
 //Modificaciones
 Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/crear/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'crear']);
 Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/buscar/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'buscar']);
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/pdf/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'pdf']);
-Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/excel/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'excel']);
+Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/pdf/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'pdf'])->middleware('menu:presupuesto/procesos/modificacion-programacion-presupuestal/crear');
+Route::any('presupuesto/procesos/modificacion-programacion-presupuestal/excel/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'excel'])->middleware('menu:presupuesto/procesos/modificacion-programacion-presupuestal/crear');
 
 //Creación de rubros
 Route::any('presupuesto/procesos/creacion-rubros/crear', [CrearRubrosController::class, 'crear']);

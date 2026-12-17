@@ -19,6 +19,7 @@ use NovedadModel;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:gestion-humana/procesos/nomina/menu');
             $this->novedad = new NovedadModel();
             $this->calculo = new CalculosNovedadModel();
 

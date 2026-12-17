@@ -12,6 +12,7 @@ use HelperVarios;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:gestion-humana/procesos/nomina/menu');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

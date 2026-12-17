@@ -51,8 +51,8 @@ Route::any('planeacion/procesos/acto-administrativo/buscar', [ActoAdministrativo
 //Modificaciones
 Route::any('planeacion/procesos/modificacion-proyecto/crear/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'crearModificacion']);
 Route::any('planeacion/procesos/modificacion-proyecto/buscar/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'buscarModificacion']);
-Route::any('planeacion/procesos/modificacion-proyecto/pdf/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'pdf']);
-Route::any('planeacion/procesos/modificacion-proyecto/excel/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'excel']);
+Route::any('planeacion/procesos/modificacion-proyecto/pdf/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'pdf'])->middleware('menu:planeacion/procesos/modificacion-proyecto/crear');
+Route::any('planeacion/procesos/modificacion-proyecto/excel/{modificacionUrl?}/{actoUrl?}/{tipoModificacionUrl?}', [ModificacionesController::class, 'excel'])->middleware('menu:planeacion/procesos/modificacion-proyecto/crear');
 
 /* Reportes */
 

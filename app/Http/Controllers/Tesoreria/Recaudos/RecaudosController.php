@@ -28,6 +28,8 @@ class RecaudosController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/recaudos/transferencia/buscar')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
+        $this->middleware('menu:tesoreria/recaudos/ingresos-internos/buscar')->only(['buscar', 'crear', 'ver']);
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();

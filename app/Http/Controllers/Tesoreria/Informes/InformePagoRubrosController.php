@@ -9,6 +9,7 @@ class InformePagoRubrosController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:informes/tesoreria/egresos');
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();

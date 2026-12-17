@@ -62,6 +62,7 @@ class RecaudoPorClasificarController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/recaudos/por-clasificar/crear');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

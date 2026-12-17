@@ -13,6 +13,7 @@ class EntradaNoContableController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:inve-menu-registro-no-contable');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

@@ -23,6 +23,8 @@ class LiquidacionesController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/liquidaciones/ingresos-internos/buscar')->only(['buscar', 'crear', 'ver']);
+        $this->middleware('menu:tesoreria/liquidaciones/transferencia/buscar')->only(['buscarTransferencia', 'crearTransferencia', 'verTransferencia']);
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();

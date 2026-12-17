@@ -40,6 +40,7 @@ class CierreCostosController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:cont-cierrecostos');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();
