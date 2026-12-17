@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-
-
 use App\Accounting\Reflection\CashReceipt\CashReceiptReflector;
 use App\Accounting\Reflection\CashReceipt\ReflectedReceiptPdf;
 use App\Accounting\Reflection\CashReceipt\ReflectedReceiptRepository;

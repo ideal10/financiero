@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
@@ -6,8 +7,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-
-
 use App\Accounting\GeneralJournal\GeneralJournalCalculator;
 use App\Accounting\GeneralJournal\GeneralJournalCriteria;
 use App\Accounting\GeneralJournal\GeneralJournalCsv;

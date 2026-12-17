@@ -1,351 +1,381 @@
 <?php
+
 namespace App\Http\Controllers\GestionHumana\Procesos\Contratos\ContratosLaborales;
 
 use App\Http\Controllers\Controller;
 use HelperNomina;
 use HelperPaginacion;
 
-    class ContratosLaboralesController extends Controller{
-        public function __construct(){
-            if (session_status() === PHP_SESSION_NONE) {
-                session_start();
-            }
-            parent::__construct();
-            $this->middleware('menu:gestion-humana/procesos/contratos/menu');
-            if(!isset($_SESSION['login'])){
-                header("location: ".URL);
-                die();
-            }
+class ContratosLaboralesController extends Controller
+{
+    public function __construct()
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
         }
-
-        public function buscar(){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/menu"],
-                ];
-                $data['titulo_pagina'] = "Contratos laborales";
-                $data['nombre_tipo_pagina'] = "Buscar";
-                $data['tipo_pagina'] = 3;
-                $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
-                $this->view->getView($this,"contratos-buscar",$data);
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        }
-
-        public function crear(){
-            if(checkPermiso("w","gestion-humana/procesos/contratos/menu")){
-                $data['botones'] = [
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                ];
-                $data['titulo_pagina'] = "Contratos laborales";
-                $data['nombre_tipo_pagina'] = "Crear";
-                $data['tipo_pagina'] = 1;
-                $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
-                $this->view->getView($this,"contratos-crear",$data);
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        }
-
-        public function ver(string $id = ''){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                $intId = $id;
-                $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w","gestion-humana/procesos/contratos/menu"),"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
-                    "guardar" => ["mostrar"=>checkPermiso("u","gestion-humana/procesos/contratos/menu"),"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/ver/$intId"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
-                ];
-                $data['consecutivo'] = $intId;
-                $data['titulo_pagina'] = "Contratos laborales";
-                $data['nombre_tipo_pagina'] = "Ver";
-                $data['tipo_pagina'] = 2;
-                $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
-                $this->view->getView($this,"contratos-ver",$data);
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        }
-
-        public function pdf(){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                $data['titulo_pagina'] = "CONTRATO LABORAL";
-                $data['modulo'] = "GESTIÓN HUMANA";
-                $data['nombre_archivo'] ="contrato_laboral_".random_int(0, mt_getrandmax())*1000;
-                $data['con'] = $this->model;
-                $this->view->getView($this,"contratos-pdf",$data);
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        }
-
-        public function initialData(){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                $arrResponse = [
-                    "unidades"=>$this->model->selectUnidades(),
-                    "secciones"=>$this->model->selecSecciones(),
-                    "periodos"=>$this->model->selectPeriodos(),
-                    "centros"=>$this->model->selectCentros(),
-                    "riesgos"=>$this->model->selectRiesgos(),
-                ];
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function save(){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                if($_POST){
-                    $arrData = json_decode($_POST['data'],true);
-                    if(!empty($arrData)){
-                        $intConsecutivo = intval($_POST['consecutivo']);
-                        $arrPeriodo = $arrData['periodo'];
-                        $arrCuenta = $arrData['cuenta_bancaria'];
-                        $arrCargo = $arrData['cargo'];
-                        $arrTercero = $arrData['tercero'];
-                        $arrFormaPago = json_decode($_POST['forma_pago'],true);
-                        $strJornada = json_encode(["jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']],JSON_UNESCAPED_UNICODE);
-                        $strContrato = json_encode(["obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']],JSON_UNESCAPED_UNICODE);
-                        if($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
-                        || empty($_POST['ptto_salario']) || empty($_POST['ptto_para']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
-                        || empty($_POST['centro']))){
-                            $arrResponse = ["status"=>false,"msg"=>"Error de datos, revise los campos"];
-                        }else if($intConsecutivo != 0 && (empty($_POST['vinculacion']) || empty($_POST['unidad']) || empty($_POST['seccion'])
-                        || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['ptto_para']))){
-                            $arrResponse = ["status"=>false,"msg"=>"Error de datos, revise los campos"];
-    
-                        }else if($intConsecutivo != 0 && (empty($arrCargo['codigo']))){
-                            $arrResponse = ["status"=>false,"msg"=>"Error de datos, revise los campos"];
-    
-                        }else{
-                            $strTercero = strClean($arrTercero['codigo']);
-                            $intTipoContrato = intval($arrData['contrato']);
-                            $intPeriodoId = intval(is_array($arrPeriodo) ? ($arrPeriodo['codigo'] ?? 0) : $arrPeriodo);
-                            $strFechaInicio = $arrData['fecha_ingreso'];
-                            $strFechaFinal = $arrData['fecha_terminacion'];
-                            $strBancoId = $arrCuenta['banco'];
-                            $strCuentaBanco = $arrCuenta['numero'];
-                            $intCargoId = $arrCargo['codigo'];
-                            $intAutomatico = intval($_POST['automatico']);
-                            $strVinculacion = strClean($_POST['vinculacion']);
-                            $strPttoSalarios = strClean($_POST['ptto_salario']);
-                            $strPttoPagos = strClean($_POST['ptto_pagos']);
-                            $strPttoPara = strClean($_POST['ptto_para']);
-                            $intUnidad = strClean($_POST['unidad']);
-                            $intSeccion = strClean($_POST['seccion']);
-                            $intIdbpin = strClean($_POST['id_bpin']);
-                            $strMeta = strClean($_POST['meta']);
-                            $strIndicador = strClean($_POST['indicador']);
-                            $strFuente = strClean($_POST['fuente']);
-                            $strCentro = strClean($_POST['centro']);
-                            $strTerceroEps = strClean($_POST['tercero_eps']);
-                            $strTerceroArl = strClean($_POST['tercero_arl']);
-                            $strTerceroAfp = strClean($_POST['tercero_afp']);
-                            $strTerceroFondo = strClean($_POST['tercero_fondo']);
-                            $strFechaEps = strClean($_POST['fecha_eps']);
-                            $strFechaArl = strClean($_POST['fecha_arl']);
-                            $strFechaAfp = strClean($_POST['fecha_afp']);
-                            $strFechaFondo = strClean($_POST['fecha_fondo']);
-                            $intCesantias = strClean($_POST['cesantias']);
-                            $intRiesgo = strClean($_POST['riesgo']);
-                            $floatSalud = floatval($_POST['salud']);
-                            $floatPension = floatval($_POST['pension']);
-                            $id = 0;
-                            if($intConsecutivo == 0){
-                                if(checkPermiso("w","gestion-humana/procesos/contratos/menu")){
-                                    $request = $this->model->insertContrato(
-                                        $strTercero,
-                                        $intTipoContrato,
-                                        $intPeriodoId,
-                                        $strFechaInicio,
-                                        $strFechaFinal,
-                                        $strBancoId,
-                                        $strCuentaBanco,
-                                        $intCargoId,
-                                        $strJornada,
-                                        $strContrato,
-                                        $intAutomatico,
-                                        $arrCargo['requisitos'],
-                                    );
-                                    $id = $request;
-                                }
-                            }else{
-                                if(checkPermiso("u","gestion-humana/procesos/contratos/menu")){
-                                    if($_FILES['pdf']){
-                                        $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
-                                        uploadFile($_FILES['pdf'],$ruta);
-                                        $request = $this->model->updateRuta($intConsecutivo,$ruta);
-                                    }
-                                    $request = $this->model->updateContrato($intConsecutivo,$arrTercero['codigo'],$intAutomatico,$arrCargo['requisitos'],$intCargoId);
-                                    $id = $intConsecutivo;
-                                }
-                            }
-    
-                            if($request !== "existe" && $request > 0){
-                                $request_ptto = $this->model->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,
-                                $intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador,$arrFormaPago,$strMeta);
-                                if($request_ptto > 0){
-                                    $request_seguridad = $this->model->insertSeguridad($id,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
-                                        $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);
-                                    if($request_seguridad > 0){
-    
-                                        if($intConsecutivo == 0){
-                                            if($_FILES['pdf']){
-                                                $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
-                                                uploadFile($_FILES['pdf'],$ruta);
-                                                $this->model->insertRuta($request,$ruta);
-                                            }
-                                            $arrResponse = ["status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request];
-                                            insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Contratos laborales","hum_funciones");
-                                        }else{
-                                            insertAuditoria("hum_auditoria","hum_funciones_id",9,"Editar",$intConsecutivo,"Contratos laborales","hum_funciones");
-                                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
-                                        }
-                                    }else{
-                                        $arrResponse = ["status"=>false,"msg"=>"Error al guardar seguridad social."];
-                                    }
-                                }else{
-                                    $arrResponse = ["status"=>false,"msg"=>"Error al guardar afectación presupuestal."];
-                                }
-                            }else if($request =="existe" && $intConsecutivo == 0){
-                                $arrResponse = ["status"=>false,"msg"=>"El tercero ya tiene un contrato asignado con el mismo cargo. En caso de modificaciones debe dirigirse a novedades de contrato"];
-                            }else{
-                                $arrResponse = ["status"=>false,"msg"=>"Error al guardar, inténtelo de nuevo."];
-                            }
-                        }
-                        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-                    }
-                }
-            }
-            die();
-        }
-
-        public function getEdit(){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                if($_POST){
-                    $intId = intval($_POST['codigo']);
-                    $request = $this->model->selectEdit($intId);
-                    if(!empty($request)){
-                        $arrCargoRequisitos = $request['requisitos'];
-                        $arrRequisitos = $this->model->selectRequisitos();
-                        if(!empty($arrCargoRequisitos)){
-                            for ($i=0; $i < count(is_countable($arrRequisitos) ? $arrRequisitos : (array) $arrRequisitos) ; $i++) {
-                                $areas = $arrRequisitos[$i];
-                                $tipos = $areas['tipos'];
-                                for ($j=0; $j < count(is_countable($tipos) ? $tipos : (array) $tipos) ; $j++) {
-                                    $tipo = $tipos[$j];
-                                    $requisitos = $tipo['requisitos'];
-                                    for ($k=0; $k < count(is_countable($requisitos) ? $requisitos : (array) $requisitos)  ; $k++) {
-                                        $requisito = $requisitos[$k];
-                                        $cargoReq = array_values(is_array($arrCargoRequisitos) ? array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                        && $areas['id'] == $e['funciones_id']) : []);
-                                        $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
-                                        $requisito['checked'] = intval($cargoReq[0]['estado']);
-                                        $requisitos[$k] = $requisito;
-                                    }
-                                    $tipos[$j]['requisitos'] = $requisitos;
-                                    $tipos[$j]['is_checked'] = !empty(is_array($requisitos) ? array_filter($requisitos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
-                                }
-                                $arrRequisitos[$i]['tipos'] = $tipos;
-                                $arrRequisitos[$i]['is_checked'] = !empty(is_array($tipos) ? array_filter($tipos,fn($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
-                            }
-                            $request['requisitos'] = $arrRequisitos;
-                        }
-                        $arrSeguridad = $request['seguridad'];
-                        $arrPtto = $request['ptto'];
-
-                        if(!empty($arrSeguridad)){
-                            $arrSeguridad['tercero_eps'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_eps'])['data'][0];
-                            $arrSeguridad['tercero_arl'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_arl'])['data'][0];
-                            $arrSeguridad['tercero_afp'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_afp'])['data'][0];
-                            $arrSeguridad['tercero_fondo'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_fondo'])['data'][0];
-                        }else{
-                            $arrSeguridad['tercero_eps'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
-                            $arrSeguridad['tercero_arl'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
-                            $arrSeguridad['tercero_afp'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
-                            $arrSeguridad['tercero_fondo'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
-                        }
-
-                        
-                        $request['seguridad'] = $arrSeguridad;
-                        $request['cargo'] = HelperNomina::getCargo($request['cargo_id'],$request['tercero']);
-                        $request['tercero'] = getPaginacionTerceros(1,1, $request['tercero'])['data'][0];
-
-                        if($request['ptto']['indicador'] != ""){
-                            $fuente = $arrPtto['fuente'];
-                            $indicador = $arrPtto['indicador'];
-                            $producto = substr($indicador,0,7);
-                            $programa = substr($producto,0,4);
-                            $sector = substr($programa,0,2);
-                            $bpin = $arrPtto['codigo_bpim'];
-                            $meta = $arrPtto['meta'];
-                            $proyecto = HelperPaginacion::rubros(1,1,$bpin,$sector,$programa,$producto,$indicador,$fuente,$meta)['data'][0];
-                            $fuente =  getPaginacionFuentes(1,1, $fuente)['data'][0];
-                            $arrPtto['fuente'] = $fuente;
-                            $arrPtto['proyecto'] = $proyecto;
-                            $request['ptto'] = $arrPtto;
-                        }
-
-                        $arrResponse = [
-                            "status"=>true,
-                            "data"=>$request,
-                            "consecutivos"=>getConsecutivos("hum_contratos","id"),
-                            "unidades"=>$this->model->selectUnidades(),
-                            "secciones"=>$this->model->selecSecciones(),
-                            "periodos"=>$this->model->selectPeriodos(),
-                            "centros"=>$this->model->selectCentros(),
-                            "riesgos"=>$this->model->selectRiesgos(),
-                        ];
-                    }else{
-                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_contratos ","id")-1];
-                    }
-                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-                }
-            }
-            die();
-        }
-
-        public function getSearch(){
-            if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                if($_POST){
-                    $intPaginas = intval($_POST['paginas']);
-                    $intPaginaNow = intval($_POST['pagina']);
-                    $strBuscar = replaceChar(strClean($_POST['buscar']));
-                    $strTipoContrato = strClean($_POST['tipo_contrato']);
-                    $strCodigo = strClean($_POST['codigo']);
-                    $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
-                    $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-                    $strSector = strClean($_POST['sector']);
-                    $strPrograma = strClean($_POST['programa']);
-                    $strProducto = strClean($_POST['producto']);
-                    $strIndicador = strClean($_POST['indicador']);
-                    if($strTipo == "buscar"){
-                        $request = getPaginacionContratos($intPaginas,$intPaginaNow,$strBuscar,$strCodigo,$strTercero,$strTipoContrato);
-                    }else if($strTipo == "terceros"){
-                        $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
-                    }else if($strTipo == "cargos"){
-                        $request = getPaginacionCargos($intPaginas,$intPaginaNow,$strBuscar);
-                    }else if($strTipo == "rubros"){
-                        $request = HelperPaginacion::rubros($intPaginas,$intPaginaNow,$strBuscar,$strSector,$strPrograma,$strProducto,$strIndicador);
-                    }else if($strTipo == "fuentes"){
-                        $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
-                    }
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
-                }
-            }
+        parent::__construct();
+        $this->middleware('menu:gestion-humana/procesos/contratos/menu');
+        if (!isset($_SESSION['login'])) {
+            header("location: ".URL);
             die();
         }
     }
 
-?>
+    public function buscar()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            $data['botones'] = [
+                "nuevo" => ["mostrar" => checkPermiso("w", "gestion-humana/procesos/contratos/menu"),"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
+                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/menu"],
+            ];
+            $data['titulo_pagina'] = "Contratos laborales";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
+            $this->view->getView($this, "contratos-buscar", $data);
+        } else {
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function crear()
+    {
+        if (checkPermiso("w", "gestion-humana/procesos/contratos/menu")) {
+            $data['botones'] = [
+                "guardar" => ["mostrar" => true,"funcion" => "save()"],
+                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
+                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
+            ];
+            $data['titulo_pagina'] = "Contratos laborales";
+            $data['nombre_tipo_pagina'] = "Crear";
+            $data['tipo_pagina'] = 1;
+            $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
+            $this->view->getView($this, "contratos-crear", $data);
+        } else {
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function ver(string $id = '')
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            $intId = $id;
+            $data['botones'] = [
+                "nuevo" => ["mostrar" => checkPermiso("w", "gestion-humana/procesos/contratos/menu"),"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/crear"],
+                "guardar" => ["mostrar" => checkPermiso("u", "gestion-humana/procesos/contratos/menu"),"funcion" => "save()"],
+                "buscar" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/ver/$intId"],
+                "atras" => ["mostrar" => true,"url" => URL."/gestion-humana/procesos/contratos/contratos-laborales/buscar"],
+            ];
+            $data['consecutivo'] = $intId;
+            $data['titulo_pagina'] = "Contratos laborales";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_pagina'] = 2;
+            $data['js'] = "/GestionHumana/Procesos/Contratos/contratos.js";
+            $this->view->getView($this, "contratos-ver", $data);
+        } else {
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function pdf()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            $data['titulo_pagina'] = "CONTRATO LABORAL";
+            $data['modulo'] = "GESTIÓN HUMANA";
+            $data['nombre_archivo'] = "contrato_laboral_".random_int(0, mt_getrandmax()) * 1000;
+            $data['con'] = $this->model;
+            $this->view->getView($this, "contratos-pdf", $data);
+        } else {
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function initialData()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            $arrResponse = [
+                "unidades" => $this->model->selectUnidades(),
+                "secciones" => $this->model->selecSecciones(),
+                "periodos" => $this->model->selectPeriodos(),
+                "centros" => $this->model->selectCentros(),
+                "riesgos" => $this->model->selectRiesgos(),
+            ];
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function save()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            if ($_POST) {
+                $arrData = json_decode($_POST['data'], true);
+                if (!empty($arrData)) {
+                    $intConsecutivo = intval($_POST['consecutivo']);
+                    $arrPeriodo = $arrData['periodo'];
+                    $arrCuenta = $arrData['cuenta_bancaria'];
+                    $arrCargo = $arrData['cargo'];
+                    $arrTercero = $arrData['tercero'];
+                    $arrFormaPago = json_decode($_POST['forma_pago'], true);
+                    $strJornada = json_encode(["jornada" => $arrData['jornada'],"horario" => $arrData['horario']], JSON_UNESCAPED_UNICODE);
+                    $strContrato = json_encode(["obligaciones" => $arrData['obligaciones'],"clausulas" => $arrData['clausulas']], JSON_UNESCAPED_UNICODE);
+                    if ($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
+                    || empty($_POST['ptto_salario']) || empty($_POST['ptto_para']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
+                    || empty($_POST['centro']))) {
+                        $arrResponse = ["status" => false,"msg" => "Error de datos, revise los campos"];
+                    } elseif ($intConsecutivo != 0 && (empty($_POST['vinculacion']) || empty($_POST['unidad']) || empty($_POST['seccion'])
+                    || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['ptto_para']))) {
+                        $arrResponse = ["status" => false,"msg" => "Error de datos, revise los campos"];
+
+                    } elseif ($intConsecutivo != 0 && (empty($arrCargo['codigo']))) {
+                        $arrResponse = ["status" => false,"msg" => "Error de datos, revise los campos"];
+
+                    } else {
+                        $strTercero = strClean($arrTercero['codigo']);
+                        $intTipoContrato = intval($arrData['contrato']);
+                        $intPeriodoId = intval(is_array($arrPeriodo) ? ($arrPeriodo['codigo'] ?? 0) : $arrPeriodo);
+                        $strFechaInicio = $arrData['fecha_ingreso'];
+                        $strFechaFinal = $arrData['fecha_terminacion'];
+                        $strBancoId = $arrCuenta['banco'];
+                        $strCuentaBanco = $arrCuenta['numero'];
+                        $intCargoId = $arrCargo['codigo'];
+                        $intAutomatico = intval($_POST['automatico']);
+                        $strVinculacion = strClean($_POST['vinculacion']);
+                        $strPttoSalarios = strClean($_POST['ptto_salario']);
+                        $strPttoPagos = strClean($_POST['ptto_pagos']);
+                        $strPttoPara = strClean($_POST['ptto_para']);
+                        $intUnidad = strClean($_POST['unidad']);
+                        $intSeccion = strClean($_POST['seccion']);
+                        $intIdbpin = strClean($_POST['id_bpin']);
+                        $strMeta = strClean($_POST['meta']);
+                        $strIndicador = strClean($_POST['indicador']);
+                        $strFuente = strClean($_POST['fuente']);
+                        $strCentro = strClean($_POST['centro']);
+                        $strTerceroEps = strClean($_POST['tercero_eps']);
+                        $strTerceroArl = strClean($_POST['tercero_arl']);
+                        $strTerceroAfp = strClean($_POST['tercero_afp']);
+                        $strTerceroFondo = strClean($_POST['tercero_fondo']);
+                        $strFechaEps = strClean($_POST['fecha_eps']);
+                        $strFechaArl = strClean($_POST['fecha_arl']);
+                        $strFechaAfp = strClean($_POST['fecha_afp']);
+                        $strFechaFondo = strClean($_POST['fecha_fondo']);
+                        $intCesantias = strClean($_POST['cesantias']);
+                        $intRiesgo = strClean($_POST['riesgo']);
+                        $floatSalud = floatval($_POST['salud']);
+                        $floatPension = floatval($_POST['pension']);
+                        $id = 0;
+                        if ($intConsecutivo == 0) {
+                            if (checkPermiso("w", "gestion-humana/procesos/contratos/menu")) {
+                                $request = $this->model->insertContrato(
+                                    $strTercero,
+                                    $intTipoContrato,
+                                    $intPeriodoId,
+                                    $strFechaInicio,
+                                    $strFechaFinal,
+                                    $strBancoId,
+                                    $strCuentaBanco,
+                                    $intCargoId,
+                                    $strJornada,
+                                    $strContrato,
+                                    $intAutomatico,
+                                    $arrCargo['requisitos'],
+                                );
+                                $id = $request;
+                            }
+                        } else {
+                            if (checkPermiso("u", "gestion-humana/procesos/contratos/menu")) {
+                                if ($_FILES['pdf']) {
+                                    $ruta = 'contrato_'.$intConsecutivo.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                    uploadFile($_FILES['pdf'], $ruta);
+                                    $request = $this->model->updateRuta($intConsecutivo, $ruta);
+                                }
+                                $request = $this->model->updateContrato($intConsecutivo, $arrTercero['codigo'], $intAutomatico, $arrCargo['requisitos'], $intCargoId);
+                                $id = $intConsecutivo;
+                            }
+                        }
+
+                        if ($request !== "existe" && $request > 0) {
+                            $request_ptto = $this->model->insertPtto(
+                                $id,
+                                $strVinculacion,
+                                $strPttoSalarios,
+                                $strPttoPagos,
+                                $intUnidad,
+                                $intSeccion,
+                                $strCentro,
+                                $strPttoPara,
+                                $strFuente,
+                                $intIdbpin,
+                                $strIndicador,
+                                $arrFormaPago,
+                                $strMeta
+                            );
+                            if (!($request_ptto > 0)) {
+                                $arrResponse = ["status" => false,"msg" => "Error al guardar afectación presupuestal."];
+                            } else {
+                                $request_seguridad = $this->model->insertSeguridad(
+                                    $id,
+                                    $strTerceroEps,
+                                    $strTerceroArl,
+                                    $strTerceroAfp,
+                                    $strTerceroFondo,
+                                    $strFechaEps,
+                                    $strFechaArl,
+                                    $strFechaAfp,
+                                    $strFechaFondo,
+                                    $intCesantias,
+                                    $intRiesgo,
+                                    $floatSalud,
+                                    $floatPension
+                                );
+                                if (!($request_seguridad > 0)) {
+
+                                    $arrResponse = ["status" => false,"msg" => "Error al guardar seguridad social."];
+                                } else {
+                                    if ($intConsecutivo == 0) {
+                                        if ($_FILES['pdf']) {
+                                            $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
+                                            uploadFile($_FILES['pdf'], $ruta);
+                                            $this->model->insertRuta($request, $ruta);
+                                        }
+                                        $arrResponse = ["status" => true,"msg" => "Contrato creado correctamente","id" => $request];
+                                        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Crear", $request, "Contratos laborales", "hum_funciones");
+                                    } else {
+                                        insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intConsecutivo, "Contratos laborales", "hum_funciones");
+                                        $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
+                                    }
+                                }
+                            }
+                        } elseif ($request == "existe" && $intConsecutivo == 0) {
+                            $arrResponse = ["status" => false,"msg" => "El tercero ya tiene un contrato asignado con el mismo cargo. En caso de modificaciones debe dirigirse a novedades de contrato"];
+                        } else {
+                            $arrResponse = ["status" => false,"msg" => "Error al guardar, inténtelo de nuevo."];
+                        }
+                    }
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                }
+            }
+        }
+        die();
+    }
+
+    public function getEdit()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            if ($_POST) {
+                $intId = intval($_POST['codigo']);
+                $request = $this->model->selectEdit($intId);
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_contratos ", "id") - 1];
+                } else {
+                    $arrCargoRequisitos = $request['requisitos'];
+                    $arrRequisitos = $this->model->selectRequisitos();
+                    if (!empty($arrCargoRequisitos)) {
+                        for ($i = 0; $i < count(is_countable($arrRequisitos) ? $arrRequisitos : (array) $arrRequisitos) ; $i++) {
+                            $areas = $arrRequisitos[$i];
+                            $tipos = $areas['tipos'];
+                            for ($j = 0; $j < count(is_countable($tipos) ? $tipos : (array) $tipos) ; $j++) {
+                                $tipo = $tipos[$j];
+                                $requisitos = $tipo['requisitos'];
+                                for ($k = 0; $k < count(is_countable($requisitos) ? $requisitos : (array) $requisitos)  ; $k++) {
+                                    $requisito = $requisitos[$k];
+                                    $cargoReq = array_values(is_array($arrCargoRequisitos) ? array_filter($arrCargoRequisitos, fn ($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                    && $areas['id'] == $e['funciones_id']) : []);
+                                    $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                    $requisito['checked'] = intval($cargoReq[0]['estado']);
+                                    $requisitos[$k] = $requisito;
+                                }
+                                $tipos[$j]['requisitos'] = $requisitos;
+                                $tipos[$j]['is_checked'] = !empty(is_array($requisitos) ? array_filter($requisitos, fn ($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
+                            }
+                            $arrRequisitos[$i]['tipos'] = $tipos;
+                            $arrRequisitos[$i]['is_checked'] = !empty(is_array($tipos) ? array_filter($tipos, fn ($e) => $e['is_checked'] == 1) : []) ? 1 : 0;
+                        }
+                        $request['requisitos'] = $arrRequisitos;
+                    }
+                    $arrSeguridad = $request['seguridad'];
+                    $arrPtto = $request['ptto'];
+                    if (!empty($arrSeguridad)) {
+                        $arrSeguridad['tercero_eps'] =  getPaginacionTerceros(1, 1, $arrSeguridad['tercero_eps'])['data'][0];
+                        $arrSeguridad['tercero_arl'] =  getPaginacionTerceros(1, 1, $arrSeguridad['tercero_arl'])['data'][0];
+                        $arrSeguridad['tercero_afp'] =  getPaginacionTerceros(1, 1, $arrSeguridad['tercero_afp'])['data'][0];
+                        $arrSeguridad['tercero_fondo'] =  getPaginacionTerceros(1, 1, $arrSeguridad['tercero_fondo'])['data'][0];
+                    } else {
+                        $arrSeguridad['tercero_eps'] =  ["codigo" => "","nombre" => "","cedulanit" => ""];
+                        $arrSeguridad['tercero_arl'] =  ["codigo" => "","nombre" => "","cedulanit" => ""];
+                        $arrSeguridad['tercero_afp'] =  ["codigo" => "","nombre" => "","cedulanit" => ""];
+                        $arrSeguridad['tercero_fondo'] =  ["codigo" => "","nombre" => "","cedulanit" => ""];
+                    }
+                    $request['seguridad'] = $arrSeguridad;
+                    $request['cargo'] = HelperNomina::getCargo($request['cargo_id'], $request['tercero']);
+                    $request['tercero'] = getPaginacionTerceros(1, 1, $request['tercero'])['data'][0];
+                    if ($request['ptto']['indicador'] != "") {
+                        $fuente = $arrPtto['fuente'];
+                        $indicador = $arrPtto['indicador'];
+                        $producto = substr($indicador, 0, 7);
+                        $programa = substr($producto, 0, 4);
+                        $sector = substr($programa, 0, 2);
+                        $bpin = $arrPtto['codigo_bpim'];
+                        $meta = $arrPtto['meta'];
+                        $proyecto = HelperPaginacion::rubros(1, 1, $bpin, $sector, $programa, $producto, $indicador, $fuente, $meta)['data'][0];
+                        $fuente =  getPaginacionFuentes(1, 1, $fuente)['data'][0];
+                        $arrPtto['fuente'] = $fuente;
+                        $arrPtto['proyecto'] = $proyecto;
+                        $request['ptto'] = $arrPtto;
+                    }
+                    $arrResponse = [
+                        "status" => true,
+                        "data" => $request,
+                        "consecutivos" => getConsecutivos("hum_contratos", "id"),
+                        "unidades" => $this->model->selectUnidades(),
+                        "secciones" => $this->model->selecSecciones(),
+                        "periodos" => $this->model->selectPeriodos(),
+                        "centros" => $this->model->selectCentros(),
+                        "riesgos" => $this->model->selectRiesgos(),
+                    ];
+                }
+                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            }
+        }
+        die();
+    }
+
+    public function getSearch()
+    {
+        if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
+            if ($_POST) {
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = replaceChar(strClean($_POST['buscar']));
+                $strTipoContrato = strClean($_POST['tipo_contrato']);
+                $strCodigo = strClean($_POST['codigo']);
+                $strTercero = strtolower(replaceChar(strClean($_POST['tercero'])));
+                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                $strSector = strClean($_POST['sector']);
+                $strPrograma = strClean($_POST['programa']);
+                $strProducto = strClean($_POST['producto']);
+                $strIndicador = strClean($_POST['indicador']);
+                if ($strTipo == "buscar") {
+                    $request = getPaginacionContratos($intPaginas, $intPaginaNow, $strBuscar, $strCodigo, $strTercero, $strTipoContrato);
+                } elseif ($strTipo == "terceros") {
+                    $request = getPaginacionTerceros($intPaginas, $intPaginaNow, $strBuscar);
+                } elseif ($strTipo == "cargos") {
+                    $request = getPaginacionCargos($intPaginas, $intPaginaNow, $strBuscar);
+                } elseif ($strTipo == "rubros") {
+                    $request = HelperPaginacion::rubros($intPaginas, $intPaginaNow, $strBuscar, $strSector, $strPrograma, $strProducto, $strIndicador);
+                } elseif ($strTipo == "fuentes") {
+                    $request = getPaginacionFuentes($intPaginas, $intPaginaNow, $strBuscar);
+                }
+                echo json_encode($request, JSON_UNESCAPED_UNICODE);
+            }
+        }
+        die();
+    }
+}

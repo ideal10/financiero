@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\VoucherNumberGaps\VoucherNumberGaps;
 use App\Accounting\VoucherNumberGaps\VoucherNumberGapsCalculator;
 use App\Accounting\VoucherReportRequest;

@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-
-
 use App\Accounting\ChartOfAccounts\AccountLevel;
 use App\Accounting\ChartOfAccounts\AccountLevelRepository;
 use App\Accounting\ChartOfAccounts\AccountLevels;

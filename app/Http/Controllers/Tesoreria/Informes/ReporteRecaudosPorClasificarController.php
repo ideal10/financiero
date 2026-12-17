@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Informes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-
-
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;

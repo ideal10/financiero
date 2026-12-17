@@ -1,9 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Pagos;
 
-
 use App\Treasury\BankChange\DisbursementBook;
-
 
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso nómina: the same

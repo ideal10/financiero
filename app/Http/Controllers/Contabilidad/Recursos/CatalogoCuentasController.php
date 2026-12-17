@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Recursos;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
-
-
 use App\Accounting\ChartOfAccounts\ChartOfAccountsEditor;
 use App\Accounting\ChartOfAccounts\ChartOfAccountsFilters;
 use App\Accounting\ChartOfAccounts\ChartOfAccountsRepository;

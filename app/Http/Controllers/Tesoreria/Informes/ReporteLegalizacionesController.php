@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Informes;
 
 use App\Http\Controllers\Controller;
@@ -44,19 +45,19 @@ class ReporteLegalizacionesController extends Controller
         }
     }
 
-    public function excel() 
+    public function excel()
     {
-        if(checkPermiso("r", "tesoreria/informes/reporte-legalizaciones/reporte")){
+        if (checkPermiso("r", "tesoreria/informes/reporte-legalizaciones/reporte")) {
             $filtros = json_decode($_POST['filtros'], true);
             $fechaInicial = $filtros['fecha_inicial'];
             $fechaFinal = $filtros['fecha_final'];
             $data['titulo_pagina'] = "REPORTE DE LEGALIZACIONES $fechaInicial - $fechaFinal";
             $data['modulo'] = "TESORERIA";
-            $data['nombre_archivo'] ="reporte_legalizaciones_$fechaInicial" . "_" . "$fechaFinal";
+            $data['nombre_archivo'] = "reporte_legalizaciones_$fechaInicial" . "_" . "$fechaFinal";
             $data['listado_general'] = $_POST['data'];
 
-            $this->view->getView($this,"Tesoreria/Informes/ReporteLegalizaciones/reporte-excel",$data,true);
-        }else{
+            $this->view->getView($this, "Tesoreria/Informes/ReporteLegalizaciones/reporte-excel", $data, true);
+        } else {
             header("location: ".URL);
             die();
         }

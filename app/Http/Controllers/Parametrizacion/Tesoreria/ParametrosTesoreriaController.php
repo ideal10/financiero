@@ -1,11 +1,10 @@
 <?php
+
 namespace App\Http\Controllers\Parametrizacion\Tesoreria;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
-
-
 use App\Accounting\AccountSearch;
 use App\Accounting\ThirdPartySearch;
 use App\Audit\AuditContext;

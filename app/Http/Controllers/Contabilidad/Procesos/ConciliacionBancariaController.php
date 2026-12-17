@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Procesos;
 
 use App\Http\Controllers\Controller;
@@ -7,8 +8,6 @@ use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
 use mysqli_sql_exception;
-
-
 use App\Accounting\BankReconciliation\ClosedReconciliation;
 use App\Accounting\BankReconciliation\ReconciliationCalculator;
 use App\Accounting\BankReconciliation\ReconciliationClosing;

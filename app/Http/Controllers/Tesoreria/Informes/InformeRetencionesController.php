@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Informes;
 
 use App\Http\Controllers\Controller;
@@ -51,7 +52,7 @@ class InformeRetencionesController extends Controller
             $data['botones'] = [
                 "nuevo" => ["mostrar" => false, "url" => URL . '/tesoreria/informes/informe-retenciones/menu'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/tesoreria/informes/informe-retenciones/general'],
-                "excel" => ["mostrar"=>true, "funcion" => "exportData('excelGeneral')"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excelGeneral')"],
                 "atras" => ["mostrar" => true, "url" => URL . '/tesoreria/informes/retenciones/menu'],
             ];
             $data['titulo_pagina'] = 'General';
@@ -67,19 +68,19 @@ class InformeRetencionesController extends Controller
         }
     }
 
-    public function excelGeneral() 
+    public function excelGeneral()
     {
-        if(checkPermiso("r", "tesoreria/informes/retenciones/menu")){
+        if (checkPermiso("r", "tesoreria/informes/retenciones/menu")) {
             $filtros = json_decode($_POST['filtros'], true);
             $fechaInicial = $filtros['fecha_inicial'];
             $fechaFinal = $filtros['fecha_final'];
             $data['titulo_pagina'] = "INFORME GENERAL DE RETENCIONES $fechaInicial - $fechaFinal";
             $data['modulo'] = "TESORERIA";
-            $data['nombre_archivo'] ="informe_general_retenciones_$fechaInicial" . "_" . "$fechaFinal";
+            $data['nombre_archivo'] = "informe_general_retenciones_$fechaInicial" . "_" . "$fechaFinal";
             $data['listado_general'] = $_POST['data'];
 
-            $this->view->getView($this,"Tesoreria/Informes/InformeRetenciones/general-excel",$data,true);
-        }else{
+            $this->view->getView($this, "Tesoreria/Informes/InformeRetenciones/general-excel", $data, true);
+        } else {
             header("location: ".URL);
             die();
         }
@@ -91,7 +92,7 @@ class InformeRetencionesController extends Controller
             $data['botones'] = [
                 "nuevo" => ["mostrar" => false, "url" => URL . '/tesoreria/informes/informe-retenciones/menu'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/tesoreria/informes/informe-retenciones/detallado'],
-                "excel" => ["mostrar"=>true, "funcion" => "exportData('excelDetallado')"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excelDetallado')"],
                 "atras" => ["mostrar" => true, "url" => URL . '/tesoreria/informes/retenciones/menu'],
             ];
             $data['titulo_pagina'] = 'Detallado';
@@ -108,20 +109,20 @@ class InformeRetencionesController extends Controller
         }
     }
 
-    public function excelDetallado() 
+    public function excelDetallado()
     {
-        if(checkPermiso("r", "tesoreria/informes/retenciones/menu")){
+        if (checkPermiso("r", "tesoreria/informes/retenciones/menu")) {
             $filtros = json_decode($_POST['filtros'], true);
             $fechaInicial = $filtros['fecha_inicial'];
             $fechaFinal = $filtros['fecha_final'];
             $nombreRetencion = $filtros['retencion'];
             $data['titulo_pagina'] = "INFORME DETALLADO DE LA RETENCION $nombreRetencion $fechaInicial - $fechaFinal";
             $data['modulo'] = "TESORERIA";
-            $data['nombre_archivo'] ="informe_$nombreRetencion" . "_" . "$fechaInicial" . "_" . "$fechaFinal";
+            $data['nombre_archivo'] = "informe_$nombreRetencion" . "_" . "$fechaInicial" . "_" . "$fechaFinal";
             $data['listado_general'] = $_POST['data'];
 
-            $this->view->getView($this,"Tesoreria/Informes/InformeRetenciones/detallado-excel",$data,true);
-        }else{
+            $this->view->getView($this, "Tesoreria/Informes/InformeRetenciones/detallado-excel", $data, true);
+        } else {
             header("location: ".URL);
             die();
         }

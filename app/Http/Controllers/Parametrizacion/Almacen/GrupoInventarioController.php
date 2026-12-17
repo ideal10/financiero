@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Parametrizacion\Almacen;
 
 use App\Http\Controllers\Controller;
@@ -105,10 +106,10 @@ class GrupoInventarioController extends Controller
     {
         $formGrupo = $this->request['form_grupo'];
         $errores = validator()->validate([
-            "codigo"=>"required; codigo",
-            "nombre"=>"required|string; nombre de grupo de inventario",
-            "concepto_contable"=>"required; concepto contable"
-        ],$formGrupo)->getErrors();
+            "codigo" => "required; codigo",
+            "nombre" => "required|string; nombre de grupo de inventario",
+            "concepto_contable" => "required; concepto contable"
+        ], $formGrupo)->getErrors();
 
         if (!empty($errores)) {
             error("Por favor, revise los campos", $errores);
@@ -123,7 +124,7 @@ class GrupoInventarioController extends Controller
         $request = $this->model->getAllGruposInventario($this->request['filtro_busqueda'], (int) $this->request['limite_pagina'], (int) $this->request['pagina_actual']);
         echo json_encode($request, JSON_UNESCAPED_UNICODE);
     }
-    
+
     public function getDatosInicialesVer()
     {
         $codigo = (int) $this->request['codigo'];
@@ -141,10 +142,10 @@ class GrupoInventarioController extends Controller
     {
         $formGrupo = $this->request['form_grupo'];
         $errores = validator()->validate([
-            "codigo"=>"required; codigo",
-            "nombre"=>"required|string; nombre de grupo de inventario",
-            "concepto_contable"=>"required; concepto contable"
-        ],$formGrupo)->getErrors();
+            "codigo" => "required; codigo",
+            "nombre" => "required|string; nombre de grupo de inventario",
+            "concepto_contable" => "required; concepto contable"
+        ], $formGrupo)->getErrors();
 
         if (!empty($errores)) {
             error("Por favor, revise los campos", $errores);

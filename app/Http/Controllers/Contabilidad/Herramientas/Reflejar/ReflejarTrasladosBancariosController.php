@@ -1,9 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
 use App\Http\Controllers\Controller;
-
-
 use App\Accounting\Reflection\BankTransfer\BankTransferPdf;
 use App\Accounting\Reflection\BankTransfer\BankTransferPosting;
 use App\Accounting\Reflection\BankTransfer\BankTransferRepository;

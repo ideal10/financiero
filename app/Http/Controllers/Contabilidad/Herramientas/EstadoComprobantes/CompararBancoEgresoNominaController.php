@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\DisbursementComparison\DisbursementComparisonCriteria;
 use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonCalculator;
 use App\Accounting\PayrollDisbursementComparison\PayrollDisbursementComparisonEntry;

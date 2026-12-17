@@ -46,8 +46,8 @@ Everything else is legacy. It may call into `modules/` and `app/`, but must not
 get new logic:
 
 - the controllers moved from `Controladores/` to `app/Http/Controllers/` with
-  their bodies unchanged (listed in `pint.json` `notPath`, so Pint leaves them
-  alone; one leaves the list when it is rewritten);
+  their bodies unchanged (only formatted to PSR-12 by Pint, like the rest of
+  `app/`);
 - `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`,
   `FunctionsAux/`, `Controllers/`, `Librerias/core` (and the rest of
   `Librerias/`, except the menu file `Librerias/services/Navegacion/Utiles/Variables.php`,

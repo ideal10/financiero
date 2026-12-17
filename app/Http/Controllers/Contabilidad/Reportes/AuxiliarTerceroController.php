@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\CostCenterRepository;
 use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCalculator;
 use App\Accounting\ThirdPartyMovements\ThirdPartyMovementsCriteria;

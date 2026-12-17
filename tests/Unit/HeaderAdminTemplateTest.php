@@ -34,7 +34,7 @@ final class HeaderAdminTemplateTest extends TestCase
         $controller = (string) file_get_contents($root.'/app/Http/Controllers/General/InicioController.php');
         $view = (string) file_get_contents($root.'/Vistas/General/inicio.php');
 
-        preg_match('~public function inicio\(\).*?getView\(\$this,"inicio",\$data\);~s', $controller, $home);
+        preg_match('~public function inicio\(\).*?getView\(\$this,\s*"inicio",\s*\$data\);~s', $controller, $home);
         $this->assertStringContainsString("\$data['cloak'] = false;", $home[0] ?? '');
         $this->assertStringNotContainsString('v-cloak', $view);
         $this->assertStringNotContainsString('@click', $view);

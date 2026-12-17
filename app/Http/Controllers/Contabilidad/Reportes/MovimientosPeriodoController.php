@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\PeriodMovements\PeriodMovementsCalculator;
 use App\Accounting\PeriodMovements\PeriodMovementsCriteria;
 use App\Accounting\PeriodMovements\PeriodMovementsCsv;

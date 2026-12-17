@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Http\Controllers\Controller;
