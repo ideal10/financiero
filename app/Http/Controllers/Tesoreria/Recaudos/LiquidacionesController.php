@@ -355,7 +355,9 @@ class LiquidacionesController extends Controller
                 $floatTotal = floatval($_POST['total']);
                 $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
 
-                if (checkBlock($_SESSION['cedulausu'], $strFecha)) {
+                if (!checkBlock($_SESSION['cedulausu'], $strFecha)) {
+                    $arrResponse = ["status" => false,"msg" => "No es posible guardar, la fecha está bloqueada."];
+                } else {
                     $infoDetalle = [];
                     foreach ($detalle as $det) {
                         $infoDetalle[] = $det["ingreso"]["codigo"]."-".$det["ingreso"]["nombre"].
@@ -363,7 +365,6 @@ class LiquidacionesController extends Controller
                         "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
                         "|".formatNum($det["valor"], 2);
                     }
-
                     $info = [
                         "cabecera" => [
                             "Consecutivo|",
@@ -377,7 +378,6 @@ class LiquidacionesController extends Controller
                             "contenido" => $infoDetalle,
                         ]
                     ];
-
                     try {
                         $this->model->beginTransaction();
 
@@ -418,7 +418,9 @@ class LiquidacionesController extends Controller
                             $arrResponse = ["status" => true,"msg" => "Datos guardados.","id" => $intConsecutivo];
                         } elseif ($intConsecutivo != 0 && checkPermiso("u", $this->rutas[$strTipoLiquidacion])) {
                             $request = $this->model->selectDato($intConsecutivo, $strTipoLiquidacion);
-                            if ($request["estado"] == "S") {
+                            if ($request["estado"] != "S") {
+                                $arrResponse = ["status" => false,"msg" => "Este documento está anulado o pagado, no se puede actualizar.","errores" => []];
+                            } else {
                                 $data = [
                                     "consecutivo" => $intConsecutivo,
                                     "causacion" => $intCausacion,
@@ -431,13 +433,9 @@ class LiquidacionesController extends Controller
                                     "tipo_liquidacion" => $strTipoLiquidacion
                                 ];
                                 $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-
                                 $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;
                                 HelperVarios::auditoria($intConsecutivo, 'editar', "", $info);
-
                                 $arrResponse = ["status" => true,"msg" => "Datos actualizados."];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "Este documento está anulado o pagado, no se puede actualizar.","errores" => []];
                             }
                         }
 
@@ -450,8 +448,6 @@ class LiquidacionesController extends Controller
                         $arrResponse = ["status" => false, "msg" => 'Ha ocurrido un error, intentelo de nuevo.'];
                         error_log("Error liquidación de ingresos internos: " . $th->getMessage() . " en " . $th->getFile() . ":" . $th->getLine());
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No es posible guardar, la fecha está bloqueada."];
                 }
 
             }
@@ -466,86 +462,79 @@ class LiquidacionesController extends Controller
         $id = intval($_POST["id"]);
         $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
         $request = $this->model->selectDato($id, $strTipoLiquidacion);
-        if (!empty($request)) {
-            if (checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
-                if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu")
-                    || checkPermiso("u", "contabilidad/herramientas/reflejar/menu")) {
-                    try {
-                        $this->model->beginTransaction();
-                        if ($request["estado"] != "N") {
-                            $detalle = $request["det"];
-                            $strTercero = $request["tercero"];
-                            $strConcepto = $request["concepto"];
-                            $strFecha = $request["fecha"];
-                            $strMedioPago = $request["medio_pago"] == 1 ? "CSF" : "SSF";
-
-                            $infoDetalle = [];
-                            foreach ($detalle as &$det) {
-                                $det["ingreso"] = [ "codigo" => $det["codigo_ingreso"], "nombre" => $det["nombre_ingreso"]];
-                                $det["seccion"] = [ "codigo" => $det["codigo_seccion"], "nombre" => $det["nombre_seccion"]];
-                                $det["fuente"] = [ "codigo" => $det["codigo_fuente"], "nombre" => $det["nombre_fuente"]];
-
-                                $infoDetalle[] = $det["ingreso"]["codigo"]."-".$det["ingreso"]["nombre"].
-                                "|".$det["seccion"]["codigo"]."-".$det["seccion"]["nombre"].
-                                "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
-                                "|".formatNum($det["valor"], 2);
-                            }
-
-                            $info = [
-                                "cabecera" => [
-                                    "Consecutivo|",
-                                    "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $strFecha]),
-                                    "Forma de pago|".$strMedioPago,
-                                    "Tercero|".$strTercero."-".strClean($request["nombre_tercero"]),
-                                    "Concepto|".$strConcepto
-                                ],
-                                "detalle" => [
-                                    "columnas" => ["Ingreso","Seccion presupuestal","Fuente","Valor"],
-                                    "contenido" => $infoDetalle,
-                                ]
-                            ];
-
-                            $data = [
-                                "consecutivo" => $id,
-                                "causacion" => 1,
-                                "detalle" => $detalle,
-                                "fecha" => $strFecha,
-                                "total" => $request["valortotal"],
-                                "concepto" => $strConcepto,
-                                "tercero" => $strTercero,
-                                "medio_pago" => $request["medio_pago"],
-                                "tipo_liquidacion" => $strTipoLiquidacion
-                            ];
-                            $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-
-                            HelperVarios::auditoria(
-                                $id,
-                                'reflejar',
-                                $strTipoLiquidacion == "liquidacion_ingresos" ?
-                                "Liquidacion de ingresos" :
-                                "Liquidacion transferencia",
-                                $info
-                            );
-
-                            $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "Este documento fue anulado, no se puede reflejar.","errores" => []];
-                        }
-                        $this->model->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
-                        $this->model->rollback();
-                        $arrResponse = ["status" => false,"msg" => "No se reflejó la liquidación: ".$e->getMessage()];
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                    }
-                }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada."];
-            }
-        } else {
+        if (empty($request)) {
             $arrResponse = ["status" => false,"msg" => "Datos no encontrados."];
+        } elseif (!checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
+            $arrResponse = ["status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada."];
+        } else {
+            if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu")
+                || checkPermiso("u", "contabilidad/herramientas/reflejar/menu")) {
+                try {
+                    $this->model->beginTransaction();
+                    if ($request["estado"] == "N") {
+                        $arrResponse = ["status" => false,"msg" => "Este documento fue anulado, no se puede reflejar.","errores" => []];
+                    } else {
+                        $detalle = $request["det"];
+                        $strTercero = $request["tercero"];
+                        $strConcepto = $request["concepto"];
+                        $strFecha = $request["fecha"];
+                        $strMedioPago = $request["medio_pago"] == 1 ? "CSF" : "SSF";
+                        $infoDetalle = [];
+                        foreach ($detalle as &$det) {
+                            $det["ingreso"] = [ "codigo" => $det["codigo_ingreso"], "nombre" => $det["nombre_ingreso"]];
+                            $det["seccion"] = [ "codigo" => $det["codigo_seccion"], "nombre" => $det["nombre_seccion"]];
+                            $det["fuente"] = [ "codigo" => $det["codigo_fuente"], "nombre" => $det["nombre_fuente"]];
+
+                            $infoDetalle[] = $det["ingreso"]["codigo"]."-".$det["ingreso"]["nombre"].
+                            "|".$det["seccion"]["codigo"]."-".$det["seccion"]["nombre"].
+                            "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
+                            "|".formatNum($det["valor"], 2);
+                        }
+                        $info = [
+                            "cabecera" => [
+                                "Consecutivo|",
+                                "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $strFecha]),
+                                "Forma de pago|".$strMedioPago,
+                                "Tercero|".$strTercero."-".strClean($request["nombre_tercero"]),
+                                "Concepto|".$strConcepto
+                            ],
+                            "detalle" => [
+                                "columnas" => ["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                                "contenido" => $infoDetalle,
+                            ]
+                        ];
+                        $data = [
+                            "consecutivo" => $id,
+                            "causacion" => 1,
+                            "detalle" => $detalle,
+                            "fecha" => $strFecha,
+                            "total" => $request["valortotal"],
+                            "concepto" => $strConcepto,
+                            "tercero" => $strTercero,
+                            "medio_pago" => $request["medio_pago"],
+                            "tipo_liquidacion" => $strTipoLiquidacion
+                        ];
+                        $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
+                        HelperVarios::auditoria(
+                            $id,
+                            'reflejar',
+                            $strTipoLiquidacion == "liquidacion_ingresos" ?
+                            "Liquidacion de ingresos" :
+                            "Liquidacion transferencia",
+                            $info
+                        );
+                        $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
+                    }
+                    $this->model->commit();
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollback();
+                    $arrResponse = ["status" => false,"msg" => "No se reflejó la liquidación: ".$e->getMessage()];
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
+                }
+            }
         }
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         die();
@@ -611,7 +600,9 @@ class LiquidacionesController extends Controller
             if (checkPermiso("r", $this->rutas[$strTipoLiquidacion]) || checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
                 $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
                 $request = $this->model->selectDato($id, $strTipoLiquidacion);
-                if (isset($request["id_recaudo"])) {
+                if (!isset($request["id_recaudo"])) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec($tabla, "id_recaudo") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -619,8 +610,6 @@ class LiquidacionesController extends Controller
                         "ingresos" => HelperTesoreria::getParametrosIngresos(),
                         "consecutivos" => getConsecutivos($tabla, "id_recaudo"),
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec($tabla, "id_recaudo") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -636,42 +625,40 @@ class LiquidacionesController extends Controller
             $strTipoLiquidacion = strtolower(strClean($_POST['tipo_liquidacion']));
             if (checkPermiso("w", $this->rutas[$strTipoLiquidacion])) {
                 $request = $this->model->selectDato($id, $strTipoLiquidacion);
-                if (checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                if (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                    $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+                } else {
                     try {
                         $this->model->beginTransaction();
-                        if (!empty($request)) {
-                            if ($request["estado"] == "S") {
-                                $infoDetalle = [];
-                                foreach ($request['det'] as $det) {
-                                    $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                                    "|".$det["codigo_seccion"]."-".$det["nombre_seccion"].
-                                    "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
-                                    "|".formatNum($det["valor"], 2);
-                                }
-
-                                $formaPago = $request['medio_pago'] == 1 ? "CSF" : "SSF";
-                                $info = [
-                                    "cabecera" => [
-                                        "Consecutivo|".$id,
-                                        "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["fecha"]]),
-                                        "Forma de pago|".$formaPago,
-                                        "Tercero|".$request['tercero']."-".$request['nombre_tercero'],
-                                        "Concepto|".$request['concepto']
-                                    ],
-                                    "detalle" => [
-                                        "columnas" => ["Ingreso","Seccion presupuestal","Fuente","Valor"],
-                                        "contenido" => $infoDetalle,
-                                    ]
-                                ];
-
-                                $this->model->deleteDatos($id, $strTipoLiquidacion, (string) $_SESSION['cedulausu']);
-                                HelperVarios::auditoria($id, 'anular', "", $info);
-                                $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "La liquidaciòn ya se encuentra anulada o pagada."];
-                            }
-                        } else {
+                        if (empty($request)) {
                             $arrResponse = ["status" => false,"msg" => "El registro que intenta anular no existe."];
+                        } elseif ($request["estado"] != "S") {
+                            $arrResponse = ["status" => false,"msg" => "La liquidaciòn ya se encuentra anulada o pagada."];
+                        } else {
+                            $infoDetalle = [];
+                            foreach ($request['det'] as $det) {
+                                $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
+                                "|".$det["codigo_seccion"]."-".$det["nombre_seccion"].
+                                "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
+                                "|".formatNum($det["valor"], 2);
+                            }
+                            $formaPago = $request['medio_pago'] == 1 ? "CSF" : "SSF";
+                            $info = [
+                                "cabecera" => [
+                                    "Consecutivo|".$id,
+                                    "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["fecha"]]),
+                                    "Forma de pago|".$formaPago,
+                                    "Tercero|".$request['tercero']."-".$request['nombre_tercero'],
+                                    "Concepto|".$request['concepto']
+                                ],
+                                "detalle" => [
+                                    "columnas" => ["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                                    "contenido" => $infoDetalle,
+                                ]
+                            ];
+                            $this->model->deleteDatos($id, $strTipoLiquidacion, (string) $_SESSION['cedulausu']);
+                            HelperVarios::auditoria($id, 'anular', "", $info);
+                            $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
                         }
 
                         $this->model->commit();
@@ -682,8 +669,6 @@ class LiquidacionesController extends Controller
                         $this->model->rollback();
                         $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage()];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

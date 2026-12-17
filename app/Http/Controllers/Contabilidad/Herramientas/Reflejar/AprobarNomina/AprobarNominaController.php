@@ -84,33 +84,33 @@ class AprobarNominaController extends Controller
     {
         if (!$intModo) {
             $request = $this->con->selectEdit($intId);
-            if (checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
-                if (!empty($request)) {
-                    $intMes = $request['mes'];
-                    $intMes = $intMes < 10 ? "0".$intMes : $intMes;
-                    $strMes = getMeses()[$intMes];
-                    $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                    $requestComp = setComprobanteCab($request['id'], $request['fecha'], $concepto, 0, 4, 1, true);
-                    if ($requestComp > 0) {
-                        $detalle = $this->con->selectNominaDetalle($request['nomina'], $request['tipo'], $request['codigo']);
-                        $detalle = $this->con->ordenar($detalle, $strMes);
-                        $this->con->insertComprobanteDet($request['id'], $detalle);
-                        $arrGuardado = guardarComprobante(4, $request['id']);
-                        $arrResponse = $arrGuardado['status']
-                            ? ["status" => true,"msg" => "Se ha reflejado correctamente."]
-                            : ["status" => false,"msg" => "No se reflejó la nómina ".$request['id'].": ".$arrGuardado['msg']];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se reflejó la nómina, intente de nuevo."];
-                    }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "La nómina no existe."];
-                }
-            } else {
+            if (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
                 $arrResponse = ["status" => false,"msg" => "La fecha para la nómina ".$request['id']." está bloqueada"];
+            } elseif (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "La nómina no existe."];
+            } else {
+                $intMes = $request['mes'];
+                $intMes = $intMes < 10 ? "0".$intMes : $intMes;
+                $strMes = getMeses()[$intMes];
+                $concepto = "CAUSACION $request[descripcion] MES $strMes";
+                $requestComp = setComprobanteCab($request['id'], $request['fecha'], $concepto, 0, 4, 1, true);
+                if (!($requestComp > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "No se reflejó la nómina, intente de nuevo."];
+                } else {
+                    $detalle = $this->con->selectNominaDetalle($request['nomina'], $request['tipo'], $request['codigo']);
+                    $detalle = $this->con->ordenar($detalle, $strMes);
+                    $this->con->insertComprobanteDet($request['id'], $detalle);
+                    $arrGuardado = guardarComprobante(4, $request['id']);
+                    $arrResponse = $arrGuardado['status']
+                        ? ["status" => true,"msg" => "Se ha reflejado correctamente."]
+                        : ["status" => false,"msg" => "No se reflejó la nómina ".$request['id'].": ".$arrGuardado['msg']];
+                }
             }
         } else {
             $request = $this->model->selectDatos();
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "La nómina no existe."];
+            } else {
                 foreach ($request as $cab) {
                     if (checkBlock($_SESSION['cedulausu'], $cab['fecha'])) {
                         $request = $this->con->selectEdit($cab['id']);
@@ -139,8 +139,6 @@ class AprobarNominaController extends Controller
                         break;
                     }
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "La nómina no existe."];
             }
         }
         return $arrResponse;
@@ -169,10 +167,10 @@ class AprobarNominaController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->con->selectEdit($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("humnomina_aprobado ", "id_aprob") - 1];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

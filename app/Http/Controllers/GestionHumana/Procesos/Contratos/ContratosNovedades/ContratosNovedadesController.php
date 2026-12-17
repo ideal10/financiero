@@ -179,7 +179,9 @@ class ContratosNovedadesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_contratos_novedades ", "id") - 1];
+                } else {
                     $arrCargoRequisitos = $request['detalle']['requisitos'];
                     $arrRequisitos = $this->model->selectRequisitos();
                     if (!empty($arrCargoRequisitos)) {
@@ -215,8 +217,6 @@ class ContratosNovedadesController extends Controller
                         "periodos" => $this->model->selectPeriodos(),
                         "consecutivos" => getConsecutivos("hum_contratos_novedades", "id")
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_contratos_novedades ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

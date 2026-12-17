@@ -108,7 +108,12 @@ class ObligacionesController extends Controller
                 $intId = intval($_POST["codigo"] ?? 0);
                 $request = $this->model->selectObligacionCompleta($intId);
 
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = [
+                        "status" => false,
+                        "consecutivo" => $this->model->selectUltimoConsecutivo(),
+                    ];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -116,11 +121,6 @@ class ObligacionesController extends Controller
                         "redondeoMiles" => strtoupper((string) (configBasica()["redondeo_miles"] ?? "")) === "S",
                         "alertas" => $this->getAlertas($request["tercero"]["cedulanit"]),
                         "consecutivos" => $this->model->selectConsecutivos(),
-                    ];
-                } else {
-                    $arrResponse = [
-                        "status" => false,
-                        "consecutivo" => $this->model->selectUltimoConsecutivo(),
                     ];
                 }
 

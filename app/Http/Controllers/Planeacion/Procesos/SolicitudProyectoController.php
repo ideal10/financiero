@@ -188,10 +188,11 @@ class SolicitudProyectoController extends Controller
                 }
 
                 $arrData['detalle'] = $arrDetalle;
-                if (empty($arrErrores)) {
+                if (!empty($arrErrores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrData];
+                } else {
                     $intConsecutivo = intval($arrData['consecutivo']);
                     $opcion = "";
-
                     if ($intConsecutivo == 0) {
                         if (checkPermiso("w")) {
                             $opcion = 1;
@@ -203,7 +204,6 @@ class SolicitudProyectoController extends Controller
                             $request = $this->model->updateDatos($intConsecutivo, $arrData);
                         }
                     }
-
                     if ($request !== "existe" && $request > 0) {
                         if ($opcion == 1) {
                             HelperVarios::auditoria($request, 'crear');
@@ -217,8 +217,6 @@ class SolicitudProyectoController extends Controller
                     } else {
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrData];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -232,15 +230,15 @@ class SolicitudProyectoController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_solicitud_proyectos_cab ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos("plan_solicitud_proyectos_cab", "id"),
                         "areas" => getAreasPlaneacion(),
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_solicitud_proyectos_cab ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -306,16 +304,16 @@ class SolicitudProyectoController extends Controller
         if (checkPermiso("d", "planeacion/procesos/solicitud-proyecto/buscar")) {
             $intId = intval($_POST['id']);
             $request = $this->model->selectDatos($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "El código que intenta eliminar no existe."];
+            } else {
                 $request = $this->model->deleteDatos($intId);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "No se ha podido anular, intente de nuevo."];
+                } else {
                     HelperVarios::auditoria($intId, 'anular');
                     $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido anular, intente de nuevo."];
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "El código que intenta eliminar no existe."];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

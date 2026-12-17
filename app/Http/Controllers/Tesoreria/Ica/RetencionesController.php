@@ -140,17 +140,19 @@ class RetencionesController extends Controller
             ];
             $usuarioActual = $_SESSION['cedulausu'];
 
-            if (checkBlock($usuarioActual, $dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial)) {
-
+            if (!(checkBlock($usuarioActual, $dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial))) {
+                $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+            } else {
                 $yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
                 $arrData = json_decode($_POST['detalles'], true);
-
                 try {
                     $this->model->beginTransaction();
                     $request = $this->model->insertCab($dataCab);
                     $id = $request;
 
-                    if ($request > 0) {
+                    if (!($request > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
+                    } else {
                         $this->model->insertDet($id, $arrData);
                         $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
                         if (!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025) {
@@ -158,8 +160,6 @@ class RetencionesController extends Controller
                             $this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
                             $this->model->insertComprobanteDet($id, $dataCab, $arrData, (string) $_SESSION['cedulausu']);
                         }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
                     $this->model->commit();
                 } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
@@ -169,9 +169,6 @@ class RetencionesController extends Controller
                     $this->model->rollBack();
                     throw $th;
                 }
-
-            } else {
-                $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -199,17 +196,20 @@ class RetencionesController extends Controller
             ];
             $usuarioActual = $_SESSION['cedulausu'];
 
-            if (checkBlock($_SESSION['cedulausu'], $dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial)) {
+            if (!(checkBlock($_SESSION['cedulausu'], $dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial))) {
+                $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+            } else {
                 $yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
                 $arrData = json_decode($_POST['detalles'], true);
-
                 if (checkPermiso("w", "tesoreria/ica/crear")) {
                     try {
                         $this->model->beginTransaction();
                         $request = $this->model->updateData($dataCab);
                         $id = strClean($_POST["consecutivo"]);
 
-                        if ($request > 0) {
+                        if (!($request > 0)) {
+                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
+                        } else {
                             $this->model->insertDet($id, $arrData);
                             if (!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025) {
                                 $this->model->insertPresupuesto($id, $dataCab['valorTotal'], $yearRetencion);
@@ -217,8 +217,6 @@ class RetencionesController extends Controller
                                 $this->model->insertComprobanteDet($id, $dataCab, $arrData, (string) $_SESSION['cedulausu']);
                             }
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                         }
                         $this->model->commit();
                     } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
@@ -229,8 +227,6 @@ class RetencionesController extends Controller
                         throw $th;
                     }
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -242,14 +238,14 @@ class RetencionesController extends Controller
         if (checkPermiso("r", "tesoreria/ica/crear")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"consecutivo" => searchConsec("tesoindustriaretenciones_cab", "id") - 1];
+            } else {
                 $arrResponse = [
                     "status" => true,
                     "data" => $request,
                     "consecutivos" => getConsecutivos("tesoindustriaretenciones_cab", "id")
                 ];
-            } else {
-                $arrResponse = ["status" => false,"consecutivo" => searchConsec("tesoindustriaretenciones_cab", "id") - 1];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -286,29 +282,27 @@ class RetencionesController extends Controller
             if ($_POST) {
                 $intConsecutivo = intval($_POST['id']);
                 $request = $this->model->selectId($intConsecutivo);
-                if (!empty($request)) {
-                    if (checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
-                        try {
-                            $this->model->beginTransaction();
-                            $request = $this->model->updateAnular($intConsecutivo, (string) $_SESSION['cedulausu']);
-                            $this->model->commit();
-                            if ($request > 0) {
-                                $arrResponse = ["status" => true,"msg" => "El egreso se anuló correctamente."];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "El egreso no se ha podido anular, intente de nuevo."];
-                            }
-                        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
-                            $this->model->rollBack();
-                            $arrResponse = ["status" => false,"msg" => "No se anuló la retención: ".$e->getMessage()];
-                        } catch (\Throwable $th) {
-                            $this->model->rollBack();
-                            throw $th;
-                        }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "No existe el egreso."];
+                } elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                    $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+                } else {
+                    try {
+                        $this->model->beginTransaction();
+                        $request = $this->model->updateAnular($intConsecutivo, (string) $_SESSION['cedulausu']);
+                        $this->model->commit();
+                        if (!($request > 0)) {
+                            $arrResponse = ["status" => false,"msg" => "El egreso no se ha podido anular, intente de nuevo."];
+                        } else {
+                            $arrResponse = ["status" => true,"msg" => "El egreso se anuló correctamente."];
+                        }
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollBack();
+                        $arrResponse = ["status" => false,"msg" => "No se anuló la retención: ".$e->getMessage()];
+                    } catch (\Throwable $th) {
+                        $this->model->rollBack();
+                        throw $th;
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

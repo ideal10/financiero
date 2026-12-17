@@ -127,10 +127,10 @@ class NivelSalarialController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("humnivelsalarial", "id_nivel")];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("humnivelsalarial ", "id_nivel") - 1];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("humnivelsalarial", "id_nivel")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -152,11 +152,11 @@ class NivelSalarialController extends Controller
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id, $estado);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "Error"];
+                } else {
                     insertAuditoria("hum_auditoria", "hum_funciones_id", 12, "Editar estado", $id, "Nivel salarial", "hum_funciones");
                     $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

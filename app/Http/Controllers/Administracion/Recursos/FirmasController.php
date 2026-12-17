@@ -102,7 +102,9 @@ class FirmasController extends Controller
                     "modulo" => "required",
                 ], $arrValid)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $data = [
                         "nombre" => strClean(ucfirst(strtolower($_POST['nombre']))),
                         "estado" => intval($_POST['estado']),
@@ -134,8 +136,6 @@ class FirmasController extends Controller
                     } else {
                         $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -168,15 +168,15 @@ class FirmasController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("adm_firma ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos("adm_firma", "id"),
                         "modulos" => $this->model->selectModulos($intId)
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("adm_firma ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

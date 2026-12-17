@@ -63,10 +63,10 @@ class ParametrosController extends Controller
             if ($_POST) {
                 $arrData = json_decode($_POST['data'], true);
                 $request = $this->model->updateDatos($arrData);
-                if ($request > 0) {
-                    $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                } else {
+                if (!($request > 0)) {
                     $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -81,7 +81,9 @@ class ParametrosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("pptoseccion_presupuestal ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -89,8 +91,6 @@ class ParametrosController extends Controller
                         "secciones" => $this->model->selectSecciones(),
                         "entidades" => $this->model->selectAesgpriet()
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("pptoseccion_presupuestal ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

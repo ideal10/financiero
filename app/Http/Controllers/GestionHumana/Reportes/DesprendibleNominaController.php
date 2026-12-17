@@ -94,10 +94,10 @@ class DesprendibleNominaController extends Controller
                 $intMes = strClean($_POST['mes']);
                 $strCodigo = strClean($_POST['codigo']);
                 $request = $this->calcularReporte($intId, $strFechaInicial, $strFechaFinal, $intMes, $strCodigo);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "No hay datos"];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

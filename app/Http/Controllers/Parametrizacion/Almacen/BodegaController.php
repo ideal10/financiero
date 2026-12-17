@@ -106,14 +106,14 @@ class BodegaController extends Controller
                 $id = $_POST["id"];
                 $request = $this->model->selectBodegaEdit($id);
 
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"msg" => "Información no encontrada"];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos('alm_bodega', 'id')
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Información no encontrada"];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -145,10 +145,10 @@ class BodegaController extends Controller
 
                 $request = $this->model->insertBodega($params);
 
-                if ($request > 0) {
-                    $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $params["id"]];
-                } else {
+                if (!($request > 0)) {
                     $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $params["id"]];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -169,10 +169,10 @@ class BodegaController extends Controller
 
                 $request = $this->model->updateBodega($params);
 
-                if ($request) {
-                    $arrResponse = ["status" => true,"msg" => "Proceso actualizado con exito"];
-                } else {
+                if (!$request) {
                     $arrResponse = ["status" => false,"msg" => "Ocurrio un error al actualizar"];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Proceso actualizado con exito"];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

@@ -98,7 +98,9 @@ class PerfilesController extends Controller
                     "estado" => "required",
                 ], $data)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
+                } else {
                     $strNombre = strClean(ucfirst(strtolower($data['nombre'])));
                     $strDescripcion = strClean(ucfirst(strtolower($data['descripcion'])));
                     $intConsecutivo = intval($data['consecutivo']);
@@ -291,8 +293,6 @@ class PerfilesController extends Controller
                     } else {
                         $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
                     }
-                } else {
-                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -319,15 +319,15 @@ class PerfilesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("roles ", "id_rol") - 1);
+                } else {
                     $arrResponse = array(
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos("roles", "id_rol"),
                         "permisos" => $this->getGeneralPermisos($intId)
                     );
-                } else {
-                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("roles ", "id_rol") - 1);
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -341,15 +341,15 @@ class PerfilesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
-                    $request = $this->model->deleteDatos($intId);
-                    if ($request > 0 || $request == "ok") {
-                        $arrResponse = array("status" => true,"msg" => "Datos eliminados");
-                    } else {
-                        $arrResponse = array("status" => false,"msg" => "No se ha podido eliminar, intente de nuevo");
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = array("status" => false,"msg" => "No se ha encontrado ninguna información.");
+                } else {
+                    $request = $this->model->deleteDatos($intId);
+                    if (!($request > 0 || $request == "ok")) {
+                        $arrResponse = array("status" => false,"msg" => "No se ha podido eliminar, intente de nuevo");
+                    } else {
+                        $arrResponse = array("status" => true,"msg" => "Datos eliminados");
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

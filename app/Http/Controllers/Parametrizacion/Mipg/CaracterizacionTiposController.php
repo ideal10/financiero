@@ -137,10 +137,10 @@ class CaracterizacionTiposController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["funciones" => $this->model->selectFunciones(),"status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_caracterizacion_tipo", "id")];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_caracterizacion_tipo ", "id") - 1];
+                } else {
+                    $arrResponse = ["funciones" => $this->model->selectFunciones(),"status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_caracterizacion_tipo", "id")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -162,11 +162,11 @@ class CaracterizacionTiposController extends Controller
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id, $estado);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "Error"];
+                } else {
                     insertAuditoria("mipg_auditoria", "mipg_funciones_id", 2, "Editar estado", $id);
                     $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

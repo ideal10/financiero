@@ -193,7 +193,9 @@ class DescuentosController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"consecutivo" => searchConsec("humretenempleados ", "id") - 1];
+            } else {
                 $arrResponse = [
                 "status" => true,
                 "data" => $request,
@@ -202,8 +204,6 @@ class DescuentosController extends Controller
                 "variables_ssf" => $this->model->selectVariablesSsf(),
                 "contratos" => $this->model->selectContratos(),
                 "consecutivos" => getConsecutivos("humretenempleados", "id")];
-            } else {
-                $arrResponse = ["status" => false,"consecutivo" => searchConsec("humretenempleados ", "id") - 1];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -234,11 +234,11 @@ class DescuentosController extends Controller
             $idRetencion = strClean($_POST['retencion']);
             $estado = $_POST['estado'];
             $request = $this->model->updateStatus($id, $idContrato, $idRetencion, $estado);
-            if ($request == 1) {
+            if ($request != 1) {
+                $arrResponse = ["status" => false,"msg" => "Error"];
+            } else {
                 insertAuditoria("hum_auditoria", "hum_funciones_id", 5, "editar", $id, "Descuentos de nomina", "hum_funciones");
                 $arrResponse = ["status" => true];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -304,10 +304,10 @@ class DescuentosController extends Controller
                     $this->model->insertDet($request, $arrCuotas);
                 }
             }
-            if (empty($errores)) {
-                $arrResponse = ["status" => true,"msg" => "Descuentos cargados correctamente."];
-            } else {
+            if (!empty($errores)) {
                 $arrResponse = ["status" => false,"msg" => "Algunos descuentos no se han podido cargar.","errores" => $errores];
+            } else {
+                $arrResponse = ["status" => true,"msg" => "Descuentos cargados correctamente."];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

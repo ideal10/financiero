@@ -119,28 +119,26 @@ class TipoNovedadesController extends Controller
                 "estado_medidor" => "required|;estado medidor",
             ], $dataCab)->getErrors();
 
-            if (empty($errores)) {
-                if ($this->model->existeCodigoObservacion($dataCab['codigo']) == false) {
-                    $dataCab['descripcion'] = replaceChar(strClean($dataCab['descripcion']));
-                    $requestIdCab = $this->model->insertTipoNovedad($dataCab);
-                    if ($requestIdCab > 0) {
-                        if ($dataCab['afecta_facturacion'] == 'S') {
-                            if ($this->model->insertDetalleNovedad($dataCab['codigo'], $dataDet)) {
-                                $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente.", "id" => $requestIdCab];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
-                            }
+            if (!empty($errores)) {
+                $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+            } elseif ($this->model->existeCodigoObservacion($dataCab['codigo']) != false) {
+                $arrResponse = ["status" => false,"msg" => "El código ingresado ya ha sido almacenado"];
+            } else {
+                $dataCab['descripcion'] = replaceChar(strClean($dataCab['descripcion']));
+                $requestIdCab = $this->model->insertTipoNovedad($dataCab);
+                if (!($requestIdCab > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
+                } else {
+                    if ($dataCab['afecta_facturacion'] == 'S') {
+                        if (!$this->model->insertDetalleNovedad($dataCab['codigo'], $dataDet)) {
+                            $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
                         } else {
                             $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente.", "id" => $requestIdCab];
                         }
                     } else {
-                        $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
+                        $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente.", "id" => $requestIdCab];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "El código ingresado ya ha sido almacenado"];
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -178,10 +176,10 @@ class TipoNovedadesController extends Controller
             $estado = $_POST['estado'] == 'S' ? 'N' : 'S';
 
             $requestEstado = $this->model->actualizaEstadoTipoNovedad($codigo, $estado);
-            if ($requestEstado > 0) {
-                $arrResponse = ["status" => true];
-            } else {
+            if (!($requestEstado > 0)) {
                 $arrResponse = ["status" => false,"msg" => "Error al actualizar el estado"];
+            } else {
+                $arrResponse = ["status" => true];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -225,26 +223,25 @@ class TipoNovedadesController extends Controller
                 "estado_medidor" => "required|;estado medidor",
             ], $dataCab)->getErrors();
 
-            if (empty($errores)) {
+            if (!empty($errores)) {
+                $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+            } else {
                 $dataCab['descripcion'] = replaceChar(strClean($dataCab['descripcion']));
                 $requestUpdate = $this->model->updateTipoNovedadByCodigo($dataCab);
-
-                if ($requestUpdate > 0) {
+                if (!($requestUpdate > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
+                } else {
                     $this->model->desactivaDetalleNovedad($dataCab['codigo']);
                     if ($dataCab['afecta_facturacion'] == 'S') {
-                        if ($this->model->insertDetalleNovedad($dataCab['codigo'], $dataDet)) {
-                            $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente."];
-                        } else {
+                        if (!$this->model->insertDetalleNovedad($dataCab['codigo'], $dataDet)) {
                             $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
+                        } else {
+                            $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente."];
                         }
                     } else {
                         $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

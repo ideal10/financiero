@@ -54,24 +54,23 @@ class LiquidacionesSinRecaudoController extends Controller
     {
         $data = json_decode(file_get_contents("php://input"), true);
 
-        if (!empty($data)) {
+        if (empty($data)) {
+            $arrResponse = ["status" => false,"msg" => "Error de datos"];
+        } else {
             try {
-                if (strClean($data['tipo_reporte']) != '') {
+                if (strClean($data['tipo_reporte']) == '') {
+                    $arrResponse = ["status" => false,"msg" => "Error, se debe seleccinar una opción"];
+                } else {
                     $infoReporte = $this->model->selectReporte($data);
-
                     $arrResponse = [
                         "status" => true,
                         "reporte" => $infoReporte
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error, se debe seleccinar una opción"];
                 }
 
             } catch (Exception $e) {
                 $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage()];
             }
-        } else {
-            $arrResponse = ["status" => false,"msg" => "Error de datos"];
         }
 
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

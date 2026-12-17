@@ -271,17 +271,17 @@ class ConsignacionesController extends Controller
             $id = $_POST['id'];
             $request = $this->model->selectDato($id);
 
-            if (!empty($request)) {
+            if (empty($request)) {
                 $arrResponse =  [
-                    "status" => true,
-                    "data" => $request,
-                    "consecutivos" => $this-> model->selectConsecutivos()
+                "status" => false,
+                "msg" => "No se encontro la información",
                 ];
 
             } else {
                 $arrResponse =  [
-                "status" => false,
-                "msg" => "No se encontro la información",
+                    "status" => true,
+                    "data" => $request,
+                    "consecutivos" => $this-> model->selectConsecutivos()
                 ];
             }
 

@@ -103,7 +103,9 @@ class DependenciasController extends Controller
                     "codigo" => "required|min:1|max:2;Código",
                 ])->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $strNombre = strtoupper(strClean($_POST['nombre']));
                     $strEstado = strtoupper(strClean($_POST['estado']));
                     $intSeccion = intval($_POST['seccion']);
@@ -136,8 +138,6 @@ class DependenciasController extends Controller
                     } else {
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -151,7 +151,9 @@ class DependenciasController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("pptoseccion_presupuestal ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -159,8 +161,6 @@ class DependenciasController extends Controller
                         "secciones" => $this->model->selectSecciones(),
                         "entidades" => $this->model->selectAesgpriet()
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("pptoseccion_presupuestal ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

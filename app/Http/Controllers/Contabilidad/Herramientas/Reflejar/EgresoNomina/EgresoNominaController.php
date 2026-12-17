@@ -77,36 +77,36 @@ class EgresoNominaController extends Controller
     {
         if (!$intModo) {
             $request = $this->model->selectDato($intId);
-            if (checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
-                if (!empty($request)) {
-                    $requestComp = setComprobanteCab($intId, $request['fecha'], $request['concepto'], $request['valorpago'], 17, 1, true);
-                    if ($requestComp > 0) {
-                        $arrResponse = ["status" => true,"msg" => "Se ha reflejado correctamente."];
-                        foreach ($request['detalle'] as $data) {
-                            $requestDet = setComprobanteDet("", $data['cc'], 17, $intId, $data['valor'], $data['tercero'], $data['nombre_tipo'], $request['vigencia'], 2, "", 1, $data['conceptos']);
-                            if ($requestDet < 1) {
-                                $arrResponse = ["status" => false,"msg" => "No se reflejó el detalle del egreso, intente de nuevo."];
-                                break;
-                            }
-                        }
-                        if ($arrResponse['status']) {
-                            $arrGuardado = guardarComprobante(17, $intId);
-                            if (!$arrGuardado['status']) {
-                                $arrResponse = ["status" => false,"msg" => "No se reflejó el egreso ".$intId.": ".$arrGuardado['msg']];
-                            }
-                        }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se reflejó el egreso, intente de nuevo."];
-                    }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "El egreso no existe."];
-                }
-            } else {
+            if (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
                 $arrResponse = ["status" => false,"msg" => "La fecha para el egreso ".$request['id_egreso']." está bloqueada"];
+            } elseif (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "El egreso no existe."];
+            } else {
+                $requestComp = setComprobanteCab($intId, $request['fecha'], $request['concepto'], $request['valorpago'], 17, 1, true);
+                if (!($requestComp > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "No se reflejó el egreso, intente de nuevo."];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Se ha reflejado correctamente."];
+                    foreach ($request['detalle'] as $data) {
+                        $requestDet = setComprobanteDet("", $data['cc'], 17, $intId, $data['valor'], $data['tercero'], $data['nombre_tipo'], $request['vigencia'], 2, "", 1, $data['conceptos']);
+                        if ($requestDet < 1) {
+                            $arrResponse = ["status" => false,"msg" => "No se reflejó el detalle del egreso, intente de nuevo."];
+                            break;
+                        }
+                    }
+                    if ($arrResponse['status']) {
+                        $arrGuardado = guardarComprobante(17, $intId);
+                        if (!$arrGuardado['status']) {
+                            $arrResponse = ["status" => false,"msg" => "No se reflejó el egreso ".$intId.": ".$arrGuardado['msg']];
+                        }
+                    }
+                }
             }
         } else {
             $request = $this->model->selectDatos();
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "El egreso no existe."];
+            } else {
                 foreach ($request as $cab) {
                     if (checkBlock($_SESSION['cedulausu'], $cab['fecha'])) {
                         // Each disbursement reflects its own voucher (this used the posted id, rewriting one voucher over and over).
@@ -138,8 +138,6 @@ class EgresoNominaController extends Controller
                         break;
                     }
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "El egreso no existe."];
             }
         }
         return $arrResponse;
@@ -171,14 +169,14 @@ class EgresoNominaController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDato($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("tesoegresosnomina", "id_egreso") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos("tesoegresosnomina", "id_egreso")
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("tesoegresosnomina", "id_egreso") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

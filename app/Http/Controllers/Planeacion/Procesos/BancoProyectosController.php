@@ -117,10 +117,11 @@ class BancoProyectosController extends Controller
                     "responsable" => "required;responsable",
                 ], $arrValid)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $intConsecutivo = intval($arrData['consecutivo']);
                     $opcion = "";
-
                     if ($intConsecutivo == 0) {
                         if (checkPermiso("w")) {
                             $opcion = 1;
@@ -132,7 +133,6 @@ class BancoProyectosController extends Controller
                             $request = $this->model->updateDatos($intConsecutivo, $arrData);
                         }
                     }
-
                     if ($request !== "existe" && $request > 0) {
                         if ($opcion == 1) {
                             HelperVarios::auditoria($request, 'crear');
@@ -146,8 +146,6 @@ class BancoProyectosController extends Controller
                     } else {
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -161,10 +159,11 @@ class BancoProyectosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_banco_proyectos ", "id") - 1];
+                } else {
                     $intVigencia = explode("-", $request['fecha_actualizacion'])[0];
                     $arrDependencias = getSeccionesPresupuestales($request['seccion'], $intVigencia);
-
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -173,8 +172,6 @@ class BancoProyectosController extends Controller
                         "dependencias" => $arrDependencias,
                         "areas" => getAreasPlaneacion(),
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_banco_proyectos ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

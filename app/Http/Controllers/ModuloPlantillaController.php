@@ -212,7 +212,9 @@ class ModuloPlantillaController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("trans_sin_recaudos_cab ", "id_recaudo") - 1];
+                } else {
                     $arrData['recibo'] = array_first(is_array($request) ? array_filter($request, fn ($e) => $e['tipo_mov'] == 101) : []);
                     if (count(is_countable($request) ? $request : (array) $request) > 1) {
                         $arrData['reversado'] = array_first(is_array($request) ? array_filter($request, fn ($e) => $e['tipo_mov'] == 301) : []);
@@ -223,8 +225,6 @@ class ModuloPlantillaController extends Controller
                         "ingresos" => $this->model->selectIngresosTramites(),
                         "consecutivos" => getConsecutivos("trans_sin_recaudos_cab", "id_recaudo")
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("trans_sin_recaudos_cab ", "id_recaudo") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -247,10 +247,10 @@ class ModuloPlantillaController extends Controller
             if ($_POST) {
                 $intCodigo = intval($_POST['codigo']);
                 $request = $this->model->selectIngreso($intCodigo);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "Datos no encontrados"];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

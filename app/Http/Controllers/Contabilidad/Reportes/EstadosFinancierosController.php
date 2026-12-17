@@ -115,7 +115,9 @@ class EstadosFinancierosController extends Controller
         if (checkPermiso("r", "contabilidad/reportes/estados-financieros/menu")) {
             $data = json_decode(file_get_contents("php://input"), true);
 
-            if (!empty($data)) {
+            if (empty($data)) {
+                $arrResponse = ["status" => false,"msg" => "Error de datos"];
+            } else {
                 try {
                     $strFechaInicialActual = strClean($data['fecha_inicial']);
                     $strFechaFinalActual = strClean($data['fecha_final']);
@@ -147,8 +149,6 @@ class EstadosFinancierosController extends Controller
                 } catch (Exception $e) {
                     $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage()];
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error de datos"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

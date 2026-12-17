@@ -107,7 +107,9 @@ class GeneralesController extends Controller
                     "esap" => "required|numeric;ESAP",
                 ], $data)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $data = array_values($data);
                     $opcion = "";
                     if ($intConsecutivo == 0) {
@@ -130,8 +132,6 @@ class GeneralesController extends Controller
                     } else {
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -144,10 +144,10 @@ class GeneralesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("admfiscales", "id")];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("admfiscales ", "id") - 1];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("admfiscales", "id")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

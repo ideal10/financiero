@@ -43,32 +43,28 @@ class LoginController extends Controller
                 "usuario" => "required",
                 "contrasena" => "required"
             ])->getErrors();
-            if (empty($errors)) {
+            if (!empty($errors)) {
+                $arrResponse = ["status" => false, "msg" => 'No es posible iniciar sesión, por favor revise los campos.',"errors" => $errors];
+            } else {
                 $strUsuario = strClean($_POST['usuario']);
                 $strContrasena = strClean($_POST['contrasena']);
                 $request = $this->model->loginUser($strUsuario, $strContrasena);
                 $estado = configBasica()['estado'] ?? '';
-                if ($estado == "S" || ($request['id'] ?? null) == 1) {
-                    if (!empty($request)) {
-                        if ($request['estado']) {
-                            $_SESSION['id'] = $request['id'];
-                            $this->model->sessionLogin($request['id']);
-                            $_SESSION['login'] = true;
-                            $arrResponse = ["status" => true, "msg" => 'Sesión iniciada.'];
-                        } else {
-                            $arrResponse = ["status" => false, "msg" => 'El usuario no está activo.'];
-                        }
-                    } else {
-                        $arrResponse = ["status" => false, "msg" => 'El usuario o la contraseña son incorrectos.',"errors" => $errors];
-                    }
-                } else {
+                if (!($estado == "S" || ($request['id'] ?? null) == 1)) {
                     $arrResponse = [
                         "status" => false,
                         "msg" => 'La entidad no se encuentra al día con los pagos para el acceso autorizado del sistema. Comuníquese de inmediato con el encargado.'
                     ];
+                } elseif (empty($request)) {
+                    $arrResponse = ["status" => false, "msg" => 'El usuario o la contraseña son incorrectos.',"errors" => $errors];
+                } elseif (!$request['estado']) {
+                    $arrResponse = ["status" => false, "msg" => 'El usuario no está activo.'];
+                } else {
+                    $_SESSION['id'] = $request['id'];
+                    $this->model->sessionLogin($request['id']);
+                    $_SESSION['login'] = true;
+                    $arrResponse = ["status" => true, "msg" => 'Sesión iniciada.'];
                 }
-            } else {
-                $arrResponse = ["status" => false, "msg" => 'No es posible iniciar sesión, por favor revise los campos.',"errors" => $errors];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

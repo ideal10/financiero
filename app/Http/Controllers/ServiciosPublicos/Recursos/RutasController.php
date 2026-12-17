@@ -100,18 +100,16 @@ class RutasController extends Controller
                 "nombre_ruta" => "required|string;nombre ruta"
             ], $data)->getErrors();
 
-            if (empty($errores)) {
-                $data['nombre_ruta'] = replaceChar(strClean($data['nombre_ruta']));
-
-                $requestId = $this->model->insertRuta($data['nombre_ruta'], $data['estado']);
-
-                if ($requestId > 0) {
-                    $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente.", "id" => $requestId];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
-                }
-            } else {
+            if (!empty($errores)) {
                 $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+            } else {
+                $data['nombre_ruta'] = replaceChar(strClean($data['nombre_ruta']));
+                $requestId = $this->model->insertRuta($data['nombre_ruta'], $data['estado']);
+                if (!($requestId > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente.", "id" => $requestId];
+                }
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -149,10 +147,10 @@ class RutasController extends Controller
             $estado = $_POST['estado'] == 'S' ? 'N' : 'S';
 
             $requestEstado = $this->model->actualizaEstadoRuta($id, $estado);
-            if ($requestEstado > 0) {
-                $arrResponse = ["status" => true];
-            } else {
+            if (!($requestEstado > 0)) {
                 $arrResponse = ["status" => false,"msg" => "Error al actualizar el estado"];
+            } else {
+                $arrResponse = ["status" => true];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -183,18 +181,16 @@ class RutasController extends Controller
                 "nombre_ruta" => "required|string;nombre ruta"
             ], $data)->getErrors();
 
-            if (empty($errores)) {
-                $data['nombre_ruta'] = replaceChar(strClean($data['nombre_ruta']));
-
-                $requestUpdate = $this->model->updateRutaById($data['id'], $data['nombre_ruta']);
-
-                if ($requestUpdate > 0) {
-                    $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente."];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
-                }
-            } else {
+            if (!empty($errores)) {
                 $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+            } else {
+                $data['nombre_ruta'] = replaceChar(strClean($data['nombre_ruta']));
+                $requestUpdate = $this->model->updateRutaById($data['id'], $data['nombre_ruta']);
+                if (!($requestUpdate > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "Ocurrió un error al guardar la información."];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Los datos se han guardado correctamente."];
+                }
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

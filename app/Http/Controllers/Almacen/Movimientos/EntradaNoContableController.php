@@ -161,10 +161,10 @@ class EntradaNoContableController extends Controller
 
             $articulos = $this->model->getArticulosRegistroContrato($vigencia, $codigoCdp, $codigoRp);
 
-            if ($articulos != false) {
-                $arrResponse = ['status' => true, 'data' => $articulos];
-            } else {
+            if ($articulos == false) {
                 $arrResponse = ['status' => false];
+            } else {
+                $arrResponse = ['status' => true, 'data' => $articulos];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -196,11 +196,14 @@ class EntradaNoContableController extends Controller
                 $items[$key]["valor_total"] = round($item["valorSubTotal"], 2);
             }
             $id = (int) $this->model->saveRegistroNoContable($form);
-            if ($id > 0) {
+            if (!($id > 0)) {
+                $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
+            } else {
                 $request = $this->model->saveRegistroNoContableDet($id, $items);
-                if ($request) {
+                if (!$request) {
+                    $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
+                } else {
                     $arrResponse = ['status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id];
-
                     /* Auditoria */
                     $infoDetalle = [];
                     foreach ($items as $item) {
@@ -213,7 +216,6 @@ class EntradaNoContableController extends Controller
                         "|".formatNum($item["valor_unitario"], 2).
                         "|".formatNum($item["valor_total"], 2);
                     }
-
                     $consecutivo = $this->model->getConsecutivoMovimiento($id);
                     $info = [
                         "cabecera" => [
@@ -228,14 +230,8 @@ class EntradaNoContableController extends Controller
                             "contenido" => $infoDetalle,
                         ]
                     ];
-
                     HelperVarios::auditoria($consecutivo, 'crear', "", $info);
-
-                } else {
-                    $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
                 }
-            } else {
-                $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -282,10 +278,14 @@ class EntradaNoContableController extends Controller
 
             $validacion = $this->model->validaAnular($id);
 
-            if ($validacion) {
+            if (!$validacion) {
+                $arrResponse = ['status' => false, 'msg' => 'Debes anular primero la salida!'];
+            } else {
                 $dataRegistro = $this->model->getDataView($id);
                 $request = $this->model->anularRegistroNoContable($id);
-                if ($request) {
+                if (!$request) {
+                    $arrResponse = ['status' => false, 'msg' => 'Error al anular el registro.'];
+                } else {
                     /* Auditoria */
                     $items = $dataRegistro["data_det"] ?? [];
                     $infoDetalle = [];
@@ -299,7 +299,6 @@ class EntradaNoContableController extends Controller
                         "|".formatNum($item["valor_unitario"], 2).
                         "|".formatNum($item["valor_total"], 2);
                     }
-
                     $cab = $dataRegistro["data_cab"] ?? [];
                     $consecutivo = $cab["consecutivo"] ?? $this->model->getConsecutivoMovimiento($id);
                     $info = [
@@ -315,15 +314,9 @@ class EntradaNoContableController extends Controller
                             "contenido" => $infoDetalle,
                         ]
                     ];
-
                     HelperVarios::auditoria($consecutivo, 'anular', "", $info);
-
                     $arrResponse = ['status' => true, 'msg' => 'Registro anulado correctamente.'];
-                } else {
-                    $arrResponse = ['status' => false, 'msg' => 'Error al anular el registro.'];
                 }
-            } else {
-                $arrResponse = ['status' => false, 'msg' => 'Debes anular primero la salida!'];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -411,7 +404,9 @@ class EntradaNoContableController extends Controller
 
             $result = $this->model->updateRegistroNoContableCompleto($form, $items);
 
-            if ($result["status"]) {
+            if (!$result["status"]) {
+                $arrResponse = ['status' => false, 'msg' => $result["msg"] ?? 'Error al actualizar el registro.'];
+            } else {
                 /* Auditoria */
                 $infoDetalle = [];
                 foreach ($items as $item) {
@@ -424,7 +419,6 @@ class EntradaNoContableController extends Controller
                     "|".formatNum($item["valor_unitario"], 2).
                     "|".formatNum($item["valor_total"], 2);
                 }
-
                 $consecutivo = $this->model->getConsecutivoMovimiento($id);
                 $info = [
                     "cabecera" => [
@@ -439,12 +433,8 @@ class EntradaNoContableController extends Controller
                         "contenido" => $infoDetalle,
                     ]
                 ];
-
                 HelperVarios::auditoria($consecutivo, 'editar', "", $info);
-
                 $arrResponse = ['status' => true, 'msg' => 'Registro actualizado correctamente.'];
-            } else {
-                $arrResponse = ['status' => false, 'msg' => $result["msg"] ?? 'Error al actualizar el registro.'];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

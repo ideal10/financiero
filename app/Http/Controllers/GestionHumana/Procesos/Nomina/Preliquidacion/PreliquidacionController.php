@@ -136,7 +136,9 @@ class PreliquidacionController extends Controller
                         $request = $this->model->updateData($intConsecutivo, $strFecha, $intMes, $intAnio, $strDescripcion);
                     }
                 }
-                if ($request > 0) {
+                if (!($request > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
+                } else {
                     $this->model->insertDet($id, $strDescripcion, $arrData);
                     if ($opcion == 1) {
                         insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Crear", $request, "Preliquidaciones de nomina", "hum_funciones");
@@ -145,8 +147,6 @@ class PreliquidacionController extends Controller
                         insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Editar", $intConsecutivo, "Preliquidaciones de nomina", "hum_funciones");
                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                 }
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -159,7 +159,9 @@ class PreliquidacionController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_novedadespagos_cab ", "id") - 1];
+            } else {
                 $intMes = $request['mes'];
                 $intAnio = $request['vigencia'];
                 $arrMeses = $this->model->selectMeses();
@@ -399,8 +401,6 @@ class PreliquidacionController extends Controller
                     "generales" => $arrGenerales,
                     "consecutivos" => getConsecutivos("hum_novedadespagos_cab", "id")
                 ];
-            } else {
-                $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_novedadespagos_cab ", "id") - 1];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -427,11 +427,11 @@ class PreliquidacionController extends Controller
             $id = intval($_POST['id']);
             $estado = $_POST['estado'];
             $request = $this->model->updateStatus($id, $estado);
-            if ($request == 1) {
+            if ($request != 1) {
+                $arrResponse = ["status" => false,"msg" => "Error"];
+            } else {
                 insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Editar estado", $id, "Preliquidaciones de nomina", "hum_funciones");
                 $arrResponse = ["status" => true];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -443,11 +443,11 @@ class PreliquidacionController extends Controller
         if (checkPermiso("d", "gestion-humana/procesos/nomina/menu")) {
             $id = intval($_POST['id']);
             $request = $this->model->deleteData($id);
-            if ($request == "ok") {
+            if ($request != "ok") {
+                $arrResponse = ["status" => false,"msg" => "Error"];
+            } else {
                 insertAuditoria("hum_auditoria", "hum_funciones_id", 2, "Eliminar", $id, "Preliquidaciones de nomina", "hum_funciones");
                 $arrResponse = ["status" => true,"msg" => "Se ha eliminado correctamente."];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

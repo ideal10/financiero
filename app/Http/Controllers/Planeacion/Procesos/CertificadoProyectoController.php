@@ -164,7 +164,9 @@ class CertificadoProyectoController extends Controller
                     $arrSolicitud['detalle'] = $arrDetalle;
                 }
 
-                if (empty($arrErrores)) {
+                if (!empty($arrErrores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrSolicitud];
+                } else {
                     $opcion = "";
                     if ($intConsecutivo == 0) {
                         if (checkPermiso("w")) {
@@ -177,7 +179,6 @@ class CertificadoProyectoController extends Controller
                             $request = $this->model->updateDatos($intConsecutivo, $arrSolicitud);
                         }
                     }
-
                     if ($request !== "existe" && $request > 0) {
                         if ($opcion == 1) {
                             HelperVarios::auditoria($request, 'crear');
@@ -191,8 +192,6 @@ class CertificadoProyectoController extends Controller
                     } else {
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $arrSolicitud];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -218,14 +217,14 @@ class CertificadoProyectoController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => getConsecutivoVigencia("contrasolicitudproyecto ", "consecutivo") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivosVigencia("contrasolicitudproyecto", "consecutivo"),
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => getConsecutivoVigencia("contrasolicitudproyecto ", "consecutivo") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -271,10 +270,10 @@ class CertificadoProyectoController extends Controller
             if ($_POST) {
                 $id = intval($_POST['id']);
                 $request = $this->model->selectSolicitud($id);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "La solicitud no existe"];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -316,7 +315,9 @@ class CertificadoProyectoController extends Controller
         if (checkPermiso("d", "planeacion/procesos/certificado-proyecto/buscar")) {
             $intId = intval($_POST['id']);
             $request = $this->model->selectDatos($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "El código que intenta eliminar no existe."];
+            } else {
                 $request = $this->model->deleteDatos($intId, $request);
                 if ($request == 1) {
                     HelperVarios::auditoria($intId, 'anular');
@@ -329,8 +330,6 @@ class CertificadoProyectoController extends Controller
                 } else {
                     $arrResponse = ["status" => false,"msg" => "No se ha podido anular, intente de nuevo."];
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "El código que intenta eliminar no existe."];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

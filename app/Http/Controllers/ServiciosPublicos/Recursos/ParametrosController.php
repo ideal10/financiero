@@ -67,15 +67,15 @@ class ParametrosController extends Controller
                     "porcentaje_acuerdo" => "required|numeric|min:0;porcentaje de acuerdo"
                 ], $data)->getErrors();
 
-                if (empty($errores)) {
-                    $request = $this->model->insertParametros($data);
-                    if ($request > 0) {
-                        $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                    }
-                } else {
+                if (!empty($errores)) {
                     $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
+                    $request = $this->model->insertParametros($data);
+                    if (!($request > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
+                    } else {
+                        $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
+                    }
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

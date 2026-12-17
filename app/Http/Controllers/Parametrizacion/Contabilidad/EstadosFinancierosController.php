@@ -85,7 +85,9 @@ class EstadosFinancierosController extends Controller
         if (checkPermiso("w", "parametrizacion/contabilidad/estados-financieros/menu")) {
             $data = json_decode(file_get_contents("php://input"), true);
 
-            if (!empty($data)) {
+            if (empty($data)) {
+                $arrResponse = ["status" => false,"msg" => "No ha marcado ninguna cuenta"];
+            } else {
                 try {
                     $this->model->beginTransaction();
 
@@ -97,8 +99,6 @@ class EstadosFinancierosController extends Controller
                     $this->model->rollback();
                     $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage()];
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "No ha marcado ninguna cuenta"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

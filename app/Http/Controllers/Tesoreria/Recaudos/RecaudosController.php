@@ -336,18 +336,17 @@ class RecaudosController extends Controller
     {
         $data = json_decode(file_get_contents("php://input"), true);
         if (!empty($data)) {
-            if (checkBlock($_SESSION['cedulausu'], $data["fecha"])) {
-
+            if (!checkBlock($_SESSION['cedulausu'], $data["fecha"])) {
+                $arrResponse = ["status" => false,"msg" => "No es posible guardar, la fecha está bloqueada."];
+            } else {
                 $arrValid = [
                     "liquidacion" => $data["liquidacion"]['id_recaudo'],
                     "fecha" => $data["fecha"],
                 ];
-
                 $arrFields = [
                     "liquidacion" => "required",
                     "fecha" => "required",
                 ];
-
                 if ($data["forma"] == "banco") {
                     $arrValid["cuenta"] = $data["banco"]["cuenta"];
                     $arrFields["cuenta"] = "required";
@@ -355,7 +354,6 @@ class RecaudosController extends Controller
                     $arrValid["caja"] = $data["caja"]["cuenta"];
                     $arrFields["caja"] = "required";
                 }
-
                 $errores = validator()->validate($arrFields, $arrValid)->getErrors();
                 if (!empty($errores)) {
                     $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
@@ -392,9 +390,10 @@ class RecaudosController extends Controller
 
                         if ($consecutivo == "" && checkPermiso("w", $this->rutas[$strTipoRecaudo])) {
                             $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'], $strTipoRecaudo);
-                            if (empty($request)) {
+                            if (!empty($request)) {
+                                $arrResponse = ["status" => false,"msg" => "Esta liquidación ya se guardó, intente con otro."];
+                            } else {
                                 $intId = searchConsec($this->arrTipoComprobante[$strTipoRecaudo], $this->arrCodigos[$strTipoRecaudo]);
-
                                 $request = $this->model->insertComprobanteCab(
                                     $data["fecha"],
                                     $data['liquidacion']["concepto"],
@@ -402,10 +401,8 @@ class RecaudosController extends Controller
                                     $intId,
                                     $strTipoRecaudo
                                 );
-
                                 $isSSF = $data["liquidacion"]['medio_pago'];
                                 $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
-
                                 $requestRecibo = $this->model->insertReciboCab(
                                     $request,
                                     $data["fecha"],
@@ -417,7 +414,6 @@ class RecaudosController extends Controller
                                     $strTipoRecaudo,
                                     $data["liquidacion"],
                                 );
-
                                 $this->model->insertReciboDet(
                                     $requestRecibo,
                                     $data['liquidacion']["tercero"],
@@ -429,28 +425,21 @@ class RecaudosController extends Controller
                                     $strTipoRecaudo,
                                     (string) $_SESSION['cedulausu'],
                                 );
-
                                 $this->model->updateRecaudo($data["liquidacion"]['id_recaudo'], $strTipoRecaudo);
-
                                 $info["cabecera"][0] = "Consecutivo|".$intId;
                                 HelperVarios::auditoria($intId, 'crear', "", $info);
-
                                 $arrResponse = ["status" => true,"msg" => "Datos guardados.","id" => $intId];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "Esta liquidación ya se guardó, intente con otro."];
                             }
                         } elseif ($consecutivo != "" && checkPermiso("u", $this->rutas[$strTipoRecaudo])) {
                             $request = $this->model->selectDato($data["consecutivo"], $strTipoRecaudo);
-                            if ($request["estado"] == "S") {
+                            if ($request["estado"] != "S") {
+                                $arrResponse = ["status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []];
+                            } else {
                                 $data["tipo_recaudo"] = $strTipoRecaudo;
                                 $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-
                                 $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
                                 HelperVarios::auditoria($data["consecutivo"], 'editar', "", $info);
-
                                 $arrResponse = ["status" => true,"msg" => "Datos actualizados."];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []];
                             }
                         }
 
@@ -464,8 +453,6 @@ class RecaudosController extends Controller
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
                     }
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "No es posible guardar, la fecha está bloqueada."];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -478,69 +465,63 @@ class RecaudosController extends Controller
         $id = intval($_POST["id"]);
         $strTipoRecaudo = strtolower(strClean($_POST["tipo_recaudo"]));
         $request = $this->getDatosOrdenados($id, $strTipoRecaudo);
-        if (!empty($request)) {
-            if (checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
-                if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu") ||
-                checkPermiso("u", "contabilidad/herramientas/reflejar/menu")) {
-                    try {
-                        $this->model->beginTransaction();
-                        if ($request["estado"] != "N") {
-                            $request["tipo_recaudo"] = $strTipoRecaudo;
-                            $this->model->updateDatos($request, (string) $_SESSION['cedulausu']);
-
-                            $banco = $request['forma'] != "caja" ? $request["banco"]["cuenta_banco"].'-'.$request["banco"]["nombre"] : $request["caja"]["cuenta"].'-'.$request["caja"]["nombre"];
-                            $infoDetalle = [];
-                            foreach ($request["liquidacion"]["detalle"] as $det) {
-                                $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                                "|".$det["codigo_cc"]."-".$det["nombre_centro"].
-                                "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
-                                "|".formatNum($det["valor"], 2);
-                            }
-
-                            $info = [
-                                "cabecera" => [
-                                    "Consecutivo|".$request["consecutivo"],
-                                    "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["fecha"]]),
-                                    "Liquidacion|".$request["liquidacion"]["codigo"],
-                                    "Forma de pago|".$request["forma"],
-                                    "Banco|".$banco,
-                                    "Tercero|".$request["liquidacion"]["tercero"]."-".$request["liquidacion"]["nombre"],
-                                    "Concepto|".$request["liquidacion"]["concepto"]
-                                ],
-                                "detalle" => [
-                                    "columnas" => ["Ingreso","Seccion presupuestal","Fuente","Valor"],
-                                    "contenido" => $infoDetalle,
-                                ]
-                            ];
-
-                            HelperVarios::auditoria(
-                                $request["consecutivo"],
-                                'reflejar',
-                                $strTipoRecaudo == "ingresos" ?
-                                "Comprobante de ingresos" :
-                                "Comprobante de transferencia",
-                                $info
-                            );
-
-                            $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "Este documento fue anulado, no se puede reflejar.","errores" => []];
-                        }
-                        $this->model->commit();
-                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
-                        $this->model->rollback();
-                        $arrResponse = ["status" => false,"msg" => "No se reflejó el recaudo: ".$e->getMessage()];
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                    }
-                }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada."];
-            }
-        } else {
+        if (empty($request)) {
             $arrResponse = ["status" => false,"msg" => "Datos no encontrados."];
+        } elseif (!checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
+            $arrResponse = ["status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada."];
+        } else {
+            if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu") ||
+            checkPermiso("u", "contabilidad/herramientas/reflejar/menu")) {
+                try {
+                    $this->model->beginTransaction();
+                    if ($request["estado"] == "N") {
+                        $arrResponse = ["status" => false,"msg" => "Este documento fue anulado, no se puede reflejar.","errores" => []];
+                    } else {
+                        $request["tipo_recaudo"] = $strTipoRecaudo;
+                        $this->model->updateDatos($request, (string) $_SESSION['cedulausu']);
+                        $banco = $request['forma'] != "caja" ? $request["banco"]["cuenta_banco"].'-'.$request["banco"]["nombre"] : $request["caja"]["cuenta"].'-'.$request["caja"]["nombre"];
+                        $infoDetalle = [];
+                        foreach ($request["liquidacion"]["detalle"] as $det) {
+                            $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
+                            "|".$det["codigo_cc"]."-".$det["nombre_centro"].
+                            "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
+                            "|".formatNum($det["valor"], 2);
+                        }
+                        $info = [
+                            "cabecera" => [
+                                "Consecutivo|".$request["consecutivo"],
+                                "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $request["fecha"]]),
+                                "Liquidacion|".$request["liquidacion"]["codigo"],
+                                "Forma de pago|".$request["forma"],
+                                "Banco|".$banco,
+                                "Tercero|".$request["liquidacion"]["tercero"]."-".$request["liquidacion"]["nombre"],
+                                "Concepto|".$request["liquidacion"]["concepto"]
+                            ],
+                            "detalle" => [
+                                "columnas" => ["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                                "contenido" => $infoDetalle,
+                            ]
+                        ];
+                        HelperVarios::auditoria(
+                            $request["consecutivo"],
+                            'reflejar',
+                            $strTipoRecaudo == "ingresos" ?
+                            "Comprobante de ingresos" :
+                            "Comprobante de transferencia",
+                            $info
+                        );
+                        $arrResponse = ["status" => true,"msg" => "Datos reflejados."];
+                    }
+                    $this->model->commit();
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollback();
+                    $arrResponse = ["status" => false,"msg" => "No se reflejó el recaudo: ".$e->getMessage()];
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
+                }
+            }
         }
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         die();
@@ -607,7 +588,15 @@ class RecaudosController extends Controller
             $strTipoRecaudo = strtolower(strClean($_POST["tipo_recaudo"]));
             if (checkPermiso("r", $this->rutas[$strTipoRecaudo]) || checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
                 $request = $this->getDatosOrdenados($id, $strTipoRecaudo);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = [
+                        "status" => false,
+                        "consecutivo" => searchConsec(
+                            $this->arrTipoComprobante[$strTipoRecaudo],
+                            $this->arrCodigos[$strTipoRecaudo]
+                        ) - 1
+                    ];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -615,14 +604,6 @@ class RecaudosController extends Controller
                             $this->arrTipoComprobante[$strTipoRecaudo],
                             $this->arrCodigos[$strTipoRecaudo]
                         ),
-                    ];
-                } else {
-                    $arrResponse = [
-                        "status" => false,
-                        "consecutivo" => searchConsec(
-                            $this->arrTipoComprobante[$strTipoRecaudo],
-                            $this->arrCodigos[$strTipoRecaudo]
-                        ) - 1
                     ];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -639,15 +620,18 @@ class RecaudosController extends Controller
             $tipoRecaudo = strtolower(strClean($_POST['tipo_recaudo']));
             if (checkPermiso("d", $this->rutas[$tipoRecaudo])) {
                 $data = $this->model->selectDato($id, $tipoRecaudo);
-                if (checkBlock($_SESSION['cedulausu'], $data['fecha'])) {
+                if (!checkBlock($_SESSION['cedulausu'], $data['fecha'])) {
+                    $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+                } else {
                     try {
                         $this->model->beginTransaction();
                         $request = $this->model->deleteDatos($id, $tipoRecaudo, (string) $_SESSION['cedulausu']);
-                        if ($request == 1) {
+                        if ($request != 1) {
+                            $arrResponse = ["status" => false,"msg" => "El registro que intenta anular no existe."];
+                        } else {
                             $cuenta = HelperPaginacion::cuentasBancarias(1, 1, $data['ncuentaban'])['data'][0];
                             $data['banco'] = $cuenta;
                             $data["caja"] = HelperTesoreria::getCuentaCaja();
-
                             $banco = $data['recaudado'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
                             $infoDetalle = [];
                             foreach ($data["detalle"] as $det) {
@@ -656,7 +640,6 @@ class RecaudosController extends Controller
                                 "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
                                 "|".formatNum($det["valor"], 2);
                             }
-
                             $info = [
                                 "cabecera" => [
                                     "Consecutivo|".$data["id_recibos"],
@@ -672,11 +655,8 @@ class RecaudosController extends Controller
                                     "contenido" => $infoDetalle,
                                 ]
                             ];
-
                             HelperVarios::auditoria($id, 'anular', "", $info);
                             $arrResponse = ["status" => true,"msg" => "Se ha anulado correctamente."];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "El registro que intenta anular no existe."];
                         }
 
                         $this->model->commit();
@@ -687,8 +667,6 @@ class RecaudosController extends Controller
                         $this->model->rollback();
                         $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage()];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

@@ -108,10 +108,10 @@ class UnidadController extends Controller
 
                 $request = $this->model->insertUnidad($params);
 
-                if ($request > 0) {
-                    $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $request];
-                } else {
+                if (!($request > 0)) {
                     $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $request];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -127,16 +127,16 @@ class UnidadController extends Controller
                 $id = $_POST["id"];
                 $request = $this->model->selectUnidadView($id);
 
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "Información no encontrada"
+                    ];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "arr_data" => $request,
                         "consecutivos" => getConsecutivos('alm_unidad', 'id')
-                    ];
-                } else {
-                    $arrResponse = [
-                        "status" => false,
-                        "msg" => "Información no encontrada"
                     ];
                 }
 
@@ -158,10 +158,10 @@ class UnidadController extends Controller
 
                 $request = $this->model->updateUnidad($params);
 
-                if ($request) {
-                    $arrResponse = ["status" => true,"msg" => "Proceso actualizado con exito"];
-                } else {
+                if (!$request) {
                     $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
+                } else {
+                    $arrResponse = ["status" => true,"msg" => "Proceso actualizado con exito"];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -186,14 +186,12 @@ class UnidadController extends Controller
         if (!empty($_SESSION)) {
             $id = $_POST["id"];
 
-            if ($this->model->existUnidad($id) == false) {
-                if ($this->model->deleteUnidad($id) == "ok") {
-                    $arrResponse = ["status" => true,"msg" => "Unidad ha sido eliminada"];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error al eliminar unidad"];
-                }
-            } else {
+            if ($this->model->existUnidad($id) != false) {
                 $arrResponse = ["status" => false,"msg" => "Ya existen articulos creados con esta unidad de medida"];
+            } elseif ($this->model->deleteUnidad($id) != "ok") {
+                $arrResponse = ["status" => false,"msg" => "Error al eliminar unidad"];
+            } else {
+                $arrResponse = ["status" => true,"msg" => "Unidad ha sido eliminada"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

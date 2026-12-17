@@ -97,7 +97,9 @@ class TransDescuentosController extends Controller
                         $opcion = 2;
                         $request = $this->model->updateData($intConsecutivo, $strFecha, $intTipo, $floPorcentaje);
                     }
-                    if ($request > 0) {
+                    if (!($request > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
+                    } else {
                         if ($opcion == 1) {
                             insertAuditoria("trans_auditoria", "trans_funciones_id", 15, "Crear", $request, "Descuentos", "trans_funciones");
                             $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
@@ -105,8 +107,6 @@ class TransDescuentosController extends Controller
                             insertAuditoria("trans_auditoria", "trans_funciones_id", 15, "Editar", $intConsecutivo, "Descuentos", "trans_funciones");
                             $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                         }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -120,10 +120,10 @@ class TransDescuentosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("trans_descuentos", "id")];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("trans_descuentos", "id") - 1];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("trans_descuentos", "id")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -158,11 +158,11 @@ class TransDescuentosController extends Controller
                 $id = intval($_POST['id']);
                 $estado = strClean($_POST['estado']);
                 $request = $this->model->updateStatus($id, $estado);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "Error"];
+                } else {
                     insertAuditoria("trans_auditoria", "trans_funciones_id", 15, "Editar estado", $id, "Descuentos", "trans_funciones");
                     $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

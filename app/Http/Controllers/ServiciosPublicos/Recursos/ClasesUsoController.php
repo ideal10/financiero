@@ -61,10 +61,10 @@ class ClasesUsoController extends Controller
             $id = (int) $_POST['id'];
             $estado = $_POST['estado'] == "true" ? "S" : "N";
             $requestCambio = $this->model->actualizaEstadoClaseUso($id, $estado);
-            if ($requestCambio > 0) {
-                $arrResponse = ["status" => true];
-            } else {
+            if (!($requestCambio > 0)) {
                 $arrResponse = ["status" => false,"msg" => "Error al actualizar el estado"];
+            } else {
+                $arrResponse = ["status" => true];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

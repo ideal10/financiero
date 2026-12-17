@@ -119,17 +119,17 @@ class SolicitudController extends Controller
             $intId = intval($_POST['id']);
             $arrLiquidacion = $this->model->selectLiquidacion($intId);
 
-            if (!empty($arrLiquidacion)) {
+            if (empty($arrLiquidacion)) {
+                $arrResponse = ["status" => false,"msg" => "La liquidación no existe!"];
+            } else {
                 $arrVariablesPago = HelperNomina::getVariablesPago();
                 $arrVariablesPara = HelperNomina::getVariablesParafiscales();
                 $arrParametros = HelperNomina::getParametrosNomina();
                 $codViatico = 17;
-
                 $arrSueldo = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago, fn ($e) => $e['codigo'] == $arrParametros['sueldo']) : []);
                 $arrSueldoAprendiz = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago, fn ($e) => $e['codigo'] == $arrParametros['aprendiz_sena']) : []);
                 $arrTransporte = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago, fn ($e) => $e['codigo'] == $arrParametros['aux_transporte']) : []);
                 $arrAlimento = array_first(is_array($arrVariablesPago) ? array_filter($arrVariablesPago, fn ($e) => $e['codigo'] == $arrParametros['sub_alimentacion']) : []);
-
                 $arrPension = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara, fn ($e) => $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector'] == "privado") : []);
                 $arrSalud = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara, fn ($e) => $e['codigo'] == $arrParametros['salud_empleador']) : []);
                 $arrCcf = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara, fn ($e) => $e['codigo'] == $arrParametros['cajacompensacion']) : []);
@@ -138,12 +138,10 @@ class SolicitudController extends Controller
                 $arrSena = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara, fn ($e) => $e['codigo'] == $arrParametros['sena']) : []);
                 $arrEsap = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara, fn ($e) => $e['codigo'] == $arrParametros['esap']) : []);
                 $arrInst = array_first(is_array($arrVariablesPara) ? array_filter($arrVariablesPara, fn ($e) => $e['codigo'] == $arrParametros['iti']) : []);
-
                 $arrCuentasCcpet = $this->model->selectCcpetNomina();
                 $detalle = $arrLiquidacion['detalle'];
                 $arrCuentas = [];
                 $intTotal = 0;
-
                 foreach ($arrCuentasCcpet as $cuenta) {
                     $total = 0;
                     foreach ($detalle as $det) {
@@ -252,8 +250,6 @@ class SolicitudController extends Controller
                 usort($arrCuentas, fn ($a, $b) => $a['tipo_pago'] > $b['tipo_pago']);
                 $arrLiquidacion['detalle'] = $arrCuentas;
                 $arrResponse = ["status" => true,"data" => $arrLiquidacion,"total" => $intTotal];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "La liquidación no existe!"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -309,10 +305,10 @@ class SolicitudController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
-                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
-            } else {
+            if (empty($request)) {
                 $arrResponse = ["status" => false,"consecutivo" => $this->model->selectConsecutivo() - 1];
+            } else {
+                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => $this->model->selectConsecutivos()];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

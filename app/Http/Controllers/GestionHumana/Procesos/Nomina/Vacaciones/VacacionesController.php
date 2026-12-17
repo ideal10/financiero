@@ -193,7 +193,9 @@ class VacacionesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_vacaciones ", "num_vaca") - 1];
+                } else {
                     $arrContratos = $this->model->selectContratos();
                     $arrMeses = $this->model->selectMeses();
                     $arrDet = $request['det'];
@@ -218,8 +220,6 @@ class VacacionesController extends Controller
                     "meses" => $arrMeses,
                     "contratos" => $arrContratos,
                     "consecutivos" => getConsecutivos("hum_vacaciones", "num_vaca")];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_vacaciones ", "num_vaca") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -250,11 +250,11 @@ class VacacionesController extends Controller
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id, $estado);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "Error"];
+                } else {
                     insertAuditoria("hum_auditoria", "hum_funciones_id", 6, "Editar estado", $id, "Novedad de vacaciones", "hum_funciones");
                     $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

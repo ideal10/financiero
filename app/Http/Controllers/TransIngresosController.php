@@ -224,10 +224,14 @@ class TransIngresosController extends Controller
                         $request = $this->model->updateDataRecaudo($arrCabecera);
                         $id = $arrCabecera['codigo'];
                     }
-                    if (is_numeric($request) && $request > 0) {
+                    if (!(is_numeric($request) && $request > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "Error en ingreso cabecera"];
+                    } else {
                         $this->model->insertPrecioRecaudo($id, $arrCabecera['precio']);
                         $request = $this->model->insertDetRecaudo($id, $arrCabecera, $arrDetalle);
-                        if (is_numeric($request) && $request > 0) {
+                        if (!(is_numeric($request) && $request > 0)) {
+                            $arrResponse = ["status" => false,"msg" => "Error en ingreso detalle"];
+                        } else {
                             if ($opcion == 1) {
                                 insertAuditoria("trans_auditoria", "trans_funciones_id", 16, "Crear", $id, "Tramites servicios tyt", "trans_funciones");
                                 $arrResponse = ["status" => true,"msg" => "Datos guardados","consecutivo" => $id];
@@ -255,11 +259,7 @@ class TransIngresosController extends Controller
                                     }
                                 }
                             }
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "Error en ingreso detalle"];
                         }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "Error en ingreso cabecera"];
                     }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -391,10 +391,14 @@ class TransIngresosController extends Controller
                     $request = $this->model->updateDataSancion($arrCabecera);
                     $id = $arrCabecera['codigo'];
                 }
-                if (is_numeric($request) && $request > 0) {
+                if (!(is_numeric($request) && $request > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "Error en ingreso cabecera"];
+                } else {
                     $this->model->insertPrecioSancion($id, $arrCabecera['precio']);
                     $request = $this->model->insertDetSancion($id, $arrCabecera, $arrDetalle);
-                    if (is_numeric($request) && $request > 0) {
+                    if (!(is_numeric($request) && $request > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "Error en ingreso detalle"];
+                    } else {
                         if ($opcion == 1) {
                             insertAuditoria("trans_auditoria", "trans_funciones_id", 16, "Crear", $id, "Tramites servicios tyt", "trans_funciones");
                             $arrResponse = ["status" => true,"msg" => "Datos guardados","consecutivo" => $id];
@@ -422,11 +426,7 @@ class TransIngresosController extends Controller
                                 }
                             }
                         }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "Error en ingreso detalle"];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error en ingreso cabecera"];
                 }
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

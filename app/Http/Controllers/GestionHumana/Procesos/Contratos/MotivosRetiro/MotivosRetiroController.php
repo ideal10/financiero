@@ -120,10 +120,10 @@ class MotivosRetiroController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/contratos/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
-                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_contratos_motivos", "id")];
-            } else {
+            if (empty($request)) {
                 $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_contratos_motivos ", "id") - 1];
+            } else {
+                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_contratos_motivos", "id")];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

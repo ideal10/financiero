@@ -217,7 +217,9 @@ class ContratosLaboralesController extends Controller
                                 $arrFormaPago,
                                 $strMeta
                             );
-                            if ($request_ptto > 0) {
+                            if (!($request_ptto > 0)) {
+                                $arrResponse = ["status" => false,"msg" => "Error al guardar afectación presupuestal."];
+                            } else {
                                 $request_seguridad = $this->model->insertSeguridad(
                                     $id,
                                     $strTerceroEps,
@@ -233,8 +235,10 @@ class ContratosLaboralesController extends Controller
                                     $floatSalud,
                                     $floatPension
                                 );
-                                if ($request_seguridad > 0) {
+                                if (!($request_seguridad > 0)) {
 
+                                    $arrResponse = ["status" => false,"msg" => "Error al guardar seguridad social."];
+                                } else {
                                     if ($intConsecutivo == 0) {
                                         if ($_FILES['pdf']) {
                                             $ruta = 'contrato_'.$request.'_'.bin2hex(random_bytes(6)).'.pdf';
@@ -247,11 +251,7 @@ class ContratosLaboralesController extends Controller
                                         insertAuditoria("hum_auditoria", "hum_funciones_id", 9, "Editar", $intConsecutivo, "Contratos laborales", "hum_funciones");
                                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                                     }
-                                } else {
-                                    $arrResponse = ["status" => false,"msg" => "Error al guardar seguridad social."];
                                 }
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "Error al guardar afectación presupuestal."];
                             }
                         } elseif ($request == "existe" && $intConsecutivo == 0) {
                             $arrResponse = ["status" => false,"msg" => "El tercero ya tiene un contrato asignado con el mismo cargo. En caso de modificaciones debe dirigirse a novedades de contrato"];
@@ -272,7 +272,9 @@ class ContratosLaboralesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_contratos ", "id") - 1];
+                } else {
                     $arrCargoRequisitos = $request['requisitos'];
                     $arrRequisitos = $this->model->selectRequisitos();
                     if (!empty($arrCargoRequisitos)) {
@@ -300,7 +302,6 @@ class ContratosLaboralesController extends Controller
                     }
                     $arrSeguridad = $request['seguridad'];
                     $arrPtto = $request['ptto'];
-
                     if (!empty($arrSeguridad)) {
                         $arrSeguridad['tercero_eps'] =  getPaginacionTerceros(1, 1, $arrSeguridad['tercero_eps'])['data'][0];
                         $arrSeguridad['tercero_arl'] =  getPaginacionTerceros(1, 1, $arrSeguridad['tercero_arl'])['data'][0];
@@ -312,12 +313,9 @@ class ContratosLaboralesController extends Controller
                         $arrSeguridad['tercero_afp'] =  ["codigo" => "","nombre" => "","cedulanit" => ""];
                         $arrSeguridad['tercero_fondo'] =  ["codigo" => "","nombre" => "","cedulanit" => ""];
                     }
-
-
                     $request['seguridad'] = $arrSeguridad;
                     $request['cargo'] = HelperNomina::getCargo($request['cargo_id'], $request['tercero']);
                     $request['tercero'] = getPaginacionTerceros(1, 1, $request['tercero'])['data'][0];
-
                     if ($request['ptto']['indicador'] != "") {
                         $fuente = $arrPtto['fuente'];
                         $indicador = $arrPtto['indicador'];
@@ -332,7 +330,6 @@ class ContratosLaboralesController extends Controller
                         $arrPtto['proyecto'] = $proyecto;
                         $request['ptto'] = $arrPtto;
                     }
-
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -343,8 +340,6 @@ class ContratosLaboralesController extends Controller
                         "centros" => $this->model->selectCentros(),
                         "riesgos" => $this->model->selectRiesgos(),
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_contratos ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

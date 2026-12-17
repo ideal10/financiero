@@ -112,10 +112,10 @@ class InicioController extends Controller
                     $arrOpciones = $_SESSION['opciones'];
                     $arrOpcion = array_first(is_array($arrOpciones) ? array_filter($arrOpciones, fn ($e) => $strComando == $e['comando']) : []);
 
-                    if (!empty($arrOpcion) && $arrOpcion['r']) {
-                        $arrResponse = ["login" => $_SESSION['login'],"status" => true,"route" => $arrOpcion['url']];
-                    } else {
+                    if (!(!empty($arrOpcion) && $arrOpcion['r'])) {
                         $arrResponse = ["login" => $_SESSION['login'],"status" => false,"msg" => "Ruta no encontrada"];
+                    } else {
+                        $arrResponse = ["login" => $_SESSION['login'],"status" => true,"route" => $arrOpcion['url']];
                     }
                     echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
                 }

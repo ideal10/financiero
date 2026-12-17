@@ -140,7 +140,9 @@ class RetencionesController extends Controller
                         $request = $this->model->updateRetencion($intConsecutivo, $strFecha, $intTotal);
                     }
                 }
-                if ($request > 0) {
+                if (!($request > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
+                } else {
                     $this->model->insertRetencionDet($id, $arrData, $strFecha);
                     if ($opcion == 1) {
                         insertAuditoria("hum_auditoria", "hum_funciones_id", 3, "Crear", $request, "Retenciones de nomina", "hum_funciones");
@@ -149,8 +151,6 @@ class RetencionesController extends Controller
                         insertAuditoria("hum_auditoria", "hum_funciones_id", 3, "Editar", $intConsecutivo, "Retenciones de nomina", "hum_funciones");
                         $arrResponse = ["status" => true,"msg" => "Datos actualizados correctamente."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                 }
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -163,7 +163,9 @@ class RetencionesController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectRetencionEdit($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_retencionesfun_cab ", "id") - 1];
+            } else {
                 $arrData = $this->getSelectNov($request['novedad_id'], $request['detalle']);
                 $dataNovedad = $arrData;
                 $total = count(is_countable($dataNovedad) ? $dataNovedad : (array) $dataNovedad);
@@ -187,8 +189,6 @@ class RetencionesController extends Controller
                     "novedades" => $this->novedad->selectNovedades(),
                     "consecutivos" => getConsecutivos("hum_retencionesfun_cab", "id")
                 ];
-            } else {
-                $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_retencionesfun_cab ", "id") - 1];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -213,11 +213,11 @@ class RetencionesController extends Controller
             $id = intval($_POST['id']);
             $estado = $_POST['estado'];
             $request = $this->model->updateRetencionesStatus($id, $estado);
-            if ($request == 1) {
+            if ($request != 1) {
+                $arrResponse = ["status" => false,"msg" => "Error"];
+            } else {
                 insertAuditoria("hum_auditoria", "hum_funciones_id", 3, "Editar estado", $id, "Retenciones de nomina", "hum_funciones");
                 $arrResponse = ["status" => true];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

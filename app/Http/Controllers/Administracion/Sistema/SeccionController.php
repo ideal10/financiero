@@ -98,7 +98,9 @@ class SeccionController extends Controller
                     "menu" => "numeric",
                     "estado" => "required",
                 ])->getErrors();
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $intOrden = intval($_POST['orden']);
@@ -113,17 +115,15 @@ class SeccionController extends Controller
                         $opcion = 2;
                         $request = $this->model->updateDatos($intConsecutivo, $strNombre, $intOrden, $intEstado, $intModulo, $intMenu);
                     }
-                    if ($request > 0) {
+                    if (!($request > 0)) {
+                        $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
+                    } else {
                         if ($opcion == 1) {
                             $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id" => $request];
                         } else {
                             $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
                         }
-                    } else {
-                        $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -159,7 +159,10 @@ class SeccionController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrConsecutivos = $this->model->selectConsecutivos();
+                    $arrResponse = ["status" => false,"consecutivo" => $arrConsecutivos[count(is_countable($arrConsecutivos) ? $arrConsecutivos : (array) $arrConsecutivos) - 1]];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -167,9 +170,6 @@ class SeccionController extends Controller
                         "modulos" => $this->model->selectModulos(),
                         "menus" => $this->model->selectMenus()
                     ];
-                } else {
-                    $arrConsecutivos = $this->model->selectConsecutivos();
-                    $arrResponse = ["status" => false,"consecutivo" => $arrConsecutivos[count(is_countable($arrConsecutivos) ? $arrConsecutivos : (array) $arrConsecutivos) - 1]];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -182,15 +182,15 @@ class SeccionController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
-                    $request = $this->model->deleteDatos($intId);
-                    if ($request > 0 || $request == "ok") {
-                        $arrResponse = ["status" => true,"msg" => "Datos eliminados"];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido eliminar, intente de nuevo"];
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "No se ha encontrado ninguna información."];
+                } else {
+                    $request = $this->model->deleteDatos($intId);
+                    if (!($request > 0 || $request == "ok")) {
+                        $arrResponse = ["status" => false,"msg" => "No se ha podido eliminar, intente de nuevo"];
+                    } else {
+                        $arrResponse = ["status" => true,"msg" => "Datos eliminados"];
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

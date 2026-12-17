@@ -94,7 +94,9 @@ class ModulosController extends Controller
                     "orden" => "required",
                     "estado" => "required",
                 ])->getErrors();
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                     $strDescripcion = strClean(ucfirst(strtolower($_POST['descripcion'])));
                     $intConsecutivo = intval($_POST['consecutivo']);
@@ -103,7 +105,6 @@ class ModulosController extends Controller
                     $strImagen =  "";
                     $arrImagen = [];
                     $opcion = "";
-
                     if (isset($_FILES['imagen'])) {
                         $strImagen = "modulo_".bin2hex(random_bytes(6)).'.png';
                         $arrImagen = $_FILES['imagen'];
@@ -129,8 +130,6 @@ class ModulosController extends Controller
                     } else {
                         $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -155,10 +154,10 @@ class ModulosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("modulos", "id")];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("modulos ", "id") - 1];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("modulos", "id")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -171,15 +170,15 @@ class ModulosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
-                    $request = $this->model->deleteDatos($intId);
-                    if ($request > 0 || $request == "ok") {
-                        $arrResponse = ["status" => true,"msg" => "Datos eliminados"];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido eliminar, intente de nuevo"];
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "No se ha encontrado ninguna información."];
+                } else {
+                    $request = $this->model->deleteDatos($intId);
+                    if (!($request > 0 || $request == "ok")) {
+                        $arrResponse = ["status" => false,"msg" => "No se ha podido eliminar, intente de nuevo"];
+                    } else {
+                        $arrResponse = ["status" => true,"msg" => "Datos eliminados"];
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

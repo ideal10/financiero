@@ -80,7 +80,9 @@ class RegistroPresupuestalController extends Controller
                     "contrato" => "required",
                 ], $arrValid)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $vigencia = getVigenciaActual();
                     $fechaCdp = HelperVarios::getFechaMaxima(
                         "ccpetcdp",
@@ -90,8 +92,9 @@ class RegistroPresupuestalController extends Controller
                             AND vigencia=$vigencia 
                             AND consvigencia = $data[cdp]"
                     );
-
-                    if (HelperVarios::compararFechas($data["fecha"], $fechaCdp, ">=")) {
+                    if (!HelperVarios::compararFechas($data["fecha"], $fechaCdp, ">=")) {
+                        $arrResponse = ["status" => false,"msg" => "La fecha no puede ser menor a la fecha del CDP."];
+                    } else {
                         $fechaMaximaRp = HelperVarios::getFechaMaxima(
                             "ccpetrp",
                             "fecha",
@@ -99,8 +102,9 @@ class RegistroPresupuestalController extends Controller
                                 AND tipo_mov = 201 
                                 AND vigencia=$vigencia"
                         );
-
-                        if (HelperVarios::compararFechas($data["fecha"], $fechaMaximaRp, ">=")) {
+                        if (!HelperVarios::compararFechas($data["fecha"], $fechaMaximaRp, ">=")) {
+                            $arrResponse = ["status" => false,"msg" => "La fecha no puede ser menor a la fecha del rp anterior."];
+                        } else {
                             $request = $this->model->insertDatos($data);
                             if ($request !== "existe" && $request > 0) {
                                 $arrResponse = [
@@ -114,16 +118,8 @@ class RegistroPresupuestalController extends Controller
                             } else {
                                 $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo.","error" => $request];
                             }
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "La fecha no puede ser menor a la fecha del rp anterior."];
                         }
-
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "La fecha no puede ser menor a la fecha del CDP."];
                     }
-
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

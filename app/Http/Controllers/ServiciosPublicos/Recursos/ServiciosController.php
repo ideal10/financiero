@@ -184,24 +184,23 @@ class ServiciosController extends Controller
                 "codigo_fuente" => "required|string; codigo de fuente"
             ], $data)->getErrors();
 
-            if (empty($errores)) {
+            if (!empty($errores)) {
+                $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+            } else {
                 $validaCodigoServicio = 0;
                 if ($_POST['intPageVal'] == 1) {
                     $validaCodigoServicio = $this->model->existeCodigoServicio($data['codigo']);
                 }
-
-                if ($validaCodigoServicio == 0) {
-                    $requestSave = $this->model->saveServicio($data);
-                    if ($requestSave > 0) {
-                        $arrResponse = ["status" => true,"msg" => "Guardado de servicio con exito", "id" => $requestSave];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "Error al guardar, intente de nuevo"];
-                    }
-                } else {
+                if ($validaCodigoServicio != 0) {
                     $arrResponse = ["status" => false,"msg" => "El código de servicio ya esta en uso"];
+                } else {
+                    $requestSave = $this->model->saveServicio($data);
+                    if (!($requestSave > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "Error al guardar, intente de nuevo"];
+                    } else {
+                        $arrResponse = ["status" => true,"msg" => "Guardado de servicio con exito", "id" => $requestSave];
+                    }
                 }
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -225,12 +224,12 @@ class ServiciosController extends Controller
             $codigo = $_POST['codigo'];
             $requestAnular = $this->model->anulaServicio($codigo);
 
-            if ($requestAnular > 0) {
-                $arrResponse = ["status" => true,"msg" => "Servicio ha sido anulado con exito"];
+            if (!($requestAnular > 0)) {
+                $arrResponse = ["status" => false,"msg" => "Error al anular el servicio, intente de nuevo"];
 
 
             } else {
-                $arrResponse = ["status" => false,"msg" => "Error al anular el servicio, intente de nuevo"];
+                $arrResponse = ["status" => true,"msg" => "Servicio ha sido anulado con exito"];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

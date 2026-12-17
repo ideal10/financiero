@@ -126,10 +126,10 @@ class HorasMensualesController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
-                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_horas_mesuales", "id")];
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_horas_mesuales ", "id") - 1];
+                } else {
+                    $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_horas_mesuales", "id")];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -151,11 +151,11 @@ class HorasMensualesController extends Controller
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id, $estado);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "Error"];
+                } else {
                     insertAuditoria("hum_auditoria", "hum_funciones_id", 8, "Editar estado", $id, "Horas mensuales", "hum_funciones");
                     $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

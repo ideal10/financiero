@@ -93,16 +93,16 @@ class AuditoriaController extends Controller
 
             $request = $this->model->reporteAuditoria($intPaginas, $intPaginaNow, $strBuscar, $Filtros);
 
-            if (!empty($request)) {
+            if (empty($request)) {
                 $arrResponse =  [
-                    "status" => true,
-                    "data" => $request
+                "status" => false,
+                "msg" => "No se encontro la información"
                 ];
 
             } else {
                 $arrResponse =  [
-                "status" => false,
-                "msg" => "No se encontro la información"
+                    "status" => true,
+                    "data" => $request
                 ];
             }
 

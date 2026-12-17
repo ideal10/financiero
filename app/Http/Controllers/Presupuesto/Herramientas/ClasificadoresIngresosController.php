@@ -261,17 +261,17 @@ class ClasificadoresIngresosController extends Controller
             $id = $_POST['id'];
             $request = $this->model->selectDato($id);
 
-            if (!empty($request)) {
+            if (empty($request)) {
                 $arrResponse = array(
-                    "status" => true,
-                    "data" => $request,
-                    "consecutivos" => $this-> model->selectConsecutivos()
+                "status" => false,
+                "msg" => "No se encontro la información",
                 );
 
             } else {
                 $arrResponse = array(
-                "status" => false,
-                "msg" => "No se encontro la información",
+                    "status" => true,
+                    "data" => $request,
+                    "consecutivos" => $this-> model->selectConsecutivos()
                 );
             }
 

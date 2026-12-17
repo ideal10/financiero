@@ -83,14 +83,14 @@ class FormatosFutCrudController extends Controller
                         ], $strCrud);
                     }
 
-                    if ($request !== "existe" && $request > 0) {
+                    if (!($request !== "existe" && $request > 0)) {
+                        $arrResponse = ["status" => false,"msg" => "El código ya existe, pruebe con otro."];
+                    } else {
                         if ($opcion == 1) {
                             $arrResponse = ["status" => true,"msg" => "Datos guardados.","id" => $request];
                         } else {
                             $arrResponse = ["status" => true,"msg" => "Datos actualizados."];
                         }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "El código ya existe, pruebe con otro."];
                     }
 
                     $this->model->commit();
@@ -122,19 +122,17 @@ class FormatosFutCrudController extends Controller
                     $tabla = "ptto_formatos_fut";
                 }
 
-                if (!empty($request)) {
-
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec($tabla, "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos($tabla, "id"),
                     ];
-
                     if ($strCrud == "formatos") {
                         $arrResponse['fuentes'] = $this->model->selectFuentes();
                     }
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec($tabla, "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

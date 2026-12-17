@@ -48,10 +48,10 @@ class ParametrosController extends Controller
                     $arrResponse = ["status" => false,"msg" => "Todos los campos con (*) son obligatorios."];
                 } else {
                     $request = $this->model->insertData($arrData);
-                    if (is_numeric($request) && $request > 0) {
-                        $arrResponse = ["status" => true,"msg" => "Datos guardados."];
-                    } else {
+                    if (!(is_numeric($request) && $request > 0)) {
                         $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo."];
+                    } else {
+                        $arrResponse = ["status" => true,"msg" => "Datos guardados."];
                     }
                 }
             }

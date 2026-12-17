@@ -128,20 +128,17 @@ class TipoMovimientoController extends Controller
 
                 $request = $this->model->insertTipoMovimiento($params);
 
-                if ($request > 0) {
+                if (!($request > 0)) {
+                    $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
+                } else {
                     $paramsRev = [
                         "tipo_mov" => (int) $_POST["tipo_movimiento"] + 2,
                         "codigo" => (int) $_POST["codigo_rev"],
                         "nombre" => ucfirst(mb_strtolower(strClean(replaceChar($_POST["nombre_rev"])))),
                         "tipo_comp" => $_POST["tipo_comprobante_rev"]
                     ];
-
                     $this->model->insertTipoMovimiento($paramsRev);
-
                     $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $request];
-
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -181,19 +178,16 @@ class TipoMovimientoController extends Controller
 
                 $request = $this->model->updateTipoMovimiento($params);
 
-                if ($request) {
+                if (!$request) {
+                    $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
+                } else {
                     $paramsRev = [
                         "codigo" => (int) $_POST["codigo_rev"],
                         "nombre" => ucfirst(mb_strtolower(strClean(replaceChar($_POST["nombre_rev"])))),
                         "tipo_comp" => $_POST["tipo_comprobante_rev"]
                     ];
-
                     $this->model->updateTipoMovimiento($paramsRev);
-
                     $arrResponse = ["status" => true,"msg" => "Proceso actualizado con exito"];
-
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

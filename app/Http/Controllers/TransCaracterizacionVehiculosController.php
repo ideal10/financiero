@@ -561,10 +561,10 @@ class TransCaracterizacionVehiculosController extends Controller
             $intId = intval($_POST['codigo']);
             $intTipoOpcion = intval($_POST['opcion']);
             $request = $this->model->selectEdit($intId, $this->arrOpciones[$intTipoOpcion]['tabla'], $intTipoOpcion);
-            if (!empty($request)) {
-                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos($this->arrOpciones[$intTipoOpcion]['tabla'], "id")];
-            } else {
+            if (empty($request)) {
                 $arrResponse = ["status" => false,"consecutivo" => searchConsec($this->arrOpciones[$intTipoOpcion]['tabla'], "id") - 1];
+            } else {
+                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos($this->arrOpciones[$intTipoOpcion]['tabla'], "id")];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -605,11 +605,11 @@ class TransCaracterizacionVehiculosController extends Controller
             $estado = $_POST['estado'];
             $intTipoOpcion = intval($_POST['opcion']);
             $request = $this->model->updateStatus($id, $estado, $this->arrOpciones[$intTipoOpcion]['tabla']);
-            if ($request == 1) {
+            if ($request != 1) {
+                $arrResponse = ["status" => false,"msg" => "Error"];
+            } else {
                 insertAuditoria("trans_auditoria", "trans_funciones_id", $intTipoOpcion, "Editar estado", $id, $this->arrOpciones[$intTipoOpcion]['nombre'], "trans_funciones");
                 $arrResponse = ["status" => true];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

@@ -54,7 +54,9 @@ class InformeIcaActividadController extends Controller
     {
         $data = json_decode(file_get_contents("php://input"), true);
 
-        if (!empty($data)) {
+        if (empty($data)) {
+            $arrResponse = ["status" => false,"msg" => "Error de datos"];
+        } else {
             try {
                 $infoReporte = $this->model->selectReporte($data);
 
@@ -66,8 +68,6 @@ class InformeIcaActividadController extends Controller
             } catch (Exception $e) {
                 $arrResponse = ["status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage()];
             }
-        } else {
-            $arrResponse = ["status" => false,"msg" => "Error de datos"];
         }
 
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

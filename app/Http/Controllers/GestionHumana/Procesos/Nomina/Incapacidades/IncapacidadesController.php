@@ -200,7 +200,9 @@ class IncapacidadesController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_incapacidades ", "num_inca") - 1];
+            } else {
                 $arrLicencias = $this->model->selectLicencias();
                 $arrContratos = $this->model->selectContratos();
                 $arrMeses = $this->model->selectMeses();
@@ -219,8 +221,6 @@ class IncapacidadesController extends Controller
                 "porcentajes" => $this->model->selectPorcentajes(),
                 "generales" => $this->model->selectGenerales(),
                 "consecutivos" => getConsecutivos("hum_incapacidades", "num_inca")];
-            } else {
-                $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_incapacidades ", "num_inca") - 1];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -247,11 +247,11 @@ class IncapacidadesController extends Controller
             $id = intval($_POST['id']);
             $estado = $_POST['estado'];
             $request = $this->model->updateStatus($id, $estado);
-            if ($request == 1) {
+            if ($request != 1) {
+                $arrResponse = ["status" => false,"msg" => "Error"];
+            } else {
                 insertAuditoria("hum_auditoria", "hum_funciones_id", 7, "Editar estado", $id, "Novedad de incapacidades", "hum_funciones");
                 $arrResponse = ["status" => true];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "Error"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

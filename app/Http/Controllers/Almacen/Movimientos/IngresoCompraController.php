@@ -179,10 +179,10 @@ class IngresoCompraController extends Controller
             $codArt = $_POST["cod_art"];
             $request = $this->model->selectArticulo($codArt);
 
-            if (!empty($request)) {
-                $arrResponse = ["status" => true, "articulo" => $request];
-            } else {
+            if (empty($request)) {
                 $arrResponse = ["status" => false, "msg" => "Articulo no ha sido encontrado"];
+            } else {
+                $arrResponse = ["status" => true, "articulo" => $request];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

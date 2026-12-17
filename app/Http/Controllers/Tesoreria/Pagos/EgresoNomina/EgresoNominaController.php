@@ -313,60 +313,58 @@ class EgresoNominaController extends Controller
                 $fechaAprobar = $arrNomina["fecha_n"];
                 $fecha = $data["fecha"];
 
-                if (HelperVarios::compararFechas($fecha, $fechaAprobar, ">=")) {
-                    if (empty($data['forma_pago']) || empty($data['medio_pago']) || ($arrBanco['cuenta_banco'] == "" && $data['forma_pago'] != "caja") || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == "") {
-                        $arrResponse = ["status" => false,"msg" => "Todos los campos con (*) son obligatorios"];
-                    } elseif (empty($arrNomina['detalle']['liquidacion'])) {
-                        $arrResponse = ["status" => false,"msg" => "Debe pagar al menos un tercero"];
-                    } elseif ($data['tipo_egreso'] == 2 && empty($data['tercero'])) {
-                        $arrResponse = ["status" => false,"msg" => "Debe seleccionar el tercero"];
-                    } else {
-                        $arrNomina['tercero'] = strClean($data['tercero']);
-                        $strFecha = strClean($data['fecha']);
-                        $strFormaPago = strtolower(strClean($data['forma_pago']));
-                        $strMedioPago = strtolower(strClean($data['medio_pago']));
-                        $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
-                        $intVigencia = $arrNomina['vigencia'];
-                        $intTipoEgreso = intval($data['tipo_egreso']);
-                        $intValorTotal = intval($data['total']);
-                        $conComprobantes = \App\Database::mysqli();
-                        try {
-                            $this->model->beginTransaction();
-                            $conComprobantes->begin_transaction();
-                            if ($intTipoEgreso != 2) {
-                                $request = $this->model->insertEgreso($arrNomina, $arrBanco, $strFecha, $strFormaPago, $strMedioPago, $strTransferencia, $intVigencia, $intTipoEgreso);
-                            } else {
-                                $request = $this->model->insertEgresoPlanilla($arrNomina, $arrBanco, $strFecha, $strFormaPago, $strMedioPago, $strTransferencia, $intVigencia, $intValorTotal);
-                            }
-                            if ($request > 0) {
-                                \App\Accounting\Voucher\LegacyVoucherDrafts::saveAll(
-                                    $conComprobantes,
-                                    \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), (string) $_SESSION['cedulausu'])
-                                );
-                                $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
-                            } else {
-                                $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
-                            }
-                            $this->model->commit();
-                            $conComprobantes->commit();
-                        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
-                            $this->model->rollback();
-                            $conComprobantes->rollback();
-                            \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
-                            $arrResponse = ["status" => false,"msg" => "No se guardó el egreso: ".$e->getMessage()];
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $conComprobantes->rollback();
-                            \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
-                            error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                            $arrResponse = [
-                                "status" => false,
-                                "msg" => "Ha ocurrido un error. Por favor, comuniquese con soporte.",
-                            ];
-                        }
-                    }
-                } else {
+                if (!HelperVarios::compararFechas($fecha, $fechaAprobar, ">=")) {
                     $arrResponse = ["status" => false,"msg" => "La fecha no puede ser menor a la fecha de la nòmina aprobada."];
+                } elseif (empty($data['forma_pago']) || empty($data['medio_pago']) || ($arrBanco['cuenta_banco'] == "" && $data['forma_pago'] != "caja") || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == "") {
+                    $arrResponse = ["status" => false,"msg" => "Todos los campos con (*) son obligatorios"];
+                } elseif (empty($arrNomina['detalle']['liquidacion'])) {
+                    $arrResponse = ["status" => false,"msg" => "Debe pagar al menos un tercero"];
+                } elseif ($data['tipo_egreso'] == 2 && empty($data['tercero'])) {
+                    $arrResponse = ["status" => false,"msg" => "Debe seleccionar el tercero"];
+                } else {
+                    $arrNomina['tercero'] = strClean($data['tercero']);
+                    $strFecha = strClean($data['fecha']);
+                    $strFormaPago = strtolower(strClean($data['forma_pago']));
+                    $strMedioPago = strtolower(strClean($data['medio_pago']));
+                    $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
+                    $intVigencia = $arrNomina['vigencia'];
+                    $intTipoEgreso = intval($data['tipo_egreso']);
+                    $intValorTotal = intval($data['total']);
+                    $conComprobantes = \App\Database::mysqli();
+                    try {
+                        $this->model->beginTransaction();
+                        $conComprobantes->begin_transaction();
+                        if ($intTipoEgreso != 2) {
+                            $request = $this->model->insertEgreso($arrNomina, $arrBanco, $strFecha, $strFormaPago, $strMedioPago, $strTransferencia, $intVigencia, $intTipoEgreso);
+                        } else {
+                            $request = $this->model->insertEgresoPlanilla($arrNomina, $arrBanco, $strFecha, $strFormaPago, $strMedioPago, $strTransferencia, $intVigencia, $intValorTotal);
+                        }
+                        if (!($request > 0)) {
+                            $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, intente de nuevo."];
+                        } else {
+                            \App\Accounting\Voucher\LegacyVoucherDrafts::saveAll(
+                                $conComprobantes,
+                                \App\Accounting\Voucher\WriteGuard::forUser(new \App\Accounting\ClosedPeriod($conComprobantes), (string) $_SESSION['cedulausu'])
+                            );
+                            $arrResponse = ["status" => true,"msg" => "Datos guardados correctamente.","id" => $request];
+                        }
+                        $this->model->commit();
+                        $conComprobantes->commit();
+                    } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                        $this->model->rollback();
+                        $conComprobantes->rollback();
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
+                        $arrResponse = ["status" => false,"msg" => "No se guardó el egreso: ".$e->getMessage()];
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $conComprobantes->rollback();
+                        \App\Accounting\Voucher\LegacyVoucherDrafts::reset();
+                        error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                        $arrResponse = [
+                            "status" => false,
+                            "msg" => "Ha ocurrido un error. Por favor, comuniquese con soporte.",
+                        ];
+                    }
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -425,14 +423,14 @@ class EgresoNominaController extends Controller
                 $intId = intval($_POST['codigo']);
                 $intTipoEgreso = intval($_POST['tipo_egreso']);
                 $request = $this->model->selectDatos($intId, $intTipoEgreso);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => $this->model->selectConsecutivos($intTipoEgreso)[0]['id']];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => $this->model->selectConsecutivos($intTipoEgreso)
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => $this->model->selectConsecutivos($intTipoEgreso)[0]['id']];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -837,22 +835,20 @@ class EgresoNominaController extends Controller
             if ($_POST) {
                 $intConsecutivo = intval($_POST['id']);
                 $request = $this->model->selectId($intConsecutivo);
-                if (!empty($request)) {
-                    if (checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
-                        $request = $this->model->updateAnular($intConsecutivo, (string) $_SESSION['cedulausu']);
-                        if (is_string($request)) {
-                            $arrResponse = ["status" => false,"msg" => "El egreso no se ha podido anular: ".$request];
-                        } elseif ($request > 0) {
-                            insertAuditoria("teso_auditoria", "teso_funciones_id", 1, "Anular", $intConsecutivo, "Egreso nomina", "teso_funciones");
-                            $arrResponse = ["status" => true,"msg" => "El egreso se anuló correctamente."];
-                        } else {
-                            $arrResponse = ["status" => false,"msg" => "El egreso no se ha podido anular, intente de nuevo."];
-                        }
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "No existe el egreso."];
+                } elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                    $arrResponse = ["status" => false,"msg" => "No es posible anular, la fecha está bloqueada."];
+                } else {
+                    $request = $this->model->updateAnular($intConsecutivo, (string) $_SESSION['cedulausu']);
+                    if (is_string($request)) {
+                        $arrResponse = ["status" => false,"msg" => "El egreso no se ha podido anular: ".$request];
+                    } elseif ($request > 0) {
+                        insertAuditoria("teso_auditoria", "teso_funciones_id", 1, "Anular", $intConsecutivo, "Egreso nomina", "teso_funciones");
+                        $arrResponse = ["status" => true,"msg" => "El egreso se anuló correctamente."];
+                    } else {
+                        $arrResponse = ["status" => false,"msg" => "El egreso no se ha podido anular, intente de nuevo."];
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

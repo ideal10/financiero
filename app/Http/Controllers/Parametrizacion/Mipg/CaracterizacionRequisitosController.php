@@ -136,11 +136,11 @@ class CaracterizacionRequisitosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_caracterizacion_requisito ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "funciones" => $this->model->selectFunciones(),"status" => true,"data" => $request,"consecutivos" => getConsecutivos("hum_caracterizacion_requisito", "id")];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("hum_caracterizacion_requisito ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -162,11 +162,11 @@ class CaracterizacionRequisitosController extends Controller
                 $id = intval($_POST['id']);
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id, $estado);
-                if ($request == 1) {
+                if ($request != 1) {
+                    $arrResponse = ["status" => false,"msg" => "Error"];
+                } else {
                     insertAuditoria("mipg_auditoria", "mipg_funciones_id", 3, "Editar estado", $id);
                     $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Error"];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

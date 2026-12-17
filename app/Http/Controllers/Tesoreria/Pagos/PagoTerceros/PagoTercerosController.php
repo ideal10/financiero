@@ -192,36 +192,115 @@ class PagoTercerosController extends Controller
             }
 
             $errores = validator()->validate($arrValidaciones, $arrCampos)->getErrors();
-            if (empty($errores)) {
-                if (checkBlock($_SESSION['cedulausu'], $data['fecha'])) {
+            if (!empty($errores)) {
+                $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos obligatorios","errores" => $errores);
+            } elseif (!checkBlock($_SESSION['cedulausu'], $data['fecha'])) {
+                $arrResponse = array("status" => false,"msg" => "No es posible guardar, la fecha está bloqueada.");
+            } else {
+                try {
+                    $this->model->beginTransaction();
+                    $data["ajustes"] = boolval($data["ajustes"]);
+                    $id = intval($data["consecutivo"]);
+                    $accion = "";
+
+
+                    if ($id == 0  && checkPermiso("w", "tesoreria/pagos/terceros/buscar")) {
+                        $request = $this->model->insertDatos($data, (string) $_SESSION['cedulausu']);
+                        $accion = "crear";
+                        $arrResponse  = array("status" => true,"msg" => "Datos guardados.","id" => $request);
+                    } elseif ($id > 0 && checkPermiso("u", "tesoreria/pagos/terceros/buscar")) {
+                        $request = $this->model->selectDato($id);
+                        if ($request["estado"] != "S") {
+                            $arrResponse = array("status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []);
+                        } else {
+                            $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
+                            $request = $id;
+                            $accion = "editar";
+                            $arrResponse  = array("status" => true,"msg" => "Datos actualizados.");
+                        }
+                    } else {
+                        $arrResponse  = array("status" => false,"msg" => "No tienes los permisos suficientes para esta operación.");
+                    }
+
+                    $infoDetalle = [];
+                    $arrDestinos = ["" => "Otros","N" => "Nacional","D" => "Departamental","M" => "Municipal"];
+                    foreach ($data["retenciones"] as $ret) {
+                        $detalle = $ret["detalle"];
+                        $destino = $arrDestinos[$ret["destino"]];
+
+                        foreach ($detalle as $det) {
+                            $infoDetalle[] = $det["consecutivo"].
+                            "|".$det["sigla"]."-".$det["codigo"].
+                            "|".$destino.
+                            "|".$det["nombre"].
+                            "|".$det["cuenta"].
+                            "|".formatNum($det["valor"], 2);
+                        }
+                    }
+
+                    $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : "Caja";
+                    $ajustes = $data["ajustes"] ? "Sí" : "No";
+                    $info = [
+                        "cabecera" => [
+                            "Consecutivo|".$request,
+                            "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha"]]),
+                            "Rango de fechas|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_final"]]),
+                            "Forma de pago|".$data["forma"],
+                            "Ajustes a miles|".$ajustes,
+                            "Banco|".$banco,
+                            "Tercero|".$data["tercero"]["codigo"]."-".$data["tercero"]["nombre"],
+                            "Concepto|".$data["concepto"],
+                            "Total|".formatNum($data["total_pago"], 2)
+                        ],
+                        "detalle" => [
+                            "columnas" => ["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
+                            "contenido" => $infoDetalle,
+                        ]
+                    ];
+
+                    HelperVarios::auditoria($request, $accion, "", $info);
+
+                    $this->model->commit();
+
+                } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
+                    $this->model->rollback();
+                    $arrResponse = array("status" => false,"msg" => "No se guardó el pago: ".$e->getMessage());
+                } catch (\Throwable $th) {
+                    $this->model->rollback();
+                    $arrResponse = array("status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.");
+                    throw $th;
+                }
+            }
+
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
+    public function reflejar()
+    {
+        $data = json_decode(file_get_contents("php://input"), true);
+        $id = intval($data["consecutivo"]);
+        $request = $this->model->selectDato($id);
+        if (empty($request)) {
+            $arrResponse = array("status" => false,"msg" => "Datos no encontrados.");
+        } elseif (!checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
+            $arrResponse = array("status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada.");
+        } else {
+            if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu") ||
+            checkPermiso("u", "contabilidad/herramientas/reflejar/menu       ")) {
+                if ($request["estado"] != "S") {
+                    $arrResponse = array("status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []);
+                } else {
                     try {
                         $this->model->beginTransaction();
-                        $data["ajustes"] = boolval($data["ajustes"]);
-                        $id = intval($data["consecutivo"]);
-                        $accion = "";
+                        $data = $request;
+                        $data["total_pago"] = $data["valor"];
 
-
-                        if ($id == 0  && checkPermiso("w", "tesoreria/pagos/terceros/buscar")) {
-                            $request = $this->model->insertDatos($data, (string) $_SESSION['cedulausu']);
-                            $accion = "crear";
-                            $arrResponse  = array("status" => true,"msg" => "Datos guardados.","id" => $request);
-                        } elseif ($id > 0 && checkPermiso("u", "tesoreria/pagos/terceros/buscar")) {
-                            $request = $this->model->selectDato($id);
-                            if ($request["estado"] == "S") {
-
-                                $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-                                $request = $id;
-                                $accion = "editar";
-                                $arrResponse  = array("status" => true,"msg" => "Datos actualizados.");
-                            } else {
-                                $arrResponse = array("status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []);
-                            }
-                        } else {
-                            $arrResponse  = array("status" => false,"msg" => "No tienes los permisos suficientes para esta operación.");
-                        }
-
+                        $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
                         $infoDetalle = [];
                         $arrDestinos = ["" => "Otros","N" => "Nacional","D" => "Departamental","M" => "Municipal"];
+
                         foreach ($data["retenciones"] as $ret) {
                             $detalle = $ret["detalle"];
                             $destino = $arrDestinos[$ret["destino"]];
@@ -240,7 +319,7 @@ class PagoTercerosController extends Controller
                         $ajustes = $data["ajustes"] ? "Sí" : "No";
                         $info = [
                             "cabecera" => [
-                                "Consecutivo|".$request,
+                                "Consecutivo|".$id,
                                 "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha"]]),
                                 "Rango de fechas|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_final"]]),
                                 "Forma de pago|".$data["forma"],
@@ -256,105 +335,21 @@ class PagoTercerosController extends Controller
                             ]
                         ];
 
-                        HelperVarios::auditoria($request, $accion, "", $info);
+                        HelperVarios::auditoria($id, "reflejar", "", $info);
+
+                        $arrResponse = array("status" => true,"msg" => "Datos reflejados.");
 
                         $this->model->commit();
-
                     } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status" => false,"msg" => "No se guardó el pago: ".$e->getMessage());
-                    } catch (\Throwable $th) {
+                        $arrResponse = array("status" => false,"msg" => "No se reflejó el pago: ".$e->getMessage());
+                    } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.");
-                        throw $th;
-                    }
-                } else {
-                    $arrResponse = array("status" => false,"msg" => "No es posible guardar, la fecha está bloqueada.");
-                }
-            } else {
-                $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos obligatorios","errores" => $errores);
-            }
-
-            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function reflejar()
-    {
-        $data = json_decode(file_get_contents("php://input"), true);
-        $id = intval($data["consecutivo"]);
-        $request = $this->model->selectDato($id);
-        if (!empty($request)) {
-            if (checkBlock($_SESSION['cedulausu'], $request["fecha"])) {
-                if (checkPermiso("w", "contabilidad/herramientas/reflejar/menu") ||
-                checkPermiso("u", "contabilidad/herramientas/reflejar/menu       ")) {
-                    if ($request["estado"] == "S") {
-                        try {
-                            $this->model->beginTransaction();
-                            $data = $request;
-                            $data["total_pago"] = $data["valor"];
-
-                            $this->model->updateDatos($data, (string) $_SESSION['cedulausu']);
-                            $infoDetalle = [];
-                            $arrDestinos = ["" => "Otros","N" => "Nacional","D" => "Departamental","M" => "Municipal"];
-
-                            foreach ($data["retenciones"] as $ret) {
-                                $detalle = $ret["detalle"];
-                                $destino = $arrDestinos[$ret["destino"]];
-
-                                foreach ($detalle as $det) {
-                                    $infoDetalle[] = $det["consecutivo"].
-                                    "|".$det["sigla"]."-".$det["codigo"].
-                                    "|".$destino.
-                                    "|".$det["nombre"].
-                                    "|".$det["cuenta"].
-                                    "|".formatNum($det["valor"], 2);
-                                }
-                            }
-
-                            $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : "Caja";
-                            $ajustes = $data["ajustes"] ? "Sí" : "No";
-                            $info = [
-                                "cabecera" => [
-                                    "Consecutivo|".$id,
-                                    "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha"]]),
-                                    "Rango de fechas|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $data["fecha_final"]]),
-                                    "Forma de pago|".$data["forma"],
-                                    "Ajustes a miles|".$ajustes,
-                                    "Banco|".$banco,
-                                    "Tercero|".$data["tercero"]["codigo"]."-".$data["tercero"]["nombre"],
-                                    "Concepto|".$data["concepto"],
-                                    "Total|".formatNum($data["total_pago"], 2)
-                                ],
-                                "detalle" => [
-                                    "columnas" => ["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
-                                    "contenido" => $infoDetalle,
-                                ]
-                            ];
-
-                            HelperVarios::auditoria($id, "reflejar", "", $info);
-
-                            $arrResponse = array("status" => true,"msg" => "Datos reflejados.");
-
-                            $this->model->commit();
-                        } catch (\App\Accounting\Voucher\InvalidVoucherWrite $e) {
-                            $this->model->rollback();
-                            $arrResponse = array("status" => false,"msg" => "No se reflejó el pago: ".$e->getMessage());
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            error_log("Error al reflejar pago recaudo terceros: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
-                            $arrResponse = array("status" => false,"msg" => "No se ha podido guardar, intente de nuevo.");
-                        }
-                    } else {
-                        $arrResponse = array("status" => false,"msg" => "Este documento fue anulado, no se puede actualizar.","errores" => []);
+                        error_log("Error al reflejar pago recaudo terceros: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                        $arrResponse = array("status" => false,"msg" => "No se ha podido guardar, intente de nuevo.");
                     }
                 }
-            } else {
-                $arrResponse = array("status" => false,"msg" => "No es posible reflejar, la fecha está bloqueada.");
             }
-        } else {
-            $arrResponse = array("status" => false,"msg" => "Datos no encontrados.");
         }
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         die();
@@ -523,15 +518,15 @@ class PagoTercerosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDato($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("tesopagoterceros ", "id_pago") - 1);
+                } else {
                     $arrResponse = array(
                         "status" => true,
                         "data" => $request,
                         "meses" => getMeses(false),
                         "consecutivos" => getConsecutivos("tesopagoterceros", "id_pago"),
                     );
-                } else {
-                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("tesopagoterceros ", "id_pago") - 1);
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -546,7 +541,10 @@ class PagoTercerosController extends Controller
                 $intConsecutivo = intval($_POST['id']);
                 $request = $this->model->selectDato($intConsecutivo);
 
-                if (checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                if (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                    $arrResponse = array("status" => false,"msg" => "No es posible anular, la fecha está bloqueada.");
+
+                } else {
                     try {
                         $this->model->beginTransaction();
 
@@ -595,9 +593,6 @@ class PagoTercerosController extends Controller
                         $this->model->rollback();
                         $arrResponse = array("status" => false,"msg" => "Ha ocurrido un error, intente de nuevo.","error" => $e->getMessage());
                     }
-
-                } else {
-                    $arrResponse = array("status" => false,"msg" => "No es posible anular, la fecha está bloqueada.");
                 }
 
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

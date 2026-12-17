@@ -107,14 +107,12 @@ class ReversaFacturaController extends Controller
     {
         if (!empty($_SESSION)) {
             $fecha = $_POST["fecha_reversion"];
-            if (checkBlock($_SESSION['cedulausu'], $fecha)) {
-                if ($fecha >= $this->model->getFechaImpresion()) {
-                    $arrResponse = ["status" => true];
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "La fecha que ingresaste no puede ser menor a la fecha de impresión de la facturación"];
-                }
-            } else {
+            if (!checkBlock($_SESSION['cedulausu'], $fecha)) {
                 $arrResponse = ["status" => false,"msg" => "La fecha que ingresaste se encuentra bloqueada"];
+            } elseif (!($fecha >= $this->model->getFechaImpresion())) {
+                $arrResponse = ["status" => false,"msg" => "La fecha que ingresaste no puede ser menor a la fecha de impresión de la facturación"];
+            } else {
+                $arrResponse = ["status" => true];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);

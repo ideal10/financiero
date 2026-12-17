@@ -136,10 +136,10 @@ class CdpNominaController extends Controller
                 $this->model->beginTransaction();
                 $id = $this->model->insert_cab($cab, $itemsR, $itemsG);
 
-                if ($id > 0) {
-                    $arrResponse = [ "status" => true, "msg" => "Guardado exitoso!", "id" => $id];
-                } else {
+                if (!($id > 0)) {
                     $arrResponse = [ "status" => false, "msg" => "Error en guardado!"];
+                } else {
+                    $arrResponse = [ "status" => true, "msg" => "Guardado exitoso!", "id" => $id];
                 }
                 $this->model->commit();
             } catch (Exception $e) {

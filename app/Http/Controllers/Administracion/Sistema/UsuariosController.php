@@ -111,7 +111,9 @@ class UsuariosController extends Controller
         if ($_POST) {
             $intConsecutivo = $_SESSION['id'];
             $request = $this->model->selectDatos($intConsecutivo);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = array("status" => false,"msg" => "El usuario no existe.","errores" => $errores);
+            } else {
                 $strContrasena = strClean($_POST['contrasena']);
                 $arrValidaciones = [
                     "nombre" => "required",
@@ -119,14 +121,13 @@ class UsuariosController extends Controller
                     "documento" => "required;CC/NIT",
                     "correo" => "required|email",
                 ];
-
                 if ($strContrasena != "") {
                     $arrValidaciones["contrasena"] = "min:8";
                 }
-
                 $errores = validator()->validate($arrValidaciones)->getErrors();
-
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
+                } else {
                     $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                     $strUsuario = strClean(strtoupper($_POST['usuario']));
                     $strDocumento = strClean($_POST['documento']);
@@ -135,20 +136,16 @@ class UsuariosController extends Controller
                     $intEstado = intval($_POST['estado']);
                     $arrPermisos = json_decode($_POST['permisos'], true);
                     $strContrasena =  $strContrasena != "" ? hash("SHA256", $strContrasena) : "";
-
                     $strImagen =  "";
                     $arrImagen = [];
                     $opcion = "";
-
                     if (isset($_FILES['imagen'])) {
                         $strImagen = "perfil_".bin2hex(random_bytes(6)).'.png';
                         $arrImagen = $_FILES['imagen'];
                     } else {
                         $strImagen = $request['img'];
                     }
-
                     $request = $this->model->updateDatosPerfil($intConsecutivo, $strNombre, $strUsuario, $strDocumento, $strCorreo, $strImagen, $strContrasena);
-
                     if ($request !== "existe" && $request > 0) {
                         if (!empty($arrImagen)) {
                             uploadFile($arrImagen, $strImagen, "/assets/img/");
@@ -159,11 +156,7 @@ class UsuariosController extends Controller
                     } else {
                         $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
                     }
-                } else {
-                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
                 }
-            } else {
-                $arrResponse = array("status" => false,"msg" => "El usuario no existe.","errores" => $errores);
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
@@ -192,7 +185,9 @@ class UsuariosController extends Controller
 
                 $errores = validator()->validate($arrValidaciones, $data)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
+                } else {
                     $strNombre = strClean(ucfirst(strtolower($data['nombre'])));
                     $strUsuario = strClean(strtoupper($data['usuario']));
                     $strDocumento = strClean($data['documento']);
@@ -200,18 +195,14 @@ class UsuariosController extends Controller
                     $intPerfil = intval($data['perfil']);
                     $intEstado = intval($data['estado']);
                     $arrPermisos = $data['permisos'];
-
                     $strContrasena =  $data['contrasena'] != "" ? hash("SHA256", strClean($data['contrasena'])) : "";
-
                     $strImagen =  "";
                     $arrImagen = [];
                     $opcion = "";
-
                     if (isset($_FILES['imagen'])) {
                         $strImagen = "perfil_".bin2hex(random_bytes(6)).'.png';
                         $arrImagen = $_FILES['imagen'];
                     }
-
                     if ($intConsecutivo == 0) {
                         $opcion = 1;
                         $request = $this->model->insertDatos($strNombre, $strUsuario, $strDocumento, $strCorreo, $intPerfil, $strImagen, $strContrasena, $intEstado);
@@ -228,7 +219,6 @@ class UsuariosController extends Controller
                             $request = $this->model->updateDatos($intConsecutivo, $strNombre, $strUsuario, $strDocumento, $strCorreo, $intPerfil, $strImagen, $strContrasena, $intEstado);
                         }
                     }
-
                     if ($request !== "existe" && $request > 0) {
                         if (!empty($arrImagen)) {
                             uploadFile($arrImagen, $strImagen, "/assets/img/");
@@ -412,8 +402,6 @@ class UsuariosController extends Controller
                     } else {
                         $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
                     }
-                } else {
-                    $arrResponse = array("status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores);
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -445,7 +433,9 @@ class UsuariosController extends Controller
                     $request = $this->model->selectDatos($intId);
                 }
 
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("usuarios ", "id_usu") - 1);
+                } else {
                     $arrResponse = array(
                         "status" => true,
                         "data" => $request,
@@ -453,8 +443,6 @@ class UsuariosController extends Controller
                         "permisos" => $this->getGeneralPermisos($intId, $request['id_rol']),
                         "perfiles" => $this->model->selectPerfiles()
                     );
-                } else {
-                    $arrResponse = array("status" => false,"consecutivo" => searchConsec("usuarios ", "id_usu") - 1);
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -508,15 +496,15 @@ class UsuariosController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
-                    $request = $this->model->deleteDatos($intId);
-                    if ($request > 0 || $request == "ok") {
-                        $arrResponse = array("status" => true,"msg" => "Datos eliminados");
-                    } else {
-                        $arrResponse = array("status" => false,"msg" => "No se ha podido eliminar, intente de nuevo");
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = array("status" => false,"msg" => "No se ha encontrado ninguna información.");
+                } else {
+                    $request = $this->model->deleteDatos($intId);
+                    if (!($request > 0 || $request == "ok")) {
+                        $arrResponse = array("status" => false,"msg" => "No se ha podido eliminar, intente de nuevo");
+                    } else {
+                        $arrResponse = array("status" => true,"msg" => "Datos eliminados");
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

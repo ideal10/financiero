@@ -154,10 +154,10 @@ class ServCierreDiarioController extends Controller
 
             $request = $this->model->insertCierreDiario($params);
 
-            if ($request > 0) {
-                $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $request];
-            } else {
+            if (!($request > 0)) {
                 $arrResponse = ["status" => false,"msg" => "Ocurrio un error al guardar"];
+            } else {
+                $arrResponse = ["status" => true,"msg" => "Proceso guardado con exito","id" => $request];
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -175,17 +175,17 @@ class ServCierreDiarioController extends Controller
                 $acuerdos = $this->model->getAcuerdos($request["fecha_cierre"]);
                 $arrRecaudos = array_merge($recaudos, $acuerdos);
 
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "Información no encontrada"
+                    ];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos('srv_cierre_diario', 'id'),
                         "arr_recaudos" => $arrRecaudos
-                    ];
-                } else {
-                    $arrResponse = [
-                        "status" => false,
-                        "msg" => "Información no encontrada"
                     ];
                 }
 

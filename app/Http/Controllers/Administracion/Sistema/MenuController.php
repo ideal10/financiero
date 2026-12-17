@@ -95,7 +95,9 @@ class MenuController extends Controller
                     "modulo" => "required",
                     "estado" => "required",
                 ])->getErrors();
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
                     $intConsecutivo = intval($_POST['consecutivo']);
                     $intOrden = intval($_POST['orden']);
@@ -109,17 +111,15 @@ class MenuController extends Controller
                         $opcion = 2;
                         $request = $this->model->updateDatos($intConsecutivo, $strNombre, $intOrden, $intEstado, $intModulo);
                     }
-                    if ($request > 0) {
+                    if (!($request > 0)) {
+                        $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
+                    } else {
                         if ($opcion == 1) {
                             $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id" => $request];
                         } else {
                             $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
                         }
-                    } else {
-                        $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -152,15 +152,15 @@ class MenuController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("niveles ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
                         "consecutivos" => getConsecutivos("niveles", "id"),
                         "modulos" => $this->model->selectModulos()
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("niveles ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -173,15 +173,15 @@ class MenuController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
-                    $request = $this->model->deleteDatos($intId);
-                    if ($request > 0 || $request == "ok") {
-                        $arrResponse = ["status" => true,"msg" => "Datos eliminados"];
-                    } else {
-                        $arrResponse = ["status" => false,"msg" => "No se ha podido eliminar, intente de nuevo"];
-                    }
-                } else {
+                if (empty($request)) {
                     $arrResponse = ["status" => false,"msg" => "No se ha encontrado ninguna información."];
+                } else {
+                    $request = $this->model->deleteDatos($intId);
+                    if (!($request > 0 || $request == "ok")) {
+                        $arrResponse = ["status" => false,"msg" => "No se ha podido eliminar, intente de nuevo"];
+                    } else {
+                        $arrResponse = ["status" => true,"msg" => "Datos eliminados"];
+                    }
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

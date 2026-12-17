@@ -105,7 +105,9 @@ class PlanIndicativoController extends Controller
                     "indicadores" => "required|array|min:1;Indicadores",
                 ], $arrValid)->getErrors();
 
-                if (empty($errores)) {
+                if (!empty($errores)) {
+                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
+                } else {
                     $intConsecutivo = intval($arrData['consecutivo']);
                     $opcion = "";
                     if ($intConsecutivo == 0) {
@@ -132,8 +134,6 @@ class PlanIndicativoController extends Controller
                     } else {
                         $arrResponse = ["status" => false,"msg" => "No se ha podido guardar, inténte de nuevo."];
                     }
-                } else {
-                    $arrResponse = ["status" => false,"msg" => "Por favor, revise los campos.","errores" => $errores];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -147,7 +147,9 @@ class PlanIndicativoController extends Controller
             if ($_POST) {
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectDatos($intId);
-                if (!empty($request)) {
+                if (empty($request)) {
+                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_indicativo_cab ", "id") - 1];
+                } else {
                     $arrResponse = [
                         "status" => true,
                         "data" => $request,
@@ -155,8 +157,6 @@ class PlanIndicativoController extends Controller
                         "lineas" => $this->model->selectLineasEstrategicas($request['pdt_id']),
                         "consecutivos" => getConsecutivos("plan_indicativo_cab", "id"),
                     ];
-                } else {
-                    $arrResponse = ["status" => false,"consecutivo" => searchConsec("plan_indicativo_cab ", "id") - 1];
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }

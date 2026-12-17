@@ -55,7 +55,9 @@ class ValidarController extends Controller
         if (checkPermiso("r", "gestion-humana/procesos/nomina/menu")) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectLiquidacion($intId);
-            if (!empty($request)) {
+            if (empty($request)) {
+                $arrResponse = ["status" => false,"msg" => "La liquidación no existe"];
+            } else {
                 $arrLiquidacion = [];
                 $arrDet = $request['detalle'];
                 $arrTerceros = array_values(array_unique(array_column($arrDet, "documento")));
@@ -236,8 +238,6 @@ class ValidarController extends Controller
                     ],
                     "consecutivos" => getConsecutivos("humnomina ", "id_nom")
                 ];
-            } else {
-                $arrResponse = ["status" => false,"msg" => "La liquidación no existe"];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

@@ -132,10 +132,10 @@ class TransInteresesController extends Controller
         if (!empty($_SESSION)) {
             $intId = intval($_POST['codigo']);
             $request = $this->model->selectEdit($intId);
-            if (!empty($request)) {
-                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("interes", "id")];
-            } else {
+            if (empty($request)) {
                 $arrResponse = ["status" => false,"consecutivo" => searchConsec("interes", "id") - 1];
+            } else {
+                $arrResponse = ["status" => true,"data" => $request,"consecutivos" => getConsecutivos("interes", "id")];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }

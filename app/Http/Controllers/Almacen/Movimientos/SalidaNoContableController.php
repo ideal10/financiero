@@ -193,15 +193,15 @@ class SalidaNoContableController extends Controller
             }
 
             $id = (int) $this->model->insertSalidaNoContable($form);
-            if ($id > 0) {
-                $request = $this->model->insertSalidaNoContableDet($id, $items);
-                if ($request) {
-                    $arrResponse = ['status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id];
-                } else {
-                    $arrResponse = ['status' => false, 'msg' => 'Error al guardar el detalle del registro.'];
-                }
-            } else {
+            if (!($id > 0)) {
                 $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
+            } else {
+                $request = $this->model->insertSalidaNoContableDet($id, $items);
+                if (!$request) {
+                    $arrResponse = ['status' => false, 'msg' => 'Error al guardar el detalle del registro.'];
+                } else {
+                    $arrResponse = ['status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id];
+                }
             }
 
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
@@ -252,10 +252,10 @@ class SalidaNoContableController extends Controller
             }
 
             $request = $this->model->anulaSalidaNoContable($id);
-            if ($request) {
-                $arrResponse = ['status' => true, 'msg' => 'Registro anulado correctamente.'];
-            } else {
+            if (!$request) {
                 $arrResponse = ['status' => false, 'msg' => 'Error al anular el registro.'];
+            } else {
+                $arrResponse = ['status' => true, 'msg' => 'Registro anulado correctamente.'];
             }
             echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
