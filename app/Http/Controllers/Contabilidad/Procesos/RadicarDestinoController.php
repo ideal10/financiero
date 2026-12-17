@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Procesos;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use Throwable;
-
-
 use App\Accounting\PurchaseDestination\BudgetCommitmentRepository;
 use App\Accounting\PurchaseDestination\InvalidPurchaseDestination;
 use App\Accounting\PurchaseDestination\PurchaseDestinationCatalog;
@@ -88,7 +87,7 @@ class RadicarDestinoController extends Controller
     public function ver(string $id = '')
     {
         if (checkPermiso("r", "contabilidad/procesos/radicar-destino/buscar")) {
-            $arrParams = explode(",",$id);
+            $arrParams = explode(",", $id);
             $intId = intval($arrParams[0]);
 
             $data['botones'] = [
@@ -96,7 +95,7 @@ class RadicarDestinoController extends Controller
                 "guardar" => ["mostrar" => true, "funcion" => "update()"],
                 "buscar" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/ver/' . $id],
-                "anular" => ["mostrar"=>true,"funcion"=>"anularRadicado($intId)"],
+                "anular" => ["mostrar" => true,"funcion" => "anularRadicado($intId)"],
                 "atras" => ["mostrar" => true, "url" => URL . '/contabilidad/procesos/radicar-destino/buscar'],
             ];
             $data['titulo_pagina'] = 'Radicar destino de compra';

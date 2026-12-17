@@ -1,12 +1,11 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-
-
 use App\Accounting\AccountLedger\AccountLedgerCalculator;
 use App\Accounting\AccountLedger\AccountLedgerCriteria;
 use App\Accounting\AccountLedger\AccountLedgerPdf;

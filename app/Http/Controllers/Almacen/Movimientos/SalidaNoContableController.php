@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Almacen\Movimientos;
 
 use App\Http\Controllers\Controller;

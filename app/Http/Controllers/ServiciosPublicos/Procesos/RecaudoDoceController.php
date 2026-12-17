@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\ServiciosPublicos\Procesos;
 
 use App\Http\Controllers\Controller;

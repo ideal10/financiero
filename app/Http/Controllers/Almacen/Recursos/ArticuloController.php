@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Almacen\Recursos;
 
 use App\Http\Controllers\Controller;
@@ -89,7 +90,7 @@ class ArticuloController extends Controller
         }
     }
 
-    public function getDatosInicialesCrear() 
+    public function getDatosInicialesCrear()
     {
         $arrResponse = [
             "unidades_medida" => $this->model->getAllUnidadesMedida(),
@@ -115,7 +116,7 @@ class ArticuloController extends Controller
         echo json_encode($result, JSON_UNESCAPED_UNICODE);
     }
 
-    public function getConsecutivo() 
+    public function getConsecutivo()
     {
         $grupoInventario = (int) $this->request['grupo_inventario'];
         $consecutivo = $this->model->getConsecutivo($grupoInventario);
@@ -126,12 +127,12 @@ class ArticuloController extends Controller
     {
         $dataArticulo = $this->request['articulo'];
         $errores = validator()->validate([
-            "unspsc"=>"required|numeric; codigo UNSPSC",
-            "descripcion"=>"required|string; descripcion de UNSPSC",
-            "unidad_medida"=>"required|string; unidad de medida",
-            "grupo_inventario"=>"required|numeric; grupo de inventario",
-            "consecutivo"=>"required|numeric; consecutivo"
-        ],$dataArticulo)->getErrors();
+            "unspsc" => "required|numeric; codigo UNSPSC",
+            "descripcion" => "required|string; descripcion de UNSPSC",
+            "unidad_medida" => "required|string; unidad de medida",
+            "grupo_inventario" => "required|numeric; grupo de inventario",
+            "consecutivo" => "required|numeric; consecutivo"
+        ], $dataArticulo)->getErrors();
 
         if (!empty($errores)) {
             error("Por favor, revise los campos", $errores);
@@ -160,12 +161,12 @@ class ArticuloController extends Controller
     {
         $dataArticulo = $this->request['articulo'];
         $errores = validator()->validate([
-            "unspsc"=>"required|numeric; codigo UNSPSC",
-            "descripcion"=>"required|string; descripcion de UNSPSC",
-            "unidad_medida"=>"required|string; unidad de medida",
-            "grupo_inventario"=>"required|numeric; grupo de inventario",
-            "consecutivo"=>"required|numeric; consecutivo"
-        ],$dataArticulo)->getErrors();
+            "unspsc" => "required|numeric; codigo UNSPSC",
+            "descripcion" => "required|string; descripcion de UNSPSC",
+            "unidad_medida" => "required|string; unidad de medida",
+            "grupo_inventario" => "required|numeric; grupo de inventario",
+            "consecutivo" => "required|numeric; consecutivo"
+        ], $dataArticulo)->getErrors();
 
         if (!empty($errores)) {
             error("Por favor, revise los campos", $errores);

@@ -1,9 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Tesoreria\Recaudos;
 
 use App\Http\Controllers\Controller;
-
-
 use App\Accounting\ClosedPeriod;
 use App\Database;
 use App\Pdf\Issuer;

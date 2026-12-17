@@ -1,9 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
-
-
 use App\Database;
 use App\Treasury\TreasuryParameters;
 

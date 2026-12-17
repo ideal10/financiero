@@ -26,7 +26,7 @@ technical code, or legacy.
 | Routes | `routes/<modulo>.php` | — | illuminate/routing route files (`App\Http\Kernel`) | Yes |
 | Transitional | `Vistas/`, `assets/js/`, the menu file `Librerias/services/Navegacion/Utiles/Variables.php` | — | Views, Vue files, menu entries of new screens | Yes, for now; presentation only |
 | Tests | `tests/` | `Tests\` | PHPUnit tests of everything above | Yes |
-| Legacy | the moved controllers in `app/Http/Controllers/` (in `pint.json` `notPath`), `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, root `*.php` screens, `*.inc`, per-screen folders (`tesoreria/`, `presupuesto_ccpet/`…) | — | The old application | **No**: it may call `modules/` and `app/`, it must not grow |
+| Legacy | the moved controllers in `app/Http/Controllers/` (formatted to PSR-12, bodies unchanged), `Modelos/`, `Models/`, `Helpers/`, `Interfaces/`, `FunctionsAux/`, `Controllers/`, `Librerias/core`, root `*.php` screens, `*.inc`, per-screen folders (`tesoreria/`, `presupuesto_ccpet/`…) | — | The old application | **No**: it may call `modules/` and `app/`, it must not grow |
 
 Two things to keep straight:
 
@@ -151,8 +151,10 @@ reached an action before and does now, the controller, method, arguments and
 menu option must match. Every other difference must be one of the quirks the
 new router fixed on purpose (listed in the test); anything else fails it.
 
-The moved controllers are listed in `pint.json` `notPath`, so `composer lint`
-does not reformat them. Take a controller off the list when it is rewritten.
+The moved controllers were formatted to PSR-12 with Pint, like the rest of
+`app/` (a token-by-token comparison showed only equivalent forms changed:
+`else if` to `elseif`, braces, the closing `?>`, `NULL`/`TRUE` case and unused
+imports), so `composer lint` keeps them in shape. Their bodies stay legacy.
 
 ## JSON endpoints for AMS (`api/`)
 

@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\Reflejar;
 
 use App\Http\Controllers\Controller;
@@ -26,7 +27,7 @@ class MenuReflejarController extends Controller
     {
         if (checkPermiso("r", "contabilidad/herramientas/reflejar/menu")) {
             $data['botones'] = [
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/reflejar/menu"],
+                "duplicar_ventana" => ["mostrar" => true,"url" => URL."/contabilidad/herramientas/reflejar/menu"],
             ];
             $data['titulo_pagina'] = 'Reflejar documentos';
             $data['nombre_tipo_pagina'] = 'Menu';

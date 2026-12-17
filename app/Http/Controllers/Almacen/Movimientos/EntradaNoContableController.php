@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Almacen\Movimientos;
 
 use App\Http\Controllers\Controller;
@@ -70,7 +71,7 @@ class EntradaNoContableController extends Controller
     public function ver(string $consecutivo = '')
     {
         if (checkPermiso("u", "inve-menu-registro-no-contable")) {
-            $arrParams = explode(",",$consecutivo);
+            $arrParams = explode(",", $consecutivo);
             $intId = $arrParams[0];
 
             $data['botones'] = [
@@ -79,7 +80,7 @@ class EntradaNoContableController extends Controller
                 "buscar" => ["mostrar" => true, "url" => URL . '/almacen/movimientos/entrada-no-contable/buscar'],
                 "ventana" => ["mostrar" => true],
                 "pdf" => ["mostrar" => true, "funcion" => "pdf($intId)"],
-                "anular" => ["mostrar"=>true,"funcion"=>"anularItem($intId)"],
+                "anular" => ["mostrar" => true,"funcion" => "anularItem($intId)"],
             ];
             $data['titulo_pagina'] = 'Entrada no contable';
             $data['nombre_tipo_pagina'] = 'Ver';
@@ -103,32 +104,34 @@ class EntradaNoContableController extends Controller
 
             $data['titulo_pagina'] = "ENTRADA NO CONTABLE";
             $data['modulo'] = "ALMACEN";
-            $data['nombre_archivo'] ="entrada_almacen_no_contable_".$id;
+            $data['nombre_archivo'] = "entrada_almacen_no_contable_".$id;
             $data['data'] = $request;
             $data['consecutivo'] = $id;
-            $this->view->getView($this,"Almacen/Movimientos/EntradaNoContable/entrada-no-contable-pdf",$data,true);
-        }else{
+            $this->view->getView($this, "Almacen/Movimientos/EntradaNoContable/entrada-no-contable-pdf", $data, true);
+        } else {
             header("location: ".URL);
             die();
-        } 
+        }
     }
 
     /* Métodos API: añade aquí setData(), getData(), etc. */
 
-    public function getDataCreate() {
-        if(checkPermiso("r", "inve-menu-registro-no-contable")){
+    public function getDataCreate()
+    {
+        if (checkPermiso("r", "inve-menu-registro-no-contable")) {
             $vigencia = strtoupper($this->request["vigencia"]);
             $arrResponse = [
                 "rps" => $this->model->getAllRps($vigencia),
                 "bodegas" => $this->model->getAllBodegas()
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function getDataArticulos() {
-        if(checkPermiso("r", "inve-menu-registro-no-contable")){
+    public function getDataArticulos()
+    {
+        if (checkPermiso("r", "inve-menu-registro-no-contable")) {
             $txt_search = $this->request["txt_search"];
             $limite_pagina = $this->request["limite_pagina"];
             $pagina_actual = $this->request["pagina_actual"];
@@ -138,19 +141,20 @@ class EntradaNoContableController extends Controller
             if ($startPage + CANT_BTNS - 1 > $total_paginas) {
                 $startPage = max(1, $total_paginas - CANT_BTNS + 1);
             }
-            $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+            $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
 
             $arrResponse = [
                 "articulos" => $request["data"],
-                "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
+                "start_page" => $startPage,"limit_page" => $limitPages,"total_pages" => $total_paginas
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
-    
-    public function getArticulosContrato() {
-        if(checkPermiso("r", "inve-menu-registro-no-contable")){
+
+    public function getArticulosContrato()
+    {
+        if (checkPermiso("r", "inve-menu-registro-no-contable")) {
             $codigoCdp = $this->request['codigo_cdp'];
             $codigoRp = $this->request['codigo_rp'];
             $vigencia = $this->request['vigencia'];
@@ -162,13 +166,14 @@ class EntradaNoContableController extends Controller
             } else {
                 $arrResponse = ['status' => false];
             }
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function save() {
-        if(checkPermiso("w", "inve-menu-registro-no-contable")) {
+    public function save()
+    {
+        if (checkPermiso("w", "inve-menu-registro-no-contable")) {
             $data = $this->request["items"];
 
             $form = [
@@ -179,7 +184,7 @@ class EntradaNoContableController extends Controller
                 "valor_total" => round($this->request["valor_total"], 2),
                 "observaciones" => ucfirst(mb_strtolower(strClean(replaceChar($this->request["observaciones"]))))
             ];
-            
+
             foreach ($data as $key => $item) {
                 $items[$key]["cod_articulo"] = $item["codigo"];
                 $items[$key]["bodega"] = $item["codigoBodega"];
@@ -197,34 +202,34 @@ class EntradaNoContableController extends Controller
                     $arrResponse = ['status' => true, 'msg' => 'Registro guardado correctamente.', 'id' => $id];
 
                     /* Auditoria */
-                    $infoDetalle = [];                   
-                    foreach($items as $item){
+                    $infoDetalle = [];
+                    foreach ($items as $item) {
                         $infoDetalle[] = $item["cod_articulo"].
                         "|".$item["bodega"].
                         "|".$item["marca"].
                         "|".$item["modelo"].
                         "|".$item["serie"].
                         "|".$item["cantidad_entrada"].
-                        "|".formatNum($item["valor_unitario"],2).
-                        "|".formatNum($item["valor_total"],2);
+                        "|".formatNum($item["valor_unitario"], 2).
+                        "|".formatNum($item["valor_total"], 2);
                     }
 
                     $consecutivo = $this->model->getConsecutivoMovimiento($id);
                     $info = [
-                        "cabecera"=>[
+                        "cabecera" => [
                             "Consecutivo|".$consecutivo,
-                            "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$form["fecha"]]),
+                            "Fecha de documento|".HelperVarios::setFecha(["formato" => "d/m/Y","fecha" => $form["fecha"]]),
                             "Observaciones|".$form["observaciones"],
                             "RP|".$form["vig_rp"]."-".$form["rp"],
-                            "Valor total|".formatNum($form["valor_total"], 2) 
+                            "Valor total|".formatNum($form["valor_total"], 2)
                         ],
-                        "detalle"=>[
-                            "columnas"=>["Código articulo","Bodega","Marca","Modelo","Serie","Cantidad entrada","Valor unitario","Valor total"],
-                            "contenido"=>$infoDetalle,
+                        "detalle" => [
+                            "columnas" => ["Código articulo","Bodega","Marca","Modelo","Serie","Cantidad entrada","Valor unitario","Valor total"],
+                            "contenido" => $infoDetalle,
                         ]
                     ];
 
-                    HelperVarios::auditoria($consecutivo, 'crear',"",$info);
+                    HelperVarios::auditoria($consecutivo, 'crear', "", $info);
 
                 } else {
                     $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
@@ -233,13 +238,14 @@ class EntradaNoContableController extends Controller
                 $arrResponse = ['status' => false, 'msg' => 'Error al guardar el registro.'];
             }
 
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function getDataSearch() {
-        if(checkPermiso("r", "inve-menu-registro-no-contable")) {
+    public function getDataSearch()
+    {
+        if (checkPermiso("r", "inve-menu-registro-no-contable")) {
             $txt_search = $this->request["txt_search"];
             $fecha_ini = $this->request["fecha_ini"];
             $fecha_fin = $this->request["fecha_fin"];
@@ -254,19 +260,20 @@ class EntradaNoContableController extends Controller
             if ($startPage + CANT_BTNS - 1 > $total_paginas) {
                 $startPage = max(1, $total_paginas - CANT_BTNS + 1);
             }
-            $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
+            $limitPages = min($startPage + CANT_BTNS, $total_paginas + 1);
 
             $arrResponse = [
                 "data" => $request["data"],
-                "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
+                "start_page" => $startPage,"limit_page" => $limitPages,"total_pages" => $total_paginas
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function anular() {
-        if(checkPermiso("u", "inve-menu-registro-no-contable")) {
+    public function anular()
+    {
+        if (checkPermiso("u", "inve-menu-registro-no-contable")) {
             $id = (int) ($this->request["id"] ?? 0);
             if ($id <= 0) {
                 echo json_encode(['status' => false, 'msg' => 'Identificador de registro no válido.'], JSON_UNESCAPED_UNICODE);
@@ -281,7 +288,7 @@ class EntradaNoContableController extends Controller
                 if ($request) {
                     /* Auditoria */
                     $items = $dataRegistro["data_det"] ?? [];
-                    $infoDetalle = [];                   
+                    $infoDetalle = [];
                     foreach ($items as $item) {
                         $infoDetalle[] = $item["cod_articulo"].
                         "|".$item["bodega"].
@@ -301,7 +308,7 @@ class EntradaNoContableController extends Controller
                             "Fecha de documento|" . HelperVarios::setFecha(["formato" => "d/m/Y", "fecha" => $cab["fecha"]]),
                             "Observaciones|" . $cab["observaciones"],
                             "RP|" . $cab["vig_rp"] . "-" . $cab["rp"],
-                            "Valor total|" . formatNum($cab["valor_total"], 2) 
+                            "Valor total|" . formatNum($cab["valor_total"], 2)
                         ],
                         "detalle" => [
                             "columnas" => ["Código articulo", "Bodega", "Marca", "Modelo", "Serie", "Cantidad entrada", "Valor unitario", "Valor total"],
@@ -319,13 +326,14 @@ class EntradaNoContableController extends Controller
                 $arrResponse = ['status' => false, 'msg' => 'Debes anular primero la salida!'];
             }
 
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function update() {
-        if(checkPermiso("u", "inve-menu-registro-no-contable")) {
+    public function update()
+    {
+        if (checkPermiso("u", "inve-menu-registro-no-contable")) {
             $id = (int) ($this->request["id"] ?? 0);
             if ($id <= 0) {
                 echo json_encode(['status' => false, 'msg' => 'Identificador de registro no válido.'], JSON_UNESCAPED_UNICODE);
@@ -405,7 +413,7 @@ class EntradaNoContableController extends Controller
 
             if ($result["status"]) {
                 /* Auditoria */
-                $infoDetalle = [];                   
+                $infoDetalle = [];
                 foreach ($items as $item) {
                     $infoDetalle[] = $item["cod_articulo"].
                     "|".$item["bodega"].
@@ -424,7 +432,7 @@ class EntradaNoContableController extends Controller
                         "Fecha de documento|" . HelperVarios::setFecha(["formato" => "d/m/Y", "fecha" => $form["fecha"]]),
                         "Observaciones|" . $form["observaciones"],
                         "RP|" . $form["vig_rp"] . "-" . $form["rp"],
-                        "Valor total|" . formatNum($form["valor_total"], 2) 
+                        "Valor total|" . formatNum($form["valor_total"], 2)
                     ],
                     "detalle" => [
                         "columnas" => ["Código articulo", "Bodega", "Marca", "Modelo", "Serie", "Cantidad entrada", "Valor unitario", "Valor total"],
@@ -446,8 +454,9 @@ class EntradaNoContableController extends Controller
         die();
     }
 
-    public function getDataView() {
-        if(checkPermiso("r", "inve-menu-registro-no-contable")) {
+    public function getDataView()
+    {
+        if (checkPermiso("r", "inve-menu-registro-no-contable")) {
             $id = $this->request["id"];
             $request = $this->model->getDataView($id);
             $vigencia = $request["data_cab"]["vig_rp"] ?? date('Y');
@@ -459,7 +468,7 @@ class EntradaNoContableController extends Controller
                 "bodegas" => $this->model->getAllBodegas(),
                 "rps" => $this->model->getAllRps($vigencia)
             ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }

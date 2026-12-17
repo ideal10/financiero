@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Herramientas\EstadoComprobantes;
 
 use App\Http\Controllers\Controller;
@@ -6,8 +7,6 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use mysqli;
-
-
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessCalculator;
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessRequest;
 use App\Accounting\BalanceReasonableness\BalanceReasonablenessSpreadsheet;

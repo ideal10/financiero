@@ -1,8 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Contabilidad\Reportes;
 
 use App\Http\Controllers\Controller;
-
 
 /**
  * Contabilidad > Reportes > Libros oficiales: the menu of the Libro mayor y
