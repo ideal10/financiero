@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
+use Modules\Contabilidad\LegacyNames;
 use Modules\Contabilidad\CuentaSearch;
 use Modules\Contabilidad\CentroCostoRepository;
 use Modules\Contabilidad\AuxiliarTerceroCuenta\AuxiliarTerceroCuentaCalculator;
@@ -76,7 +77,7 @@ class AuxiliarTerceroCuentaController extends Controller
         $this->requirePermission(json: true);
 
         $connection = Database::mysqli();
-        $calculator = new AuxiliarTerceroCuentaCalculator($connection);
+        $calculator = new AuxiliarTerceroCuentaCalculator(Database::connection(), new LegacyNames($connection));
         $name = fn (string $key, callable $lookup): string => ($value = trim((string) ($_POST[$key] ?? ''))) === '' ? '' : $lookup($value);
         $this->respond([
             'status' => true,
@@ -121,7 +122,7 @@ class AuxiliarTerceroCuentaController extends Controller
             die();
         }
         $connection = Database::mysqli();
-        $result = (new AuxiliarTerceroCuentaCalculator($connection))->calculate($criteria);
+        $result = (new AuxiliarTerceroCuentaCalculator(Database::connection(), new LegacyNames($connection)))->calculate($criteria);
 
         if (($_POST['formato'] ?? '') === 'csv') {
             $this->csv($result);
@@ -167,7 +168,7 @@ class AuxiliarTerceroCuentaController extends Controller
      */
     private function calculate(array $input): AuxiliarTerceroCuentaResult
     {
-        return (new AuxiliarTerceroCuentaCalculator(Database::mysqli()))->calculate(AuxiliarTerceroCuentaRequest::criteria($input));
+        return (new AuxiliarTerceroCuentaCalculator(Database::connection(), new LegacyNames(Database::mysqli())))->calculate(AuxiliarTerceroCuentaRequest::criteria($input));
     }
 
     /**
