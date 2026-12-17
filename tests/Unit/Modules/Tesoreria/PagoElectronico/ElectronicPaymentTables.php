@@ -10,7 +10,7 @@ use Tests\Unit\ThrowawayDatabase;
 /**
  * The tables an electronic payment is booked in, with the minimum chart for a
  * property tax payment of the current year (income 01, concept 21) and for the
- * industry and commerce liquidation 50: 900 in three installments of 300.
+ * industry and commerce liquidation 50: 900 in three installments of 300. The user 1010 has every period open.
  */
 trait ElectronicPaymentTables
 {
@@ -27,6 +27,9 @@ trait ElectronicPaymentTables
             'CREATE TABLE tesoreciboscaja_det (id_det FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, id_recibos FLOAT NOT NULL, ingreso VARCHAR(5) NOT NULL, valor DOUBLE NOT NULL, estado VARCHAR(1) NOT NULL)',
             "CREATE TABLE pptorecibocajappto (id FLOAT NOT NULL AUTO_INCREMENT PRIMARY KEY, cuenta VARCHAR(40) NOT NULL, idrecibo DOUBLE NOT NULL, valor DOUBLE NOT NULL, vigencia VARCHAR(4) NOT NULL, tipo VARCHAR(10) NOT NULL, ingreso VARCHAR(20) NOT NULL, fuente VARCHAR(30) NOT NULL, productoservicio VARCHAR(30) NOT NULL DEFAULT '', seccion_presupuestal VARCHAR(2) NOT NULL, medio_pago VARCHAR(3) NOT NULL, vigencia_gasto VARCHAR(30) NOT NULL)",
             'CREATE TABLE dominios (nombre_dominio VARCHAR(50) NOT NULL, valor_inicial VARCHAR(50) NOT NULL, valor_final VARCHAR(50) NOT NULL)',
+            'CREATE TABLE usuarios (cc_usu VARCHAR(20) NOT NULL, est_usu VARCHAR(1) NOT NULL)',
+            "INSERT INTO usuarios VALUES ('1010', '1')",
+            "INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1010', '2000-01-01')",
 
             'CREATE TABLE tesoingresos_predial (codigo VARCHAR(4) NOT NULL PRIMARY KEY, nombre VARCHAR(200) NOT NULL)',
             'CREATE TABLE tesoingresos_predial_det (codigo VARCHAR(4) NOT NULL, concepto VARCHAR(4) NOT NULL, cuentapres VARCHAR(40) NOT NULL, vigencia VARCHAR(4) NOT NULL, fuente VARCHAR(30) NOT NULL)',

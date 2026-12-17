@@ -112,7 +112,7 @@ final class ElectronicPaymentEndpointsTest extends TestCase
     {
         $con = $this->serve();
         $this->bookPropertyTax();
-        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1010', '2999-01-01')");
+        $con->query("UPDATE dominios SET valor_final = '2999-01-01'");
 
         $this->assertSame([422, ['error' => WriteGuard::CLOSED_PERIOD]], $this->reverse(0, ['user_document' => '1010']));
         $this->assertSame([422, ['error' => 'Missing field: user_document']], $this->reverse(0, ['user_document' => null]));
@@ -123,13 +123,34 @@ final class ElectronicPaymentEndpointsTest extends TestCase
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0, ['user_document' => '1010']));
     }
 
-    public function test_without_a_user_the_reversal_skips_the_closed_period_as_the_booking_does(): void
+    public function test_without_a_user_the_period_must_be_open_for_someone(): void
     {
         $con = $this->serve();
-        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '1010', '2999-01-01')");
+        $con->query("UPDATE dominios SET valor_final = '2999-01-01'");
         $this->bookPropertyTax();
+        $closed = [422, ['error' => WriteGuard::CLOSED_PERIOD]];
 
+        $this->assertSame($closed, $this->reverse(0));
+        $con->query("INSERT INTO usuarios VALUES ('2020', '1'), ('3030', '0')");
+        $con->query("INSERT INTO dominios VALUES ('PERMISO_MODIFICA_DOC', '2020', ''), ('PERMISO_MODIFICA_DOC', '3030', '2000-01-01'), ('PERMISO_MODIFICA_DOC', '4040', '2000-01-01')");
+        $this->assertSame($closed, $this->reverse(0), 'Nor does a user without a lock date, a disabled one or a deleted one open it.');
+        $this->assertSame([['1', 'S', 'S', '1', '1', '1']], $this->rows($con, self::RECEIPTS));
+
+        $con->query("UPDATE dominios SET valor_final = CURDATE() WHERE valor_inicial = '2020'");
         $this->assertSame([200, ['ok' => true, 'reversed' => true]], $this->reverse(0));
+        $this->assertSame([['1', 'N', 'N', '0', '0', '0']], $this->rows($con, self::RECEIPTS));
+    }
+
+    public function test_a_closed_period_does_not_change_the_answer_when_nothing_is_written(): void
+    {
+        $con = $this->serve();
+        $this->bookPropertyTax();
+        $this->reverse(0);
+        $con->query('DELETE FROM dominios');
+
+        $this->assertSame([200, ['ok' => true, 'already_reversed' => true]], $this->reverse(0));
+        $this->assertSame([200, ['ok' => true, 'nothing_to_reverse' => true]], $this->reverse(0, ['electronic_payment_id' => 'OTHER']));
+        $this->assertSame([200, ['ok' => true, 'already_processed' => false, 'id_recibos' => 2]], $this->bookPropertyTax(1), 'A booking is dated today and is not checked.');
     }
 
     public function test_a_voucher_in_a_closed_bank_reconciliation_is_not_reversed(): void

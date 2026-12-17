@@ -14,8 +14,8 @@ use Modules\Contabilidad\PeriodoCerrado;
  * The only writes without the check are the electronic payments AMS posts
  * (api/electronic-payment-voucher.php, api/ica-electronic-payment-voucher.php):
  * the bank has already collected the money, whatever the period. Their reversal
- * (api/electronic-payment-voucher-reversal.php) skips it too, unless AMS names
- * the user who made it.
+ * (api/electronic-payment-voucher-reversal.php) changes a voucher of an earlier
+ * date, so it is checked: for the user AMS names, or else for any user.
  */
 final readonly class WriteGuard
 {
@@ -26,6 +26,7 @@ final readonly class WriteGuard
     private function __construct(
         private ?PeriodoCerrado $closedPeriod,
         public string $userDocument,
+        private bool $isAnyUser = false,
     ) {
     }
 
@@ -38,7 +39,16 @@ final readonly class WriteGuard
     }
 
     /**
-     * An electronic payment AMS posts or reverses, which no closed period stops.
+     * A write nobody in particular makes (AMS reverses an electronic payment by
+     * itself): the period must be open for at least one user.
+     */
+    public static function forAnyUser(PeriodoCerrado $closedPeriod): self
+    {
+        return new self($closedPeriod, '', isAnyUser: true);
+    }
+
+    /**
+     * An electronic payment AMS posts, which no closed period stops.
      */
     public static function amsElectronicPayment(): self
     {
@@ -55,11 +65,14 @@ final readonly class WriteGuard
         if ($this->closedPeriod === null) {
             return;
         }
-        if ($this->userDocument === '') {
+        if ($this->userDocument === '' && ! $this->isAnyUser) {
             throw new InvalidComprobanteWrite(self::USER_REQUIRED);
         }
         foreach (array_unique($dates) as $date) {
-            if (! $this->closedPeriod->isOpenFor($this->userDocument, $date)) {
+            $isOpen = $this->isAnyUser
+                ? $this->closedPeriod->isOpenForAnyone($date)
+                : $this->closedPeriod->isOpenFor($this->userDocument, $date);
+            if (! $isOpen) {
                 throw new InvalidComprobanteWrite(self::CLOSED_PERIOD);
             }
         }

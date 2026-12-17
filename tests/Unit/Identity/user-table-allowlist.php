@@ -26,6 +26,7 @@ return [
     'adm-usuarios.php' => 4,
     'adm-verusuario.php' => 2,
     'comun.inc' => 1,
+    'modules/Contabilidad/PeriodoCerrado.php' => 1,
     'nuevo_index2.php' => 1,
     'presu-principal.php' => 1,
     'principal.php' => 1,

@@ -27,9 +27,11 @@ se escribe nada.
      (`api/electronic-payment-voucher.php`,
      `api/ica-electronic-payment-voucher.php`):
      `WriteGuard::amsElectronicPayment()`. Su reversión
-     (`api/electronic-payment-voucher-reversal.php`) tampoco lo revisa si AMS
-     no envía `user_document`; si lo envía, ese usuario debe tener abierta la
-     fecha.
+     (`api/electronic-payment-voucher-reversal.php`) sí lo revisa, porque cambia
+     un comprobante de una fecha anterior: si AMS envía `user_document`, ese
+     usuario debe tener abierta la fecha; si no lo envía, debe tenerla abierta
+     al menos un usuario activo con fecha de bloqueo
+     (`WriteGuard::forAnyUser()`).
 2. **Débitos = créditos**, redondeado a centavos.
 3. **Tipo + número único entre cabeceras activas.** Crear rechaza un número ya
    usado por una cabecera activa; reflejar y editar trabajan sobre la

@@ -26,9 +26,9 @@ joined table also show up; `*` marks a `SELECT *`.
 | `update` | changes a user (password, role, state, photo) | 12 | 7 |
 | `delete` | removes users | 2 | 2 |
 | `credentials` | reads `pass_usu`: a login or password check | 10 | 8 |
-| `join` | reads `usuarios` together with other tables | 14 | 7 |
+| `join` | reads `usuarios` together with other tables | 15 | 8 |
 | `lookup` | reads `usuarios` alone, usually one user by document or nickname | 11 | 7 |
-| **Total** | | **51** | **21** |
+| **Total** | | **52** | **22** |
 
 ## By module
 
@@ -78,6 +78,12 @@ joined table also show up; `*` marks a `SELECT *`.
 | `Modelos/Administracion/Sistema/PerfilesModel.php` | delete | `id_rol` |
 | `Modelos/Administracion/Sistema/UsuariosModel.php` | insert, update ×4, delete, credentials, join ×3, lookup ×3 | `*`, `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
 | `Modelos/Auth/LoginModel.php` | update ×2, credentials ×3, join | `id_usu`, `nom_usu`, `usu_usu`, `cc_usu`, `pass_usu`, `est_usu`, `id_rol`, `foto_usu`, `correo` |
+
+### `modules/`
+
+| File | Access | Columns |
+|---|---|---|
+| `modules/Contabilidad/PeriodoCerrado.php` | join | `cc_usu`, `est_usu` |
 
 ### `nuevo-*`
 
