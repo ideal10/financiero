@@ -70,7 +70,7 @@ final class EnvTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
         $offenders = [];
-        foreach (['app', 'ams', 'api'] as $folder) {
+        foreach (['app', 'modules', 'ams', 'api'] as $folder) {
             $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("{$root}/{$folder}", \FilesystemIterator::SKIP_DOTS));
             foreach ($files as $file) {
                 if ($file->getExtension() !== 'php') {
