@@ -109,7 +109,7 @@
 				$row = ($resp instanceof \mysqli_result ? mysqli_fetch_row($resp) : null);
 				// Everything local is done in one transaction and AMS is asked last, right
 				// before the commit: nothing local changes unless AMS and the voucher store agree.
-				$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment($linkbd);
+				$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment($linkbd);
 				$linkbd->begin_transaction();
 				//********Comprobante contable (tipo 5) anulado por VoucherStore: periodo cerrado, conciliacion cerrada
 				$resultadoComprobante = \Modules\Contabilidad\Comprobante\LegacyComprobanteDrafts::annulForUser(new \Modules\Contabilidad\Comprobante\ComprobanteKey(5, (int) $row[0]), $linkbd, (string) $_SESSION['cedulausu']);

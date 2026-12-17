@@ -35,7 +35,7 @@ Tiene tres pantallas:
   usuario puede modificar documentos de esa fecha); doble clic abre el ingreso.
   Una columna muestra el recaudo que identificó. El botón **Excel** repite en
   el servidor la última búsqueda
-  (`Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSpreadsheet`,
+  (`Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionSpreadsheet`,
   sobre el Excel de listados común): los anulados y reversados salen en gris y
   no suman.
 - **Ver** (`/tesoreria/recaudos/identificar/ver/{número}`): el ingreso

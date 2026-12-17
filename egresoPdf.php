@@ -2,9 +2,9 @@
 
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\Egreso\Disbursement;
-use Modules\Tesoreria\Egreso\DisbursementPdf;
-use Modules\Tesoreria\Egreso\DisbursementRepository;
+use Modules\Tesoreria\Egreso\Egreso;
+use Modules\Tesoreria\Egreso\EgresoPdf;
+use Modules\Tesoreria\Egreso\EgresoRepository;
 
 require_once 'comun.inc';
 date_default_timezone_set('America/Bogota');
@@ -14,7 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
-$repository = new DisbursementRepository($linkbd);
+$repository = new EgresoRepository($linkbd);
 
 $number = (string) ($_POST['egreso'] ?? '');
 $fiscalYear = (string) ($_POST['vigencia'] ?? '');
@@ -34,7 +34,7 @@ foreach ((array) ($_POST['dndescuentos'] ?? []) as $index => $name) {
     ];
 }
 
-$disbursement = new Disbursement(
+$disbursement = new Egreso(
     number: $number,
     date: (string) ($_POST['fecha'] ?? ''),
     fiscalYear: $fiscalYear,
@@ -68,7 +68,7 @@ $disbursement = new Disbursement(
     isActive: ($_POST['estado'] ?? '') === 'ACTIVO',
 );
 
-$pdf = new DisbursementPdf(
+$pdf = new EgresoPdf(
     Issuer::current($linkbd),
     $disbursement,
     Branding::logoPath(),

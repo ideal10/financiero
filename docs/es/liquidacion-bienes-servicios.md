@@ -30,7 +30,7 @@ Tiene tres pantallas:
 - **Buscar** (`/tesoreria/liquidaciones/bienes-servicios/buscar`): por código,
   por concepto o por fechas, con el número de recaudo de cada una; doble clic
   abre la liquidación. El botón **Excel** descarga lo que encuentran los
-  filtros (`Modules\Tesoreria\BienesServicios\SettlementSpreadsheet`): la
+  filtros (`Modules\Tesoreria\BienesServicios\LiquidacionSpreadsheet`): la
   entidad, el título y el filtro arriba; por liquidación el código, la fecha,
   el contribuyente, el concepto, el valor, el IVA, el total, las retenciones,
   el recaudo y el estado; y al final los totales de las activas (las anuladas

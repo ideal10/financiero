@@ -47,7 +47,7 @@ aún en las páginas `teso-*.php` de la raíz y las carpetas por pantalla bajo
 
 ## Código autocargado
 
-### `modules/Tesoreria/ImpuestoPredial/Contabilizacion/CashReceiptAccounting`
+### `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionReciboCaja`
 
 Arma y escribe el recibo de caja predial (comprobante tipo 5). Lo usan los
 endpoints de pago electrónico y de pago de acuerdos, y el servicio de abonos de
@@ -86,7 +86,7 @@ la caja.
   `pptorecibocajappto` y `tesoreciboscaja_det` dentro de la transacción del
   llamador.
 
-### `modules/Tesoreria/ImpuestoPredial/Contabilizacion/SettlementVoucherAccounting`
+### `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionLiquidacion`
 
 Contabiliza los saldos que AMS extingue sin pago: prescripción (tipo 18),
 exoneración (32) y exento (33). Cada tipo tiene sus propios conceptos, por valor
@@ -98,7 +98,7 @@ respuesta; `reverse()` anula el comprobante (estado 0) y es idempotente. El
 código catastral llega como `cadastral_code`; el antiguo `codigo_catastro` se
 acepta hasta el corte.
 
-### `modules/Tesoreria/ImpuestoPredial/Acuerdos/AgreementPaymentService`
+### `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService`
 
 Registra y reversa un abono a un acuerdo de pago en la caja. AMS registra
 primero el pago (`AMS\PropertyTax::recordAgreementPayment()`), repartido entre
@@ -115,7 +115,7 @@ Ninguna pantalla la usa mientras los acuerdos se lleven en financiero (ver
 "Acuerdos y abonos"); `api/agreement-payment-voucher*.php` siguen numerando sus
 comprobantes con sus tipos 34 / 2034.
 
-### `modules/Tesoreria/ImpuestoPredial/Acuerdos/SettledYearsInvoice`
+### `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas`
 
 El lado de AMS de un abono registrado contra un acuerdo de financiero
 (`tesoacuerdopredial`). AMS es dueño de la deuda predial, así que las vigencias
@@ -132,7 +132,7 @@ solo si el documento es del mismo predio y vigencias; un abono liquidado antes
 de AMS 0.2 apunta a una factura v0.1 sin recibo en AMS y su reversión se rechaza.
 `discard()` deshace `create()` cuando falla el guardado local.
 
-### `modules/Tesoreria/ImpuestoPredial/ReceiptAnnulment`
+### `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment`
 
 Anula un recibo de caja predial primero en AMS: `reverseInAms()` reversa el
 recibo de pago de la factura en AMS (un 404, nada registrado en AMS, deja seguir
@@ -141,7 +141,7 @@ que no son de predial nunca llegan a AMS. `reopenLocally()` reabre la factura en
 el espejo (`tesoliquidapredial.estado` 'S', `tesoprediosavaluos.pago` 'N') o
 devuelve una cuota de un acuerdo gen-1.
 
-### `modules/Tesoreria/ImpuestoPredial/RetiredScreen` y `modules/Tesoreria/TreasuryParameters`
+### `modules/Tesoreria/ImpuestoPredial/RetiredScreen` y `modules/Tesoreria/ParametrosContables`
 
 `RetiredScreen::blockPage()` / `blockJson()` detienen la rama de guardado de una
 pantalla gen-1 e indican la página de AMS a usar (410 en AJAX).
@@ -380,13 +380,13 @@ activo** solo abre por URL, desde una opción inactiva o como helper;
 | Archivo | Estado | Tablas | Escribe |
 |---|---|---|---|
 | `app/Http/JsonResponse.php` | autocargado | — | — |
-| `modules/Tesoreria/ImpuestoPredial/Contabilizacion/CashReceiptAccounting.php` | autocargado | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
-| `modules/Tesoreria/ImpuestoPredial/Contabilizacion/SettlementVoucherAccounting.php` | autocargado | `ams_settlement_vouchers`, `conceptoscontables_det`, `configbasica` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
-| `modules/Tesoreria/ImpuestoPredial/Acuerdos/AgreementPaymentService.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
-| `modules/Tesoreria/ImpuestoPredial/Acuerdos/SettledYearsInvoice.php` | autocargado | — | — |
-| `modules/Tesoreria/ImpuestoPredial/ReceiptAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
+| `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionReciboCaja.php` | autocargado | `conceptoscontables_det`, `tesoingresos_predial`, `tesoingresos_predial_det` | `comprobante_cab`, `comprobante_det`, `pptorecibocajappto`, `tesoreciboscaja`, `tesoreciboscaja_det` |
+| `modules/Tesoreria/ImpuestoPredial/Contabilizacion/ContabilizacionLiquidacion.php` | autocargado | `ams_settlement_vouchers`, `conceptoscontables_det`, `configbasica` | `ams_settlement_vouchers`, `comprobante_cab`, `comprobante_det` |
+| `modules/Tesoreria/ImpuestoPredial/Acuerdos/AbonoAcuerdoService.php` | autocargado | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial`, `tesoacuerdopredial_det`, `tesoparametros`, `tesoreciboscaja` | `tesoabono`, `tesoabono_det`, `tesoacuerdopredial_det`, `tesoreciboscaja`, `tesoreciboscaja_det`, `comprobante_cab`, `comprobante_det`, `pptorecibocajappto` |
+| `modules/Tesoreria/ImpuestoPredial/Acuerdos/FacturaVigenciasSaldadas.php` | autocargado | — | — |
+| `modules/Tesoreria/ImpuestoPredial/ReciboPredialAnnulment.php` | autocargado | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoliquidapredial_det`, `tesoprediosavaluos` | `tesoacuerdopredial`, `tesoliquidapredial`, `tesoprediosavaluos` |
 | `modules/Tesoreria/ImpuestoPredial/RetiredScreen.php` | autocargado | — | — |
-| `modules/Tesoreria/TreasuryParameters.php` | autocargado | `tesoparametros` | — |
+| `modules/Tesoreria/ParametrosContables.php` | autocargado | `tesoparametros` | — |
 
 ### Endpoints que llama AMS
 

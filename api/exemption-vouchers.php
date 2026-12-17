@@ -8,9 +8,9 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Http\JsonResponse;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmsUser;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\SettlementVoucherAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionLiquidacion;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -19,13 +19,13 @@ ams_require_inbound_token();
 /**
  * Books an AMS exoneration (comprobante type 32) or exemption (type 33), the types
  * the legacy teso-exoneracionpredios.php screen used: one line per fiscal year
- * and concept, from the assessments AMS sends (see SettlementVoucherAccounting).
+ * and concept, from the assessments AMS sends (see ContabilizacionLiquidacion).
  * Idempotent on `kind` + `exemption_consecutive`.
  */
 // The labels start each voucher line description, accounting data kept in Spanish.
 $voucherTypes = [
-    'exoneration' => [SettlementVoucherAccounting::EXONERATION, 'Exoneracion'],
-    'exemption' => [SettlementVoucherAccounting::EXEMPTION, 'Exento'],
+    'exoneration' => [ContabilizacionLiquidacion::EXONERATION, 'Exoneracion'],
+    'exemption' => [ContabilizacionLiquidacion::EXEMPTION, 'Exento'],
 ];
 
 $input = json_decode(file_get_contents('php://input'), true);
@@ -42,7 +42,7 @@ try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    JsonResponse::send(200, SettlementVoucherAccounting::book($con, $input, 'exemption_consecutive', $voucherType, $label, AmsUser::guard($con, $input)));
+    JsonResponse::send(200, ContabilizacionLiquidacion::book($con, $input, 'exemption_consecutive', $voucherType, $label, UsuarioAms::guard($con, $input)));
 } catch (InvalidPayloadException|InvalidComprobanteWrite $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {

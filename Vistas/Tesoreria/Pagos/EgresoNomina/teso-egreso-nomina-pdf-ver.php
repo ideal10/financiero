@@ -4,8 +4,8 @@ use App\Pdf\Signatory;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\Nomina\PayrollDisbursement;
-use Modules\Tesoreria\Nomina\PayrollDisbursementPdf;
+use Modules\Tesoreria\Nomina\EgresoNomina;
+use Modules\Tesoreria\Nomina\EgresoNominaPdf;
 use App\Users\UserRepository;
 
 $arrData = $data['data'];
@@ -43,11 +43,11 @@ if (! empty($arrData)) {
         }
     }
     $mayorSigns = array_filter($signers, fn (array $signer): bool => str_contains((string) $signer['documento'], '1124191526'));
-    if ($intTipoEgreso == PayrollDisbursement::EMPLOYEES && $mayorSigns === []) {
+    if ($intTipoEgreso == EgresoNomina::EMPLOYEES && $mayorSigns === []) {
         $signatories[] = new Signatory((string) $arrData['nombre_tercero'], 'CC/NIT: '.$arrData['tercero']);
     }
 
-    $disbursement = new PayrollDisbursement(
+    $disbursement = new EgresoNomina(
         kind: $intTipoEgreso,
         number: (string) $arrData['id_egreso'],
         date: implode('/', array_reverse(explode('-', (string) $arrData['fecha']))),
@@ -69,7 +69,7 @@ if (! empty($arrData)) {
         status: (string) $arrData['estado'],
     );
 
-    $pdf = new PayrollDisbursementPdf(
+    $pdf = new EgresoNominaPdf(
         Issuer::current($linkbd),
         $disbursement,
         Branding::logoPath(),

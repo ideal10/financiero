@@ -2,7 +2,7 @@
 /**
  * RETIRED: the picker of the collections waiting to be identified is now a
  * modal of tesoreria/recaudos/identificar/crear
- * (Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationRepository::pending()).
+ * (Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRepository::pending()).
  * Nothing opens this page any more, so it answers 410 Gone; the code below is
  * kept only as a record.
  */

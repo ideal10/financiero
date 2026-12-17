@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 
 					// AMS is told first; nothing local changes unless it agrees.
-					$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment($linkbd);
+					$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment($linkbd);
 					$errorAms = $anulacion->reverseInAms($row);
 
 					if ($errorAms !== null) {

@@ -84,7 +84,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recaudo se puede cambiar.
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recaudos-transferencia/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecaudoTransferencia/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_recaudo_transferencia.js` |
-| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/TransferCollectionBankChangeRepositoryTest.php`, `TransferCollectionBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
+| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/CambioBancoRecaudoTransferenciaRepositoryTest.php`, `TransferCollectionBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 

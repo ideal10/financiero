@@ -81,7 +81,7 @@ comprobante puente tipo 34 y su recibo.
 
 | Pieza | Archivo |
 |---|---|
-| Dominio | `modules/Tesoreria/ReciboCaja/Anulacion/`: `AnnulmentSearch` (filtros), `AnnulmentRepository` (Ver y abonos), `CashReceiptAnnulment` (anular). Reutiliza `CashReceiptRepository::search()` y `neighbors()`, `CashReceiptSpreadsheet` (Excel), `CashReceiptFilters` y `Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment` (AMS y espejo) |
+| Dominio | `modules/Tesoreria/ReciboCaja/Anulacion/`: `AnnulmentSearch` (filtros), `AnnulmentRepository` (Ver y abonos), `CashReceiptAnnulment` (anular). Reutiliza `CashReceiptRepository::search()` y `neighbors()`, `CashReceiptSpreadsheet` (Excel), `CashReceiptFilters` y `Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment` (AMS y espejo) |
 | Controlador | `app/Http/Controllers/Tesoreria/Recaudos/AnularReciboCajaController.php` |
 | Rutas | `routes/tesoreria.php`: `tesoreria/recaudos/anular-recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/AnularReciboCaja/` |

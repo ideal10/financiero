@@ -68,7 +68,7 @@ Comunes a los tres tipos:
    liquidación en `P` y marca pagados los años (`tesoprediosavaluos`).
 3. Escribe el comprobante y la contabilidad y presupuesto de cada año, por
    concepto (predial, sobretasa ambiental y bomberil, intereses, descuentos,
-   alumbrado, papelería), en `Modules\Tesoreria\ReciboCaja\PropertyTaxPosting`.
+   alumbrado, papelería), en `Modules\Tesoreria\ReciboCaja\ContabilizacionPredial`.
    El recibo guarda en `id_comp` el id de su comprobante.
 4. Al final registra el pago en AMS (`AMS\PropertyTax::recordPaymentReceipt`).
    Si AMS lo rechaza, o si algo local falló antes, no queda nada guardado.

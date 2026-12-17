@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use mysqli;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -45,8 +45,8 @@ final class CashReceiptAccountingDatabaseTest extends TestCase
 
         $conceptAndAccount = fn (array $row): array => [$row['concept'], $row['budget_account']];
 
-        $this->assertSame([['20', 'new'], ['26', 'fire']], array_map($conceptAndAccount, CashReceiptAccounting::incomeConcepts($con, '01')));
-        $this->assertSame([['22', 'prior']], array_map($conceptAndAccount, CashReceiptAccounting::incomeConcepts($con, '02')));
+        $this->assertSame([['20', 'new'], ['26', 'fire']], array_map($conceptAndAccount, ContabilizacionReciboCaja::incomeConcepts($con, '01')));
+        $this->assertSame([['22', 'prior']], array_map($conceptAndAccount, ContabilizacionReciboCaja::incomeConcepts($con, '02')));
     }
 
     public function test_an_unknown_income_code_is_refused(): void
@@ -56,7 +56,7 @@ final class CashReceiptAccountingDatabaseTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('income code 03');
 
-        CashReceiptAccounting::incomeConcepts($con, '03');
+        ContabilizacionReciboCaja::incomeConcepts($con, '03');
     }
 
     public function test_a_concepts_accounts_come_from_its_own_latest_parametrization(): void
@@ -72,10 +72,10 @@ final class CashReceiptAccountingDatabaseTest extends TestCase
 
         $this->assertSame(
             [['account' => '130507009', 'is_debit' => true, 'is_credit' => false]],
-            CashReceiptAccounting::conceptAccounts($con, '21')
+            ContabilizacionReciboCaja::conceptAccounts($con, '21')
         );
-        $this->assertEqualsCanonicalizing(['131190001', '411090001'], array_column(CashReceiptAccounting::conceptAccounts($con, '35'), 'account'));
-        $this->assertSame([], CashReceiptAccounting::conceptAccounts($con, '34'));
+        $this->assertEqualsCanonicalizing(['131190001', '411090001'], array_column(ContabilizacionReciboCaja::conceptAccounts($con, '35'), 'account'));
+        $this->assertSame([], ContabilizacionReciboCaja::conceptAccounts($con, '34'));
     }
 
     public function test_a_receipt_is_written_with_every_required_column(): void
@@ -93,7 +93,7 @@ final class CashReceiptAccountingDatabaseTest extends TestCase
             'receipt_details' => [['income_code' => '04', 'amount' => 1188.0]],
         ];
 
-        $receiptId = CashReceiptAccounting::recordReceipt($con, $entries, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, 2026, WriteGuard::amsElectronicPayment());
+        $receiptId = ContabilizacionReciboCaja::recordReceipt($con, $entries, str_repeat('Pago electronico ', 10), 1188.0, '17300000', '111006097', 32670, 2026, WriteGuard::amsElectronicPayment());
 
         $receipt = $con->query("SELECT * FROM tesoreciboscaja WHERE id_recibos = {$receiptId}")->fetch_assoc();
         $this->assertSame(

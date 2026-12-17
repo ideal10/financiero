@@ -8,16 +8,16 @@ use DateTimeZone;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\RecaudoPorClasificar\IdentificationReport;
-use Modules\Tesoreria\RecaudoPorClasificar\IdentificationReportFilters;
-use Modules\Tesoreria\RecaudoPorClasificar\IdentificationReportSpreadsheet;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReport;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReportFilters;
+use Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReportSpreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Tesorería > Informes > Reporte de recaudos por clasificar. Replaces
  * teso-reporteidentificados.php and teso-reporteidentificadosexcel.php; the
  * query and the status text live in
- * Modules\Tesoreria\RecaudoPorClasificar\IdentificationReport, which reproduces
+ * Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReport, which reproduces
  * the legacy report. This controller only reads the request and answers.
  */
 class ReporteRecaudosPorClasificarController extends Controller
@@ -73,12 +73,12 @@ class ReporteRecaudosPorClasificarController extends Controller
     {
         $this->requirePermission(json: true);
 
-        $rows = (new IdentificationReport(Database::mysqli()))->rows(IdentificationReportFilters::fromInput($_POST));
+        $rows = (new IdentificacionReport(Database::mysqli()))->rows(IdentificacionReportFilters::fromInput($_POST));
 
         $this->respond([
             'status' => true,
             'data' => array_map(fn ($row): array => $row->toArray(), $rows),
-            'total' => IdentificationReport::total($rows),
+            'total' => IdentificacionReport::total($rows),
         ]);
     }
 
@@ -91,17 +91,17 @@ class ReporteRecaudosPorClasificarController extends Controller
         $this->requirePermission();
 
         $connection = Database::mysqli();
-        $filters = IdentificationReportFilters::fromInput($_POST);
-        $spreadsheet = (new IdentificationReportSpreadsheet(
+        $filters = IdentificacionReportFilters::fromInput($_POST);
+        $spreadsheet = (new IdentificacionReportSpreadsheet(
             Issuer::current($connection),
             $filters,
-            (new IdentificationReport($connection))->rows($filters),
+            (new IdentificacionReport($connection))->rows($filters),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.IdentificationReportSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.IdentificacionReportSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();

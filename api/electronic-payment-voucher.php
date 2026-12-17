@@ -8,7 +8,7 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Http\JsonResponse;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
 
 header('Content-Type: application/json;charset=utf8');
@@ -42,7 +42,7 @@ if (! is_numeric($input['payable_consecutive'])) {
 }
 
 try {
-    CashReceiptAccounting::validateAssessments($input['assessments']);
+    ContabilizacionReciboCaja::validateAssessments($input['assessments']);
 } catch (InvalidPayloadException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
@@ -55,7 +55,7 @@ if ($administrativeCharge < 0) {
 }
 
 try {
-    $years = CashReceiptAccounting::summarizeAssessments($input['assessments']);
+    $years = ContabilizacionReciboCaja::summarizeAssessments($input['assessments']);
 } catch (InvalidArgumentException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 }
@@ -68,9 +68,9 @@ if (round($assessedTotal + $administrativeCharge, 2) !== $amount) {
 
 // The receipt fee rides on the latest fiscal year, inside that year's total, the way AMS
 // mirrors it for the cash desk. It is booked on concept 35 where the tenant configures
-// it (see CashReceiptAccounting::fiscalYearEntries()); elsewhere it stays part of the receipt total
+// it (see ContabilizacionReciboCaja::fiscalYearEntries()); elsewhere it stays part of the receipt total
 // without a line of its own, as AMS v0.1 left it.
-$years = CashReceiptAccounting::assignAdministrativeCharge($years, $administrativeCharge);
+$years = ContabilizacionReciboCaja::assignAdministrativeCharge($years, $administrativeCharge);
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -102,14 +102,14 @@ try {
 
     $currentYear = (int) date('Y');
 
-    $entries = CashReceiptAccounting::buildEntries(
+    $entries = ContabilizacionReciboCaja::buildEntries(
         $con,
         (string) $input['cadastral_code'],
         $years,
         (string) $input['debit_account'],
         $currentYear
     );
-    CashReceiptAccounting::assertBalanced($entries['lines']);
+    ContabilizacionReciboCaja::assertBalanced($entries['lines']);
 
     $concept = sprintf(
         'Pago electronico %s %s %d',
@@ -120,7 +120,7 @@ try {
 
     $con->begin_transaction();
 
-    $receiptId = CashReceiptAccounting::recordReceipt(
+    $receiptId = ContabilizacionReciboCaja::recordReceipt(
         $con,
         $entries,
         $concept,

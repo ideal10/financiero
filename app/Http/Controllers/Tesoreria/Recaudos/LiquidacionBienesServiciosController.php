@@ -14,16 +14,16 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\BienesServicios\InvalidSettlement;
-use Modules\Tesoreria\BienesServicios\Settlement;
-use Modules\Tesoreria\BienesServicios\SettlementCatalog;
-use Modules\Tesoreria\BienesServicios\SettlementLine;
-use Modules\Tesoreria\BienesServicios\SettlementPdf;
-use Modules\Tesoreria\BienesServicios\SettlementRecorder;
-use Modules\Tesoreria\BienesServicios\SettlementRepository;
-use Modules\Tesoreria\BienesServicios\SettlementSearch;
-use Modules\Tesoreria\BienesServicios\SettlementSpreadsheet;
-use Modules\Tesoreria\BienesServicios\SettlementWithholding;
+use Modules\Tesoreria\BienesServicios\InvalidLiquidacion;
+use Modules\Tesoreria\BienesServicios\Liquidacion;
+use Modules\Tesoreria\BienesServicios\LiquidacionCatalog;
+use Modules\Tesoreria\BienesServicios\LiquidacionLine;
+use Modules\Tesoreria\BienesServicios\LiquidacionPdf;
+use Modules\Tesoreria\BienesServicios\LiquidacionRecorder;
+use Modules\Tesoreria\BienesServicios\LiquidacionRepository;
+use Modules\Tesoreria\BienesServicios\LiquidacionSearch;
+use Modules\Tesoreria\BienesServicios\LiquidacionSpreadsheet;
+use Modules\Tesoreria\BienesServicios\RetencionLiquidacion;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -130,13 +130,13 @@ class LiquidacionBienesServiciosController extends Controller
         $this->requirePermission('w', json: true);
 
         $connection = Database::mysqli();
-        $catalog = new SettlementCatalog($connection);
+        $catalog = new LiquidacionCatalog($connection);
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
             'centros' => (new CentroCostoRepository($connection))->active(),
             'retenciones' => $catalog->withholdings(),
-            'retenciones_iniciales' => array_map(fn (SettlementWithholding $withholding): array => $withholding->toArray(), $catalog->defaultWithholdings()),
+            'retenciones_iniciales' => array_map(fn (RetencionLiquidacion $withholding): array => $withholding->toArray(), $catalog->defaultWithholdings()),
         ]);
     }
 
@@ -209,7 +209,7 @@ class LiquidacionBienesServiciosController extends Controller
         $this->requirePermission('w', json: true);
 
         $isTaxed = $this->input('gravado') === 'S';
-        $line = SettlementLine::calculate(
+        $line = LiquidacionLine::calculate(
             $this->input('codigo'),
             $this->input('nombre'),
             $this->input('cc'),
@@ -226,7 +226,7 @@ class LiquidacionBienesServiciosController extends Controller
     }
 
     /**
-     * POST the settlement (see Modules\Tesoreria\BienesServicios\Settlement).
+     * POST the settlement (see Modules\Tesoreria\BienesServicios\Liquidacion).
      */
     public function guardar(): void
     {
@@ -234,9 +234,9 @@ class LiquidacionBienesServiciosController extends Controller
 
         $connection = Database::mysqli();
         try {
-            $number = (new SettlementRecorder($connection, new PeriodoCerrado($connection), new SettlementCatalog($connection)))
-                ->record(Settlement::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
-        } catch (InvalidSettlement|InvalidComprobanteWrite $e) {
+            $number = (new LiquidacionRecorder($connection, new PeriodoCerrado($connection), new LiquidacionCatalog($connection)))
+                ->record(Liquidacion::fromInput($_POST), (string) ($_SESSION['cedulausu'] ?? ''), $this->auditContext());
+        } catch (InvalidLiquidacion|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -250,7 +250,7 @@ class LiquidacionBienesServiciosController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $this->respond(['status' => true, 'data' => $this->repository()->search(SettlementSearch::fromInput($_POST))]);
+        $this->respond(['status' => true, 'data' => $this->repository()->search(LiquidacionSearch::fromInput($_POST))]);
     }
 
     /**
@@ -262,18 +262,18 @@ class LiquidacionBienesServiciosController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = SettlementSearch::fromInput($_POST);
+        $search = LiquidacionSearch::fromInput($_POST);
         date_default_timezone_set('America/Bogota');
-        $spreadsheet = (new SettlementSpreadsheet(
+        $spreadsheet = (new LiquidacionSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new SettlementRepository($connection))->search($search),
+            (new LiquidacionRepository($connection))->search($search),
             date('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.SettlementSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.LiquidacionSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -288,7 +288,7 @@ class LiquidacionBienesServiciosController extends Controller
 
         try {
             $this->repository()->annul($this->input('liquidacion'), $this->auditContext());
-        } catch (InvalidSettlement $e) {
+        } catch (InvalidLiquidacion $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
         $this->respond(['status' => true, 'msg' => 'La liquidación se anuló con éxito.']);
@@ -338,19 +338,19 @@ class LiquidacionBienesServiciosController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $settlement = (new SettlementRepository($connection))->find($this->input('liquidacion'));
+        $settlement = (new LiquidacionRepository($connection))->find($this->input('liquidacion'));
         if ($settlement === null) {
             http_response_code(404);
             die();
         }
         $withholdings = json_decode($this->input('retenciones'), true);
         $settlement = $settlement->withWithholdings(array_map(
-            SettlementWithholding::fromInput(...),
+            RetencionLiquidacion::fromInput(...),
             is_array($withholdings) ? array_values(array_filter($withholdings, 'is_array')) : [],
         ));
 
         date_default_timezone_set('America/Bogota');
-        $pdf = new SettlementPdf(
+        $pdf = new LiquidacionPdf(
             Issuer::current($connection),
             $settlement,
             $this->inWords($settlement->total()),
@@ -375,14 +375,14 @@ class LiquidacionBienesServiciosController extends Controller
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
-    private function catalog(): SettlementCatalog
+    private function catalog(): LiquidacionCatalog
     {
-        return new SettlementCatalog(Database::mysqli());
+        return new LiquidacionCatalog(Database::mysqli());
     }
 
-    private function repository(): SettlementRepository
+    private function repository(): LiquidacionRepository
     {
-        return new SettlementRepository(Database::mysqli());
+        return new LiquidacionRepository(Database::mysqli());
     }
 
     /**

@@ -1,7 +1,7 @@
 <?php
 /**
  * RETIRED: the goods and services settlement PDF is now printed from
- * tesoreria/liquidaciones/bienes-servicios/ver/{number} (Modules\Tesoreria\BienesServicios\SettlementPdf)
+ * tesoreria/liquidaciones/bienes-servicios/ver/{number} (Modules\Tesoreria\BienesServicios\LiquidacionPdf)
  * (app/Http/Controllers/Tesoreria/Recaudos/LiquidacionBienesServiciosController.php,
  * Modules\Tesoreria\BienesServicios), which does the same. This page only
  * forwards the menu option, old links and bookmarks there; the code below is

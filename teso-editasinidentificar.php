@@ -3,7 +3,7 @@
  * RETIRED: an unclassified collection now opens at
  * tesoreria/recaudos/por-clasificar/ver/{number}
  * (app/Http/Controllers/Tesoreria/Recaudos/RecaudoPorClasificarController.php,
- * Modules\Tesoreria\RecaudoPorClasificar\Collection*), which does the same.
+ * Modules\Tesoreria\RecaudoPorClasificar\Recaudo*), which does the same.
  * The re-save of the collection and its voucher (oculto=2), which nothing
  * on the screen reached, was not ported. This page only forwards old links
  * (the search, the other unclassified collection search) and bookmarks

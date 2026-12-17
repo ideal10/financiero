@@ -6,7 +6,7 @@ namespace Tests\Unit;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
-use Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment;
+use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/ThrowawayDatabase.php';
@@ -121,7 +121,7 @@ final class ReceiptAnnulmentTest extends TestCase
         $this->assertSame('P', $this->value('SELECT estado FROM tesoliquidapredial WHERE idpredial = 9001'));
     }
 
-    private function annulment(): ReceiptAnnulment
+    private function annulment(): ReciboPredialAnnulment
     {
         $con = $this->throwawayDatabase();
 
@@ -143,7 +143,7 @@ final class ReceiptAnnulmentTest extends TestCase
 
         $this->ams = new FakeAmsInvoicePayments();
 
-        return new ReceiptAnnulment($con, $this->ams);
+        return new ReciboPredialAnnulment($con, $this->ams);
     }
 
     private function value(string $sql): string

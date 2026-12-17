@@ -6,7 +6,7 @@ namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaQueries;
 
 /**
  * The voucher lines of an industry and commerce receipt, as
@@ -39,7 +39,7 @@ final class ReflejoIndustriaComercio
 
     private float|int $bankBalance = 0;
 
-    public function __construct(private readonly CashReceiptLedger $ledger)
+    public function __construct(private readonly ReciboCajaQueries $ledger)
     {
     }
 
@@ -298,6 +298,6 @@ final class ReflejoIndustriaComercio
 
     private function number(mixed $value): int|float
     {
-        return CashReceiptLedger::number($value === null ? null : (string) $value);
+        return ReciboCajaQueries::number($value === null ? null : (string) $value);
     }
 }

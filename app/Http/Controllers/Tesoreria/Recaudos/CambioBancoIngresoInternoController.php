@@ -10,12 +10,12 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\CambioBanco\BankAccountDirectory;
-use Modules\Tesoreria\CambioBanco\BankChangeSearch;
-use Modules\Tesoreria\CambioBanco\BankChangeSpreadsheet;
-use Modules\Tesoreria\CambioBanco\InvalidBankChange;
-use Modules\Tesoreria\CambioBanco\InternalIncomeBankChangeRecorder;
-use Modules\Tesoreria\CambioBanco\InternalIncomeBankChangeRepository;
+use Modules\Tesoreria\CambioBanco\CuentaBancariaDirectory;
+use Modules\Tesoreria\CambioBanco\CambioBancoSearch;
+use Modules\Tesoreria\CambioBanco\CambioBancoSpreadsheet;
+use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
+use Modules\Tesoreria\CambioBanco\CambioBancoIngresoInternoRecorder;
+use Modules\Tesoreria\CambioBanco\CambioBancoIngresoInternoRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -100,7 +100,7 @@ class CambioBancoIngresoInternoController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $search = BankChangeSearch::fromInput($_POST);
+        $search = CambioBancoSearch::fromInput($_POST);
         $repository = $this->repository();
         $result = ($_POST['tipo'] ?? '') === 'cambios' ? $repository->changes($search) : $repository->receipts($search);
 
@@ -121,19 +121,19 @@ class CambioBancoIngresoInternoController extends Controller
 
         $input = json_decode((string) ($_POST['data'] ?? ''), true);
         $input = is_array($input) ? $input : [];
-        $filters = BankChangeSearch::fromInput($input);
-        $search = new BankChangeSearch($filters->term, $filters->thirdParty, 1, null);
+        $filters = CambioBancoSearch::fromInput($input);
+        $search = new CambioBancoSearch($filters->term, $filters->thirdParty, 1, null);
         $connection = Database::mysqli();
         $issuer = Issuer::current($connection);
         $repository = $this->repository();
         $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
         $isChanges = ($input['tipo'] ?? '') === 'cambios';
         $spreadsheet = ($isChanges
-            ? BankChangeSpreadsheet::receiptChanges($issuer, self::TITLE, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
-            : BankChangeSpreadsheet::internalIncomeReceipts($issuer, self::TITLE, $search, $repository->receipts($search)['rows'], $generatedAt, Branding::logoPath()))->build();
+            ? CambioBancoSpreadsheet::receiptChanges($issuer, self::TITLE, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
+            : CambioBancoSpreadsheet::internalIncomeReceipts($issuer, self::TITLE, $search, $repository->receipts($search)['rows'], $generatedAt, Branding::logoPath()))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.BankChangeSpreadsheet::fileName('ingresos internos'.($isChanges ? ' cambios' : '')).'"');
+        header('Content-Disposition: attachment;filename="'.CambioBancoSpreadsheet::fileName('ingresos internos'.($isChanges ? ' cambios' : '')).'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -158,7 +158,7 @@ class CambioBancoIngresoInternoController extends Controller
             'status' => true,
             'recibo' => $receipt->toArray(),
             'vecinos' => $repository->neighbours($number),
-            'cuentas' => array_map(fn ($account) => $account->toArray(), (new BankAccountDirectory(Database::mysqli()))->active()),
+            'cuentas' => array_map(fn ($account) => $account->toArray(), (new CuentaBancariaDirectory(Database::mysqli()))->active()),
             'puede_guardar' => $this->canSave($receipt->changeBlocker()),
         ]);
     }
@@ -171,7 +171,7 @@ class CambioBancoIngresoInternoController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new InternalIncomeBankChangeRecorder(new InternalIncomeBankChangeRepository($connection), new PeriodoCerrado($connection), new BankAccountDirectory($connection));
+        $recorder = new CambioBancoIngresoInternoRecorder(new CambioBancoIngresoInternoRepository($connection), new PeriodoCerrado($connection), new CuentaBancariaDirectory($connection));
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         $audit = new AuditContext(
             (int) ($option['modulo'] ?? 0),
@@ -182,7 +182,7 @@ class CambioBancoIngresoInternoController extends Controller
         );
         try {
             $recorder->record($_POST, (string) ($_SESSION['cedulausu'] ?? ''), $audit);
-        } catch (InvalidBankChange $e) {
+        } catch (InvalidCambioBanco $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -194,9 +194,9 @@ class CambioBancoIngresoInternoController extends Controller
         return $blocker === null && checkPermiso('u', self::OPTION);
     }
 
-    private function repository(): InternalIncomeBankChangeRepository
+    private function repository(): CambioBancoIngresoInternoRepository
     {
-        return new InternalIncomeBankChangeRepository(Database::mysqli());
+        return new CambioBancoIngresoInternoRepository(Database::mysqli());
     }
 
     private function requirePermission(string $permission, bool $json = false): void

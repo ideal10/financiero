@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -89,7 +89,7 @@ final class CashReceiptAccountingTest extends TestCase
     #[DataProvider('incomeCodes')]
     public function test_the_income_code_follows_the_property_zone_and_the_fiscal_year(string $cadastralCode, int $fiscalYear, string $incomeCode): void
     {
-        $this->assertSame($incomeCode, CashReceiptAccounting::incomeCode($cadastralCode, $fiscalYear === 2026));
+        $this->assertSame($incomeCode, ContabilizacionReciboCaja::incomeCode($cadastralCode, $fiscalYear === 2026));
         $this->assertSame(
             [['income_code' => $incomeCode, 'amount' => 4670.0]],
             $this->build($cadastralCode, [$this->year2018(['fiscal_year' => $fiscalYear])])['receipt_details']
@@ -115,7 +115,7 @@ final class CashReceiptAccountingTest extends TestCase
             ['411003002', 0.0, 83.0], ['138435002', 83.0, 0.0], ['138435002', 0.0, 83.0], [self::BANK, 83.0, 0.0],
         ], $this->movements($entries['lines']));
 
-        CashReceiptAccounting::assertBalanced($entries['lines']);
+        ContabilizacionReciboCaja::assertBalanced($entries['lines']);
     }
 
     #[DataProvider('incomeCodes')]
@@ -131,7 +131,7 @@ final class CashReceiptAccountingTest extends TestCase
 
         $entries = $this->build($cadastralCode, [$year]);
 
-        CashReceiptAccounting::assertBalanced($entries['lines']);
+        ContabilizacionReciboCaja::assertBalanced($entries['lines']);
         $this->assertSame($year['total'], $this->debitedOn(self::BANK, $entries['lines']));
     }
 
@@ -159,7 +159,7 @@ final class CashReceiptAccountingTest extends TestCase
     public function test_the_incentive_discount_is_credited_with_the_property_tax_and_debited_on_its_own_account(): void
     {
         $year = ['property' => 900.0, 'property_incentive_discount' => 100.0, 'total' => 900.0]
-            + CashReceiptAccounting::emptyYear(2026);
+            + ContabilizacionReciboCaja::emptyYear(2026);
 
         $entries = $this->build(self::URBAN, [$year]);
 
@@ -186,7 +186,7 @@ final class CashReceiptAccountingTest extends TestCase
 
     public function test_the_property_tax_budget_keeps_the_environmental_surcharge_in_years_ams_did_not_charge_it(): void
     {
-        $year = ['property' => 1188.0, 'total' => 1188.0] + CashReceiptAccounting::emptyYear(2018);
+        $year = ['property' => 1188.0, 'total' => 1188.0] + ContabilizacionReciboCaja::emptyYear(2018);
 
         $this->assertSame([['1.1.01.01.200.02', 1188.0, '04']], $this->budget($this->build(self::RURAL, [$year])));
     }
@@ -232,7 +232,7 @@ final class CashReceiptAccountingTest extends TestCase
 
     public function test_the_administrative_charge_rides_on_the_latest_fiscal_year(): void
     {
-        $years = CashReceiptAccounting::assignAdministrativeCharge([
+        $years = ContabilizacionReciboCaja::assignAdministrativeCharge([
             ['fiscal_year' => 2026, 'total' => 100.0, 'administrative_charge' => 0.0],
             ['fiscal_year' => 2018, 'total' => 50.0, 'administrative_charge' => 0.0],
         ], 2619.0);
@@ -252,7 +252,7 @@ final class CashReceiptAccountingTest extends TestCase
             'total' => '0',
         ];
 
-        [$withEnvironmental, $withoutEnvironmental] = CashReceiptAccounting::summarizeAssessments([
+        [$withEnvironmental, $withoutEnvironmental] = ContabilizacionReciboCaja::summarizeAssessments([
             ['fiscal_year' => 2018, 'details' => [
                 $detail('property', ['net_value' => '900', 'incentive_discount' => '100', 'interest' => '50', 'interest_discount' => '20', 'total' => '930']),
                 $detail('environmental', ['net_value' => '179', 'interest' => '416', 'total' => '595']),
@@ -298,7 +298,7 @@ final class CashReceiptAccountingTest extends TestCase
             'fire_department' => 36.0,
             'fire_department_interest' => 83.0,
             'total' => 4670.0,
-        ] + CashReceiptAccounting::emptyYear(2018);
+        ] + ContabilizacionReciboCaja::emptyYear(2018);
     }
 
     /**
@@ -329,7 +329,7 @@ final class CashReceiptAccountingTest extends TestCase
             $accounts[$concept] ?? []
         );
 
-        return CashReceiptAccounting::buildEntriesWith($incomeConceptsOf, $accountsOf, $cadastralCode, $years, self::BANK, 2026);
+        return ContabilizacionReciboCaja::buildEntriesWith($incomeConceptsOf, $accountsOf, $cadastralCode, $years, self::BANK, 2026);
     }
 
     /**

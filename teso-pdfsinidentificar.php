@@ -2,7 +2,7 @@
 /**
  * RETIRED: the unclassified collection receipt is now printed from
  * tesoreria/recaudos/por-clasificar/ver/{number}
- * (Modules\Tesoreria\RecaudoPorClasificar\CollectionPdf),
+ * (Modules\Tesoreria\RecaudoPorClasificar\RecaudoPdf),
  * with every line of the collection. Nothing links to
  * this page any more, so it answers 410 Gone; the code below is kept only as
  * a record.

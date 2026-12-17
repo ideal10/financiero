@@ -22,7 +22,7 @@
          * The payment's voucher (type 34, its number), or the reversal's
          * (type 2034, the reversal's number) with the opposite lines. The
          * payment's voucher stays active when it is reversed, as in
-         * Modules\Tesoreria\ImpuestoPredial\Acuerdos\AgreementPaymentService (its
+         * Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService (its
          * header used to be voided with its lines left active).
          */
         public function insertContabilidadAbono($con,$data,$strFecha,$movimiento = null){

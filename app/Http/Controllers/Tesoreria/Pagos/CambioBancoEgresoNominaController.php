@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Tesoreria\Pagos;
 
-use Modules\Tesoreria\CambioBanco\DisbursementBook;
+use Modules\Tesoreria\CambioBanco\TipoEgreso;
 
 /**
  * Tesorería > Cambio de banco > Modificar banco egreso nómina: the same
@@ -12,7 +12,7 @@ use Modules\Tesoreria\CambioBanco\DisbursementBook;
  */
 class CambioBancoEgresoNominaController extends CambioBancoEgresoController
 {
-    protected const DisbursementBook BOOK = DisbursementBook::Payroll;
+    protected const TipoEgreso BOOK = TipoEgreso::Payroll;
 
     protected const string SEARCH_URL = '/tesoreria/cambio-banco/egresos-nomina/buscar';
 

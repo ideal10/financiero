@@ -15,7 +15,7 @@ use App\Audit\AuditDetail;
 use App\Audit\AuditEntry;
 use App\Audit\AuditLog;
 use App\Query;
-use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaQueries;
 use mysqli;
 
 /**
@@ -58,7 +58,7 @@ final class ReciboCajaReflector
             return ['status' => false, 'msg' => self::CLOSED_PERIOD];
         }
 
-        $ledger = new CashReceiptLedger($this->connection);
+        $ledger = new ReciboCajaQueries($this->connection);
         try {
             $result = match ($receipt->collectionType) {
                 ReciboReflejado::PROPERTY_TAX => (new ReflejoPredial($ledger))->post($receipt, $userFiscalYear),

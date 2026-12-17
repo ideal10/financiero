@@ -9,9 +9,9 @@ use Modules\Contabilidad\CuentaSearch;
 use Modules\Contabilidad\TerceroSearch;
 use App\Audit\AuditContext;
 use App\Database;
-use Modules\Tesoreria\Parametros\InvalidTreasurySettings;
-use Modules\Tesoreria\Parametros\TreasurySettings;
-use Modules\Tesoreria\Parametros\TreasurySettingsRepository;
+use Modules\Tesoreria\Parametros\InvalidParametrosTesoreria;
+use Modules\Tesoreria\Parametros\ParametrosTesoreria;
+use Modules\Tesoreria\Parametros\ParametrosTesoreriaRepository;
 
 /**
  * Parametrización > Parámetros Tesorería: the treasurer, where withholdings are posted, the
@@ -92,7 +92,7 @@ class ParametrosTesoreriaController extends Controller
     }
 
     /**
-     * POST the settings (see Modules\Tesoreria\Parametros\TreasurySettings::fromInput()).
+     * POST the settings (see Modules\Tesoreria\Parametros\ParametrosTesoreria::fromInput()).
      */
     public function guardar(): void
     {
@@ -100,8 +100,8 @@ class ParametrosTesoreriaController extends Controller
 
         $repository = $this->repository();
         try {
-            $saved = $repository->save(TreasurySettings::fromInput($_POST), $this->auditContext());
-        } catch (InvalidTreasurySettings $e) {
+            $saved = $repository->save(ParametrosTesoreria::fromInput($_POST), $this->auditContext());
+        } catch (InvalidParametrosTesoreria $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -111,7 +111,7 @@ class ParametrosTesoreriaController extends Controller
     /**
      * @return array{parametros: array<string, mixed>, nombres_cuentas: array<string, string>}
      */
-    private function settingsResponse(TreasurySettingsRepository $repository, TreasurySettings $settings): array
+    private function settingsResponse(ParametrosTesoreriaRepository $repository, ParametrosTesoreria $settings): array
     {
         $names = [];
         foreach ([$settings->transferAccount, $settings->thousandsAccount, $settings->bridgeAccount] as $account) {
@@ -126,9 +126,9 @@ class ParametrosTesoreriaController extends Controller
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
-    private function repository(): TreasurySettingsRepository
+    private function repository(): ParametrosTesoreriaRepository
     {
-        return new TreasurySettingsRepository(Database::mysqli());
+        return new ParametrosTesoreriaRepository(Database::mysqli());
     }
 
     /**

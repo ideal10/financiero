@@ -20,8 +20,8 @@ namespace Tests\Unit {
     use Modules\Contabilidad\PeriodoCerrado;
     use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
     use Modules\Contabilidad\Comprobante\WriteGuard;
-    use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
-    use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AgreementPaymentService;
+    use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+    use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
     use PHPUnit\Framework\TestCase;
 
     require_once __DIR__ . '/ThrowawayDatabase.php';
@@ -74,7 +74,7 @@ namespace Tests\Unit {
     }
 
     /**
-     * Agreement payments recorded at the cash desk (AgreementPaymentService, behind
+     * Agreement payments recorded at the cash desk (AbonoAcuerdoService, behind
      * teso-abonosPredialCrear.php) against tables with the production columns,
      * the Cubarral chart and a fake AMS. The server runs in strict SQL mode,
      * which production does not, so every insert must give each required
@@ -301,7 +301,7 @@ namespace Tests\Unit {
          * Cubarral (two installments, fiscal year 2026 urban), its chart and
          * treasury accounts.
          */
-        private function service(): AgreementPaymentService
+        private function service(): AbonoAcuerdoService
         {
             $con = $this->throwawayDatabase();
             $this->createConceptAccountsTable($con);
@@ -365,7 +365,7 @@ namespace Tests\Unit {
             $GLOBALS['audit'] = [];
             $this->ams = new FakeAmsAgreements();
 
-            return new AgreementPaymentService($con, $this->ams);
+            return new AbonoAcuerdoService($con, $this->ams);
         }
 
         /**
@@ -399,7 +399,7 @@ namespace Tests\Unit {
                         'environmental_interest' => 200.0,
                         'environmental_charged' => true,
                         'total' => 391921.0,
-                    ] + CashReceiptAccounting::emptyYear(2026),
+                    ] + ContabilizacionReciboCaja::emptyYear(2026),
                 ],
             ];
         }

@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				// AMS is told first; nothing local changes unless it agrees.
-				$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReceiptAnnulment($linkbd);
+				$anulacion = new \Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment($linkbd);
 				$errorAms = $anulacion->reverseInAms($row);
 				if ($errorAms !== null) {
 					echo "<div style='margin:8px;padding:8px 12px;border:1px solid #a3321f;background:#f7e3de;color:#5a1a10'>$errorAms</div>";

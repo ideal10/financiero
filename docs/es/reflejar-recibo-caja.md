@@ -55,7 +55,7 @@ la cabecera del recibo y su detalle de ingresos.
 | Contabilización | `PropertyTaxReflection`, `IndustryAndCommerceReflection`, `OtherCollectionReflection` |
 | Validación, escritura y auditoría | `CashReceiptReflector` |
 
-Las cuentas de cada concepto se leen con `Modules\Tesoreria\ReciboCaja\CashReceiptLedger`.
+Las cuentas de cada concepto se leen con `Modules\Tesoreria\ReciboCaja\ReciboCajaQueries`.
 El comprobante se escribe solo por `VoucherStore` (ver [comprobantes](comprobantes.md)).
 
 ## PDF

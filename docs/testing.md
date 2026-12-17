@@ -57,7 +57,7 @@ test classes.
 ## Running
 
 ```
-./sail vendor/bin/phpunit tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/IdentificationReportTest.php
+./sail vendor/bin/phpunit tests/Unit/Modules/Tesoreria/RecaudoPorClasificar/IdentificacionReportTest.php
 ./sail vendor/bin/phpunit --filter test_the_status_filter
 ./sail composer test            # whole suite, one process per core (paratest)
 ```

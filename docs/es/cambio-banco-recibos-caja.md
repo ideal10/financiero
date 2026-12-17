@@ -85,7 +85,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/recibos-caja/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoRecibo/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_recibo.js` |
-| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/ReceiptBankChangeRepositoryTest.php`, `ReceiptBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
+| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/CambioBancoReciboRepositoryTest.php`, `ReceiptBankChangeRequestTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 

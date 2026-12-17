@@ -6,7 +6,7 @@ namespace Tests\Unit;
 
 use AMS\Client;
 use AMS\PropertyTax;
-use Modules\Tesoreria\ImpuestoPredial\Acuerdos\SettledYearsInvoice;
+use Modules\Tesoreria\ImpuestoPredial\Acuerdos\FacturaVigenciasSaldadas;
 use Exception;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
@@ -201,12 +201,12 @@ final class SettledYearsInvoiceTest extends TestCase
     /**
      * @param Response[] $responses
      */
-    private function invoice(array $responses): SettledYearsInvoice
+    private function invoice(array $responses): FacturaVigenciasSaldadas
     {
         $stack = HandlerStack::create(new MockHandler($responses));
         $stack->push(Middleware::history($this->sent));
 
-        return new SettledYearsInvoice(new PropertyTax(new Client(new GuzzleClient(['handler' => $stack]))));
+        return new FacturaVigenciasSaldadas(new PropertyTax(new Client(new GuzzleClient(['handler' => $stack]))));
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Contabilidad\Reflejo\ReciboCaja;
 
 use Modules\Contabilidad\Comprobante\ComprobanteLine;
-use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaQueries;
 
 /**
  * The voucher lines of an other collections receipt, as
@@ -17,11 +17,11 @@ use Modules\Tesoreria\ReciboCaja\CashReceiptLedger;
  * concept's debit accounts, and the charge per receipt through its credit
  * accounts; the accounts are those of the latest parametrization dated
  * strictly before the receipt, and a concept with none keeps the previous
- * concept's date (CashReceiptLedger::causationDate).
+ * concept's date (ReciboCajaQueries::causationDate).
  */
 final class ReflejoOtrosRecaudos
 {
-    public function __construct(private readonly CashReceiptLedger $ledger)
+    public function __construct(private readonly ReciboCajaQueries $ledger)
     {
     }
 
@@ -43,7 +43,7 @@ final class ReflejoOtrosRecaudos
                     if (! $books || $account['tipocuenta'] !== 'N') {
                         continue;
                     }
-                    $credit = $line->value * (CashReceiptLedger::number((string) $income['porcentaje']) / 100);
+                    $credit = $line->value * (ReciboCajaQueries::number((string) $income['porcentaje']) / 100);
                     $detail = 'Ingreso '.strtoupper($line->name);
                     $lines[] = ComprobanteLine::of($account['cuenta'], $receipt->thirdParty, $account['cc'], $detail, 0.0, (float) $credit);
                     $lines[] = ComprobanteLine::of($debitAccount, $receipt->thirdParty, $account['cc'], $detail, (float) $credit, 0.0);

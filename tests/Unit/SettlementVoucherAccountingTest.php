@@ -7,8 +7,8 @@ namespace Tests\Unit;
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use Modules\Contabilidad\Comprobante\WriteGuard;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\CashReceiptAccounting;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\SettlementVoucherAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionLiquidacion;
 use InvalidArgumentException;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -67,7 +67,7 @@ final class SettlementVoucherAccountingTest extends TestCase
     #[DataProvider('conceptSets')]
     public function test_each_voucher_type_has_its_own_write_off_concepts(int $voucherType, array $expected): void
     {
-        $this->assertSame($expected, SettlementVoucherAccounting::concepts($voucherType));
+        $this->assertSame($expected, ContabilizacionLiquidacion::concepts($voucherType));
     }
 
     public function test_an_unknown_voucher_type_is_refused(): void
@@ -75,14 +75,14 @@ final class SettlementVoucherAccountingTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('comprobante type 5');
 
-        SettlementVoucherAccounting::concepts(5);
+        ContabilizacionLiquidacion::concepts(5);
     }
 
     public function test_the_cadastral_code_falls_back_to_the_pre_rename_key(): void
     {
-        $this->assertSame('A', SettlementVoucherAccounting::cadastralCode(['cadastral_code' => 'A', 'codigo_catastro' => 'B']));
-        $this->assertSame('B', SettlementVoucherAccounting::cadastralCode(['codigo_catastro' => 'B']));
-        $this->assertSame('', SettlementVoucherAccounting::cadastralCode([]));
+        $this->assertSame('A', ContabilizacionLiquidacion::cadastralCode(['cadastral_code' => 'A', 'codigo_catastro' => 'B']));
+        $this->assertSame('B', ContabilizacionLiquidacion::cadastralCode(['codigo_catastro' => 'B']));
+        $this->assertSame('', ContabilizacionLiquidacion::cadastralCode([]));
     }
 
     /**
@@ -93,7 +93,7 @@ final class SettlementVoucherAccountingTest extends TestCase
     {
         $con = $this->seededConnection();
 
-        $lines = SettlementVoucherAccounting::lines($con, $voucherType, [$this->year(2019, 1000.0, 100.0, 50.0)], 'Label', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, $voucherType, [$this->year(2019, 1000.0, 100.0, 50.0)], 'Label', self::CADASTRAL_CODE);
 
         $expected = [];
 
@@ -116,7 +116,7 @@ final class SettlementVoucherAccountingTest extends TestCase
         ], $lines);
 
         $this->assertEqualsCanonicalizing($expected, $actual);
-        CashReceiptAccounting::assertBalanced($lines);
+        ContabilizacionReciboCaja::assertBalanced($lines);
     }
 
     public function test_exoneration_does_not_fall_back_to_the_forgiveness_concepts(): void
@@ -127,7 +127,7 @@ final class SettlementVoucherAccountingTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('concept 06');
 
-        SettlementVoucherAccounting::lines($con, 32, [$this->year(2019, 0.0, 0.0, 50.0)], 'Exoneracion', self::CADASTRAL_CODE);
+        ContabilizacionLiquidacion::lines($con, 32, [$this->year(2019, 0.0, 0.0, 50.0)], 'Exoneracion', self::CADASTRAL_CODE);
     }
 
     public function test_a_concept_without_an_amount_is_not_looked_up(): void
@@ -135,7 +135,7 @@ final class SettlementVoucherAccountingTest extends TestCase
         $con = $this->seededConnection();
         $con->query("DELETE FROM conceptoscontables_det WHERE codigo IN ('08', '09')");
 
-        $lines = SettlementVoucherAccounting::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lines, 'account'));
     }
@@ -148,7 +148,7 @@ final class SettlementVoucherAccountingTest extends TestCase
         $this->seedConceptAccount($con, '07', '419510099', true, '2099-01-01');
         $this->seedConceptAccount($con, '07', '130507099', false, '2099-01-01');
 
-        $lines = SettlementVoucherAccounting::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
 
         $this->assertEqualsCanonicalizing(['419510099', '130507099'], array_column($lines, 'account'));
     }
@@ -158,7 +158,7 @@ final class SettlementVoucherAccountingTest extends TestCase
         $con = $this->seededConnection();
         $this->seedConceptAccount($con, '07', '419510099', true, '2099-01-01', false);
 
-        $lines = SettlementVoucherAccounting::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
+        $lines = ContabilizacionLiquidacion::lines($con, 33, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Exento', self::CADASTRAL_CODE);
 
         $this->assertEqualsCanonicalizing(['419510002', '130507001'], array_column($lines, 'account'));
     }
@@ -167,7 +167,7 @@ final class SettlementVoucherAccountingTest extends TestCase
     {
         $con = $this->seededConnection();
         $this->createVoucherTables($con);
-        SettlementVoucherAccounting::ensureRegistry($con);
+        ContabilizacionLiquidacion::ensureRegistry($con);
         $con->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
         // The legacy screen already numbered vouchers of this type.
         $con->query(
@@ -175,8 +175,8 @@ final class SettlementVoucherAccountingTest extends TestCase
              VALUES (692, 18, '2026-09-09', 'PRESCRIPCION', 0, 0, 0, 0, '1')"
         );
 
-        $lines = SettlementVoucherAccounting::lines($con, 18, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Prescripcion', self::CADASTRAL_CODE);
-        $voucherNumber = SettlementVoucherAccounting::record($con, 18, 7, $lines, 'PRESCRIPCION No. 7', '2026-11-04', '17300000', self::CADASTRAL_CODE, $this->guard($con));
+        $lines = ContabilizacionLiquidacion::lines($con, 18, [$this->year(2019, 1000.0, 0.0, 0.0)], 'Prescripcion', self::CADASTRAL_CODE);
+        $voucherNumber = ContabilizacionLiquidacion::record($con, 18, 7, $lines, 'PRESCRIPCION No. 7', '2026-11-04', '17300000', self::CADASTRAL_CODE, $this->guard($con));
 
         $this->assertSame(693, $voucherNumber);
         $this->assertSame(
@@ -193,7 +193,7 @@ final class SettlementVoucherAccountingTest extends TestCase
             ['1000', '1000', '0', '1'],
             $con->query('SELECT total_debito, total_credito, diferencia, estado FROM comprobante_cab WHERE tipo_comp = 18 AND numerotipo = 693')->fetch_row()
         );
-        $this->assertSame(['voucher_number' => 693, 'reversed_at' => null], SettlementVoucherAccounting::registryEntry($con, 18, 7));
+        $this->assertSame(['voucher_number' => 693, 'reversed_at' => null], ContabilizacionLiquidacion::registryEntry($con, 18, 7));
     }
 
     public function test_a_voucher_in_a_period_closed_to_the_ams_user_is_not_booked(): void
@@ -202,23 +202,23 @@ final class SettlementVoucherAccountingTest extends TestCase
         $con->query("UPDATE dominios SET valor_final = '2027-01-01'");
 
         try {
-            SettlementVoucherAccounting::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
+            ContabilizacionLiquidacion::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
             $this->fail('A voucher was booked in a closed period.');
         } catch (InvalidComprobanteWrite $e) {
             $this->assertSame(WriteGuard::CLOSED_PERIOD, $e->getMessage());
         }
 
         $this->assertSame('0', $con->query('SELECT COUNT(*) FROM comprobante_cab')->fetch_row()[0]);
-        $this->assertNull(SettlementVoucherAccounting::registryEntry($con, 18, 7));
+        $this->assertNull(ContabilizacionLiquidacion::registryEntry($con, 18, 7));
     }
 
     public function test_a_reversal_voids_the_header_and_the_lines_keeping_their_amounts(): void
     {
         $con = $this->voucherConnection();
-        $booked = SettlementVoucherAccounting::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
+        $booked = ContabilizacionLiquidacion::book($con, $this->forgiveness(), 'forgiveness_consecutive', 18, 'Prescripcion', $this->guard($con));
 
-        $reversed = SettlementVoucherAccounting::reverse($con, 18, 7, $this->guard($con));
-        $again = SettlementVoucherAccounting::reverse($con, 18, 7, $this->guard($con));
+        $reversed = ContabilizacionLiquidacion::reverse($con, 18, 7, $this->guard($con));
+        $again = ContabilizacionLiquidacion::reverse($con, 18, 7, $this->guard($con));
 
         $this->assertSame(['ok' => true, 'already_reversed' => false, 'numerotipo' => $booked['numerotipo']], $reversed);
         $this->assertSame(['ok' => true, 'already_reversed' => true], $again);
@@ -230,7 +230,7 @@ final class SettlementVoucherAccountingTest extends TestCase
     {
         $con = $this->seededConnection();
         $this->createVoucherTables($con);
-        SettlementVoucherAccounting::ensureRegistry($con);
+        ContabilizacionLiquidacion::ensureRegistry($con);
         $con->query('CREATE TABLE configbasica (nit VARCHAR(20), estado VARCHAR(1))');
         $this->guard($con);
 
@@ -272,7 +272,7 @@ final class SettlementVoucherAccountingTest extends TestCase
     private function year(int $fiscalYear, float $property, float $fireDepartment, float $environmental): array
     {
         return ['property' => $property, 'fire_department' => $fireDepartment, 'environmental' => $environmental]
-            + CashReceiptAccounting::emptyYear($fiscalYear);
+            + ContabilizacionReciboCaja::emptyYear($fiscalYear);
     }
 
     private function seededConnection(): mysqli

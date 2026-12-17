@@ -8,9 +8,9 @@ require __DIR__ . '/../comun.inc';
 
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
 use App\Http\JsonResponse;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\AmsUser;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\UsuarioAms;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\InvalidPayloadException;
-use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\SettlementVoucherAccounting;
+use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionLiquidacion;
 
 header('Content-Type: application/json;charset=utf8');
 
@@ -22,8 +22,8 @@ ams_require_inbound_token();
  * untouched.
  */
 $voucherTypes = [
-    'exoneration' => SettlementVoucherAccounting::EXONERATION,
-    'exemption' => SettlementVoucherAccounting::EXEMPTION,
+    'exoneration' => ContabilizacionLiquidacion::EXONERATION,
+    'exemption' => ContabilizacionLiquidacion::EXEMPTION,
 ];
 
 $input = json_decode(file_get_contents('php://input'), true);
@@ -42,7 +42,7 @@ try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    JsonResponse::send(200, SettlementVoucherAccounting::reverse($con, $voucherTypes[$input['kind']], (int) $input['exemption_consecutive'], AmsUser::guard($con, $input)));
+    JsonResponse::send(200, ContabilizacionLiquidacion::reverse($con, $voucherTypes[$input['kind']], (int) $input['exemption_consecutive'], UsuarioAms::guard($con, $input)));
 } catch (InvalidPayloadException|InvalidComprobanteWrite $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
 } catch (Throwable $e) {

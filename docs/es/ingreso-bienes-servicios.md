@@ -33,7 +33,7 @@ Tiene tres pantallas:
 - **Buscar** (`/tesoreria/recaudos/bienes-servicios/buscar`): por número de
   recibo, por concepto, por documento del contribuyente o por fechas; doble
   clic abre el recibo. El botón **Excel** repite en el servidor la última
-  búsqueda (`Modules\Tesoreria\BienesServicios\ReceiptSpreadsheet`, sobre el
+  búsqueda (`Modules\Tesoreria\BienesServicios\IngresoSpreadsheet`, sobre el
   Excel de listados común): la entidad, el título y el filtro arriba; por
   recibo el número, la liquidación, la fecha, el concepto, el documento y el
   nombre del contribuyente, el valor y el estado; y al final el total de los

@@ -102,8 +102,8 @@ En Tesorería también pasan por la interfaz:
 | Archivo | Comprobante |
 |---|---|
 | `teso-editaconsignaciones.php` | Consignaciones (8) |
-| `teso-editaidentificar.php` (RETIRED) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationRecorder` y lo anula `IdentificationAnnulment` (ver [identificar recaudo](identificar-recaudo.md)) |
-| `teso-editasinidentificar.php` (RETIRED) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\CollectionRecorder` y lo anula `CollectionAnnulment` (ver [recaudo por clasificar](recaudo-por-clasificar.md)) |
+| `teso-editaidentificar.php` (RETIRED) | Ingresos por identificar (35); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder` y lo anula `IdentificationAnnulment` (ver [identificar recaudo](identificar-recaudo.md)) |
+| `teso-editasinidentificar.php` (RETIRED) | Recaudos sin identificar (27); el comprobante lo escribe `Modules\Tesoreria\RecaudoPorClasificar\RecaudoRecorder` y lo anula `CollectionAnnulment` (ver [recaudo por clasificar](recaudo-por-clasificar.md)) |
 | `teso-editarecaudotransferencia.php` | Recaudo por transferencia (14); antes escribía solo líneas, sin cabecera |
 | `teso-IngresosBienesServiciosreflejar.php` | Ingreso de bienes y servicios (42) |
 | `teso-liquidabienesserviciosreflejar.php` | Liquidación de bienes y servicios (41); sin causación no queda comprobante |

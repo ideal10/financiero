@@ -12,14 +12,14 @@ use Modules\Contabilidad\Comprobante\WriteGuard;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identification;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationAnnulment;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationPdf;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationRecorder;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationRepository;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSearch;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificationSpreadsheet;
-use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\InvalidIdentification;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identificacion;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionAnnulment;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionPdf;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRecorder;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionRepository;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionSearch;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\IdentificacionSpreadsheet;
+use Modules\Tesoreria\RecaudoPorClasificar\Identificacion\InvalidIdentificacion;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -135,7 +135,7 @@ class IdentificarRecaudoController extends Controller
         $connection = Database::mysqli();
         $this->respond([
             'status' => true,
-            'consecutivo' => (new IdentificationRepository($connection))->nextNumber(),
+            'consecutivo' => (new IdentificacionRepository($connection))->nextNumber(),
             'vigencia' => (new VigenciaUsuario($connection))->of($this->userDocument()),
         ]);
     }
@@ -159,14 +159,14 @@ class IdentificarRecaudoController extends Controller
 
         $collection = $this->repository()->collection($this->input('recaudo'));
         if ($collection === null) {
-            $this->respond(['status' => false, 'msg' => IdentificationRecorder::COLLECTION_MISSING]);
+            $this->respond(['status' => false, 'msg' => IdentificacionRecorder::COLLECTION_MISSING]);
         }
 
         $this->respond(['status' => true, 'recaudo' => $collection->toArray(), 'letras' => $this->inWords((float) $collection->total())]);
     }
 
     /**
-     * POST recaudo, fecha and concepto (see Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identification).
+     * POST recaudo, fecha and concepto (see Modules\Tesoreria\RecaudoPorClasificar\Identificacion\Identificacion).
      */
     public function guardar(): void
     {
@@ -174,11 +174,11 @@ class IdentificarRecaudoController extends Controller
 
         $connection = Database::mysqli();
         try {
-            $saved = (new IdentificationRecorder($connection, new IdentificationRepository($connection)))->record(
-                Identification::fromInput($_POST),
+            $saved = (new IdentificacionRecorder($connection, new IdentificacionRepository($connection)))->record(
+                Identificacion::fromInput($_POST),
                 WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
             );
-        } catch (InvalidIdentification|InvalidComprobanteWrite $e) {
+        } catch (InvalidIdentificacion|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -194,11 +194,11 @@ class IdentificarRecaudoController extends Controller
         $this->requirePermission('r', json: true);
 
         $connection = Database::mysqli();
-        $annulment = new IdentificationAnnulment($connection);
+        $annulment = new IdentificacionAnnulment($connection);
         $user = $this->userDocument();
         $rows = array_map(
             fn (array $row): array => [...$row, 'can_annul' => $annulment->canAnnul($row['status'], $row['date'], $user)],
-            (new IdentificationRepository($connection))->search(IdentificationSearch::fromInput($_POST)),
+            (new IdentificacionRepository($connection))->search(IdentificacionSearch::fromInput($_POST)),
         );
 
         $this->respond(['status' => true, 'data' => $rows]);
@@ -213,11 +213,11 @@ class IdentificarRecaudoController extends Controller
 
         $connection = Database::mysqli();
         try {
-            (new IdentificationAnnulment($connection))->annul(
+            (new IdentificacionAnnulment($connection))->annul(
                 $this->input('ingreso'),
                 WriteGuard::forUser(new PeriodoCerrado($connection), $this->userDocument()),
             );
-        } catch (InvalidIdentification|InvalidComprobanteWrite $e) {
+        } catch (InvalidIdentificacion|InvalidComprobanteWrite $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -233,17 +233,17 @@ class IdentificarRecaudoController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = IdentificationSearch::fromInput($_POST);
-        $spreadsheet = (new IdentificationSpreadsheet(
+        $search = IdentificacionSearch::fromInput($_POST);
+        $spreadsheet = (new IdentificacionSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new IdentificationRepository($connection))->search($search),
+            (new IdentificacionRepository($connection))->search($search),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.IdentificationSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.IdentificacionSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -279,14 +279,14 @@ class IdentificarRecaudoController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $identification = (new IdentificationRepository($connection))->find($this->input('ingreso'));
+        $identification = (new IdentificacionRepository($connection))->find($this->input('ingreso'));
         if ($identification === null) {
             http_response_code(404);
             die();
         }
 
         date_default_timezone_set('America/Bogota');
-        $pdf = new IdentificationPdf(
+        $pdf = new IdentificacionPdf(
             Issuer::current($connection),
             $identification,
             $this->inWords((float) $identification->total()),
@@ -325,9 +325,9 @@ class IdentificarRecaudoController extends Controller
         return is_scalar($_POST[$key] ?? null) ? (string) $_POST[$key] : '';
     }
 
-    private function repository(): IdentificationRepository
+    private function repository(): IdentificacionRepository
     {
-        return new IdentificationRepository(Database::mysqli());
+        return new IdentificacionRepository(Database::mysqli());
     }
 
     /**

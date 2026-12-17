@@ -15,7 +15,7 @@
     require_once 'ReciboTrait.php';
 
     use AMS\ApiException;
-    use Modules\Tesoreria\ImpuestoPredial\Acuerdos\SettledYearsInvoice;
+    use Modules\Tesoreria\ImpuestoPredial\Acuerdos\FacturaVigenciasSaldadas;
 
     class Plantilla{
         use ContabilidadTrait,LiquidacionTrait,ReciboTrait;
@@ -36,7 +36,7 @@
         private $intTipoRevertComp;
         private $intEstadoCont;
         private $strFecha;
-        /** @var SettledYearsInvoice|null */
+        /** @var FacturaVigenciasSaldadas|null */
         private $settledYearsInvoice;
         public function __construct() {
             $this->linkbd = conectar_v7();
@@ -365,10 +365,10 @@
             }
             return $result;
         }
-        private function settledYearsInvoice(): SettledYearsInvoice
+        private function settledYearsInvoice(): FacturaVigenciasSaldadas
         {
             if($this->settledYearsInvoice === null){
-                $this->settledYearsInvoice = new SettledYearsInvoice();
+                $this->settledYearsInvoice = new FacturaVigenciasSaldadas();
             }
             return $this->settledYearsInvoice;
         }

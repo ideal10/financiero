@@ -175,7 +175,7 @@ const app = {
             this.getSearch(this.intPagina);
         },
 
-        /** Every receipt of the search, not only this page, in the Excel of Modules\Tesoreria\ReciboCaja\CashReceiptSpreadsheet. */
+        /** Every receipt of the search, not only this page, in the Excel of Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet. */
         excel() {
             this.enviarFormulario(urlControlador + "/excel", Object.entries(this.objBuscar));
         },

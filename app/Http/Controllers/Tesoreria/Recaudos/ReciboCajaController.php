@@ -12,16 +12,16 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\CambioBanco\ReceiptType;
-use Modules\Tesoreria\ReciboCaja\CashReceipt;
-use Modules\Tesoreria\ReciboCaja\CashReceiptCatalog;
-use Modules\Tesoreria\ReciboCaja\CashReceiptRecorder;
-use Modules\Tesoreria\ReciboCaja\CashReceiptRepository;
-use Modules\Tesoreria\ReciboCaja\CashReceiptSearch;
-use Modules\Tesoreria\ReciboCaja\CashReceiptSpreadsheet;
-use Modules\Tesoreria\ReciboCaja\InvalidCashReceipt;
-use Modules\Tesoreria\ReciboCaja\PendingSettlements;
-use Modules\Tesoreria\Parametros\CashBox;
+use Modules\Tesoreria\CambioBanco\TipoRecibo;
+use Modules\Tesoreria\ReciboCaja\ReciboCaja;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaCatalog;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaRecorder;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaRepository;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaSearch;
+use Modules\Tesoreria\ReciboCaja\ReciboCajaSpreadsheet;
+use Modules\Tesoreria\ReciboCaja\InvalidReciboCaja;
+use Modules\Tesoreria\ReciboCaja\LiquidacionesPendientes;
+use Modules\Tesoreria\Parametros\Caja;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -132,7 +132,7 @@ class ReciboCajaController extends Controller
         $this->respond([
             'status' => true,
             'consecutivo' => $catalog->nextNumber(),
-            'cajas' => array_map(fn (CashBox $cashBox): array => $cashBox->toArray(), $catalog->cashBoxes()),
+            'cajas' => array_map(fn (Caja $cashBox): array => $cashBox->toArray(), $catalog->cashBoxes()),
             'puede_guardar' => checkPermiso('w', self::OPTION),
         ]);
     }
@@ -145,7 +145,7 @@ class ReciboCajaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $type = ReceiptType::tryFrom($this->input('tipo'));
+        $type = TipoRecibo::tryFrom($this->input('tipo'));
         if ($type === null) {
             $this->respond(['status' => false, 'msg' => 'Seleccione el tipo de recaudo.']);
         }
@@ -153,7 +153,7 @@ class ReciboCajaController extends Controller
         $catalog = $this->catalog();
         try {
             $settlement = $catalog->settlement($type, $this->input('liquidacion'), $year, $catalog->receiptFee(date('Y')));
-        } catch (InvalidCashReceipt $e) {
+        } catch (InvalidReciboCaja $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -166,17 +166,17 @@ class ReciboCajaController extends Controller
 
     /**
      * POST tipo, buscar, pagina: the settlements of that type a receipt can
-     * still collect (see Modules\Tesoreria\ReciboCaja\PendingSettlements).
+     * still collect (see Modules\Tesoreria\ReciboCaja\LiquidacionesPendientes).
      */
     public function getLiquidaciones(): void
     {
         $this->requirePermission('r', json: true);
 
-        $type = ReceiptType::tryFrom($this->input('tipo'));
+        $type = TipoRecibo::tryFrom($this->input('tipo'));
         if ($type === null) {
             $this->respond(['status' => false, 'msg' => 'Seleccione el tipo de recaudo.']);
         }
-        $result = (new PendingSettlements(Database::mysqli()))->search($type, $this->input('buscar'), max(1, (int) $this->input('pagina')));
+        $result = (new LiquidacionesPendientes(Database::mysqli()))->search($type, $this->input('buscar'), max(1, (int) $this->input('pagina')));
         $this->respond(['status' => true, 'data' => $result['rows'], ...$result['pagination']->toArray()]);
     }
 
@@ -191,7 +191,7 @@ class ReciboCajaController extends Controller
     }
 
     /**
-     * POST the receipt (see Modules\Tesoreria\ReciboCaja\CashReceipt). On an
+     * POST the receipt (see Modules\Tesoreria\ReciboCaja\ReciboCaja). On an
      * error the screen gets the next free number, as the legacy screen
      * replaced it when the shown one was taken.
      */
@@ -200,22 +200,22 @@ class ReciboCajaController extends Controller
         $this->requirePermission('w', json: true);
 
         $connection = Database::mysqli();
-        $catalog = new CashReceiptCatalog($connection);
+        $catalog = new ReciboCajaCatalog($connection);
         try {
-            $recorder = new CashReceiptRecorder(
+            $recorder = new ReciboCajaRecorder(
                 $connection,
                 $catalog,
                 new PeriodoCerrado($connection),
                 fn (string $amount, int $settlement): array => (new PropertyTax())->recordPaymentReceipt($amount, $settlement),
             );
             $number = $recorder->record(
-                CashReceipt::fromInput($_POST),
+                ReciboCaja::fromInput($_POST),
                 (string) ($_SESSION['cedulausu'] ?? ''),
                 (string) ($_SESSION['nickusu'] ?? ''),
                 (string) ($_SESSION['usuario'] ?? ''),
                 audit: $this->auditContext(),
             );
-        } catch (InvalidCashReceipt $e) {
+        } catch (InvalidReciboCaja $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage(), 'consecutivo' => $catalog->nextNumber()]);
         }
 
@@ -229,7 +229,7 @@ class ReciboCajaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $search = CashReceiptSearch::fromInput($_POST);
+        $search = ReciboCajaSearch::fromInput($_POST);
         if (! $search->isFiltered()) {
             $this->respond(['status' => false, 'msg' => 'Utilice el filtro de busqueda', 'data' => []]);
         }
@@ -246,18 +246,18 @@ class ReciboCajaController extends Controller
         $this->requirePermission('r');
 
         $connection = Database::mysqli();
-        $search = CashReceiptSearch::fromInput($_POST)->allRows();
+        $search = ReciboCajaSearch::fromInput($_POST)->allRows();
         date_default_timezone_set('America/Bogota');
-        $spreadsheet = (new CashReceiptSpreadsheet(
+        $spreadsheet = (new ReciboCajaSpreadsheet(
             Issuer::current($connection),
             $search,
-            (new CashReceiptRepository($connection))->search($search, withAddress: true)['rows'],
+            (new ReciboCajaRepository($connection))->search($search, withAddress: true)['rows'],
             date('d/m/Y H:i'),
             Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.CashReceiptSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.ReciboCajaSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -323,14 +323,14 @@ class ReciboCajaController extends Controller
         return is_scalar($_POST[$key] ?? null) ? trim((string) $_POST[$key]) : '';
     }
 
-    private function catalog(): CashReceiptCatalog
+    private function catalog(): ReciboCajaCatalog
     {
-        return new CashReceiptCatalog(Database::mysqli());
+        return new ReciboCajaCatalog(Database::mysqli());
     }
 
-    private function repository(): CashReceiptRepository
+    private function repository(): ReciboCajaRepository
     {
-        return new CashReceiptRepository(Database::mysqli());
+        return new ReciboCajaRepository(Database::mysqli());
     }
 
     /**

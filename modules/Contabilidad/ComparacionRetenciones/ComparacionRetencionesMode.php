@@ -7,7 +7,7 @@ namespace Modules\Contabilidad\ComparacionRetenciones;
 /**
  * The two ways the Comparar retenciones - contabilidad screen compares the
  * withholdings of a payment order with its accounting, which the entity picks
- * with its treasury parameters (Modules\Tesoreria\TreasuryParameters::paysThroughPayables()):
+ * with its treasury parameters (Modules\Tesoreria\ParametrosContables::paysThroughPayables()):
  * the obligation (CxP) when it pays through payables, the disbursement
  * (egreso) when it does not.
  */

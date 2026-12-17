@@ -1,7 +1,7 @@
 /**
  * Tesorería > Informes > Reporte de recaudos por clasificar. The data comes
  * from app/Http/Controllers/Tesoreria/Informes/ReporteRecaudosPorClasificarController.php,
- * which builds it with Modules\Tesoreria\RecaudoPorClasificar\IdentificationReport
+ * which builds it with Modules\Tesoreria\RecaudoPorClasificar\IdentificacionReport
  * like the legacy teso-reporteidentificados.php (see
  * docs/es/reporte-recaudos-por-clasificar.md). Without dates the report lists
  * every collection, so it opens blank and waits for Buscar, as the legacy one.

@@ -80,7 +80,7 @@ Guardar solo aparece cuando el usuario tiene `u` y el recibo se puede cambiar.
 | Rutas | `routes/tesoreria.php`: `tesoreria/cambio-banco/ingresos-internos/buscar` y `.../ver` |
 | Vistas | `Vistas/Tesoreria/Recaudos/CambioBancoIngresoInterno/buscar.php` y `ver.php` |
 | Vue | `assets/js/Tesoreria/Recaudos/cambio_banco_ingreso_interno.js` |
-| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/InternalIncomeBankChangeRepositoryTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
+| Tests | `tests/Unit/Modules/Tesoreria/CambioBanco/CambioBancoIngresoInternoRepositoryTest.php` y `BankChangeSpreadsheetTest.php` (el Excel de la búsqueda) |
 
 ## Auditoría
 

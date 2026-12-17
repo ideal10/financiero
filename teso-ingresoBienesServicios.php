@@ -3,7 +3,7 @@
  * RETIRED: Tesorería > Ingresos bienes y servicios (crear) now lives at
  * tesoreria/recaudos/bienes-servicios/crear
  * (app/Http/Controllers/Tesoreria/Recaudos/IngresoBienesServiciosController.php,
- * Modules\Tesoreria\BienesServicios\Receipt*), which does the same. This page
+ * Modules\Tesoreria\BienesServicios\Ingreso*), which does the same. This page
  * only forwards the menu option, old links and bookmarks there; the code
  * below is kept only as a record.
  */

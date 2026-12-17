@@ -16,16 +16,16 @@
         $linkbd = App\Database::mysqli();
         $now = new DateTimeImmutable('now', new DateTimeZone('America/Bogota'));
 
-        $pdf = (new Modules\Tesoreria\OrdenPago\PaymentOrderListPdf(
+        $pdf = (new Modules\Tesoreria\OrdenPago\ListadoOrdenesPagoPdf(
             App\Pdf\Issuer::current($linkbd),
-            Modules\Tesoreria\OrdenPago\PaymentOrderList::fromScreen(is_array($arrFullData) ? $arrFullData : []),
+            Modules\Tesoreria\OrdenPago\ListadoOrdenesPago::fromScreen(is_array($arrFullData) ? $arrFullData : []),
             $now->format('d/m/Y'),
             App\Storage\Branding::logoPath(),
             (string) ($_SESSION['nickusu'] ?? ''),
             (string) ($_SERVER['REMOTE_ADDR'] ?? ''),
             $now->format('d/m/Y H:i'),
         ))->build();
-        $pdf->render()->Output(Modules\Tesoreria\OrdenPago\PaymentOrderListPdf::FILE_NAME, 'I');
+        $pdf->render()->Output(Modules\Tesoreria\OrdenPago\ListadoOrdenesPagoPdf::FILE_NAME, 'I');
         die();
     }
 
@@ -33,15 +33,15 @@
         $arrFullData = json_decode($_POST['data'] ?? '[]', true);
         $linkbd = App\Database::mysqli();
 
-        $spreadsheet = (new Modules\Tesoreria\OrdenPago\PaymentOrderListSpreadsheet(
+        $spreadsheet = (new Modules\Tesoreria\OrdenPago\ListadoOrdenesPagoSpreadsheet(
             App\Pdf\Issuer::current($linkbd),
-            Modules\Tesoreria\OrdenPago\PaymentOrderList::fromScreen(is_array($arrFullData) ? $arrFullData : []),
+            Modules\Tesoreria\OrdenPago\ListadoOrdenesPago::fromScreen(is_array($arrFullData) ? $arrFullData : []),
             (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i'),
             App\Storage\Branding::logoPath(),
         ))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.Modules\Tesoreria\OrdenPago\PaymentOrderListSpreadsheet::FILE_NAME.'"');
+        header('Content-Disposition: attachment;filename="'.Modules\Tesoreria\OrdenPago\ListadoOrdenesPagoSpreadsheet::FILE_NAME.'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         exit;

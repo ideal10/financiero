@@ -10,12 +10,12 @@ use App\Audit\AuditContext;
 use App\Database;
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\CambioBanco\BankAccountDirectory;
-use Modules\Tesoreria\CambioBanco\BankChangeSearch;
-use Modules\Tesoreria\CambioBanco\BankChangeSpreadsheet;
-use Modules\Tesoreria\CambioBanco\InvalidBankChange;
-use Modules\Tesoreria\CambioBanco\TransferCollectionBankChangeRecorder;
-use Modules\Tesoreria\CambioBanco\TransferCollectionBankChangeRepository;
+use Modules\Tesoreria\CambioBanco\CuentaBancariaDirectory;
+use Modules\Tesoreria\CambioBanco\CambioBancoSearch;
+use Modules\Tesoreria\CambioBanco\CambioBancoSpreadsheet;
+use Modules\Tesoreria\CambioBanco\InvalidCambioBanco;
+use Modules\Tesoreria\CambioBanco\CambioBancoRecaudoTransferenciaRecorder;
+use Modules\Tesoreria\CambioBanco\CambioBancoRecaudoTransferenciaRepository;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
@@ -100,7 +100,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
     {
         $this->requirePermission('r', json: true);
 
-        $search = BankChangeSearch::fromInput($_POST);
+        $search = CambioBancoSearch::fromInput($_POST);
         $repository = $this->repository();
         $result = ($_POST['tipo'] ?? '') === 'cambios' ? $repository->changes($search) : $repository->collections($search);
 
@@ -121,19 +121,19 @@ class CambioBancoRecaudoTransferenciaController extends Controller
 
         $input = json_decode((string) ($_POST['data'] ?? ''), true);
         $input = is_array($input) ? $input : [];
-        $filters = BankChangeSearch::fromInput($input);
-        $search = new BankChangeSearch($filters->term, $filters->thirdParty, 1, null);
+        $filters = CambioBancoSearch::fromInput($input);
+        $search = new CambioBancoSearch($filters->term, $filters->thirdParty, 1, null);
         $connection = Database::mysqli();
         $issuer = Issuer::current($connection);
         $repository = $this->repository();
         $generatedAt = (new DateTimeImmutable('now', new DateTimeZone('America/Bogota')))->format('d/m/Y H:i');
         $isChanges = ($input['tipo'] ?? '') === 'cambios';
         $spreadsheet = ($isChanges
-            ? BankChangeSpreadsheet::transferCollectionChanges($issuer, self::TITLE, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
-            : BankChangeSpreadsheet::transferCollections($issuer, self::TITLE, $search, $repository->collections($search)['rows'], $generatedAt, Branding::logoPath()))->build();
+            ? CambioBancoSpreadsheet::transferCollectionChanges($issuer, self::TITLE, $search, $repository->changes($search)['rows'], $generatedAt, Branding::logoPath())
+            : CambioBancoSpreadsheet::transferCollections($issuer, self::TITLE, $search, $repository->collections($search)['rows'], $generatedAt, Branding::logoPath()))->build();
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        header('Content-Disposition: attachment;filename="'.BankChangeSpreadsheet::fileName('recaudos transferencia'.($isChanges ? ' cambios' : '')).'"');
+        header('Content-Disposition: attachment;filename="'.CambioBancoSpreadsheet::fileName('recaudos transferencia'.($isChanges ? ' cambios' : '')).'"');
         header('Cache-Control: max-age=0');
         IOFactory::createWriter($spreadsheet, 'Xlsx')->save('php://output');
         die();
@@ -149,7 +149,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
 
         $number = (int) ($_POST['recaudo'] ?? 0);
         $connection = Database::mysqli();
-        $repository = new TransferCollectionBankChangeRepository($connection);
+        $repository = new CambioBancoRecaudoTransferenciaRepository($connection);
         $collection = $repository->collection($number);
         if ($collection === null) {
             $this->respond(['status' => false, 'msg' => "El recaudo {$number} no existe."]);
@@ -159,7 +159,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
             'status' => true,
             'recaudo' => $collection->toArray(),
             'vecinos' => $repository->neighbours($number),
-            'cuentas' => array_map(fn ($account) => $account->toArray(), (new BankAccountDirectory($connection))->active()),
+            'cuentas' => array_map(fn ($account) => $account->toArray(), (new CuentaBancariaDirectory($connection))->active()),
             'puede_guardar' => $this->canSave($collection->changeBlocker()),
         ]);
     }
@@ -172,7 +172,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
         $this->requirePermission('u', json: true);
 
         $connection = Database::mysqli();
-        $recorder = new TransferCollectionBankChangeRecorder(new TransferCollectionBankChangeRepository($connection), new PeriodoCerrado($connection), new BankAccountDirectory($connection));
+        $recorder = new CambioBancoRecaudoTransferenciaRecorder(new CambioBancoRecaudoTransferenciaRepository($connection), new PeriodoCerrado($connection), new CuentaBancariaDirectory($connection));
         $option = $_SESSION['opciones_permisos'][self::OPTION] ?? [];
         $audit = new AuditContext(
             (int) ($option['modulo'] ?? 0),
@@ -183,7 +183,7 @@ class CambioBancoRecaudoTransferenciaController extends Controller
         );
         try {
             $recorder->record($_POST, (string) ($_SESSION['cedulausu'] ?? ''), $audit);
-        } catch (InvalidBankChange $e) {
+        } catch (InvalidCambioBanco $e) {
             $this->respond(['status' => false, 'msg' => $e->getMessage()]);
         }
 
@@ -195,9 +195,9 @@ class CambioBancoRecaudoTransferenciaController extends Controller
         return $blocker === null && checkPermiso('u', self::OPTION);
     }
 
-    private function repository(): TransferCollectionBankChangeRepository
+    private function repository(): CambioBancoRecaudoTransferenciaRepository
     {
-        return new TransferCollectionBankChangeRepository(Database::mysqli());
+        return new CambioBancoRecaudoTransferenciaRepository(Database::mysqli());
     }
 
     private function requirePermission(string $permission, bool $json = false): void

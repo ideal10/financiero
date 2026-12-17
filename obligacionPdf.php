@@ -2,9 +2,9 @@
 
 use App\Pdf\Issuer;
 use App\Storage\Branding;
-use Modules\Tesoreria\OrdenPago\PaymentOrder;
-use Modules\Tesoreria\OrdenPago\PaymentOrderPdf;
-use Modules\Tesoreria\OrdenPago\PaymentOrderRepository;
+use Modules\Tesoreria\OrdenPago\OrdenPago;
+use Modules\Tesoreria\OrdenPago\OrdenPagoPdf;
+use Modules\Tesoreria\OrdenPago\OrdenPagoRepository;
 
 require_once 'comun.inc';
 date_default_timezone_set('America/Bogota');
@@ -39,11 +39,11 @@ foreach ((array) ($_POST['dseccion'] ?? []) as $index => $section) {
     ];
 }
 
-$repository = new PaymentOrderRepository($linkbd);
+$repository = new OrdenPagoRepository($linkbd);
 $procurement = $repository->procurement($budgetRegistration, $fiscalYear);
 $budget = $repository->budget($number, $fiscalYear, $lineSegments);
 
-$order = new PaymentOrder(
+$order = new OrdenPago(
     number: $number,
     date: (string) ($_POST['fecha'] ?? ''),
     fiscalYear: $fiscalYear,
@@ -77,7 +77,7 @@ $order = new PaymentOrder(
     status: (string) ($_POST['estado'] ?? ''),
 );
 
-$pdf = new PaymentOrderPdf(
+$pdf = new OrdenPagoPdf(
     Issuer::current($linkbd),
     $order,
     Branding::logoPath(),

@@ -33,7 +33,7 @@ Tiene tres pantallas:
   fechas o ninguna. Cada fila activa tiene el botón **Anular** (solo si el
   usuario puede modificar documentos de esa fecha); doble clic abre el
   recaudo. El botón **Excel** repite en el servidor la última búsqueda
-  (`Modules\Tesoreria\RecaudoPorClasificar\CollectionSpreadsheet`, sobre el Excel
+  (`Modules\Tesoreria\RecaudoPorClasificar\RecaudoSpreadsheet`, sobre el Excel
   de listados común): entidad, título y filtros arriba; número, concepto,
   fecha, documento, contribuyente, valor y estado; y el total de los activos
   (los anulados y reversados salen en gris y no suman).
