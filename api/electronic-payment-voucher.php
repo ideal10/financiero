@@ -8,6 +8,7 @@ require __DIR__ . '/../comun.inc';
 
 use App\Accounting\Voucher\WriteGuard;
 use App\Http\JsonResponse;
+use App\Treasury\ElectronicPayment\BookingRegistry;
 use App\Treasury\PropertyTax\Accounting\CashReceiptAccounting;
 use App\Treasury\PropertyTax\Accounting\InvalidPayloadException;
 
@@ -19,7 +20,9 @@ ams_require_inbound_token();
  * Records an electronic property-tax payment (eCollect / Wompi) in Financiero's
  * accounting as a property tax cash receipt. AMS sends everything needed (the payment
  * has no matching Financiero liquidation) and may send the same payment more
- * than once, so the call is idempotent on `electronic_payment_id`.
+ * than once, so the call is idempotent on `electronic_payment_id`. A booking reversed
+ * by api/electronic-payment-voucher-reversal.php is booked again only for a
+ * higher `booking_cycle` (0 when AMS sends none; see BookingRegistry).
  */
 $input = json_decode(file_get_contents('php://input'), true);
 
@@ -42,6 +45,7 @@ if (! is_numeric($input['payable_consecutive'])) {
 }
 
 try {
+    $cycle = BookingRegistry::cycle($input, 0);
     CashReceiptAccounting::validateAssessments($input['assessments']);
 } catch (InvalidPayloadException $e) {
     JsonResponse::send(422, ['error' => $e->getMessage()]);
@@ -74,87 +78,46 @@ $years = CashReceiptAccounting::assignAdministrativeCharge($years, $administrati
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-$con = null;
-
 try {
     $con = conectar_v7();
     $con->set_charset('utf8');
 
-    // One row per electronic payment already recorded; its primary key is what makes a replay safe.
-    $con->query(
-        'CREATE TABLE IF NOT EXISTS ams_electronic_payment_vouchers (
-            electronic_payment_id VARCHAR(26) NOT NULL PRIMARY KEY,
-            id_recibos INT NOT NULL,
-            created_at DATETIME NOT NULL
-        )'
-    );
+    $write = function () use ($con, $input, $years, $amount): int {
+        $currentYear = (int) date('Y');
 
-    $paymentId = (string) $input['electronic_payment_id'];
+        $entries = CashReceiptAccounting::buildEntries(
+            $con,
+            (string) $input['cadastral_code'],
+            $years,
+            (string) $input['debit_account'],
+            $currentYear
+        );
+        CashReceiptAccounting::assertBalanced($entries['lines']);
 
-    $stmt = $con->prepare('SELECT id_recibos FROM ams_electronic_payment_vouchers WHERE electronic_payment_id = ?');
-    $stmt->bind_param('s', $paymentId);
-    $stmt->execute();
-    $existing = $stmt->get_result()->fetch_assoc();
+        $concept = sprintf(
+            'Pago electronico %s %s %d',
+            (string) ($input['payment_provider'] ?? 'AMS'),
+            (string) $input['payable_type'],
+            (int) $input['payable_consecutive']
+        );
 
-    if ($existing) {
-        JsonResponse::send(200, ['ok' => true, 'already_processed' => true, 'id_recibos' => (int) $existing['id_recibos']]);
-    }
+        return CashReceiptAccounting::recordReceipt(
+            $con,
+            $entries,
+            $concept,
+            $amount,
+            (string) $input['payer_identification'],
+            (string) $input['debit_account'],
+            (int) $input['payable_consecutive'],
+            $currentYear,
+            // Nobody in AMS makes an electronic payment: the one write that skips the closed period.
+            WriteGuard::amsElectronicPayment()
+        );
+    };
 
-    $currentYear = (int) date('Y');
-
-    $entries = CashReceiptAccounting::buildEntries(
-        $con,
-        (string) $input['cadastral_code'],
-        $years,
-        (string) $input['debit_account'],
-        $currentYear
-    );
-    CashReceiptAccounting::assertBalanced($entries['lines']);
-
-    $concept = sprintf(
-        'Pago electronico %s %s %d',
-        (string) ($input['payment_provider'] ?? 'AMS'),
-        (string) $input['payable_type'],
-        (int) $input['payable_consecutive']
-    );
-
-    $con->begin_transaction();
-
-    $receiptId = CashReceiptAccounting::recordReceipt(
-        $con,
-        $entries,
-        $concept,
-        $amount,
-        (string) $input['payer_identification'],
-        (string) $input['debit_account'],
-        (int) $input['payable_consecutive'],
-        $currentYear,
-        // Nobody in AMS makes an electronic payment: the one write that skips the closed period.
-        WriteGuard::amsElectronicPayment()
-    );
-
-    $stmt = $con->prepare('INSERT INTO ams_electronic_payment_vouchers (electronic_payment_id, id_recibos, created_at) VALUES (?, ?, NOW())');
-    $stmt->bind_param('si', $paymentId, $receiptId);
-    $stmt->execute();
-
-    $con->commit();
-
-    JsonResponse::send(200, ['ok' => true, 'already_processed' => false, 'id_recibos' => $receiptId]);
+    JsonResponse::send(200, BookingRegistry::propertyTax($con)->book((string) $input['electronic_payment_id'], [], $cycle, $write));
 } catch (mysqli_sql_exception $e) {
-    if ($con) {
-        $con->rollback();
-    }
-
-    // Two requests for the same payment raced; the other one recorded it.
-    if ($e->getCode() === 1062) {
-        JsonResponse::send(200, ['ok' => true, 'already_processed' => true]);
-    }
-
     JsonResponse::send(500, ['error' => 'Database error: ' . $e->getMessage()]);
 } catch (Throwable $e) {
-    if ($con) {
-        $con->rollback();
-    }
-
     JsonResponse::send(500, ['error' => $e->getMessage()]);
 }
