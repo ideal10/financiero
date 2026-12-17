@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Providers\DatabaseServiceProvider;
+use Illuminate\Container\Container;
+use Illuminate\Database\Capsule\Manager as Capsule;
+use Illuminate\Database\Connection;
 use mysqli;
 
 /**
@@ -50,6 +54,26 @@ trait ThrowawayDatabase
         $this->con->select_db($database);
 
         return $this->con;
+    }
+
+    /**
+     * The throwaway database through illuminate/database, configured as the
+     * tenant connection is (DatabaseServiceProvider), for `modules/` classes
+     * that query through the builder. Call throwawayDatabase() first.
+     */
+    private function throwawayConnection(): Connection
+    {
+        DatabaseServiceProvider::bindParametersAsStrings();
+        $capsule = new Capsule(new Container());
+        $capsule->addConnection(DatabaseServiceProvider::connectionConfig([
+            'host' => (string) getenv('PROPERTY_TAX_TEST_DB_HOST'),
+            'port' => (int) (getenv('PROPERTY_TAX_TEST_DB_PORT') ?: 3306),
+            'database' => (string) $this->database,
+            'username' => (string) getenv('PROPERTY_TAX_TEST_DB_USER'),
+            'password' => (string) getenv('PROPERTY_TAX_TEST_DB_PASSWORD'),
+        ]), 'tenant');
+
+        return $capsule->getConnection('tenant');
     }
 
     /**

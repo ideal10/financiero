@@ -30,14 +30,14 @@ final class DatabaseServiceProviderTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function test_the_connections_use_the_legacy_pdo_options(): void
+    public function test_the_connections_read_like_app_query(): void
     {
         $config = DatabaseServiceProvider::connectionConfig(['host' => 'db', 'port' => 3307, 'database' => 'cubarral', 'username' => 'u', 'password' => 'p']);
 
         $this->assertSame(['driver' => 'mysql', 'host' => 'db', 'port' => 3307, 'database' => 'cubarral', 'username' => 'u', 'password' => 'p'], array_slice($config, 0, 6));
         $this->assertSame('utf8', $config['charset']);
-        $this->assertTrue($config['options'][PDO::ATTR_STRINGIFY_FETCHES]);
-        $this->assertTrue($config['options'][PDO::ATTR_EMULATE_PREPARES]);
+        $this->assertFalse($config['options'][PDO::ATTR_STRINGIFY_FETCHES]);
+        $this->assertFalse($config['options'][PDO::ATTR_EMULATE_PREPARES]);
     }
 
     public function test_booting_opens_no_connection_and_eloquent_resolves_through_the_capsule(): void
@@ -78,7 +78,7 @@ final class DatabaseServiceProviderTest extends TestCase
 
         $found = $this->handle($app, 'demo/bodegas/3');
         $this->assertSame(['codigo' => 3, 'nombre' => 'Principal'], json_decode((string) $found->getContent(), true), 'Eloquent casts an incrementing key');
-        $this->assertSame('3', $app->make('db')->selectOne('SELECT codigo FROM almbodegas')->codigo, 'string fetches, as the legacy connection');
+        $this->assertSame(3, $app->make('db')->selectOne('SELECT codigo FROM almbodegas')->codigo, 'an INT column reads as int, as App\Query reads it');
 
         $missing = $this->handle($app, 'demo/bodegas/4');
         $this->assertSame('http://app/principal/inicio', $missing->headers->get('Location'));

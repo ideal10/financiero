@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Foundation\Application;
+use App\Providers\DatabaseServiceProvider;
+use Illuminate\Container\Container;
+use Illuminate\Database\Connection;
 use mysqli;
 use mysqli_sql_exception;
 use RuntimeException;
@@ -217,6 +221,25 @@ final class Database
         $connection->set_charset('utf8');
 
         return $connection;
+    }
+
+    /**
+     * The request's tenant connection of illuminate/database (`tenant`, see
+     * DatabaseServiceProvider), for `modules/` classes called from legacy
+     * pages. A page reached through index.php has the application already;
+     * a root screen or an AJAX script does not, so one is created with only
+     * the database provider. The connection opens on its first query.
+     */
+    public static function connection(): Connection
+    {
+        $container = Container::getInstance();
+        if (! $container->bound('db')) {
+            $container = new Application(dirname(__DIR__));
+            $container->register(DatabaseServiceProvider::class);
+            $container->boot();
+        }
+
+        return $container->make('db')->connection('tenant');
     }
 
     /**
