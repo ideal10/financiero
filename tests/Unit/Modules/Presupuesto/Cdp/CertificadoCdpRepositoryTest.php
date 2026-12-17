@@ -22,7 +22,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1);
         $this->seedRequest($con, sector: '19');
 
-        $certificate = (new CertificadoCdpRepository($con))->certificate($this->print('201'));
+        $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate($this->print('201'));
 
         $this->assertSame(['371', '12/11/2026', '12/03/2027', '2026'], [$certificate->number, $certificate->date, $certificate->expiryDate, $certificate->fiscalYear]);
         $this->assertSame(1500.0 + 2000.0, $certificate->amount);
@@ -74,7 +74,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1);
         $this->seedRequest($con, sector: '22');
 
-        $certificate = (new CertificadoCdpRepository($con))->certificate($this->print('201'));
+        $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate($this->print('201'));
 
         $this->assertEqualsCanonicalizing([['code' => '1901', 'name' => 'Salud pública'], ['code' => '', 'name' => '']], $certificate->sectoralDetails);
         $this->assertSame([], $certificate->sectoralExpenses);
@@ -89,7 +89,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
             (371, '2026', '401', '2.3.2.02', '', '1.2.4.3.03', '190503001', '2025000038879', '', 300, '1'),
             (371, '2026', '201', '2.9', '', '9', '', '', '', 999, '1')");
 
-        $certificate = (new CertificadoCdpRepository($con))->certificate($this->print('401', ['50', '30']));
+        $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate($this->print('401', ['50', '30']));
 
         $this->assertSame(800.0, $certificate->amount);
         $this->assertSame('Vigencia actual', $certificate->validityType);
@@ -106,7 +106,7 @@ final class CertificadoCdpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1);
         $this->seedRequest($con, sector: '19');
 
-        $certificate = (new CertificadoCdpRepository($con))->certificate(new CdpPrintRequest("371' OR '1'='1", "2026' OR '1'='1", '2026-11-12', "201' OR '1'='1", madeByLogin: "x' OR '1'='1"));
+        $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate(new CdpPrintRequest("371' OR '1'='1", "2026' OR '1'='1", '2026-11-12', "201' OR '1'='1", madeByLogin: "x' OR '1'='1"));
 
         $this->assertSame([], $certificate->items);
         $this->assertSame('', $certificate->madeBy);
@@ -114,7 +114,8 @@ final class CertificadoCdpRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $certificate = (new CertificadoCdpRepository($this->throwawayDatabase()))->certificate($this->print('201'));
+        $this->throwawayDatabase();
+        $certificate = (new CertificadoCdpRepository($this->throwawayConnection()))->certificate($this->print('201'));
 
         $this->assertSame([[], [], []], [$certificate->operatingLines, $certificate->investmentLines, $certificate->items]);
         $this->assertSame(0.0, $certificate->amount);

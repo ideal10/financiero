@@ -23,7 +23,7 @@ final class CertificadoRpRepositoryTest extends TestCase
         $this->seedRequest($con, sector: '19');
         $this->seedDetail($con);
 
-        $certificate = (new CertificadoRpRepository($con))->certificate($this->print('201'));
+        $certificate = (new CertificadoRpRepository($this->throwawayConnection()))->certificate($this->print('201'));
 
         $this->assertSame(['412', '12/11/2026', '371', '2026'], [$certificate->number, $certificate->date, $certificate->cdpNumber, $certificate->fiscalYear]);
         $this->assertSame(1500.0, $certificate->amount);
@@ -77,7 +77,7 @@ final class CertificadoRpRepositoryTest extends TestCase
         $this->seedRequest($con, sector: '22');
         $con->query("INSERT INTO plan_solicitud_cdp_det (id_solicitud_cdp, cuenta, dependencia, id_detalle_sectorial, id_sectorial_gasto) VALUES (12, '2.1.9', '16', '1901', '0')");
 
-        $certificate = (new CertificadoRpRepository($con))->certificate($this->print('201'));
+        $certificate = (new CertificadoRpRepository($this->throwawayConnection()))->certificate($this->print('201'));
 
         $this->assertEqualsCanonicalizing([['code' => '1901', 'name' => 'Salud pública'], ['code' => '', 'name' => '']], $certificate->sectoralDetails);
         $this->assertSame([], $certificate->sectoralExpenses);
@@ -89,7 +89,7 @@ final class CertificadoRpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 2);
         $this->seedDetail($con);
 
-        $certificate = (new CertificadoRpRepository($con))->certificate($this->print('401'));
+        $certificate = (new CertificadoRpRepository($this->throwawayConnection()))->certificate($this->print('401'));
 
         $this->assertSame(80.0, $certificate->amount);
         $this->assertSame('Vigencia actual', $certificate->validityType);
@@ -106,7 +106,7 @@ final class CertificadoRpRepositoryTest extends TestCase
         $this->seedCatalogs($con, itemFormat: 1);
         $con->query("INSERT INTO ccp_registro_contrato VALUES ('', '900123')");
 
-        $repository = new CertificadoRpRepository($con);
+        $repository = new CertificadoRpRepository($this->throwawayConnection());
 
         $this->assertNull($repository->certificate($this->print('201', contractNumber: '166'))->assignee);
         $this->assertNull($repository->certificate($this->print('201', contractNumber: ''))->assignee);
@@ -119,7 +119,7 @@ final class CertificadoRpRepositoryTest extends TestCase
         $this->seedRequest($con, sector: '19');
         $this->seedDetail($con);
 
-        $certificate = (new CertificadoRpRepository($con))->certificate(new RpPrintRequest(
+        $certificate = (new CertificadoRpRepository($this->throwawayConnection()))->certificate(new RpPrintRequest(
             "412' OR '1'='1",
             "371' OR '1'='1",
             "2026' OR '1'='1",
@@ -137,7 +137,8 @@ final class CertificadoRpRepositoryTest extends TestCase
 
     public function test_a_failing_query_reads_as_no_rows(): void
     {
-        $certificate = (new CertificadoRpRepository($this->throwawayDatabase()))->certificate($this->print('201'));
+        $this->throwawayDatabase();
+        $certificate = (new CertificadoRpRepository($this->throwawayConnection()))->certificate($this->print('201'));
 
         $this->assertSame([[], [], []], [$certificate->operatingLines, $certificate->investmentLines, $certificate->items]);
         $this->assertSame(0.0, $certificate->amount);
