@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Modules\Contabilidad\RazonabilidadSaldos;
 
-use App\Query;
 use DateTimeImmutable;
-use mysqli;
-use RuntimeException;
+use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
+use Illuminate\Database\QueryException;
 
 /**
  * Builds the Razonabilidad Saldos Finales report as the legacy screen
@@ -53,16 +54,18 @@ final class RazonabilidadSaldosCalculator
     /** The warning margin of the legacy screen, on each side of zero. */
     private const float REVIEW_MARGIN = 0.1;
 
-    public function __construct(private readonly mysqli $entity)
+    public function __construct(private readonly Connection $db)
     {
     }
 
     public function calculate(RazonabilidadSaldosCriteria $criteria): RazonabilidadSaldosResult
     {
-        $levels = array_map(
-            fn (array $row): int => (int) $row['posiciones'],
-            Query::select($this->entity, "SELECT posiciones FROM nivelesctas WHERE estado = 'S' ORDER BY id_nivel"),
-        );
+        $levels = $this->db->table('nivelesctas')
+            ->where('estado', 'S')
+            ->orderBy('id_nivel')
+            ->pluck('posiciones')
+            ->map(fn (mixed $positions): int => (int) $positions)
+            ->all();
         if (! isset($levels[self::LEVEL])) {
             /* The legacy queries came out with an empty length and failed. */
             return new RazonabilidadSaldosResult([]);
@@ -85,29 +88,18 @@ final class RazonabilidadSaldosCalculator
             $balances[$account] = ['account' => $account, 'opening' => 0.0, 'debits' => 0.0, 'credits' => 0.0, 'inserts' => false];
         }
 
-        $costCenterEquals = $criteria->costCenter === '' ? '' : ' AND comprobante_det.centrocosto = ?';
-        $costCenter = $criteria->costCenter === '' ? [] : [$criteria->costCenter];
         $costCenterLike = '%'.$criteria->costCenter.'%';
-        $accountRange = "SUBSTR(comprobante_det.cuenta, 1, {$digits}) >= ? AND SUBSTR(comprobante_det.cuenta, 1, {$digits}) <= ?";
-        $excludedTypes = 'comprobante_det.tipo_comp <> 7 AND comprobante_det.tipo_comp <> 102 AND comprobante_det.tipo_comp <> 100 AND comprobante_det.tipo_comp <> 101 AND comprobante_det.tipo_comp <> 103 AND comprobante_det.tipo_comp <> 104';
+        $excludedTypes = 'det.tipo_comp <> 7 AND det.tipo_comp <> 102 AND det.tipo_comp <> 100 AND det.tipo_comp <> 101 AND det.tipo_comp <> 103 AND det.tipo_comp <> 104';
 
-        foreach (Query::select(
-            $this->entity,
-            "SELECT DISTINCT SUBSTR(comprobante_det.cuenta, 1, {$digits}) AS account,
-                    CAST(SUM(comprobante_det.valdebito) AS CHAR) AS debits, CAST(SUM(comprobante_det.valcredito) AS CHAR) AS credits, comprobante_cab.fecha
-               FROM comprobante_det, comprobante_cab
-              WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = 1
-                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_cab.fecha BETWEEN ? AND ?{$costCenterEquals}
-                AND {$excludedTypes}
-                AND {$accountRange}
-                AND comprobante_det.centrocosto LIKE ?
-              GROUP BY SUBSTR(comprobante_det.cuenta, 1, {$digits})
-              ORDER BY comprobante_det.cuenta",
-            [$criteria->dateFrom, $criteria->dateTo, ...$costCenter, self::ACCOUNT_FROM, self::ACCOUNT_TO, $costCenterLike],
-        ) as $row) {
+        $query = $this->ledgerLines($digits, $criteria->costCenter)
+            ->distinct()
+            ->selectRaw("SUBSTR(det.cuenta, 1, {$digits}) AS account")
+            ->selectRaw('CAST(SUM(det.valdebito) AS CHAR) AS debits, CAST(SUM(det.valcredito) AS CHAR) AS credits')
+            ->addSelect('cab.fecha')
+            ->whereBetween('cab.fecha', [$criteria->dateFrom, $criteria->dateTo])
+            ->whereRaw($excludedTypes)
+            ->where('det.centrocosto', 'like', $costCenterLike);
+        foreach ($this->rows($query) as $row) {
             $account = (string) $row['account'];
             $touch($account);
             $balances[$account]['debits'] = (float) $row['debits'];
@@ -115,22 +107,14 @@ final class RazonabilidadSaldosCalculator
             $balances[$account]['inserts'] = $row['fecha'] !== null && $row['fecha'] !== '';
         }
 
-        foreach (Query::select(
-            $this->entity,
-            "SELECT DISTINCT SUBSTR(comprobante_det.cuenta, 1, {$digits}) AS account,
-                    CAST(SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito) AS CHAR) AS balance, comprobante_cab.fecha
-               FROM comprobante_det, comprobante_cab
-              WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                AND comprobante_cab.estado = 1
-                AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                AND comprobante_det.tipo_comp = ?{$costCenterEquals}
-                AND {$accountRange}
-                AND comprobante_det.centrocosto LIKE ?
-              GROUP BY SUBSTR(comprobante_det.cuenta, 1, {$digits})
-              ORDER BY comprobante_det.cuenta",
-            [$this->openingVoucherType(), ...$costCenter, self::ACCOUNT_FROM, self::ACCOUNT_TO, $costCenterLike],
-        ) as $row) {
+        $query = $this->ledgerLines($digits, $criteria->costCenter)
+            ->distinct()
+            ->selectRaw("SUBSTR(det.cuenta, 1, {$digits}) AS account")
+            ->selectRaw('CAST(SUM(det.valdebito) - SUM(det.valcredito) AS CHAR) AS balance')
+            ->addSelect('cab.fecha')
+            ->where('det.tipo_comp', $this->openingVoucherType())
+            ->where('det.centrocosto', 'like', $costCenterLike);
+        foreach ($this->rows($query) as $row) {
             $account = (string) $row['account'];
             $touch($account);
             $balances[$account]['opening'] = (float) $row['balance'];
@@ -139,24 +123,16 @@ final class RazonabilidadSaldosCalculator
 
         $dayBefore = (new DateTimeImmutable($criteria->dateFrom))->modify('-1 day')->format('Y-m-d');
         if ($dayBefore >= self::PREVIOUS_MOVEMENTS_FROM) {
-            foreach (Query::select(
-                $this->entity,
-                "SELECT DISTINCT SUBSTR(comprobante_det.cuenta, 1, {$digits}) AS account,
-                        CAST(SUM(comprobante_det.valdebito) - SUM(comprobante_det.valcredito) AS CHAR) AS balance, comprobante_cab.fecha
-                   FROM comprobante_det, comprobante_cab
-                  WHERE comprobante_cab.tipo_comp = comprobante_det.tipo_comp
-                    AND comprobante_det.numerotipo = comprobante_cab.numerotipo
-                    AND comprobante_cab.estado = 1
-                    AND {$excludedTypes}
-                    AND comprobante_det.cuenta != ''
-                    AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
-                    AND comprobante_cab.fecha BETWEEN ? AND ?{$costCenterEquals}
-                    AND {$accountRange}
-                    AND comprobante_det.centrocosto LIKE ?
-                  GROUP BY SUBSTR(comprobante_det.cuenta, 1, {$digits})
-                  ORDER BY comprobante_det.cuenta",
-                [self::PREVIOUS_MOVEMENTS_FROM, $dayBefore, ...$costCenter, self::ACCOUNT_FROM, self::ACCOUNT_TO, $costCenterLike],
-            ) as $row) {
+            $query = $this->ledgerLines($digits, $criteria->costCenter)
+                ->distinct()
+                ->selectRaw("SUBSTR(det.cuenta, 1, {$digits}) AS account")
+                ->selectRaw('CAST(SUM(det.valdebito) - SUM(det.valcredito) AS CHAR) AS balance')
+                ->addSelect('cab.fecha')
+                ->whereRaw($excludedTypes)
+                ->where('det.cuenta', '!=', '')
+                ->whereBetween('cab.fecha', [self::PREVIOUS_MOVEMENTS_FROM, $dayBefore])
+                ->where('det.centrocosto', 'like', $costCenterLike);
+            foreach ($this->rows($query) as $row) {
                 $account = (string) $row['account'];
                 $touch($account);
                 $balances[$account]['opening'] += (float) $row['balance'];
@@ -249,6 +225,30 @@ final class RazonabilidadSaldosCalculator
     }
 
     /**
+     * The active vouchers' lines of the accounts cut to the digits of the
+     * level, grouped by that account and in account order, within the
+     * account range and, when there is one, the cost center. The caller adds
+     * the columns and the rest of the filters. The state is compared with the number 1, as the legacy queries did:
+     * `estado` is text, so compared with the text '1' the database picks
+     * another index and adds the amounts up in another order, which moves
+     * their last digits.
+     */
+    private function ledgerLines(int $digits, string $costCenter): Builder
+    {
+        $account = "SUBSTR(det.cuenta, 1, {$digits})";
+
+        return $this->db->table('comprobante_det as det')
+            ->join('comprobante_cab as cab', fn (JoinClause $join) => $join->on('cab.tipo_comp', '=', 'det.tipo_comp')->on('det.numerotipo', '=', 'cab.numerotipo'))
+            ->whereRaw('cab.estado = 1')
+            ->where(fn (Builder $amount): Builder => $amount->where('det.valdebito', '>', 0)->orWhere('det.valcredito', '>', 0))
+            ->when($costCenter !== '', fn (Builder $query): Builder => $query->where('det.centrocosto', $costCenter))
+            ->whereRaw("{$account} >= ?", [self::ACCOUNT_FROM])
+            ->whereRaw("{$account} <= ?", [self::ACCOUNT_TO])
+            ->groupByRaw($account)
+            ->orderBy('det.cuenta');
+    }
+
+    /**
      * The accounts of the given length in the old chart (`cuentas`), in the
      * order the legacy query listed them. An entity without that table gets
      * none, as the failed legacy query gave.
@@ -258,14 +258,18 @@ final class RazonabilidadSaldosCalculator
     private function chartAccounts(int $digits): array
     {
         try {
-            $rows = Query::select(
-                $this->entity,
-                "SELECT DISTINCT cuenta, tipo, naturaleza FROM cuentas
-                  WHERE estado = 'S' AND LENGTH(cuenta) = {$digits} AND LEFT(cuenta, {$digits}) >= ? AND LEFT(cuenta, {$digits}) <= ?
-                  GROUP BY cuenta, tipo ORDER BY cuenta",
-                [self::ACCOUNT_FROM, self::ACCOUNT_TO],
+            $rows = $this->rows(
+                $this->db->table('cuentas')
+                    ->distinct()
+                    ->select('cuenta', 'tipo', 'naturaleza')
+                    ->where('estado', 'S')
+                    ->whereRaw("LENGTH(cuenta) = {$digits}")
+                    ->whereRaw("LEFT(cuenta, {$digits}) >= ?", [self::ACCOUNT_FROM])
+                    ->whereRaw("LEFT(cuenta, {$digits}) <= ?", [self::ACCOUNT_TO])
+                    ->groupBy('cuenta', 'tipo')
+                    ->orderBy('cuenta'),
             );
-        } catch (RuntimeException) {
+        } catch (QueryException) {
             return [];
         }
 
@@ -277,9 +281,9 @@ final class RazonabilidadSaldosCalculator
      */
     private function openingVoucherType(): string
     {
-        $row = Query::select($this->entity, 'SELECT codigo FROM tipo_comprobante WHERE codigo = 102')[0] ?? null;
+        $row = (array) $this->db->table('tipo_comprobante')->select('codigo')->whereRaw('codigo = 102')->get()->first();
 
-        return $row !== null && (string) $row['codigo'] !== '' ? '102' : '7';
+        return $row !== [] && (string) $row['codigo'] !== '' ? '102' : '7';
     }
 
     /**
@@ -292,7 +296,7 @@ final class RazonabilidadSaldosCalculator
     private function chartOfAccounts(): array
     {
         $accounts = [];
-        foreach (Query::select($this->entity, 'SELECT cuenta, nombre, naturaleza FROM cuentasnicsp') as $row) {
+        foreach ($this->rows($this->db->table('cuentasnicsp')->select('cuenta', 'nombre', 'naturaleza')) as $row) {
             $key = self::lookupKey((string) $row['cuenta']);
             $accounts[$key] = [
                 'name' => (string) $row['nombre'],
@@ -313,11 +317,20 @@ final class RazonabilidadSaldosCalculator
     private function chipBalances(): array
     {
         $balances = [];
-        foreach (Query::select($this->entity, "SELECT cuenta, saldofinal FROM cuentasaldos WHERE trimestre = '' AND vigencia = ''") as $row) {
+        $rows = $this->rows($this->db->table('cuentasaldos')->select('cuenta', 'saldofinal')->where('trimestre', '')->where('vigencia', ''));
+        foreach ($rows as $row) {
             $balances[self::lookupKey((string) $row['cuenta'])] ??= (string) $row['saldofinal'];
         }
 
         return $balances;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private function rows(Builder $query): array
+    {
+        return $query->get()->map(fn (object $row): array => (array) $row)->all();
     }
 
     /**

@@ -272,7 +272,7 @@ final class RazonabilidadSaldosCalculatorTest extends TestCase
 
     private function calculate(RazonabilidadSaldosCriteria $criteria, mysqli $con): RazonabilidadSaldosResult
     {
-        return (new RazonabilidadSaldosCalculator($con))->calculate($criteria);
+        return (new RazonabilidadSaldosCalculator($this->throwawayConnection()))->calculate($criteria);
     }
 
     /**
