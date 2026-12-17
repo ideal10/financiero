@@ -2,14 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-
-require_once __DIR__ . '/../../vendor/autoload.php';
 
 /**
  * Concept rules of a property tax cash receipt (comprobante type 5), checked
@@ -19,7 +17,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
  * cash-desk receipt there (receipt 48259, a rural property paying prior
  * years), so the expected lines are the ones production booked.
  */
-final class CashReceiptAccountingTest extends TestCase
+final class ContabilizacionReciboCajaTest extends TestCase
 {
     private const BANK = '111006097';
 
@@ -190,7 +188,6 @@ final class CashReceiptAccountingTest extends TestCase
 
         $this->assertSame([['1.1.01.01.200.02', 1188.0, '04']], $this->budget($this->build(self::RURAL, [$year])));
     }
-
 
     public function test_the_administrative_charge_is_booked_on_concept_35_like_the_cash_desk(): void
     {

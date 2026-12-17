@@ -14,7 +14,7 @@ namespace {
     }
 }
 
-namespace Tests\Unit {
+namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos {
     use AMS\ApiException;
     use AMS\PropertyTax;
     use Modules\Contabilidad\PeriodoCerrado;
@@ -23,9 +23,7 @@ namespace Tests\Unit {
     use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
     use Modules\Tesoreria\ImpuestoPredial\Acuerdos\AbonoAcuerdoService;
     use PHPUnit\Framework\TestCase;
-
-    require_once __DIR__ . '/ThrowawayDatabase.php';
-    require_once __DIR__ . '/../../vendor/autoload.php';
+    use Tests\Unit\ThrowawayDatabase;
 
     /**
      * Stands in for AMS: records the calls and answers like the bridge does.
@@ -80,7 +78,7 @@ namespace Tests\Unit {
      * which production does not, so every insert must give each required
      * column a value.
      */
-    final class AgreementPaymentServiceTest extends TestCase
+    final class AbonoAcuerdoServiceTest extends TestCase
     {
         use ThrowawayDatabase;
 
@@ -175,7 +173,6 @@ namespace Tests\Unit {
             $this->assertSame([], $this->ams->calls);
             $this->assertNothingWritten();
         }
-
 
         public function test_a_local_failure_after_ams_recorded_the_payment_reverses_it_there(): void
         {

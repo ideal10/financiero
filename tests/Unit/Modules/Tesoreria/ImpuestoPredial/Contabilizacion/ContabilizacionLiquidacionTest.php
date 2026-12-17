@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
 use Modules\Contabilidad\PeriodoCerrado;
 use Modules\Contabilidad\Comprobante\InvalidComprobanteWrite;
@@ -13,10 +13,8 @@ use InvalidArgumentException;
 use mysqli;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\ThrowawayDatabase;
 use RuntimeException;
-
-require_once __DIR__ . '/ThrowawayDatabase.php';
-require_once __DIR__ . '/../../vendor/autoload.php';
 
 /**
  * Write-off voucher lines (forgiveness 18, exoneration 32, exemption 33).
@@ -25,7 +23,7 @@ require_once __DIR__ . '/../../vendor/autoload.php';
  * ThrowawayDatabase) and are skipped without one. They work on the write-off
  * concepts as the Cubarral chart configures them.
  */
-final class SettlementVoucherAccountingTest extends TestCase
+final class ContabilizacionLiquidacionTest extends TestCase
 {
     use ThrowawayDatabase;
 

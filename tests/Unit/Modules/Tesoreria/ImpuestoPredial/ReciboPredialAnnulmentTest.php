@@ -2,15 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial;
 
 use AMS\ApiException;
 use AMS\PropertyTax;
 use Modules\Tesoreria\ImpuestoPredial\ReciboPredialAnnulment;
 use PHPUnit\Framework\TestCase;
-
-require_once __DIR__ . '/ThrowawayDatabase.php';
-require_once __DIR__ . '/../../vendor/autoload.php';
+use Tests\Unit\ThrowawayDatabase;
 
 /**
  * Stands in for AMS's invoice-payment reversal: records the invoices asked
@@ -48,7 +46,7 @@ final class FakeAmsInvoicePayments extends PropertyTax
  * teso-buscarecibocaja.php, cont-buscarecibocaja-reflejar.php): AMS first,
  * then financiero's local copy.
  */
-final class ReceiptAnnulmentTest extends TestCase
+final class ReciboPredialAnnulmentTest extends TestCase
 {
     use ThrowawayDatabase;
 

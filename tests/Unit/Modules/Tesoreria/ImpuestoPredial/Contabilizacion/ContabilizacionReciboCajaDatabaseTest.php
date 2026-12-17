@@ -2,23 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Contabilizacion;
 
 use Modules\Contabilidad\Comprobante\WriteGuard;
 use Modules\Tesoreria\ImpuestoPredial\Contabilizacion\ContabilizacionReciboCaja;
 use mysqli;
 use PHPUnit\Framework\TestCase;
+use Tests\Unit\ThrowawayDatabase;
 use RuntimeException;
-
-require_once __DIR__.'/ThrowawayDatabase.php';
-require_once __DIR__.'/../../vendor/autoload.php';
 
 /**
  * The chart lookups and the writes of a property tax cash receipt, against tables
  * with the production columns. The server runs in strict SQL mode here, which
  * production does not: the inserts must not lean on implicit column defaults.
  */
-final class CashReceiptAccountingDatabaseTest extends TestCase
+final class ContabilizacionReciboCajaDatabaseTest extends TestCase
 {
     use ThrowawayDatabase;
 

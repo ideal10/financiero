@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Unit\Modules\Tesoreria\ImpuestoPredial\Acuerdos;
 
 use AMS\Client;
 use AMS\PropertyTax;
@@ -16,14 +16,12 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
-require_once __DIR__ . '/../../vendor/autoload.php';
-
 /**
  * The AMS side of a local agreement payment (abono): the fiscal years it
  * settles become a paid authorized invoice of the agreement's account
  * statement, and reversing it takes the payment back and annuls the invoice.
  */
-final class SettledYearsInvoiceTest extends TestCase
+final class FacturaVigenciasSaldadasTest extends TestCase
 {
     /** @var array<int, array{request: RequestInterface}> */
     private $sent = [];
