@@ -63,13 +63,16 @@ Before the controller exists, compare old and new on real data:
 Only registration and presentation; the logic is already in `modules/`.
 
 - **Controller**: `app/Http/Controllers/<Modulo>/<Pantalla>Controller.php`
-  (`App\Http\Controllers\<Modulo>\…`), Laravel-style: session check,
+  (`App\Http\Controllers\<Modulo>\…`), Laravel-style: session check and
+  `$this->middleware('menu:<menu option>')` in the constructor,
   `requirePermission()` on every method (`checkPermiso('r', '<menu option>')`; the
-  JSON variant answers `{status: false, msg}`), read request → `Modules\` class →
-  respond. No SQL. Do **not** create a `Modelos/` file: it is legacy.
+  JSON variant answers `{status: false, msg}`), dependencies injected,
+  `$this->validate()` on input, `Modules\` class → respond. No SQL. Do **not**
+  create a `Modelos/` file: it is legacy.
 - **Route**: `routes/<modulo>.php`, kebab-case URL that mirrors the menu path, one
   route per page **and per endpoint Vue posts to**
-  (`Route::any('<url>/{params?}', [XController::class, 'method'])->where('params', '.*')`).
+  (`Route::get('<url>', [XController::class, 'index'])`, `Route::post('<url>/ver/{consecutivo}', …)`;
+  values are named parameters the action receives by name).
 - **View**: `Vistas/<Modulo>/…` (transitional): `headerAdmin($data)` …
   `footerAdmin($data)`, Vue directives, Spanish labels. Empty and loading states are
   mandatory. Render with `getView(..., manual: true)`.

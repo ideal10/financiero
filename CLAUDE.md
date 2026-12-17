@@ -12,9 +12,10 @@ controller calls it; the old page is kept only as a retired record. Read
 [docs/README.md](docs/README.md) before your first change. Branch, commit and
 deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> **Status.** The standard below is the target. Parts of it are not wired yet
-> (`illuminate/database`, the move of `App\<Modulo>`; the router, the `Modules\`
-> autoload and `modules/` already exist): see "Adoption status" in [docs/architecture.md](docs/architecture.md).
+> **Status.** The standard below is the target. Parts of it are not done yet
+> (the move of `App\<Modulo>`, existing queries on `illuminate/database`; the
+> container, router, `illuminate/database`, the `Modules\` autoload and
+> `modules/` already exist): see "Adoption status" in [docs/architecture.md](docs/architecture.md).
 > Until they land, fix existing features where they are and ask before starting
 > a new module.
 
@@ -24,8 +25,10 @@ deployment conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 |---|---|---|
 | Add or change business logic, queries, calculations, PDF/Excel builders | `modules/<Modulo>/<Funcionalidad>/` (`Modules\`, PSR-4) | [new-code-guide](docs/new-code-guide.md) |
 | Add shared technical code (connections, storage, PDF base, env) | `app/` (`App\`, PSR-4), English, no business rules | [architecture](docs/architecture.md) |
-| Add a controller | `app/Http/Controllers/<Modulo>/` (`App\Http\Controllers\`), Laravel-style | [architecture](docs/architecture.md) |
-| Register a route | `routes/<modulo>.php` (illuminate/routing) | [architecture](docs/architecture.md) |
+| Add a controller | `app/Http/Controllers/<Modulo>/` (`App\Http\Controllers\`), Laravel-style: injected dependencies, `$this->middleware('menu:<option>')`, `$this->validate()` | [architecture](docs/architecture.md) |
+| Register a route | `routes/<modulo>.php` (illuminate/routing), named parameters (`ver/{consecutivo}`), `Route::resource` for a CRUD | [architecture](docs/architecture.md) |
+| Add an Eloquent model (simple CRUD, route model binding) | `modules/<Modulo>/<Funcionalidad>/` (`make:model`); never for vouchers | [architecture](docs/architecture.md) |
+| Add a service provider or middleware | `app/Providers/`, `app/Http/Middleware/` (registered in `App\Foundation\Application` / `App\Http\Kernel`) | [architecture](docs/architecture.md) |
 | Write a view or its Vue file | `Vistas/`, `assets/js/` (**transitional**, see below) | [migrating-a-screen](docs/migrating-a-screen.md) |
 | Replace a legacy screen | All of the above, then retire the old page | [migrating-a-screen](docs/migrating-a-screen.md) |
 | Add a JSON endpoint AMS calls | `api/` (thin script) + `modules/` logic | [architecture](docs/architecture.md) |
@@ -132,9 +135,10 @@ Never run Pint on the whole repo: legacy screens must not be reformatted.
   and `App\Query`, with prepared statements always; never interpolate request
   values into SQL. Escape every value written into HTML
   (`htmlspecialchars($v, ENT_QUOTES, 'UTF-8')`).
-- Planned for new `modules/` code: `illuminate/database` (query builder,
-  migrations) over a PDO connection built from `App\Database::configFor()`.
-  Not installed yet. A mysqli transaction and a PDO one cannot be shared, so one
+- New `modules/` code: `illuminate/database` (query builder, Eloquent for
+  simple CRUD) through `App\Providers\DatabaseServiceProvider`: `tenant`
+  (default, from `App\Database::configFor()`) and `central` connections, opened
+  on first use. A mysqli transaction and a PDO one cannot be shared, so one
   write never mixes both.
 - Queries live in repository or service classes, scoped by the caller's inputs
   (user, tenant, fiscal year), never read from globals inside the class. The
