@@ -2244,7 +2244,8 @@
 
                 if ($includeRedGlobal) {
                     try {
-                        $bases = getBases();
+                        $conMain = getConexion();
+                        $bases = $conMain->select_all("SELECT DISTINCT base, usuario FROM redglobal WHERE base IS NOT NULL AND base <> ''");
                         $baseCfg = baseDatos();
                         $baseActual = $baseCfg['base'] ?? '';
 
