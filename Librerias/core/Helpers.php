@@ -2232,13 +2232,68 @@
         return $request;
     }
 
-    function runMigrations($action = 'up'){
+    function runMigrations($action = 'up', $includeRedGlobal = true){
+        require_once BASE_URL . '/Librerias/core/Migrator.php';
         $migrator = new Migrator();
         switch ($action) {
             case 'up':
             case 'migrate':
-                $executed = $migrator->migrate();
-                return ['executed' => $executed, 'count' => count($executed)];
+                $principalResult = $migrator->migrate(false);
+                $executed = $principalResult['executed'];
+                $databases = ['principal' => $principalResult];
+
+                if ($includeRedGlobal) {
+                    try {
+                        $conMain = getConexion();
+                        $bases = $conMain->select_all("SELECT DISTINCT base, usuario FROM redglobal WHERE base IS NOT NULL AND base <> ''");
+                        $baseCfg = baseDatos();
+                        $baseActual = $baseCfg['base'] ?? '';
+
+                        foreach ($bases as $b) {
+                            if (empty($b['base']) || $b['base'] === $baseActual) {
+                                continue;
+                            }
+                            try {
+                                ob_start();
+                                $conExt = connectBase($b['base'], $b['usuario'] ?? '');
+                                if (!($conExt->getPdo() instanceof PDO)) {
+                                    $conExt = new Mysql($b['base'], $baseCfg['user'] ?? '', $baseCfg['password'] ?? '');
+                                }
+                                ob_end_clean();
+
+                                if (!($conExt->getPdo() instanceof PDO)) {
+                                    $databases[$b['base']] = [
+                                        'executed' => [],
+                                        'skipped_locked' => false,
+                                        'failed' => ['migration' => null, 'error' => 'No se pudo conectar a la base de datos.'],
+                                    ];
+                                    continue;
+                                }
+
+                                $extMigrator = new Migrator($conExt, $b['base']);
+                                $databases[$b['base']] = $extMigrator->migrate(false);
+                            } catch (\Throwable $e) {
+                                if (ob_get_level() > 0) {
+                                    ob_end_clean();
+                                }
+                                error_log("[Migrator][{$b['base']}] " . $e->getMessage());
+                                $databases[$b['base']] = [
+                                    'executed' => [],
+                                    'skipped_locked' => false,
+                                    'failed' => ['migration' => null, 'error' => $e->getMessage()],
+                                ];
+                            }
+                        }
+                    } catch (\Throwable $e) {
+                        error_log('[Migrator][redglobal] ' . $e->getMessage());
+                    }
+                }
+
+                return [
+                    'executed' => $executed,
+                    'count' => count($executed),
+                    'databases' => $databases,
+                ];
             case 'rollback':
                 $rolledBack = $migrator->rollbackLastBatch();
                 return ['rolled_back' => $rolledBack, 'count' => count($rolledBack)];

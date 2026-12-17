@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE OR REPLACE VIEW vw_ejecucion_ingresos AS
+        $sql = "
 
         SELECT
         'INICIAL' AS tipo_movimiento,
@@ -365,11 +365,11 @@ return new class($con) extends Migration {
         WHERE tsa.estado = 'S'
         ";
 
-        $this->con->update($sql,[]);
+        $this->schema->createOrReplaceView('vw_ejecucion_ingresos', $sql);
     }
 
     public function down(){
-        $this->con->update("DROP VIEW IF EXISTS vw_ejecucion_ingresos",[]);
+        $this->schema->dropViewIfExists('vw_ejecucion_ingresos');
     }
 };
 ?>
