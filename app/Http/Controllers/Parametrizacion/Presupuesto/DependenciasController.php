@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:parametrizacion/presupuesto/dependencias/buscar');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

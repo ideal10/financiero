@@ -14,6 +14,7 @@ class CargosAdicionalesController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:servicios-publicos/procesos/cargo-adicional/buscar');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;

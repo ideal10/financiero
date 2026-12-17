@@ -11,6 +11,7 @@ use Exception;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:contabilidad/reportes/estados-financieros/menu');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

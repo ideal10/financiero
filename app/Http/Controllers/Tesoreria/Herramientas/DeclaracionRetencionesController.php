@@ -14,6 +14,7 @@ use HelperNomina;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:tesoreria/herramientas/declaracion-retenciones/menu');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

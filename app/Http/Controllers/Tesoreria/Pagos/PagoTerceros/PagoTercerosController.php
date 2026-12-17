@@ -14,6 +14,7 @@ use HelperVarios;
             }
 
             parent::__construct();
+            $this->middleware('menu:tesoreria/pagos/terceros/buscar');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

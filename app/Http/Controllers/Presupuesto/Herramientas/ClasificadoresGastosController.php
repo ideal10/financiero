@@ -13,6 +13,7 @@ use HelperVarios;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:ccp-visualizarclasificadorpresupuestal');
             if (empty($_SESSION)) {
                 header("location: " . URL);
                 die();

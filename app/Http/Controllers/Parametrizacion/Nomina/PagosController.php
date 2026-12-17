@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:parametrizacion/nomina/pagos/buscar');
             if(empty($_SESSION)){
                 header("location: ".URL);
                 die();

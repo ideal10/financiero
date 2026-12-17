@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:administracion/recursos/firmas/buscar');
             if(!isset($_SESSION['login'])){
 				header('Location: '.URL);
 				die();

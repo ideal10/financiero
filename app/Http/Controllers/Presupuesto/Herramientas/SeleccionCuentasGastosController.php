@@ -10,6 +10,7 @@ class SeleccionCuentasGastosController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:ccp-visualizarclasificadorpresupuestal');
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();

@@ -5,13 +5,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Kernel;
 use App\Http\Routing\LegacyOutputResponse;
-use App\Http\Routing\MenuPermission;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller as BaseController;
-use Illuminate\Routing\Route;
 use Illuminate\Validation\Factory as ValidationFactory;
 
 /**
@@ -19,7 +16,8 @@ use Illuminate\Validation\Factory as ValidationFactory;
  * parameters arrive as method arguments by name, class-typed parameters of the
  * constructor and of the action are injected from the container, route model
  * binding fills Eloquent models, and controller middleware is declared with
- * middleware().
+ * middleware(): `$this->middleware('menu:<option>')` names the menu option
+ * whose permissions the actions run under (App\Http\Middleware\MenuOption).
  *
  * It also keeps what the legacy `Controllers` class gave the controllers moved
  * from `Controladores/`: `$this->view` (a `Views`) and `$this->model` (the
@@ -50,10 +48,6 @@ abstract class Controller extends BaseController
     public function callAction($method, $parameters)
     {
         $this->load();
-        $permissionRoute = self::permissionRoute();
-        if ($permissionRoute !== '') {
-            MenuPermission::apply($permissionRoute);
-        }
 
         return parent::callAction($method, $parameters) ?? new LegacyOutputResponse();
     }
@@ -74,34 +68,6 @@ abstract class Controller extends BaseController
         return Container::getInstance()->make(ValidationFactory::class)
             ->make($values, $rules, $messages, $attributes)
             ->validate();
-    }
-
-    /**
-     * The route string the legacy menu-permission match compares: the matched
-     * route's fixed part in lower case with a trailing slash, or for the
-     * fallback the URL followed by two slashes (see MenuPermission).
-     */
-    public static function permissionRouteFor(Route $route, string $legacyUrl): string
-    {
-        if ($route->isFallback) {
-            return str_replace('.php', '', strtolower($legacyUrl)).'//';
-        }
-        $fixed = preg_replace('#/?\{[^}]+\}#', '', $route->uri());
-
-        return strtolower(trim((string) $fixed, '/')).'/';
-    }
-
-    private static function permissionRoute(): string
-    {
-        $container = Container::getInstance();
-        if (! $container->bound(Route::class)) {
-            return '';
-        }
-
-        return self::permissionRouteFor(
-            $container->make(Route::class),
-            (string) $container->make('request')->attributes->get(Kernel::LEGACY_URL, ''),
-        );
     }
 
     /**

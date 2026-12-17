@@ -14,6 +14,7 @@ class OtrosRecaudosController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/ingresos/otros-recaudos/buscar');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;

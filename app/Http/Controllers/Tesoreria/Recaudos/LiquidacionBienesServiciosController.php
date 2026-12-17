@@ -55,6 +55,7 @@ class LiquidacionBienesServiciosController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:teso-liquidabienesservicios');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

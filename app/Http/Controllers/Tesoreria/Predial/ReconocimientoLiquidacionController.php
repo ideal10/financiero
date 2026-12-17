@@ -10,6 +10,7 @@ class ReconocimientoLiquidacionController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:tesoreria/predial/reconocimiento');
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
             die();

@@ -12,6 +12,7 @@ class RecaudoDoceController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:servicios-publicos/procesos/recaudo-doce/buscar');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

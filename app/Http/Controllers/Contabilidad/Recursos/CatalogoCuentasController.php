@@ -46,6 +46,7 @@ class CatalogoCuentasController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:contabilidad/recursos/catalogo-cuentas/buscar');
         if (empty($_SESSION)) {
             header("location: " . URL);
             die();

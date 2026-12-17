@@ -9,6 +9,7 @@ class CertificadoPaaController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:almacen/movimientos/certificado-paa/buscar');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;

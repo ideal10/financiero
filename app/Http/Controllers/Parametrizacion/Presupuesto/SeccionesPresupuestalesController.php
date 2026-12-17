@@ -9,6 +9,7 @@ class SeccionesPresupuestalesController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:parametrizacion/presupuesto/secciones-presupuestales/buscar');
         if(!isset($_SESSION['login'])){
             header('Location: '.URL);
             die();

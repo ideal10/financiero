@@ -48,6 +48,7 @@ class ConciliacionBancariaController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:cont-buscaconciliacion');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

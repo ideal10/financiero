@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:administracion/reportes/auditoria');
             if (empty($_SESSION)) {
                 header("location: " . URL);
                 die();

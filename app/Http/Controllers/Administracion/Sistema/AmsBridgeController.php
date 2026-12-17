@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:administracion/sistema/ams-bridge/estado');
             if(!isset($_SESSION['login']) || $_SESSION['id'] != 1){
 				header('Location: '.URL);
 				die();

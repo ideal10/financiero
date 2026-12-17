@@ -9,6 +9,7 @@ class UsuariosController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:servicios-publicos/procesos/usuarios/buscar');
         if(empty($_SESSION)){
             header("location: ".URL);
             die();

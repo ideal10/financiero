@@ -19,6 +19,8 @@ use HelperVarios;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:planeacion/procesos/modificacion-proyecto/crear')->only(['crearModificacion', 'buscarModificacion']);
+            $this->middleware('menu:presupuesto/procesos/modificacion-programacion-presupuestal/crear')->only(['crear', 'buscar']);
             if(empty($_SESSION)){
                 header("location: ".URL);
                 die();

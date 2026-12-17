@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Foundation\Application;
+use App\Http\Middleware\MenuOption;
 use App\Http\Routing\Router;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,7 @@ final class Kernel
      */
     public const array MIDDLEWARE_ALIASES = [
         'bindings' => SubstituteBindings::class,
+        'menu' => MenuOption::class,
     ];
 
     public function __construct(private readonly Application $app)

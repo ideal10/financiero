@@ -12,8 +12,6 @@ use App\Http\Controllers\Tesoreria\Pagos\PagoTerceros\PagoTercerosController;
 use App\Http\Routing\LegacyOutputResponse;
 use App\Providers\ValidationServiceProvider;
 use Illuminate\Container\Container;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Route;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
@@ -57,33 +55,16 @@ final class ControllerTest extends TestCase
         $this->assertGreaterThan(100, $models);
     }
 
-    public function test_an_action_gets_its_arguments_and_the_menu_permission_of_the_matched_route(): void
+    public function test_an_action_is_loaded_first_and_nothing_returned_becomes_a_response_that_sends_nothing(): void
     {
         $controller = $this->controller();
-        $container = new Container();
-        Container::setInstance($container);
-        $route = new Route(['GET'], 'x/ver/{id?}', []);
-        $container->instance(Route::class, $route);
-        $container->instance('request', Request::create('/x/ver/15'));
-        $_SESSION = ['opciones_permisos' => ['x/ver' => ['ruta' => 'x/ver']]];
 
         $response = $controller->callAction('ver', ['id' => '15']);
 
         $this->assertTrue($controller->loaded);
         $this->assertSame('15', $controller->received);
-        $this->assertSame(['ruta' => 'x/ver'], $_SESSION['permisos']);
         $this->assertInstanceOf(LegacyOutputResponse::class, $response, 'an action returning nothing echoed its output');
         $this->assertSame(['ok' => true], $controller->callAction('data', []));
-        $_SESSION = [];
-        Container::setInstance(null);
-    }
-
-    public function test_the_permission_route_is_the_fixed_part_of_the_route_or_the_fallback_url(): void
-    {
-        $this->assertSame('tesoreria/recaudos/ver/', Controller::permissionRouteFor(new Route(['GET'], 'tesoreria/recaudos/ver/{id?}', []), 'x'));
-        $this->assertSame('a/b/', Controller::permissionRouteFor(new Route(['GET'], 'A/B', []), 'x'));
-        $fallback = (new Route(['GET'], '{fallbackPlaceholder}', []))->fallback();
-        $this->assertSame('tesoreria/x/getdata/7//', Controller::permissionRouteFor($fallback, 'Tesoreria/X/getData.php/7'));
     }
 
     public function test_validate_returns_the_validated_values_or_throws_with_spanish_messages(): void

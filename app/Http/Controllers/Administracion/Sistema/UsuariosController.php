@@ -10,6 +10,7 @@ use HelperVarios;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:administracion/sistema/usuarios/buscar');
             if(!isset($_SESSION['login'])){
 				header('Location: '.URL);
 				die();

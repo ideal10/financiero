@@ -13,6 +13,7 @@ class ArticuloController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:almacen/recursos/articulo/buscar');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;

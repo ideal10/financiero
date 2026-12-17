@@ -26,6 +26,7 @@ use App\Http\Controllers\Controller;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:mipg/procesos/publicaciones/buscar');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

@@ -9,7 +9,6 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Controller;
 use App\Http\Kernel;
 use App\Http\Routing\Fallback;
-use App\Http\Routing\MenuPermission;
 use Illuminate\Routing\RedirectController;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
@@ -79,6 +78,14 @@ final class RoutingTest extends TestCase
             if ($actual === $before) {
                 continue;
             }
+            // The same action, now under the controller's menu option where the
+            // old prefix match found none (and kept the previous request's).
+            if ($before['outcome'] === 'controller' && $before['permisos'] === null && $actual['outcome'] === 'controller'
+                && array_diff_key($actual, ['permisos' => 0]) === array_diff_key($before, ['permisos' => 0])) {
+                $categories['menu option named where none resolved'] = ($categories['menu option named where none resolved'] ?? 0) + 1;
+
+                continue;
+            }
             $withoutSlash = str_ends_with($url, '/') ? $this->resolve($router, $fallback, rtrim($url, '/'), $permissions) : null;
             $category = $this->differenceCategory($url, $before, $actual, $withoutSlash);
             if ($category === null) {
@@ -110,7 +117,8 @@ final class RoutingTest extends TestCase
             && $now['class'] === $before['class'] && $now['method'] === $before['method'];
 
         $viaFallback = $before['outcome'] === 'controller' && $before['named']
-            && $now['outcome'] === 'controller' && ! $now['named'] && $now['class'] === $before['class'];
+            && $now['outcome'] === 'controller' && ! $now['named'] && $now['class'] === $before['class']
+            && ($before['permisos'] === null || $before['permisos'] === $now['permisos']);
 
         return match (true) {
             // `…/crear/` with a trailing slash resolved apart from `…/crear`.
@@ -191,18 +199,49 @@ final class RoutingTest extends TestCase
             return ['outcome' => 'constructor'];
         }
 
-        $_SESSION['opciones_permisos'] = $permissions;
-        $_SESSION['permisos'] = null;
-        MenuPermission::apply(Controller::permissionRouteFor($route, $url));
-
         return [
             'outcome' => 'controller',
             'class' => $class,
             'method' => strtolower($method),
             'args' => $args,
-            'permisos' => $_SESSION['permisos']['ruta'] ?? null,
+            'permisos' => $this->menuOption($route, $class, $method),
             'named' => ! $route->isFallback,
         ];
+    }
+
+    /**
+     * The menu option the request runs under: the controller's `menu:`
+     * middleware for the method (it runs after the route's), else the route's.
+     * Read from the source, so no legacy constructor runs.
+     */
+    private function menuOption(Route $route, string $class, string $method): ?string
+    {
+        for ($current = $class; is_subclass_of($current, Controller::class); $current = get_parent_class($current)) {
+            $source = (string) file_get_contents((string) (new \ReflectionClass($current))->getFileName());
+            preg_match_all('/\$this->middleware\(\'menu:([^\']+)\'\)(?:->only\(\[([^\]]*)\]\))?;/', $source, $matches, PREG_SET_ORDER);
+            if ($matches === []) {
+                continue;
+            }
+            $option = null;
+            foreach ($matches as $match) {
+                $only = isset($match[2]) ? array_map(fn (string $m) => strtolower(trim($m, " '")), explode(',', $match[2])) : null;
+                if ($only === null || in_array(strtolower($method), $only, true)) {
+                    $option = $match[1];
+                }
+            }
+            if ($option !== null) {
+                return $option;
+            }
+
+            break;
+        }
+        foreach ($route->middleware() as $middleware) {
+            if (is_string($middleware) && str_starts_with($middleware, 'menu:')) {
+                return substr($middleware, 5);
+            }
+        }
+
+        return null;
     }
 
     private static function classOf(string $legacyFile): string

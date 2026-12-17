@@ -17,6 +17,7 @@ use HelperPaginacion;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:presupuesto/reportes/auxiliar/gastos');
             if(empty($_SESSION)){
                 header("location: ".URL);
                 die();

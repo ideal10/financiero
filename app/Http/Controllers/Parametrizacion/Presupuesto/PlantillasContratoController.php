@@ -21,6 +21,7 @@ class PlantillasContratoController extends Controller
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:parametrizacion/presupuesto/plantillas-contrato');
         if (empty($_SESSION)) {
             header('location: '.URL);
             die();

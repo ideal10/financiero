@@ -21,6 +21,8 @@ use Exception;
                 session_start();
             }
             parent::__construct();
+            $this->middleware('menu:planeacion/procesos/acto-administrativo/crear')->only(['crearActo', 'verActo', 'buscarActo']);
+            $this->middleware('menu:presupuesto/procesos/acto-administrativo/crear')->only(['crear', 'ver', 'buscar']);
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

@@ -13,6 +13,7 @@ use HelperVarios;
             session_start();
 
             parent::__construct();
+            $this->middleware('menu:tesoreria/pagos/obligaciones/buscar');
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();

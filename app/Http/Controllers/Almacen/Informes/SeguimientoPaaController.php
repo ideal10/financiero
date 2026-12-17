@@ -9,6 +9,7 @@ class SeguimientoPaaController extends Controller{
             session_start();
         }
         parent::__construct();
+        $this->middleware('menu:almacen/informes/seguimiento/paa');
         if (empty($_SESSION['cedulausu'])) {
             header("location: " . URL);
             exit;
